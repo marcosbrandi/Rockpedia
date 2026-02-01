@@ -1,0 +1,90 @@
+name: CI/CD Pipeline (Disabled)
+
+# This workflow is disabled by default
+# To enable it:
+# 1. Remove the 'if: false' condition below
+# 2. Add required secrets to GitHub repository:
+#    - SUPABASE_DB_CONN: PostgreSQL connection string
+#    - SUPABASE_URL: Supabase project URL
+#    - SUPABASE_ANON_KEY: Supabase anonymous key
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  # Build and test the API
+  build-api:
+    if: false  # DISABLED - Remove this line to enable
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      
+      - name: Restore dependencies
+        run: dotnet restore
+      
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+      
+      - name: Test
+        run: dotnet test --no-build --configuration Release --verbosity normal
+
+  # Apply database migrations (optional)
+  migrate-database:
+    if: false  # DISABLED - Remove this line to enable
+    runs-on: ubuntu-latest
+    needs: build-api
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      
+      - name: Install dotnet-ef
+        run: dotnet tool install --global dotnet-ef
+      
+      - name: Apply migrations
+        env:
+          ConnectionStrings__DefaultConnection: ${{ secrets.SUPABASE_DB_CONN }}
+        run: |
+          cd src/Rockpedia.Api
+          dotnet ef database update
+
+  # Build and deploy Blazor WASM to GitHub Pages
+  deploy-web:
+    if: false  # DISABLED - Remove this line to enable
+    runs-on: ubuntu-latest
+    needs: build-api
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      
+      - name: Publish Blazor app
+        run: dotnet publish src/Rockpedia.Web/Rockpedia.Web.csproj -c Release -o publish
+      
+      - name: Change base href in index.html
+        run: |
+          sed -i 's|<base href="/" />|<base href="/Rockpedia/" />|g' publish/wwwroot/index.html
+      
+      - name: Add .nojekyll file
+        run: touch publish/wwwroot/.nojekyll
+      
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: publish/wwwroot
+          force_orphan: true

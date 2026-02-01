@@ -52,3 +52,12 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Supabase
+.supabase/
+supabase/.temp/
+supabase/.branches/
+
+# User secrets
+**/appsettings.Development.json.user
+**/secrets.json

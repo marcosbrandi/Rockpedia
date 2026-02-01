@@ -1,0 +1,287 @@
+{
+  "info": {
+    "name": "Rockpedia API",
+    "description": "API collection for Rockpedia rock music catalog",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Public Endpoints",
+      "item": [
+        {
+          "name": "Get All Titles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/titles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "titles"]
+            }
+          }
+        },
+        {
+          "name": "Get Title by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/titles/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "titles", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Releases",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/releases",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "releases"]
+            }
+          }
+        },
+        {
+          "name": "Get Release by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/releases/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "releases", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Artists",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/artists",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "artists"]
+            }
+          }
+        },
+        {
+          "name": "Get All Songs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/songs",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "songs"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Endpoints",
+      "item": [
+        {
+          "name": "Create Title",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabaseJwt}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"artistId\": \"00000000-0000-0000-0000-000000000000\",\n  \"name\": \"Album Name\",\n  \"year\": 2024,\n  \"month\": 1,\n  \"day\": 1,\n  \"genres\": [0, 1]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/titles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "titles"]
+            }
+          }
+        },
+        {
+          "name": "Create Release",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabaseJwt}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titleId\": \"00000000-0000-0000-0000-000000000000\",\n  \"releaseType\": 0,\n  \"format\": 1,\n  \"year\": 2024,\n  \"month\": 1,\n  \"day\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/releases",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "releases"]
+            }
+          }
+        },
+        {
+          "name": "Create Song",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabaseJwt}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Song Title\",\n  \"durationSeconds\": 240\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/songs",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "songs"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "User Endpoints",
+      "item": [
+        {
+          "name": "Create Rating",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabaseJwt}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"releaseId\": \"00000000-0000-0000-0000-000000000000\",\n  \"userId\": \"00000000-0000-0000-0000-000000000000\",\n  \"score\": 5,\n  \"review\": \"Great album!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ratings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ratings"]
+            }
+          }
+        },
+        {
+          "name": "Create User Collection",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{supabaseJwt}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"00000000-0000-0000-0000-000000000000\",\n  \"releaseId\": \"00000000-0000-0000-0000-000000000000\",\n  \"format\": 1,\n  \"condition\": \"Mint\",\n  \"notes\": \"Original pressing\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usercollection",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "usercollection"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sync Endpoints",
+      "item": [
+        {
+          "name": "Sync Pull",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sync/pull?since=2024-01-01T00:00:00Z",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sync", "pull"],
+              "query": [
+                {
+                  "key": "since",
+                  "value": "2024-01-01T00:00:00Z"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Sync Push",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"changes\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/sync/push",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sync", "push"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "supabaseJwt",
+      "value": ""
+    }
+  ]
+}

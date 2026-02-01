@@ -1,7 +1,47 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Home - Rockpedia</PageTitle>
 
-<h1>Hello, world!</h1>
+<h1>Welcome to Rockpedia</h1>
 
-Welcome to your new app.
+<p class="lead">Your comprehensive rock music release catalog.</p>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Browse Releases</h5>
+                <p class="card-text">Explore our collection of rock music releases including albums, EPs, singles, and compilations.</p>
+                <a href="/releases" class="btn btn-primary">View Releases</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Public Access</h5>
+                <p class="card-text">All releases are publicly viewable. Sign in to rate releases and manage your personal collection.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Multiple Formats</h5>
+                <p class="card-text">Track releases across different formats: LP, CD, Digital, Cassette, and Vinyl Singles.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-5">
+    <h2>Getting Started</h2>
+    <p>This is a Blazor WebAssembly application using Supabase for backend services. Features include:</p>
+    <ul>
+        <li>Public read access to the catalog</li>
+        <li>Admin-only write access for catalog management</li>
+        <li>User ratings and personal collection management (authenticated users)</li>
+        <li>Image upload with client-side resizing</li>
+        <li>Multiple formats per release</li>
+    </ul>
+</div>

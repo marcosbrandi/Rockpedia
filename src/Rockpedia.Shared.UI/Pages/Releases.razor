@@ -1,0 +1,72 @@
+@page "/releases"
+@using Rockpedia.Shared.Models.Entities
+@inject HttpClient Http
+
+<PageTitle>Releases - Rockpedia</PageTitle>
+
+<h1>Rock Releases</h1>
+
+<p>Browse rock music releases from the catalog.</p>
+
+@if (releases == null)
+{
+    <p><em>Loading...</em></p>
+}
+else if (!releases.Any())
+{
+    <p><em>No releases found.</em></p>
+}
+else
+{
+    <div class="row">
+        @foreach (var release in releases)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    @if (!string.IsNullOrEmpty(release.ThumbnailPath))
+                    {
+                        <img src="@release.ThumbnailPath" class="card-img-top" alt="@release.Title?.Name" />
+                    }
+                    else
+                    {
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <span class="text-white">No Cover</span>
+                        </div>
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@release.Title?.Name</h5>
+                        <p class="card-text">
+                            <strong>Artist:</strong> @release.Title?.Artist?.Name<br />
+                            <strong>Type:</strong> @release.ReleaseType<br />
+                            <strong>Format:</strong> @release.Format<br />
+                            @if (release.Year.HasValue)
+                            {
+                                <strong>Year:</strong> <text>@release.Year</text><br />
+                            }
+                        </p>
+                        <a href="/releases/@release.Id" class="btn btn-primary">View Details</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<Release>? releases;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            // In a real scenario, this would call the API
+            // For now, just initialize an empty list
+            releases = new List<Release>();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading releases: {ex.Message}");
+            releases = new List<Release>();
+        }
+    }
+}

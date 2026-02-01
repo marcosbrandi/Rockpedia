@@ -1,0 +1,121 @@
+@page "/releases/{id:guid}"
+@using Rockpedia.Shared.Models.Entities
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<PageTitle>Release Details - Rockpedia</PageTitle>
+
+@if (release == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                @if (!string.IsNullOrEmpty(release.CoverPath))
+                {
+                    <img src="@release.CoverPath" class="img-fluid" alt="@release.Title?.Name" />
+                }
+                else
+                {
+                    <div class="bg-secondary d-flex align-items-center justify-content-center" style="height: 400px;">
+                        <span class="text-white fs-3">No Cover</span>
+                    </div>
+                }
+            </div>
+            <div class="col-md-8">
+                <h1>@release.Title?.Name</h1>
+                <h3>@release.Title?.Artist?.Name</h3>
+                
+                <dl class="row mt-4">
+                    <dt class="col-sm-3">Type</dt>
+                    <dd class="col-sm-9">@release.ReleaseType</dd>
+                    
+                    <dt class="col-sm-3">Format</dt>
+                    <dd class="col-sm-9">@release.Format</dd>
+                    
+                    @if (release.Year.HasValue)
+                    {
+                        <dt class="col-sm-3">Release Date</dt>
+                        <dd class="col-sm-9">
+                            @if (release.Month.HasValue && release.Day.HasValue)
+                            {
+                                <text>@($"{release.Year}-{release.Month:D2}-{release.Day:D2}")</text>
+                            }
+                            else if (release.Month.HasValue)
+                            {
+                                <text>@($"{release.Year}-{release.Month:D2}")</text>
+                            }
+                            else
+                            {
+                                <text>@release.Year</text>
+                            }
+                        </dd>
+                    }
+                    
+                    @if (!string.IsNullOrEmpty(release.Notes))
+                    {
+                        <dt class="col-sm-3">Notes</dt>
+                        <dd class="col-sm-9">@release.Notes</dd>
+                    }
+                </dl>
+                
+                <h4 class="mt-4">Track List</h4>
+                @if (release.Tracks?.Any() == true)
+                {
+                    <ol class="list-group list-group-numbered">
+                        @foreach (var track in release.Tracks.OrderBy(t => t.TrackNumber))
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-start">
+                                <div class="ms-2 me-auto">
+                                    <div class="fw-bold">@track.Song?.Title</div>
+                                    @if (track.Song?.DurationSeconds.HasValue == true)
+                                    {
+                                        var duration = TimeSpan.FromSeconds(track.Song.DurationSeconds.Value);
+                                        <small class="text-muted">@duration.ToString(@"m\:ss")</small>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ol>
+                }
+                else
+                {
+                    <p class="text-muted">No track information available.</p>
+                }
+                
+                <div class="mt-4">
+                    <button class="btn btn-secondary" @onclick="GoBack">Back to Releases</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private Release? release;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            // In a real scenario, this would call the API
+            // For now, just show not found
+            release = null;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading release: {ex.Message}");
+        }
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/releases");
+    }
+}

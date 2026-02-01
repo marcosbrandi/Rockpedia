@@ -1,0 +1,19 @@
+using Rockpedia.Shared.Models.Enums;
+
+namespace Rockpedia.Shared.Models.Entities;
+
+public class UserCollection
+{
+    public Guid Id { get; set; }
+    public Guid UserId { get; set; }
+    public Guid ReleaseId { get; set; }
+    public Format? Format { get; set; }
+    public string? Condition { get; set; }
+    public string? Notes { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+
+    // Navigation properties
+    public virtual User User { get; set; } = null!;
+    public virtual Release Release { get; set; } = null!;
+}

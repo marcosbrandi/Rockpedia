@@ -1,5 +1,7 @@
 <Solution>
+  <Folder Name="/docs/" />
   <Folder Name="/src/">
+    <File Path="Rockpedia — Complete Implementation.md" />
     <Project Path="src/Rockpedia.Api/Rockpedia.Api.csproj" />
     <Project Path="src/Rockpedia.Shared.Models/Rockpedia.Shared.Models.csproj" />
     <Project Path="src/Rockpedia.Shared.UI/Rockpedia.Shared.UI.csproj" />

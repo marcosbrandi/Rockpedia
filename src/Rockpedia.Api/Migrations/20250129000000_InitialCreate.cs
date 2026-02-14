@@ -1,5 +1,5 @@
-﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -25,6 +25,7 @@ namespace Rockpedia.Api.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_app_users", x => x.id);
+                    table.UniqueConstraint("AK_app_users_email", x => x.email);
                 });
 
             migrationBuilder.CreateTable(
@@ -34,10 +35,10 @@ namespace Rockpedia.Api.Migrations
                     id = table.Column<Guid>(type: "uuid", nullable: false, defaultValueSql: "gen_random_uuid()"),
                     name = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
                     country = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
                     created_by = table.Column<Guid>(type: "uuid", nullable: true),
-                    updated_by = table.Column<Guid>(type: "uuid", nullable: true)
+                    updated_by = table.Column<Guid>(type: "uuid", nullable: true),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()")
                 },
                 constraints: table =>
                 {
@@ -51,10 +52,10 @@ namespace Rockpedia.Api.Migrations
                     id = table.Column<Guid>(type: "uuid", nullable: false, defaultValueSql: "gen_random_uuid()"),
                     title = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
                     duration_seconds = table.Column<int>(type: "integer", nullable: true),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
                     created_by = table.Column<Guid>(type: "uuid", nullable: true),
-                    updated_by = table.Column<Guid>(type: "uuid", nullable: true)
+                    updated_by = table.Column<Guid>(type: "uuid", nullable: true),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()")
                 },
                 constraints: table =>
                 {
@@ -72,10 +73,10 @@ namespace Rockpedia.Api.Migrations
                     month = table.Column<int>(type: "integer", nullable: true),
                     day = table.Column<int>(type: "integer", nullable: true),
                     genres = table.Column<int[]>(type: "integer[]", nullable: true),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
                     created_by = table.Column<Guid>(type: "uuid", nullable: true),
-                    updated_by = table.Column<Guid>(type: "uuid", nullable: true)
+                    updated_by = table.Column<Guid>(type: "uuid", nullable: true),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()")
                 },
                 constraints: table =>
                 {
@@ -85,39 +86,7 @@ namespace Rockpedia.Api.Migrations
                         column: x => x.artist_id,
                         principalTable: "artists",
                         principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "releases",
-                columns: table => new
-                {
-                    id = table.Column<Guid>(type: "uuid", nullable: false, defaultValueSql: "gen_random_uuid()"),
-                    title_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    release_type = table.Column<int>(type: "integer", nullable: false),
-                    year = table.Column<int>(type: "integer", nullable: true),
-                    month = table.Column<int>(type: "integer", nullable: true),
-                    day = table.Column<int>(type: "integer", nullable: true),
-                    format = table.Column<int>(type: "integer", nullable: true),
-                    cover_path = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
-                    thumbnail_path = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
-                    notes = table.Column<string>(type: "text", nullable: true),
-                    is_deleted = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
-                    deleted_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
-                    created_by = table.Column<Guid>(type: "uuid", nullable: true),
-                    updated_by = table.Column<Guid>(type: "uuid", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_releases", x => x.id);
-                    table.ForeignKey(
-                        name: "FK_releases_titles_title_id",
-                        column: x => x.title_id,
-                        principalTable: "titles",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -137,9 +106,41 @@ namespace Rockpedia.Api.Migrations
                         column: x => x.song_id,
                         principalTable: "songs",
                         principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_title_songs_titles_title_id",
+                        column: x => x.title_id,
+                        principalTable: "titles",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "releases",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(type: "uuid", nullable: false, defaultValueSql: "gen_random_uuid()"),
+                    title_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    release_type = table.Column<int>(type: "integer", nullable: false),
+                    year = table.Column<int>(type: "integer", nullable: true),
+                    month = table.Column<int>(type: "integer", nullable: true),
+                    day = table.Column<int>(type: "integer", nullable: true),
+                    format = table.Column<int>(type: "integer", nullable: false),
+                    cover_path = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
+                    thumbnail_path = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
+                    notes = table.Column<string>(type: "text", nullable: true),
+                    is_deleted = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
+                    deleted_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    created_by = table.Column<Guid>(type: "uuid", nullable: true),
+                    updated_by = table.Column<Guid>(type: "uuid", nullable: true),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_releases", x => x.id);
+                    table.ForeignKey(
+                        name: "FK_releases_titles_title_id",
                         column: x => x.title_id,
                         principalTable: "titles",
                         principalColumn: "id",
@@ -161,6 +162,7 @@ namespace Rockpedia.Api.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ratings", x => x.id);
+                    table.UniqueConstraint("AK_ratings_release_id_user_id", x => new { x.release_id, x.user_id });
                     table.ForeignKey(
                         name: "FK_ratings_app_users_user_id",
                         column: x => x.user_id,
@@ -184,10 +186,10 @@ namespace Rockpedia.Api.Migrations
                     song_id = table.Column<Guid>(type: "uuid", nullable: false),
                     track_number = table.Column<int>(type: "integer", nullable: true),
                     notes = table.Column<string>(type: "text", nullable: true),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
                     created_by = table.Column<Guid>(type: "uuid", nullable: true),
-                    updated_by = table.Column<Guid>(type: "uuid", nullable: true)
+                    updated_by = table.Column<Guid>(type: "uuid", nullable: true),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()")
                 },
                 constraints: table =>
                 {
@@ -203,7 +205,7 @@ namespace Rockpedia.Api.Migrations
                         column: x => x.song_id,
                         principalTable: "songs",
                         principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -214,7 +216,7 @@ namespace Rockpedia.Api.Migrations
                     user_id = table.Column<Guid>(type: "uuid", nullable: false),
                     release_id = table.Column<Guid>(type: "uuid", nullable: false),
                     format = table.Column<int>(type: "integer", nullable: true),
-                    condition = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    condition = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
                     notes = table.Column<string>(type: "text", nullable: true),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
                     updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()")
@@ -305,19 +307,19 @@ namespace Rockpedia.Api.Migrations
                 name: "user_collections");
 
             migrationBuilder.DropTable(
-                name: "songs");
-
-            migrationBuilder.DropTable(
-                name: "app_users");
-
-            migrationBuilder.DropTable(
                 name: "releases");
+
+            migrationBuilder.DropTable(
+                name: "songs");
 
             migrationBuilder.DropTable(
                 name: "titles");
 
             migrationBuilder.DropTable(
                 name: "artists");
+
+            migrationBuilder.DropTable(
+                name: "app_users");
         }
     }
 }

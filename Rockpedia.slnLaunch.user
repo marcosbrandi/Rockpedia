@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "src\\Rockpedia.Api\\Rockpedia.Api.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "src\\Rockpedia.Web\\Rockpedia.Web.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

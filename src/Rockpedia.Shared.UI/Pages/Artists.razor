@@ -1,0 +1,216 @@
+@page "/artists"
+@using System.Net.Http.Json
+@using Rockpedia.Shared.Models.Entities
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<PageTitle>Artists - Rockpedia</PageTitle>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Artists</h1>
+        <button class="btn btn-primary" @onclick="ShowCreateForm">Add New Artist</button>
+    </div>
+
+    @if (showCreateForm)
+    {
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">New Artist</h5>
+                <div class="mb-3">
+                    <label class="form-label">Artist Name</label>
+                    <input type="text" class="form-control" @bind="newArtist.Name" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Country</label>
+                    <input type="text" class="form-control" @bind="newArtist.Country" />
+                </div>
+                <button class="btn btn-success" @onclick="CreateArtist">Save</button>
+                <button class="btn btn-secondary" @onclick="CancelCreate">Cancel</button>
+            </div>
+        </div>
+    }
+
+    @if (artists == null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else if (!artists.Any())
+    {
+        <p><em>No artists found.</em></p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Country</th>
+                        <th>Titles</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var artist in artists)
+                    {
+                        <tr>
+                            <td>@artist.Name</td>
+                            <td>@artist.Country</td>
+                            <td>@(artist.Titles?.Count ?? 0)</td>
+                            <td>
+                                <button class="btn btn-sm btn-info" @onclick="() => EditArtist(artist)">Edit</button>
+                                <button class="btn btn-sm btn-danger" @onclick="() => DeleteArtist(artist.Id)">Delete</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (editingArtist != null)
+    {
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5 class="card-title">Edit Artist</h5>
+                <div class="mb-3">
+                    <label class="form-label">Artist Name</label>
+                    <input type="text" class="form-control" @bind="editingArtist.Name" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Country</label>
+                    <input type="text" class="form-control" @bind="editingArtist.Country" />
+                </div>
+                <button class="btn btn-success" @onclick="UpdateArtist">Save Changes</button>
+                <button class="btn btn-secondary" @onclick="CancelEdit">Cancel</button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<Artist>? artists;
+    private Artist newArtist = new();
+    private Artist? editingArtist;
+    private bool showCreateForm;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadArtists();
+    }
+
+    private async Task LoadArtists()
+    {
+        try
+        {
+            artists = await Http.GetFromJsonAsync<List<Artist>>("/api/artists");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading artists: {ex.Message}");
+            artists = new List<Artist>();
+        }
+    }
+
+    private void ShowCreateForm()
+    {
+        showCreateForm = true;
+        newArtist = new();
+    }
+
+    private void CancelCreate()
+    {
+        showCreateForm = false;
+        newArtist = new();
+    }
+
+    private async Task CreateArtist()
+    {
+        try
+        {
+            var response = await Http.PostAsJsonAsync("/api/artists", newArtist);
+            if (response.IsSuccessStatusCode)
+            {
+                showCreateForm = false;
+                newArtist = new();
+                await LoadArtists();
+            }
+            else
+            {
+                Console.WriteLine($"Error creating artist: {response.StatusCode} - {await response.Content.ReadAsStringAsync()}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error creating artist: {ex.Message}");
+        }
+    }
+
+    private void EditArtist(Artist artist)
+    {
+        editingArtist = new()
+        {
+            Id = artist.Id,
+            Name = artist.Name,
+            Country = artist.Country
+        };
+    }
+
+    private void CancelEdit()
+    {
+        editingArtist = null;
+    }
+
+    private async Task UpdateArtist()
+    {
+        if (editingArtist != null)
+        {
+            try
+            {
+                var response = await Http.PutAsJsonAsync($"/api/artists/{editingArtist.Id}", editingArtist);
+                if (response.IsSuccessStatusCode)
+                {
+                    editingArtist = null;
+                    await LoadArtists();
+                }
+                else
+                {
+                    Console.WriteLine($"Error updating artist: {response.StatusCode} - {await response.Content.ReadAsStringAsync()}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error updating artist: {ex.Message}");
+            }
+        }
+    }
+
+    private async Task DeleteArtist(Guid id)
+    {
+        if (await ConfirmDelete("Are you sure you want to delete this artist?"))
+        {
+            try
+            {
+                var response = await Http.DeleteAsync($"/api/artists/{id}");
+                if (response.IsSuccessStatusCode)
+                {
+                    await LoadArtists();
+                }
+                else
+                {
+                    Console.WriteLine($"Error deleting artist: {response.StatusCode}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error deleting artist: {ex.Message}");
+            }
+        }
+    }
+
+    private async Task<bool> ConfirmDelete(string message)
+    {
+        return await Task.FromResult(true);
+    }
+}

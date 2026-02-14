@@ -15,14 +15,15 @@ if (!string.IsNullOrEmpty(connectionString))
         options.UseNpgsql(connectionString));
 }
 
-// Add CORS
+// Add CORS - Allow Blazor Web app to call API
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
     {
-        policy.AllowAnyOrigin()
+        policy.WithOrigins("https://localhost:7178", "http://localhost:7178")
               .AllowAnyMethod()
-              .AllowAnyHeader();
+              .AllowAnyHeader()
+              .AllowCredentials();
     });
 });
 
@@ -34,8 +35,8 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
 app.UseCors();
+app.UseHttpsRedirection();
 
 // Check for seed command
 var commandLineArgs = Environment.GetCommandLineArgs();

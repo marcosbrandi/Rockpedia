@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.Extensions.Configuration;
 
 namespace Rockpedia.Api.Data;
 
@@ -7,12 +8,20 @@ public class RockpediaDbContextFactory : IDesignTimeDbContextFactory<RockpediaDb
 {
     public RockpediaDbContext CreateDbContext(string[] args)
     {
-        var optionsBuilder = new DbContextOptionsBuilder<RockpediaDbContext>();
+        var configuration = new ConfigurationBuilder()
+            .SetBasePath(Directory.GetCurrentDirectory())
+            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+            .AddJsonFile("appsettings.Development.json", optional: true, reloadOnChange: true)
+            .AddUserSecrets<Program>(optional: true)
+            .AddEnvironmentVariables()
+            .Build();
+
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
         
-        // Use a placeholder connection string for migrations
-        // The actual connection will be provided via user-secrets at runtime
-        optionsBuilder.UseNpgsql("Host=localhost;Database=rockpedia;Username=postgres;Password=postgres");
+        var optionsBuilder = new DbContextOptionsBuilder<RockpediaDbContext>();
+        optionsBuilder.UseNpgsql(connectionString);
 
         return new RockpediaDbContext(optionsBuilder.Options);
     }
 }
+

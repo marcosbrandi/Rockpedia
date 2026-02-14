@@ -48,6 +48,14 @@ CodeCoverage/
 [Tt]est[Rr]esult*/
 [Bb]uild[Ll]og.*
 
+# Visual Studio cache/options directory
+.vs/
+
+# Visual Studio Code
+.vscode/
+
+
+
 # NUnit
 *.VisualState.xml
 TestResult.xml

@@ -122,3 +122,76 @@ The existing EF schema, migration and seed data are useful references. They are 
 - edition and credit modeling.
 
 No production data migration or schema application is authorized by this document.
+
+
+## 8. Person–Artist relationship lifecycle
+
+The initial **“Solo Artist?”** checkbox workflow is the accepted creation interaction, not a complete lifecycle-management design.
+
+The following operations must be considered in a future administrator UI and application-use-case design:
+
+| Operation | Meaning | Current status |
+|---|---|---|
+| Create linked solo Artist | Create Person and individual Artist together; assign Person.ArtistId | Baseline |
+| Associate an existing Artist | Link a Person to an already cataloged individual Artist without creating a duplicate | Future design |
+| Unlink | Clear Person.ArtistId while preserving both records | Proposed safeguard |
+| Replace association | Point Person to a different Artist, preserving the old Artist and its catalog references | Future design |
+| Rename Artist | Change the public/catalog name of the same Artist identity | Separate operation; semantics to validate |
+| Delete Artist | Remove an Artist record only after dependency and historical-reference checks | Open lifecycle policy |
+
+Unlinking, replacing, renaming and deleting are different operations and must not be implemented as interchangeable checkbox side effects. Clearing the checkbox must not cascade-delete the Artist. An Artist may be referenced by Titles, memberships or credits. Replacing a Person's linked Artist must not silently reassign those references.
+
+The exact UI, authorization, validation, audit and dependency rules remain open. This lifecycle is a required future design topic, not a claim that all operations are already implemented or fully specified.
+
+## 9. Minimum conceptual model and relationship boundaries
+
+The following is the current target vocabulary. It describes domain concepts, not final table names or EF Core mappings.
+
+| Concept | Responsibility | Relationship rule |
+|---|---|---|
+| Artist | Catalog-facing musical identity: band, solo identity or musical project | Owns catalog-facing name; may be linked to People, Titles and credits |
+| Person | Human identity involved in music | Has BirthName; optional direct ArtistId for one individual/solo identity |
+| ArtistMembership (provisional) | Person's membership in an Artist, especially a band | Separate Person–Artist association; never encoded in Person.ArtistId |
+| Credit (conceptual) | Specific contribution by a Person or Artist | Separate from membership and solo identity; exact relational design remains open |
+| Title | Canonical catalog item such as album, single or EP | Has one or more credited Artists once collaboration rules are defined |
+| Song | Catalog song identity | Used by canonical song lists and/or release tracks; composition-versus-recording semantics remain open |
+| TitleSong | Canonical/default song sequence for a Title | Independent ordered association |
+| Release | Concrete publication/edition of a Title | Belongs to one Title; carries edition-specific metadata |
+| Track | Placement of a song/recording on a Release | Independent ordered association |
+| Rating | Current user's numeric vote | One score from 1 to 5; target identity remains open |
+| CollectionEntry (current source name: UserCollection) | Membership of an encyclopedia album in a user's personal catalog | Independent of Rating; target identity remains open |
+| ApplicationUser | Rockpedia-local profile and authorization context | Linked to validated Credentials issuer/subject; owns ratings and collection entries |
+| Genre | Controlled catalog classification | Relationship cardinality and taxonomy require a separate decision |
+| Source/Evidence (proposed) | Provenance for researched catalog facts | Recommended for biographical, membership and discographical assertions; scope open |
+
+The model must not introduce a generic polymorphic EntityType + EntityId foreign-key substitute for Artist/Person credits unless referential integrity is explicitly solved. Prefer explicit foreign keys or a normalized credited-party design with enforceable references.
+
+## 10. Domain invariants to carry into application design
+
+- A Person is a human identity; an Artist is a musical identity. Neither is a subtype of the other.
+- Person.BirthName is the person's name at birth. The public name of a linked solo identity is stored once in Artist.Name.
+- Person.ArtistId is optional and identifies only that Person's directly linked individual/solo Artist identity. It is not band membership or a work credit.
+- The same Person may have a linked solo Artist identity and participate in multiple bands.
+- Membership and specific credits are separate concepts.
+- A Title is not a Release. A Release must belong to one Title.
+- TitleSong and Track are separate ordered associations; changing a canonical list must not silently rewrite edition tracklists.
+- Rating and collection membership are independent user actions.
+- Ratings are restricted to the product-eligible Title types (album, single and EP); the precise Title/Release target is still open.
+- Collection selection is restricted by the current product baseline to albums; the precise Title/Release target is still open.
+- Only administrators may create, edit or delete encyclopedia data. A registered user may manage only their own ratings and collection.
+- User identity and ownership are derived server-side from the validated Credentials subject and local profile, never trusted from a client-supplied UserId.
+- Deleting catalog records must not accidentally delete or orphan user ratings/collection entries or historical credits/memberships.
+
+## 11. Minimum first-release scope versus deferred depth
+
+Recommended minimum scope for the first catalog implementation:
+
+- Artist and Person identities with the accepted direct solo-identity relationship.
+- A simple, explicit ArtistMembership association for band membership, with no assumption that all guest/session/touring contributions are memberships.
+- Title, Song, TitleSong, Release and Track, preserving their separate identities.
+- Numeric Rating only; no written review.
+- A simple personal album collection, without physical-copy inventory, condition or multiple-copy management.
+- Administrator-only catalog maintenance and public read access.
+- Provenance fields or source references for researched facts where feasible.
+
+Do not silently add a full Recording entity, detailed pressing/medium inventory, complex temporal lineups, rich biography system, review moderation, offline synchronization or community editing to the first schema. These remain refinements requiring evidence and scope decisions.

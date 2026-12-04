@@ -1,0 +1,183 @@
+# Target architecture
+
+## 1. Purpose and scope
+
+The repository consolidates useful domain concepts, engineering patterns and reusable implementation ideas from:
+
+- `RockLib-V1`
+- `RockLibNew`
+- `RockLibV2`
+- `Rockpedia`
+
+This is a deliberate redesign, not a mechanical merge. Existing code is reference material. It must be reviewed against the target decisions before reuse.
+
+The repository remains named `Rockpedia` for now. **Open:** the final solution, product and namespace naming should be settled before the first application scaffold is generated.
+
+## 2. Accepted platform decisions
+
+| Area | Decision | Status |
+|---|---|---|
+| Runtime | .NET 11 / C# 15 | Accepted |
+| Backend | ASP.NET Core Minimal API | Accepted |
+| Data store | PostgreSQL with EF Core | Accepted |
+| Application shape | Modular monolith, organized by vertical slices | Accepted |
+| Frontend | Blazor WebAssembly, published as static assets on GitHub Pages | Accepted |
+| Backend hosting | Dockerized API on the planned VPS | Accepted |
+| Local orchestration | .NET Aspire for local development only | Accepted |
+| Production orchestration | Docker Compose on the VPS; Aspire is not a production dependency | Accepted |
+| Container registry | GitHub Container Registry (GHCR) | Accepted |
+| CI/CD | GitHub Actions; static frontend deployment and immutable backend image publishing/deployment | Accepted |
+| Identity | Separate Credentials service/project; no independent Rockpedia authentication implementation | Accepted |
+| Database isolation | Separate database and database user per application on the shared PostgreSQL server | Accepted |
+
+The VPS is a planned shared hosting target based on the AI-Gateway deployment approach. This document does not imply that the VPS has been provisioned or that production deployment is operational.
+
+## 3. Logical solution boundaries
+
+The following is a logical boundary map, not a mandate to create one project per box. Project count should remain proportional to actual dependency and deployment boundaries.
+
+```mermaid
+flowchart TB
+    Web[Blazor WebAssembly]
+    UI[Reusable Razor UI]
+    Contracts[Application Contracts]
+    API[ASP.NET Core Minimal API]
+    App[Application / Vertical Slices]
+    Domain[Domain Model]
+    Infra[Infrastructure]
+    DB[(PostgreSQL)]
+    Credentials[Credentials - external identity provider]
+
+    Web --> UI
+    Web --> Contracts
+    Web -->|HTTPS / OIDC client| Credentials
+    Web -->|HTTPS API| API
+    API --> App
+    App --> Domain
+    App --> Contracts
+    API --> Infra
+    Infra --> Domain
+    Infra --> DB
+    API -->|JWT validation / metadata| Credentials
+```
+
+### Responsibilities
+
+- **Domain:** business concepts, invariants and domain behavior. No ASP.NET Core, EF Core, Blazor or provider SDK dependencies.
+- **Application:** use cases, orchestration, validation, authorization requirements and application-facing ports. Organized by feature/vertical slice.
+- **Contracts:** explicit request/response contracts shared at API boundaries where useful. Do not expose EF entities as public API models.
+- **Infrastructure:** EF Core persistence, PostgreSQL mappings and external adapters. Implement application ports.
+- **API:** HTTP composition root, endpoint mapping, authentication/authorization integration, dependency registration and middleware.
+- **Web:** navigation, page composition, presentation state and API client usage.
+- **Reusable UI:** Razor components and styling that can be hosted by Blazor WebAssembly and later Blazor Hybrid. Platform-specific capabilities must be behind abstractions/adapters.
+
+A separate project is justified when it protects a meaningful dependency boundary or supports independent reuse. Do not create projects merely to mirror this diagram.
+
+## 4. Frontend and future MAUI reuse
+
+The initial client is Blazor WebAssembly and is deployed as static files to GitHub Pages.
+
+A future MAUI client may reuse Razor components through Blazor Hybrid. This is **UI reuse across Blazor hosts**, not a claim that Razor components are native MAUI controls. Application contracts, validation rules and non-UI services should remain independent of Blazor so a future native MAUI UI remains possible.
+
+Avoid putting business logic, persistence, device APIs or platform-specific behavior directly into Razor components. JavaScript interop should be limited to browser capabilities that cannot reasonably be accessed through supported .NET APIs or a small isolated adapter.
+
+## 5. Backend and persistence
+
+- PostgreSQL is the application database.
+- EF Core owns relational persistence and migrations.
+- The API is the only runtime component that accesses the server database directly.
+- Use explicit DTOs/contracts at the HTTP boundary; do not serialize tracked EF entities directly.
+- Keep migrations versioned with the persistence implementation.
+- Do not apply migrations to a production database automatically until a deliberate deployment policy and rollback/recovery procedure exist.
+- Each application uses its own database and database user, even when several applications share one PostgreSQL server.
+- No Supabase dependency is planned for the VPS-hosted target.
+
+## 6. Identity and authorization boundary
+
+Credentials is a separate identity platform and deployment lifecycle.
+
+- Credentials authenticates users and provides standards-based identity tokens.
+- Rockpedia maintains its own local application profile keyed by the stable external subject.
+- Rockpedia owns its own roles, permissions, collection ownership and catalog authorization rules.
+- Credentials does not own Rockpedia business roles or catalog permissions.
+- Do not copy the existing RockLib-V1 local password/JWT implementation or add another independent login system.
+- OIDC/OAuth integration is a later milestone. Until then, avoid implementing production authentication or treating unauthenticated write endpoints as secure.
+
+The consuming API must validate issuer, audience, signature, expiry and required scopes/claims. Authorization remains local to the application.
+
+## 7. Application design conventions
+
+### Preferred
+
+- Vertical slices organized around business capabilities.
+- Small, explicit endpoint modules grouped by feature.
+- Application handlers/use cases when they make a workflow independently testable.
+- Explicit result/error contracts for expected business failures.
+- FluentValidation or equivalent boundary validation where it adds value.
+- Constructor injection and explicit composition.
+- Async APIs with cancellation-token propagation.
+- Tests for domain invariants and application use cases.
+- Small `Program.cs`; move service registration and endpoint mapping into focused extension modules where appropriate.
+
+### Avoid
+
+- A large all-in-one `Program.cs` or one giant endpoint file.
+- Controllers; the accepted backend style is Minimal API.
+- Generic repository/unit-of-work abstractions added without a demonstrated need.
+- Reflection-based auto-registration when explicit registration is simpler and more discoverable.
+- Returning EF entities directly from endpoints.
+- UI components coupled to a particular host or device API.
+- JavaScript as a default implementation choice.
+- Catch-and-retry loops that hide root causes or rebuild repeatedly without analyzing the broader impact.
+- Microservices for capabilities that belong in this modular monolith.
+
+Patterns from RockLibV2 (handlers, decorators, result types, endpoint modules) are candidates, not mandatory infrastructure. Adopt only the smallest useful form and correct known flaws before reuse.
+
+## 8. Runtime topology
+
+### Local development
+
+- Aspire starts the API and a local PostgreSQL resource/container.
+- The frontend may run as a separate local process.
+- Aspire is a development orchestrator and dashboard, not a production hosting requirement.
+
+### Production target
+
+```mermaid
+flowchart TB
+    Browser[User browser]
+    Pages[GitHub Pages - static Blazor WASM]
+    VPS[VPS]
+    Proxy[Reverse proxy / HTTPS]
+    API[Rockpedia API container]
+    PG[(PostgreSQL service)]
+    GHCR[GHCR image]
+    Actions[GitHub Actions]
+
+    Browser --> Pages
+    Browser -->|HTTPS API requests| Proxy
+    Proxy --> API
+    API --> PG
+    Actions -->|Build and publish immutable image| GHCR
+    Actions -->|Deploy selected image tag| VPS
+    GHCR --> VPS
+```
+
+The exact reverse-proxy, TLS, backup and recovery implementation is a later deployment design task and must follow the validated AI-Gateway pattern. Do not assume the VPS is currently online.
+
+## 9. Delivery stages
+
+1. **Architecture foundation (current):** assess sources, define boundaries and preserve the domain model.
+2. **Domain and application design:** refine entities, invariants, API contracts and vertical slices.
+3. **Solution scaffold:** create the .NET 11 solution and projects, package centralization, analyzers and tests.
+4. **First vertical slice:** implement a narrow end-to-end catalog use case.
+5. **Frontend integration:** establish reusable UI and API client boundaries.
+6. **Credentials integration:** only after the separate Credentials project has a validated OIDC contract.
+7. **Deployment foundation:** adapt the AI-Gateway Docker/GHCR/VPS pattern.
+8. **Production validation:** secrets, real external services, HTTPS, migrations, backups/restore, observability and rollback.
+
+## 10. Validation policy
+
+Local structural/build validation should be performed as soon as the implementation exists. Checks requiring external credentials, provider accounts, a provisioned VPS, production secrets or real production services belong to a clearly identified final validation stage.
+
+A green build is not evidence that authentication, production deployment, backup recovery or external integrations work. Report each validation category separately.

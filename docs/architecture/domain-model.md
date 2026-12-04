@@ -16,8 +16,8 @@ The current Rockpedia model contains the right foundational distinction between 
 | TitleSong | A song's position in the canonical/default song list for a Title | Joins Title and Song; carries ordering and notes |
 | Release | A concrete edition/publication of a Title; e.g. a particular CD, LP or digital edition | Belongs to one Title; has its own Tracks |
 | Track | A song's appearance and position on a specific Release | Joins Release and Song; carries edition-specific ordering and notes |
-| Rating | A user's 1–5 vote for an eligible encyclopedia item (album, single or EP) | Current source schema points to one Release; the final target (canonical Title vs concrete Release) is **Open** |
-| UserCollection | A user's personal selection of an encyclopedia album | Current source schema points to one Release; the initial product concept is album-level personal catalog/collection |
+| Rating | A user's 1–5 vote for an eligible encyclopedia item (album, single or EP) | Current source schema points to one Release; unique per (Release, User); final target (canonical Title vs concrete Release) is **Open** |
+| UserCollection | A user's personal selection of an encyclopedia album | Current source schema points to one Release; no collection-entry uniqueness rule found; target (canonical Title vs concrete Release) is **Open** |
 
 | ApplicationUser | Rockpedia-local profile and authorization identity | Maps to a stable subject issued by Credentials |
 
@@ -90,7 +90,7 @@ The existing EF schema, migration and seed data are useful references. They are 
 - required/optional values;
 - cascade/restrict behavior;
 - ordering uniqueness for TitleSong and Track;
-- rating uniqueness and score range;
+- rating uniqueness at the intended product identity level (the source currently has a unique (ReleaseId, UserId) index) and score range;
 - collection duplicate policy;
 - audit fields and actor identity;
 - concurrency behavior;

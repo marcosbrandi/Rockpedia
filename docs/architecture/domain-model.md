@@ -55,6 +55,7 @@ flowchart TB
 - Person stores **BirthName** (nome de nascimento).
 - A person's individual/solo public or stage name is stored once, as `Artist.Name` on the Artist record referenced by optional `Person.ArtistId`; there is no duplicate `Person.ArtistName` field.
 - A solo performer's Person record may point through optional `Person.ArtistId` to a separate Artist record representing that person's individual/solo identity. This is a direct foreign-key relationship, not a generic membership or credit relationship.
+- In the Person create/edit UI, a **“Solo Artist?”** checkbox expresses whether the Person has that linked individual Artist identity. When checked for a Person without one, the form requires an artist/public name, creates the Artist automatically, and assigns its new Id to `Person.ArtistId` in the same transaction as the Person save. The artist name is stored only in `Artist.Name`.
 - A Title has one primary credited Artist in the current model.
 - Person is part of the product baseline and must be connected to documented involvement in music.
 - A solo artist is still an Artist identity, linked to the Person who performs under that identity; Person and Artist are not mutually exclusive or interchangeable.
@@ -67,6 +68,14 @@ flowchart TB
 - A Title can have Releases in different formats and editions.
 - Ratings and collection entries belong to the local application user, not to Credentials.
 - Release-specific date fields may override/fill more precise publication data than the Title-level date.
+
+### Person form behavior
+
+- The checkbox is checked when `Person.ArtistId` is populated and unchecked when it is null.
+- When checked, show a required artist/public-name field. For a new link, use it to create the Artist; for an existing link, edit the linked `Artist.Name`.
+- Creating the Person, creating the linked Artist and assigning `Person.ArtistId` must be one atomic transaction. A failure must not leave a partially created Person or Artist.
+- Unchecking an existing Person must not hard-delete the linked Artist automatically. It may be referenced by titles, credits or other catalog records. Unlinking and deleting are separate operations; deletion requires its own reference/integrity checks.
+- The server-side use case must enforce these rules; the checkbox is a UI representation, not the integrity boundary.
 
 ### Product-alignment decisions (must be resolved before implementation)
 

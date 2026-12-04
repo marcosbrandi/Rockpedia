@@ -88,7 +88,7 @@ Avoid putting business logic, persistence, device APIs or platform-specific beha
 
 - Do not write, add, or depend on custom JavaScript for Rockpedia features.
 - Prefer Blazor/.NET APIs and MudBlazor components for browser interaction and UI behavior.
-- Review third-party component behavior as well as application code: a component that internally requires JavaScript interop is not automatically exempt from this policy.
+- Review third-party component behavior as well as application code: a component that internally requires JavaScript interop is not automatically exempt from this policy. MudBlazor itself uses JavaScript for a limited set of capabilities and its standard installation includes a JavaScript asset; verify each selected component and avoid loading/invoking that asset unless the selected functionality requires an approved exception.
 - If a required capability has no viable Blazor/.NET alternative, document the limitation, evaluate the smallest isolated exception and its maintenance/security impact, and obtain explicit owner approval before adopting it.
 - Do not introduce JavaScript merely for convenience, animation, charts, DOM manipulation or a workaround for an avoidable component choice.
 

@@ -16,7 +16,7 @@ Use a modular monolith with vertical slices. Keep the number of projects small a
 | `Rockpedia.Infrastructure` | EF Core mappings, PostgreSQL persistence, external adapters | Domain + Application abstractions | Web UI |
 | `Rockpedia.Api` | Minimal API composition, endpoint modules, auth integration and dependency wiring | Application + Infrastructure + Contracts | UI implementation |
 | `Rockpedia.Web` | Blazor WASM host, routing, pages, API client and browser-specific adapters | Contracts + reusable UI | EF Core, database, domain persistence implementation |
-| `Rockpedia.Shared.UI` | Reusable Razor components/design system | UI-safe contracts and presentation abstractions | API host, DbContext, server-only services |
+| `Rockpedia.Shared.UI` | Reusable Razor components/design system using MudBlazor where appropriate | UI-safe contracts and presentation abstractions | API host, DbContext, server-only services |
 | `Rockpedia.AppHost` | Local Aspire orchestration | Aspire packages and project references needed to launch local services | Runtime dependency from production API |
 
 This is the initial proposed split. If a separate project adds no meaningful boundary, keep that responsibility in the nearest existing project. In particular, do not create a separate project for every feature or every cross-cutting abstraction.
@@ -35,7 +35,16 @@ The existing `Rockpedia.Shared.Models` project should not automatically remain a
 
 Do not create circular references. Do not make Contracts a dumping ground for domain entities.
 
-## 4. Vertical slices
+## 4. UI standards and initial home page
+
+- MudBlazor is the standard component library for the Blazor UI. Prefer its components over custom controls when they meet the requirement.
+- The home page is a Rockpedia catalog-statistics dashboard.
+- Dashboard cards, charts or tables should support drill-down into the records represented by the selected statistic, preserving relevant filters/context.
+- Statistics and aggregations are computed by API/database queries, not by downloading the full catalog to the browser.
+- Avoid JavaScript entirely. Use Blazor/.NET and MudBlazor capabilities. A component's internal JavaScript dependency must also be reviewed; no exception is automatic. If a required capability cannot reasonably be implemented in Blazor/.NET, document alternatives and request explicit approval before introducing the smallest isolated JavaScript dependency.
+- Dashboard metrics are not frozen here; define them after the catalog domain and seed/data shape are understood.
+
+## 5. Vertical slices
 
 Organize feature code by capability rather than by technical layer alone. A feature may contain its endpoint, request/response contract, handler, validator and tests in a coherent folder while still respecting project boundaries.
 
@@ -55,7 +64,7 @@ Initial capability groups:
 
 The capability groups are organizational boundaries, not separate services.
 
-## 5. First vertical slice recommendation
+## 6. First vertical slice recommendation
 
 **Proposed first slice: read-only Artist search and Artist detail with related Titles.**
 
@@ -78,7 +87,7 @@ Acceptance criteria:
 
 This slice remains a proposal until the domain and project scaffold are reviewed. Do not start implementation of later capabilities as part of this first slice.
 
-## 6. Quality gates before scaffold
+## 7. Quality gates before scaffold
 
 - All project root namespaces start with `Rockpedia`.
 - Target framework and package versions are centrally aligned to .NET 11.

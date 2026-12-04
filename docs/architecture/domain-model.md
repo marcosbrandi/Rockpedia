@@ -11,7 +11,7 @@ The current Rockpedia model contains the right foundational distinction between 
 | Concept | Meaning | Key relationships |
 |---|---|---|
 | Artist | Public/credited musical identity: band, solo act, stage name or other musical project | Has many Titles; linked to zero or more People through explicit person–artist relationships and credits |
-| Person | Individual human being involved in creating or performing music; records BirthName and optional ArtistName | Optional `ArtistId` points to that person's individual/solo Artist identity; band participation and specific credits are modeled separately |
+| Person | Individual human being involved in creating or performing music; records BirthName | Optional `ArtistId` points to that person's individual/solo Artist identity; its public name is stored in `Artist.Name`; band participation and specific credits are separate |
 | Song | Canonical song/composition recording reference used by the catalog | Appears in TitleSong and Track |
 | Title | Canonical named work associated with one primary Artist; e.g. an album, EP or single as a catalog title | Has a default TitleSong list and may have many Releases |
 | TitleSong | A song's position in the canonical/default song list for a Title | Joins Title and Song; carries ordering and notes |
@@ -52,8 +52,8 @@ flowchart TB
 
 ### Accepted baseline
 
-- Person stores **BirthName** (nome de nascimento) and **ArtistName** (nome artístico); ArtistName is optional when the person has no distinct artist name.
-- Person.ArtistName describes the person's individual public/stage name; it is not the same as Artist.Name, which identifies a band, solo act or other musical act in the catalog.
+- Person stores **BirthName** (nome de nascimento).
+- A person's individual/solo public or stage name is stored once, as `Artist.Name` on the Artist record referenced by optional `Person.ArtistId`; there is no duplicate `Person.ArtistName` field.
 - A solo performer's Person record may point through optional `Person.ArtistId` to a separate Artist record representing that person's individual/solo identity. This is a direct foreign-key relationship, not a generic membership or credit relationship.
 - A Title has one primary credited Artist in the current model.
 - Person is part of the product baseline and must be connected to documented involvement in music.
@@ -77,7 +77,7 @@ flowchart TB
 ### Proposed refinements (require domain review before implementation)
 
 - Replace the current year/month/day triplets with a carefully defined date/precision value or nullable date fields plus explicit precision, rather than allowing invalid combinations such as month 15.
-- Define other Person metadata and the band-membership association. BirthName and optional ArtistName are accepted fields; optional `Person.ArtistId` directly identifies the person's individual/solo Artist identity. Keep this separate from band membership and work-specific credits. Detailed biographies and historical lineup timelines may be phased later.
+- Define other Person metadata and the band-membership association. `BirthName` and optional `Person.ArtistId` are the baseline; the individual artist name comes from the linked `Artist.Name`. Keep this separate from band membership and work-specific credits. Detailed biographies and historical lineup timelines may be phased later.
 - Model multi-artist credits explicitly if compilation, collaborations or split releases need them. Do not overload the single `ArtistId` field.
 - Decide whether Song represents a composition, a recording, or a trackable song identity. If different recordings/versions matter, introduce a separate Recording concept rather than conflating them.
 - Define release edition identity: format alone may not distinguish pressing, country, label, catalog number, remaster, reissue or version.
@@ -86,7 +86,7 @@ flowchart TB
 
 ## 5. RockLib-V1 person concept
 
-RockLib-V1 contains a small `Person` model with display name, real name, birth date/place and death place. Its display/real-name fields are useful prior art, but the target semantics are now explicitly BirthName and optional ArtistName. This is a partial starting point for the Person concept required by the product baseline, but it lacks relationships/credits. Person must not be merged into Artist: a Person is a human being, while Artist is the public musical identity. A solo performer therefore has both a Person record and a linked solo Artist record; a band is an Artist linked to its participating People. One Person can participate in a band and also perform under a separate solo Artist identity.
+RockLib-V1 contains a small `Person` model with display name, real name, birth date/place and death place. Its display/real-name fields are useful prior art, but the target semantics are now explicitly BirthName plus an optional link to the person's individual Artist identity. This is a partial starting point for the Person concept required by the product baseline, but it lacks relationships/credits. Person must not be merged into Artist: a Person is a human being, while Artist is the public musical identity. A solo performer therefore has both a Person record and a linked solo Artist record; a band is an Artist linked to its participating People. One Person can participate in a band and also perform under a separate solo Artist identity.
 
 ## 6. Application identity and user data
 

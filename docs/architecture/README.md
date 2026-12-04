@@ -16,6 +16,7 @@ This directory records the target architecture for the consolidated RockLib/Rock
 - [Proposed domain entity catalog](domain-entity-catalog.md) — candidate attributes and invariants for the first-release domain concepts, separate from persistence mappings.
 - [Domain closure proposal](domain-closure-proposal.md) — consolidated recommended first-release model, source-derived constraints, proposed defaults and the remaining owner decisions required before schema design.
 - [Domain model](domain-model.md) — the canonical music-catalog concepts and their relationships.
+- [Artist membership and musical credits](artist-membership-and-credits.md) — separates solo identity, band membership and work-specific contributions; compares relational persistence options.
 - [Product workflows and capability mapping](product-workflows.md) — visitor, registered-user and administrator journeys, source gaps, dashboard drill-down and unresolved product decisions.
 - [Product concept assessment](product-concept-assessment.md) — the owner-defined Rockpedia product baseline, user capabilities and deferred scope.
 - [Source capability assessment](source-capability-assessment.md) — what each source repository actually implements, its gaps against the baseline and additional ideas already present.

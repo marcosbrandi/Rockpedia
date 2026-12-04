@@ -15,7 +15,7 @@ Rockpedia's initial frontend is Blazor WebAssembly. The product owner has specif
 3. Dashboard statistics must support **drill-down** into the records represented by a selected statistic or breakdown.
 4. Compute aggregates through purpose-built API/database queries. Do not download the entire catalog to the browser for aggregation.
 5. **Do not use JavaScript** for Rockpedia application features. Prefer Blazor/.NET APIs and MudBlazor components.
-6. Review transitive/internal JavaScript interop requirements of third-party components. MudBlazor usage does not automatically exempt a component from the policy.
+6. Review transitive/internal JavaScript interop requirements of third-party components. MudBlazor is not a zero-JavaScript library: its upstream project describes JavaScript use as minimal but acknowledges necessary interop, and its standard installation includes a JavaScript asset. MudBlazor usage does not automatically exempt a component from the policy. Select and verify components individually; do not include or invoke the JavaScript asset merely by copying the default installation instructions.
 7. A JavaScript exception may be considered only when no viable Blazor/.NET alternative exists. The limitation, alternatives, scope and impact must be documented, and the product owner must explicitly approve the exception before implementation.
 
 ## Consequences
@@ -29,5 +29,5 @@ Rockpedia's initial frontend is Blazor WebAssembly. The product owner has specif
 ## Not decided by this ADR
 
 - Exact dashboard metrics, chart types, filters and layout.
-- Whether every MudBlazor component needed by the final design is free of internal JavaScript interop.
+- Which specific MudBlazor components can be used without JavaScript interop, and whether any selected component justifies an explicitly approved exception.
 - Any specific charting package. A package will be selected only after checking its Blazor/.NET support and JavaScript dependencies.

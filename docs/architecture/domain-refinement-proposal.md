@@ -13,11 +13,11 @@ This document refines the existing Rockpedia schema and the Person concept found
 - An Artist must not be collapsed into a Person. A band is not a person; a person may participate in multiple Artists over time.
 - The default code namespace for projects in this repository is `Rockpedia`.
 
-### Proposed model
+### Baseline requirement
 
 Keep Artist as the catalog-facing act and include Person in the baseline domain: the product explicitly catalogs people involved in creating and performing music. At minimum, Person records need a reliable association with an Artist or a documented musical contribution. The precise credit vocabulary and relationship structure remain open; rich biographies and complete historical lineups are not baseline requirements.
 
-Where the encyclopedia needs to identify a person's membership in an Artist, introduce an explicit relationship rather than storing a current member list directly on Artist. The minimum baseline association may be a simple person-to-artist relation; temporal history and membership subtypes are refinements:
+Where the encyclopedia identifies a person's membership in an Artist, use an explicit relationship rather than storing a current member list directly on Artist. A simple person-to-artist association can satisfy the minimum baseline; temporal history and membership subtypes are refinements:
 
 - ArtistId
 - PersonId
@@ -26,13 +26,13 @@ Where the encyclopedia needs to identify a person's membership in an Artist, int
 - Membership kind/status where meaningful (member, founder, touring member, etc.)
 - Notes and source/evidence references if the catalog will support researched history
 
-Membership is temporal. A member leaving and later returning should be representable as separate membership periods. Do not assume every person associated with an Artist is an official member.
+If temporal membership history is adopted, a member leaving and later returning should be representable as separate membership periods. Do not assume every person associated with an Artist is an official member.
 
 **Open:** which relationship/credit types are required for the initial catalog, whether touring members, session musicians and guest performers belong in the same membership model or in separate credit/participation records, and how much temporal history to retain. Keep official membership distinct from recording credits.
 
 ## 2. Credits and collaborations
 
-The current Title.ArtistId is a useful primary-artist shortcut, but it cannot represent collaborations, split releases, compilations or guest appearances.
+The current Title.ArtistId is a useful primary-artist shortcut, but it cannot represent collaborations, split releases, compilations or guest appearances. The product baseline requires the encyclopedia to identify people involved in the music; the exact credit taxonomy and attachment points remain open.
 
 **Proposed:** model credits explicitly and make the credited party type clear. A credit should be able to refer to an Artist or a Person and carry a role (primary artist, featured artist, composer, lyricist, producer, performer, etc.) and an ordering/display position.
 

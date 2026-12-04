@@ -71,10 +71,12 @@ flowchart TB
 
 ### Person form behavior
 
+**Baseline interaction:**
+
 - The checkbox is checked when `Person.ArtistId` is populated and unchecked when it is null.
-- When checked, show a required artist/public-name field. For a new link, use it to create the Artist; for an existing link, edit the linked `Artist.Name`.
+- When checked, show a required artist/public-name field. For a new link, use it to create the Artist.
 - Creating the Person, creating the linked Artist and assigning `Person.ArtistId` must be one atomic transaction. A failure must not leave a partially created Person or Artist.
-- Unchecking an existing Person must not hard-delete the linked Artist automatically. It may be referenced by titles, credits or other catalog records. Unlinking and deleting are separate operations; deletion requires its own reference/integrity checks.
+**Proposed edit safeguards:** when editing an existing linked Person, initialize the checkbox as checked and load the linked `Artist.Name`; saving a name change updates that Artist. If the checkbox is cleared, unlink the Person but do not automatically delete the Artist, because it may be referenced by titles, credits or other catalog records. Deletion should remain a separate, integrity-checked operation.
 - The server-side use case must enforce these rules; the checkbox is a UI representation, not the integrity boundary.
 
 ### Product-alignment decisions (must be resolved before implementation)

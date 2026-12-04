@@ -34,7 +34,7 @@ A user's rating does not add an item to their collection. Adding an album to a c
 4. Browse artists and their catalog titles.
 5. Open a title to inspect its songs and available releases.
 6. Open a release to inspect its edition-specific tracklist and metadata.
-7. Consult people involved in the music when the people catalog and relationships are available.
+7. Consult people entries and their documented involvement with artists or musical works.
 
 **Observed in the source**
 - Artist, Title, Song, Release, TitleSong and Track read endpoints exist.

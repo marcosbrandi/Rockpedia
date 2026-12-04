@@ -16,8 +16,9 @@ The current Rockpedia model contains the right foundational distinction between 
 | TitleSong | A song's position in the canonical/default song list for a Title | Joins Title and Song; carries ordering and notes |
 | Release | A concrete edition/publication of a Title; e.g. a particular CD, LP or digital edition | Belongs to one Title; has its own Tracks |
 | Track | A song's appearance and position on a specific Release | Joins Release and Song; carries edition-specific ordering and notes |
-| Rating | A user's rating/review of a Release | Belongs to one local application user and one Release |
-| UserCollection | A user's collection entry for a Release, including format/condition/notes | Belongs to one local application user and one Release |
+| Rating | A user's 1–5 vote for an eligible encyclopedia item (album, single or EP) | Current source schema points to one Release; the final target (canonical Title vs concrete Release) is **Open** |
+| UserCollection | A user's personal selection of an encyclopedia album | Current source schema points to one Release; the initial product concept is album-level personal catalog/collection |
+
 | ApplicationUser | Rockpedia-local profile and authorization identity | Maps to a stable subject issued by Credentials |
 
 ## 3. Why TitleSong and Track are different
@@ -54,6 +55,12 @@ flowchart TB
 - A Title can have Releases in different formats and editions.
 - Ratings and collection entries belong to the local application user, not to Credentials.
 - Release-specific date fields may override/fill more precise publication data than the Title-level date.
+
+### Product-alignment decisions (must be resolved before implementation)
+
+- **Rating target:** the product baseline says users vote on albums, singles and EPs and those votes feed rankings. The current schema attaches each vote to a concrete `Release`. Decide whether a vote belongs to the canonical `Title` (one score shared across formats/editions) or to a concrete `Release` (edition-specific scores). The ranking must aggregate at the same identity level as the vote. Do not implement aggregate rankings until this is settled.
+- **Personal catalog/collection target:** the baseline describes adding an album from the encyclopedia to a user's own catalog/collection. The current schema stores a `ReleaseId`. Decide whether the first version should select the canonical album `Title`, or a specific edition `Release`. Keep the initial behavior simple unless physical-copy inventory is explicitly approved.
+- Numeric rating is 1–5. Written reviews are not part of the current product baseline, even though the legacy `Rating` entity has a `Review` field.
 
 ### Proposed refinements (require domain review before implementation)
 

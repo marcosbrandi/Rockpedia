@@ -22,6 +22,9 @@ The repository, solution and default root namespace are `Rockpedia`. All project
 | Data store | PostgreSQL with EF Core | Accepted |
 | Application shape | Modular monolith, organized by vertical slices | Accepted |
 | Frontend | Blazor WebAssembly, published as static assets on GitHub Pages | Accepted |
+| UI component library | MudBlazor as the standard component library | Accepted |
+| JavaScript policy | No JavaScript by default or as a project implementation dependency; consider an exception only when no viable Blazor/.NET alternative exists and the owner explicitly approves it | Accepted |
+| Home page | Statistics dashboard over the Rockpedia catalog, with interactive drill-down into the underlying records | Accepted |
 | Backend hosting | Dockerized API on the planned VPS | Accepted |
 | Local orchestration | .NET Aspire for local development only | Accepted |
 | Production orchestration | Docker Compose on the VPS; Aspire is not a production dependency | Accepted |
@@ -73,13 +76,27 @@ flowchart TB
 
 A separate project is justified when it protects a meaningful dependency boundary or supports independent reuse. Do not create projects merely to mirror this diagram.
 
-## 4. Frontend and future MAUI reuse
+## 4. Frontend, UI standards and future MAUI reuse
 
-The initial client is Blazor WebAssembly and is deployed as static files to GitHub Pages.
+The initial client is Blazor WebAssembly and is deployed as static files to GitHub Pages. MudBlazor is the standard UI component library for pages, layouts, navigation, forms, tables, dialogs and dashboard visualizations where its components fit.
 
 A future MAUI client may reuse Razor components through Blazor Hybrid. This is **UI reuse across Blazor hosts**, not a claim that Razor components are native MAUI controls. Application contracts, validation rules and non-UI services should remain independent of Blazor so a future native MAUI UI remains possible.
 
-Avoid putting business logic, persistence, device APIs or platform-specific behavior directly into Razor components. JavaScript interop should be limited to browser capabilities that cannot reasonably be accessed through supported .NET APIs or a small isolated adapter.
+Avoid putting business logic, persistence, device APIs or platform-specific behavior directly into Razor components.
+
+### JavaScript prohibition
+
+- Do not write, add, or depend on custom JavaScript for Rockpedia features.
+- Prefer Blazor/.NET APIs and MudBlazor components for browser interaction and UI behavior.
+- Review third-party component behavior as well as application code: a component that internally requires JavaScript interop is not automatically exempt from this policy.
+- If a required capability has no viable Blazor/.NET alternative, document the limitation, evaluate the smallest isolated exception and its maintenance/security impact, and obtain explicit owner approval before adopting it.
+- Do not introduce JavaScript merely for convenience, animation, charts, DOM manipulation or a workaround for an avoidable component choice.
+
+### Home page dashboard
+
+The home page is a data dashboard, not a static landing/marketing page. It should present meaningful aggregate statistics about the Rockpedia encyclopedia and provide drill-down navigation from each statistic to the records behind it. Examples of candidate dimensions include counts of artists, people, albums, singles, EPs, songs and releases, and breakdowns by genre, artist or publication period. The exact metrics and filters will be defined against the finalized domain and available data.
+
+Dashboard queries must be served by purpose-built API read endpoints/queries and database-side aggregation. Do not load the entire catalog into the browser to calculate totals. Drill-down should preserve the selected dimension/filter when navigating to the corresponding catalog list or detail page. Charts and interactions must use Blazor/.NET or approved MudBlazor capabilities and comply with the JavaScript prohibition above.
 
 ## 5. Backend and persistence
 

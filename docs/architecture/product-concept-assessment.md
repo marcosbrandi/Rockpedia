@@ -31,7 +31,7 @@ This definition is the product baseline. Future capabilities may be considered l
 
 ## 3. Scope language
 
-The product baseline includes a catalog of individual people involved in creating and performing the music, not only artists and releases. At minimum, a person must be identifiable and connected to the relevant artist or musical contribution so that the encyclopedia can explain who was involved. The exact credit vocabulary, relationship targets and minimum metadata remain domain-design questions. Rich biographies and complete historical lineup timelines are not implied.
+The product baseline includes a catalog of individual people involved in creating and performing the music, not only artists and releases. A Person is distinct from an Artist identity: a solo performer has a Person record linked to a separate solo Artist record, while a band is an Artist linked to its participating People. The same Person may be associated with a band and also have a solo Artist identity. At minimum, a person must be identifiable and connected to the relevant artist or musical contribution so that the encyclopedia can explain who was involved. The exact credit vocabulary, relationship targets and minimum metadata remain domain-design questions. Rich biographies and complete historical lineup timelines are not implied.
 
 The user explicitly identified albums, singles and EPs as items eligible for rating. The existing source model represents these as release types. The exact relationship between a canonical album/work and a specific edition/format must be resolved before ranking semantics are finalized.
 

@@ -31,7 +31,7 @@ This definition is the product baseline. Future capabilities may be considered l
 
 ## 3. Scope language
 
-The product description includes artists, albums, songs and people involved in the music. The precise depth of person credits, biographies, lineups and historical relationships remains a domain-design question; it is not a reason to assume those capabilities already exist.
+The product baseline includes a catalog of individual people involved in creating and performing the music, not only artists and releases. At minimum, a person must be identifiable and connected to the relevant artist or musical contribution so that the encyclopedia can explain who was involved. The exact credit vocabulary, relationship targets and minimum metadata remain domain-design questions. Rich biographies and complete historical lineup timelines are not implied.
 
 The user explicitly identified albums, singles and EPs as items eligible for rating. The existing source model represents these as release types. The exact relationship between a canonical album/work and a specific edition/format must be resolved before ranking semantics are finalized.
 
@@ -46,8 +46,8 @@ The user explicitly identified albums, singles and EPs as items eligible for rat
 
 The source projects contain ideas or technical placeholders that may be reconsidered later:
 
-- individual people records and biographical details;
-- band membership, lineups and person-to-artist relationships;
+- rich person biographies and extended biographical details;
+- detailed historical lineups, time-bounded membership histories and advanced person-to-artist relationships;
 - written reviews beyond a numeric vote;
 - richer user profiles;
 - detailed physical-copy collection metadata (format, condition, notes);

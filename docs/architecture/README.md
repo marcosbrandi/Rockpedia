@@ -13,7 +13,8 @@ This directory records the target architecture for the consolidated RockLib/Rock
 
 - [Target architecture](target-architecture.md) — application boundaries, runtime topology, engineering conventions and delivery stages.
 - [Domain model](domain-model.md) — the canonical music-catalog concepts and their relationships.
-- [Product concept assessment](product-concept-assessment.md) — what each source README says about product intent, and the consolidated Rockpedia product understanding.
+- [Product concept assessment](product-concept-assessment.md) — the owner-defined Rockpedia product baseline, user capabilities and deferred scope.
+- [Source capability assessment](source-capability-assessment.md) — what each source repository actually implements, its gaps against the baseline and additional ideas already present.
 - [Source repository assessment](source-repository-assessment.md) — what to retain, adapt or reject from the four source repositories.
 - [Domain refinement proposal](domain-refinement-proposal.md) — proposed refinements to people, artists, credits, songs, recordings, releases and dates.
 - [Solution boundaries](solution-boundaries.md) — proposed project responsibilities, dependency direction and first vertical slice.

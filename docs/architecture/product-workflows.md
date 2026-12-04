@@ -232,3 +232,25 @@ Administrator access to private user data is not implied merely by encyclopedia 
 8. Only then design EF mappings and migrations.
 
 No schema, migration, seed data, source application code or production data is changed by this analysis.
+
+
+## 10. Person–Artist relationship lifecycle follow-up
+
+The Person form's Solo Artist checkbox is the baseline creation workflow only. The product owner explicitly requires the future UI and business-rule design to revisit how an existing Person can be disconnected from or associated with a different solo Artist.
+
+The future design must treat these as separate operations: associate an existing Artist; unlink Person.ArtistId while preserving the Artist; replace the linked Artist without moving the old Artist's catalog references; rename the same Artist identity; and delete an Artist only under a separately defined dependency and history policy. Unlinking must not mean deleting. Replacing must not mean renaming. The exact screens, confirmation steps, validation, audit behavior and deletion policy remain open and must not be inferred from the checkbox state.
+
+## 11. Domain model closure checklist
+
+Before EF Core entities and migrations are designed, the following boundaries must be explicit:
+
+- Artist versus Person identity; direct solo identity versus band membership versus work-specific credit.
+- Title versus Release; canonical song list versus edition tracklist.
+- Song semantics and whether a separate Recording is needed.
+- Multi-artist/collaboration representation and credit attachment points.
+- Rating target identity and ranking formula.
+- Personal collection target and whether it is only a saved-album list or physical-copy inventory.
+- Genre taxonomy, date precision, source provenance and catalog lifecycle/deletion behavior.
+- Local user profile and server-derived ownership/authorization from Credentials identity.
+
+A proposal may be prepared for each item, but a proposal must remain labeled as such until the product owner accepts it.

@@ -42,6 +42,10 @@ The user explicitly identified albums, singles and EPs as items eligible for rat
 - MudBlazor is the standard UI component library.
 - JavaScript is prohibited as a normal implementation choice. Blazor/.NET alternatives must be preferred; an exception can only be evaluated when no viable Blazor alternative exists and requires explicit approval.
 
+### Person administration interaction
+
+The administrator's Person form includes a **“Solo Artist?”** checkbox. When selected, an artist/public-name field becomes required. Saving a new Person with this option creates the linked Artist automatically and assigns its generated Id to `Person.ArtistId` in the same atomic operation. For an existing linked Person, the field edits `Artist.Name`. Clearing the checkbox unlinks the Person but does not implicitly delete the Artist record; deletion is a separate integrity-checked operation.
+
 ## 5. Future possibilities — not baseline requirements
 
 The source projects contain ideas or technical placeholders that may be reconsidered later:

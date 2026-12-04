@@ -90,14 +90,14 @@ Repository: https://github.com/marcosbrandi/RockLib-V1
 
 ### Found in source
 
-- A minimal `Person` model with Name, RealName, BirthDate, BirthPlace and DeathPlace. Name/RealName are prior art for the target **BirthName** and optional **ArtistName** fields; their semantics must be normalized explicitly.
+- A minimal `Person` model with Name, RealName, BirthDate, BirthPlace and DeathPlace. Name/RealName are prior art for the target **BirthName** field and the separation between a person's birth identity and public musical identity; their semantics must be normalized explicitly.
 - EF Core persistence for Person.
 - `ApplicationDbContext` derives from ASP.NET Core Identity's `IdentityDbContext`.
 - UI pages and components for registration, login, password change, password recovery and reset.
 
 ### Relevance
 
-- The Person model is a useful starting point for the required musician/person catalog. It does not yet model instruments, credits, artist membership, dates of participation or a person's multiple musical associations. It also does not implement the target BirthName/ArtistName semantics as currently defined.
+- The Person model is a useful starting point for the required musician/person catalog. It does not yet model instruments, credits, artist membership, dates of participation or a person's multiple musical associations. It also does not implement the target BirthName plus optional linked-Artist identity semantics as currently defined.
 - Identity screens and IdentityDbContext show an earlier authentication approach. The consolidated architecture has since defined a separate Credentials service, so this code is reference material rather than the target authentication implementation.
 
 ### Not found

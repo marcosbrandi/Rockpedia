@@ -17,6 +17,14 @@ This document refines the existing Rockpedia schema and the Person concept found
 
 ### Baseline requirement
 
+Every Person record has two distinct name fields:
+
+- **BirthName** — the person's name at birth.
+- **ArtistName** — the person's individual artist/stage name; optional when no distinct artist name applies.
+
+These fields describe the person, not the musical act. `Artist.Name` remains the name of the catalog-facing act (band, solo project or other musical identity). A solo performer is represented by a Person linked to a distinct solo Artist record; do not merge or duplicate these concepts. The possibility of multiple historical/alternate artist names is not assumed by this baseline and can be revisited if required.
+
+
 Keep Artist as the catalog-facing act and include Person in the baseline domain: the product explicitly catalogs people involved in creating and performing music. At minimum, Person records need a reliable association with an Artist or a documented musical contribution. The precise credit vocabulary and relationship structure remain open; rich biographies and complete historical lineups are not baseline requirements.
 
 Use an explicit person–artist association rather than storing a current member list directly on Artist. The same association concept must be able to represent a solo artist identity linked to its principal Person and a band linked to its People. Temporal history and detailed membership subtypes are refinements:

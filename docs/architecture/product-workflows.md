@@ -120,6 +120,19 @@ The current implementation does not satisfy the administrator-only maintenance r
 **Proposed**
 Use Rockpedia-local authorization roles/permissions based on the validated Credentials subject. Credentials authenticates; Rockpedia authorizes encyclopedia maintenance. Keep the policy centralized and test every write use case at the API/application boundary.
 
+### Person maintenance form — administrator workflow
+
+The Person form uses a **“Solo Artist?”** checkbox to express the optional `Person.ArtistId` relationship.
+
+1. Enter the person's `BirthName` and other approved Person fields.
+2. If **Solo Artist?** is checked, display a required artist/public-name field.
+3. On creation, save the Person and create the linked Artist automatically; assign the newly generated `Artist.Id` to `Person.ArtistId`.
+4. On editing a Person that already has a linked Artist, initialize the checkbox as checked and load the linked `Artist.Name` into the artist-name field. Saving a name change updates the linked Artist record.
+5. If the checkbox is cleared for an existing Person, remove the Person–Artist link only. Do not automatically delete the Artist; it may be referenced elsewhere and deletion is a separate administrator operation with reference checks.
+6. The Person/Artist creation and relationship assignment must be atomic. Validation or persistence failure must not leave orphaned or partially saved records.
+
+This is a UI convenience backed by a server-side application invariant. Hiding or showing fields in Blazor is not sufficient validation; the application use case must enforce the required artist name and transaction boundary.
+
 ## 4. Catalog navigation and relationship map
 
 The existing source suggests this navigation spine:

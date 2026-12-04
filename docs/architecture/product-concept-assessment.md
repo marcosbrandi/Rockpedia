@@ -35,7 +35,14 @@ The product description includes artists, albums, songs and people involved in t
 
 The user explicitly identified albums, singles and EPs as items eligible for rating. The existing source model represents these as release types. The exact relationship between a canonical album/work and a specific edition/format must be resolved before ranking semantics are finalized.
 
-## 4. Future possibilities — not baseline requirements
+## 4. Initial user experience and UI standards
+
+- The home page is a dashboard showing statistics about the Rockpedia database/encyclopedia.
+- Dashboard statistics must support drill-down: users can move from an aggregate number or breakdown to the records represented by it.
+- MudBlazor is the standard UI component library.
+- JavaScript is prohibited as a normal implementation choice. Blazor/.NET alternatives must be preferred; an exception can only be evaluated when no viable Blazor alternative exists and requires explicit approval.
+
+## 5. Future possibilities — not baseline requirements
 
 The source projects contain ideas or technical placeholders that may be reconsidered later:
 
@@ -51,7 +58,7 @@ The source projects contain ideas or technical placeholders that may be reconsid
 
 These are **candidate future capabilities**, not commitments for the initial product.
 
-## 5. Product decisions intentionally deferred
+## 6. Product decisions intentionally deferred
 
 - How to represent people, musician credits, band membership and time-bounded lineups.
 - Whether ratings attach to a canonical album/single/EP or to a concrete edition/release. This affects whether different formats of the same album share one ranking score or receive separate scores.
@@ -61,7 +68,7 @@ These are **candidate future capabilities**, not commitments for the initial pro
 - The required depth of biographies and discography metadata.
 - Whether offline access and a MAUI client remain desirable future goals.
 
-## 6. Relationship to source repositories
+## 7. Relationship to source repositories
 
 The four repositories are source material, not competing definitions of the product:
 

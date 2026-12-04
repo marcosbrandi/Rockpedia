@@ -1,0 +1,22 @@
+# Architecture documentation
+
+This directory records the target architecture for the consolidated RockLib/Rockpedia codebase.
+
+## Current baseline
+
+- Repository: `marcosbrandi/Rockpedia`
+- Default branch: `master`
+- Architecture work: `foundation/architecture`
+- Runtime implementation: not started as part of this foundation milestone
+
+## Documents
+
+- [Target architecture](target-architecture.md) — application boundaries, runtime topology, engineering conventions and delivery stages.
+- [Domain model](domain-model.md) — the canonical music-catalog concepts and their relationships.
+- [Source repository assessment](source-repository-assessment.md) — what to retain, adapt or reject from the four source repositories.
+
+## Decision status
+
+Decisions explicitly agreed with the repository owner are marked **Accepted**. Items that still need a domain or implementation decision are marked **Open**. Recommendations that have not yet been approved are marked **Proposed**.
+
+These documents describe the intended direction; they do not claim that the architecture has already been implemented or validated.

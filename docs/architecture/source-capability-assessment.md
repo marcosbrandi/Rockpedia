@@ -44,7 +44,7 @@ Repository: https://github.com/marcosbrandi/Rockpedia
 - **Songs:** `Song` entity with title and optional duration; API CRUD and UI page.
 - **Tracklists:** `TitleSong` stores a default sequence for a Title; `Track` stores a sequence for a concrete Release. Release detail displays tracks and durations.
 - **Releases:** `Release` links to Title and has type, date, format, artwork paths and notes. Release types include Album, EP, Single, Compilation and Other. Formats include LP, CD, Digital, Cassette and VinylSingle.
-- **Ratings:** `Rating` stores ReleaseId, UserId, Score (validated 1–5) and optional Review. CRUD endpoints and a basic ratings page exist.
+- **Ratings:** `Rating` stores ReleaseId, UserId, Score (validated 1–5) and optional Review. CRUD endpoints and a basic ratings page exist. EF configuration defines a unique index on (ReleaseId, UserId), enforcing one current rating per user per concrete Release in the current schema.
 - **Personal collections:** `UserCollection` stores UserId and ReleaseId, plus optional Format, Condition and Notes. CRUD endpoints exist.
 - **User/role data:** local User entity has email, display name, Role (Basic/Admin) and active status.
 - **Artwork fields:** Release has CoverPath and ThumbnailPath.
@@ -56,11 +56,11 @@ Repository: https://github.com/marcosbrandi/Rockpedia
 1. **No people/personnel catalog.** The current Rockpedia domain has Artist but no Person, musician credit, membership or participation relationship.
 2. **No ranking calculation or ranking endpoint/page.** The code accepts individual scores, but does not calculate aggregate rankings for albums, singles or EPs.
 3. **Rating identity is not protected.** The API accepts a Rating object containing UserId; the inspected flow does not derive the user from a validated authenticated principal.
-4. **No one-vote-per-user rule was found.** There is no demonstrated uniqueness rule for a user's rating of a catalog item; repeated submissions may create multiple rows.
+4. **One-vote uniqueness exists only at Release level.** EF configuration defines a unique index on (ReleaseId, UserId), so one current rating per user per concrete Release is enforced by the schema. The product-level identity is still unresolved: different editions of the same Title can each receive a separate vote. The API should also handle unique-constraint conflicts deliberately.
 5. **Collection ownership is not protected.** UserId is accepted from the request body, and collection list/detail endpoints are not scoped to the current user.
 6. **No authorization enforcement was found.** Artist/Title/Song/Release create, update and delete endpoints are exposed without visible role policies or authenticated-user checks. UI forms expose create/edit/delete controls to anyone who can reach them.
 7. **The current UI is an administration-style CRUD prototype, not the intended public encyclopedia experience.** It lacks a clear visitor/registered-user/admin separation.
-8. **Collection behavior is incomplete.** The model has optional physical-copy metadata, but no verified user-specific "my collection" experience or duplicate/copy rules.
+8. **Collection behavior is incomplete.** The model has optional physical-copy metadata, but no verified user-specific "my collection" experience or duplicate/copy rules. No unique index on (UserId, ReleaseId) was found, so duplicate entries are not prevented by the current schema.
 9. **No public ranking presentation exists.**
 10. **Artwork processing is incomplete.** Paths are modeled; `/api/uploads/process` is a placeholder.
 11. **Offline sync is not implemented.** `/api/sync/pull` and `/api/sync/push` return placeholder messages.
@@ -68,7 +68,7 @@ Repository: https://github.com/marcosbrandi/Rockpedia
 
 ### Important modeling observation
 
-The existing `Rating` and `UserCollection` point to `Release`, not directly to `Title`. Consequently, different editions/formats of one album can have separate ratings and collection entries. The product owner has defined ranking of albums/singles/EPs; the model must be reviewed to decide whether votes belong to the canonical catalog item or a specific release/edition. Do not silently assume one answer.
+The existing `Rating` and `UserCollection` point to `Release`, not directly to `Title`. Consequently, different editions/formats of one album can have separate ratings and collection entries. A unique index prevents duplicate ratings for the same user and Release, but there is no equivalent collection uniqueness constraint. The product owner has defined ranking of albums/singles/EPs; the model must be reviewed to decide whether votes belong to the canonical catalog item or a specific release/edition. Do not silently assume one answer.
 
 The existing `Title` / `TitleSong` / `Release` / `Track` distinction is valuable and should be preserved as discovery material while edition semantics are refined.
 

@@ -137,8 +137,9 @@ Artist
 The following distinctions must remain explicit:
 
 - **Artist** is a credited musical act (band, solo act or project).
-- **Person** is an individual human being with **BirthName** and optional **ArtistName**. ArtistName is the person's individual public/stage name, distinct from Artist.Name. A solo performer has a Person record linked to a distinct solo Artist identity. The RockLib-V1 Person model is only a basic biography seed; Rockpedia currently has no Person domain entity.
-- **Membership** describes a person's relationship with an Artist over time. It is not the same as a recording credit.
+- **Person** is an individual human being with **BirthName** and optional **ArtistName**. ArtistName is the person's individual public/stage name, distinct from Artist.Name. A solo performer has a Person record whose optional `ArtistId` points to a distinct individual/solo Artist identity. Band participation is represented separately through a membership association. The RockLib-V1 Person model is only a basic biography seed; Rockpedia currently has no Person domain entity.
+- **Person.ArtistId** optionally identifies the Person's individual/solo Artist identity; it does not represent band membership.
+- **Membership** is a separate association describing a person's relationship with a band/Artist over time. It is not the same as a recording credit.
 - **Credit/participation** identifies who performed, wrote, produced or otherwise contributed to a particular catalog object.
 - **Title** is the canonical catalog identity; **Release** is a concrete publication/edition.
 - **TitleSong** is the default/canonical sequence; **Track** is the sequence on a specific Release.

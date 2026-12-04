@@ -51,6 +51,18 @@ Repository: https://github.com/marcosbrandi/Rockpedia
 - **Soft deletion:** Release has IsDeleted and DeletedAt; the release list/detail excludes deleted releases.
 - **Seed data:** sample Metallica, Iron Maiden and AC/DC artists, a few titles, songs, releases and tracks.
 
+### Existing implementation constraints and migration implications
+
+The inspected source application is not the accepted target stack and should be treated as a domain/reference prototype:
+
+- The existing API, WebAssembly host and shared UI projects target .NET 10; the accepted consolidated target is .NET 11 / C# 15.
+- The existing Razor UI uses Bootstrap-oriented markup and styling. Its shared UI project does not reference MudBlazor; MudBlazor is the accepted target component library.
+- The shared UI tree contains `exampleJsInterop.js` and `js/imageResize.js`. Their presence is confirmed, but this assessment has not yet established every runtime reference or whether the image-resize helper is invoked. They must be traced before any UI code is reused. The target policy prohibits JavaScript unless a capability has no viable Blazor/.NET alternative and the owner explicitly approves a narrowly scoped exception.
+- The existing API concentrates endpoint mappings in a large `ApiEndpoints.cs` file. The target architecture calls for small, feature-oriented endpoint modules and vertical slices.
+- Existing EF mappings and the initial migration are useful evidence, not a schema contract. They contain relationship and deletion choices that must be reviewed against the product workflows before any new migration is designed.
+
+These differences mean the existing UI and API should not be copied wholesale. Reuse domain insights and selected implementation patterns only after adapting them to the accepted target architecture.
+
 ### Gaps against the owner's baseline
 
 1. **No people/personnel catalog.** The current Rockpedia domain has Artist but no Person, musician credit, membership or participation relationship.

@@ -1,0 +1,90 @@
+# Solution boundaries and vertical slices
+
+## 1. Design objective
+
+Use a modular monolith with vertical slices. Keep the number of projects small and let actual dependency boundaries justify project separation. The logical areas below are not a requirement to create a project for every row.
+
+**Namespace convention:** projects use the root namespace `Rockpedia` by default. Subnamespaces should reflect the responsibility or feature (for example, `Rockpedia.Domain`, `Rockpedia.Features.Artists`, `Rockpedia.Api`). Avoid introducing a second root such as `RockLib` in the consolidated solution.
+
+## 2. Proposed project layout
+
+| Project | Responsibility | Depends on | Must not depend on |
+|---|---|---|---|
+| `Rockpedia.Domain` | Domain entities, value objects, invariants and domain policies | BCL | ASP.NET Core, EF Core, Blazor, database/provider SDKs |
+| `Rockpedia.Application` | Use cases, feature handlers, validation, authorization requirements and ports | Domain | Web UI, EF Core implementation, ASP.NET hosting |
+| `Rockpedia.Contracts` | HTTP/API request and response contracts, shared enums only when appropriate | BCL | EF entities, DbContext, UI components |
+| `Rockpedia.Infrastructure` | EF Core mappings, PostgreSQL persistence, external adapters | Domain + Application abstractions | Web UI |
+| `Rockpedia.Api` | Minimal API composition, endpoint modules, auth integration and dependency wiring | Application + Infrastructure + Contracts | UI implementation |
+| `Rockpedia.Web` | Blazor WASM host, routing, pages, API client and browser-specific adapters | Contracts + reusable UI | EF Core, database, domain persistence implementation |
+| `Rockpedia.Shared.UI` | Reusable Razor components/design system | UI-safe contracts and presentation abstractions | API host, DbContext, server-only services |
+| `Rockpedia.AppHost` | Local Aspire orchestration | Aspire packages and project references needed to launch local services | Runtime dependency from production API |
+
+This is the initial proposed split. If a separate project adds no meaningful boundary, keep that responsibility in the nearest existing project. In particular, do not create a separate project for every feature or every cross-cutting abstraction.
+
+The existing `Rockpedia.Shared.Models` project should not automatically remain as the home for EF entities and browser-shared models. Split its responsibilities: domain entities belong in Domain; API DTOs belong in Contracts; view models stay close to the UI feature that owns them.
+
+## 3. Dependency direction
+
+- Domain is the innermost layer and has no project dependency on the others.
+- Application depends on Domain and defines ports/interfaces it needs.
+- Infrastructure implements Application ports and maps persistence to Domain.
+- API composes Application and Infrastructure and exposes HTTP endpoints.
+- Web consumes Contracts through HTTP; it does not reference Domain or Infrastructure.
+- Shared UI consumes presentation-safe types and abstractions, never server persistence types.
+- AppHost orchestrates local services but is not referenced by runtime projects.
+
+Do not create circular references. Do not make Contracts a dumping ground for domain entities.
+
+## 4. Vertical slices
+
+Organize feature code by capability rather than by technical layer alone. A feature may contain its endpoint, request/response contract, handler, validator and tests in a coherent folder while still respecting project boundaries.
+
+Initial capability groups:
+
+| Capability | Main responsibilities | Candidate first use cases |
+|---|---|---|
+| Artists | Artist identity, search, profile and related titles | Search artists; view artist details |
+| People & lineups | Person biography and time-bound Artist membership | View person; view historical lineup |
+| Songs & recordings | Song identity and recording/version catalog | Search songs; view recording versions |
+| Titles | Album/EP/single catalog identity and canonical tracklist | Search titles; view title details |
+| Releases | Edition/publication metadata and actual tracklist | List releases for title; view release details |
+| Ratings | User rating/review of a Release | Read rating summary; create/update own rating |
+| Collections | User-owned copies/collection entries | List own collection; add a release |
+| Catalog media | Cover/artwork metadata and storage abstraction | View cover; upload/replace artwork |
+| Identity & access | Credentials OIDC validation and local subject mapping | Deferred until Credentials contract is validated |
+
+The capability groups are organizational boundaries, not separate services.
+
+## 5. First vertical slice recommendation
+
+**Proposed first slice: read-only Artist search and Artist detail with related Titles.**
+
+Why:
+- exercises API, application, domain, contracts, EF Core and frontend boundaries;
+- does not require Credentials or user-owned data;
+- can be implemented against seed/catalog data;
+- keeps write authorization and complex release/recording modeling out of the first delivery;
+- validates whether the existing Artist-to-Title relationship is adequate before expanding credits.
+
+Acceptance criteria:
+1. Search supports a bounded query and deterministic pagination/order.
+2. API returns explicit contracts, never EF entities.
+3. Artist detail returns stable identity, name, country and a compact list of related Titles.
+4. No database or persistence types leak into the Web project.
+5. Domain/Application tests cover relevant behavior; API tests cover endpoint contract and expected not-found/validation behavior.
+6. UI displays loading, empty, error and populated states without embedding business rules.
+7. The feature can be tested without external credentials or production services.
+8. No production authentication is claimed; public read access is a deliberate temporary development policy, not an authorization implementation.
+
+This slice remains a proposal until the domain and project scaffold are reviewed. Do not start implementation of later capabilities as part of this first slice.
+
+## 6. Quality gates before scaffold
+
+- All project root namespaces start with `Rockpedia`.
+- Target framework and package versions are centrally aligned to .NET 11.
+- No project reference cycles.
+- Domain and Application do not reference ASP.NET Core, EF Core or Blazor.
+- Web does not reference Infrastructure or persistence entities.
+- API endpoint mappings are split by feature; Program.cs remains a small composition root.
+- Tests are separated by domain/application/API concerns without overengineering test project count.
+- No migrations are generated until the domain decisions in the refinement proposal are resolved enough for the first slice.

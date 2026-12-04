@@ -17,12 +17,9 @@ This document refines the existing Rockpedia schema and the Person concept found
 
 ### Baseline requirement
 
-Every Person record has two distinct name fields:
+Every Person record has a **BirthName** — the person's name at birth.
 
-- **BirthName** — the person's name at birth.
-- **ArtistName** — the person's individual artist/stage name; optional when no distinct artist name applies.
-
-These fields describe the person, not the musical act. `Artist.Name` remains the name of the catalog-facing act (band, solo project or other musical identity). A solo performer is represented by a Person linked to a distinct individual/solo Artist record through the optional `Person.ArtistId` foreign key; do not merge or duplicate these concepts. The possibility of multiple historical/alternate artist names is not assumed by this baseline and can be revisited if required.
+A person's individual/solo public or stage name is stored as `Artist.Name` on the separate Artist record referenced by optional `Person.ArtistId`. There is no `Person.ArtistName` field: keeping the same name in both entities would create redundant data and possible inconsistencies. A Person without an individual/solo Artist identity leaves `ArtistId` null. A solo performer is therefore represented by a Person and a distinct linked Artist record; do not merge these concepts. Multiple individual projects or aliases are not assumed by this baseline and can be revisited if required.
 
 
 Keep Artist as the catalog-facing act and include Person in the baseline domain: the product explicitly catalogs people involved in creating and performing music. At minimum, Person records need a reliable path to their individual Artist identity, band membership, or documented musical contribution. Rich biographies and complete historical lineups are not baseline requirements.
@@ -31,7 +28,7 @@ Keep Artist as the catalog-facing act and include Person in the baseline domain:
 
 **Proposed separate band-membership relationship:** use an explicit association (provisionally `ArtistMember`) with `ArtistId` and `PersonId`, rather than storing a current member list directly on Artist. It can later carry membership role/instrument/position, start/end dates with date precision, membership status (official, founder, touring, etc.), notes and source/evidence references. Do not assume every person associated with an Artist is an official member. If temporal history is adopted, a member leaving and later returning should be represented by separate membership periods.
 
-**Open:** whether the direct optional FK should eventually support multiple individual projects; whether ArtistName should support multiple aliases/stage names over time; the final membership taxonomy and how much temporal history to retain; and whether touring members, session musicians and guest performers belong in membership or separate credit/participation records. Keep membership distinct from specific work/recording credits.
+**Open:** whether the direct optional FK should eventually support multiple individual projects or aliases; the final membership taxonomy and how much temporal history to retain; and whether touring members, session musicians and guest performers belong in membership or separate credit/participation records. Keep membership distinct from specific work/recording credits.
 
 ## 2. Credits and collaborations
 

@@ -1,0 +1,219 @@
+# Product workflows and capability mapping
+
+Status: **Design analysis**
+Date: 2026-12-04
+Authority: the owner-defined baseline in [product concept assessment](product-concept-assessment.md).
+
+This document maps the agreed product behavior to the current source implementation. It separates observed behavior from baseline requirements, recommendations and unresolved decisions. It is not an implementation specification or authorization to change the database.
+
+## 1. Status vocabulary
+
+- **Observed** — directly present in inspected source code, schema, endpoint or UI.
+- **Baseline** — explicitly defined by the product owner.
+- **Proposed** — a design recommendation, not yet an approved domain decision.
+- **Open** — requires a deliberate decision before implementation.
+
+## 2. Main product areas
+
+Rockpedia has three related but distinct areas:
+
+1. **Encyclopedia:** shared catalog information maintained by administrators and readable by everyone.
+2. **Personal collection:** a registered user's own selection of albums already in the encyclopedia.
+3. **Community ranking:** public aggregate scores derived from registered users' 1–5 votes for albums, singles and EPs.
+
+A user's rating does not add an item to their collection. Adding an album to a collection does not create a rating.
+
+## 3. User workflows
+
+### 3.1 Visitor — explore the encyclopedia
+
+**Baseline**
+1. Open the home dashboard.
+2. Inspect catalog statistics and breakdowns.
+3. Select a statistic or chart segment to drill down into the corresponding filtered records.
+4. Browse artists and their catalog titles.
+5. Open a title to inspect its songs and available releases.
+6. Open a release to inspect its edition-specific tracklist and metadata.
+7. Consult people involved in the music when the people catalog and relationships are available.
+
+**Observed in the source**
+- Artist, Title, Song, Release, TitleSong and Track read endpoints exist.
+- Basic artist/title/song/release pages exist.
+- Release detail can show tracks.
+- No dashboard, purpose-built aggregate endpoints, public ranking page, people catalog, or complete search/filter workflow was found.
+- Some list endpoints load complete collections and related entities rather than providing a deliberate paged/read-model contract.
+
+**Gap**
+The existing UI is a CRUD-oriented prototype. It is not yet the public read-first encyclopedia experience in the baseline.
+
+### 3.2 Registered user — rate an encyclopedia item
+
+**Baseline**
+1. Sign in through the separate Credentials identity platform when that integration is delivered.
+2. Open an eligible album, single or EP.
+3. Submit a score from 1 to 5.
+4. See the user's score reflected in the public aggregate ranking.
+5. Be able to change the user's own score according to the final voting policy.
+
+**Observed in the source**
+- Rating stores ReleaseId, UserId and Score; the API validates Score between 1 and 5.
+- EF configuration defines a unique index on (ReleaseId, UserId). This means one current rating per user per concrete Release in the current schema; it is not an absent uniqueness rule.
+- The endpoint accepts UserId from the submitted Rating body rather than deriving it from a validated authenticated identity.
+- Read endpoints expose ratings without user scoping.
+- A basic ratings CRUD page exists, including a Review field.
+- No aggregate ranking calculation or public ranking page was found.
+
+**Open**
+- Should a vote target the canonical Title or a concrete Release? The product baseline describes votes for albums, singles and EPs, not edition-specific products.
+- Is the ranking based on average score, another aggregation, minimum vote threshold, or additional confidence/recency rules?
+- Can a user remove a vote, or only change it?
+- Are rankings separated by item type, genre, period or other dimensions?
+
+**Proposed**
+Prefer one current vote per user per canonical catalog item if the public ranking is intended to compare the album/work regardless of CD, LP or digital edition. Keep this as a recommendation only; do not implement until the owner confirms the intended identity.
+
+### 3.3 Registered user — maintain a personal album collection
+
+**Baseline**
+1. Browse the encyclopedia.
+2. Select an album that already exists in the encyclopedia.
+3. Add it to the user's personal catalog/collection.
+4. View the user's own collection.
+5. Remove an album from the collection without deleting the encyclopedia record.
+
+Collection membership is independent of rating.
+
+**Observed in the source**
+- UserCollection stores UserId and ReleaseId plus optional Format, Condition and Notes.
+- CRUD endpoints exist.
+- Collection reads are not scoped to the current user.
+- UserId is accepted from the request body; no validated principal ownership check was found.
+- No verified “my collection” workflow or duplicate policy exists.
+- No unique constraint was found for collection entries.
+
+**Open**
+- Does collection membership identify the canonical album Title or a concrete Release/edition?
+- Is the first version simply a saved-album list, or does each entry represent an owned physical copy?
+- If a user has two copies, should they be two entries? Are Format, Condition and Notes needed in the first version?
+
+**Proposed**
+Start with one collection membership per user and canonical album Title. Do not add physical-copy inventory, condition tracking or multiple-copy support unless explicitly required. This keeps the product's stated “select an album for their own catalog” behavior simple.
+
+### 3.4 Administrator — maintain the encyclopedia
+
+**Baseline**
+1. Authenticate as an administrator.
+2. Create, edit and delete encyclopedia records.
+3. Maintain artists, titles, songs, releases and the people/credits catalog as those capabilities are defined.
+4. Ensure that user ratings and collection entries do not accidentally become catalog-editing permissions.
+
+**Observed in the source**
+- CRUD endpoints and UI forms exist for artists, titles, songs and releases.
+- No effective authentication or role authorization was found on those write endpoints.
+- The current UI exposes write controls without a visitor/registered/admin boundary.
+- Artist/title/song delete operations use hard deletion; release delete is a soft delete.
+- Referential delete behaviors differ by relationship and need a deliberate policy.
+
+**Gap**
+The current implementation does not satisfy the administrator-only maintenance requirement. Hiding UI controls alone is not authorization; enforcement must be on the API and data-access boundary.
+
+**Proposed**
+Use Rockpedia-local authorization roles/permissions based on the validated Credentials subject. Credentials authenticates; Rockpedia authorizes encyclopedia maintenance. Keep the policy centralized and test every write use case at the API/application boundary.
+
+## 4. Catalog navigation and relationship map
+
+The existing source suggests this navigation spine:
+
+```text
+Artist
+  └── Title (canonical album / single / EP concept)
+        ├── TitleSong (canonical/default song sequence)
+        │     └── Song
+        └── Release (specific publication / edition)
+              └── Track (edition-specific sequence)
+                    └── Song
+```
+
+The following distinctions must remain explicit:
+
+- **Artist** is a credited musical act (band, solo act or project).
+- **Person** is an individual human being. The RockLib-V1 Person model is only a basic biography seed; Rockpedia currently has no Person domain entity.
+- **Membership** describes a person's relationship with an Artist over time. It is not the same as a recording credit.
+- **Credit/participation** identifies who performed, wrote, produced or otherwise contributed to a particular catalog object.
+- **Title** is the canonical catalog identity; **Release** is a concrete publication/edition.
+- **TitleSong** is the default/canonical sequence; **Track** is the sequence on a specific Release.
+
+**Open:** exact credit roles, which catalog objects accept credits, how collaborations and compilations work, and whether Song needs a separate Recording concept.
+
+## 5. Dashboard and drill-down workflow
+
+**Baseline**
+The home page is a statistics dashboard over the encyclopedia. Aggregate values and breakdowns must link to the records represented by those values.
+
+**Proposed initial information architecture**
+- Summary cards: Artists, People, Albums, Singles, EPs, Songs and Releases.
+- Breakdown views: titles by decade, genre and artist; releases by format and period.
+- Each card/segment links to a filtered catalog list.
+- A selected artist or title can be opened from the list into its detail page.
+
+These are candidate metrics, not a final dashboard specification. Counts must use consistent definitions (for example, distinguish canonical Titles from concrete Releases).
+
+**Technical constraints**
+- API endpoints should return aggregate read models computed by PostgreSQL/EF queries.
+- Do not fetch the entire encyclopedia into WebAssembly to calculate dashboard totals.
+- Drill-down URLs/contracts should preserve the selected dimension and filters.
+- MudBlazor is the approved UI component library.
+- No JavaScript. Verify that any selected chart/visualization component does not require JS interop. If no viable .NET/Blazor option exists, document the limitation and obtain explicit owner approval before an exception.
+
+## 6. Authorization matrix
+
+| Operation | Visitor | Registered user | Administrator |
+|---|---:|---:|---:|
+| Read public encyclopedia | Allow | Allow | Allow |
+| Read public ranking | Allow | Allow | Allow |
+| Submit/change own rating | Deny | Allow | Allow |
+| Read own personal collection | Deny | Allow | Allow |
+| Add/remove own collection membership | Deny | Allow | Allow |
+| Read another user's private collection | Deny | Deny by default | Deny by default |
+| Create/update/delete encyclopedia records | Deny | Deny | Allow |
+| Manage application roles/permissions | Deny | Deny | Allow, subject to separate admin policy |
+
+Administrator access to private user data is not implied merely by encyclopedia maintenance. Any moderation/support access must be a separate explicit policy.
+
+## 7. Cross-cutting rules and risks
+
+- Never trust a client-supplied UserId for ownership. Resolve the authenticated subject and local profile server-side.
+- Scope personal collection and rating operations to the current user.
+- Enforce admin permissions on the API, not only in the UI.
+- Keep user actions separate from encyclopedia maintenance.
+- Define delete/archive behavior before implementing catalog deletion; preserve references needed by ratings and collections.
+- Avoid exposing EF entities directly as public API contracts.
+- Use pagination and explicit filters for catalog lists; avoid unbounded graph loading.
+- Build dashboard aggregate queries as read models, not by downloading entity collections.
+- Preserve source provenance for researched people, membership and credit facts if the encyclopedia is to be curated reliably.
+
+## 8. Open decisions register
+
+| ID | Decision | Why it matters | Current status |
+|---|---|---|---|
+| PD-01 | Rating targets Title or Release | Defines vote identity and ranking aggregation | Open |
+| PD-02 | Collection targets Title or Release | Defines whether collection is an album list or edition inventory | Open |
+| PD-03 | Ranking formula and minimum vote policy | Defines public ranking behavior | Open |
+| PD-04 | Song means composition or recording | Affects versions, live recordings and credits | Open |
+| PD-05 | Person, membership and credit scope | Defines the people encyclopedia | Open |
+| PD-06 | Catalog deletion/archive policy | Protects references and user-generated data | Open |
+| PD-07 | First dashboard metrics and filters | Defines useful aggregate queries and drill-down routes | Proposed |
+| PD-08 | Genre taxonomy and inclusion boundary | Defines catalog eligibility and navigation | Open |
+
+## 9. Recommended delivery sequence
+
+1. Confirm core identity semantics for rating and collection.
+2. Define Person, Artist membership and credits to the minimum depth required by the encyclopedia.
+3. Define Title/Release and Song/Recording semantics, date precision and delete lifecycle.
+4. Specify public read contracts, pagination and catalog navigation.
+5. Specify dashboard aggregates and drill-down contracts.
+6. Specify rating and collection use cases, ownership invariants and ranking read model.
+7. Specify admin catalog maintenance and API authorization.
+8. Only then design EF mappings and migrations.
+
+No schema, migration, seed data, source application code or production data is changed by this analysis.

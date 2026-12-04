@@ -15,9 +15,9 @@ This document refines the existing Rockpedia schema and the Person concept found
 
 ### Proposed model
 
-Keep Artist as the catalog-facing act. Add Person only when the product needs musician biographies, personnel, historical lineups or person-level credits.
+Keep Artist as the catalog-facing act and include Person in the baseline domain: the product explicitly catalogs people involved in creating and performing music. At minimum, Person records need a reliable association with an Artist or a documented musical contribution. The precise credit vocabulary and relationship structure remain open; rich biographies and complete historical lineups are not baseline requirements.
 
-Introduce an explicit membership concept between Artist and Person rather than storing a current member list directly on Artist:
+Where the encyclopedia needs to identify a person's membership in an Artist, introduce an explicit relationship rather than storing a current member list directly on Artist. The minimum baseline association may be a simple person-to-artist relation; temporal history and membership subtypes are refinements:
 
 - ArtistId
 - PersonId
@@ -28,7 +28,7 @@ Introduce an explicit membership concept between Artist and Person rather than s
 
 Membership is temporal. A member leaving and later returning should be representable as separate membership periods. Do not assume every person associated with an Artist is an official member.
 
-**Open:** whether touring members, session musicians and guest performers belong in the same membership model or in separate credit/participation records. Keep official membership distinct from recording credits.
+**Open:** which relationship/credit types are required for the initial catalog, whether touring members, session musicians and guest performers belong in the same membership model or in separate credit/participation records, and how much temporal history to retain. Keep official membership distinct from recording credits.
 
 ## 2. Credits and collaborations
 

@@ -13,6 +13,7 @@ This directory records the target architecture for the consolidated RockLib/Rock
 
 - [Target architecture](target-architecture.md) — application boundaries, runtime topology, UI standards, dashboard and engineering conventions.
 - [ADR-003: UI and JavaScript policy](../decisions/ADR-003-ui-and-javascript-policy.md) — MudBlazor, dashboard drill-down and the no-JavaScript rule.
+- [Domain closure proposal](domain-closure-proposal.md) — consolidated recommended first-release model, source-derived constraints, proposed defaults and the remaining owner decisions required before schema design.
 - [Domain model](domain-model.md) — the canonical music-catalog concepts and their relationships.
 - [Product workflows and capability mapping](product-workflows.md) — visitor, registered-user and administrator journeys, source gaps, dashboard drill-down and unresolved product decisions.
 - [Product concept assessment](product-concept-assessment.md) — the owner-defined Rockpedia product baseline, user capabilities and deferred scope.

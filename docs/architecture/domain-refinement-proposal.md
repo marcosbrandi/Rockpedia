@@ -132,3 +132,69 @@ Do not apply automatic cascading deletes to user-owned ratings or collection rec
 6. Only then produce the first domain entity design and EF mapping proposal.
 
 No database schema, migration, seed data or production record is changed by this proposal.
+
+
+## 9. Person–Artist lifecycle (newly recorded future requirement)
+
+The accepted Solo Artist checkbox handles the initial create flow. The product owner explicitly identified that future UI and business-rule design must revisit the lifecycle of this relationship, particularly unlinking or replacing an Artist associated with a Person.
+
+Keep these operations distinct:
+
+- **Associate existing Artist:** link without creating a duplicate.
+- **Unlink:** clear the Person FK; preserve the Artist and every other reference.
+- **Replace:** change which Artist is directly associated with the Person; do not transfer the old Artist's Titles, memberships or credits automatically.
+- **Rename:** update the name of the same Artist identity; this is not a replacement.
+- **Delete:** remove an Artist only under a separately defined dependency, historical-reference and audit policy.
+
+The unlink-without-delete behavior is a proposed safeguard. The full lifecycle and UI are future design work; no destructive behavior is approved by this note. The application layer must own these operations, not a checkbox-only client implementation.
+
+## 10. Recommended minimum relationship model
+
+The domain should preserve these independent relationship categories:
+
+1. Person.ArtistId — optional direct link from a Person to their individual/solo Artist identity (current baseline supports at most one).
+2. ArtistMembership (provisional name) — many-to-many Person–Artist association for band/project membership. It may later carry role/instrument, start/end dates, membership classification and evidence.
+3. Credit (conceptual) — a specific contribution by a Person or Artist to a Title, Song, Recording or Release, depending on the role and chosen catalog granularity.
+
+Do not infer membership from credits or credits from membership. A person may be a band member without a credit on every release; a guest performer may have a credit without being a member. Do not use Person.ArtistId to encode either case.
+
+For credit persistence, favor explicit relational integrity. A loosely typed (EntityType, EntityId) pair is not an acceptable default because the database cannot enforce a normal FK to multiple unrelated tables. A shared credited-party abstraction is possible only if its identity and constraints are deliberately designed.
+
+## 11. Provisional target model map
+
+```text
+Person
+  ├── optional ArtistId ───────────────> Artist (individual/solo identity)
+  ├── ArtistMembership ───────────────> Artist (band/project membership)
+  └── Credit ──────────────────────────> musical catalog object
+
+Artist
+  ├── Title / credited artist relation
+  ├── ArtistMembership <─────────────── Person
+  └── Credit ──────────────────────────> musical catalog object
+
+Title
+  ├── TitleSong ──> Song
+  └── Release
+        └── Track ──> Song (or Recording if introduced)
+
+ApplicationUser
+  ├── Rating ──> eligible catalog item
+  └── CollectionEntry ──> album catalog item
+```
+
+This is a conceptual map. It does not settle the credit attachment points, co-primary artists, Song/Recording semantics, or Rating/Collection target.
+
+## 12. Additional open decisions
+
+| ID | Decision | Current recommendation | Status |
+|---|---|---|---|
+| DM-01 | Solo Artist lifecycle | Keep create checkbox simple; design associate/unlink/replace/rename/delete as distinct use cases | Future design requirement |
+| DM-02 | Band membership | Separate Person–Artist association; start with minimal membership data | Proposed |
+| DM-03 | Specific credits | Separate contribution model with explicit FK integrity | Proposed |
+| DM-04 | Multi-artist Titles | Support a path to multiple credited Artists; decide primary/co-primary semantics before schema | Open |
+| DM-05 | Song versus Recording | Retain Song for first slice only if its meaning is documented; add Recording only when version identity is required | Open |
+| DM-06 | Genre | Define taxonomy and cardinality after catalog scope; do not assume one genre per Title | Open |
+| DM-07 | Provenance | Preserve source/evidence for researched facts, at least for Person and historical relationships | Proposed |
+| DM-08 | Rating target | Prefer canonical Title for product-level ranking, pending owner decision | Open |
+| DM-09 | Collection target | Prefer canonical album Title for a simple personal album list, pending owner decision | Open |

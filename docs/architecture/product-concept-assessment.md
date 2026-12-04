@@ -84,3 +84,24 @@ The four repositories are source material, not competing definitions of the prod
 - **RockLibV2** contributes engineering patterns and documents a generic user/identity implementation; its user-management sample is not a Rockpedia feature definition.
 
 See [source capability assessment](source-capability-assessment.md) for the observed implementation status, gaps and reusable ideas in each repository.
+
+
+## 8. Person–Artist relationship lifecycle requirement
+
+The accepted Person form checkbox defines the initial creation experience for a solo Artist identity. It does not settle the complete lifecycle of the relationship. The product owner explicitly requires future review of UI and business rules for unlinking a Person from an associated solo Artist and replacing that association.
+
+Future design must distinguish associating an existing Artist, unlinking while preserving the Artist, replacing the linked Artist without transferring its other references, renaming the same Artist identity, and deleting an Artist under a separately defined dependency/history policy. The unlink-without-delete behavior is a proposed safeguard; detailed lifecycle semantics and UI remain future design work. No destructive behavior is implied by clearing the checkbox.
+
+## 9. Domain decisions still requiring product closure
+
+The following cannot be treated as settled merely because the source schema contains a particular FK or table:
+
+- Rating identity: canonical Title versus concrete Release; the source currently uses Release.
+- Collection identity: canonical album Title versus concrete Release; the source currently uses Release.
+- Ranking calculation, vote change/removal policy and any minimum-vote threshold.
+- Song semantics (composition versus recorded performance) and whether Recording is required.
+- Artist collaboration/co-primary rules and the scope of specific Person/Artist credits.
+- Membership depth, genre taxonomy, date precision and provenance requirements.
+- Catalog archival/deletion rules and preservation of historical/user references.
+
+The architecture work should produce recommended defaults for these points, clearly labeled for owner confirmation, before generating persistence schema.

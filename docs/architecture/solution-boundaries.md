@@ -41,7 +41,7 @@ Do not create circular references. Do not make Contracts a dumping ground for do
 - The home page is a Rockpedia catalog-statistics dashboard.
 - Dashboard cards, charts or tables should support drill-down into the records represented by the selected statistic, preserving relevant filters/context.
 - Statistics and aggregations are computed by API/database queries, not by downloading the full catalog to the browser.
-- Avoid JavaScript entirely. Use Blazor/.NET and MudBlazor capabilities. A component's internal JavaScript dependency must also be reviewed; no exception is automatic. If a required capability cannot reasonably be implemented in Blazor/.NET, document alternatives and request explicit approval before introducing the smallest isolated JavaScript dependency.
+- Avoid JavaScript entirely. Use Blazor/.NET and only MudBlazor components verified not to require JavaScript for the chosen usage. MudBlazor is not zero-JavaScript: some capabilities use internal interop and its standard setup includes a JavaScript asset. Do not add that asset or use an interop-dependent component by default. If a required capability has no viable Blazor/.NET alternative, document alternatives and request explicit approval before introducing the smallest isolated JavaScript dependency.
 - Dashboard metrics are not frozen here; define them after the catalog domain and seed/data shape are understood.
 
 ## 5. Vertical slices
@@ -53,7 +53,7 @@ Initial capability groups:
 | Capability | Main responsibilities | Candidate first use cases |
 |---|---|---|
 | Artists | Artist identity, search, profile and related titles | Search artists; view artist details |
-| People & lineups | Person biography and time-bound Artist membership | View person; view historical lineup |
+| People & credits | Person records and documented involvement with artists or musical works; detailed lineups are a refinement | View person; view their documented contributions |
 | Songs & recordings | Song identity and recording/version catalog | Search songs; view recording versions |
 | Titles | Album/EP/single catalog identity and canonical tracklist | Search titles; view title details |
 | Releases | Edition/publication metadata and actual tracklist | List releases for title; view release details |

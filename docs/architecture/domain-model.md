@@ -1,0 +1,94 @@
+# Canonical music catalog domain
+
+## 1. Modeling principles
+
+The catalog must distinguish a canonical musical work/release concept from the concrete editions that are published and collected.
+
+The current Rockpedia model contains the right foundational distinction between `Title`, `TitleSong`, `Release` and `Track`. Preserve that distinction during redesign. Do not collapse the two track-list concepts into one table.
+
+## 2. Core concepts
+
+| Concept | Meaning | Key relationships |
+|---|---|---|
+| Artist | Credited artist: band, solo artist or other musical act | Has many Titles |
+| Song | Canonical song/composition recording reference used by the catalog | Appears in TitleSong and Track |
+| Title | Canonical named work associated with one primary Artist; e.g. an album, EP or single as a catalog title | Has a default TitleSong list and may have many Releases |
+| TitleSong | A song's position in the canonical/default song list for a Title | Joins Title and Song; carries ordering and notes |
+| Release | A concrete edition/publication of a Title; e.g. a particular CD, LP or digital edition | Belongs to one Title; has its own Tracks |
+| Track | A song's appearance and position on a specific Release | Joins Release and Song; carries edition-specific ordering and notes |
+| Rating | A user's rating/review of a Release | Belongs to one local application user and one Release |
+| UserCollection | A user's collection entry for a Release, including format/condition/notes | Belongs to one local application user and one Release |
+| ApplicationUser | Rockpedia-local profile and authorization identity | Maps to a stable subject issued by Credentials |
+
+## 3. Why TitleSong and Track are different
+
+`TitleSong` is the canonical/default sequence for a Title. It describes the expected song list independent of a specific physical or digital edition.
+
+`Track` is the actual sequence for one Release. It allows a particular edition to have a different order, bonus tracks, omissions, regional variations or other edition-specific details.
+
+A Release may be initialized from the Title's default list, but the resulting Track rows must be independent. Later edits to the canonical TitleSong list must not silently rewrite historical edition tracklists.
+
+```mermaid
+flowchart TB
+    Artist --> Title
+    Title --> TitleSong
+    TitleSong --> Song
+    Title --> Release
+    Release --> Track
+    Track --> Song
+    Release --> Rating
+    Release --> UserCollection
+    ApplicationUser --> Rating
+    ApplicationUser --> UserCollection
+```
+
+## 4. Domain rules to preserve or refine
+
+### Accepted baseline
+
+- A Title has one primary credited Artist in the current model.
+- A Title can have multiple Releases.
+- A Release belongs to exactly one Title.
+- A Title has a canonical/default ordered song list through TitleSong.
+- A Release has its own ordered tracklist through Track.
+- A Title can have Releases in different formats and editions.
+- Ratings and collection entries belong to the local application user, not to Credentials.
+- Release-specific date fields may override/fill more precise publication data than the Title-level date.
+
+### Proposed refinements (require domain review before implementation)
+
+- Replace the current year/month/day triplets with a carefully defined date/precision value or nullable date fields plus explicit precision, rather than allowing invalid combinations such as month 15.
+- Decide whether Artist represents bands and solo performers uniformly, and whether separate Person/Musician entities are required for personnel, credits and lineups.
+- Model multi-artist credits explicitly if compilation, collaborations or split releases need them. Do not overload the single `ArtistId` field.
+- Decide whether Song represents a composition, a recording, or a trackable song identity. If different recordings/versions matter, introduce a separate Recording concept rather than conflating them.
+- Define release edition identity: format alone may not distinguish pressing, country, label, catalog number, remaster, reissue or version.
+- Define uniqueness constraints based on real domain identity, not just display names.
+- Define soft-delete and audit semantics consistently.
+
+## 5. RockLib-V1 person concept
+
+RockLib-V1 contains a small `Person` model with display name, real name, birth date/place and death place. It is a useful signal that musician/person biographies may be a future capability. It should not be merged into `Artist` without a domain decision: an Artist is a credited musical act, while a Person is an individual human being. A band can have multiple people over time; a person may participate in several bands.
+
+## 6. Application identity and user data
+
+The current Rockpedia `User` entity must be redesigned around the Credentials boundary.
+
+Credentials owns authentication and the stable identity subject. Rockpedia owns its local application profile, roles/permissions, ratings and collections. Never link or merge identities solely because email strings match. The mapping should use the validated issuer and subject (or a stable subject scoped by the agreed Credentials issuer).
+
+## 7. Existing schema is a baseline, not a final contract
+
+The existing EF schema, migration and seed data are useful references. They are not automatically the final schema. Before generating new migrations, review:
+
+- key and index strategy;
+- required/optional values;
+- cascade/restrict behavior;
+- ordering uniqueness for TitleSong and Track;
+- rating uniqueness and score range;
+- collection duplicate policy;
+- audit fields and actor identity;
+- concurrency behavior;
+- soft-delete semantics;
+- date precision;
+- edition and credit modeling.
+
+No production data migration or schema application is authorized by this document.

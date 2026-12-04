@@ -1,0 +1,149 @@
+# Domain closure proposal
+
+Status: **Consolidated recommendation — pending product-owner confirmation**
+Date: 2026-12-04
+
+This document is the working decision surface for closing the first Rockpedia domain model. It consolidates the owner-defined product baseline, observed source capabilities and proposed refinements. It is not an EF Core schema or migration specification.
+
+## 1. Authority and evidence
+
+- **Owner baseline:** the official product concept and explicit decisions recorded in product-concept-assessment.md and ADRs.
+- **Source evidence:** implementation found in the four source repositories, summarized in source-capability-assessment.md.
+- **Recommendation:** a target model proposed here to make the first release coherent.
+- **Open:** requires explicit product-owner confirmation before implementation.
+
+A source implementation is evidence of prior design, not automatic product approval. In particular, the old ReleaseId foreign keys for ratings and collections do not settle the intended product identity.
+
+## 2. Recommended conceptual model
+
+| Aggregate/concept | Recommended responsibility | First-release position |
+|---|---|---|
+| Artist | Public/catalog musical identity: band, solo identity, or musical project | Include |
+| Person | Human identity; BirthName required | Include |
+| Person.ArtistId | Optional FK to that Person's individual/solo Artist identity; Artist.Name stores public name | Accepted |
+| ArtistMembership | Separate Person–Artist association for band membership | Include minimal form |
+| Credits | Specific musical contributions by Person or Artist to catalog objects | Define minimum scope before schema |
+| Title | Canonical catalog identity for album, single, EP and other supported title types | Include |
+| Song | Canonical song identity used by tracklists | Include; semantics explicitly documented |
+| TitleSong | Canonical/default ordered song list for a Title | Preserve |
+| Release | Concrete publication/edition of a Title | Include |
+| Track | Ordered song placement on a specific Release | Preserve |
+| Genre | Controlled classification | Include only after taxonomy/cardinality decision |
+| Rating | User's current 1–5 vote | Include; target pending |
+| UserCollection / CollectionEntry | User's saved album membership | Include; target pending |
+| ApplicationUser | Rockpedia-local profile and authorization context | Include when Credentials integration is implemented |
+| Source/Evidence | Provenance for researched facts | Recommended; determine minimal scope |
+
+### Core relationships
+
+- Artist has catalog Titles.
+- Person may optionally point to one individual/solo Artist through Person.ArtistId.
+- Person may participate in several Artists through ArtistMembership.
+- Person and Artist may each receive specific credits; membership is not a credit.
+- Title has a canonical song sequence through TitleSong and may have one or more concrete Releases.
+- Release has an edition-specific track sequence through Track.
+- Rating and collection membership are independent relationships owned by ApplicationUser.
+
+### Person and Artist invariants
+
+1. Person is a human being; Artist is a musical identity.
+2. BirthName belongs to Person; Artist.Name is the catalog-facing/public name.
+3. Do not add Person.ArtistName.
+4. Person.ArtistId is optional and means only the linked individual/solo identity.
+5. A Person may have that solo identity and also be a member of one or more bands.
+6. Person.ArtistId must not encode band membership or a work-specific credit.
+7. The Solo Artist? checkbox is the baseline create workflow. Create Person, Artist and FK assignment atomically.
+8. Future UI/domain work must distinguish associating an existing Artist, unlinking, replacing, renaming and deleting. Unlinking must not implicitly delete; replacement must not transfer historical references automatically. Full lifecycle rules remain open.
+
+### Title and Release invariants
+
+- Title is the canonical album/single/EP catalog identity.
+- Release is a concrete publication or edition of exactly one Title.
+- Format is not sufficient to uniquely identify a Release; different editions may share a format.
+- TitleSong is the canonical/default sequence; Track is the edition-specific sequence.
+- Updating TitleSong must not silently rewrite existing Track rows.
+- The current source's Release model and tracklist are useful prior art, not a complete edition/pressing model.
+
+## 3. Recommended first-release boundaries
+
+### Include
+
+- Public read access to the curated encyclopedia.
+- Administrator-only catalog create/update/delete use cases.
+- Artist and Person identities, with a minimal band-membership relationship.
+- Title, Song, TitleSong, Release and Track.
+- Numeric ratings only (1–5), no written reviews.
+- A personal saved-album list, not a physical-copy inventory.
+- Public ranking derived from user votes.
+- Server-side ownership and authorization based on the validated Credentials subject and Rockpedia-local profile.
+- Dashboard aggregates and drill-down over catalog records.
+
+### Defer
+
+- Multiple solo identities/aliases per Person.
+- Complex membership timelines and full touring/session/guest taxonomy.
+- Detailed credit taxonomy and every possible credit target.
+- Recording entity, unless distinct versions (live, studio, acoustic, remix, radio edit) are required in the first catalog slice.
+- Detailed pressings, manufacturing variants, multi-medium inventory and physical-copy tracking.
+- Reviews, comments, community edits, moderation, offline sync and mobile client.
+- Rich biography, image processing and advanced external-source ingestion.
+
+## 4. Recommended defaults for unresolved decisions
+
+These are recommendations, not accepted decisions.
+
+| Topic | Recommendation | Reason |
+|---|---|---|
+| Rating target | Canonical Title | Product ranks albums/singles/EPs, not CD/LP editions; editions should not split the public score by default |
+| Collection target | Canonical album Title | Baseline says select an album for a personal catalog; avoid accidental physical inventory scope |
+| Rating cardinality | One current rating per user per Title; editing replaces the current score | Simple behavior; matches the source's one-current-rating constraint but moves identity from Release to Title |
+| Ranking | Arithmetic average plus vote count; sort by average only with a minimum-vote policy explicitly selected | Transparent, explainable baseline; threshold still needs owner choice |
+| Collection cardinality | One membership per user per Title; add/remove membership | Matches a saved-album list; no multiple copies |
+| Song semantics | Song is a canonical named song identity; track duration and edition-specific title/notes belong to Track | Avoid treating duration as invariant across versions/editions |
+| Recording | Defer unless the first catalog needs separate identities for studio/live/remix/acoustic versions | Avoid premature entity growth; preserve a migration path |
+| Primary Artist | Keep one primary Artist per Title in the first release; design explicit multi-artist credits before collaborations/compilations are entered | Existing source has one ArtistId; do not overload it |
+| Membership | Minimal ArtistMembership with PersonId and ArtistId; optional dates/role only when curated data supports them | Separates band membership from credits without over-modeling |
+| Credits | Model only the required roles and targets for first catalog data; avoid polymorphic EntityType/EntityId without FK integrity | Keeps referential integrity |
+| Deletion | Restrict deletion when dependent catalog/history/user records exist; prefer archive/inactive status where appropriate | Prevent accidental loss of historical references |
+| Provenance | Store source references for factual Person/membership/credit assertions | Music encyclopedia needs traceable research |
+
+## 5. Source-derived constraints and corrections
+
+- Rockpedia source has Artist, Title, Song, TitleSong, Release and Track. Preserve the useful separation.
+- Source Rating points to Release and has unique (ReleaseId, UserId); it validates 1–5 but does not enforce authenticated ownership.
+- Source UserCollection points to Release and contains optional format/condition/notes, but it does not establish a verified personal collection experience or duplicate policy.
+- Source has no Person in its music domain. RockLib-V1 has only a basic Person record with name/real-name and biographical fields; it does not model memberships or credits.
+- Source write endpoints do not demonstrate the required administrator-only authorization boundary.
+- Source does not demonstrate a public aggregate ranking, dashboard drill-down, reliable user scoping or finished artwork/offline sync.
+- RockLibNew and RockLibV2 provide technical patterns, not additional music-domain requirements.
+
+## 6. Decisions requiring owner confirmation
+
+The following are the remaining product decisions that materially affect the initial domain schema:
+
+| ID | Decision | Recommended default |
+|---|---|---|
+| DC-01 | Should a rating belong to Title or Release? | Title |
+| DC-02 | Should collection membership belong to Title or Release? | Title |
+| DC-03 | Is arithmetic average with vote count an acceptable ranking baseline, and should a minimum-vote threshold apply? | Average + count; threshold still needs value/policy |
+| DC-04 | Is one primary Artist per Title acceptable for the first release? | Yes, with explicit future collaboration support |
+| DC-05 | Is the minimal ArtistMembership relationship sufficient initially, without detailed historical periods? | Yes |
+| DC-06 | Must first release distinguish multiple recordings/versions of a Song? | No; defer Recording unless actual seed catalog requires it |
+| DC-07 | What is the initial Genre taxonomy and can a Title have multiple genres? | Controlled taxonomy; cardinality to confirm |
+| DC-08 | Which credit roles and catalog targets must be supported in the first release? | Start with essential performing/primary credits; exact scope to confirm |
+| DC-09 | Should catalog deletion be restricted/archived when references exist? | Yes; no cascading deletion of history or user data |
+| DC-10 | What minimum source/provenance data is mandatory for curated facts? | Source references for biographical and historical assertions |
+
+## 7. Exit criteria before schema and implementation
+
+Domain design can move to EF Core entity/mapping design when:
+
+1. DC-01 through DC-04 are explicitly decided.
+2. The initial Person/Artist membership and credit scope is defined.
+3. Song semantics and the need (or non-need) for Recording are explicit.
+4. Genre and date precision are sufficiently defined for the first catalog slice.
+5. Delete/archive and user-data preservation rules are documented.
+6. The domain invariants are reflected in application use cases and tests.
+7. No unresolved choice would force a known destructive or high-cost schema redesign.
+
+Until then, keep the foundation PR as documentation-only and do not generate migrations.

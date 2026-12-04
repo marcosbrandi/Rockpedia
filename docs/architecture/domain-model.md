@@ -10,8 +10,8 @@ The current Rockpedia model contains the right foundational distinction between 
 
 | Concept | Meaning | Key relationships |
 |---|---|---|
-| Artist | Credited artist: band, solo artist or other musical act | Has many Titles and may be linked to People through membership/credit relationships |
-| Person | Individual human being involved in creating or performing music | Linked to one or more Artists or documented musical contributions; exact credit model is **Open** |
+| Artist | Public/credited musical identity: band, solo act, stage name or other musical project | Has many Titles; linked to zero or more People through explicit person–artist relationships and credits |
+| Person | Individual human being involved in creating or performing music | May be associated with one or more Artist identities (including their own solo-artist identity) and with specific musical contributions |
 | Song | Canonical song/composition recording reference used by the catalog | Appears in TitleSong and Track |
 | Title | Canonical named work associated with one primary Artist; e.g. an album, EP or single as a catalog title | Has a default TitleSong list and may have many Releases |
 | TitleSong | A song's position in the canonical/default song list for a Title | Joins Title and Song; carries ordering and notes |
@@ -33,7 +33,7 @@ A Release may be initialized from the Title's default list, but the resulting Tr
 ```mermaid
 flowchart TB
     Artist --> Title
-    Person -.-> Artist
+    Person -.->|person-artist association| Artist
     Person -.-> Title
     Person -.-> Song
     Title --> TitleSong
@@ -52,7 +52,10 @@ flowchart TB
 ### Accepted baseline
 
 - A Title has one primary credited Artist in the current model.
-- Person is part of the product baseline and must be connected to documented involvement in music; exact relationship and credit semantics remain **Open**.
+- Person is part of the product baseline and must be connected to documented involvement in music.
+- A solo artist is still an Artist identity, linked to the Person who performs under that identity; Person and Artist are not mutually exclusive or interchangeable.
+- A band is an Artist identity linked to its participating People; a Person may belong to a band and also have a separate solo Artist identity.
+- Keep person-to-artist associations distinct from specific recording/work credits.
 - A Title can have multiple Releases.
 - A Release belongs to exactly one Title.
 - A Title has a canonical/default ordered song list through TitleSong.
@@ -70,7 +73,7 @@ flowchart TB
 ### Proposed refinements (require domain review before implementation)
 
 - Replace the current year/month/day triplets with a carefully defined date/precision value or nullable date fields plus explicit precision, rather than allowing invalid combinations such as month 15.
-- Define the minimum Person metadata and involvement/credit relationships. Keep Person distinct from Artist; detailed biographies and historical lineup timelines may be phased later.
+- Define the minimum Person metadata and person-to-artist association types. Keep Person distinct from Artist while allowing a Person to own/represent a solo Artist identity; detailed biographies and historical lineup timelines may be phased later.
 - Model multi-artist credits explicitly if compilation, collaborations or split releases need them. Do not overload the single `ArtistId` field.
 - Decide whether Song represents a composition, a recording, or a trackable song identity. If different recordings/versions matter, introduce a separate Recording concept rather than conflating them.
 - Define release edition identity: format alone may not distinguish pressing, country, label, catalog number, remaster, reissue or version.
@@ -79,7 +82,7 @@ flowchart TB
 
 ## 5. RockLib-V1 person concept
 
-RockLib-V1 contains a small `Person` model with display name, real name, birth date/place and death place. This is a partial starting point for the Person concept required by the product baseline, but it lacks the relationships/credits needed to explain a person's involvement in music. It must not be merged into `Artist`: an Artist is a credited musical act, while a Person is an individual human being. A band can have multiple people over time; a person may participate in several bands.
+RockLib-V1 contains a small `Person` model with display name, real name, birth date/place and death place. This is a partial starting point for the Person concept required by the product baseline, but it lacks relationships/credits. Person must not be merged into Artist: a Person is a human being, while Artist is the public musical identity. A solo performer therefore has both a Person record and a linked solo Artist record; a band is an Artist linked to its participating People. One Person can participate in a band and also perform under a separate solo Artist identity.
 
 ## 6. Application identity and user data
 

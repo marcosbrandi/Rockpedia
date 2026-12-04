@@ -30,7 +30,7 @@ Use an explicit person–artist association rather than storing a current member
 
 If temporal membership history is adopted, a member leaving and later returning should be representable as separate membership periods. Do not assume every person associated with an Artist is an official member.
 
-**Open:** the final relationship taxonomy and whether it is modeled as one typed person–artist association or separate association tables; whether touring members, session musicians and guest performers belong in the same association or in separate credit/participation records; and how much temporal history to retain. Keep artist association/membership distinct from specific recording credits.
+**Open:** whether ArtistName should support multiple aliases/stage names over time, beyond the single baseline field; the final relationship taxonomy and whether it is modeled as one typed person–artist association or separate association tables; whether touring members, session musicians and guest performers belong in the same association or in separate credit/participation records; and how much temporal history to retain. Keep artist association/membership distinct from specific recording credits.
 
 ## 2. Credits and collaborations
 

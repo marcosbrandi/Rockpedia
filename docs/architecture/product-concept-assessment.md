@@ -44,7 +44,9 @@ The user explicitly identified albums, singles and EPs as items eligible for rat
 
 ### Person administration interaction
 
-The administrator's Person form includes a **“Solo Artist?”** checkbox. When selected, an artist/public-name field becomes required. Saving a new Person with this option creates the linked Artist automatically and assigns its generated Id to `Person.ArtistId` in the same atomic operation. For an existing linked Person, the field edits `Artist.Name`. Clearing the checkbox unlinks the Person but does not implicitly delete the Artist record; deletion is a separate integrity-checked operation.
+**Baseline behavior:**
+
+The administrator's Person form includes a **“Solo Artist?”** checkbox. When selected, an artist/public-name field becomes required. Saving a new Person with this option creates the linked Artist automatically and assigns its generated Id to `Person.ArtistId` in the same atomic operation. **Proposed edit safeguards:** for an existing linked Person, the field should edit `Artist.Name`. Clearing the checkbox should unlink the Person without implicitly deleting the Artist record; deletion should be a separate integrity-checked operation.
 
 ## 5. Future possibilities — not baseline requirements
 

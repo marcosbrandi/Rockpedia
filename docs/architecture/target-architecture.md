@@ -11,7 +11,7 @@ The repository consolidates useful domain concepts, engineering patterns and reu
 
 This is a deliberate redesign, not a mechanical merge. Existing code is reference material. It must be reviewed against the target decisions before reuse.
 
-The repository remains named `Rockpedia` for now. **Open:** the final solution, product and namespace naming should be settled before the first application scaffold is generated.
+The repository, solution and default root namespace are `Rockpedia`. All projects should use `Rockpedia` as their root namespace unless a documented architectural reason justifies an exception. Project-specific subnamespaces should reflect their responsibility (for example, `Rockpedia.Domain`, `Rockpedia.Application` and `Rockpedia.Api`).
 
 ## 2. Accepted platform decisions
 

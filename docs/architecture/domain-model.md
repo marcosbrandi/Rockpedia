@@ -11,7 +11,7 @@ The current Rockpedia model contains the right foundational distinction between 
 | Concept | Meaning | Key relationships |
 |---|---|---|
 | Artist | Public/credited musical identity: band, solo act, stage name or other musical project | Has many Titles; linked to zero or more People through explicit person–artist relationships and credits |
-| Person | Individual human being involved in creating or performing music; records BirthName and optional ArtistName | May be associated with one or more Artist identities (including their own solo-artist identity) and with specific musical contributions |
+| Person | Individual human being involved in creating or performing music; records BirthName and optional ArtistName | Optional `ArtistId` points to that person's individual/solo Artist identity; band participation and specific credits are modeled separately |
 | Song | Canonical song/composition recording reference used by the catalog | Appears in TitleSong and Track |
 | Title | Canonical named work associated with one primary Artist; e.g. an album, EP or single as a catalog title | Has a default TitleSong list and may have many Releases |
 | TitleSong | A song's position in the canonical/default song list for a Title | Joins Title and Song; carries ordering and notes |
@@ -33,7 +33,8 @@ A Release may be initialized from the Title's default list, but the resulting Tr
 ```mermaid
 flowchart TB
     Artist --> Title
-    Person -.->|person-artist association| Artist
+    Person -->|optional Person.ArtistId (individual/solo identity)| Artist
+    Person -.->|band membership (separate association)| Artist
     Person -.-> Title
     Person -.-> Song
     Title --> TitleSong
@@ -53,11 +54,11 @@ flowchart TB
 
 - Person stores **BirthName** (nome de nascimento) and **ArtistName** (nome artístico); ArtistName is optional when the person has no distinct artist name.
 - Person.ArtistName describes the person's individual public/stage name; it is not the same as Artist.Name, which identifies a band, solo act or other musical act in the catalog.
-- A solo performer's Person record is linked to a separate Artist record representing that solo identity.
+- A solo performer's Person record may point through optional `Person.ArtistId` to a separate Artist record representing that person's individual/solo identity. This is a direct foreign-key relationship, not a generic membership or credit relationship.
 - A Title has one primary credited Artist in the current model.
 - Person is part of the product baseline and must be connected to documented involvement in music.
 - A solo artist is still an Artist identity, linked to the Person who performs under that identity; Person and Artist are not mutually exclusive or interchangeable.
-- A band is an Artist identity linked to its participating People; a Person may belong to a band and also have a separate solo Artist identity.
+- A band is an Artist identity linked to participating People through a separate membership association (provisionally `ArtistMember`); `Person.ArtistId` does not represent band membership. A Person may have a solo Artist identity and separately participate in one or more bands.
 - Keep person-to-artist associations distinct from specific recording/work credits.
 - A Title can have multiple Releases.
 - A Release belongs to exactly one Title.
@@ -76,7 +77,7 @@ flowchart TB
 ### Proposed refinements (require domain review before implementation)
 
 - Replace the current year/month/day triplets with a carefully defined date/precision value or nullable date fields plus explicit precision, rather than allowing invalid combinations such as month 15.
-- Define other Person metadata and person-to-artist association types. BirthName and optional ArtistName are accepted fields. Keep Person distinct from Artist while allowing a Person to own/represent a solo Artist identity; detailed biographies and historical lineup timelines may be phased later.
+- Define other Person metadata and the band-membership association. BirthName and optional ArtistName are accepted fields; optional `Person.ArtistId` directly identifies the person's individual/solo Artist identity. Keep this separate from band membership and work-specific credits. Detailed biographies and historical lineup timelines may be phased later.
 - Model multi-artist credits explicitly if compilation, collaborations or split releases need them. Do not overload the single `ArtistId` field.
 - Decide whether Song represents a composition, a recording, or a trackable song identity. If different recordings/versions matter, introduce a separate Recording concept rather than conflating them.
 - Define release edition identity: format alone may not distinguish pressing, country, label, catalog number, remaster, reissue or version.

@@ -1,122 +1,73 @@
-# Product concept assessment from source READMEs
+# Rockpedia — official product concept
 
-Assessment date: 2026-12-04
+Status: **Owner-defined baseline**  
+Defined: 2026-12-04
 
-## Purpose
+## 1. Product definition
 
-This document captures what the four source repositories explicitly communicate about their purpose. It distinguishes product intent from technical implementation. A README that contains only a project title is not evidence of an undocumented product concept.
+**Rockpedia is an encyclopedia of rock music:** a structured catalog of artists and their albums, songs, and the people involved in creating and performing the music.
 
-## 1. Rockpedia — the product definition
+The encyclopedia is the central, shared body of information. Registered users can build a personal catalog by selecting albums from the encyclopedia. The product's initial community interaction is deliberately limited to rating eligible catalog items and maintaining a personal collection.
 
-Source: [Rockpedia README](https://github.com/marcosbrandi/Rockpedia/blob/master/README.md)
+This definition is the product baseline. Future capabilities may be considered later, but must not be treated as current requirements without an explicit product decision.
 
-The README gives the clearest product statement:
+## 2. Initial user capabilities
 
-> A comprehensive rock music release catalog.
+| Capability | Visitor | Registered user | Administrator |
+|---|---:|---:|---:|
+| Browse and consult the encyclopedia | Yes | Yes | Yes |
+| Rate albums, singles and EPs from 1 to 5 | No | Yes | Yes |
+| Add an encyclopedia album to a personal catalog/collection | No | Yes | Yes |
+| Create, edit or delete encyclopedia data | No | No | Yes |
 
-It describes a catalog centered on **rock music releases** — albums, EPs, singles and compilations — rather than a generic music player, social network or general-purpose artist directory.
+### Important distinctions
 
-The intended experience has two sides:
+- The **encyclopedia** is shared catalog data, administered centrally.
+- A **personal catalog/collection** is a user's own selection of albums that already exist in the encyclopedia. It does not create or modify encyclopedia records.
+- A **vote/rating** is a score from 1 to 5 for an eligible album, single or EP. It contributes to a public ranking.
+- Collection membership and rating are independent: adding an album to a collection does not imply a vote, and voting does not imply collection membership.
+- Administrator permissions cover inclusion, editing and deletion of encyclopedia data. Ordinary users cannot perform those operations.
+- The current baseline does not include written reviews, comments, user-submitted encyclopedia edits, or public ownership inventories.
 
-### Public catalog
+## 3. Scope language
 
-- Public read access to the catalog.
-- Browse/list and detail access to titles, releases, artists and songs.
-- Release artwork/images.
-- Multiple concrete formats for a title, including LP, CD, digital, cassette and vinyl single.
-- A canonical title may have multiple releases/editions, each with its own tracklist.
+The product description includes artists, albums, songs and people involved in the music. The precise depth of person credits, biographies, lineups and historical relationships remains a domain-design question; it is not a reason to assume those capabilities already exist.
 
-### Personal and administrative capabilities
+The user explicitly identified albums, singles and EPs as items eligible for rating. The existing source model represents these as release types. The exact relationship between a canonical album/work and a specific edition/format must be resolved before ranking semantics are finalized.
 
-- Catalog maintenance is intended to be restricted to administrators.
-- Authenticated users can rate releases and maintain personal collections.
-- Ratings are on a five-star scale in the initial documented model.
-- Collection entries can capture a user's relationship to a specific release.
-- User identity and role are part of the application experience, although the README's described Supabase security implementation is not fully present in the inspected code.
+## 4. Future possibilities — not baseline requirements
 
-### Planned capabilities
+The source projects contain ideas or technical placeholders that may be reconsidered later:
 
-- MAUI client with offline synchronization.
-- Pull/push synchronization endpoints.
-- Search and filtering.
-- User profiles and richer collection/rating experiences.
-- Artwork storage and image processing.
+- individual people records and biographical details;
+- band membership, lineups and person-to-artist relationships;
+- written reviews beyond a numeric vote;
+- richer user profiles;
+- detailed physical-copy collection metadata (format, condition, notes);
+- search and advanced filtering;
+- cover-art storage, resizing and thumbnail processing;
+- mobile client and offline synchronization;
+- broader identity-provider support.
 
-These are documented intentions, not proof that the features are implemented or production-ready.
+These are **candidate future capabilities**, not commitments for the initial product.
 
-## 2. RockLib-V1 — a library/application foundation, not a documented product brief
+## 5. Product decisions intentionally deferred
 
-Source: [RockLib-V1 README](https://github.com/marcosbrandi/RockLib-V1/blob/master/README.md)
+- How to represent people, musician credits, band membership and time-bounded lineups.
+- Whether ratings attach to a canonical album/single/EP or to a concrete edition/release. This affects whether different formats of the same album share one ranking score or receive separate scores.
+- Whether collection membership is simply a saved album or can later represent multiple physical copies/editions.
+- Exact rules for what qualifies as rock and which adjacent genres are included.
+- Whether the encyclopedia is curated exclusively by administrators or whether a moderated contribution process may be introduced later.
+- The required depth of biographies and discography metadata.
+- Whether offline access and a MAUI client remain desirable future goals.
 
-The README contains only the heading **RockLib**. It does not define a target user, product purpose, domain, feature set or roadmap.
+## 6. Relationship to source repositories
 
-Therefore, no additional Rockpedia product requirements should be inferred from this README. The code may contain reusable concepts, but those belong in the technical/domain source assessment, not in a claimed README product vision.
+The four repositories are source material, not competing definitions of the product:
 
-## 3. RockLibNew — a host/UI experiment, not a documented product brief
+- **Rockpedia** is the primary source for the music catalog domain and the existing rating/collection concepts.
+- **RockLib-V1** contributes a minimal Person concept and an ASP.NET Core Identity foundation.
+- **RockLibNew** contributes an early shared Razor UI experiment across Blazor Server and MAUI Blazor Hybrid.
+- **RockLibV2** contributes engineering patterns and documents a generic user/identity implementation; its user-management sample is not a Rockpedia feature definition.
 
-Source: [RockLibNew README](https://github.com/marcosbrandi/RockLibNew/blob/master/README.md)
-
-The README contains only the heading **RockLibNew**. It does not describe a business domain or product behavior.
-
-The repository's project structure demonstrates a Blazor Server host, a MAUI Blazor Hybrid host and a shared UI project, but those are code-level architectural evidence, not README-defined product requirements.
-
-The useful intent to carry forward is the exploration of shared Razor presentation across Blazor hosts. This does not establish that every future client must use Blazor Hybrid or that Razor UI is equivalent to native MAUI UI.
-
-## 4. RockLibV2 — reusable technical platform, not the music product definition
-
-Source: [RockLibV2 README](https://github.com/marcosbrandi/RockLibV2/blob/main/README.md)
-
-The README describes a generic ASP.NET Core platform sample with:
-- Minimal API;
-- PostgreSQL and EF Core;
-- Blazor WebAssembly;
-- Aspire local orchestration;
-- a user-management CRUD page;
-- service defaults, health checks and observability.
-
-Its example endpoints and user-management screen are scaffolding/sample capabilities. They should not be interpreted as the target product's core business domain.
-
-The README's main contribution is an engineering and runtime pattern: a browser client consumes an API, the API owns persistence, PostgreSQL is orchestrated locally, and the solution has explicit project boundaries.
-
-Its Azure/Supabase references are historical implementation context and are superseded by the accepted Rockpedia hosting decisions.
-
-## 5. Consolidated understanding
-
-The source READMEs support this interpretation:
-
-**Rockpedia is a public-facing, curated catalog of rock music releases, with personal collection and rating features for registered users and controlled catalog administration.**
-
-The core subject is the **release catalog**. Artists and songs are essential catalog dimensions, but the product is not merely a directory of bands or a list of songs. The distinction between a canonical work/title and its concrete releases/editions is central to the product.
-
-The product should be designed around these user goals:
-
-1. Discover and consult rock releases.
-2. Understand which artist, title and songs are associated with a release.
-3. Distinguish different releases/formats/editions of the same title.
-4. Maintain a personal collection of releases.
-5. Rate releases and potentially write reviews.
-6. Contribute to or administer the catalog under explicit authorization.
-7. Eventually use a mobile client with offline access/synchronization, if that remains a desired roadmap item.
-
-The other repositories contribute implementation patterns and UI-host experiments. They do not redefine the product's music-catalog purpose.
-
-## 6. Product questions to keep visible
-
-These questions are not answered sufficiently by the READMEs and should remain open until product/domain design:
-
-- Is the catalog limited strictly to rock and its subgenres, or may it include adjacent genres when relevant to an artist/release?
-- Is the catalog intended to be discography-complete, curated, community-contributed, or a combination?
-- Is a Title primarily an abstract album/EP/single work, while Release is a particular market/format/edition? How granular should pressing/catalog-number identity become?
-- Does the catalog cover artists and people biographies, band lineups and musician histories, or only enough artist information to organize releases?
-- Are ratings private by default, public, or configurable? Are written reviews part of the first release?
-- Does a collection entry represent one owned physical copy, a digital ownership claim, or simply a saved release?
-- Is offline MAUI synchronization still a product requirement, and which data must be available offline?
-- Who may contribute catalog data, and what review/moderation workflow is required?
-
-## 7. Evidence and implementation boundary
-
-This assessment is based on the four root README files as they exist on their respective default branches at the time of review.
-
-The RockLib-V1 and RockLibNew root READMEs are title-only. Their lack of product detail is explicitly recorded rather than filled with assumptions.
-
-No source repository code, schema, migrations, user records or deployment configuration was changed by this assessment.
+See [source capability assessment](source-capability-assessment.md) for the observed implementation status, gaps and reusable ideas in each repository.

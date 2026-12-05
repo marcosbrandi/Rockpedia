@@ -195,3 +195,9 @@ Recommended minimum scope for the first catalog implementation:
 - Provenance fields or source references for researched facts where feasible.
 
 Do not silently add a full Recording entity, detailed pressing/medium inventory, complex temporal lineups, rich biography system, review moderation, offline synchronization or community editing to the first schema. These remain refinements requiring evidence and scope decisions.
+
+## 12. Application-user lifecycle reference
+
+The lifecycle of the Rockpedia-local ApplicationUser, including first-login provisioning, local status, role assignment, suspension/reactivation, account closure, identity reassociation, user-data ownership and session interaction, is specified in [Rockpedia Local-User Lifecycle](local-user-lifecycle.md).
+
+That document is a proposed policy and does not approve schema or implementation. The local identity remains keyed by the validated Auth-Gateway issuer and subject; email is not an identity key.

@@ -1,6 +1,7 @@
 # Rockpedia
 
-> **Architecture transition notice:** This README still contains setup and hosting instructions from the earlier Rockpedia implementation. The current target architecture is documented in [Target Architecture](docs/architecture/target-architecture.md). For DEV, .NET Aspire is mandatory for orchestration and Docker for all application/infrastructure workloads. HML and PRD hosting decisions are deferred to the shared architecture across AI-Gateway, Auth-Gateway and Rockpedia. Do not use the legacy Supabase/GitHub Pages/VPS instructions below as the current target.\n
+> **Architecture transition notice:** This README still contains setup and hosting instructions from the earlier Rockpedia implementation. The current target architecture is documented in [Target Architecture](docs/architecture/target-architecture.md). For DEV, .NET Aspire is mandatory for orchestration and Docker for all application/infrastructure workloads. HML and PRD hosting decisions are deferred to the shared architecture across AI-Gateway, Auth-Gateway and Rockpedia. Do not use the legacy Supabase/GitHub Pages/VPS instructions below as the current target.
+
 A comprehensive rock music release catalog built with Blazor WebAssembly, .NET 10, and Supabase.
 
 ## Overview

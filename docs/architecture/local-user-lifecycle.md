@@ -145,13 +145,29 @@ If the central identity is unlinked/disabled or the central Account is suspended
 
 ## 10. Session and logout interaction
 
-With a BFF, the Rockpedia session is server-side and identified by a protected local cookie; map it to central session/grant state according to the approved Auth-Gateway contract.
+Rockpedia local session state is distinct from the Auth-Gateway issuer session and OAuth grant.
 
-With a token-mediating or public WASM client, the API validates the access token and resolves the local profile on protected requests. Browser state is never the authorization source.
+### If BFF is selected
+- The browser cookie identifies only a Rockpedia local session.
+- Persist a mapping from that local session to the validated central issuer, client and session identifier(s), according to the approved Auth-Gateway sid contract.
+- A valid Back-Channel Logout notification must mark the mapped local session revoked in durable state.
+- Every authenticated request must verify that the local session remains active; a cookie left in the browser must not restore a revoked session.
+- Session-scoped logout must not invalidate unrelated local sessions. Subject-wide logout/account suspension must invalidate every mapped session for that subject and client.
+- A local logout ends the Rockpedia session and follows the approved grant-revocation semantics; it does not automatically end the Auth-Gateway issuer session.
 
-Local logout ends the Rockpedia session and follows approved grant-revocation semantics; it does not automatically end the Auth-Gateway issuer session. Central logout, account suspension and identity disablement propagate under the approved Auth-Gateway contract. Do not promise instantaneous invalidation of self-contained access tokens unless the API has an effective revocation check.
+### If token-mediating or public WASM is selected
+- The API validates the access token and resolves the local profile on protected requests.
+- A Back-Channel Logout notification cannot erase an access token already held by browser code.
+- The API must use a bounded access-token lifetime and accept its residual validity window, or use an approved online introspection/session-status/revocation mechanism.
+- Do not claim the browser/API is logged out merely because a back-channel endpoint accepted a notification.
 
-The browser pattern remains open in auth-gateway-integration-contract.md.
+### Notification processing
+- Validate the signed Logout Token, exact issuer and client audience, required event/identifier claims, time constraints and replay protection.
+- Resolve sessions only from trusted server-side mappings; never trust an unverified sid, sub or browser-supplied user ID.
+- Process duplicate notifications idempotently and durably; acknowledge only after local invalidation is committed.
+- If Rockpedia is unavailable, Auth-Gateway retries delivery. Central revocation proceeds independently, and any residual access-token window remains explicit.
+
+The browser pattern, central sid semantics and token revocation strategy remain open. The protocol and delivery requirements are specified in Auth-Gateway's [Consumer Logout and Revocation Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/consumer-logout-and-revocation-contract.md) and [OIDC Token, Session and Logout Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-token-session-contract.md).
 
 ## 11. Audit
 

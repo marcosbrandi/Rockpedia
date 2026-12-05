@@ -67,8 +67,8 @@ flowchart TB
 ### Responsibilities
 
 - **Domain:** business concepts, invariants and domain behavior. No ASP.NET Core, EF Core, Blazor or provider SDK dependencies.
-- **Application:** use cases, orchestration, validation, authorization requirements and application-facing ports. Organized by feature/vertical slice.
-- **Contracts:** explicit request/response contracts shared at API boundaries where useful. Do not expose EF entities as public API models.
+- **Application:** use cases, orchestration, validation, authorization requirements and application-facing ports. Organized by feature/vertical slice. Commands, queries and results are application models, not automatically HTTP contracts.
+- **Contracts:** explicit public HTTP request/response contracts shared at API boundaries where useful. API maps these to Application inputs and outputs; do not expose EF entities or make internal use-case models the public API by default.
 - **Infrastructure:** EF Core persistence, PostgreSQL mappings and external adapters. Implement application ports.
 - **API:** HTTP composition root, endpoint mapping, authentication/authorization integration, dependency registration and middleware.
 - **Web:** navigation, page composition, presentation state and API client usage.
@@ -124,6 +124,16 @@ The consuming API must validate issuer, audience, signature, expiry and required
 
 ## 7. Application design conventions
 
+### Architectural style: Clean Architecture + Vertical Slices
+
+Rockpedia combines two complementary approaches:
+
+- **Clean Architecture governs dependency direction and protects business rules.** Domain remains independent; Application defines use cases and the ports it needs; Infrastructure implements those ports; API is the composition and transport boundary.
+- **Vertical Slices govern feature organization.** Application and API code is grouped by business capability and use case, rather than placing all commands, handlers, validators or endpoints in global technical folders.
+- **CQRS is lightweight and use-case oriented.** Queries and commands are distinct where their responsibilities differ, but no mediator, message bus or CQRS framework is mandatory. Explicit handler invocation is the default until a concrete need justifies more infrastructure.
+
+These are logical boundaries, not a requirement to create a project per feature. Keep project count small and use folders/namespaces for slices. A feature may have coordinated pieces in Application, API, Infrastructure, Contracts and Web while each project retains its architectural responsibility.
+
 ### Preferred
 
 - Vertical slices organized around business capabilities.
@@ -141,6 +151,8 @@ The consuming API must validate issuer, audience, signature, expiry and required
 - A large all-in-one `Program.cs` or one giant endpoint file.
 - Controllers; the accepted backend style is Minimal API.
 - Generic repository/unit-of-work abstractions added without a demonstrated need.
+- Mandatory MediatR/mediator dispatch or a message bus when direct handler invocation is sufficient.
+- Business validation or authorization rules enforced only in endpoints or UI components.
 - Reflection-based auto-registration when explicit registration is simpler and more discoverable.
 - Returning EF entities directly from endpoints.
 - UI components coupled to a particular host or device API.

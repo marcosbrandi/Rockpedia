@@ -21,19 +21,19 @@ The repository, solution and default root namespace are `Rockpedia`. All project
 | Backend | ASP.NET Core Minimal API | Accepted |
 | Data store | PostgreSQL with EF Core | Accepted |
 | Application shape | Modular monolith, organized by vertical slices | Accepted |
-| Frontend | Blazor WebAssembly, published as static assets on GitHub Pages | Accepted |
+| Frontend | Blazor WebAssembly; hosting location deferred to shared HML/PRD architecture | Accepted (technology) |
 | UI component library | MudBlazor as the standard component library | Accepted |
 | JavaScript policy | No JavaScript by default or as a project implementation dependency; consider an exception only when no viable Blazor/.NET alternative exists and the owner explicitly approves it | Accepted |
 | Home page | Statistics dashboard over the Rockpedia catalog, with interactive drill-down into the underlying records | Accepted |
-| Backend hosting | Dockerized API on the planned VPS | Accepted |
-| Local orchestration | .NET Aspire for local development only | Accepted |
-| Production orchestration | Docker Compose on the VPS; Aspire is not a production dependency | Accepted |
-| Container registry | GitHub Container Registry (GHCR) | Accepted |
-| CI/CD | GitHub Actions; static frontend deployment and immutable backend image publishing/deployment | Accepted |
+| Backend runtime | Dockerized ASP.NET Core API | Accepted (container runtime); HML/PRD hosting deferred |
+| DEV orchestration/runtime | .NET Aspire mandatory; all application and infrastructure workloads run in Docker | Accepted |
+| HML/PRD orchestration | To be decided jointly across AI-Gateway, Auth-Gateway and Rockpedia | Deferred |
+| Container registry | To be decided as part of shared HML/PRD infrastructure | Deferred |
+| CI/CD | To be designed jointly with shared HML/PRD infrastructure | Deferred |
 | Identity | Separate Auth-Gateway service/project; no independent Rockpedia authentication implementation | Accepted |
 | Database isolation | Separate database and database user per application on the shared PostgreSQL server | Accepted |
 
-The VPS is a planned shared hosting target based on the AI-Gateway deployment approach. This document does not imply that the VPS has been provisioned or that production deployment is operational.
+HML and PRD hosting, domains, container registry, reverse proxy, CI/CD and deployment topology are intentionally not decided in this project independently. They will be designed together across AI-Gateway, Auth-Gateway and Rockpedia. No VPS, GitHub Pages or production deployment target is approved by this architecture.
 
 ## 3. Logical solution boundaries
 
@@ -78,7 +78,7 @@ A separate project is justified when it protects a meaningful dependency boundar
 
 ## 4. Frontend, UI standards and future MAUI reuse
 
-The initial client is Blazor WebAssembly and is deployed as static files to GitHub Pages. MudBlazor is the standard UI component library for pages, layouts, navigation, forms, tables, dialogs and dashboard visualizations where its components fit.
+The initial client is Blazor WebAssembly. Its HML/PRD hosting location is deferred to the shared infrastructure decision. MudBlazor is the standard UI component library for pages, layouts, navigation, forms, tables, dialogs and dashboard visualizations where its components fit.
 
 A future MAUI client may reuse Razor components through Blazor Hybrid. This is **UI reuse across Blazor hosts**, not a claim that Razor components are native MAUI controls. Application contracts, validation rules and non-UI services should remain independent of Blazor so a future native MAUI UI remains possible.
 
@@ -107,7 +107,7 @@ Dashboard queries must be served by purpose-built API read endpoints/queries and
 - Keep migrations versioned with the persistence implementation.
 - Do not apply migrations to a production database automatically until a deliberate deployment policy and rollback/recovery procedure exist.
 - Each application uses its own database and database user, even when several applications share one PostgreSQL server.
-- No Supabase dependency is planned for the VPS-hosted target.
+- No Supabase dependency is planned for the target architecture.
 
 ## 6. Identity and authorization boundary
 
@@ -216,19 +216,19 @@ Patterns from RockLibV2 (handlers, decorators, result types, endpoint modules) a
 ```mermaid
 flowchart TB
     Browser[User browser]
-    Pages[GitHub Pages - static Blazor WASM]
-    VPS[VPS]
+    Pages[Frontend hosting - undecided]
+    VPS[Application hosting - undecided]
     Proxy[Reverse proxy / HTTPS]
     API[Rockpedia API container]
     PG[(PostgreSQL service)]
-    GHCR[GHCR image]
+    GHCR[Container registry - undecided]
     Actions[GitHub Actions]
 
     Browser --> Pages
     Browser -->|HTTPS API requests| Proxy
     Proxy --> API
     API --> PG
-    Actions -->|Build and publish immutable image| GHCR
+    CI[CI/CD - undecided]
     Actions -->|Deploy selected image tag| VPS
     GHCR --> VPS
 ```

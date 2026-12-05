@@ -1,0 +1,64 @@
+name: Validate Rockpedia development scaffold
+
+on:
+  push:
+    branches:
+      - foundation/architecture
+    paths:
+      - ".config/**"
+      - ".dockerignore"
+      - "global.json"
+      - "src/**"
+      - ".github/workflows/validate-dev-scaffold.yml"
+  pull_request:
+    branches:
+      - master
+    paths:
+      - ".config/**"
+      - ".dockerignore"
+      - "global.json"
+      - "src/**"
+      - ".github/workflows/validate-dev-scaffold.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore API
+        run: dotnet restore src/Rockpedia.Api/Rockpedia.Api.csproj
+
+      - name: Build API
+        run: dotnet build src/Rockpedia.Api/Rockpedia.Api.csproj --configuration Release --no-restore
+
+      - name: Restore Web
+        run: dotnet restore src/Rockpedia.Web/Rockpedia.Web.csproj
+
+      - name: Build Web
+        run: dotnet build src/Rockpedia.Web/Rockpedia.Web.csproj --configuration Release --no-restore
+
+      - name: Restore Aspire AppHost
+        run: dotnet restore src/Rockpedia.AppHost/Rockpedia.AppHost.csproj
+
+      - name: Build Aspire AppHost
+        run: dotnet build src/Rockpedia.AppHost/Rockpedia.AppHost.csproj --configuration Release --no-restore
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build API container
+        run: docker build --file src/Rockpedia.Api/Dockerfile --tag rockpedia-api:ci .
+
+      - name: Build Web container
+        run: docker build --file src/Rockpedia.Web/Dockerfile --tag rockpedia-web:ci .

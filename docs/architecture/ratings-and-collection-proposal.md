@@ -1,0 +1,169 @@
+# Ratings and Personal Collection — Domain Decision Proposal
+
+**Status:** Proposed; no schema or implementation authorization  
+**Date:** 2026-12-04  
+**Authority:** the owner-defined Rockpedia product baseline in [Product Concept Assessment](product-concept-assessment.md).
+
+This document isolates two independent user-facing concepts: public voting and a private personal album collection. The recommendations below are not accepted until explicitly approved.
+
+## 1. Product baseline (already accepted)
+
+- Registered users may rate encyclopedia Albums, Singles and EPs with an integer score from 1 to 5.
+- Those votes contribute to a public ranking.
+- Registered users may mark an encyclopedia Album as part of their personal collection.
+- Rating and collection membership are independent: neither operation implies the other.
+- Ordinary users do not create or edit encyclopedia records.
+- The current baseline describes a collection of Albums; it does not require collection entries for Singles or EPs.
+- The baseline does not include reviews, comments or written user contributions. The legacy optional Review field is not sufficient reason to carry reviews into the new product.
+
+## 2. The identity question: Title or Release?
+
+The existing source schema attaches Rating and UserCollection to Release. The target product needs an explicit decision because Title and Release represent different things:
+
+- **Title** is the canonical encyclopedia work, e.g. the album *Machine Head*.
+- **Release** is a concrete edition/publication of that Title, e.g. a particular country, year, label or format edition.
+
+### Rating alternatives
+
+**Option A — rate a canonical Title (recommended)**
+
+One current rating per user per eligible Title. The public ranking is calculated per Title, so different editions of the same album contribute to one score.
+
+Advantages:
+- Matches the product language: users rate an album, single or EP as a catalog work.
+- Avoids splitting votes across CD, LP, digital and regional editions.
+- Makes the public ranking understandable and stable.
+- Allows a user to change their current score without creating another vote.
+
+Consequences:
+- Rating references TitleId, not ReleaseId.
+- Eligibility is determined by the Title's catalog type: Album, Single or EP.
+- A Title with several Releases still has one current rating per user.
+- Release-specific listening/edition ratings are not represented.
+
+**Option B — rate a concrete Release**
+
+One current rating per user per Release, as in the source schema.
+
+Advantages:
+- A vote can refer to the exact edition the user heard or owns.
+- Edition-specific differences can be reflected.
+
+Consequences:
+- The same user can rate multiple editions of one Title unless an additional rule prevents it.
+- Public ranking must decide whether to rank Releases or aggregate their votes to Title.
+- Edition discovery and duplicate editions can fragment votes.
+
+**Option C — rate Title, with optional edition context**
+
+The score belongs to Title, while the user may optionally indicate which Release they listened to.
+
+Advantages:
+- Preserves one public score per canonical work while retaining edition context.
+
+Consequences:
+- More complex validation and UX.
+- The selected Release must belong to the rated Title.
+- Edition context must not accidentally create multiple votes.
+
+### Recommendation
+
+Choose **Option A** for the first release. The stated product is a ranking of albums, singles and EPs, not a ranking of pressings or editions. If edition context becomes important, it can be added independently without changing the meaning of the public score.
+
+## 3. Rating cardinality and lifecycle
+
+Recommended initial rule:
+- One current Rating per (ApplicationUserId, TitleId).
+- A user may update their score; update replaces the current score.
+- Score is an integer in the inclusive range 1–5.
+- Deleting a user's rating removes their contribution from the current aggregate.
+- No written review, comment or moderation workflow in the first release.
+- The API derives the user identity from the validated Credentials (iss, sub) mapping; never accept an authoritative user ID from the request body.
+- The public aggregate should expose at least vote count and average score. Ranking tie-break and minimum-vote rules remain separate product decisions.
+
+A rating-history/audit trail is a separate concern. Do not introduce immutable vote history unless audit, abuse prevention or analytics requirements justify it. If history is retained, it must not be confused with multiple active votes.
+
+### Ranking questions still open
+
+1. Is ranking ordered by raw average, Bayesian/weighted score, or another method?
+2. Is there a minimum number of votes before an item appears in the ranked list?
+3. How are ties handled?
+4. Are rankings global only, or also filterable by type, decade, genre or artist?
+5. Are users allowed to remove/change a vote at any time, or are there rate limits/cooldowns?
+
+These affect presentation and ranking queries, but do not require changing the proposed Title-level rating identity.
+
+## 4. Personal collection: Title or Release?
+
+### Option A — a simple saved Album list (recommended)
+
+One collection membership per (ApplicationUserId, AlbumTitleId).
+
+- CollectionEntry references the canonical Album Title.
+- The user can add or remove an album.
+- No format, condition, location, notes or copy count in the first release.
+- The same album is listed once, regardless of how many editions the user owns.
+- Collection membership is private to the owner by default.
+
+This directly matches “mark an album as part of their personal collection”.
+
+### Option B — collection of concrete Releases
+
+One entry references a Release.
+
+- Users can distinguish which edition they own.
+- Multiple editions of the same Album may be recorded.
+- Format and edition metadata come from the catalog Release.
+
+This is useful for a discography/inventory application, but is more detailed than the current baseline.
+
+### Option C — physical inventory with copies
+
+A collection contains one or more owned-copy records, each with optional format, condition, acquisition date, location, notes and other metadata.
+
+This is a substantially larger product capability and should not be inferred from the legacy UserCollection columns.
+
+### Recommendation
+
+Choose **Option A** for the first release. It is a simple private list of canonical Album Titles. Do not carry legacy Format, Condition and Notes fields into the new model without an explicit requirement.
+
+## 5. Privacy, authorization and lifecycle
+
+Recommended safeguards:
+- Only an authenticated user can create, update or remove their own Rating and CollectionEntry.
+- A user cannot submit another user's identifier to act on their behalf.
+- Public ranking exposes aggregates, not the identity or individual vote of each voter, unless a separate public-profile feature is approved.
+- Collection entries are private by default; public sharing is outside the baseline.
+- Catalog deletion/archival must not silently cascade-delete user data. Define a catalog archival policy and preserve referential integrity.
+- Ratings apply only to Title types Album, Single and EP.
+- Collection entries apply only to Title type Album.
+- Enforce invariants in the Application/domain layer and database constraints where applicable; UI controls are not security boundaries.
+
+## 6. Proposed conceptual model
+
+    ApplicationUser
+      ├── Rating (0..1 per eligible Title)
+      │     └── Title (Album | Single | EP)
+      └── CollectionEntry (0..1 per Album Title)
+            └── Title (Album)
+
+The ApplicationUser is local to Rockpedia and mapped from a validated Credentials (iss, sub) identity. Credentials does not own catalog ratings or collections.
+
+## 7. Decision register
+
+| ID | Decision | Recommendation | Status |
+|---|---|---|---|
+| RC-01 | Rating target | Canonical Title | Proposed |
+| RC-02 | Rating cardinality | One current rating per user per Title | Proposed |
+| RC-03 | Rating score | Integer 1–5 | Baseline |
+| RC-04 | Review/comment field | Exclude from first release | Proposed |
+| RC-05 | Collection target | Canonical Album Title | Proposed |
+| RC-06 | Collection cardinality | One membership per user per Album Title | Proposed |
+| RC-07 | Physical copy inventory | Defer | Proposed |
+| RC-08 | Collection privacy | Private by default | Proposed |
+| RC-09 | Ranking formula and tie-break | Define separately | Open |
+| RC-10 | Rating history and cooldown | Define only if required | Open |
+
+## 8. Implementation gate
+
+Do not create EF entities, database constraints, migrations, endpoints or UI for these features until the target identity and lifecycle rules have been approved. This proposal intentionally does not alter source data or claim that the legacy Release-based model is correct for the target product.

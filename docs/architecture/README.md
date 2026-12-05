@@ -13,6 +13,7 @@ This directory records the target architecture for the consolidated RockLib/Rock
 
 - [Target architecture](target-architecture.md) — application boundaries, runtime topology, UI standards, dashboard and engineering conventions. Auth-Gateway provides the hosted sign-in experience through the OIDC authorization flow; Rockpedia does not embed or reimplement upstream provider login.
 - [ADR-005: Aspire + Docker development](../decisions/ADR-005-aspire-docker-development.md) — mandatory DEV orchestration and container runtime; HML/PRD deferred.
+- [Docker + Aspire development guide](../development/docker-aspire.md) — current local development scaffold, resource model and validation checklist.
 
 - [ADR-003: UI and JavaScript policy](../decisions/ADR-003-ui-and-javascript-policy.md) — MudBlazor, dashboard drill-down and the no-JavaScript rule.
 - [ADR-004: Clean Architecture and Vertical Slices](../decisions/ADR-004-application-architecture.md) — accepted application architecture and lightweight CQRS.

@@ -158,7 +158,7 @@ The following distinctions must remain explicit:
 - **Title** is the canonical catalog identity; **Release** is a concrete publication/edition.
 - **TitleSong** is the default/canonical sequence; **Track** is the sequence on a specific Release.
 
-**Open:** exact credit roles, which catalog objects accept credits, how collaborations and compilations work, and whether Song needs a separate Recording concept. See [Artist Membership and Musical Credits](artist-membership-and-credits.md) for the detailed relational design proposal and scope questions.
+**Open:** exact credit roles, which catalog objects accept credits, how collaborations and compilations work, and whether Song needs a separate Recording concept. See [Artist Membership and Musical Credits](artist-membership-and-credits.md) for the detailed relational design proposal and [Title, Release, Song and Recording](title-release-song-recording.md) for the catalog identity and versioning alternatives.
 
 ## 5. Dashboard and drill-down workflow
 

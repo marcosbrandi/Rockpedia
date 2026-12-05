@@ -125,6 +125,44 @@ Credentials is a separate identity platform and deployment lifecycle.
 
 The consuming API must validate issuer, audience, signature, expiry and required scopes/claims. Authorization remains local to the application.
 
+### Consumer provider preferences and local bootstrap configuration
+
+The consumer application's configuration may declare both:
+- the upstream provider instances the application wants to offer to its users; and
+- the initial local administrator bootstrap identity.
+
+Illustrative `appsettings.json`:
+
+```json
+{
+  "Credentials": {
+    "Authority": "https://credentials.example.com",
+    "ClientId": "rockpedia-web",
+    "Providers": [
+      "google",
+      "github",
+      "microsoft-workforce"
+    ]
+  },
+  "Bootstrap": {
+    "Enabled": true,
+    "InitialAdministrator": {
+      "Email": "admin@example.com"
+    }
+  }
+}
+```
+
+The provider keys are stable instance identifiers obtained from the Credentials provider registry. The names above are examples only; an application must not assume that a provider instance exists or is enabled merely because it appears in a sample.
+
+Provider selection is a consumer preference, not an authorization grant. The effective providers are the intersection of globally enabled/available Credentials provider instances, the server-side allowlist for the registered OIDC client, and the consumer's configured `Credentials:Providers` list. Credentials remains authoritative and must reject a provider that is disabled, unknown or not allowed for that client. The same configured preference can be applied by the reusable `<Credentials />` component or, where supported by the client integration, passed as a narrowing hint for Credentials-hosted login.
+
+The initial administrator email is an account locator for the application's one-time local bootstrap; it is not a password, authentication factor or permanent user key. The user must first complete normal OIDC authentication through Credentials. The application then compares the authenticated identity's appropriately verified email with the configured bootstrap address and associates the local administrator role with the stable `(iss, sub)` identity. Email must never replace `(iss, sub)` as the local identity key or be used to link accounts without a validated authentication context.
+
+The exact bootstrap protection, activation and completion semantics remain open. In particular, setting `Bootstrap:Enabled` must not by itself let an unauthenticated caller become an administrator. The flow must be one-time, atomic, auditable and safe under concurrent first sign-ins; after a local administrator has been securely established, restarts must not reopen bootstrap or re-grant the role. Additional local administrators are managed through the application's own authorization UI/use cases.
+
+Because Rockpedia's initial frontend is Blazor WebAssembly, its shipped `appsettings.json` is public configuration. The Credentials authority, client ID, provider keys and bootstrap email may be visible to users and must contain no client secret, provider secret, bootstrap secret or other confidential material. Any bootstrap proof must be supplied through a separate protected operational mechanism, not embedded in static frontend assets.
+
 ## 7. Application design conventions
 
 ### Architectural style: Clean Architecture + Vertical Slices

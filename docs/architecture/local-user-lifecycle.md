@@ -149,7 +149,7 @@ Rockpedia local session state is distinct from the Auth-Gateway issuer session a
 
 ### If BFF is selected
 - The browser cookie identifies only a Rockpedia local session.
-- Persist a mapping from that local session to the validated central issuer, client and session identifier(s), according to the approved Auth-Gateway sid contract.
+- Persist a mapping from that local session to the validated issuer, registered client/audience, OIDC sid and subject. The sid identifies the Auth-Gateway OP user-agent/device session; it is not the Rockpedia local session ID, authorization grant or refresh-token family.
 - A valid Back-Channel Logout notification must mark the mapped local session revoked in durable state.
 - Every authenticated request must verify that the local session remains active; a cookie left in the browser must not restore a revoked session.
 - Session-scoped logout must not invalidate unrelated local sessions. Subject-wide logout/account suspension must invalidate every mapped session for that subject and client.
@@ -163,11 +163,12 @@ Rockpedia local session state is distinct from the Auth-Gateway issuer session a
 
 ### Notification processing
 - Validate the signed Logout Token, exact issuer and client audience, required event/identifier claims, time constraints and replay protection.
-- Resolve sessions only from trusted server-side mappings; never trust an unverified sid, sub or browser-supplied user ID.
+- Resolve sessions only from trusted server-side mappings scoped to the exact validated issuer and this Rockpedia client/audience; never trust an unverified sid, sub or browser-supplied user ID.
+- Use sid as the primary session selector. If the Logout Token also contains sub, verify that it matches the subject mapped to the selected local session.
 - Process duplicate notifications idempotently and durably; acknowledge only after local invalidation is committed.
 - If Rockpedia is unavailable, Auth-Gateway retries delivery. Central revocation proceeds independently, and any residual access-token window remains explicit.
 
-The browser pattern, central sid semantics and token revocation strategy remain open. The protocol and delivery requirements are specified in Auth-Gateway's [Consumer Logout and Revocation Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/consumer-logout-and-revocation-contract.md) and [OIDC Token, Session and Logout Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-token-session-contract.md).
+The browser pattern and token revocation strategy remain open. The proposed central sid semantics are defined in Auth-Gateway's OIDC token/session contract. The protocol and delivery requirements are specified in Auth-Gateway's [Consumer Logout and Revocation Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/consumer-logout-and-revocation-contract.md) and [OIDC Token, Session and Logout Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-token-session-contract.md).
 
 ## 11. Audit
 

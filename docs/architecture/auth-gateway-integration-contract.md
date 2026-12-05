@@ -27,6 +27,8 @@ This document records the integration boundary and the unresolved browser-client
 
 Email and display name are profile attributes, not identity keys. Rockpedia must not auto-link or merge local users by email.
 
+Auth-Gateway may reuse an existing OP browser session for SSO, but Rockpedia access is still evaluated independently for every authorization request. An authenticated central Account is not automatically authorized for this client. The complete SSO reuse, client authorization, code/token, refresh and logout sequence is defined in Auth-Gateway's [OIDC Authentication, Authorization and Session Lifecycle](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-authentication-authorization-lifecycle.md).
+
 ## 2. The unresolved Blazor WebAssembly decision
 
 Rockpedia's accepted frontend technology is Blazor WebAssembly. This identifies where the UI runs; it does **not** decide how OAuth tokens or the browser session are handled.

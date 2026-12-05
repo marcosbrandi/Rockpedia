@@ -1,0 +1,224 @@
+# Title, Release, Song and Recording — Domain Semantics
+
+**Status:** proposed domain design; owner confirmation required for remaining product choices.  
+**Date:** 2026-12-04
+
+This document clarifies the catalog identity boundaries among a catalog title, its published editions, a musical composition and a particular recorded performance. It is a conceptual proposal, not an EF Core schema or migration specification.
+
+## 1. Four concepts, four questions
+
+| Concept | Answers | Example |
+|---|---|---|
+| Title | What catalog work/product is being cataloged? | A studio album, EP or single as a named catalog item |
+| Release | Which publication or edition of that Title is this? | Original LP, CD reissue, remastered digital edition, regional edition |
+| Song | Which underlying musical composition is this? | A song written by its composers, regardless of performance |
+| Recording | Which particular recorded performance/version of that Song is this? | Studio master, live performance, acoustic take, radio edit, remix |
+
+A Song is not the same thing as every recording of that Song.
+
+## 2. Title and Release
+
+### Title — canonical catalog identity
+
+Title represents the canonical catalog item that Rockpedia users browse, rate and (for albums) add to their personal saved collection.
+
+Candidate attributes:
+- Name and catalog type: Album, EP, Single, Compilation or another explicitly supported type.
+- Primary Artist reference, subject to the collaboration policy.
+- Original publication date or date/precision value.
+- Catalog metadata and provenance.
+
+Rules:
+- A Title is not a physical copy or a specific format.
+- Title type determines eligibility for rating; the owner baseline includes albums, singles and EPs.
+- A Title can have multiple Releases.
+- Different formats or reissues do not automatically create different Titles.
+- A compilation may have a distinct catalog identity even when it contains previously released Songs; compilation artist/credit rules need explicit handling.
+- Title is the recommended identity for public ranking and personal saved collection because the product baseline describes rating/collecting the catalog item, not a specific pressing. This remains unapproved pending owner confirmation.
+
+### Release — concrete publication/edition
+
+Release represents a particular published manifestation of one Title.
+
+Candidate attributes:
+- TitleId.
+- Format/media.
+- Edition/subtitle or edition designation.
+- Label/catalog number.
+- Country/market where relevant.
+- Release date with precision.
+- Edition-specific artwork and notes.
+- Track sequence through Track.
+
+Rules:
+- Every Release belongs to exactly one Title.
+- A Title can have zero or more Releases while research is incomplete; do not invent an edition to satisfy a required relationship.
+- Format alone does not uniquely identify a Release. Two CDs can be distinct editions; a reissue can have the same format as the original.
+- A Release is not necessarily a physical copy owned by a user.
+- A Release's Track sequence is independent from the Title's canonical/default song list.
+- A Release can have credits where personnel or production facts are edition-specific.
+
+### Release identity and duplicate control
+
+Do not assume TitleId + Format is unique. Candidate duplicate-detection attributes include label, catalog number, country, release date, edition designation and tracklist, but none is universally present or individually reliable.
+
+For the first release:
+- Keep a stable internal Release identity.
+- Permit incomplete metadata for historical editions.
+- Use candidate fields and administrator review for duplicate detection rather than an over-restrictive unique key.
+- Treat catalog number as a scoped identifier (typically label + catalog number, potentially market-specific), not a global key.
+
+## 3. Song — composition identity
+
+Song represents the canonical musical composition, independent of who performed a particular recording.
+
+Candidate attributes:
+- Canonical title/name.
+- Alternate titles/aliases as a later refinement.
+- Composition metadata only where supported by reliable sources.
+- Optional duration should not be treated as an invariant of the composition.
+
+Rules:
+- The same Song may have multiple Recordings.
+- Song may appear in multiple Titles and Releases.
+- Composer and lyricist credits are naturally associated with Song.
+- A Song may have multiple versions, arrangements, translations or performances without becoming a different Song, unless a meaningful derivative-work rule is later defined.
+- Do not attach edition-specific performance personnel to the canonical Song.
+
+This interpretation is more precise than treating Song as a recording. It also aligns with the current data model's ability to reuse a Song across multiple tracklists.
+
+## 4. Recording — a specific recorded performance/version
+
+Recording represents a particular captured performance or audio version of a Song.
+
+Examples:
+- Original studio master.
+- Live performance from a particular concert.
+- Acoustic re-recording.
+- Radio edit.
+- Alternate take.
+- Remix (with exact remix/version semantics to be refined).
+
+Candidate attributes:
+- SongId.
+- Recording title/display label when different from Song.Name.
+- Recording/version classification.
+- Recorded date or date precision, if known.
+- Location/session/source details, if known.
+- Recording-specific provenance.
+
+Rules:
+- A Recording belongs to one canonical Song in the initial model.
+- A Song can have many Recordings.
+- A Track should point to a Recording when the catalog must distinguish which performance/version appears on a particular Release.
+- Performer, engineer and recording-producer credits can be associated with the Recording; mastering/edition-specific production may belong to Release.
+- A Recording may appear on multiple Releases (e.g. the same master on a CD and a digital edition).
+- Different mixes or materially distinct performances should not be collapsed merely because the Song is the same.
+
+### Do we need Recording in the first release?
+
+**Recommendation: include Recording if the initial catalog intends to document version-specific tracklists or track-level performer credits. Otherwise defer it deliberately.**
+
+If Recording is deferred:
+- Track continues to reference Song, as in the current source model.
+- Track-level credits must be limited or carefully qualified because the system cannot reliably distinguish different performances of the same Song.
+- The domain must not claim to distinguish live/studio/remix versions as separate recorded objects.
+- Introducing Recording later will require a data migration/backfill strategy and may be difficult if old Track rows have already mixed multiple versions.
+
+Given the encyclopedia's people-and-credits requirement, adding Recording before detailed track-level performer credits is likely the cleaner long-term design. It is not automatically mandatory for a first release limited to Title-level credits and canonical tracklists.
+
+## 5. Canonical and edition-specific tracklists
+
+The existing distinction should be preserved:
+- TitleSong: canonical/default ordered Song list for a Title.
+- Track: actual ordered placement on a particular Release.
+
+If Recording is included:
+- TitleSong may reference Song for the canonical list, or Recording if the Title's canonical sequence is intentionally version-specific.
+- Track references Recording, which references Song.
+- This allows two editions of the same Title to contain different versions of one Song.
+
+If Recording is deferred:
+- TitleSong and Track both reference Song, with Track carrying edition-specific order, disc/side, duration and display overrides.
+- This is simpler, but cannot precisely distinguish multiple recordings of the same Song.
+
+Changing TitleSong must never silently rewrite existing Release Track rows.
+
+## 6. Credits and target granularity
+
+| Fact | Recommended target |
+|---|---|
+| Main credited band/solo act for a Title | Title-level Artist credit |
+| Featured artist on one Title | Title-level Artist credit |
+| Composer / lyricist | Song |
+| Performer on a specific recorded performance | Recording |
+| Recording producer / engineer | Recording |
+| Mastering engineer for a particular edition | Release |
+| Album-level producer | Title, unless the fact differs by edition |
+| Track placement/order | Track (not a credit) |
+
+The role list and exact association tables remain a separate first-release scope decision. ArtistMembership must not be used as a substitute for a credit.
+
+## 7. Implications for ratings and personal collection
+
+### Ratings
+
+The product baseline says registered users rate albums, singles and EPs from 1 to 5, contributing to a public ranking.
+
+Recommendation:
+- Rating targets canonical Title.
+- One current rating per user per eligible Title.
+- A user changing their vote updates that current rating.
+- Public ranking groups by Title, not Release.
+- Release editions do not split votes or multiply an album's ranking.
+
+This is a product recommendation, not yet owner-approved.
+
+### Personal collection
+
+The product baseline says users can select an album for their personal catalog/collection.
+
+Recommendation:
+- CollectionEntry targets canonical Album Title.
+- One membership per user per Title.
+- Add/remove is saved-list membership, not physical-copy inventory.
+- Release/format/condition/multiple-copy tracking is deferred.
+
+This is a product recommendation, not yet owner-approved.
+
+## 8. First-release alternatives
+
+| Alternative | Model | Benefits | Trade-off |
+|---|---|---|---|
+| A — minimal | Title, Release, Song, TitleSong, Track→Song | Smallest schema; preserves current source model | Cannot identify specific performances/versions on tracks |
+| B — recording-aware | Title, Release, Song, Recording, TitleSong, Track→Recording | Precise version identity; supports track-level personnel and reissues with alternate versions | More cataloging work and data-entry complexity |
+| C — defer Track-level precision | Keep A, support Title/Release/Song credits only | Useful first slice without premature Recording | Track performer credits and version-specific tracklists deferred |
+
+**Recommendation:** Alternative C as a safe first vertical slice if initial catalog scope is small and Title/Release/Song credits suffice. Choose B before loading substantial track-level personnel or alternate-version data. Avoid implementing A and then entering detailed version-specific data that cannot be migrated reliably.
+
+## 9. Decisions still requiring owner confirmation
+
+| ID | Decision | Recommendation | Status |
+|---|---|---|---|
+| TR-01 | Song means composition or recording? | Composition | Proposed |
+| TR-02 | Is Recording needed in first release? | Defer only if no version-specific tracklists or track-level personnel are in initial scope | Open |
+| TR-03 | Should Track reference Song or Recording? | Recording if entity exists; otherwise Song | Depends on TR-02 |
+| TR-04 | Rating target Title or Release? | Title | Open |
+| TR-05 | Collection target Title or Release? | Album Title | Open |
+| TR-06 | One or multiple primary Artists per Title? | One primary initially; additional credited artists through explicit credits | Open |
+| TR-07 | Are compilation and multi-artist Titles first-release requirements? | Defer or explicitly define before seed data | Open |
+| TR-08 | Release duplicate identity | No unique Title+Format constraint; use scoped evidence/review | Proposed |
+
+## 10. Implementation gates
+
+Before EF Core mappings or migrations:
+1. Confirm Title and Release meaning and whether incomplete release metadata is permitted.
+2. Confirm Song as composition and decide whether Recording enters first-release scope.
+3. Decide Track FK target accordingly.
+4. Confirm rating and collection target identity.
+5. Define first-release collaboration and compilation handling.
+6. Align credit target levels with the selected Song/Recording model.
+7. Define date precision and duplicate-detection policy for Release.
+8. Define deletion/archive behavior for Titles, Releases, Songs, Recordings, Tracks and historical credits.
+
+No schema, migration, seed data, application code or production data is changed by this proposal.

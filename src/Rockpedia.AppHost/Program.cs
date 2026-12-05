@@ -21,7 +21,6 @@ builder.AddDockerfile(
         dockerfilePath: "src/Rockpedia.Web/Dockerfile")
     .WithHttpEndpoint(targetPort: 8080, name: "http")
     .WithHttpHealthCheck("/health/live")
-    .WithReference(api)
     .WaitFor(api);
 
 builder.Build().Run();

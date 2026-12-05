@@ -145,6 +145,7 @@ Rockpedia's local session also needs its own idle and absolute expiration. Neith
 
 ## Related documents
 
+- Auth-Gateway: [.NET OpenID Provider Library Evaluation](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/dotnet-oidc-library-evaluation.md)
 - Auth-Gateway: [Browser Client Integration](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/browser-client-integration.md)
 - Auth-Gateway: [OIDC Token, Session and Logout Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-token-session-contract.md)
 - Rockpedia: [Target Architecture](target-architecture.md)

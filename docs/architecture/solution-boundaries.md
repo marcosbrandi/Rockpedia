@@ -44,9 +44,22 @@ Do not create circular references. Do not make Contracts a dumping ground for do
 - Avoid JavaScript entirely. Use Blazor/.NET and only MudBlazor components verified not to require JavaScript for the chosen usage. MudBlazor is not zero-JavaScript: some capabilities use internal interop and its standard setup includes a JavaScript asset. Do not add that asset or use an interop-dependent component by default. If a required capability has no viable Blazor/.NET alternative, document alternatives and request explicit approval before introducing the smallest isolated JavaScript dependency.
 - Dashboard metrics are not frozen here; define them after the catalog domain and seed/data shape are understood.
 
-## 5. Vertical slices
+## 5. Clean Architecture, Vertical Slices and lightweight CQRS
 
-Organize feature code by capability rather than by technical layer alone. A feature may contain its endpoint, request/response contract, handler, validator and tests in a coherent folder while still respecting project boundaries.
+Clean Architecture governs dependency direction; Vertical Slices govern feature organization. They are complementary, not competing alternatives.
+
+- Domain is independent and contains business invariants.
+- Application depends on Domain and defines use cases and the ports those use cases need.
+- Infrastructure implements Application ports; it is not referenced by Domain or Web.
+- API composes Application and Infrastructure and maps HTTP contracts to use-case inputs/results.
+- Contracts represent public HTTP boundaries; they are not internal application models or persistence entities.
+- Web consumes Contracts over HTTP and does not reference Domain or Infrastructure.
+
+Organize feature code by capability and use case rather than by global technical folders. A feature may have coordinated pieces across projects, but project boundaries remain architectural. Do not create a separate project for every feature.
+
+Use lightweight CQRS: separate commands and queries where responsibilities differ. Query handlers may use efficient projections and database-side aggregation. Commands enforce domain invariants and application authorization. Direct handler invocation is the default; no mandatory MediatR, message bus or Event Sourcing.
+
+A feature may contain its handler, input/output models, validator and focused tests together within its project. API endpoint modules remain grouped by feature.
 
 Initial capability groups:
 
@@ -57,8 +70,8 @@ Initial capability groups:
 | Songs & recordings | Song identity and recording/version catalog | Search songs; view recording versions |
 | Titles | Album/EP/single catalog identity and canonical tracklist | Search titles; view title details |
 | Releases | Edition/publication metadata and actual tracklist | List releases for title; view release details |
-| Ratings | User rating/review of a Release | Read rating summary; create/update own rating |
-| Collections | User-owned copies/collection entries | List own collection; add a release |
+| Ratings | User rating of an eligible canonical catalog item (target identity remains a domain decision) | Read rating summary; create/update own rating |
+| Collections | User-owned collection membership (target identity remains a domain decision) | List own collection; add an eligible catalog item |
 | Catalog media | Cover/artwork metadata and storage abstraction | View cover; upload/replace artwork |
 | Identity & access | Credentials OIDC validation and local subject mapping | Deferred until Credentials contract is validated |
 
@@ -87,7 +100,11 @@ Acceptance criteria:
 
 This slice remains a proposal until the domain and project scaffold are reviewed. Do not start implementation of later capabilities as part of this first slice.
 
-## 7. Quality gates before scaffold
+## 7. Worked example
+
+See [Vertical slice example: Search Artists](vertical-slice-example.md) for a structural, non-implemented example of a query crossing Web, Contracts, API, Application and Infrastructure while preserving dependency direction.
+
+## 8. Quality gates before scaffold
 
 - All project root namespaces start with `Rockpedia`.
 - Target framework and package versions are centrally aligned to .NET 11.

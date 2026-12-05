@@ -205,35 +205,20 @@ Patterns from RockLibV2 (handlers, decorators, result types, endpoint modules) a
 
 ## 8. Runtime topology
 
-### Local development
+### Local development (DEV)
 
-- Aspire starts the API and a local PostgreSQL resource/container.
-- The frontend may run as a separate local process.
-- Aspire is a development orchestrator and dashboard, not a production hosting requirement.
+- .NET Aspire is mandatory as the AppHost/orchestration entry point.
+- Docker is mandatory for all application and infrastructure workloads, including the Blazor frontend, API and PostgreSQL.
+- Do not use Aspire project resources that launch application processes directly on the host.
+- Build, test and migration workloads must have a reproducible container-based workflow.
+- Each project remains independently runnable. Integrated local development across AI-Gateway, Auth-Gateway and Rockpedia shares one PostgreSQL container with separate databases and users.
+- The integrated Aspire AppHost ownership and shared resource composition will be decided across the three repositories.
 
-### Production target
+### HML / PRD topology — deferred
 
-```mermaid
-flowchart TB
-    Browser[User browser]
-    Pages[Frontend hosting - undecided]
-    VPS[Application hosting - undecided]
-    Proxy[Reverse proxy / HTTPS]
-    API[Rockpedia API container]
-    PG[(PostgreSQL service)]
-    GHCR[Container registry - undecided]
-    Actions[GitHub Actions]
+HML and PRD topology, hosting, domains, reverse proxy, TLS, container registry, CI/CD, deployment and production data services will be designed jointly across AI-Gateway, Auth-Gateway and Rockpedia. The project does not select GitHub Pages, a VPS or a production orchestrator independently.
 
-    Browser --> Pages
-    Browser -->|HTTPS API requests| Proxy
-    Proxy --> API
-    API --> PG
-    CI[CI/CD - undecided]
-    Actions -->|Deploy selected image tag| VPS
-    GHCR --> VPS
-```
-
-The exact reverse-proxy, TLS, backup and recovery implementation is a later deployment design task and must follow the validated AI-Gateway pattern. Do not assume the VPS is currently online.
+A future deployment diagram must be added only after those shared decisions are made. Existing VPS/GHCR/Actions examples from source repositories are research inputs, not approved Rockpedia deployment decisions.
 
 ## 9. Delivery stages
 

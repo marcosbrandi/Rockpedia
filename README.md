@@ -22,7 +22,7 @@ HML and PRD hosting, domains, reverse proxy, TLS, registry, CI/CD and deployment
 
 See [Docker + Aspire development guide](docs/development/docker-aspire.md).
 
-The Aspire AppHost and Dockerfiles are an initial scaffold. Container startup, build and end-to-end checks still require validation; consult the development guide for the outstanding checks.
+The Aspire AppHost and Dockerfiles are an initial development scaffold. GitHub Actions successfully restored and built the API, Web and AppHost projects and built both Docker images on 2026-12-05 ([run](https://github.com/marcosbrandi/RockPedia/actions/runs/47537956756)). Container startup, browser/API routing, PostgreSQL readiness and persistence still require the final local validation described in the development guide.
 
 ## Repository structure
 

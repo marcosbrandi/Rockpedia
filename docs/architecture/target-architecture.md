@@ -113,11 +113,14 @@ Dashboard queries must be served by purpose-built API read endpoints/queries and
 
 Credentials is a separate identity platform and deployment lifecycle.
 
-- Credentials authenticates users and provides standards-based identity tokens.
+- Credentials authenticates users, hosts the central login page, applies per-client upstream provider allowlists and provides standards-based identity tokens.
+- Rockpedia initiates the standard OIDC Authorization Code + PKCE flow and redirects the browser to the Credentials authorization endpoint. Credentials determines which sign-in providers are available for the registered Rockpedia client.
+- Rockpedia does not embed the Credentials login page in an iframe or implement its own Google/GitHub authentication screen.
 - Rockpedia maintains its own local application profile keyed by the stable external subject.
 - Rockpedia owns its own roles, permissions, collection ownership and catalog authorization rules.
 - Credentials does not own Rockpedia business roles or catalog permissions.
 - Do not copy the existing RockLib-V1 local password/JWT implementation or add another independent login system.
+- Do not duplicate upstream provider buttons, callbacks or provider credentials in Rockpedia; use the Credentials-hosted login experience through OIDC.
 - OIDC/OAuth integration is a later milestone. Until then, avoid implementing production authentication or treating unauthenticated write endpoints as secure.
 
 The consuming API must validate issuer, audience, signature, expiry and required scopes/claims. Authorization remains local to the application.

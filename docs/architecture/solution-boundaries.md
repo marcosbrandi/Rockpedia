@@ -73,7 +73,7 @@ Initial capability groups:
 | Ratings | User rating of an eligible canonical catalog item (target identity remains a domain decision) | Read rating summary; create/update own rating |
 | Collections | User-owned collection membership (target identity remains a domain decision) | List own collection; add an eligible catalog item |
 | Catalog media | Cover/artwork metadata and storage abstraction | View cover; upload/replace artwork |
-| Identity & access | Credentials OIDC validation and local subject mapping | Deferred until Credentials contract is validated |
+| Identity & access | Auth-Gateway OIDC validation and local subject mapping | Deferred until Auth-Gateway contract is validated |
 
 The capability groups are organizational boundaries, not separate services.
 
@@ -83,7 +83,7 @@ The capability groups are organizational boundaries, not separate services.
 
 Why:
 - exercises API, application, domain, contracts, EF Core and frontend boundaries;
-- does not require Credentials or user-owned data;
+- does not require Auth-Gateway or user-owned data;
 - can be implemented against seed/catalog data;
 - keeps write authorization and complex release/recording modeling out of the first delivery;
 - validates whether the existing Artist-to-Title relationship is adequate before expanding credits.

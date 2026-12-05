@@ -41,6 +41,10 @@ dotnet tool run aspire -- run --apphost .\src\Rockpedia.AppHost\Rockpedia.AppHos
 
 Aspire starts the AppHost and its Docker resources and displays the dashboard URL and application endpoints. The web container serves the Blazor WebAssembly files. Browser API requests use the same origin under `/api`; Nginx forwards them to the API container.
 
+## Automated validation
+
+The GitHub Actions workflow `.github/workflows/validate-dev-scaffold.yml` restores and builds the API, Web and AppHost projects, then builds both Docker images. It does not start the containers or validate runtime networking, database provisioning, browser behavior or persistence. Those checks remain in the final local validation stage.
+
 ## Resource model
 
 | Resource | Responsibility |

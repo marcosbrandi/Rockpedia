@@ -23,7 +23,9 @@ This directory records the target architecture for the consolidated RockLib/Rock
 - [Source capability assessment](source-capability-assessment.md) — what each source repository actually implements, its gaps against the baseline and additional ideas already present.
 - [Source repository assessment](source-repository-assessment.md) — what to retain, adapt or reject from the four source repositories.
 - [Domain refinement proposal](domain-refinement-proposal.md) — proposed refinements to people, artists, credits, songs, recordings, releases and dates.
-- [Solution boundaries](solution-boundaries.md) — proposed project responsibilities, dependency direction and first vertical slice.
+- [Solution boundaries](solution-boundaries.md) — project responsibilities, Clean Architecture dependency direction, Vertical Slice organization and first slice proposal.
+- [ADR-004: Clean Architecture and Vertical Slices](../decisions/ADR-004-application-architecture.md) — accepted application architecture and lightweight CQRS.
+- [Vertical slice example: Search Artists](vertical-slice-example.md) — worked example of a query across the solution boundaries.
 
 ## Decision status
 

@@ -1,11 +1,11 @@
 # ADR-001: Platform and hosting
 
-- Status: Accepted
+- Status: Accepted for platform and DEV; HML/PRD hosting deferred
 - Date: 2026-12-04
 
 ## Context
 
-The source repositories contain different generations of .NET, hosting and persistence decisions. The consolidated project needs one coherent baseline that supports low-cost static frontend hosting, a separately hosted API, PostgreSQL and a future mobile client.
+The source repositories contain different generations of .NET, hosting and persistence decisions. The consolidated project needs one coherent platform and DEV baseline that supports Blazor WebAssembly, a separately containerized API, PostgreSQL and a future mobile client. HML and PRD hosting decisions must be coordinated with AI-Gateway and Auth-Gateway.
 
 ## Decision
 
@@ -20,7 +20,7 @@ The source repositories contain different generations of .NET, hosting and persi
 - .NET Aspire for local development only.
 - A separate database and database user for each application on the shared PostgreSQL server.
 
-The production pattern should align with the AI-Gateway deployment design where appropriate, without copying its application-specific configuration.
+No project may independently select the shared HML/PRD infrastructure. The three projects will align those decisions together without sharing application databases, tables or release lifecycles.
 
 ## Consequences
 

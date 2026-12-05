@@ -106,6 +106,24 @@ Do not implement production authentication until:
 
 The first Rockpedia catalog read-only vertical slice can proceed without production authentication. User-owned data and catalog-administration writes must not be treated as secure until the approved identity integration is implemented and validated.
 
+## 6. Central logout and revocation propagation
+
+Rockpedia must distinguish central revocation from local session invalidation:
+
+1. Auth-Gateway revokes the relevant central session/grant under its account and identity security policy.
+2. Auth-Gateway sends a signed OIDC Back-Channel Logout notification to Rockpedia's registered HTTPS endpoint for affected client sessions.
+3. Rockpedia validates issuer, signature, audience, logout event, time constraints and replay protection before acting.
+4. Rockpedia resolves the notification to its own local session(s), marks them durably revoked and rejects subsequent requests. The browser cookie alone must never restore a revoked session.
+5. Duplicate notifications are expected and must be idempotent. Rockpedia acknowledges success only after durable invalidation.
+
+For a BFF, Rockpedia must keep a durable mapping between its local session and the validated central issuer/client/session identifiers. A session-scoped notification must not invalidate unrelated sessions; a subject-wide notification invalidates all local sessions for that subject and client.
+
+The standard Logout Token communicates that a session/subject must be logged out; it is not a custom security-event envelope. Rockpedia must not expect a reason such as account suspension or provider unlink in custom claims. Detailed central reasons remain in Auth-Gateway audit records.
+
+If Rockpedia is unavailable, Auth-Gateway must retain and retry the notification while completing central revocation. If Rockpedia uses browser-held bearer access tokens, Back-Channel Logout cannot erase an already-issued token; the API must enforce the explicitly selected residual-validity/revocation strategy. Do not claim instantaneous logout for offline-validated self-contained tokens.
+
+The exact protocol, delivery, validation and residual-access requirements are defined in Auth-Gateway's [Consumer Logout and Revocation Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/consumer-logout-and-revocation-contract.md). This proposal does not select BFF, JWT versus reference tokens, access-token lifetime or session topology.
+
 ## Related documents
 
 - Auth-Gateway: [Browser Client Integration](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/browser-client-integration.md)

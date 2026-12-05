@@ -30,7 +30,7 @@ The repository, solution and default root namespace are `Rockpedia`. All project
 | Production orchestration | Docker Compose on the VPS; Aspire is not a production dependency | Accepted |
 | Container registry | GitHub Container Registry (GHCR) | Accepted |
 | CI/CD | GitHub Actions; static frontend deployment and immutable backend image publishing/deployment | Accepted |
-| Identity | Separate Credentials service/project; no independent Rockpedia authentication implementation | Accepted |
+| Identity | Separate Auth-Gateway service/project; no independent Rockpedia authentication implementation | Accepted |
 | Database isolation | Separate database and database user per application on the shared PostgreSQL server | Accepted |
 
 The VPS is a planned shared hosting target based on the AI-Gateway deployment approach. This document does not imply that the VPS has been provisioned or that production deployment is operational.
@@ -49,11 +49,11 @@ flowchart TB
     Domain[Domain Model]
     Infra[Infrastructure]
     DB[(PostgreSQL)]
-    Credentials[Credentials - external identity provider]
+    Auth-Gateway[Auth-Gateway - external identity provider]
 
     Web --> UI
     Web --> Contracts
-    Web -->|HTTPS / OIDC client| Credentials
+    Web -->|HTTPS / OIDC client| Auth-Gateway
     Web -->|HTTPS API| API
     API --> App
     App --> Domain
@@ -61,7 +61,7 @@ flowchart TB
     API --> Infra
     Infra --> Domain
     Infra --> DB
-    API -->|JWT validation / metadata| Credentials
+    API -->|JWT validation / metadata| Auth-Gateway
 ```
 
 ### Responsibilities
@@ -111,16 +111,16 @@ Dashboard queries must be served by purpose-built API read endpoints/queries and
 
 ## 6. Identity and authorization boundary
 
-Credentials is a separate identity platform and deployment lifecycle.
+Auth-Gateway is a separate identity platform and deployment lifecycle.
 
-- Credentials authenticates users, hosts the central login page, applies per-client upstream provider allowlists and provides standards-based identity tokens.
-- Rockpedia initiates the standard OIDC Authorization Code + PKCE flow and redirects the browser to the Credentials authorization endpoint. Credentials determines which sign-in providers are available for the registered Rockpedia client.
-- Rockpedia does not embed the Credentials login page in an iframe or implement its own Google/GitHub authentication screen. A future Credentials.Blazor NuGet component may render provider buttons in Rockpedia's own Blazor page and initiate the same OIDC flow; its provider flags are presentation preferences only and cannot override Credentials client policy.
+- Auth-Gateway authenticates users, hosts the central login page, applies per-client upstream provider allowlists and provides standards-based identity tokens.
+- Rockpedia initiates the standard OIDC Authorization Code + PKCE flow and redirects the browser to the Auth-Gateway authorization endpoint. Auth-Gateway determines which sign-in providers are available for the registered Rockpedia client.
+- Rockpedia does not embed the Auth-Gateway login page in an iframe or implement its own Google/GitHub authentication screen. A future AuthGateway.Blazor NuGet component may render provider buttons in Rockpedia's own Blazor page and initiate the same OIDC flow; its provider flags are presentation preferences only and cannot override Auth-Gateway client policy.
 - Rockpedia maintains its own local application profile keyed by the stable external subject.
 - Rockpedia owns its own roles, permissions, collection ownership and catalog authorization rules.
-- Credentials does not own Rockpedia business roles or catalog permissions.
+- Auth-Gateway does not own Rockpedia business roles or catalog permissions.
 - Do not copy the existing RockLib-V1 local password/JWT implementation or add another independent login system.
-- Do not duplicate upstream provider buttons, callbacks or provider credentials in Rockpedia; use the Credentials-hosted login experience through OIDC.
+- Do not duplicate upstream provider buttons, callbacks or provider credentials in Rockpedia; use the Auth-Gateway-hosted login experience through OIDC.
 - OIDC/OAuth integration is a later milestone. Until then, avoid implementing production authentication or treating unauthenticated write endpoints as secure.
 
 The consuming API must validate issuer, audience, signature, expiry and required scopes/claims. Authorization remains local to the application.
@@ -135,8 +135,8 @@ Illustrative `appsettings.json`:
 
 ```json
 {
-  "Credentials": {
-    "Authority": "https://credentials.example.com",
+  "AuthGateway": {
+    "Authority": "https://auth-gateway.example.com",
     "ClientId": "rockpedia-web",
     "Providers": [
       "google",
@@ -153,15 +153,15 @@ Illustrative `appsettings.json`:
 }
 ```
 
-The provider keys are stable instance identifiers obtained from the Credentials provider registry. The names above are examples only; an application must not assume that a provider instance exists or is enabled merely because it appears in a sample.
+The provider keys are stable instance identifiers obtained from the Auth-Gateway provider registry. The names above are examples only; an application must not assume that a provider instance exists or is enabled merely because it appears in a sample.
 
-Provider selection is a consumer preference, not an authorization grant. The effective providers are the intersection of globally enabled/available Credentials provider instances, the server-side allowlist for the registered OIDC client, and the consumer's configured `Credentials:Providers` list. Credentials remains authoritative and must reject a provider that is disabled, unknown or not allowed for that client. The same configured preference can be applied by the reusable `<Credentials />` component or, where supported by the client integration, passed as a narrowing hint for Credentials-hosted login.
+Provider selection is a consumer preference, not an authorization grant. The effective providers are the intersection of globally enabled/available Auth-Gateway provider instances, the server-side allowlist for the registered OIDC client, and the consumer's configured `AuthGateway:Providers` list. Auth-Gateway remains authoritative and must reject a provider that is disabled, unknown or not allowed for that client. The same configured preference can be applied by the reusable `<AuthGateway />` component or, where supported by the client integration, passed as a narrowing hint for Auth-Gateway-hosted login.
 
-The initial administrator email is an account locator for the application's one-time local bootstrap; it is not a password, authentication factor or permanent user key. The user must first complete normal OIDC authentication through Credentials. The application then compares the authenticated identity's appropriately verified email with the configured bootstrap address and associates the local administrator role with the stable `(iss, sub)` identity. Email must never replace `(iss, sub)` as the local identity key or be used to link accounts without a validated authentication context.
+The initial administrator email is an account locator for the application's one-time local bootstrap; it is not a password, authentication factor or permanent user key. The user must first complete normal OIDC authentication through Auth-Gateway. The application then compares the authenticated identity's appropriately verified email with the configured bootstrap address and associates the local administrator role with the stable `(iss, sub)` identity. Email must never replace `(iss, sub)` as the local identity key or be used to link accounts without a validated authentication context.
 
 The exact bootstrap protection, activation and completion semantics remain open. In particular, setting `Bootstrap:Enabled` must not by itself let an unauthenticated caller become an administrator. The flow must be one-time, atomic, auditable and safe under concurrent first sign-ins; after a local administrator has been securely established, restarts must not reopen bootstrap or re-grant the role. Additional local administrators are managed through the application's own authorization UI/use cases.
 
-Because Rockpedia's initial frontend is Blazor WebAssembly, its shipped `appsettings.json` is public configuration. The Credentials authority, client ID, provider keys and bootstrap email may be visible to users and must contain no client secret, provider secret, bootstrap secret or other confidential material. Any bootstrap proof must be supplied through a separate protected operational mechanism, not embedded in static frontend assets.
+Because Rockpedia's initial frontend is Blazor WebAssembly, its shipped `appsettings.json` is public configuration. The Auth-Gateway authority, client ID, provider keys and bootstrap email may be visible to users and must contain no client secret, provider secret, bootstrap secret or other confidential material. Any bootstrap proof must be supplied through a separate protected operational mechanism, not embedded in static frontend assets.
 
 ## 7. Application design conventions
 
@@ -242,7 +242,7 @@ The exact reverse-proxy, TLS, backup and recovery implementation is a later depl
 3. **Solution scaffold:** create the .NET 11 solution and projects, package centralization, analyzers and tests.
 4. **First vertical slice:** implement a narrow end-to-end catalog use case.
 5. **Frontend integration:** establish reusable UI and API client boundaries.
-6. **Credentials integration:** only after the separate Credentials project has a validated OIDC contract.
+6. **Auth-Gateway integration:** only after the separate Auth-Gateway project has a validated OIDC contract.
 7. **Deployment foundation:** adapt the AI-Gateway Docker/GHCR/VPS pattern.
 8. **Production validation:** secrets, real external services, HTTPS, migrations, backups/restore, observability and rollback.
 

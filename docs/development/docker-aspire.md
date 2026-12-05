@@ -69,7 +69,8 @@ During the final local validation stage, verify all of the following:
 5. The browser loads the Blazor WebAssembly application.
 6. Browser requests to `/api/*` reach the API through the same origin.
 7. API data access works against the Rockpedia database.
-8. Stopping and restarting the AppHost preserves the local PostgreSQL volume.
+8. Development-only mutations work in the local environment. Outside Development, unauthenticated write operations and personal-data endpoints return 404 until the Auth-Gateway integration and local authorization are implemented.
+9. Stopping and restarting the AppHost preserves the local PostgreSQL volume.
 
 No database migration is automatically applied by the AppHost. Schema and migration execution remain a separately controlled development task. Never point this development environment at a production database.
 
@@ -84,7 +85,7 @@ Do not use `docker compose down -v` as a routine stop command: deleting volumes 
 - If Docker is unavailable, start Docker Desktop/Engine and retry.
 - If the Aspire CLI is missing, run `dotnet tool restore` from the repository root.
 - If a Docker build fails, inspect the Docker build output and the project-reference paths in the Dockerfile. Both application Dockerfiles use the repository root as build context.
-- If the API readiness endpoint returns HTTP 503, inspect PostgreSQL and the API's `ConnectionStrings:rockpedia` environment configuration.
+- If the API readiness endpoint returns HTTP 503, inspect PostgreSQL and the API's `ConnectionStrings:DefaultConnection` environment configuration.
 - Do not reintroduce host-process Aspire project resources; application workloads must remain containerized.
 
 ## Legacy setup documentation

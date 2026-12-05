@@ -11,6 +11,7 @@ var api = builder.AddDockerfile(
         dockerfilePath: "src/Rockpedia.Api/Dockerfile")
     .WithHttpEndpoint(targetPort: 8080, name: "http")
     .WithHttpHealthCheck("/health/live")
+    .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
     .WithReference(rockpediaDatabase, "DefaultConnection")
     .WaitFor(rockpediaDatabase);
 

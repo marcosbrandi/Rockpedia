@@ -114,7 +114,7 @@ Dashboard queries must be served by purpose-built API read endpoints/queries and
 Auth-Gateway is a separate identity platform and deployment lifecycle.
 
 - Auth-Gateway authenticates users, hosts the central login page, applies per-client upstream provider allowlists and provides standards-based identity tokens.
-- Rockpedia initiates the standard OIDC Authorization Code + PKCE flow and redirects the browser to the Auth-Gateway authorization endpoint. Auth-Gateway determines which sign-in providers are available for the registered Rockpedia client.
+- Rockpedia integrates with Auth-Gateway through standard OIDC Authorization Code + PKCE, but the browser pattern is not yet selected: a Rockpedia-owned BFF is the preferred security direction, while a token-mediating backend or direct public Blazor WebAssembly client remain alternatives requiring explicit approval. See [Auth-Gateway Integration Contract](auth-gateway-integration-contract.md). Auth-Gateway determines which sign-in providers are available for the registered Rockpedia client.
 - Rockpedia does not embed the Auth-Gateway login page in an iframe or implement its own Google/GitHub authentication screen. A future AuthGateway.Blazor NuGet component may render provider buttons in Rockpedia's own Blazor page and initiate the same OIDC flow; its provider flags are presentation preferences only and cannot override Auth-Gateway client policy.
 - Rockpedia maintains its own local application profile keyed by the stable external subject.
 - Rockpedia owns its own roles, permissions, collection ownership and catalog authorization rules.

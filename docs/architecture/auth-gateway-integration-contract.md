@@ -139,6 +139,8 @@ Auth-Gateway's user consent and OAuth scopes describe what Rockpedia's registere
 
 The detailed separation of client assignment, user consent, grants and refresh-token families is specified in Auth-Gateway's [OIDC Authentication, Authorization and Session Lifecycle](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-authentication-authorization-lifecycle.md).
 
+Rockpedia's local session also needs its own idle and absolute expiration. Neither a sliding cookie nor periodic background activity may keep it alive indefinitely. The BFF/API must reject a local session after its central grant/session is revoked or no longer eligible, and must not treat a still-present browser cookie as proof of current central authorization. Exact durations and token residual-validity behavior follow the approved central policy and Rockpedia's selected browser pattern; they are not fixed by this document.
+
 ## Related documents
 
 - Auth-Gateway: [Browser Client Integration](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/browser-client-integration.md)

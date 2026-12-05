@@ -126,6 +126,19 @@ If Rockpedia is unavailable, Auth-Gateway must retain and retry the notification
 
 The end-to-end request, SSO reuse, per-client authorization, refresh and logout sequence is defined in Auth-Gateway's [OIDC Authentication, Authorization and Session Lifecycle](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-authentication-authorization-lifecycle.md). The OP-session sid lifecycle, client-grant separation and client-audience mapping are defined in Auth-Gateway's [OIDC Token, Session and Logout Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-token-session-contract.md). The exact protocol, delivery, validation and residual-access requirements are defined in Auth-Gateway's [Consumer Logout and Revocation Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/consumer-logout-and-revocation-contract.md). This proposal does not select BFF, JWT versus reference tokens, access-token lifetime or session topology.
 
+## 7. Consent and Rockpedia authorization boundary
+
+Auth-Gateway's user consent and OAuth scopes describe what Rockpedia's registered client may receive or do through the central authorization contract. They do not assign Rockpedia business roles.
+
+- Rockpedia must request only the identity claims and API scopes needed for the current feature.
+- A user approving a Rockpedia scope does not become a Rockpedia Admin, catalog editor or owner of any collection.
+- Rockpedia roles, permissions, ownership and local account status remain application-owned records and are evaluated by Rockpedia on every protected operation.
+- Removing a central client assignment, consent or grant blocks future central authorization/refresh according to Auth-Gateway policy. Rockpedia must also invalidate affected local sessions when notified through the validated revocation/logout contract.
+- A valid local Rockpedia role cannot override a revoked central identity/session; likewise, central consent cannot override a missing or revoked local role.
+- Consent records must not be copied into Rockpedia as a substitute for central grant state. Rockpedia may retain the minimum audit evidence needed for its own compliance, without treating that evidence as a live authorization decision.
+
+The detailed separation of client assignment, user consent, grants and refresh-token families is specified in Auth-Gateway's [OIDC Authentication, Authorization and Session Lifecycle](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-authentication-authorization-lifecycle.md).
+
 ## Related documents
 
 - Auth-Gateway: [Browser Client Integration](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/browser-client-integration.md)

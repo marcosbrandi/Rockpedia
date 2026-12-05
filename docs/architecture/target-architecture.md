@@ -115,7 +115,7 @@ Credentials is a separate identity platform and deployment lifecycle.
 
 - Credentials authenticates users, hosts the central login page, applies per-client upstream provider allowlists and provides standards-based identity tokens.
 - Rockpedia initiates the standard OIDC Authorization Code + PKCE flow and redirects the browser to the Credentials authorization endpoint. Credentials determines which sign-in providers are available for the registered Rockpedia client.
-- Rockpedia does not embed the Credentials login page in an iframe or implement its own Google/GitHub authentication screen.
+- Rockpedia does not embed the Credentials login page in an iframe or implement its own Google/GitHub authentication screen. A future Credentials.Blazor NuGet component may render provider buttons in Rockpedia's own Blazor page and initiate the same OIDC flow; its provider flags are presentation preferences only and cannot override Credentials client policy.
 - Rockpedia maintains its own local application profile keyed by the stable external subject.
 - Rockpedia owns its own roles, permissions, collection ownership and catalog authorization rules.
 - Credentials does not own Rockpedia business roles or catalog permissions.

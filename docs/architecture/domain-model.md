@@ -20,7 +20,7 @@ The current Rockpedia model contains the right foundational distinction between 
 | Rating | A user's 1–5 vote for an eligible encyclopedia item (album, single or EP) | Current source schema points to one Release; unique per (Release, User); final target (canonical Title vs concrete Release) is **Open** |
 | UserCollection | A user's personal selection of an encyclopedia album | Current source schema points to one Release; no collection-entry uniqueness rule found; target (canonical Title vs concrete Release) is **Open** |
 
-| ApplicationUser | Rockpedia-local profile and authorization identity | Maps to a stable subject issued by Credentials |
+| ApplicationUser | Rockpedia-local profile and authorization identity | Maps to a stable subject issued by Auth-Gateway |
 
 ## 3. Why TitleSong and Track are different
 
@@ -66,7 +66,7 @@ flowchart TB
 - A Title has a canonical/default ordered song list through TitleSong.
 - A Release has its own ordered tracklist through Track.
 - A Title can have Releases in different formats and editions.
-- Ratings and collection entries belong to the local application user, not to Credentials.
+- Ratings and collection entries belong to the local application user, not to Auth-Gateway.
 - Release-specific date fields may override/fill more precise publication data than the Title-level date.
 
 ### Person form behavior
@@ -101,9 +101,9 @@ RockLib-V1 contains a small `Person` model with display name, real name, birth d
 
 ## 6. Application identity and user data
 
-The current Rockpedia `User` entity must be redesigned around the Credentials boundary.
+The current Rockpedia `User` entity must be redesigned around the Auth-Gateway boundary.
 
-Credentials owns authentication and the stable identity subject. Rockpedia owns its local application profile, roles/permissions, ratings and collections. Never link or merge identities solely because email strings match. The mapping should use the validated issuer and subject (or a stable subject scoped by the agreed Credentials issuer).
+Auth-Gateway owns authentication and the stable identity subject. Rockpedia owns its local application profile, roles/permissions, ratings and collections. Never link or merge identities solely because email strings match. The mapping should use the validated issuer and subject (or a stable subject scoped by the agreed Auth-Gateway issuer).
 
 ## 7. Existing schema is a baseline, not a final contract
 
@@ -160,7 +160,7 @@ The following is the current target vocabulary. It describes domain concepts, no
 | Track | Placement of a song/recording on a Release | Independent ordered association |
 | Rating | Current user's numeric vote | One score from 1 to 5; target identity remains open |
 | CollectionEntry (current source name: UserCollection) | Membership of an encyclopedia album in a user's personal catalog | Independent of Rating; target identity remains open |
-| ApplicationUser | Rockpedia-local profile and authorization context | Linked to validated Credentials issuer/subject; owns ratings and collection entries |
+| ApplicationUser | Rockpedia-local profile and authorization context | Linked to validated Auth-Gateway issuer/subject; owns ratings and collection entries |
 | Genre | Controlled catalog classification | Relationship cardinality and taxonomy require a separate decision |
 | Source/Evidence (proposed) | Provenance for researched catalog facts | Recommended for biographical, membership and discographical assertions; scope open |
 
@@ -179,7 +179,7 @@ The model must not introduce a generic polymorphic EntityType + EntityId foreign
 - Ratings are restricted to the product-eligible Title types (album, single and EP); the precise Title/Release target is still open.
 - Collection selection is restricted by the current product baseline to albums; the precise Title/Release target is still open.
 - Only administrators may create, edit or delete encyclopedia data. A registered user may manage only their own ratings and collection.
-- User identity and ownership are derived server-side from the validated Credentials subject and local profile, never trusted from a client-supplied UserId.
+- User identity and ownership are derived server-side from the validated Auth-Gateway subject and local profile, never trusted from a client-supplied UserId.
 - Deleting catalog records must not accidentally delete or orphan user ratings/collection entries or historical credits/memberships.
 
 ## 11. Minimum first-release scope versus deferred depth

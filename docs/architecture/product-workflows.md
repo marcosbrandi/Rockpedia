@@ -49,7 +49,7 @@ The existing UI is a CRUD-oriented prototype. It is not yet the public read-firs
 ### 3.2 Registered user — rate an encyclopedia item
 
 **Baseline**
-1. Sign in through the separate Credentials identity platform when that integration is delivered.
+1. Sign in through the separate Auth-Gateway identity platform when that integration is delivered.
 2. Open an eligible album, single or EP.
 3. Submit a score from 1 to 5.
 4. See the user's score reflected in the public aggregate ranking.
@@ -118,7 +118,7 @@ Start with one collection membership per user and canonical album Title. Do not 
 The current implementation does not satisfy the administrator-only maintenance requirement. Hiding UI controls alone is not authorization; enforcement must be on the API and data-access boundary.
 
 **Proposed**
-Use Rockpedia-local authorization roles/permissions based on the validated Credentials subject. Credentials authenticates; Rockpedia authorizes encyclopedia maintenance. Keep the policy centralized and test every write use case at the API/application boundary.
+Use Rockpedia-local authorization roles/permissions based on the validated Auth-Gateway subject. Auth-Gateway authenticates; Rockpedia authorizes encyclopedia maintenance. Keep the policy centralized and test every write use case at the API/application boundary.
 
 ### Person maintenance form — administrator workflow
 
@@ -251,6 +251,6 @@ Before EF Core entities and migrations are designed, the following boundaries mu
 - Rating target identity and ranking formula.
 - Personal collection target and whether it is only a saved-album list or physical-copy inventory.
 - Genre taxonomy, date precision, source provenance and catalog lifecycle/deletion behavior.
-- Local user profile and server-derived ownership/authorization from Credentials identity.
+- Local user profile and server-derived ownership/authorization from Auth-Gateway identity.
 
 A proposal may be prepared for each item, but a proposal must remain labeled as such until the product owner accepts it.

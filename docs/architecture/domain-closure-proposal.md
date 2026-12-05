@@ -134,7 +134,7 @@ The following are the remaining product decisions that materially affect the ini
 | DC-09 | Should catalog deletion be restricted/archived when references exist? | Yes; no cascading deletion of history or user data |
 | DC-10 | What minimum source/provenance data is mandatory for curated facts? | Source references for biographical and historical assertions |
 
-For the detailed membership and credit model, see [Artist Membership and Musical Credits](artist-membership-and-credits.md). That proposal distinguishes the three relationship types, evaluates typed association tables versus an explicit-FK Credit table, and lists the remaining first-release decisions.
+For the detailed membership and credit model, see [Artist Membership and Musical Credits](artist-membership-and-credits.md). For Title/Release/Song/Recording semantics and first-release alternatives, see [Title, Release, Song and Recording](title-release-song-recording.md). Both are proposals and do not approve schema or migrations.
 
 ## 7. Exit criteria before schema and implementation
 

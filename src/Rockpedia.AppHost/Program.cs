@@ -10,7 +10,8 @@ var api = builder.AddDockerfile(
         contextPath: "../..",
         dockerfilePath: "src/Rockpedia.Api/Dockerfile")
     .WithHttpEndpoint(targetPort: 8080, name: "http")
-    .WithReference(rockpediaDatabase)
+    .WithHttpHealthCheck("/health/live")
+    .WithReference(rockpediaDatabase, "DefaultConnection")
     .WaitFor(rockpediaDatabase);
 
 builder.AddDockerfile(
@@ -18,6 +19,7 @@ builder.AddDockerfile(
         contextPath: "../..",
         dockerfilePath: "src/Rockpedia.Web/Dockerfile")
     .WithHttpEndpoint(targetPort: 8080, name: "http")
+    .WithHttpHealthCheck("/health/live")
     .WithReference(api)
     .WaitFor(api);
 

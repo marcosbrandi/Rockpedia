@@ -180,6 +180,14 @@ These are candidate metrics, not a final dashboard specification. Counts must us
 - MudBlazor is the approved UI component library.
 - No JavaScript. Verify that any selected chart/visualization component does not require JS interop. If no viable .NET/Blazor option exists, document the limitation and obtain explicit owner approval before an exception.
 
+### Live dashboard refresh
+
+**Owner-confirmed requirement:** when relevant catalog data is updated in the database, the Dashboard must reflect the committed change for connected users without manual refresh. This applies to affected statistical cards and chart breakdowns.
+
+**Architecture direction (implementation choice still to be validated):** RockPedia targets PostgreSQL, so SQL Server SqlTableDependency is not applicable. Consider durable transactional change/outbox capture, PostgreSQL LISTEN/NOTIFY to wake a server-side dispatcher, and SignalR to notify connected Blazor clients. Clients should re-query affected aggregates through the API rather than trust event payloads as authoritative dashboard data. Initial connection/reconnection must reload a current snapshot to recover missed notifications.
+
+A key scope decision remains: must updates made outside Rockpedia application write paths (for example, direct SQL or maintenance jobs) also trigger refresh? If yes, application-only outbox writes are insufficient; database triggers or another database change-capture mechanism are needed. Event capture, batching, duplicate handling, multi-instance dispatch and reconnect recovery must be designed before implementation.
+
 ## 6. Authorization matrix
 
 | Operation | Visitor | Registered user | Administrator |

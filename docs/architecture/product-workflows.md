@@ -135,6 +135,27 @@ The collection CRUD boundary is strictly user-owned: a user may create, read, up
 **Proposed**
 Use canonical Title as the collection target for any eligible Artist-associated TitleType (Album, Single, EP at minimum). Expose user-scoped CRUD for collection entries. One membership per user per Title remains the proposed duplicate policy. The Observations/Comments text field is owner-approved; its maximum length and other validation constraints remain open. Other entry metadata and whether physical-copy inventory/multiple copies are supported remain open; do not infer Format, Condition or copy-count fields until specified.
 
+### 3.6 Registered user — report potentially incorrect encyclopedia information
+
+**Baseline**
+1. Open an Artist, Person, Title, Song or another shared encyclopedia record.
+2. Use the report-incorrect-information action associated with that record.
+3. Submit an alert describing what appears to be incorrect.
+4. Administrators receive the report for review and decide whether the canonical catalog information needs correction.
+
+**Owner-approved**
+- Registered ordinary users can alert Administrators about potentially incorrect information in shared encyclopedia records.
+- This is a report/suggestion for administrative review, not an edit request that automatically changes the catalog. Only Administrators may change canonical records.
+- This capability is distinct from reporting an inappropriate community comment. The two report purposes must not be conflated.
+
+**Open**
+- Exact report fields (e.g. specific field/relationship, explanation, suggested value and optional supporting Source/URL).
+- Whether reports can be anonymous (default assumption: authenticated registered user, consistent with ordinary-user capabilities).
+- Duplicate-report handling, report status and lifecycle, user visibility of progress/outcome, notifications, rate limits, retention and audit.
+- Whether the same moderation/reporting administration surface can host both report types while preserving their distinct target and workflow semantics.
+
+No automatic catalog mutation or implementation is authorized by this capability decision alone.
+
 ### 3.5 Administrator — maintain the encyclopedia and research policy
 
 **Baseline**
@@ -155,7 +176,7 @@ Use canonical Title as the collection target for any eligible Artist-associated 
 The current implementation does not satisfy the administrator-only maintenance requirement. Hiding UI controls alone is not authorization; enforcement must be on the API and data-access boundary.
 
 **Proposed**
-Use Rockpedia-local authorization roles/permissions based on the validated Auth-Gateway subject. Auth-Gateway authenticates; Rockpedia authorizes encyclopedia maintenance. Keep the policy centralized and test every write use case at the API/application boundary. This Administrator-only boundary applies to all shared catalog CRUD, including bibliographic Sources and Evidence, and to any future research-policy maintenance workflow. Only Administrators may refine the normative Markdown criteria in the repository; no in-app editor is implied. Ordinary users may vote, publish their own community comments and maintain their own personal collections, in addition to read access. Community comments are user-generated content, not shared canonical catalog CRUD.
+Use Rockpedia-local authorization roles/permissions based on the validated Auth-Gateway subject. Auth-Gateway authenticates; Rockpedia authorizes encyclopedia maintenance. Keep the policy centralized and test every write use case at the API/application boundary. This Administrator-only boundary applies to all shared catalog CRUD, including bibliographic Sources and Evidence, and to any future research-policy maintenance workflow. Only Administrators may refine the normative Markdown criteria in the repository; no in-app editor is implied. Ordinary users may vote, publish their own community comments, report potentially incorrect encyclopedia information and maintain their own personal collections, in addition to read access. Comments and correction reports are user-generated content/workflow inputs, not shared canonical catalog CRUD.
 
 ### Person maintenance form — administrator workflow
 
@@ -251,7 +272,7 @@ These are candidate metrics, not a final dashboard specification. Counts must us
 | Create/update/delete encyclopedia records | Deny | Deny | Allow |
 | Manage application roles/permissions | Deny | Deny | Allow, subject to separate admin policy |
 
-Administrator access to private user data is not implied merely by encyclopedia maintenance. Ordinary users have no write access to shared catalog entities or research criteria; their write capabilities are limited to their own ratings and personal collection entries. Any moderation/support access must be a separate explicit policy.
+Administrator access to private user data is not implied merely by encyclopedia maintenance. Ordinary users have no write access to shared catalog entities or research criteria; their write capabilities are limited to their own ratings and personal collection entries. Any moderation/support access must be a separate explicit policy. Administrators review incorrect-information reports and decide whether to make canonical corrections; reporting does not grant ordinary users catalog write access.
 
 ## 7. Cross-cutting rules and risks
 

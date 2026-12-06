@@ -77,7 +77,7 @@ The Release's Track list is authoritative for that edition:
 - Changing TitleFormatSong must not silently rewrite existing Release Tracks.
 - Multiple Releases of the same TitleFormat may have different track orders, omissions or other edition-specific tracklist differences.
 
-The precise policy for bonus tracks that exist only on one particular edition, rather than on the format generally, remains open. Do not force such a track into every Release of that TitleFormat.
+An edition-exclusive bonus track is valid in the TitleFormat's cataloged Song set, but it is not assumed to appear on every Release. Its presence is expressed only by Track rows on the concrete editions that contain it.
 
 ## 5. Referential integrity
 
@@ -88,14 +88,6 @@ A simple pair of unrelated foreign keys (`Track.ReleaseId` and `Track.SongId`) d
 The TitleFormatSong uniqueness must be enforced across the parent Title, not just within a TitleFormat. This prevents the same Song from being assigned to both the LP and CD formats of one Title. A future relational design can use a composite key/unique constraint involving TitleId and SongId while retaining a foreign key to the selected TitleFormat.
 
 A Track is an occurrence, not the canonical Song membership. Multiple Track rows may reference the same TitleFormatSong when a concrete edition intentionally repeats a Song. The `(Title, Song)` uniqueness applies to TitleFormatSong membership; it does not prevent a Song from appearing more than once in a Release tracklist. Track ordering uniqueness should be scoped to the concrete Release and its disc/side layout, not globally to Song.
-
-## 5. Referential integrity
-
-The model must prevent a Track from referencing a Song that is not part of the Release's TitleFormat.
-
-A simple pair of unrelated foreign keys (`Track.ReleaseId` and `Track.SongId`) does not express that invariant by itself. The persistence design should preserve the association between Release → TitleFormat and Track → TitleFormatSong, and enforce that both references resolve to the same TitleFormat. A composite key/foreign-key design or an equivalent relational constraint should be evaluated during EF Core schema design; do not leave this solely to Blazor validation.
-
-A Track is an occurrence, not the canonical Song membership. Multiple Track rows may reference the same TitleFormatSong when a concrete edition intentionally repeats a Song. Track ordering uniqueness should be scoped to the concrete Release and its disc/side layout, not globally to Song.
 
 ## 6. Discography and navigation
 

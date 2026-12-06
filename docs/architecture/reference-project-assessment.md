@@ -236,3 +236,17 @@ Important boundaries:
 - This does not mean copying RockCatalog's .NET 10 implementation, DB-resident prompts, pgvector, queue/worker, JSONB research model or birthday-calendar-specific domain.
 
 The owner-approved direction and the open technical design questions are recorded in `docs/architecture/intelligent-catalog-ingestion.md`. This is a product/architecture direction, not implementation authorization: no ingestion entities, migrations, endpoints, agent runtime, queue or UI have been created.
+
+
+## 7. Domain-design consequences from the Person/Role/credit review (2026-12-06)
+
+The focused review of RockLib-V1 and RockCatalog supports the following RockPedia refinements:
+
+- RockLib-V1's Person is only a basic human/biography record (Name, RealName, BirthDate, BirthPlace, DeathPlace). It does not supply membership, Line-up or credit behavior. RockPedia's accepted BirthName + optional individual Artist link is a semantic refinement, not a direct field copy.
+- RockCatalog's PersonArtistMembership is an atemporal PersonId/ArtistId pair. It establishes association but cannot describe historical formations or returns. Its PersonRole entity attaches roles globally to a Person, so it does not preserve the context in which a role was performed.
+- RockPedia's owner-approved Line-up concept creates a better contextual boundary: LineUpMember identifies a Person in an Artist formation; LineUpMemberRole suggests that Person's role in that formation; TitleCredit and SongCredit record actual work contributions separately.
+- Recommended direction is to derive official Artist membership through LineUpMember and avoid a duplicate direct ArtistMembership table, subject to owner confirmation. Guest/session contributors may receive work credits without becoming Line-up members.
+- Role should be a reusable definition referenced from contextual associations, not a permanent Person attribute. This preserves the useful canonical Role vocabulary idea while refining RockCatalog's global PersonRole limitation.
+- No Person, membership, Role or credit persistence was implemented in either source comparison or RockPedia as part of this review.
+
+This is a design recommendation, not an approved schema. See [Person, Artist Membership, Line-ups, Roles and Credits](artist-membership-and-credits.md).

@@ -35,7 +35,7 @@ A user's rating does not add an item to their collection. Adding a Title to a co
 5. Open a title to inspect its songs and available releases.
 6. Open a release to inspect its edition-specific tracklist and metadata.
 7. Consult people entries and their documented involvement with artists or musical works.
-8. Search the catalog by canonical Artist/Person names or their registered aliases; alias matches open the existing canonical record rather than creating or suggesting a separate identity. If an alias is shared by multiple records, show the matching candidates so the visitor can choose.
+8. Search the catalog by canonical Artist/Person names or their registered aliases; alias matches open the existing canonical record rather than creating or suggesting a separate identity. Alias collision handling and candidate presentation remain search-design details.
 
 **Observed in the source**
 - Artist, Title, Song, Release, TitleSong and Track read endpoints exist.

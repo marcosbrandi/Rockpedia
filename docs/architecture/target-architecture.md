@@ -106,7 +106,7 @@ The Dashboard must reflect relevant committed database changes for connected cli
 
 RockPedia targets PostgreSQL, so SQL Server-specific SqlTableDependency is not applicable. A recommended PostgreSQL-compatible design is:
 
-1. Capture relevant catalog changes transactionally in a durable change/outbox record. Consider database triggers if changes made by any database writer—not only Rockpedia application commands—must be observed; application-level outbox writes cover only those use cases.
+1. **Preferred future change-capture source:** PostgreSQL database triggers, because the owner wants direct SQL, maintenance jobs and external database writers to be observed as well as Rockpedia application commands. This is a deferred implementation concern; do not create triggers or related infrastructure during the current domain/CRUD foundation phase. When implementation is authorized, define a durable transactional record/outbox strategy for trigger-captured changes and ensure notifications are emitted only after commit.
 2. Use PostgreSQL LISTEN/NOTIFY as a low-latency wake-up signal for a server-side dispatcher. Treat notifications as hints, not the durable event log: disconnected listeners must recover by reading pending outbox records.
 3. Publish a small invalidation/change message through SignalR after commit. Identify affected dashboard areas or metric keys; do not send a potentially stale full dashboard snapshot as authoritative data.
 4. Connected Blazor clients refresh only affected aggregate queries through the API. Batch/debounce bursts from bulk operations.

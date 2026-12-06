@@ -541,7 +541,16 @@ The detail page is the central place to inspect and, for Administrators, maintai
 - **Credits** — Person/Role SongCredits for the canonical Song.
 - **References** — bibliographic Sources associated with the Song.
 
-Tabs for optional or empty relationships may be hidden or shown with an empty state; the choice should be consistent across entity pages. Related lists must use server-side filtering, sorting and pagination rather than loading the full catalog into the browser.
+### Tab visibility by user role
+
+The tab set is role-sensitive and consistent across Artist, Person, Title and Song detail pages:
+
+- **Ordinary users:** show a relationship/content tab only when it contains information to browse. If the tab has no records, omit it entirely. The primary Info tab remains visible.
+- **Administrators:** always show every tab defined for that entity, including tabs whose relationship lists are empty. Administrators can create, edit or delete the associated catalog data, so an empty tab remains an entry point to its CRUD workflow and must present the relevant create action or empty-state guidance.
+- This rule applies to all applicable tabs, including Line-ups, People / Roles, Titles, Songbooks, Artists, Songs, Credits, Releases / Formats and References. A tab whose relationship is structurally optional (for example, a Title's Line-up) is still shown to Administrators.
+- Hiding an empty tab for an ordinary user is a presentation decision only; it does not change authorization, data availability or the underlying relationship.
+
+Related lists must use server-side filtering, sorting and pagination rather than loading the full catalog into the browser.
 
 ### Cross-entity navigation
 

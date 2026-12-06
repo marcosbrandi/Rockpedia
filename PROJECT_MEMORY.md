@@ -437,3 +437,8 @@ No Auth-Gateway contract or identity behavior changed. Auth-Gateway memory was c
 - Workflow #83 on earlier exact SHA `33f6630edd02b556f86f339af2c5a4269029b4bb` completed successfully. It does not validate the subsequent Songbook commits.
 - Workflow on exact SHA `b1e5061a2acd7fbcee4db8b1034eed929cbf59a0` was queued/in progress at closeout (run #47663556084); no pass is claimed.
 - RockPedia `master`/`main` remain at `59385ba709e2c174f0254b5de54997b30b2c2c23`; Copilot branches remain separate and unreconciled.
+
+
+### CI follow-up after Songbook memory sync
+
+The exact branch head immediately before this final memory reconciliation was `001a11404195d42f31f1f7d657e1461660e7deee`; PR #4 remained Draft/open against `master`. Workflow run #47663604843 was running on that exact SHA, with both `dotnet-build` and `docker-build` in progress. No pass is claimed for the Songbook commits. The earlier successful #83 remains scoped to SHA `33f6630edd02b556f86f339af2c5a4269029b4bb` only. Recheck CI for the resulting memory commit before treating validation as complete.

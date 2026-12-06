@@ -937,3 +937,11 @@ Branch/PR/CI closeout at the time of this update:
 - Previous exact-SHA workflow passed for `f80c71753b4835921fe783c08947f839bc87afcb` (build and Docker image build only).
 - The new relational proposal and subsequent documentation/memory commits have not yet been validated by CI. Recheck the exact final SHA before claiming validation.
 - No schema, EF entity, mapping, migration, endpoint, API contract or UI was created.
+
+## Relational model proposal — live GitHub closeout update
+
+The relational model proposal is present on this branch. Current head immediately before this memory update: `b6d4f8268bc7cb594a8bc0c70f1979a416481713`. PR #4 is still Draft/open against `master`.
+
+Workflow #47686197048 was observed for that exact SHA and was **in progress** at closeout; no pass is claimed. The preceding exact SHA `f80c71753b4835921fe783c08947f839bc87afcb` had a successful build + Docker image-build workflow. The relational document is documentation-only and does not change compiled code.
+
+No shared Auth-Gateway contract changed. No Auth-Gateway write, merge, deployment, schema or migration was performed.

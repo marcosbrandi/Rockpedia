@@ -269,10 +269,10 @@ The proposed shape and its remaining schema questions are documented in [Title, 
 Key consequences:
 - `TitleFormat` is the association between a canonical Title and a reusable Format.
 - `TitleFormatSong` associates a canonical Song with one specific TitleFormat.
-- `Release` belongs to one TitleFormat, not merely to a Title plus a duplicated Format value.
-- `Track` records the actual occurrence of a valid TitleFormatSong on a concrete Release.
+- `Release` belongs to exactly one TitleFormat, inherits its Format and represents one concrete edition; a TitleFormat can have many Releases.
+- `Track` records the actual occurrence of a valid TitleFormatSong on a concrete Release, with unique total Sequence and edition-specific Disc/Side/Track position.
 - Persistence must enforce that a Track's Release and TitleFormatSong belong to the same TitleFormat.
 - Artist Discography continues to return canonical Titles; it does not multiply rows by format or Release.
 - Person Discography traverses Song → TitleFormatSong → Title and returns distinct Titles.
 
-The owner-defined one-Format-per-Title membership rule is accepted and must be enforced by a unique constraint at Title + Song scope. The proposed relational key strategy and concrete Release track-position rules remain to be finalized. TitleFormatSong is a format-level catalog association and does not imply presence on every Release; edition-exclusive bonus Songs have Track rows only on Releases that contain them. No default sequence is recommended for TitleFormatSong in V1. No schema, entity, migration, endpoint or UI is implemented by this documentation update.
+The owner-defined one-Format-per-Title membership rule is accepted and must be enforced by a unique constraint at Title + Song scope. The exact composite key/FK mapping and filtered/partial position-index implementation remain to be finalized; the conceptual invariants are documented. TitleFormatSong is a format-level catalog association and does not imply presence on every Release; edition-exclusive bonus Songs have Track rows only on Releases that contain them. No default sequence is recommended for TitleFormatSong in V1. No schema, entity, migration, endpoint or UI is implemented by this documentation update.

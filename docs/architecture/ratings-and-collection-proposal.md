@@ -15,7 +15,7 @@ This document isolates two independent user-facing concepts: public voting and a
 - Rating and collection membership are independent: neither operation implies the other.
 - Ordinary users do not create or edit encyclopedia records.
 - Owner clarification: collection is not restricted to Albums. It supports any eligible Artist-associated TitleType, explicitly including Album, Single and EP.
-- The baseline does not include reviews, comments or written user contributions. The legacy optional Review field is not sufficient reason to carry reviews into the new product.
+- The rating baseline does not include public reviews or comments. Separately, **owner-approved personal collection metadata** includes a user-authored text field for observations/comments on each collection entry; it is private collection data, not a public review or catalog contribution.
 
 ## 2. The identity question: Title or Release?
 
@@ -126,7 +126,7 @@ One collection membership per (ApplicationUserId, TitleId), for any eligible Art
 - CollectionEntry references the canonical Title, not a concrete Release/edition.
 - The user can create/add, read, update and delete their own collection entries through user-scoped CRUD resources.
 - Collection CRUD changes only the user's collection data; it never changes shared encyclopedia/catalog records.
-- The exact user-maintained fields on a collection entry are not yet defined.
+- Each collection entry has an optional free-text `Observations`/`Comments` field, maintained through the entry's Update operation. It belongs to that user's collection entry and does not modify the shared Title. Maximum length and other validation constraints remain open.
 - The same album is listed once, regardless of how many editions the user owns.
 - Collection membership is private to the owner by default.
 
@@ -150,7 +150,7 @@ This is a substantially larger product capability and should not be inferred fro
 
 ### Recommendation
 
-Choose **Option A** for the first release. It is a private list of canonical Titles associated with Artists, including Albums, Singles and EPs (and other TitleTypes explicitly enabled by the catalog policy). Do not carry legacy Format, Condition and Notes fields into the new model without an explicit requirement.
+Choose **Option A** for the first release. It is a private list of canonical Titles associated with Artists, including Albums, Singles and EPs (and other TitleTypes explicitly enabled by the catalog policy). Include the owner-approved user-authored `Observations`/`Comments` text on each entry. Do not infer physical-copy fields such as Format, Condition or copy-count from the legacy schema.
 
 ## 5. Privacy, authorization and lifecycle
 
@@ -188,7 +188,7 @@ The ApplicationUser is local to Rockpedia and mapped from a validated Credential
 | RC-05 | Collection target | Canonical Title for any eligible Artist-associated TitleType (Album, Single, EP at minimum) | Owner clarified; target recommendation updated |
 | RC-06 | Collection cardinality | One membership per user per eligible Title | Proposed |
 | RC-14 | Personal collection operations | Authenticated users can create, read, update and delete their own collection entries; no catalog write access | Owner-approved |
-| RC-15 | Collection entry metadata | Define user-maintained fields and validation rules | Open |
+| RC-15 | Collection entry metadata | Optional user-authored free-text Observations/Comments field; Update maintains it; validation limits remain open | Owner-approved (field); validation open |
 | RC-07 | Physical copy inventory | Defer | Proposed |
 | RC-08 | Collection privacy | Private by default | Proposed |
 | RC-09 | Ranking formula and tie-break | Define separately | Open |
@@ -199,4 +199,4 @@ The ApplicationUser is local to Rockpedia and mapped from a validated Credential
 
 ## 8. Implementation gate
 
-The owner has approved the Title and Song rating targets/cardinalities and the 1–5 score range, and has confirmed authenticated user-owned CRUD for personal collection entries. Do not create EF entities, database constraints, migrations, endpoints or UI yet: vote update/removal lifecycle, ranking formulas, minimum-vote thresholds, tie-breaks, filters and other required product policies remain open. This proposal intentionally does not alter source data or claim that the legacy Release-based model is correct for the target product.
+The owner has approved the Title and Song rating targets/cardinalities and the 1–5 score range, authenticated user-owned collection CRUD, and an optional user-authored Observations/Comments text field on each collection entry maintained through Update. Do not create EF entities, database constraints, migrations, endpoints or UI yet: vote update/removal lifecycle, ranking formulas, minimum-vote thresholds, tie-breaks, filters and remaining collection-field validation details still require definition. This proposal intentionally does not alter source data or claim that the legacy Release-based model is correct for the target product.

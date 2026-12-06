@@ -1,18 +1,34 @@
 # Intelligent catalog ingestion
 
-**Status:** Owner-approved product/architecture direction; detailed implementation design remains open  
+**Status:** Owner-approved future product direction; implementation explicitly deferred until the core application, domain, database, UI and CRUD operations are defined and functional. Detailed design remains open  
 **Date:** 2026-12-06  
 **Primary reference:** [RockCatalog](https://github.com/marcosbrandi/RockCatalog), assessed in `reference-project-assessment.md`, section 6.
 
 ## 1. Owner direction
 
-RockPedia must not use ordinary CRUD as its default mechanism for adding Artists and People. The default input paradigm for the canonical database is **criteria-driven intelligent catalog ingestion**, based on the research, orchestration, validation and controlled-promotion concepts demonstrated by RockCatalog.
+RockPedia's **future target** is to use criteria-driven intelligent catalog ingestion as the default paradigm for adding canonical catalog data, drawing on the research, orchestration, validation and controlled-promotion concepts demonstrated by RockCatalog.
 
-An administrator should primarily define the target and applicable criteria. The system should then research and prepare a structured proposal for catalog inclusion. CRUD remains available for focused corrections, maintenance and exceptional cases, but it is not the primary onboarding workflow.
+However, this capability belongs to a later product phase. The immediate priority is to define and complete the product/domain structure, database model, application architecture, UI and ordinary CRUD workflows. The application should first become operational with conventional CRUD so that the underlying entities, relationships, validation rules and user workflows are understood and stable.
+
+Only after that foundation is in place should RockPedia design and implement intelligent ingestion. At that stage, CRUD remains available for focused corrections, maintenance and exceptional cases, while criteria-driven ingestion becomes the intended default for canonical catalog onboarding.
 
 This direction is intended to extend beyond the initial Artist/Person use cases: when the catalog later ingests Titles, Songs, credits, memberships and related data, the same governed ingestion pattern should be considered the default, with criteria appropriate to each entity/use case.
 
-## 2. Core interaction model
+## 2. Delivery sequencing — explicitly deferred
+
+The owner clarified that RockCatalog-inspired ingestion must be incorporated **only in a future phase**, after the complete application structure, domain model, database, UI and CRUD operations have been defined and the application is ready for normal CRUD use.
+
+The delivery order is:
+
+1. Complete product and domain definition, including entities, relationships and business rules.
+2. Define the technical structure, persistence model, database schema, APIs and application contracts.
+3. Define the UI and operational user workflows.
+4. Implement and validate the application's conventional CRUD capabilities.
+5. Design and implement criteria-driven intelligent ingestion, using RockCatalog as the principal workflow reference and adapting it to RockPedia's finalized domain and architecture.
+
+This is a sequencing decision, not a rejection of intelligent ingestion. The future capability must not drive premature schema, infrastructure, agent, queue or UI decisions while the core application is still being defined. No ingestion-specific implementation should be started as part of the current foundation phase.
+
+## 3. Core interaction model
 
 The user supplies a target and criteria, not a complete manually populated entity form. Examples:
 - Add or research an Artist, with criteria defining the Artist/project type and the applicable membership/studio-work boundary.
@@ -22,7 +38,7 @@ The user supplies a target and criteria, not a complete manually populated entit
 
 Criteria must be explicit, versionable and inspectable. They define eligibility, required facts, accepted evidence quality, conflict handling, duplicate resolution and review requirements. Criteria must not be hidden solely inside an opaque prompt.
 
-## 3. Default ingestion lifecycle
+## 4. Default ingestion lifecycle
 
 The default conceptual lifecycle is:
 
@@ -37,7 +53,7 @@ The default conceptual lifecycle is:
 
 Existing canonical data must be considered during research, not only at the final insert. A request to add an already existing Artist should naturally become a verification/enrichment workflow rather than a duplicate-create operation.
 
-## 4. Artist and Person orchestration
+## 5. Artist and Person orchestration
 
 RockCatalog's strongest reusable idea is orchestration at different scopes:
 - An Artist-level workflow researches the Artist and its eligible official members, then delegates or invokes Person-level research for each candidate.
@@ -54,7 +70,7 @@ The RockCatalog criterion of official membership plus participation in an offici
 
 Line-up remains a historical formation and an editable template for entering a Title/Song; suggested members and roles must not be converted automatically into definitive credits.
 
-## 5. Criteria and evidence are first-class concerns
+## 6. Criteria and evidence are first-class concerns
 
 The system should make criteria inspectable and reusable. The future design should determine whether criteria are represented as versioned structured definitions, policy/rule objects, workflow configuration or a combination. Do not assume that copying RockCatalog's DB-resident agent prompts is the right implementation.
 
@@ -70,7 +86,7 @@ At minimum, criteria should be able to express:
 
 Research assertions and source evidence should remain traceable. A model-generated claim is not itself authoritative evidence. Conflicting sources and uncertain identity matches must be surfaced for review, not silently resolved by the agent.
 
-## 6. Automation boundaries and safeguards
+## 7. Automation boundaries and safeguards
 
 - Research/agent execution may be asynchronous and report progress; the UI should show lifecycle state and allow users to inspect results.
 - Agent output must conform to explicit structured contracts and be validated server-side before it can become a proposal.
@@ -82,7 +98,7 @@ Research assertions and source evidence should remain traceable. A model-generat
 - Authentication and business authorization remain owned by RockPedia and must integrate with Auth-Gateway according to the current cross-repository contract. No unauthenticated production mutation path is implied.
 - Manual CRUD may remain for targeted edits, but edits should still pass domain validation and audit rules.
 
-## 7. What to reuse from RockCatalog — and what not to copy
+## 8. What to reuse from RockCatalog — and what not to copy
 
 Reuse the concepts:
 - criteria-first research instead of manual form-first entry;
@@ -104,9 +120,9 @@ Do not copy blindly:
 - DB-resident prompts, pgvector, MCP or a queue/worker architecture without a demonstrated RockPedia requirement;
 - RockCatalog's birthday-calendar-specific eligibility as a global Person/credit rule.
 
-## 8. Architecture implications and open design work
+## 9. Architecture implications and open design work
 
-This is an approved default product direction, not an implementation authorization or a completed technical design. No entities, migrations, endpoints, agents, queue infrastructure or UI are implied by this document.
+This is an approved future product direction and sequencing decision, not current implementation authorization or a completed technical design. No ingestion entities, migrations, endpoints, agents, queue infrastructure or UI should be introduced before the core application and CRUD phase is complete.
 
 Future design work must decide:
 - criteria schema/versioning and how administrators author/manage criteria;
@@ -122,15 +138,16 @@ Future design work must decide:
 
 The architecture must remain compatible with RockPedia's accepted .NET 11/C# 15, Minimal API, PostgreSQL/EF Core, Blazor WASM, Clean Architecture, Vertical Slices and lightweight CQRS direction. Prefer direct application use cases and focused services over adopting RockCatalog's full agent infrastructure.
 
-## 9. Decision summary
+## 10. Decision summary
 
 | Decision | Status |
 |---|---|
-| Intelligent, criteria-driven ingestion is the default input paradigm for canonical catalog data | **Owner-approved** |
-| Ordinary CRUD is not the primary Artist/Person onboarding path | **Owner-approved** |
+| Intelligent, criteria-driven ingestion is the intended future default input paradigm for canonical catalog data | **Owner-approved — future phase** |
+| Complete domain/database/UI definition and functional CRUD precede ingestion implementation | **Owner-approved sequencing** |
+| During the foundation and initial operational phase, conventional CRUD is the implementation priority | **Owner-approved sequencing** |
 | RockCatalog is the principal reference for the ingestion workflow concepts | **Owner-approved** |
 | Research, validation, proposal and canonical promotion are distinct stages | **Adopted design principle** |
 | Research alone must not silently write canonical data; explicit review/approval precedes promotion | **Default governance direction** |
 | Detailed criteria representation, agent/runtime architecture and ingestion data model | **Open — design required** |
-| First milestone focuses on Artist and Person workflows | **Recommended sequencing; confirm during planning** |
+| First ingestion milestone focuses on Artist and Person workflows | **Recommendation for the future phase; decide during planning** |
 | Extend the same ingestion paradigm to Titles, Songs, credits and relationships | **Direction accepted; detailed workflows deferred** |

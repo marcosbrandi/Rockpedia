@@ -398,3 +398,12 @@ This closes the initial threshold-default decision. It does not authorize implem
 The owner approved the temporal model specified in [Person, Artist Membership, Line-ups, Roles and Credits](artist-membership-and-credits.md): the LineUp period and each LineUpMember period are independent; all date endpoints are independently optional and missing values mean unknown; official roster changes create new historical LineUp occurrences; returns (including reconstituted rosters) create new occurrences; a Person appears at most once per occurrence; and partial date precision is preserved without inventing missing components. Ambiguous chronology is retained for editorial review.
 
 This is a domain decision only. It does not approve persistence schema, EF mappings, migrations, API endpoints or UI. The Title–Line-up relationship, Role vocabulary/applicability and Source/Evidence policy remain open.
+
+
+## Owner decision — optional single Line-up per Title (2026-12-06)
+
+The owner rejected the proposed many-to-many TitleLineUp and per-Song TitleLineUpSong model as unnecessary complexity for RockPedia's intended catalog. A Title may belong to zero or one Line-up. A Line-up may therefore have zero or many associated Titles. If assigned, the Line-up must belong to the same Artist as the Title. All canonical Songs belonging to that Title contribute to the Line-up Songbook; there is no per-Song formation attribution. A Title without a Line-up remains valid and still contributes to the Artist Songbook. This association does not create Person credits, and selecting a Line-up as a creation template does not automatically establish the historical association.
+
+The intended catalog is a curated studio-work catalog to complete an Artist's studio Songbook meaningfully, not an exhaustive inventory of every commercial title/edition. Inclusion rules for compilations/Greatest Hits remain open; do not add them merely for exhaustive release coverage, but consider them when they add relevant studio-song coverage otherwise missing.
+
+This supersedes the earlier proposed many-to-many/per-Song association. The decision approves domain semantics only, not EF entity shape, FK/composite constraints, migrations, API or UI.

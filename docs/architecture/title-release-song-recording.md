@@ -232,8 +232,10 @@ Rockpedia V1 is limited to an encyclopedia of Artists and their works recorded i
 The V1 model is the minimal Song-based alternative:
 - No independent `Recording` entity.
 - `Song` is the canonical song identity.
-- `TitleFormat` associates a Title with an available Format.\n- `TitleFormatSong` declares which canonical Songs belong to that TitleFormat; a Song need not belong to every Format of the same Title.
-- `Release` is a concrete edition of one TitleFormat.\n- `Track` records the actual occurrence of a TitleFormatSong on a specific Release and stores that edition's position and track-specific metadata.
+- `TitleFormat` associates a Title with an available Format. 
+- `TitleFormatSong` declares which canonical Songs belong to that TitleFormat; a Song need not belong to every Format of the same Title.
+- `Release` is a concrete edition of one TitleFormat. 
+- `Track` records the actual occurrence of a TitleFormatSong on a specific Release and stores that edition's position and track-specific metadata.
 - `TitleCredit` captures general Person/Role participation in a Title.
 - `SongCredit` captures Person/Role participation specific to a Song. In V1 this is directly attached to Song and represents the studio-catalog contribution; it does not distinguish multiple recordings of the same Song.
 

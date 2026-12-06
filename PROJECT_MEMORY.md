@@ -1243,3 +1243,16 @@ The owner extended the previously approved Artist/Person/Title/Song list behavio
 - Use a suitable MudBlazor table/data-grid expansion pattern. Any technically or semantically inapplicable list requires a consistent, documented exception. A modal is not the primary detail surface.
 
 The previous entity-specific section in `docs/architecture/product-workflows.md` has been generalized into `### Global list interaction standard`. This is a product/UI behavior decision only. No component, route, API, schema, persistence or CRUD implementation was authorized. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; both repository memories were consulted and no Auth-Gateway update is required. Reference-project review was refreshed: RockLibNew and RockLibV2 contain layout/navigation and list examples/scaffolds, RockCatalog contains list/detail patterns for its own domain, legacy Rockpedia contains older catalog lists, and AI-Gateway remains an infrastructure reference; none overrides the current owner-approved global interaction standard.
+
+
+## Owner decision — optional Tag Box controls for multi-select filters (2026-12-06)
+
+The owner approved using a Tag Box / multi-select control for selected filter fields where choosing multiple values is meaningful and supported by that field's domain/query semantics. This is an optional filter presentation pattern, not a requirement for every field and not a change to field cardinality or relationships.
+- Selected values appear as removable tags/chips.
+- The user can search available options, select multiple values without the popup closing after each selection, and clear all selections.
+- The control's options and multiplicity must reflect the actual field/query contract; do not make a single-valued attribute appear multi-valued.
+- Filtering remains server-side. Preserve selections, filter mode, sorting and pagination context through navigation and drill-down.
+- Multiple-selection combination semantics are defined per field according to its meaning. Existing Genre semantics remain: OR default, AND as an explicit alternative. Do not generalize Genre's OR/AND behavior to every other field without a separate decision.
+- Prefer a suitable MudBlazor multi-selection/tag presentation and verify exact component/responsive behavior during UI implementation; no custom JavaScript is implied.
+
+Recorded in `docs/architecture/product-workflows.md` on `foundation/architecture`. The existing `docs/architecture/catalog-search-and-rankings.md` already defines Genre multi-select OR/AND semantics. This is a UI/filter behavior decision only: no implementation, API contract, schema, persistence or authorization change was authorized. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; no Auth-Gateway memory update is required. Reference review: RockLibV2 and RockCatalog list examples do not establish this specific multi-select interaction; the owner-approved RockPedia standard takes precedence.

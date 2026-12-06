@@ -464,3 +464,34 @@ Updated on `foundation/architecture`:
 Documentation only. No schema, entity, migration, API endpoint, UI, CRUD or intelligent-ingestion implementation was created. No Auth-Gateway contract or behavior changed, so no Auth-Gateway document or memory update was required. Legacy Rockpedia's TitleSong/Track distinction, RockLib-V1 Person, RockLibV2 Vertical Slice handler structure and RockCatalog's lack of discography/Songbook relationships were rechecked as reference context; no reference repository was modified.
 
 Final documentation correction: `docs/architecture/domain-model.md` was reflowed in commit `c351860ff3a6757157ab7835acbf5f95ff21f60d` to ensure the Line-up Songbook semantics are represented as normal Markdown list items. The immediately preceding exact-SHA PR workflow #95 for `b3e5e74f802f30564cd3c13eacf834f015f0cfc4` was queued; no successful CI result is claimed for this documentation update.
+
+
+## Title–Line-up relationship design proposal — 2026-12-06
+
+The owner asked to continue domain closure after confirming Line-up Songbook. The latest design recommendation refines the earlier broad Title–Line-up link so that multi-formation Titles do not incorrectly attribute every Song to every associated Line-up.
+
+**Recommended relational shape (not yet owner-approved or schema-approved):**
+- `TitleLineUp`: explicit many-to-many association between Title and LineUp. One Line-up can be associated with many Titles; one Title may span multiple Line-ups. This supports Line-up Discography even when a Title's tracklist is incomplete.
+- `TitleLineUpSong`: scopes a TitleLineUp to the specific `TitleFormatSong` rows attributed to that formation. Line-up Songbook traverses `TitleLineUp → TitleLineUpSong → TitleFormatSong → Song`.
+- A TitleLineUp row alone does not imply that every Song on the Title belongs to that formation. This avoids false attribution on Titles recorded across formation changes.
+- A Song may be attributed to more than one Line-up within a Title if the underlying catalog facts support it; no exclusivity is assumed.
+- The database must enforce that the TitleFormatSong referenced by TitleLineUpSong belongs to the same Title as its parent TitleLineUp, preferably through composite FK/key constraints. UI-only validation is insufficient.
+- A normal CRUD workflow may provide a bulk operation to associate all current TitleFormatSongs with a selected Line-up, followed by individual adjustments. This is ordinary CRUD, not the deferred intelligent-ingestion capability.
+- Neither relationship creates Person TitleCredits or SongCredits. LineUpMember remains distinct from work attribution.
+
+This is a refinement of the previous proposal that Line-up Songbook included all Songs in every Title associated with a Line-up. The product capability itself remains owner-confirmed; the many-to-many and explicit per-Song attribution shape is recommended and awaits owner confirmation. Exact fields, provenance, temporal semantics and lifecycle remain open. No schema, EF entity, migration, API, UI or implementation was created.
+
+### Reference-source recheck
+
+- Legacy Rockpedia `Title` has one ArtistId; `TitleSong` joins Title and Song; `Release` belongs to Title and combines ReleaseType with Format; `Track` joins Release and Song with edition-specific track number. This legacy implementation has no Line-up or formation-to-Song attribution model. RockPedia's current TitleFormatSong and proposed TitleLineUpSong are refinements, not direct copies.
+- RockCatalog's `Membership` is only a PersonId/ArtistId pair with CreatedAt; it has no formation periods or Title/Song associations. It does not resolve Title–Line-up cardinality or Song scope.
+- RockLib-V1's Person remains a basic biography model with no Line-up/work relationships. The prior RockLibNew/RockLibV2 review remains relevant to shared UI and Clean Architecture + Vertical Slices, but those projects do not provide a music-catalog formation attribution model.
+- Auth-Gateway memory was consulted at blob `91cc660bc0328778c2229fcf61ad5d3e6f2a616a`; live `foundation/identity-architecture` is `ea3e6c80eeb9a011cbe852404667917de5b9d030`, with Draft/open PR #1 against master. No identity/OIDC/BFF/session/logout contract was changed, so Auth-Gateway docs/memory were not modified.
+
+### Exact branch and validation state before this memory reconciliation
+
+- RockPedia `foundation/architecture` head before this memory update: `a1824e2ebc904f587e56f9a08ac148bec81d6699`.
+- PR #4 remains Draft/open against `master`; merged=false.
+- Workflow #47664773803 for exact SHA `a1824e2ebc904f587e56f9a08ac148bec81d6699` was in progress at recheck. Earlier exact-SHA runs for preceding commits were also in progress or completed; none validates a later memory commit. No CI pass is claimed for this update.
+- Auth-Gateway `foundation/identity-architecture` remains `ea3e6c80eeb9a011cbe852404667917de5b9d030`; PR #1 remains Draft/open against `master`.
+- No branches were merged, retargeted, rebased or deleted. No reference repository was modified.

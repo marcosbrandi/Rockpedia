@@ -186,7 +186,7 @@ These are candidate metrics, not a final dashboard specification. Counts must us
 
 **Architecture direction (implementation choice still to be validated):** RockPedia targets PostgreSQL, so SQL Server SqlTableDependency is not applicable. Consider durable transactional change/outbox capture, PostgreSQL LISTEN/NOTIFY to wake a server-side dispatcher, and SignalR to notify connected Blazor clients. Clients should re-query affected aggregates through the API rather than trust event payloads as authoritative dashboard data. Initial connection/reconnection must reload a current snapshot to recover missed notifications.
 
-A key scope decision remains: must updates made outside Rockpedia application write paths (for example, direct SQL or maintenance jobs) also trigger refresh? If yes, application-only outbox writes are insufficient; database triggers or another database change-capture mechanism are needed. Event capture, batching, duplicate handling, multi-instance dispatch and reconnect recovery must be designed before implementation.
+**Owner decision:** changes made outside Rockpedia application write paths (for example, direct SQL, maintenance jobs or external systems) should also be reflected in the Dashboard. The preferred future solution is PostgreSQL database triggers, so change capture is not limited to application commands. This concern is deliberately deferred to a later implementation phase; no trigger, outbox, notification or SignalR mechanism is to be implemented during the current domain/CRUD foundation work. When that phase begins, define how trigger-captured changes are recorded durably and propagated after commit, including batching, duplicate handling, multi-instance dispatch and reconnect recovery.
 
 ## 6. Authorization matrix
 

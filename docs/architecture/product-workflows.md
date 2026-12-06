@@ -69,12 +69,12 @@ The existing UI is a CRUD-oriented prototype. It is not yet the public read-firs
 - Title and Song ratings are independent and feed separate rankings.
 
 **Open**
-- Is the ranking based on arithmetic average, another aggregation, minimum vote threshold, or additional confidence/recency rules?
+- What initial values should be used for the configurable minimum-vote tiers? The arithmetic-average metric and tie-break order are owner-approved.
 - Can a user remove a vote, or only change it?
 - Are rankings separated by item type, genre, period or other dimensions?
 
 **Proposed**
-Use one current vote per user per canonical Title or canonical Song, according to the selected ranking. Keep Title and Song aggregates separate. Expose at least vote count and arithmetic average as aggregate data, but keep ranking formula, minimum-vote threshold, tie-break and cooldown policy open. Vote update/removal lifecycle remains to be specified. No implementation is authorized by these domain approvals alone.
+Use one current vote per user per canonical Title or canonical Song, according to the selected ranking. Keep Title and Song aggregates separate. Rank by unrounded arithmetic average descending, then VoteCount descending, case-insensitive canonical display name ascending, and stable unique ID ascending. Minimum-vote eligibility uses configurable tiers requiring both minimum registered RockPedia users and minimum global current Title+Song votes; exact tier values remain open. Vote update/removal lifecycle remains to be specified. No implementation is authorized by these domain approvals alone.
 
 
 ### 3.3 Registered user — publish and consult community comments
@@ -225,7 +225,7 @@ The owner requested composable catalog queries by one or more Genres and/or rank
 - A query may filter by Genre without ranking, rank an unfiltered set, or combine Genre and other supported filters with a ranking metric.
 - Title Genre filtering uses the owner-approved TitleGenre association. Artist filtering by Genre is contextual through matching Titles. Until SongGenre is approved, Song Genre filtering is contextual through Titles containing the Song; it must not be represented as intrinsic Song classification.
 - The Dashboard must show separate Top 10 Artists, Top 10 Titles and Top 10 Songs lists. Each is a server-side query/read model, links to detail, and supports drill-down preserving filters and ranking context.
-- Title and Song rankings can use their owner-approved canonical rating identities, but ranking formula, minimum votes and tie-break remain open.
+- Title and Song rankings use their owner-approved canonical rating identities and arithmetic average. All three Top 10 lists share the approved tie-break order: unrounded average DESC, VoteCount DESC, case-insensitive canonical name ASC, stable unique ID ASC. Minimum-vote policy uses configurable user-count and global-current-vote tiers; exact tier values remain open.
 - Artist ranking metric remains open. No direct Artist rating or ArtistRating model is approved. A possible derived score from associated Title ratings must be explicitly defined before use.
 - Multiple selected Genre semantics (OR/AND) remain open.
 
@@ -293,7 +293,7 @@ Administrator access to private user data is not implied merely by encyclopedia 
 | PD-01 | Title rating target/cardinality | Canonical Title; one current vote per `(ApplicationUserId, TitleId)`, independent of Format/Release edition | Owner-approved |
 | PD-09 | Song rating target/cardinality | Canonical Song; one current vote per `(ApplicationUserId, SongId)`, independent of Title/Format/Release appearance | Owner-approved |
 | PD-02 | Collection targets Title or Release and eligible TitleTypes | Owner clarified: canonical Title; Album, Single and EP at minimum | Resolved for initial scope |
-| PD-03 | Ranking formula and minimum vote policy | Defines public ranking behavior | Open |
+| PD-03 | Initial values for configurable minimum-vote tiers | Defines when an item is eligible for public ranking | Open |
 | PD-04 | Song means composition or recording | Affects versions, live recordings and credits | Open |
 | PD-05 | Person, membership and credit scope | Defines the people encyclopedia | Open |
 | PD-06 | Catalog deletion/archive policy | Protects references and user-generated data | Open |
@@ -328,7 +328,7 @@ Before EF Core entities and migrations are designed, the following boundaries mu
 - Title versus Release; canonical song list versus edition tracklist.
 - Song semantics and whether a separate Recording is needed.
 - Multi-artist/collaboration representation and credit attachment points.
-- Ranking formula and minimum-vote policy.
+- Initial values for configurable minimum-vote tiers; tie-break policy is owner-approved.
 - Personal collection target and eligible TitleTypes; the owner has clarified canonical Title and Album/Single/EP minimum, while physical-copy inventory remains out of scope.
 - Genre taxonomy, date precision, source provenance and catalog lifecycle/deletion behavior.
 - Local user profile and server-derived ownership/authorization from Auth-Gateway identity.

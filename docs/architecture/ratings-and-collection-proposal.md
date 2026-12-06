@@ -159,7 +159,7 @@ Recommended safeguards:
 - Public ranking exposes aggregates, not the identity or individual vote of each voter, unless a separate public-profile feature is approved.
 - Collection entries are private by default; public sharing is outside the baseline.
 - Catalog deletion/archival must not silently cascade-delete user data. Define a catalog archival policy and preserve referential integrity.
-- Ratings apply only to Title types Album, Single and EP.
+- Title ratings apply only to Title types Album, Single and EP. Song ratings apply to canonical Songs in the V1 studio catalog.
 - Collection entries apply to eligible Artist-associated Title types; Album, Single and EP are explicitly included. Eligibility for additional TitleTypes is a catalog/product policy.
 - Enforce invariants in the Application/domain layer and database constraints where applicable; UI controls are not security boundaries.
 

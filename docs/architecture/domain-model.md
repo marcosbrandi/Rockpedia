@@ -40,7 +40,8 @@ flowchart TB
     Person -.-> Title
     Person -.-> Song
     Title --> TitleFormat
-    TitleFormat --> TitleFormatSong\n    TitleFormatSong --> Song
+    TitleFormat --> TitleFormatSong
+    TitleFormatSong --> Song
     TitleFormat --> Release
     Release --> Track
     Track --> TitleFormatSong
@@ -65,7 +66,8 @@ flowchart TB
 - Keep person-to-artist associations distinct from specific recording/work credits.
 - A Title can have multiple Releases.
 - A Release belongs to exactly one TitleFormat.
-- A Title has available formats through TitleFormat.\n- Song membership is scoped to TitleFormat through TitleFormatSong; a Song need not belong to every format of the same Title.
+- A Title has available formats through TitleFormat.
+- Song membership is scoped to TitleFormat through TitleFormatSong; a Song need not belong to every format of the same Title.
 - A Release has its own ordered tracklist through Track.
 - A Title can have multiple Releases within the same TitleFormat, with edition-specific tracklists.
 - Ratings and collection entries belong to the local application user, not to Auth-Gateway.

@@ -1,6 +1,6 @@
 # Source and Evidence model
 
-**Status:** Recommended domain model; not owner-approved schema or implementation.  
+**Status:** Owner-approved direction for administrator-curated catalog provenance; exact schema and implementation remain open.  
 **Date:** 2026-12-06
 
 This document proposes the minimum provenance model for curated RockPedia facts. It covers evidence for historical Artist formations, official membership and its temporal boundaries, and Person credits on studio Titles and Songs. It is a domain proposal only: no entities, mappings, migrations, endpoints, CRUD screens or research automation are authorized by this document.
@@ -116,7 +116,7 @@ A source that supports membership does not automatically support every LineUpMem
 
 Whether all of these assertions must have evidence before publication, or whether some can be saved as explicitly unverified editorial entries, remains an owner decision. The recommendation is to require evidence for official membership and work-credit assertions, and to require endpoint-specific evidence whenever a historical date is populated. The exact review workflow and exceptions belong to later product/workflow design.
 
-This model does not require every descriptive field or every low-risk catalog attribute to have a Source in the first CRUD milestone. Define mandatory provenance by assertion type rather than imposing a generic citation on every field.
+This model does not require every descriptive field or every low-risk catalog attribute to have a Source in the first CRUD milestone. Define mandatory provenance by assertion type rather than imposing a generic citation on every field. Shared Source and Evidence records are part of the administrator-maintained encyclopedia: only Administrators may create, edit or delete them. Ordinary users may consult published catalog information but cannot alter bibliographic references or evidence.
 
 ## 6. What this is not
 
@@ -124,7 +124,7 @@ This is not the future intelligent-ingestion subsystem:
 - No research subjects, agent runs, queues, prompts, proposals, approval pipeline or automated source crawling are introduced.
 - No generic JSONB research finding replaces typed canonical domain relationships.
 - No automatic promotion from research output into catalog data is implied.
-- Conventional administrator CRUD remains the immediate implementation phase; evidence can be entered and maintained as part of ordinary catalog editing.
+- Conventional administrator-only CRUD remains the immediate implementation phase; bibliographic Sources and Evidence can be entered and maintained by Administrators as part of ordinary catalog curation.
 
 The future RockCatalog-inspired ingestion phase may reuse this Source/Evidence model after the conventional application and CRUD are operational. It must not be implemented now or used to constrain the schema prematurely.
 
@@ -136,7 +136,7 @@ RockPedia should preserve RockCatalog's principle of traceable evidence and expl
 
 ## 8. Decisions still required before schema design
 
-- Owner confirmation of the conceptual Source/Evidence separation and typed association approach.
+- Exact Source/Evidence schema and typed association shape.
 - Whether the candidate typed associations should be separate join entities or another normalized FK-backed design.
 - Exact Source metadata fields and supported source categories.
 - Exact Evidence fields, excerpt length/retention policy, locator format and external archive strategy.

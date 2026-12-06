@@ -552,18 +552,20 @@ The tab set is role-sensitive and consistent across Artist, Person, Title and So
 
 Related lists must use server-side filtering, sorting and pagination rather than loading the full catalog into the browser.
 
-### List row expansion and entity navigation
+### Global list interaction standard
 
-The Artist, Person, Title and Song list views support two complementary interactions:
+All application lists that present catalog or user-facing records must follow the same interaction pattern, not only the top-level Artist, Person, Title and Song lists. This includes related-entity lists inside detail tabs, administrative lists, and other record-list views wherever row expansion is meaningful.
 
-- **Row expansion:** an explicit expand/details control reveals an inline, read-only summary of the entity's primary Info data while keeping the user in the current list. This is a quick preview, not a second editing surface and not a replacement for the full Info tab.
-- **Full detail page:** selecting the entity row (or its canonical name) opens the entity's dedicated detail page within the shared application layout. The page provides the complete tabbed experience and the permitted actions for the current role.
-- An explicit expand control must be visually distinct from row selection so the two actions are not ambiguous. Expansion must not accidentally trigger navigation.
-- The expanded summary is a compact presentation of relevant Info fields; it must not attempt to reproduce every related tab or load the full related catalog.
-- Administrators may use the expanded preview to inspect the record, but catalog creation/editing remains in the full entity page's Info tab. Ordinary users receive the same preview without administrative actions.
-- The list's search, filters, sorting and pagination remain in place when a row is expanded. Expansion is a presentation-only interaction and does not change authorization or catalog data.
+- **Single-row expansion:** each list instance allows at most one expanded row at a time. Expanding another row collapses the previously expanded row in that list.
+- **Inline preview:** an explicit expand/details control reveals a compact, context-appropriate, read-only summary of the record's primary information. The fields vary by record/list type; the interaction pattern remains consistent. The preview is not an editing surface and does not replace a full detail page.
+- **Full detail navigation:** selecting a record row or its canonical name opens that record's dedicated detail page when one exists. If a record has no dedicated detail page, its row action must follow the navigation/action defined for that list rather than implying a nonexistent detail page.
+- **Distinct actions:** the expand control must be visually and behaviorally separate from row selection/navigation. Expanding or collapsing must never trigger navigation or another row action.
+- **Role-based actions:** the preview is available consistently to ordinary users and Administrators. Administrative CRUD actions remain on the appropriate full page or explicitly authorized workflow; expansion itself does not grant or expose unauthorized actions.
+- **List state:** expansion is presentation-only. Search, filters, sorting, pagination and other list state remain intact wherever those capabilities are supported by the list.
+- **Contextual content:** the preview shows only the useful summary for that list's record type. It must not reproduce all related tabs or cause the full related catalog to be loaded into the browser.
+- **Responsive behavior:** the expanded content must remain usable on narrow screens and must not depend on a fixed desktop-only grid layout.
 
-The intended component behavior is compatible with a MudBlazor data grid/table expansion pattern, subject to confirming the exact component API and responsive layout during UI implementation. No modal is used as the primary entity-detail surface.
+Implement this standard using an appropriate MudBlazor table/data-grid expansion pattern, confirming the exact component API and responsive behavior during UI implementation. A modal is not the primary entity-detail surface. Lists where expansion is technically or semantically inapplicable must provide a consistent, documented exception rather than silently adopting a different interaction.
 
 ### Cross-entity navigation
 

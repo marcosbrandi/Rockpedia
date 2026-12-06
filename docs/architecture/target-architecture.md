@@ -96,7 +96,9 @@ Avoid putting business logic, persistence, device APIs or platform-specific beha
 
 The home page is a data dashboard, not a static landing/marketing page. It should present meaningful aggregate statistics about the Rockpedia encyclopedia and provide drill-down navigation from each statistic to the records behind it. Examples of candidate dimensions include counts of artists, people, albums, singles, EPs, songs and releases, and breakdowns by genre, artist or publication period. The exact metrics and filters will be defined against the finalized domain and available data.
 
-Dashboard queries must be served by purpose-built API read endpoints/queries and database-side aggregation. Do not load the entire catalog into the browser to calculate totals. Drill-down should preserve the selected dimension/filter when navigating to the corresponding catalog list or detail page. Charts and interactions must use Blazor/.NET or approved MudBlazor capabilities and comply with the JavaScript prohibition above.
+The dashboard must be extensible: new indicators, visualizations and filter dimensions should be addable without redesigning the page shell or rewriting unrelated indicators. Users must be able to expand the dashboard's level of detail and filter the displayed indicators/results using the dimensions supported by the finalized catalog model. Filter state should be clear and consistently applied across the affected dashboard components; drill-down navigation should preserve relevant filters and selected dimensions when opening the corresponding catalog list or detail page. The initial indicator set, expansion behavior, filter dimensions, defaults and persistence of user filter preferences remain to be defined during UI/workflow design.
+
+Dashboard queries must be served by purpose-built API read endpoints/queries and database-side aggregation. Do not load the entire catalog into the browser to calculate totals. Charts and interactions must use Blazor/.NET or approved MudBlazor capabilities and comply with the JavaScript prohibition above.
 
 ## 5. Backend and persistence
 

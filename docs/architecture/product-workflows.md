@@ -580,6 +580,20 @@ Filters may use a **Tag Box / multi-select control** when the field supports sel
 
 This pattern is optional per filter field and does not alter domain cardinality, catalog relationships or authorization.
 
+### Global search
+
+RockPedia provides one global search experience for finding canonical catalog records across Artist, Person, Title and Song.
+
+- **Application-wide entry point:** a compact global search field is available in the application top bar, including while the user is on entity detail pages or other application areas.
+- **Home-level destination:** Home includes a top-level `Search` tab alongside `Home`, `Artist`, `Person`, `Title` and `Song`. These are main application tabs, above the tabs belonging to an individual entity detail page.
+- **Submission and navigation:** submitting a query from the top bar navigates to the Home-level `Search` tab and displays the results for that query. The search experience is not a modal and does not open a separate standalone page.
+- **Search scope:** search across canonical Artist, Person, Title and Song names. Artist and Person searches also match their approved aliases; an alias match resolves to the existing canonical identity and never creates or presents a duplicate identity. Do not infer alias support for Title or Song.
+- **Grouped results:** present matching records in distinct Artist, Person, Title and Song groups, with the entity type clearly identifiable and a result count for each group. Provide a type filter so the user can narrow the displayed groups/results.
+- **Result interaction:** search results follow the global expandable-list interaction standard: an explicit control may reveal a compact read-only preview, while selecting the canonical record or its name opens its dedicated detail page. Expansion and navigation remain separate actions.
+- **Query and list state:** preserve the submitted query when navigating between results and returning to the Search results. Use server-side search and pagination; do not load the full catalog into the browser.
+
+This defines product navigation and search behavior only. It does not authorize a specific search algorithm, database/index design, alias persistence model, API contract, route/component implementation or UI implementation. Use the existing role-based authorization rules for actions available from the shared UI; global search does not grant catalog-edit permissions to ordinary users.
+
 ### Cross-entity navigation
 
 Whenever an Artist, Person or Title is displayed as a foreign-key relationship or related record on another page, its canonical name must link to its own detail page. Apply this consistently in tables, lists, search results, credits, memberships, selectors where navigation is appropriate, and drill-down views. The same principle should apply to canonical Song links. Do not render a navigable canonical relationship as inert plain text.

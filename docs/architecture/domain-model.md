@@ -301,3 +301,18 @@ Musical genre tagging is documented in [Musical genre classification](genre-clas
 - Artist-level tagging, strict hierarchy, aliases, automatic classification and query OR/AND behavior are not decided here.
 
 No schema, EF entity, migration, endpoint or UI is created by this domain clarification.
+
+
+## 18. Catalog Genre queries and Top 10 rankings
+
+The owner requested composable catalog queries that can filter by one or more Genres and/or apply a ranking, and three distinct Top 10 Dashboard lists: Artists, Titles and Songs. Detailed semantics are documented in [Catalog search, Genre filters and rankings](catalog-search-and-rankings.md).
+
+- Title Genre filters use TitleGenre directly.
+- Artist Genre filters are contextual: an Artist matches when its catalog contains a Title with the selected Genre.
+- Until SongGenre is approved, Song Genre filters are contextual through matching Titles containing the canonical Song; this does not classify the Song intrinsically.
+- Dashboard Top 10 lists are separate server-side read models for Artist, Title and Song, with drill-down preserving filter and ranking context.
+- Title and Song ranking identities are their approved canonical rating targets; formulas, minimum votes and tie-breaks remain open.
+- Artist Top 10 is required, but its metric remains open. No ArtistRating/direct Artist vote is approved. A derived score from Title ratings is only a candidate pending definition.
+- Multi-Genre OR/AND semantics remain open.
+
+No ranking entity/table, query endpoint, cache, EF mapping, migration or UI is created by this documentation update.

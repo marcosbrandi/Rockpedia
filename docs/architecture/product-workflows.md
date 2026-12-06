@@ -64,7 +64,7 @@ The existing UI is a CRUD-oriented prototype. It is not yet the public read-firs
 - No aggregate ranking calculation or public ranking page was found.
 
 **Open**
-- **Rating target (proposed):** canonical Title, one current vote per user per Title, so editions/formats do not split the ranking. Awaiting owner confirmation.
+- **Rating target (owner-approved):** canonical Title, one current vote per `(ApplicationUserId, TitleId)`, so editions/formats do not split the ranking. Updating replaces the current score; deleting withdraws the vote.
 - Is the ranking based on arithmetic average, another aggregation, minimum vote threshold, or additional confidence/recency rules?
 - Can a user remove a vote, or only change it?
 - Are rankings separated by item type, genre, period or other dimensions?
@@ -219,7 +219,7 @@ Administrator access to private user data is not implied merely by encyclopedia 
 
 | ID | Decision | Why it matters | Current status |
 |---|---|---|---|
-| PD-01 | Rating target | Recommended: canonical Title, one current vote per user per Title; awaiting owner confirmation | Proposed |
+| PD-01 | Rating target | Canonical Title; one current vote per `(ApplicationUserId, TitleId)`, independent of Format/Release edition | Owner-approved |
 | PD-02 | Collection targets Title or Release and eligible TitleTypes | Owner clarified: canonical Title; Album, Single and EP at minimum | Resolved for initial scope |
 | PD-03 | Ranking formula and minimum vote policy | Defines public ranking behavior | Open |
 | PD-04 | Song means composition or recording | Affects versions, live recordings and credits | Open |
@@ -230,7 +230,7 @@ Administrator access to private user data is not implied merely by encyclopedia 
 
 ## 9. Recommended delivery sequence
 
-1. Confirm rating target (recommended canonical Title) and ranking policy; collection target and minimum eligible types have been clarified by the owner.
+1. Define the remaining ranking policy; the owner has approved canonical Title as the rating target and clarified collection target/minimum eligible types.
 2. Define Person, Artist membership and credits to the minimum depth required by the encyclopedia.
 3. Define Title/Release and Song/Recording semantics, date precision and delete lifecycle.
 4. Specify public read contracts, pagination and catalog navigation.

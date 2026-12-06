@@ -1,6 +1,6 @@
 # Source and Evidence model
 
-**Status:** Owner-approved direction for administrator-curated catalog provenance; exact schema and implementation remain open.  
+**Status:** Owner-approved direction for administrator-curated catalog provenance and optional manual references; exact schema and implementation remain open.  
 **Date:** 2026-12-06
 
 This document proposes the minimum provenance model for curated RockPedia facts. It covers evidence for historical Artist formations, official membership and its temporal boundaries, and Person credits on studio Titles and Songs. It is a domain proposal only: no entities, mappings, migrations, endpoints, CRUD screens or research automation are authorized by this document.
@@ -114,9 +114,13 @@ Recommended minimum policy for the curated studio catalog:
 
 A source that supports membership does not automatically support every LineUpMemberRole. A Title-level credit does not prove the same Person's participation in every Song. A Song-level credit does not automatically prove an Artist membership.
 
-Whether all of these assertions must have evidence before publication, or whether some can be saved as explicitly unverified editorial entries, remains an owner decision. The recommendation is to require evidence for official membership and work-credit assertions, and to require endpoint-specific evidence whenever a historical date is populated. The exact review workflow and exceptions belong to later product/workflow design.
+**Owner decision — references and evidence are optional for manual catalog maintenance.** An Administrator may create or edit an Artist, Person, Title, Song, Line-up, membership or credit without first attaching a Source or Evidence record. References may be added later through the entity's References area or the relevant assertion's evidence details. The application must not block ordinary manual CRUD merely because provenance is absent.
 
-This model does not require every descriptive field or every low-risk catalog attribute to have a Source in the first CRUD milestone. Define mandatory provenance by assertion type rather than imposing a generic citation on every field. Shared Source and Evidence records are part of the administrator-maintained encyclopedia: only Administrators may create, edit or delete them. Ordinary users may consult published catalog information but cannot alter bibliographic references or evidence.
+For future intelligent catalog ingestion, the Agent is expected to research and prepare Source and Evidence records alongside the factual information in its proposal. Each reference/evidence item should be linked to the specific assertion it supports, contradicts or qualifies. The Agent's output remains a proposal: it must pass validation and explicit Administrator review/approval before canonical catalog records or their References are changed. The Agent never writes canonical records directly.
+
+The intelligent-ingestion capability remains deferred until the domain, database, UI and conventional CRUD application are complete and operational. This decision defines the expected provenance behavior for that later phase; it does not authorize ingestion-specific entities, queues, endpoints, agents or UI now.
+
+Shared Source and Evidence records are part of the administrator-maintained encyclopedia: only Administrators may create, edit or delete them. Ordinary users may consult published catalog information but cannot alter bibliographic references or evidence.
 
 ## 6. What this is not
 
@@ -142,8 +146,17 @@ RockPedia should preserve RockCatalog's principle of traceable evidence and expl
 - Exact Evidence fields, excerpt length/retention policy, locator format and external archive strategy.
 - Assertion-aspect vocabulary for each target relationship.
 - Whether confidence is numeric, categorical or omitted in favor of explicit review status.
-- Required evidence policy and publication rules for unverified/conflicting assertions.
+- Detailed review/presentation policy for unverified or conflicting evidence; absence of references must not block manual CRUD.
 - Conflict resolution lifecycle, reviewer identity and audit/history requirements.
 - Whether Person biography and Artist identity assertions are included in the first provenance scope or handled in a later slice.
 
 No persistence schema or implementation should begin until these decisions are closed alongside the other domain questions.
+
+
+## 9. Entity References views and provenance entry
+
+Artist, Person, Title and Song detail pages should expose a **References** tab listing the bibliographic Sources associated with that entity. The list should show useful source metadata and provide a direct link when the Source has a URL. This is an entity-level bibliography, not a substitute for claim-specific Evidence.
+
+Evidence remains associated with the exact factual assertion it supports or contradicts (for example, a particular membership period, credit or biographical date). Where appropriate, a Source listed on an entity page can also be opened from the evidence details that use it.
+
+Manual Administrator CRUD may save catalog facts without Sources or Evidence; references can be added later. Future intelligent ingestion should populate the proposed facts and their Sources/Evidence together, then submit the complete package for Administrator review. This future Agent workflow remains deferred until conventional CRUD is complete and operational.

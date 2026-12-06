@@ -12,7 +12,7 @@ The legacy Rockpedia model contains a useful distinction between Title-level Son
 |---|---|---|
 | Artist | Public/credited musical identity: band, solo act, stage name or other musical project | Has many Titles; linked to zero or more People through explicit person–artist relationships and credits |
 | Person | Individual human being involved in creating or performing music; records BirthName | Optional `ArtistId` points to that person's individual/solo Artist identity; its public name is stored in `Artist.Name`; band participation and specific credits are separate |
-| Song | Canonical Song identity for the studio catalog | Appears in one or more TitleFormatSong associations and concrete Release Tracks |
+| Song | Canonical Song identity for the studio catalog | Reused across Titles; V1 SongCredit attaches to Song and does not distinguish alternate recorded performances |
 | Title | Canonical named work associated with one primary Artist; e.g. an album, EP or single as a catalog title | Has available formats through TitleFormat and Releases through those formats |
 | Format | Reusable medium definition (LP, CD, K7, SP, etc.) | Associated with Titles through TitleFormat | 
 | TitleFormat | A particular Format in which a Title is available | Joins Title and Format; owns format-specific Song membership and Releases | 
@@ -37,7 +37,7 @@ The same Song may belong to only one Format of a given Title, so uniqueness is a
 flowchart TB
     Artist --> Title
     Person -->|optional Person.ArtistId (individual/solo identity)| Artist
-    Person -.->|band membership (separate association)| Artist
+    Person --> LineUpMember --> LineUp --> Artist
     Person -.-> Title
     Person -.-> Song
     Title --> TitleFormat
@@ -65,7 +65,7 @@ flowchart TB
 - A Title has one primary credited Artist in the current model.
 - Person is part of the product baseline and must be connected to documented involvement in music.
 - A solo artist is still an Artist identity, linked to the Person who performs under that identity; Person and Artist are not mutually exclusive or interchangeable.
-- A band is an Artist identity linked to participating People through a separate membership association (provisionally `ArtistMember`); `Person.ArtistId` does not represent band membership. A Person may have a solo Artist identity and separately participate in one or more bands.
+- A band is an Artist identity whose official members are represented through the recommended `LineUpMember → LineUp → Artist` path; `Person.ArtistId` does not represent band membership. A Person may have a solo Artist identity and separately participate in one or more bands. A separate direct ArtistMembership remains an alternative only if a distinct requirement cannot be represented through a Line-up.
 - Keep person-to-artist associations distinct from specific recording/work credits.
 - A Title can have multiple Releases.
 - A Release belongs to exactly one TitleFormat.

@@ -71,32 +71,21 @@ The Line-up's members and Roles are **suggestions**, not definitive credits. Whe
 
 ### Relationship between a Line-up and a Title
 
-The product requires Line-up Discography and Line-up Songbook. A Title may span more than one historical formation: a band's personnel can change during a multi-song work, and a Title can contain contributions from different formations. Restricting every Title to one Line-up would therefore encode a limitation that does not reliably match catalog history.
+The owner confirmed that a Title may belong to **zero or one Line-up only**. The catalog does not need to attribute individual tracks to multiple formations.
 
-**Recommended conceptual model (pending owner confirmation):**
+**Owner-approved conceptual rule (2026-12-06):**
+- A Title may have an optional reference to one `LineUp`.
+- A Line-up may be associated with zero or many Titles.
+- When a Title has a Line-up, all canonical Songs belonging to that Title are included in that Line-up's Songbook projection. There is no per-Song Line-up attribution.
+- A Title without a Line-up remains valid and contributes to the Artist Songbook, but not to a Line-up Songbook.
+- If a Title is associated with a Line-up, that Line-up must belong to the same Artist as the Title. Enforce this invariant in the application and reinforce it with relational constraints during schema design.
+- This association is a catalog-level classification/history link. It is not a Person credit and does not create `TitleCredit` or `SongCredit`.
+- Selecting a Line-up as an initial template during Title creation is a separate UI interaction; the administrator must explicitly confirm the optional Title–Line-up association.
 
-- `TitleLineUp` is an explicit many-to-many association between `Title` and `LineUp`.
-  - One Line-up can be associated with many Titles.
-  - One Title can be associated with multiple Line-ups.
-  - The association is a catalog-history fact, not a credit and not the initial-template selection itself.
-- `TitleLineUpSong` scopes the association to the Songs attributed to that Line-up within that Title. It references a `TitleFormatSong` through its `TitleLineUp`.
-  - A TitleLineUp row may exist before its tracklist is complete; it is sufficient for Line-up Discography.
-  - Line-up Songbook includes only canonical Songs explicitly associated through TitleLineUpSong.
-  - If the same Song belongs to two different Titles (for example, Album and Single), each Title has its own TitleFormatSong and its own formation attribution.
-  - If a Song genuinely has contributions from more than one Line-up within a Title, the model can associate it with both; no exclusivity is assumed without a separate product rule.
-- The database must enforce that a TitleLineUpSong's TitleFormatSong belongs to the same Title as its parent TitleLineUp. A composite foreign-key strategy should enforce this; UI-only validation is insufficient.
-- The ordinary CRUD UI may offer a bulk action to associate all current TitleFormatSongs with a selected Line-up, while allowing individual adjustments. This is conventional catalog maintenance, not intelligent ingestion.
+This replaces the earlier many-to-many `TitleLineUp` plus per-track `TitleLineUpSong` proposal. Neither association is part of the target model.
 
-This explicit song scope avoids the inaccurate rule that every Song on a multi-Line-up Title belongs to every associated formation. It also avoids deriving a Line-up's Songbook from the Person Songbooks of its members. Neither TitleLineUp nor TitleLineUpSong creates Person TitleCredits or SongCredits.
+The intended catalog is not an exhaustive inventory of every title ever made available by an Artist. It is a curated studio-work catalog intended to represent the Artist's studio Songbook meaningfully. The exact inclusion policy for compilations and Greatest Hits collections remains open; they should not be added merely to reproduce every commercial release, but may be considered when they contribute relevant studio-song coverage that is otherwise missing.
 
-This is a recommendation, not an owner-approved schema. Exact fields, provenance and lifecycle remain for schema design after domain closure.
-
-
-The owner wants future Discography queries to list Titles for an Artist, Person or Line-up. Artist and Person paths are clear:
-- Artist → Title through the primary Artist relationship;
-- Person → Title through TitleCredit or through SongCredit → Song → TitleFormatSong → Title.
-
-A persisted Title–Line-up association is required for Line-up Discography. The current recommendation is many-to-many because one Title may span multiple historical formations. This remains a proposal pending owner confirmation; the initial-template selection is a separate interaction and does not itself create a permanent historical association.
 
 ## 3. Role is a reusable definition, not a global Person attribute
 
@@ -197,7 +186,7 @@ Discography is a query/read model, not necessarily a persisted domain entity.
 
 - **Artist Discography:** Titles whose primary Artist is that Artist.
 - **Person Discography:** distinct Titles with a TitleCredit for the Person, plus Titles containing a Song with a SongCredit for the Person through TitleFormatSong.
-- **Line-up Discography:** Titles connected through a future explicit Title–Line-up association; the association cardinality remains open.
+- **Line-up Discography:** Titles whose optional LineUp reference points to that Line-up.
 
 Queries must return distinct Titles when the same Person has both a TitleCredit and SongCredits on Songs appearing in that Title, or when the same Song appears in multiple Title relationships.
 
@@ -237,7 +226,7 @@ These references are source lineage, not a mandate to preserve their limitations
 | PC-02 | Is Person.ArtistId one-to-one? | Enforce unique nullable FK | Proposed |
 | PC-03 | Does LineUpMember replace a direct ArtistMembership table? | Yes for V1; derive membership through Line-up | Proposed |
 | PC-04 | Line-up and membership date semantics | Separate LineUp overall period from each LineUpMember period; support partial dates and unknown endpoints as in section 2 | **Owner-approved 2026-12-06** |
-| PC-05 | Title–Line-up cardinality and Song scope | Many-to-many TitleLineUp plus explicit TitleLineUpSong → TitleFormatSong attribution | Proposed; owner confirmation pending |
+| PC-05 | Title–Line-up cardinality and Song scope | A Title optionally references one LineUp; all Songs of that Title contribute to the Line-up Songbook; no per-Song attribution | **Owner-approved 2026-12-06** |
 | PC-06 | Initial Role catalog and categories | Start with the contextual starter vocabulary in section 3; extend only for documented catalog needs | Proposed; owner confirmation pending |
 | PC-07 | Role applicability per context | A Role may be shared across contexts only where explicitly allowed; reject invalid combinations | Proposed; exact mapping deferred to schema/application design |
 | PC-08 | Are credit detail and credited-as fields required in V1? | Optional fields if source/catalog data needs them | Open |

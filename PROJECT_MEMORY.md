@@ -32,6 +32,12 @@ Auth-Gateway's architecture branch currently points to `ea3e6c80eeb9a011cbe85240
 
 Always consult the current Auth-Gateway `PROJECT_MEMORY.md`, live refs and PR before changing Rockpedia identity/authentication integration. The cross-repository rule in root `AGENTS.md` is mandatory.
 
+## Owner clarification — personal collection observations (2026-12-06)
+
+Each user's personal collection entry for a canonical Title includes an **optional user-authored free-text Observations/Comments field**. The user maintains this field through the collection entry's Update operation. The text belongs only to that user's CollectionEntry; it does not modify the shared encyclopedia Title, is not a public review/rating comment, and is not visible as another user's collection data. Maximum length and other validation constraints remain open. This decision refines the earlier statement that collection-entry fields were still undefined and supersedes any blanket instruction not to include Notes-like text: the approved field is specifically personal Observations/Comments, not physical-copy inventory metadata.
+
+Applied to `docs/architecture/ratings-and-collection-proposal.md`, `docs/architecture/product-workflows.md` and `docs/architecture/domain-model.md` on `foundation/architecture`.
+
 ## Owner clarification — personal collection scope (2026-12-06)
 
 The product owner clarified that a personal collection is **not limited to Albums**. A user may collect any eligible catalog item associated with an Artist, explicitly including **Album, Single and EP**. The collection references the canonical `Title`, not a concrete `Release`/edition. The initial eligibility policy must include Album, Single and EP; whether additional/future TitleTypes are eligible is a catalog/product rule. One membership per `(ApplicationUserId, TitleId)` remains the recommended cardinality.

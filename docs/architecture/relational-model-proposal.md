@@ -203,7 +203,7 @@ This explicitly preserves the useful legacy distinction between TitleSong member
 **Open**
 - Artist-level genre classification is not defined.
 - Genre synonyms, aliases, translations and future hierarchy are open; do not add parent/child taxonomy now without approval.
-- OR/AND semantics for selecting multiple Genres in queries remain open.
+- Genre multi-select query semantics are owner-approved: support OR (any selected Genre) and AND (all selected Genres), with OR as the default. The selected mode is query state, not a persistence-schema concern.
 
 ### 3.5 Credits
 

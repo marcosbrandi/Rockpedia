@@ -300,7 +300,7 @@ The exact relationship between Line-up periods and individual membership periods
 - Explicitly create TitleCredit rows for confirmed Title-level contributions.
 - Do not create credits automatically just because a Person appears in the selected Line-up.
 
-A persistent Title–Line-up relationship is still an open decision needed to support Line-up Discography.
+A persistent explicit Title–Line-up relationship is required for both Line-up Discography and Line-up Songbook. Its cardinality and lifecycle remain open and must be closed before schema design.
 
 ### 6.4 Administrator — maintain TitleCredit and SongCredit
 

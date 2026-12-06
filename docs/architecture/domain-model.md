@@ -18,7 +18,7 @@ The current Rockpedia model contains the right foundational distinction between 
 | Release | A concrete edition/publication of a Title; e.g. a particular CD, LP or digital edition | Belongs to one Title; has its own Tracks |
 | Track | A song's appearance and position on a specific Release | Joins Release and Song; carries edition-specific ordering and notes |
 | Rating | A user's 1–5 vote for an eligible encyclopedia item (album, single or EP) | Current source schema points to one Release; unique per (Release, User); final target (canonical Title vs concrete Release) is **Open** |
-| UserCollection | A user's personal selection of an encyclopedia album | Current source schema points to one Release; no collection-entry uniqueness rule found; target (canonical Title vs concrete Release) is **Open** |
+| UserCollection / CollectionEntry | A user's personal selection of eligible Artist-associated catalog Titles (Album, Single, EP, etc.) | Owner clarified the target is canonical Title, not Release; one entry per user per eligible Title |
 
 | ApplicationUser | Rockpedia-local profile and authorization identity | Maps to a stable subject issued by Auth-Gateway |
 
@@ -43,7 +43,7 @@ flowchart TB
     Release --> Track
     Track --> Song
     Release --> Rating
-    Release --> UserCollection
+    Title --> UserCollection
     ApplicationUser --> Rating
     ApplicationUser --> UserCollection
 ```
@@ -82,7 +82,7 @@ flowchart TB
 ### Product-alignment decisions (must be resolved before implementation)
 
 - **Rating target:** the product baseline says users vote on albums, singles and EPs and those votes feed rankings. The current schema attaches each vote to a concrete `Release`. Decide whether a vote belongs to the canonical `Title` (one score shared across formats/editions) or to a concrete `Release` (edition-specific scores). The ranking must aggregate at the same identity level as the vote. Do not implement aggregate rankings until this is settled.
-- **Personal catalog/collection target:** the baseline describes adding an album from the encyclopedia to a user's own catalog/collection. The current schema stores a `ReleaseId`. Decide whether the first version should select the canonical album `Title`, or a specific edition `Release`. Keep the initial behavior simple unless physical-copy inventory is explicitly approved.
+- **Personal catalog/collection target — owner clarified:** collection entries reference the canonical `Title`, not a concrete `Release`. The collection is not Albums-only: it supports eligible Artist-associated TitleTypes, explicitly including Album, Single and EP. It is a personal catalog/list, not physical-copy inventory. The eligibility of additional/future TitleTypes is a catalog policy.
 - Numeric rating is 1–5. Written reviews are not part of the current product baseline, even though the legacy `Rating` entity has a `Review` field.
 
 ### Proposed refinements (require domain review before implementation)
@@ -159,7 +159,7 @@ The following is the current target vocabulary. It describes domain concepts, no
 | Release | Concrete publication/edition of a Title | Belongs to one Title; carries edition-specific metadata |
 | Track | Placement of a song/recording on a Release | Independent ordered association |
 | Rating | Current user's numeric vote | One score from 1 to 5; target identity remains open |
-| CollectionEntry (current source name: UserCollection) | Membership of an encyclopedia album in a user's personal catalog | Independent of Rating; target identity remains open |
+| CollectionEntry (current source name: UserCollection) | Membership of an eligible Artist-associated Title in a user's personal catalog | Independent of Rating; canonical Title target; Album, Single and EP explicitly eligible |
 | ApplicationUser | Rockpedia-local profile and authorization context | Linked to validated Auth-Gateway issuer/subject; owns ratings and collection entries |
 | Genre | Controlled catalog classification | Relationship cardinality and taxonomy require a separate decision |
 | Source/Evidence (proposed) | Provenance for researched catalog facts | Recommended for biographical, membership and discographical assertions; scope open |
@@ -177,7 +177,7 @@ The model must not introduce a generic polymorphic EntityType + EntityId foreign
 - TitleSong and Track are separate ordered associations; changing a canonical list must not silently rewrite edition tracklists.
 - Rating and collection membership are independent user actions.
 - Ratings are restricted to the product-eligible Title types (album, single and EP); the precise Title/Release target is still open.
-- Collection selection is restricted by the current product baseline to albums; the precise Title/Release target is still open.
+- Collection selection targets canonical Title and is not restricted to Albums; eligible Artist-associated TitleTypes include Album, Single and EP at minimum.
 - Only administrators may create, edit or delete encyclopedia data. A registered user may manage only their own ratings and collection.
 - User identity and ownership are derived server-side from the validated Auth-Gateway subject and local profile, never trusted from a client-supplied UserId.
 - Deleting catalog records must not accidentally delete or orphan user ratings/collection entries or historical credits/memberships.
@@ -190,7 +190,7 @@ Recommended minimum scope for the first catalog implementation:
 - A simple, explicit ArtistMembership association for band membership, with no assumption that all guest/session/touring contributions are memberships.
 - Title, Song, TitleSong, Release and Track, preserving their separate identities.
 - Numeric Rating only; no written review.
-- A simple personal album collection, without physical-copy inventory, condition or multiple-copy management.
+- A personal catalog of eligible Artist-associated Titles (Album, Single, EP at minimum), without physical-copy inventory, condition or multiple-copy management.
 - Administrator-only catalog maintenance and public read access.
 - Provenance fields or source references for researched facts where feasible.
 

@@ -226,3 +226,14 @@ The detailed recommendation and source lineage are in [Musical genre classificat
 Recommended minimum provenance is source evidence for LineUp existence, official membership and work credits, plus endpoint-specific evidence for each populated historical membership/formation date. Whether unverified facts may be published, mandatory evidence policy, exact fields, confidence/review states and normalized persistence shape remain open.
 
 See [Source and Evidence model](source-evidence-model.md). This is domain design only; no persistence or intelligent-ingestion implementation is authorized.
+
+
+## Administrator-only catalog and research-policy maintenance — owner-confirmed (2026-12-06)
+
+- Only Administrators may create, edit or delete shared RockPedia encyclopedia/catalog data. This includes Artists, People, Titles, Songs, line-ups/memberships, credits, bibliographic Sources and Evidence.
+- Ordinary users may browse the catalog, vote on eligible Titles and Songs, and create/read/update/delete only their own personal collection entries. They cannot modify shared catalog data or research policy.
+- Only Administrators may refine the normative research criteria and workflow documents maintained as Markdown files in the version-controlled RockPedia repository. Changes remain reviewable through Git history/pull requests. This does not imply an in-app Markdown editor or authorize ordinary users to change criteria.
+- Future intelligent ingestion is an administrator-operated catalog-maintenance capability. Research agents may prepare findings/proposals but cannot write canonical data directly; an authorized administrator reviews and explicitly approves promotion.
+- Repository criteria are the canonical policy source. Research runs should retain the criteria version/commit used so later edits do not alter the historical basis of an earlier review.
+
+This authorization boundary applies to the shared encyclopedia and research-policy maintenance, not to private user data. Administrator access to another user's personal collection or rating is not implied.

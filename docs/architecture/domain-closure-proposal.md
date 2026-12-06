@@ -255,3 +255,10 @@ Registered users may publish public, user-authored comments about a specific Art
 - Persistence must enforce uniqueness and referential integrity for all three target types. The precise FK-backed schema remains open; avoid an unconstrained polymorphic target reference.
 
 This closes the user-visible capability/lifecycle decisions but does not authorize schema, EF entities, migrations, endpoints, UI or implementation. Moderation details and numeric presentation/validation limits remain design work.
+
+
+## User reports of potentially incorrect encyclopedia information — owner-confirmed (2026-12-06)
+
+Registered ordinary users must have a way to alert Administrators that information in a shared encyclopedia record may be incorrect. The report is associated with the relevant catalog record and is routed for administrative review. Administrators decide whether a canonical correction is warranted and perform any catalog change under the existing Administrator-only CRUD policy. A report never edits or automatically updates the shared record. This capability is distinct from reporting inappropriate community comments; their purposes, targets and review semantics must remain distinguishable.
+
+The basic user capability and administrative-review boundary are owner-approved. Exact report payload (field/relationship pointer, explanation, suggested correction, optional Source/URL), duplicate handling, statuses/lifecycle, user-visible tracking, notifications, rate limits, retention/audit and whether administration surfaces are shared with comment reports remain open. No report entity, schema, endpoint, UI or notification implementation is authorized by this decision.

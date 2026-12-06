@@ -216,3 +216,19 @@ That document is a proposed policy and does not approve schema or implementation
 - A future Recording/versioning extension may be introduced if the catalog later includes live material, alternate takes, remixes, re-recordings or other distinct recorded performances.
 
 This approval does not finalize the complete Role taxonomy, multi-Artist collaboration rules, rating policy, genre taxonomy, date precision or deletion/archive policy. It authorizes domain documentation only; it does not create entities, migrations, endpoints or UI.
+
+
+## 14. Person, Line-up, Role and credit relationships
+
+The owner-approved V1 semantics and the proposed relational shape are detailed in [Person, Artist Membership, Line-ups, Roles and Credits](artist-membership-and-credits.md).
+
+Key boundaries:
+- Person is a human identity; Artist is a musical identity. Optional Person.ArtistId points only to the Person's individual/solo Artist.
+- Official membership is distinct from guest/session/touring participation and from work credits.
+- Line-up is an Artist formation and an editable template. Its suggested People/Roles never create credits automatically.
+- Role is a reusable definition referenced by a contextual membership/credit association; it is not a global Person attribute.
+- TitleCredit and SongCredit are independent Person/Role relationships. No automatic propagation exists between them.
+- V1 SongCredit attaches to canonical Song; it does not distinguish alternate recorded performances.
+- Discography is a query over relationships, not a required persisted entity.
+
+The proposed use of LineUpMember as the official membership association and the possible Title–Line-up relationship still require owner confirmation. No schema or migrations are approved by this section.

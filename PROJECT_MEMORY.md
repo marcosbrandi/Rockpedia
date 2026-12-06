@@ -854,3 +854,14 @@ Continued domain definition on `foundation/architecture`. Rechecked live Auth-Ga
 - `PROJECT_MEMORY.md` — this handoff.
 
 No code, entity, EF mapping, migration, endpoint, CRUD screen or ingestion infrastructure was implemented. PR #4 remains Draft/open against `master`; no merge/deployment occurred. The exact final branch head and CI outcome must be verified before handoff.
+
+
+### Verification after community-report design (2026-12-06)
+
+- Branch `foundation/architecture` final verified HEAD at this handoff: `6ab14ca5af2ad45c534d195782878f964e886a83`; PR #4 remains Draft/open against `master`, head matches this SHA.
+- Workflow run `47684796370` was found for this exact SHA and remained `in_progress` at the last check. The .NET build job was restoring the API; the Docker job was building the API image. No passing CI result is claimed.
+- Added `docs/architecture/community-comments-and-catalog-reports.md` as a documentation-only relational design proposal and cross-linked it from product workflows, domain closure, ratings/collection, product concept and this memory.
+- Recommendations only: typed FK targets with CHECK constraints (rather than unconstrained polymorphic IDs), partial unique indexes for one active comment per author/target, distinct comment-report and catalog-information-report records, and FK-backed review history. These are not owner-approved schema choices and do not authorize implementation.
+- Auth-Gateway memory and live branch refs were rechecked; this work changes no identity/OIDC/BFF/session contract. No Auth-Gateway update is required.
+- Reference repositories were rechecked at their live refs; no reference repo was modified.
+- No code, entity, EF mapping, migration, endpoint, API contract, UI, notification or moderation infrastructure was created.

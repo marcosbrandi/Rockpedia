@@ -1055,7 +1055,7 @@ Use exactly the same ordering for public rankings and the unsaved Rankings Setti
 
 Latest verified pre-closeout snapshot: RockPedia `foundation/architecture` HEAD `694b21ca83dfa32cb74f25bb9696f0734db1d4f5`; PR #4 is open, Draft=true, base `master`, head `foundation/architecture` (matching the branch). Exact-SHA pull-request workflow runs returned: 1. CI therefore remains unverified for this SHA. The five ranking/workflow/memory documents were re-fetched after their updates and include the approved tie-break order. Auth-Gateway `foundation/identity-architecture` and its project memory were consulted; no shared identity/OIDC/BFF/session contract changes, so no Auth-Gateway update is required.
 
-The owner-approved ranking order is unrounded AverageScore DESC, VoteCount DESC, case-insensitive canonical display name ASC, then stable unique ID ASC. The earlier owner-approved configurable threshold policy and unsaved Top 10 preview remain as recorded; exact threshold tier values remain open. Documentation only: no application code, schema, migration, endpoint, ranking implementation or UI was created. No merge, PR retargeting or deployment occurred.
+The owner-approved ranking order is unrounded AverageScore DESC, VoteCount DESC, case-insensitive canonical display name ASC, then stable unique ID ASC. The earlier owner-approved configurable threshold policy and unsaved Top 10 preview remain as recorded; initial threshold tier values have since been approved. Documentation only: no application code, schema, migration, endpoint, ranking implementation or UI was created. No merge, PR retargeting or deployment occurred.
 
 
 ## Owner approval — explanatory guidance for Rankings Settings (2026-12-06)
@@ -1073,7 +1073,35 @@ The approved explanatory copy and administrator workflow were added to:
 - `docs/architecture/catalog-search-and-rankings.md`
 - `docs/architecture/product-workflows.md`
 
-This approval concerns the page guidance and workflow explanation only. It does **not** approve the sample numerical tier values previously proposed; exact initial tier values remain open. The existing tie-break sequence remains owner-approved. Documentation only: no Settings entity, schema, migration, endpoint, ranking implementation, UI or deployment was created. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; no Auth-Gateway update is required.
+This approval concerns the page guidance and workflow explanation only. The initial numerical tier values were subsequently approved by the owner; see the owner decision recorded below. The existing tie-break sequence remains owner-approved. Documentation only: no Settings entity, schema, migration, endpoint, ranking implementation, UI or deployment was created. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; no Auth-Gateway update is required.
 
 Reference repositories were rechecked at live refs during this continuation (RockLib-V1 `dc92d1fd03206a682fc482a251f56b7a4822f2df`, RockLibNew `ccccbec3e6a325b3dd05259f8e934a5450e81a25`, RockLibV2 `8bb5cbe761bf97774e813548df4014ba49a3115b`, legacy Rockpedia `59385ba709e2c174f0254b5de54997b30b2c2c23`, RockCatalog `d4fbf8b98e532498581caff42cda0a959439a5cd`, AI-Gateway `b501f75a924e857982564e590e13c7a4aad9a9cb`). No reference repository was modified. Auth-Gateway `PROJECT_MEMORY.md` and `foundation/identity-architecture` were also consulted; no shared contract impact was found.
+
+
+
+## Owner approval — initial ranking threshold tier values (2026-12-06)
+
+The owner approved the previously proposed initial tier defaults for all three Top 10 rankings:
+
+| Tier | Minimum registered RockPedia users | Minimum global current Title + Song votes | Minimum contributing votes per ranked item |
+|---|---:|---:|---:|
+| 1 — Initial | 0 | 0 | 1 |
+| 2 | 50 | 100 | 2 |
+| 3 | 200 | 500 | 3 |
+| 4 | 500 | 1,500 | 5 |
+| 5 | 1,000 | 5,000 | 10 |
+
+Both community thresholds must be met; the highest qualifying tier applies. The per-item minimum is evaluated against the exact votes contributing to each ranking average: own current Title votes for a Title, own current Song votes for a Song, and pooled current Title votes across eligible Titles for an Artist after active filters. Artist ranking excludes Song votes. If fewer than ten items qualify, show fewer than ten rather than relaxing the threshold.
+
+These are initial configurable defaults, not fixed limits. Administrators may edit the tiers in **Administration → Settings → Rankings**. The explanatory page guidance and unsaved Top 10 preview were separately approved. The preview must use the same server-side logic as public rankings and remains read-only until explicit Save Settings.
+
+Documentation updated on `foundation/architecture`:
+- `docs/architecture/catalog-search-and-rankings.md` — approved values and worked tier-selection example.
+- `docs/architecture/product-workflows.md` — approved defaults reflected in the Administrator workflow.
+- `docs/architecture/domain-closure-proposal.md` — formal owner decision.
+- This `PROJECT_MEMORY.md` — project handoff.
+
+This closes the initial threshold-default decision, but does not authorize implementation. No Settings entity, schema, migration, endpoint, ranking implementation, UI or deployment was created. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; Auth-Gateway memory and architecture branch were consulted, and no Auth-Gateway update is required.
+
+Reference repositories were rechecked live during this continuation: RockLib-V1 `dc92d1fd03206a682fc482a251f56b7a4822f2df`; RockLibNew `ccccbec3e6a325b3dd05259f8e934a5450e81a25`; RockLibV2 `8bb5cbe761bf97774e813548df4014ba49a3115b`; legacy Rockpedia `59385ba709e2c174f0254b5de54997b30b2c2c23`; RockCatalog `d4fbf8b98e532498581caff42cda0a959439a5cd`; AI-Gateway `b501f75a924e857982564e590e13c7a4aad9a9cb`. No reference repository was modified.
 

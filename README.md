@@ -47,3 +47,8 @@ The Aspire AppHost and Dockerfiles are an initial development scaffold. GitHub A
 ## Legacy material
 
 Older setup guides and code may refer to .NET 10, Supabase, GitHub Pages, Visual Studio startup profiles or Docker Compose. Those are historical artifacts, not the accepted target. Use the architecture and development documents linked above.
+
+
+## Persistent project memory
+
+The repository-wide working memory is [`PROJECT_MEMORY.md`](PROJECT_MEMORY.md). It records the state of all relevant branches, exact heads, open PRs, verified CI evidence, unresolved product/architecture decisions and next gates. It must be updated from whichever branch is under development, not only from the default branch. The mandatory preflight, synchronization and closeout rules are in [`AGENTS.md`](AGENTS.md).

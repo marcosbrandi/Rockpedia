@@ -100,6 +100,22 @@ The dashboard must be extensible: new indicators, visualizations and filter dime
 
 Dashboard queries must be served by purpose-built API read endpoints/queries and database-side aggregation. Do not load the entire catalog into the browser to calculate totals. Charts and interactions must use Blazor/.NET or approved MudBlazor capabilities and comply with the JavaScript prohibition above.
 
+### Live dashboard updates
+
+The Dashboard must reflect relevant committed database changes for connected clients in near real time, without manual refresh or periodic polling as the primary mechanism. This is a product requirement; the exact event-delivery implementation remains to be validated during application architecture design.
+
+RockPedia targets PostgreSQL, so SQL Server-specific SqlTableDependency is not applicable. A recommended PostgreSQL-compatible design is:
+
+1. Capture relevant catalog changes transactionally in a durable change/outbox record. Consider database triggers if changes made by any database writer—not only Rockpedia application commands—must be observed; application-level outbox writes cover only those use cases.
+2. Use PostgreSQL LISTEN/NOTIFY as a low-latency wake-up signal for a server-side dispatcher. Treat notifications as hints, not the durable event log: disconnected listeners must recover by reading pending outbox records.
+3. Publish a small invalidation/change message through SignalR after commit. Identify affected dashboard areas or metric keys; do not send a potentially stale full dashboard snapshot as authoritative data.
+4. Connected Blazor clients refresh only affected aggregate queries through the API. Batch/debounce bursts from bulk operations.
+5. On initial connection and SignalR reconnection, reload the current aggregate snapshot so missed notifications cannot leave the Dashboard stale.
+
+Keep this within the modular monolith and Clean Architecture boundaries: capture/persistence in Infrastructure, event dispatch behind focused application-facing abstractions, SignalR transport in API, and presentation refresh in Web. Do not introduce a separate broker or microservice without a demonstrated need. SignalR is a notification channel, not the source of truth.
+
+The expected behavior is near-real-time after transaction commit, not a guarantee that every browser paints the new value at the exact instant of commit. Define delivery/retry, duplicate handling, reconnect recovery, multi-instance dispatch coordination and authorization before production use.
+
 ## 5. Backend and persistence
 
 - PostgreSQL is the application database.

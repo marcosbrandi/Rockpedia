@@ -46,6 +46,21 @@ The owner supplied reference repositories whose existing concepts and implementa
 - Do not merge, rebase, cherry-pick, reset, force-push, retarget, close or delete branches/PRs without explicit authorization.
 - Do not introduce production migrations or deploy without explicit authorization.
 
+## Mandatory architecture style — Clean Architecture + Vertical Slices
+
+All RockPedia solution and feature work must follow **Clean Architecture + Vertical Slices** together. This is a project-wide architectural constraint, not an optional pattern.
+
+- Clean Architecture defines dependency direction and boundaries: Domain is independent; Application owns use cases and ports; Infrastructure implements persistence/external adapters; API is the HTTP composition/transport boundary; Web owns presentation and API consumption.
+- Vertical Slices organize use cases by business capability/feature across the projects that participate in that use case. Avoid global technical folders that collect every command, handler, validator or endpoint for unrelated features.
+- Keep a small number of projects aligned to meaningful dependency/reuse boundaries. Do not create a project per feature, entity or slice.
+- Use lightweight CQRS and direct handler invocation by default. Do not introduce mandatory MediatR, a message bus, Event Sourcing, generic repositories or Unit of Work without a demonstrated requirement and explicit design rationale.
+- Domain invariants belong in Domain/Application and must be enforced server-side; UI components and endpoint mapping are not the integrity boundary.
+- Persistence constraints must reinforce relational invariants. EF Core mappings remain in Infrastructure.
+- Keep `Program.cs` small; use focused composition/registration and endpoint-mapping modules grouped by feature.
+- Preserve UI reuse: avoid coupling business logic and application use cases to Blazor-specific components or host APIs.
+
+Before adding a project, abstraction or cross-slice dependency, explain which Clean Architecture boundary or concrete reuse need it protects. The accepted details are documented in `docs/architecture/target-architecture.md`.
+
 ## Mandatory closeout
 
 1. Re-fetch the branch head after the final write.

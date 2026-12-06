@@ -421,3 +421,9 @@ The vocabulary is a starter set, not exhaustive; additions are driven by documen
 The design preserves the distinction from RockCatalog's global PersonRole pattern, which stores roles directly on Person. RockPedia requires contextual membership/work roles instead.
 
 This approves domain semantics and initial vocabulary only. Exact Role-to-context persistence, EF mappings, constraints, seed implementation, migrations, endpoints and UI remain for later design.
+
+## Owner decision — Person Songbook eligibility (2026-12-06)
+
+The owner confirmed that a Person's Songbook contains only canonical Songs with an explicit `SongCredit` for that Person. A `TitleCredit` alone does not imply participation in every Song on the Title. Person Discography remains broader: it includes a Title when the Person has either a `TitleCredit` or at least one `SongCredit`. This keeps general Title participation distinct from song-specific contribution.
+
+This closes the Person Songbook attribution rule at the domain/query level only. It does not authorize schema, EF mappings, migrations, endpoints, query implementation or UI.

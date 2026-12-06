@@ -242,3 +242,16 @@ This authorization boundary applies to the shared encyclopedia and research-poli
 ## Public community comments — owner-confirmed capability (2026-12-06)
 
 Registered users may publish public, user-authored comments about a specific Artist, canonical Title or canonical Song. Each of those catalog item types has a separate associated comments list. Comments are independent of numeric Ratings and Top 10 calculations, do not modify canonical catalog records, and are distinct from private CollectionEntry Observations/Comments. The authenticated local user is the author; clients cannot supply another user's identity. This is user-generated community content and does not weaken the administrator-only shared catalog CRUD boundary. Comment cardinality, edit/delete lifecycle, validation, ordering, reporting/moderation, retention and relational persistence shape remain open. No implementation is authorized by this capability decision.
+
+
+## Public community comment lifecycle — owner-confirmed (2026-12-06)
+
+- Enforce one current comment per `(ApplicationUserId, target item)` for each supported target type: Artist, Title and Song. The same user may comment on many different items.
+- The author may edit or delete their own comment. Deletion removes the comment from public display; exact hard/soft deletion and retention/audit behavior remain to be defined.
+- Users may report comments. Administrators may review and moderate comments, including hiding/removing inappropriate content. Exact moderation states, report reasons, notifications and appeal process remain open.
+- Comment text has a maximum length; the numeric maximum and formatting rules remain open.
+- Each Artist, Title and Song has its own comments list, with ordering and pagination. Default order, page size and optional sort choices remain open.
+- The server derives author identity from the authenticated local user; client-supplied author IDs are not trusted. Comments do not alter canonical catalog data or rating aggregates.
+- Persistence must enforce uniqueness and referential integrity for all three target types. The precise FK-backed schema remains open; avoid an unconstrained polymorphic target reference.
+
+This closes the user-visible capability/lifecycle decisions but does not authorize schema, EF entities, migrations, endpoints, UI or implementation. Moderation details and numeric presentation/validation limits remain design work.

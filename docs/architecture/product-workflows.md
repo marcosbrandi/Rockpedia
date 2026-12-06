@@ -83,10 +83,10 @@ Use one current vote per user per canonical Title or canonical Song, according t
 2. Browse the encyclopedia and select an eligible Title already in the catalog.
 3. Add that Title to the user's personal collection.
 4. Read/list and inspect the user's own collection.
-5. Update the user-maintained data associated with their collection entries through collection CRUD operations.
+5. Update the user-maintained data associated with their collection entries through collection CRUD operations, including the optional Observations/Comments text for each Title.
 6. Remove a Title from the collection without deleting or modifying the encyclopedia record.
 
-The collection CRUD boundary is strictly user-owned: a user may create, read, update and delete only their own collection entries. These operations do not grant permission to create or edit canonical Artist, Title, Song or Release data. Collection membership is independent of rating.
+The collection CRUD boundary is strictly user-owned: a user may create, read, update and delete only their own collection entries. These operations do not grant permission to create or edit canonical Artist, Title, Song or Release data. Collection membership is independent of rating. The Observations/Comments text is part of the user's collection entry, is maintained through Update, and never changes the shared catalog Title or another user's entry.
 
 **Observed in the source**
 - UserCollection stores UserId and ReleaseId plus optional Format, Condition and Notes.
@@ -98,15 +98,16 @@ The collection CRUD boundary is strictly user-owned: a user may create, read, up
 
 **Owner-approved**
 - A registered user can add eligible catalog Titles to their personal collection and use CRUD operations to maintain their own collection data.
+- Each collection entry includes an optional user-authored free-text Observations/Comments field; Update is used to maintain this text.
 - CRUD applies to the user's collection records, not to shared encyclopedia/catalog entities.
 
 **Open**
-- Which user-maintained fields belong on a collection entry, and which are required/optional?
+- What validation limits (for example, maximum text length) should apply to the owner-approved optional Observations/Comments field?
 - Does the collection remain a simple personal catalog/list, or should it represent owned physical copies?
 - If a user has two copies, should they be two entries? Are Format, Condition and Notes needed?
 
 **Proposed**
-Use canonical Title as the collection target for any eligible Artist-associated TitleType (Album, Single, EP at minimum). Expose user-scoped CRUD for collection entries. One membership per user per Title remains the proposed duplicate policy. The exact entry metadata and whether physical-copy inventory/multiple copies are supported remain open; do not infer Format, Condition, Notes or copy-count fields until specified.
+Use canonical Title as the collection target for any eligible Artist-associated TitleType (Album, Single, EP at minimum). Expose user-scoped CRUD for collection entries. One membership per user per Title remains the proposed duplicate policy. The Observations/Comments text field is owner-approved; its maximum length and other validation constraints remain open. Other entry metadata and whether physical-copy inventory/multiple copies are supported remain open; do not infer Format, Condition or copy-count fields until specified.
 
 ### 3.4 Administrator — maintain the encyclopedia
 

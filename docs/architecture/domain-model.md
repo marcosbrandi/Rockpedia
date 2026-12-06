@@ -157,7 +157,7 @@ The following is the current target vocabulary. It describes domain concepts, no
 | Person | Human identity involved in music | Has BirthName; optional direct ArtistId for one individual/solo identity |
 | LineUp | A historical formation of an Artist | Belongs to one Artist and groups official member Persons through LineUpMember; also serves as an editable template |
 | LineUpMember | A Person's membership in a specific LineUp | Joins LineUp and Person; suggested Roles are contextual and do not create work credits |
-| TitleLineUp (proposed) | Explicit association between a catalog Title and a historical LineUp | Enables Line-up Discography and Line-up Songbook; cardinality and lifecycle remain open |
+| TitleLineUp | Required explicit association between a catalog Title and a historical LineUp | Enables Line-up Discography and Line-up Songbook; relational cardinality and lifecycle remain open |
 | ArtistMembership (provisional) | Person's membership in an Artist, especially a band | Separate Person–Artist association; never encoded in Person.ArtistId |
 | Credit (conceptual) | Specific contribution by a Person or Artist | Separate from membership and solo identity; exact relational design remains open |
 | Title | Canonical catalog item such as album, single or EP | Has one or more credited Artists once collaboration rules are defined |
@@ -241,7 +241,7 @@ Key boundaries:
 - V1 SongCredit attaches to canonical Song; it does not distinguish alternate recorded performances.
 - Discography is a query over relationships, not a required persisted entity.
 
-The proposed use of LineUpMember as the official membership association and the possible Title–Line-up relationship still require owner confirmation. No schema or migrations are approved by this section.
+The proposed use of LineUpMember as the official membership association still requires owner confirmation. An explicit Title–Line-up association is required for Line-up Discography and Line-up Songbook; its relational cardinality and lifecycle remain open. No schema or migrations are approved by this section.
 
 
 ## 15. Discography and Songbook queries
@@ -250,9 +250,9 @@ The product includes two complementary read-only catalog views: **Discography** 
 
 - Artist Discography: distinct Titles owned by the Artist.
 - Person Discography: distinct Titles reached through either TitleCredit or SongCredit.
-- Line-up Discography: distinct Titles through an explicit Title–Line-up relationship, if that relationship is approved.
+- Line-up Discography: distinct Titles through the explicit TitleLineUp relationship.
 - Artist Songbook: distinct Songs associated with any TitleFormat of the Artist's Titles.
-- Person Songbook: distinct Songs with an explicit SongCredit for that Person.
+- Person Songbook: distinct Songs with an explicit SongCredit for that Person (recommended; pending owner confirmation).\n- Line-up Songbook: distinct Songs in TitleFormats of Titles explicitly associated through TitleLineUp.
 
 TitleCredit does not automatically add every Song on that Title to a Person's Songbook. The Person's Title may appear in Person Discography through TitleCredit, while only explicitly SongCredited Songs appear in Person Songbook. The optional Person.ArtistId link also does not implicitly union an individual's Artist Songbook into their Person Songbook.
 

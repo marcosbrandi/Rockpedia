@@ -471,3 +471,15 @@ The owner approved the temporal model in `docs/architecture/artist-membership-an
 - Partial dates preserve supported precision (year, year/month, or complete date); missing components are never invented. Ambiguous chronology is retained for review rather than asserted as exact.
 
 This approves domain semantics only. It does not approve EF entities, mappings, database types/constraints, migrations, endpoints or UI. The broader formation/Title attribution, Role taxonomy and provenance decisions remain open.
+
+
+## Owner approval — Title belongs to at most one Line-up (2026-12-06)
+
+For Line-up Discography and Songbook, the owner chose the simpler catalog relationship:
+- A Title may be associated with zero or one Line-up; a Line-up may have zero or many Titles.
+- If assigned, the Line-up must belong to the same Artist as the Title.
+- All Songs belonging to an associated Title are included in that Line-up's Songbook. There is no track-by-track or per-Song Line-up association.
+- A Title without a Line-up is valid and still contributes to the Artist Songbook.
+- The Line-up chosen as an editable initial template during Title creation is not automatically a persisted historical association; the Administrator explicitly confirms it.
+
+This replaces the earlier many-to-many TitleLineUp and TitleLineUpSong proposal. The catalog is a curated studio-work selection intended to complete the Artist's studio Songbook meaningfully, not an exhaustive list of all commercial titles/editions. The inclusion policy for compilations and Greatest Hits remains open.

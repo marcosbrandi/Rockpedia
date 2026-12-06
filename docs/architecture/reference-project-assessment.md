@@ -26,6 +26,7 @@ Do not copy legacy technology choices or known limitations merely because a conc
 | [RockLibV2](https://github.com/marcosbrandi/RockLibV2) | `main` | Application architecture, handlers, endpoint registration, validation, Result and persistence patterns |
 | [Rockpedia](https://github.com/marcosbrandi/Rockpedia) | `master` | Existing music catalog model, EF mappings/migration and historical product workflows |
 | [AI-Gateway](https://github.com/marcosbrandi/AI-Gateway) | `main` | Backend, data and infrastructure reference; not a Rockpedia domain source |
+| [RockCatalog](https://github.com/marcosbrandi/RockCatalog) | `master` at `d4fbf8b98e532498581caff42cda0a959439a5cd` | Person/Artist membership, studio eligibility, research governance and controlled data workflows |
 
 The repository refs above are the exact default-branch refs inspected for this initial assessment. Recheck live refs before relying on them in later work. Rockpedia's active redesign remains `foundation/architecture`; the legacy `master` model is source material, not the active target.
 

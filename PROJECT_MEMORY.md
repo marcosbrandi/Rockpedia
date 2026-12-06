@@ -7,7 +7,7 @@ The owner approved all three alias capabilities:
 
 Artist and Person aliases remain scoped to their respective identity types. Artist.Name remains the public/catalog name for a solo Artist and is not automatically copied to the linked Person's aliases, although a stage name may also be a Person alias when genuinely used as that person's alternate name. A source-specific printed credit name remains provenance and is not automatically an alias.
 
-Alias storage shape, categories, temporal metadata, normalization, uniqueness/collision handling and administration UX remain open. Ambiguous alias matches must be shown as candidates, not silently merged or arbitrarily resolved. This is domain behavior only: no schema, EF mapping, migration, endpoint, API or UI was authorized.
+Alias storage shape, categories, temporal metadata, normalization, uniqueness/collision handling and administration UX remain open. Alias collision handling remains open; an alias match alone must never trigger automatic merging of canonical identities. This is domain behavior only: no schema, EF mapping, migration, endpoint, API or UI was authorized.
 
 The decision is documented in:
 - docs/architecture/artist-membership-and-credits.md

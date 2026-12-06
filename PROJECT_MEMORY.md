@@ -945,3 +945,14 @@ The relational model proposal is present on this branch. Current head immediatel
 Workflow #47686197048 was observed for that exact SHA and was **in progress** at closeout; no pass is claimed. The preceding exact SHA `f80c71753b4835921fe783c08947f839bc87afcb` had a successful build + Docker image-build workflow. The relational document is documentation-only and does not change compiled code.
 
 No shared Auth-Gateway contract changed. No Auth-Gateway write, merge, deployment, schema or migration was performed.
+
+## Owner decision: one Artist per Title — 2026-12-06
+
+The owner explicitly confirmed: **a Title belongs to only one Artist**.
+
+This closes the multi-Artist Title ownership question. The relational model must use one required `Title.ArtistId` FK to Artist; do not create an ArtistTitle many-to-many association or multiple owning-Artist links in V1. A collaboration/compilation requiring a single catalog owner must be represented by one Artist identity for that Title under the current rule. This does not prevent People from receiving TitleCredit/SongCredit, nor does it alter Person/Artist identity or LineUp membership.
+
+Updated on `foundation/architecture`:
+- `docs/architecture/relational-model-proposal.md`: Artist/Person section and remaining owner decisions.
+- `docs/architecture/domain-closure-proposal.md`: domain closure statement.
+No Auth-Gateway identity/OIDC/BFF/session/token contract changes; no Auth-Gateway update required. No schema, entity, EF mapping or migration was created.

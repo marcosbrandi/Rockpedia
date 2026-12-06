@@ -40,15 +40,15 @@ The owner-approved Line-up concept has two purposes:
 
 **Recommendation:** use LineUpMember as the canonical official-membership fact for V1, deriving the Person's Artist membership through LineUp → Artist. Avoid creating a second direct ArtistMembership table that duplicates the same fact. Revisit a separate ArtistMembership only if the product needs official membership periods that cannot be represented by a Line-up.
 
-### Proposed temporal semantics — pending owner confirmation
+### Owner-approved temporal semantics (2026-12-06)
 
-The recommended temporal model separates the historical formation from each Person's membership in it:
+The owner approved a temporal model that separates the historical formation from each Person's membership in it:
 
 - `LineUp.StartDate` / `LineUp.EndDate` describe the known period of that particular historical formation.
 - `LineUpMember.StartDate` / `LineUpMember.EndDate` describe the known period in which that Person belonged to that formation. A Person may join after the formation began or leave before it ended.
 - Both endpoints are optional independently. A missing date means **unknown**, not “still active”, “from the beginning” or “until the end”. Do not infer a Person's membership dates from the Line-up dates.
 - If the official roster changes, close the historical formation and create a new LineUp occurrence for the new formation. A later return to the Artist is represented by another LineUp occurrence; even if the same roster is reconstituted later, it is a distinct historical occurrence. A stable display designation may be reused, but it is not the identity.
-- Under this occurrence-based recommendation, a Person appears at most once in a given LineUp. Rejoining after an intervening formation is represented in the later LineUp, not by reopening or rewriting the old membership.
+- Under this owner-approved occurrence-based model, a Person appears at most once in a given LineUp. Rejoining after an intervening formation is represented in the later LineUp, not by reopening or rewriting the old membership.
 - LineUpMember remains the official membership fact. Do not add a second direct ArtistMembership merely to store the same dates.
 
 This is intentionally a **formation-history** model, not a complete employment/contract history. Touring-only, guest and session participation remain outside official membership unless separately supported by the catalog's membership policy.

@@ -371,7 +371,12 @@ The later owner clarification remains authoritative over the older wording in th
 Documentation-only work was performed on `foundation/architecture`; no application code, entities, EF mappings, migrations, endpoints, CRUD UI or ingestion infrastructure were created. No shared Auth-Gateway contract or identity behavior was changed.
 
 Live branch refs checked during this task:
-- RockPedia `foundation/architecture` was at `9d2bbcf4ed4012e8a74d44a5a7721fa998b7ce07` immediately before this memory update. PR #4 remains Draft/open; no merge or branch consolidation was performed.
+- RockPedia `foundation/architecture` was at `bdf60353c3c9260d7310dd3c6a030c10da600ace` immediately before this memory update. PR #4 remains Draft/open; no merge or branch consolidation was performed.
 - RockPedia `master` and `main` remain at `59385ba709e2c174f0254b5de54997b30b2c2c23`; the three Copilot branches remain separate and unreconciled.
 - Auth-Gateway live `foundation/identity-architecture` head was `ea3e6c80eeb9a011cbe852404667917de5b9d030`; live `poc/openiddict-dotnet11` head was `1d302509c5e69659e1092ddd7f514bb27d3dec29`; `poc/openiddict-dotnet10` remains historical at `fa1a2ddefe979c9453bdb2b7ee101b95bbb4647a`. Auth-Gateway was consulted; no shared contract changed, so no Auth-Gateway write was required.
 - RockPedia workflow #62 passed on exact SHA `567151af6677c7726a5a4c60805b2007544f4a93`. This is earlier scaffold/build validation only and does not validate the later documentation commits. Recheck CI for the final memory commit before claiming validation.
+
+
+### Documentation verification addendum
+
+After the initial documentation commits, formatting issues in the domain relationship table/diagram and workflow navigation diagram were corrected and re-fetched from GitHub. The final pre-memory domain-model commit is `bdf60353c3c9260d7310dd3c6a030c10da600ace`. All changes remain documentation-only. The latest exact-head CI result must be rechecked after this memory update; the previously passing workflow #62 is tied only to `567151af6677c7726a5a4c60805b2007544f4a93`.

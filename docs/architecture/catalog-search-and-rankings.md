@@ -60,7 +60,7 @@ The owner-approved rating identities provide the basis for public Title and Song
 - A Title's Formats and Release editions do not create extra ranking entries.
 - A Song's appearances across Titles, Formats and Releases do not create extra ranking entries.
 
-The owner has approved the arithmetic average as the ranking criterion. For each Title, calculate the mean of its current Title ratings; for each Song, calculate the mean of its current Song ratings. VoteCount is the number of current rating records included in that exact average. Do not substitute a Bayesian/weighted score or use vote count as the primary ranking metric. Minimum-vote eligibility, tie-breaking and rating lifecycle remain open. Public aggregate data must expose AverageScore and VoteCount.
+The owner has approved the arithmetic average as the ranking criterion. For each Title, calculate the mean of its current Title ratings; for each Song, calculate the mean of its current Song ratings. VoteCount is the number of current rating records included in that exact average. Do not substitute a Bayesian/weighted score or use vote count as the primary ranking metric. The two-indicator configurable minimum-vote policy is owner-approved; exact tier values, tie-breaking and rating lifecycle remain open. Public aggregate data must expose AverageScore and VoteCount.
 
 A Top 10 result must be deterministic. The final tie-break chain should be defined with the ranking formula (for example, ranking score, vote count, then stable canonical name/identifier), rather than relying on database row order.
 

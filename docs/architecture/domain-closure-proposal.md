@@ -237,3 +237,8 @@ See [Source and Evidence model](source-evidence-model.md). This is domain design
 - Repository criteria are the canonical policy source. Research runs should retain the criteria version/commit used so later edits do not alter the historical basis of an earlier review.
 
 This authorization boundary applies to the shared encyclopedia and research-policy maintenance, not to private user data. Administrator access to another user's personal collection or rating is not implied.
+
+
+## Public community comments — owner-confirmed capability (2026-12-06)
+
+Registered users may publish public, user-authored comments about a specific Artist, canonical Title or canonical Song. Each of those catalog item types has a separate associated comments list. Comments are independent of numeric Ratings and Top 10 calculations, do not modify canonical catalog records, and are distinct from private CollectionEntry Observations/Comments. The authenticated local user is the author; clients cannot supply another user's identity. This is user-generated community content and does not weaken the administrator-only shared catalog CRUD boundary. Comment cardinality, edit/delete lifecycle, validation, ordering, reporting/moderation, retention and relational persistence shape remain open. No implementation is authorized by this capability decision.

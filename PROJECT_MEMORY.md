@@ -535,3 +535,18 @@ Updated on foundation/architecture:
 - PROJECT_MEMORY.md
 
 RockPedia branch head before this memory update: d34915cc2b675b10a4657a212e55cdaa92f6444c. PR #4 remains Draft/open against master, merged=false. Workflow #47664947848 was in progress for exact SHA d34915cc2b675b10a4657a212e55cdaa92f6444c; no pass is claimed for this work or the following memory commit. Auth-Gateway identity architecture was rechecked and remains unchanged; no shared authentication contract was affected. No reference repository or other branch was modified.
+
+## Owner clarification — UI component and home dashboard standard (2026-12-06)
+
+The owner reinforced the RockPedia UI direction:
+- MudBlazor is the standard component library for the application UI.
+- The home page is a statistics Dashboard, not a static landing page.
+- The Dashboard must support expansion and filtering and be designed to accommodate additional indicators and supported filter dimensions over time.
+- Indicators should provide drill-down to the underlying catalog records; relevant filters/dimensions should be preserved during navigation.
+- Exact indicators, filter dimensions, expansion behavior, defaults and whether user preferences are persisted remain to be defined during UI/workflow design against the finalized domain and query capabilities.
+- Aggregations belong in server-side query/read models and database queries, not browser-side loading of the entire catalog.
+- Use Blazor/.NET and MudBlazor capabilities while respecting the existing no-custom-JavaScript-by-default/owner-approval policy.
+
+This is a UI/product direction only. It does not authorize implementation of dashboard components, API endpoints, query models, persistence, or CRUD before the relevant domain and architecture design gates are complete. Auth-Gateway is unaffected; no shared identity or consumer contract changed.
+
+At the time of recording, RockPedia `foundation/architecture` head was `0d0e26f472c9f44e2560bf4d6aa30af9b906a348`; PR #4 remained Draft/open against `master`. This update is branch-local and must not be described as integrated into the default branch.

@@ -98,6 +98,20 @@ The same Person may have several Roles in the same context and different Roles o
 
 Do **not** copy RockCatalog's `PersonRole` design as the RockPedia model. That entity attaches roles globally to a Person and can make “drummer” look like a permanent Person attribute. RockPedia needs contextual roles on membership/credit associations. A Role catalog can be shared without assigning Roles directly to Person.
 
+### Recommended initial Role catalog boundary (proposal)
+
+Keep one reusable `Role` definition catalog, but treat applicability as contextual rather than assuming every Role is valid everywhere. For the first release, the recommended contexts are:
+
+| Context | Purpose | Candidate initial Roles |
+|---|---|---|
+| LineUpMemberRole | Suggested function of a Person in a historical Artist formation | Vocals, Guitar, Bass, Drums, Keyboards, Percussion |
+| TitleCredit | General contribution across a studio Title | Producer, Co-producer, Arranger, Recording Engineer, Mixing Engineer, Mastering Engineer, Vocals, Guitar, Bass, Drums, Keyboards |
+| SongCredit | Contribution to one canonical Song | Vocals, Backing Vocals, Guitar, Bass, Drums, Keyboards, Percussion, Composer, Lyricist, Arranger |
+
+This is a **starter vocabulary for validation and seed-data planning, not an owner-approved exhaustive list**. Add a Role only when required by actual catalog facts. A Role may be valid in more than one context, but the application must reject invalid combinations. Prefer a small explicit applicability definition (for example, a `RoleContext` join or equivalent validated metadata) over hard-coded broad enums or a generic rules engine. Exact persistence shape remains for schema design.
+
+Do not conflate a musical instrument/function with the Person's identity. A guitarist can have a different contextual Role on another Song or Title. Composer and Lyricist are contribution Roles, not membership roles by default. A Person may hold multiple Roles on the same target when each represents a distinct documented contribution.
+
 Role applicability may differ by context (for example, a producer role is not a Line-up membership role). The initial application/domain validation should prevent invalid combinations. Add a separate Role-to-context mapping only if the real taxonomy requires it; do not introduce a generic rules engine prematurely.
 
 ## 4. Two independent V1 credit relationships
@@ -203,8 +217,8 @@ These references are source lineage, not a mandate to preserve their limitations
 | PC-03 | Does LineUpMember replace a direct ArtistMembership table? | Yes for V1; derive membership through Line-up | Proposed |
 | PC-04 | Line-up and membership date semantics | Preserve unknown precision; decide whether periods belong to Line-up, member or both | Open |
 | PC-05 | Title–Line-up cardinality and Song scope | Many-to-many TitleLineUp plus explicit TitleLineUpSong → TitleFormatSong attribution | Proposed; owner confirmation pending |
-| PC-06 | Initial Role catalog and categories | Start small; support performance, composition and production needs | Open |
-| PC-07 | Role applicability per context | Validate allowed roles for Line-up, Title and Song | Proposed |
+| PC-06 | Initial Role catalog and categories | Start with the contextual starter vocabulary in section 3; extend only for documented catalog needs | Proposed; owner confirmation pending |
+| PC-07 | Role applicability per context | A Role may be shared across contexts only where explicitly allowed; reject invalid combinations | Proposed; exact mapping deferred to schema/application design |
 | PC-08 | Are credit detail and credited-as fields required in V1? | Optional fields if source/catalog data needs them | Open |
 | PC-09 | Are artist-level credits/collaborations required? | Keep one primary Artist in V1; define explicit Artist credits if needed | Open |
 | PC-10 | Minimum provenance/source data for membership and credits | Preserve source references for factual assertions | Open |

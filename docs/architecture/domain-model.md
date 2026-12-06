@@ -157,7 +157,8 @@ The following is the current target vocabulary. It describes domain concepts, no
 | Person | Human identity involved in music | Has BirthName; optional direct ArtistId for one individual/solo identity |
 | LineUp | A historical formation of an Artist | Belongs to one Artist and groups official member Persons through LineUpMember; also serves as an editable template |
 | LineUpMember | A Person's membership in a specific LineUp | Joins LineUp and Person; suggested Roles are contextual and do not create work credits |
-| TitleLineUp | Explicit association between a catalog Title and a historical LineUp | Recommended many-to-many; enables Line-up Discography; one Title may involve multiple formations |\n| TitleLineUpSong | Associates a TitleLineUp with a TitleFormatSong | Recommended explicit song scope for Line-up Songbook; target must belong to the same Title as TitleLineUp |
+| TitleLineUp | Explicit association between a catalog Title and a historical LineUp | Recommended many-to-many; enables Line-up Discography; one Title may involve multiple formations |
+| TitleLineUpSong | Associates a TitleLineUp with a TitleFormatSong | Recommended explicit song scope for Line-up Songbook; target must belong to the same Title as TitleLineUp |
 | ArtistMembership (provisional) | Person's membership in an Artist, especially a band | Separate Person–Artist association; never encoded in Person.ArtistId |
 | Credit (conceptual) | Specific contribution by a Person or Artist | Separate from membership and solo identity; exact relational design remains open |
 | Title | Canonical catalog item such as album, single or EP | Has one or more credited Artists once collaboration rules are defined |
@@ -241,7 +242,7 @@ Key boundaries:
 - V1 SongCredit attaches to canonical Song; it does not distinguish alternate recorded performances.
 - Discography is a query over relationships, not a required persisted entity.
 
-The proposed use of LineUpMember as the official membership association still requires owner confirmation. An explicit Title–Line-up association is required for Line-up Discography and Line-up Songbook; its relational cardinality and lifecycle remain open. No schema or migrations are approved by this section.
+The proposed use of LineUpMember as the official membership association still requires owner confirmation. TitleLineUp is required for Line-up Discography; many-to-many is recommended. TitleLineUpSong is recommended to scope Songs attributed to each formation for Line-up Songbook. Exact fields, provenance and lifecycle remain open. No schema or migrations are approved by this section.
 
 
 ## 15. Discography and Songbook queries

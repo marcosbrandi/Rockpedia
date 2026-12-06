@@ -903,3 +903,37 @@ No code, entity, EF mapping, migration, endpoint, CRUD screen or ingestion infra
 - Auth-Gateway memory and live branch refs were rechecked; this work changes no identity/OIDC/BFF/session contract. No Auth-Gateway update is required.
 - Reference repositories were rechecked at their live refs; no reference repo was modified.
 - No code, entity, EF mapping, migration, endpoint, API contract, UI, notification or moderation infrastructure was created.
+
+## Consolidated relational model proposal — 2026-12-06
+
+A documentation-only PostgreSQL relational model recommendation was added at `docs/architecture/relational-model-proposal.md` and linked from `docs/architecture/domain-closure-proposal.md`.
+
+The proposal integrates the current owner-approved product/domain decisions across catalog, identity, membership, credits, Title/Format/Release/Track, genres, ratings, collections, public comments, reports, and Source/Evidence. It distinguishes owner-approved behavior from recommended relational structures and unresolved owner decisions. It specifies typed foreign keys, CHECK constraints, partial unique indexes, composite foreign keys for TitleFormat/TitleFormatSong/Release/Track integrity, candidate delete behavior, and query/indexing principles.
+
+Important refinements:
+- TitleFormatSong carries format-level Song membership; Track references both Release and TitleFormatSong through composite foreign keys so a Track cannot point to a Song outside the Release's TitleFormat.
+- TitleFormatSong is unique at Title + Song scope, preventing the same canonical Song from being assigned to two Formats of one Title.
+- Track owns concrete edition order; repeated occurrences of the same TitleFormatSong remain possible.
+- TitleRating and SongRating are separate typed tables; no ArtistRating.
+- CommunityComment uses typed Artist/Title/Song target FKs and author-deletion uniqueness separate from administrator moderation state.
+- CatalogInformationReport and CommentReport remain separate, with typed targets and append-only typed review histories recommended.
+- External identity is keyed by Issuer + Subject, not email; Rockpedia owns local profile and authorization.
+- Source/Evidence retains typed provenance links; no generic target IDs.
+- Recording/live/alternate-performance, intelligent ingestion infrastructure, dashboard event/outbox/trigger/SignalR implementation and physical-copy inventory remain excluded from this schema phase.
+
+The proposal's open owner decisions are: multi-Artist Title ownership; SongGenre; whether Artist can receive work credits; exact CatalogInformationReport target coverage; CollectionEntry uniqueness; catalog retirement/merge semantics; and reusable partial-date scope. These remain recommendations/open questions, not approved schema.
+
+Live reference recheck for this continuation:
+- Legacy Rockpedia: TitleSong SHA `5a71952f3ff5b9ac3fee9976bcbbfae989caa08f`; Release SHA `e208eac1a5ab4405e2f31db42671cbe337c3c4df`; Track SHA `3aab505b88734746bf7816f734832a41ef987ffa`; Rating SHA `ac814e597ebab53870dce90ac148b1e6d9797c9c`.
+- RockCatalog: Person SHA `a6eec2f8292240442d2ac94b518bc58517fdbd0a`; PersonArtistMembership SHA `f0b64dc7fe8e0a8eadf95f805a0979cbf25a1094`.
+- RockLib-V1 Person SHA `3d80ed55a02d3b6a1d93638d660bf6b7676cc49f`.
+These confirm the assessment's distinction between prior implementation and the new target model.
+
+Cross-repository impact: no Auth-Gateway identity/OIDC/BFF/session/token contract is changed. Auth-Gateway memory was consulted on `foundation/identity-architecture`; no Auth-Gateway write is required.
+
+Branch/PR/CI closeout at the time of this update:
+- RockPedia branch: `foundation/architecture`.
+- PR #4 remains Draft/open against `master`; no merge or deployment.
+- Previous exact-SHA workflow passed for `f80c71753b4835921fe783c08947f839bc87afcb` (build and Docker image build only).
+- The new relational proposal and subsequent documentation/memory commits have not yet been validated by CI. Recheck the exact final SHA before claiming validation.
+- No schema, EF entity, mapping, migration, endpoint, API contract or UI was created.

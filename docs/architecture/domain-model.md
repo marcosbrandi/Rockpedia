@@ -62,7 +62,7 @@ flowchart TB
 - A person's individual/solo public or stage name is stored once, as `Artist.Name` on the Artist record referenced by optional `Person.ArtistId`; there is no duplicate `Person.ArtistName` field.
 - A solo performer's Person record may point through optional `Person.ArtistId` to a separate Artist record representing that person's individual/solo identity. This is a direct foreign-key relationship, not a generic membership or credit relationship.
 - In the Person create/edit UI, a **“Solo Artist?”** checkbox expresses whether the Person has that linked individual Artist identity. When checked for a Person without one, the form requires an artist/public name, creates the Artist automatically, and assigns its new Id to `Person.ArtistId` in the same transaction as the Person save. The artist name is stored only in `Artist.Name`.
-- A Title has one primary credited Artist in the current model.
+- A Title has one primary Artist in the current V1 model; explicit multi-Artist collaboration and featured-Artist credits remain to be defined before such catalog data is entered.
 - Person is part of the product baseline and must be connected to documented involvement in music.
 - A solo artist is still an Artist identity, linked to the Person who performs under that identity; Person and Artist are not mutually exclusive or interchangeable.
 - A band is an Artist identity whose official members are represented through the recommended `LineUpMember → LineUp → Artist` path; `Person.ArtistId` does not represent band membership. A Person may have a solo Artist identity and separately participate in one or more bands. A separate direct ArtistMembership remains an alternative only if a distinct requirement cannot be represented through a Line-up.
@@ -165,8 +165,8 @@ The following is the current target vocabulary. It describes domain concepts, no
 | TitleLineUpSong | Associates a TitleLineUp with a TitleFormatSong | Recommended explicit song scope for Line-up Songbook; target must belong to the same Title as TitleLineUp |
 | ArtistMembership (alternative, not preferred) | Direct Person–Artist membership independent of a formation | Keep only if a real V1 requirement exists that cannot be represented by LineUpMember; never encode band membership in Person.ArtistId |
 | Credit (conceptual) | Specific contribution by a Person or Artist | Separate from membership and solo identity; exact relational design remains open |
-| Title | Canonical catalog item such as album, single or EP | Has one or more credited Artists once collaboration rules are defined |
-| Song | Catalog song identity | Used by canonical song lists and/or release tracks; composition-versus-recording semantics remain open |
+| Title | Canonical catalog item such as album, single or EP | Has one primary Artist in the current V1 proposal; explicit multi-Artist collaboration/featured-Artist relationships remain open |
+| Song | Canonical Song identity for the studio catalog | Reused across Titles; V1 SongCredit attaches to Song and does not distinguish alternate recorded performances |
 | Format | Reusable physical/media format definition (LP, CD, K7, SP, etc.) | Separate from TitleType; EP is a TitleType, not a Format |
 | TitleFormat | Availability/configuration of a Title in one Format | Joins canonical Title to Format; one Title may have multiple Formats |
 | TitleFormatSong | Canonical Song membership in one TitleFormat | Unique at Title + Song scope; does not carry track order |
@@ -191,7 +191,7 @@ The model must not introduce a generic polymorphic EntityType + EntityId foreign
 - The same Person may have a linked solo Artist identity and participate in multiple bands.
 - Membership and specific credits are separate concepts. A LineUpMember relationship never creates TitleCredit or SongCredit automatically.
 - Line-up Discography uses the explicit TitleLineUp association. The recommended Line-up Songbook traverses TitleLineUpSong to explicitly attributed TitleFormatSong rows and canonical Songs, not through member Persons. A Title may have multiple associated Line-ups.
-- A Title is not a Release. A Release must belong to one Title.
+- A Title is not a Release. A Release must belong to exactly one TitleFormat and inherits its Format.
 - `TitleFormatSong` is an unordered format-level catalog association; `Track` is the ordered occurrence on a concrete Release. Changing catalog membership must not silently rewrite concrete edition tracklists.
 - Rating and collection membership are independent user actions.
 - Title ratings target canonical Title and are restricted to eligible Title types (Album, Single and EP); one current vote per `(ApplicationUserId, TitleId)` is owner-approved.

@@ -11,7 +11,7 @@ This document isolates two independent user-facing concepts: public voting and a
 - Registered users may rate encyclopedia Albums, Singles and EPs with an integer score from 1 to 5; each vote targets the canonical Title.
 - Registered users may also rate canonical Songs in the V1 studio catalog with an integer score from 1 to 5; each vote targets the canonical Song.
 - Title and Song votes contribute to separate public rankings.
-- Registered users may add an eligible encyclopedia Title associated with an Artist to their personal collection, including Albums, Singles and EPs.
+- Registered users may add eligible encyclopedia Titles associated with an Artist to their personal collection, including Albums, Singles and EPs, and use CRUD operations to maintain their own collection entries.
 - Rating and collection membership are independent: neither operation implies the other.
 - Ordinary users do not create or edit encyclopedia records.
 - Owner clarification: collection is not restricted to Albums. It supports any eligible Artist-associated TitleType, explicitly including Album, Single and EP.
@@ -124,8 +124,9 @@ The Song ranking uses the approved canonical Song identity, but its formula, min
 One collection membership per (ApplicationUserId, TitleId), for any eligible Artist-associated TitleType.
 
 - CollectionEntry references the canonical Title, not a concrete Release/edition.
-- The user can add or remove an album.
-- No format, condition, location, notes or copy count in the first release.
+- The user can create/add, read, update and delete their own collection entries through user-scoped CRUD resources.
+- Collection CRUD changes only the user's collection data; it never changes shared encyclopedia/catalog records.
+- The exact user-maintained fields on a collection entry are not yet defined.
 - The same album is listed once, regardless of how many editions the user owns.
 - Collection membership is private to the owner by default.
 
@@ -158,6 +159,7 @@ Recommended safeguards:
 - A user cannot submit another user's identifier to act on their behalf.
 - Public ranking exposes aggregates, not the identity or individual vote of each voter, unless a separate public-profile feature is approved.
 - Collection entries are private by default; public sharing is outside the baseline.
+- Collection CRUD must derive the owner from the authenticated principal and must not trust a client-supplied ApplicationUserId. Every read/update/delete must be scoped to that owner.
 - Catalog deletion/archival must not silently cascade-delete user data. Define a catalog archival policy and preserve referential integrity.
 - Title ratings apply only to Title types Album, Single and EP. Song ratings apply to canonical Songs in the V1 studio catalog.
 - Collection entries apply to eligible Artist-associated Title types; Album, Single and EP are explicitly included. Eligibility for additional TitleTypes is a catalog/product policy.
@@ -185,6 +187,8 @@ The ApplicationUser is local to Rockpedia and mapped from a validated Credential
 | RC-04 | Review/comment field | Exclude from first release | Proposed |
 | RC-05 | Collection target | Canonical Title for any eligible Artist-associated TitleType (Album, Single, EP at minimum) | Owner clarified; target recommendation updated |
 | RC-06 | Collection cardinality | One membership per user per eligible Title | Proposed |
+| RC-14 | Personal collection operations | Authenticated users can create, read, update and delete their own collection entries; no catalog write access | Owner-approved |
+| RC-15 | Collection entry metadata | Define user-maintained fields and validation rules | Open |
 | RC-07 | Physical copy inventory | Defer | Proposed |
 | RC-08 | Collection privacy | Private by default | Proposed |
 | RC-09 | Ranking formula and tie-break | Define separately | Open |
@@ -195,4 +199,4 @@ The ApplicationUser is local to Rockpedia and mapped from a validated Credential
 
 ## 8. Implementation gate
 
-The owner has approved the Title and Song rating targets/cardinalities and the 1–5 score range. Do not create EF entities, database constraints, migrations, endpoints or UI yet: vote update/removal lifecycle, ranking formulas, minimum-vote thresholds, tie-breaks, filters and other required product policies remain open. This proposal intentionally does not alter source data or claim that the legacy Release-based model is correct for the target product.
+The owner has approved the Title and Song rating targets/cardinalities and the 1–5 score range, and has confirmed authenticated user-owned CRUD for personal collection entries. Do not create EF entities, database constraints, migrations, endpoints or UI yet: vote update/removal lifecycle, ranking formulas, minimum-vote thresholds, tie-breaks, filters and other required product policies remain open. This proposal intentionally does not alter source data or claim that the legacy Release-based model is correct for the target product.

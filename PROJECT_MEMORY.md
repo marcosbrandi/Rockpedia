@@ -667,3 +667,21 @@ Source recheck for this decision:
 No application code, entities, EF mappings, migrations, API contracts/endpoints, UI or rating persistence were implemented. No database/schema decision beyond the approved domain identity/cardinality is implied.
 
 At the start of this documentation update, RockPedia `foundation/architecture` was at `4650b0d8e76710323c86ba98c63a122e36e21946`; the sequential documentation commits advanced it through `db416a8`, `384bf4c`, `90940db`, `e8cdb4b` and `b272fc9`. PR [#4](https://github.com/marcosbrandi/RockPedia/pull/4) remains Draft/open against `master`. No push-triggered workflow run was reported for the pre-memory documentation head `4650b0d8e76710323c86ba98c63a122e36e21946`; no CI pass is claimed for these documentation commits.
+
+
+## Owner decision — optional musical genre tags (2026-12-06)
+
+The owner confirmed that each canonical `Title` may have optional musical-genre tags and may carry one or more tags simultaneously. Examples include Hard Rock, Classic Rock, Heavy Metal, Krautrock and Progressive Rock. The target recommendation is a controlled, administrator-maintained `Genre` catalog and explicit many-to-many `TitleGenre` association. Tags classify the canonical Title, not its individual Release or TitleFormat editions. The vocabulary may include genres, subgenres and common style labels; it should not be a compile-time enum, arbitrary free text, exclusive classification or mandatory field.
+
+Song tagging was mentioned as a possibility but not confirmed. `SongGenre` is documented as a recommended independent many-to-many extension, pending owner decision. If adopted, Song tags do not inherit from Title tags and Title tags are not aggregated from Songs. Artist-level tagging, hierarchy, aliases, full taxonomy, filtering semantics and automatic classification remain open.
+
+Source lineage was rechecked against legacy Rockpedia `master` at `59385ba709e2c174f0254b5de54997b30b2c2c23`: `src/Rockpedia.Shared.Models/Enums/Genre.cs` (blob `96391dc70fce2d7dd1f233ab8c63ac2b6b8f86f6`) contains Rock, HeavyMetal, Punk, Alternative, Grunge, Progressive, Classic, Hard, Blues, Jazz and Other. The target design refines this coarse enum into a managed catalog. RockCatalog remains a people/calendar/research model without Title/Song genre relationships. The other owner-supplied reference branch heads were live-checked; no relevant genre implementation was identified in RockLib-V1, RockLibNew, RockLibV2 or AI-Gateway. Auth-Gateway memory and live branch were consulted; this does not change any shared identity/OIDC/BFF/session contract, so no Auth-Gateway update is required.
+
+Updated on `foundation/architecture` (documentation only):
+- `docs/architecture/genre-classification.md` — new detailed domain proposal.
+- `docs/architecture/domain-model.md` — Genre concept and Title/Song applicability.
+- `docs/architecture/domain-closure-proposal.md` — records Title as owner-confirmed and Song as open.
+- `docs/architecture/reference-project-assessment.md` — records legacy enum source lineage.
+- `README.md` — links the new domain document.
+
+No application code, EF entity, mapping, migration, API contract, endpoint, UI or intelligent-ingestion component was created. PR #4 remains Draft/open against `master`; no merge or deployment occurred. At task start the branch head was `f94988a3b6586697833eb71df8600b67906c00e6`; workflow #137 (run `47678877616`) had completed successfully on that exact prior SHA. The final documentation SHA and its own CI status must be verified before handoff.

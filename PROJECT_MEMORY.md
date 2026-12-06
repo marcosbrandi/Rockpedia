@@ -1272,3 +1272,16 @@ The owner approved the global search experience documented in `docs/architecture
 This is a product/navigation decision only. It does not authorize a specific search algorithm, database/index design, alias persistence model, API contract, route/component implementation or UI implementation. Existing role-based authorization remains unchanged; search does not grant catalog-edit permissions to ordinary users.
 
 The decision is documented on `foundation/architecture` in `docs/architecture/product-workflows.md`. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; its current `PROJECT_MEMORY.md` was consulted and no Auth-Gateway update is required. Reference-project context was checked against the existing assessment: RockLibNew/RockLibV2 navigation examples are scaffolds rather than a governing global-search pattern; the current owner-approved RockPedia workflow takes precedence. No reference repository was modified.
+
+
+## Owner decision — anonymous access and Auth-Gateway BFF from project start (2026-12-06)
+
+- Visitor is anonymous: no local account/profile/role is created for public browsing. Visitor access is read-only.
+- Authenticated ordinary users and Administrators use Auth-Gateway identity through a RockPedia-owned confidential BFF selected as the initial browser integration; no temporary public Blazor WASM OIDC client or parallel local password system.
+- Blazor WebAssembly receives no OAuth tokens. The BFF retains server-side token custody and establishes the RockPedia browser session. RockPedia maps validated `(iss, sub)` to its local ApplicationUser and owns local roles, permissions and user data.
+- The common MudBlazor application shell is shared. Admin sees applicable catalog CRUD/admin actions; User sees only ordinary-user actions (ratings, comments, personal collection and catalog-information reports); anonymous Visitor sees no write actions.
+- The MudBlazor template's upper-right user-administration icon is the admin-only entry point to user administration; it is distinct from Sign in/Register.
+- RockPedia provides Sign in and Register entry actions through the BFF/Auth-Gateway hosted flow. Public self-registration vs invitation/approval remains open and must be configured per RockPedia OIDC client; a Register entry point does not itself approve public registration.
+- Auth-Gateway's BFF public package/API and some protocol/session details remain Proposed. BFF architecture is selected for RockPedia, but package/API integration, real-browser Blazor, cookies/CSRF, client registration and end-to-end validation remain implementation gates.
+
+Documented on `foundation/architecture` in `docs/architecture/auth-gateway-integration-contract.md`, `docs/architecture/local-user-lifecycle.md` and `docs/architecture/product-workflows.md`. No code, schema, migration, package installation, OIDC client registration, endpoint or UI implementation was authorized. Auth-Gateway project memory was updated with the consumer-side selection; its package/API proposals remain unchanged.

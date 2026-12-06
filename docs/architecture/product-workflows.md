@@ -323,14 +323,14 @@ These workflows describe the intended domain behavior. They do not imply that Pe
 
 ## 8. Format-specific catalog navigation
 
-The owner clarified that a Song may belong to only one Format of a given Title. The canonical Song itself remains reusable across different Titles.
+The owner clarified that a Song may belong to only one Format of a given Title. This is a unique Title + Song membership rule; the canonical Song itself remains reusable across different Titles.
 
 The target navigation is therefore:
 
 - Artist Discography lists canonical Titles, not a separate entry for each Format or Release.
 - Title detail exposes its available TitleFormats.
-- A selected TitleFormat shows the Songs associated with that format and the concrete Releases available in it.
+- A selected TitleFormat shows the Songs associated with that format and the concrete Releases available in it. The format-level Song set is the union of Songs represented by its known Releases; a Song need not appear on every edition. An edition-exclusive bonus Song is shown in the Track list only for the Releases that contain it.
 - A selected Release shows its own Track list, which is authoritative for that edition.
 - Person Discography follows TitleCredit and SongCredit through Song → TitleFormatSong → Title and returns distinct Titles.
 
-The previous Title-wide `TitleSong` relationship is superseded by the proposed `TitleFormatSong` relationship. This is a domain-model refinement, not an application implementation. See [Title, Format, Song and Release tracklist model](title-format-song-model.md). The default sequence, repeated Song occurrence and edition-exclusive bonus-track policies remain open before schema design.
+The previous Title-wide `TitleSong` relationship is superseded by the proposed `TitleFormatSong` relationship. This is a domain-model refinement, not an application implementation. See [Title, Format, Song and Release tracklist model](title-format-song-model.md). No default sequence is recommended on TitleFormatSong in V1; Release Tracks define order. The same Song may have multiple Track occurrences on one Release if the edition repeats it. Exact track-position constraints remain open before schema design.

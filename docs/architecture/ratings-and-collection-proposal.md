@@ -79,7 +79,7 @@ Recommended initial rule:
 - A user may update their score; update replaces the current score.
 - Score is an integer in the inclusive range 1–5.
 - Deleting a user's rating removes their contribution from the current aggregate.
-- No written review, comment or moderation workflow in the first release.
+- No review/comment text is stored on the Rating record. Public community comments are a separate owner-approved capability; moderation policy remains open.
 - The API derives the user identity from the validated Credentials (iss, sub) mapping; never accept an authoritative user ID from the request body.
 - The public aggregate should expose at least vote count and average score. Ranking tie-break and minimum-vote rules remain separate product decisions.
 
@@ -198,7 +198,7 @@ The ApplicationUser is local to Rockpedia and mapped from a validated Credential
 | RC-01 | Rating target | Canonical Title; one current rating per `(ApplicationUserId, TitleId)`, independent of Format and Release edition | Owner-approved |
 | RC-02 | Title rating cardinality | One current rating per user per Title | Owner-approved |
 | RC-03 | Rating score | Integer 1–5 | Baseline |
-| RC-04 | Review/comment field | Exclude from first release | Proposed |
+| RC-04 | Text on Rating | No review/comment text is stored in Rating; public comments are a separate capability | Owner-approved separation |
 | RC-05 | Collection target | Canonical Title for any eligible Artist-associated TitleType (Album, Single, EP at minimum) | Owner clarified; target recommendation updated |
 | RC-06 | Collection cardinality | One membership per user per eligible Title | Proposed |
 | RC-14 | Personal collection operations | Authenticated users can create, read, update and delete their own collection entries; no catalog write access | Owner-approved |

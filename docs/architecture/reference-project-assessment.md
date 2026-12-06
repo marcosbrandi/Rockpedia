@@ -250,3 +250,12 @@ The focused review of RockLib-V1 and RockCatalog supports the following RockPedi
 - No Person, membership, Role or credit persistence was implemented in either source comparison or RockPedia as part of this review.
 
 This is a design recommendation, not an approved schema. See [Person, Artist Membership, Line-ups, Roles and Credits](artist-membership-and-credits.md).
+
+
+### 6.9 Owner clarification — intelligent ingestion sequencing (2026-12-06)
+
+The owner subsequently clarified the delivery sequence for the intelligent-ingestion direction described in section 6.8. The strategic direction remains accepted, but implementation is deferred until the product/domain model, database and application architecture, UI and conventional CRUD operations are complete and the application is operational for CRUD.
+
+The required order is: close the domain; define persistence, API/contracts and technical architecture; define UI/workflows; implement and validate conventional CRUD; then design and implement criteria-driven intelligent ingestion using RockCatalog as the principal conceptual reference.
+
+This later clarification supersedes any interpretation of section 6.8 as authorization to implement ingestion before CRUD is operational. Until that future phase, no ingestion entities, migrations, endpoints, agents, queues, proposal stores or UI should be introduced, and the core schema must not be constrained by speculative ingestion mechanics. RockCatalog remains mandatory reference material for that future design, not a reason to start the capability now.

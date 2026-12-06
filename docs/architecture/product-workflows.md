@@ -170,6 +170,19 @@ The following distinctions must remain explicit:
 
 **Open:** exact credit roles, which catalog objects accept credits, how collaborations and compilations work, and whether Song needs a separate Recording concept. See [Artist Membership and Musical Credits](artist-membership-and-credits.md) for the detailed relational design proposal and [Title, Release, Song and Recording](title-release-song-recording.md) for the catalog identity and versioning alternatives.
 
+## 4A. Catalog search, Genre filters and ranking
+
+The owner requested composable catalog queries by one or more Genres and/or ranking order, plus three independent Top 10 lists on the home Dashboard: Artists, Titles and Songs. The detailed query model is documented in [Catalog search, Genre filters and rankings](catalog-search-and-rankings.md).
+
+- A query may filter by Genre without ranking, rank an unfiltered set, or combine Genre and other supported filters with a ranking metric.
+- Title Genre filtering uses the owner-approved TitleGenre association. Artist filtering by Genre is contextual through matching Titles. Until SongGenre is approved, Song Genre filtering is contextual through Titles containing the Song; it must not be represented as intrinsic Song classification.
+- The Dashboard must show separate Top 10 Artists, Top 10 Titles and Top 10 Songs lists. Each is a server-side query/read model, links to detail, and supports drill-down preserving filters and ranking context.
+- Title and Song rankings can use their owner-approved canonical rating identities, but ranking formula, minimum votes and tie-break remain open.
+- Artist ranking metric remains open. No direct Artist rating or ArtistRating model is approved. A possible derived score from associated Title ratings must be explicitly defined before use.
+- Multiple selected Genre semantics (OR/AND) remain open.
+
+This is a product/query capability definition only; no query endpoint, ranking persistence, cache or UI is implemented.
+
 ## 5. Dashboard and drill-down workflow
 
 **Baseline**

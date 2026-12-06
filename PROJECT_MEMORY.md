@@ -462,3 +462,5 @@ Updated on `foundation/architecture`:
 - `PROJECT_MEMORY.md`
 
 Documentation only. No schema, entity, migration, API endpoint, UI, CRUD or intelligent-ingestion implementation was created. No Auth-Gateway contract or behavior changed, so no Auth-Gateway document or memory update was required. Legacy Rockpedia's TitleSong/Track distinction, RockLib-V1 Person, RockLibV2 Vertical Slice handler structure and RockCatalog's lack of discography/Songbook relationships were rechecked as reference context; no reference repository was modified.
+
+Final documentation correction: `docs/architecture/domain-model.md` was reflowed in commit `c351860ff3a6757157ab7835acbf5f95ff21f60d` to ensure the Line-up Songbook semantics are represented as normal Markdown list items. The immediately preceding exact-SHA PR workflow #95 for `b3e5e74f802f30564cd3c13eacf834f015f0cfc4` was queued; no successful CI result is claimed for this documentation update.

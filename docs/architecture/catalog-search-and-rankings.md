@@ -1,6 +1,6 @@
 # Catalog search, genre filters and rankings
 
-**Status:** Genre-based catalog queries and the three Dashboard Top 10 lists are owner-requested capabilities. The owner has approved arithmetic average of assigned ratings as the ranking criterion for Artists, Titles and Songs, and requires the contributing vote count to be displayed. Minimum-vote eligibility, tie-breaking and some filter semantics remain open. This is a domain/query design proposal, not implementation authorization.
+**Status:** Genre-based catalog queries and the three Dashboard Top 10 lists are owner-requested capabilities. The owner has approved arithmetic average of assigned ratings as the ranking criterion for Artists, Titles and Songs, requires the contributing vote count to be displayed, and approved multi-Genre OR/AND semantics with OR as the default. Minimum-vote eligibility, tie-breaking and applicability of some other filter dimensions remain open. This is a domain/query design proposal, not implementation authorization.
 
 ## 1. Catalog queries and rankings
 

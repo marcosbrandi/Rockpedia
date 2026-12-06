@@ -73,9 +73,9 @@ This is a recommendation, not an owner-approved schema. Exact fields, provenance
 
 The owner wants future Discography queries to list Titles for an Artist, Person or Line-up. Artist and Person paths are clear:
 - Artist → Title through the primary Artist relationship;
-- Person → Title through TitleCredit or through SongCredit → Song → TitleSong.
+- Person → Title through TitleCredit or through SongCredit → Song → TitleFormatSong → Title.
 
-A persisted Title–Line-up association is therefore likely needed for Line-up Discography, but its cardinality is still open: one selected Line-up per Title, or multiple Line-ups associated with a Title. Do not assume this relationship or add a foreign key until the product rule is confirmed. The initial-template selection can work independently from a permanent historical association.
+A persisted Title–Line-up association is required for Line-up Discography. The current recommendation is many-to-many because one Title may span multiple historical formations. This remains a proposal pending owner confirmation; the initial-template selection is a separate interaction and does not itself create a permanent historical association.
 
 ## 3. Role is a reusable definition, not a global Person attribute
 
@@ -161,7 +161,7 @@ A Song can appear in more than one Title (for example, an Album and a Single). B
 Discography is a query/read model, not necessarily a persisted domain entity.
 
 - **Artist Discography:** Titles whose primary Artist is that Artist.
-- **Person Discography:** distinct Titles with a TitleCredit for the Person, plus Titles containing a Song with a SongCredit for the Person through TitleSong.
+- **Person Discography:** distinct Titles with a TitleCredit for the Person, plus Titles containing a Song with a SongCredit for the Person through TitleFormatSong.
 - **Line-up Discography:** Titles connected through a future explicit Title–Line-up association; the association cardinality remains open.
 
 Queries must return distinct Titles when the same Person has both a TitleCredit and SongCredits on Songs appearing in that Title, or when the same Song appears in multiple Title relationships.

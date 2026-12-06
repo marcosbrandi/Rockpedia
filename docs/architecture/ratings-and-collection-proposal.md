@@ -239,3 +239,16 @@ When the Artist ranking is filtered by Genre, include only votes belonging to Ti
 
 
 Public community comments, comment reports and reports of potentially incorrect catalog information are separate from numeric Ratings and personal collection observations. Their current relational design proposal is documented in [Community Comments and Catalog Reports](community-comments-and-catalog-reports.md); no Rating review-text field is reintroduced.
+
+
+## 10. Configurable ranking eligibility and administrative preview — owner-approved capability
+
+The owner approved a configurable minimum-vote policy for the Artist, Title and Song Top 10 lists. The policy must consider both the number of registered RockPedia users and the global volume of current votes. The global vote total is the sum of current ratings on canonical Titles and canonical Songs; it excludes rating-history events, comments, reports and collection entries. It is a RockPedia-local community measure, not a count of all identities in Auth-Gateway.
+
+The policy is managed by Administrators in **Administration → Settings → Rankings** through ordered tiers. Each tier specifies minimum registered users, minimum global current votes and the minimum VoteCount required for an individual ranked item. Both community thresholds must be met for a tier to apply; the highest qualifying tier determines the item threshold. Exact tier boundaries and values remain open. A list may contain fewer than ten items if fewer than ten meet the threshold; the system must not relax the threshold automatically.
+
+The item VoteCount is always the exact population contributing to AverageScore. For Artist, it is the pooled current Title-rating count across eligible Titles after active filters; for Title and Song it is the corresponding canonical item's current rating count. Song ratings do not contribute to Artist ranking.
+
+The Rankings Settings page must provide an unsaved-configuration preview of all three Top 10 lists. It must use the same server-side query/read-model logic and ranking rules as public results; show unrounded ordering, AverageScore and VoteCount; explain the active threshold and excluded-item counts; and compare saved/current results with proposed results, including additions, removals and position changes. Editing settings and previewing must not persist anything or mutate ratings/public rankings. Only explicit Save Settings persists the new configuration. Exact tie-break policy remains open.
+
+This is a product/workflow requirement only. It does not authorize Settings entities, schema, migrations, API endpoints, ranking implementation or UI before the normal architecture and implementation gates.

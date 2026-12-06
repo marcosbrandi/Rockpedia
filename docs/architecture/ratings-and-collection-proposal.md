@@ -224,7 +224,7 @@ The owner has approved the Title and Song rating targets/cardinalities and the 1
 
 ## 9. Dashboard Top 10 rankings and Artist ranking boundary
 
-The owner requested three separate Top 10 Dashboard lists: Artists, Titles and Songs. Title and Song rankings use their already approved canonical rating targets and one-current-rating-per-user cardinalities. The ranking formula, minimum-vote eligibility and tie-breaks remain open and must be defined before implementation.
+The owner requested three separate Top 10 Dashboard lists: Artists, Titles and Songs. Title and Song rankings use their already approved canonical rating targets and one-current-rating-per-user cardinalities. The arithmetic-average ranking metric, configurable two-indicator minimum-vote policy and deterministic tie-break order are owner-approved; exact threshold tier values remain open.
 
 No Artist rating target or ArtistRating model has been approved. The Top 10 Artists capability is required, but its metric remains open. A derived Artist score from its associated Title ratings is a candidate only; it must define treatment of catalog size, unrated Titles, vote volume and minimum evidence. Do not reinterpret Title ratings as direct Artist ratings.
 
@@ -235,7 +235,7 @@ Rankings may be combined with Genre and other catalog filters. Genre query seman
 
 There is no direct Artist rating in the approved rating model. The owner has approved arithmetic average as the criterion for the Top 10 Artists list. Calculate it as the pooled arithmetic mean of all current Title-rating records across the Artist's eligible Titles; do not average the per-Title averages equally. Display `VoteCount` as the total number of Title-rating records contributing to the Artist average. Titles with no votes contribute neither score nor count, and Song ratings do not contribute to Artist ranking. This remains an aggregate of ratings assigned to Titles, not a direct Artist vote or an `ArtistRating` entity.
 
-When the Artist ranking is filtered by Genre, include only votes belonging to Titles matching the selected Genre filter in both the average and VoteCount. Without a Genre filter, include all eligible rated Titles of the Artist. Minimum-vote eligibility and tie-breaking remain open.
+When the Artist ranking is filtered by Genre, include only votes belonging to Titles matching the selected Genre filter in both the average and VoteCount. Without a Genre filter, include all eligible rated Titles of the Artist. The configurable minimum-vote policy is owner-approved; exact tier values remain open. The tie-break order is owner-approved: unrounded AverageScore descending, VoteCount descending, case-insensitive canonical display name ascending, then stable unique ID ascending.
 
 
 Public community comments, comment reports and reports of potentially incorrect catalog information are separate from numeric Ratings and personal collection observations. Their current relational design proposal is documented in [Community Comments and Catalog Reports](community-comments-and-catalog-reports.md); no Rating review-text field is reintroduced.
@@ -249,6 +249,6 @@ The policy is managed by Administrators in **Administration → Settings → Ran
 
 The item VoteCount is always the exact population contributing to AverageScore. For Artist, it is the pooled current Title-rating count across eligible Titles after active filters; for Title and Song it is the corresponding canonical item's current rating count. Song ratings do not contribute to Artist ranking.
 
-The Rankings Settings page must provide an unsaved-configuration preview of all three Top 10 lists. It must use the same server-side query/read-model logic and ranking rules as public results; show unrounded ordering, AverageScore and VoteCount; explain the active threshold and excluded-item counts; and compare saved/current results with proposed results, including additions, removals and position changes. Editing settings and previewing must not persist anything or mutate ratings/public rankings. Only explicit Save Settings persists the new configuration. Exact tie-break policy remains open.
+The Rankings Settings page must provide an unsaved-configuration preview of all three Top 10 lists. It must use the same server-side query/read-model logic and ranking rules as public results; show unrounded ordering, AverageScore and VoteCount; explain the active threshold and excluded-item counts; and compare saved/current results with proposed results, including additions, removals and position changes. Editing settings and previewing must not persist anything or mutate ratings/public rankings. Only explicit Save Settings persists the new configuration. The tie-break policy is owner-approved: unrounded AverageScore descending, VoteCount descending, case-insensitive canonical display name ascending, then stable unique ID ascending.
 
 This is a product/workflow requirement only. It does not authorize Settings entities, schema, migrations, API endpoints, ranking implementation or UI before the normal architecture and implementation gates.

@@ -11,6 +11,7 @@ The accepted target is documented in [Target architecture](docs/architecture/tar
 - PostgreSQL with Entity Framework Core.
 - Blazor WebAssembly.
 - MudBlazor as the UI component standard.
+- An expandable, filterable statistics dashboard as the home page, with drill-down to catalog records.
 - Clean Architecture dependency boundaries and vertical slices.
 - Auth-Gateway as the external identity platform.
 - No custom JavaScript by default.

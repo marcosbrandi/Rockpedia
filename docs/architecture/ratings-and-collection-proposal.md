@@ -200,3 +200,12 @@ The ApplicationUser is local to Rockpedia and mapped from a validated Credential
 ## 8. Implementation gate
 
 The owner has approved the Title and Song rating targets/cardinalities and the 1–5 score range, authenticated user-owned collection CRUD, and an optional user-authored Observations/Comments text field on each collection entry maintained through Update. Do not create EF entities, database constraints, migrations, endpoints or UI yet: vote update/removal lifecycle, ranking formulas, minimum-vote thresholds, tie-breaks, filters and remaining collection-field validation details still require definition. This proposal intentionally does not alter source data or claim that the legacy Release-based model is correct for the target product.
+
+
+## 9. Dashboard Top 10 rankings and Artist ranking boundary
+
+The owner requested three separate Top 10 Dashboard lists: Artists, Titles and Songs. Title and Song rankings use their already approved canonical rating targets and one-current-rating-per-user cardinalities. The ranking formula, minimum-vote eligibility and tie-breaks remain open and must be defined before implementation.
+
+No Artist rating target or ArtistRating model has been approved. The Top 10 Artists capability is required, but its metric remains open. A derived Artist score from its associated Title ratings is a candidate only; it must define treatment of catalog size, unrated Titles, vote volume and minimum evidence. Do not reinterpret Title ratings as direct Artist ratings.
+
+Rankings may be combined with Genre and other catalog filters. Genre query semantics and the detailed read-model approach are documented in [Catalog search, Genre filters and rankings](catalog-search-and-rankings.md). No persisted ranking table or denormalized score is approved.

@@ -387,3 +387,53 @@ Further domain analysis clarified the exact integrity boundary: uniqueness is `(
 `TitleFormatSong` is a format-level catalog membership, not a promise that every Release of that format contains the Song. The association exists if the Song appears in at least one known Release of that TitleFormat. An edition-exclusive bonus track is represented by a TitleFormatSong association and Track rows only on the concrete Releases that contain it. V1 should not store a default sequence on TitleFormatSong; concrete Release Track rows define order. A repeated occurrence of a Song on one Release is represented by multiple Track rows referencing the same TitleFormatSong, subject to Release track-position uniqueness.
 
 The detailed document now reflects these refined semantics. The remaining open work is exact composite key/FK design and Track position constraints, not the owner-defined membership rule or bonus-track behavior.
+
+
+## Discography and Songbook query design — 2026-12-06
+
+The owner confirmed a product query named **Songbook** that lists Songs for each Artist or Person. This is complementary to **Discography**, which lists Titles for Artist, Person and Line-up. Both are read-only query projections, not persisted entities.
+
+New design document: `docs/architecture/discography-and-songbook.md`. Updated:
+- `docs/architecture/domain-model.md` (section 15)
+- `docs/architecture/product-workflows.md` (section 9 and corrected Person Discography traversal to TitleFormatSong)
+- `README.md` (architecture document index)
+
+### Songbook semantics
+
+Owner-defined capability:
+- Artist Songbook exists and lists the Artist's Songs.
+- Person Songbook exists and lists the Person's Songs.
+- The name **Songbook** is accepted as the product term.
+
+Recommended V1 membership semantics (documented as proposed where not explicitly specified):
+- **Artist Songbook:** distinct canonical Songs that appear in any TitleFormat of a Title owned by that Artist, traversing Artist → Title → TitleFormat → TitleFormatSong → Song. The same Song appears once in the result even if it occurs in an Album and Single, multiple Formats or multiple Releases. The associated Titles/Artist context should remain visible. This does not claim authorship or ownership.
+- **Person Songbook:** distinct canonical Songs with at least one explicit SongCredit for that Person, exposing all credited Roles. A TitleCredit alone does not imply participation in every Song on the Title and therefore does not automatically add those Songs to Person Songbook.
+- Person Discography remains broader: distinct Titles reached through either TitleCredit or SongCredit.
+- Optional Person.ArtistId does not implicitly union the individual Artist Songbook into Person Songbook; Person and Artist remain distinct identities.
+- Songbook deduplicates canonical Song identities, not Track occurrences. Track occurrences and edition contexts remain visible as related details.
+- Artist and Person Songbook are separate Application Vertical Slices because their membership rules differ. Infrastructure uses focused server-side EF projections; do not materialize the whole catalog, add a generic Songbook repository, persist a Songbook table, or create a project solely for this capability.
+- Proposed endpoint shapes are `GET /api/artists/{artistId}/songbook` and `GET /api/people/{personId}/songbook`; routes/contracts, filters, sorting and paging are not approved and remain for API/UI design.
+
+### Reference source check
+
+Legacy Rockpedia source was rechecked live:
+- `TitleSong(TitleId, SongId, TrackNumber, Notes)` joins a Title to a Song and is Title-wide.
+- `Track(ReleaseId, SongId, TrackNumber, Notes)` records edition placement.
+- Legacy `Song` navigates to TitleSongs and Tracks; legacy Artist navigates to Titles.
+This confirms the source has the beginnings of an Artist Songbook query via TitleSong → Title → Artist, but no Person/SongCredit Songbook semantics. The current target refines the association to TitleFormatSong to honor format-specific membership.
+
+RockCatalog was also rechecked: its Person/Artist membership and global PersonRole entities have no Song/Title catalog relationship and therefore do not provide a Songbook implementation. Its future intelligent-ingestion concepts remain deferred until after conventional CRUD is operational.
+
+### Architecture and delivery boundary
+
+The Songbook capability must follow the already owner-confirmed **Clean Architecture + Vertical Slices** rule. This task changed documentation only: no code, entity, EF mapping, migration, API endpoint, UI, CRUD or ingestion infrastructure was created.
+
+No Auth-Gateway contract or identity behavior changed. Auth-Gateway memory was consulted at blob `91cc660bc0328778c2229fcf61ad5d3e6f2a616a`; live `foundation/identity-architecture` remained `ea3e6c80eeb9a011cbe852404667917de5b9d030` and live `poc/openiddict-dotnet11` remained `1d302509c5e69659e1092ddd7f514bb27d3dec29` at the preflight recheck.
+
+### Exact branch/PR/CI closeout before this memory update
+
+- RockPedia `foundation/architecture` head before this memory update: `b1e5061a2acd7fbcee4db8b1034eed929cbf59a0`.
+- PR #4 remains Draft/open against `master`; merged=false.
+- Workflow #83 on earlier exact SHA `33f6630edd02b556f86f339af2c5a4269029b4bb` completed successfully. It does not validate the subsequent Songbook commits.
+- Workflow on exact SHA `b1e5061a2acd7fbcee4db8b1034eed929cbf59a0` was queued/in progress at closeout (run #47663556084); no pass is claimed.
+- RockPedia `master`/`main` remain at `59385ba709e2c174f0254b5de54997b30b2c2c23`; Copilot branches remain separate and unreconciled.

@@ -313,7 +313,7 @@ The owner requested composable catalog queries that can filter by one or more Ge
 - Dashboard Top 10 lists are separate server-side read models for Artist, Title and Song, with drill-down preserving filter and ranking context.
 - Title and Song ranking identities are their approved canonical rating targets; formulas, minimum votes and tie-breaks remain open.
 - Artist Top 10 is required, but its metric remains open. No ArtistRating/direct Artist vote is approved. A derived score from Title ratings is only a candidate pending definition.
-- Multi-Genre OR/AND semantics remain open.
+- Multi-Genre query semantics are owner-confirmed: support OR and AND, with OR as the default.
 
 No ranking entity/table, query endpoint, cache, EF mapping, migration or UI is created by this documentation update.
 

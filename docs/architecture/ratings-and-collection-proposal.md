@@ -4,16 +4,16 @@
 **Date:** 2026-12-04  
 **Authority:** the owner-defined Rockpedia product baseline in [Product Concept Assessment](product-concept-assessment.md).
 
-This document isolates two independent user-facing concepts: public voting and a private personal album collection. The recommendations below are not accepted until explicitly approved.
+This document isolates two independent user-facing concepts: public voting and a private personal catalog/collection. The recommendations below are not accepted until explicitly approved.
 
 ## 1. Product baseline (already accepted)
 
 - Registered users may rate encyclopedia Albums, Singles and EPs with an integer score from 1 to 5.
 - Those votes contribute to a public ranking.
-- Registered users may mark an encyclopedia Album as part of their personal collection.
+- Registered users may add an eligible encyclopedia Title associated with an Artist to their personal collection, including Albums, Singles and EPs.
 - Rating and collection membership are independent: neither operation implies the other.
 - Ordinary users do not create or edit encyclopedia records.
-- The current baseline describes a collection of Albums; it does not require collection entries for Singles or EPs.
+- Owner clarification: collection is not restricted to Albums. It supports any eligible Artist-associated TitleType, explicitly including Album, Single and EP.
 - The baseline does not include reviews, comments or written user contributions. The legacy optional Review field is not sufficient reason to carry reviews into the new product.
 
 ## 2. The identity question: Title or Release?
@@ -95,17 +95,17 @@ These affect presentation and ranking queries, but do not require changing the p
 
 ## 4. Personal collection: Title or Release?
 
-### Option A — a simple saved Album list (recommended)
+### Option A — a personal catalog of canonical Titles (recommended)
 
-One collection membership per (ApplicationUserId, AlbumTitleId).
+One collection membership per (ApplicationUserId, TitleId), for any eligible Artist-associated TitleType.
 
-- CollectionEntry references the canonical Album Title.
+- CollectionEntry references the canonical Title, not a concrete Release/edition.
 - The user can add or remove an album.
 - No format, condition, location, notes or copy count in the first release.
 - The same album is listed once, regardless of how many editions the user owns.
 - Collection membership is private to the owner by default.
 
-This directly matches “mark an album as part of their personal collection”.
+This supports collecting an Artist's works across different catalog types while avoiding edition-level physical inventory.
 
 ### Option B — collection of concrete Releases
 
@@ -125,7 +125,7 @@ This is a substantially larger product capability and should not be inferred fro
 
 ### Recommendation
 
-Choose **Option A** for the first release. It is a simple private list of canonical Album Titles. Do not carry legacy Format, Condition and Notes fields into the new model without an explicit requirement.
+Choose **Option A** for the first release. It is a private list of canonical Titles associated with Artists, including Albums, Singles and EPs (and other TitleTypes explicitly enabled by the catalog policy). Do not carry legacy Format, Condition and Notes fields into the new model without an explicit requirement.
 
 ## 5. Privacy, authorization and lifecycle
 
@@ -136,7 +136,7 @@ Recommended safeguards:
 - Collection entries are private by default; public sharing is outside the baseline.
 - Catalog deletion/archival must not silently cascade-delete user data. Define a catalog archival policy and preserve referential integrity.
 - Ratings apply only to Title types Album, Single and EP.
-- Collection entries apply only to Title type Album.
+- Collection entries apply to eligible Artist-associated Title types; Album, Single and EP are explicitly included. Eligibility for additional TitleTypes is a catalog/product policy.
 - Enforce invariants in the Application/domain layer and database constraints where applicable; UI controls are not security boundaries.
 
 ## 6. Proposed conceptual model
@@ -144,8 +144,8 @@ Recommended safeguards:
     ApplicationUser
       ├── Rating (0..1 per eligible Title)
       │     └── Title (Album | Single | EP)
-      └── CollectionEntry (0..1 per Album Title)
-            └── Title (Album)
+      └── CollectionEntry (0..1 per eligible Title)
+            └── Title (Album | Single | EP | other eligible type)
 
 The ApplicationUser is local to Rockpedia and mapped from a validated Credentials (iss, sub) identity. Credentials does not own catalog ratings or collections.
 
@@ -157,8 +157,8 @@ The ApplicationUser is local to Rockpedia and mapped from a validated Credential
 | RC-02 | Rating cardinality | One current rating per user per Title | Proposed |
 | RC-03 | Rating score | Integer 1–5 | Baseline |
 | RC-04 | Review/comment field | Exclude from first release | Proposed |
-| RC-05 | Collection target | Canonical Album Title | Proposed |
-| RC-06 | Collection cardinality | One membership per user per Album Title | Proposed |
+| RC-05 | Collection target | Canonical Title for any eligible Artist-associated TitleType (Album, Single, EP at minimum) | Owner clarified; target recommendation updated |
+| RC-06 | Collection cardinality | One membership per user per eligible Title | Proposed |
 | RC-07 | Physical copy inventory | Defer | Proposed |
 | RC-08 | Collection privacy | Private by default | Proposed |
 | RC-09 | Ranking formula and tie-break | Define separately | Open |

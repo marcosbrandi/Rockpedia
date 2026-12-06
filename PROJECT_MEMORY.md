@@ -1011,3 +1011,10 @@ Branch-local closeout before this memory update:
 - PR #4 remains Draft/open against master; no merge.
 - No workflow run was returned for the prior exact head. The current documentation changes likewise require exact-SHA CI evidence; do not reuse earlier passing workflow results as validation.
 - No schema, migration, API, UI, ranking implementation or ingestion component was created.
+
+
+Final verification for Genre multi-select decision:
+- RockPedia `foundation/architecture` head immediately before this memory closeout: `48d47c64d8020cc851472469b27ebb2b41139f26`.
+- PR #4 remains Draft/open against `master`, and its head matched that SHA.
+- No GitHub workflow run was returned for that exact SHA. Documentation consistency was checked by re-fetching the changed files; CI remains unverified for this head.
+- The domain-closure Genre section title was reconciled to show both Title and Song tagging as confirmed. `docs/architecture/catalog-search-and-rankings.md` status now records OR/AND as approved with OR default.

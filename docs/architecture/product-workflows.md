@@ -340,9 +340,11 @@ The previous Title-wide `TitleSong` relationship is superseded by the proposed `
 
 Songbook is a distinct catalog read view alongside Discography:
 - **Artist Songbook** lists distinct canonical Songs appearing in any TitleFormat of the Artist's Titles.
-- **Person Songbook** lists distinct canonical Songs for which the Person has an explicit SongCredit, including the credited Roles.
+- **Person Songbook** is currently recommended to list distinct canonical Songs with an explicit SongCredit for the Person, including credited Roles. This rule remains pending owner confirmation.
+- **Line-up Songbook** lists distinct canonical Songs appearing in any TitleFormat of Titles explicitly associated with that Line-up. It is not the union of the members' Person Songbooks.
 - A Song is listed once even when it appears in multiple Titles, Formats or Releases; its Title/Artist appearances are shown as context.
-- A TitleCredit alone does not add every Song from that Title to the Person Songbook. It remains sufficient for Person Discography.
+- Under the current Person Songbook recommendation, a TitleCredit alone does not add every Song from that Title to the Person Songbook; it remains sufficient for Person Discography.
 - The optional Person.ArtistId link does not automatically union the individual Artist Songbook into the Person Songbook.
+- The explicit Title–Line-up association is required for both Line-up Discography and Line-up Songbook; its cardinality and lifecycle remain open.
 
 These definitions are query semantics, not new persisted entities. See [Discography and Songbook](discography-and-songbook.md) for the detailed read-model and Vertical Slice proposal. Exact filtering, sorting, paging and response contracts remain part of later UI/API design.

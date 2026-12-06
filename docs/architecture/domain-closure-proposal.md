@@ -150,3 +150,23 @@ Domain design can move to EF Core entity/mapping design when:
 7. No unresolved choice would force a known destructive or high-cost schema redesign.
 
 Until then, keep the foundation PR as documentation-only and do not generate migrations.
+
+## 12. Owner-confirmed first-version studio catalog boundary (2026-12-06)
+
+**Accepted by the product owner.** This decision is authoritative over conflicting alternatives elsewhere in this proposal.
+
+The first version is an encyclopedia of Artists and their studio-recorded works. Studio Albums, Singles, EPs and other supported studio TitleTypes are included. Live recordings and live releases are explicitly deferred to a possible future version.
+
+V1 catalog relationships:
+- `Title` identifies the canonical studio catalog item and has a TitleType.
+- `TitleFormat` identifies a medium/format in which the Title is available; format is distinct from TitleType.
+- `Release` identifies a concrete publication/edition of a Title/format.
+- `Song` is the canonical song identity; it can appear in multiple Titles.
+- `TitleSong` is the canonical/default song sequence for a Title.
+- `Track` identifies a Song's placement in a concrete Release.
+- No independent `Recording` entity is part of V1.
+- `TitleCredit` represents general Person/Role participation in a Title; `SongCredit` represents Person/Role participation specific to a Song. The two levels are independent and are not copied into each other automatically.
+
+A Line-up is an Artist formation record that supports historical lookup and can be selected as an initial template when creating a Title/Songs. Its members and Roles are suggestions only; administrators can remove, change or supplement them. Line-up membership does not automatically create Title or Song credits.
+
+The absence of Recording is a deliberate V1 simplification. If future scope adds live recordings, alternate takes, remixes or distinct re-recordings, introduce and design that extension before cataloging those distinctions. This approval does not close the full Role taxonomy, multi-Artist collaboration rules, rating policy, genre, dates or lifecycle decisions.

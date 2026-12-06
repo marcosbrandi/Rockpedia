@@ -46,6 +46,32 @@ This clarification has been applied to:
 The previous Albums-only language is superseded. Rating target/formula and other domain decisions remain open. No EF Core entities, migrations, endpoints or UI were created. The foundation PR remains documentation-only.
 
 
+
+
+## Owner decision — first-version studio catalog scope (2026-12-06)
+
+The product owner explicitly approved the first-version domain scope: Rockpedia V1 is an encyclopedia of Artists and their works recorded in studio. Studio Albums, Singles, EPs and other supported studio TitleTypes are in scope. Live recordings and live releases are deferred to a possible future version.
+
+Accepted V1 modeling consequences:
+- No independent `Recording` entity in V1.
+- `Song` is the canonical song identity; `Track` associates a Song with a concrete Release and carries edition-specific placement/metadata.
+- `TitleCredit` records general Person/Role participation in a Title.
+- `SongCredit` records Person/Role participation specific to a Song. The two levels are independent; neither is automatically copied into the other.
+- SongCredit attaches directly to Song in V1 and does not distinguish alternate performances of the same Song.
+- A future Recording/versioning extension is deferred until live material, alternate takes, remixes or other distinct recorded performances become product scope.
+- Line-up is both a historical Artist formation and an editable initial template for creating Titles/Songs. Suggested People/Roles are not definitive credits and are never applied automatically.
+- A future Discography query/view can list Titles related to Artist, Person or Line-up; it can be a projection over relationships rather than a persisted entity.
+
+This decision and its consequences were documented on `foundation/architecture` in:
+- `docs/architecture/product-concept-assessment.md`
+- `docs/architecture/domain-model.md`
+- `docs/architecture/title-release-song-recording.md`
+- `docs/architecture/domain-closure-proposal.md`
+- `docs/architecture/artist-membership-and-credits.md`
+- `docs/architecture/product-workflows.md`
+
+Remaining open: exact Role taxonomy and required fields, detailed membership history, multi-Artist/collaboration rules, rating target/formula, genre taxonomy, date precision, provenance depth and catalog deletion/archive policy. Documentation only; no EF entities, migrations, endpoints or UI were created. The foundation PR remains Draft/open.
+
 ## Product and responsibility
 
 Rockpedia is an encyclopedia and catalog of rock music. Its baseline product scope includes artists, people, albums/titles, songs, releases, credits and memberships, plus public browsing, ratings, personal collections and administrator-managed catalog data.
@@ -121,7 +147,7 @@ The architecture branch and PR #4 review description identify these decisions as
 - Whether ratings target canonical `Title` or concrete `Release`.
 - Personal collection membership: owner clarified canonical Title, including eligible Artist-associated Album, Single and EP (not Albums only); other TitleTypes require an explicit eligibility rule.
 - Rating formula, tie-break, minimum-vote policy and rating history.
-- Minimum Person membership/credit scope and whether Recording is needed in the first release.
+- Exact Person membership/credit roles and metadata; Recording is explicitly deferred from V1 under the approved studio-only scope.
 - Dashboard metric definitions and drill-down dimensions.
 - Complete lifecycle for the optional Person-to-individual-Artist relationship (associate existing, unlink, replace, rename and delete).
 - Production Auth-Gateway client registration, authorization and browser/session integration.

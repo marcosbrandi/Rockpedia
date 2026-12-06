@@ -1285,3 +1285,28 @@ The decision is documented on `foundation/architecture` in `docs/architecture/pr
 - Auth-Gateway's BFF public package/API and some protocol/session details remain Proposed. BFF architecture is selected for RockPedia, but package/API integration, real-browser Blazor, cookies/CSRF, client registration and end-to-end validation remain implementation gates.
 
 Documented on `foundation/architecture` in `docs/architecture/auth-gateway-integration-contract.md`, `docs/architecture/local-user-lifecycle.md` and `docs/architecture/product-workflows.md`. No code, schema, migration, package installation, OIDC client registration, endpoint or UI implementation was authorized. Auth-Gateway project memory was updated with the consumer-side selection; its package/API proposals remain unchanged.
+
+
+## Owner-approved Auth-Gateway / BFF integration decision — 2026-12-06
+
+The owner selected the RockPedia-owned server-side BFF as the required browser authentication architecture from the beginning. This is an accepted RockPedia integration-pattern decision, not merely a recommendation. Blazor WebAssembly must not hold access/refresh/ID tokens or act as a public OIDC client. The RockPedia server/API host is the initial preferred BFF location; final topology and composition remain to be validated.
+
+- Auth-Gateway remains central identity/authentication authority and OIDC issuer.
+- RockPedia owns its local user profile, roles, permissions, business authorization and consumer BFF session.
+- Local identity resolution uses the validated exact `(iss, sub)` pair; email is not an identity key and does not trigger automatic linking.
+- Auth-Gateway-hosted login is the intended credential/provider experience. RockPedia may expose sign-in/registration entry points through its BFF, but does not implement local-password authentication.
+- Anonymous Visitor is not a persisted local user or role. Anonymous browsing is allowed; ratings, comments, personal collections and catalog-correction reports require an authenticated registered user.
+- The MudBlazor upper-right user-administration icon is the entry point for an Administrator-only RockPedia local user-administration area. It does not administer Auth-Gateway accounts or credentials.
+- Same shell for anonymous, registered and administrator users; available navigation/actions are permission-dependent. Catalog CRUD is Administrator-only; ordinary users receive only their permitted community/personal actions.
+
+Recorded in:
+- `docs/architecture/product-workflows.md`
+- `docs/architecture/auth-gateway-integration-contract.md`
+
+Documentation commits on `foundation/architecture`:
+- Product workflows: `63c55847430d0873074bf488e9900367cb5eaa75`
+- Auth-Gateway integration contract: `5748bdef3868fbd0eb730f57ac1e9479d326fb08`
+
+The RockPedia branch head after these documentation commits is `5748bdef3868fbd0eb730f57ac1e9479d326fb08`; PR #4 remains Draft/open against `master`. No workflow run was found for the pre-update head; check CI for the new head separately. No application code, schema, migrations, endpoints, package installation, Auth-Gateway client registration or production rollout was authorized.
+
+Remaining integration gates: validate the proposed `AuthGateway.Bff` public API in a compiled consumer sample; real-browser Blazor and antiforgery/cookie tests; exact OIDC client configuration/scopes/audience; durable BFF session/ticket storage and Data Protection; cookie/CSRF/topology; logout/revocation alignment. Auth-Gateway's public-registration policy for RockPedia remains open; BFF approval does not decide self-registration or local provisioning defaults.

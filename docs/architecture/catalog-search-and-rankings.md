@@ -28,9 +28,9 @@ Recommended query behavior:
 Multiple selected Genres need explicit selection semantics:
 - **OR:** match at least one selected Genre.
 - **AND:** match all selected Genres.
-Both are useful; the default and UI representation remain open. The query should make the selected mode explicit and preserve it in navigation/drill-down.
+The owner has approved both modes, with **OR as the default** and AND available as an explicit alternative. The selected mode must be explicit in the query/API state and preserved in navigation, pagination and drill-down. With one selected Genre, OR and AND naturally produce the same result; with no selected Genre, no Genre predicate is applied.
 
-Genre filters can be combined with other supported dimensions such as TitleType, Artist and release period as those query capabilities are finalized. Do not assume every dimension is available for every result type.
+Within one Genre filter dimension, OR means any selected tag and AND means every selected tag. Separate filter dimensions combine with AND: for example, a direct SongGenre filter and a contextual TitleGenre filter must both match if both are active. Do not collapse direct Song classification and Title-context classification into one Genre selection. Genre filters can be combined with other supported dimensions such as TitleType, Artist and release period as those query capabilities are finalized. Do not assume every dimension is available for every result type.
 
 ## 3. Dashboard — three Top 10 lists
 
@@ -92,7 +92,7 @@ When a Genre filter is active for an Artist ranking, calculate the Artist's scor
 | Display of VoteCount | Owner-approved mandatory for every Top 10 result; count must match votes included in the displayed average |
 | Minimum vote thresholds and tie-breaks | Open |
 | Direct SongGenre tagging | Owner-approved: optional, independent many-to-many classification on canonical Song |
-| Genre multi-select default (OR or AND) | Open |
+| Genre multi-select semantics | Owner-approved: support OR and AND; OR is the default, AND is an explicit alternative |
 | Whether ranking metric can be user-selected | Open |
 | Other query dimensions and per-type applicability | Open |
 

@@ -109,13 +109,14 @@ The collection CRUD boundary is strictly user-owned: a user may create, read, up
 **Proposed**
 Use canonical Title as the collection target for any eligible Artist-associated TitleType (Album, Single, EP at minimum). Expose user-scoped CRUD for collection entries. One membership per user per Title remains the proposed duplicate policy. The Observations/Comments text field is owner-approved; its maximum length and other validation constraints remain open. Other entry metadata and whether physical-copy inventory/multiple copies are supported remain open; do not infer Format, Condition or copy-count fields until specified.
 
-### 3.4 Administrator — maintain the encyclopedia
+### 3.4 Administrator — maintain the encyclopedia and research policy
 
 **Baseline**
 1. Authenticate as an administrator.
 2. Create, edit and delete encyclopedia records.
 3. Maintain artists, titles, songs, releases and the people/credits catalog as those capabilities are defined.
 4. Ensure that user ratings and collection entries do not accidentally become catalog-editing permissions.
+5. Maintain and refine the normative Markdown research criteria and workflow documents in the version-controlled repository. Criteria changes are administrator-governed and reviewable; ordinary users cannot edit these files or change research policy.
 
 **Observed in the source**
 - CRUD endpoints and UI forms exist for artists, titles, songs and releases.
@@ -128,7 +129,7 @@ Use canonical Title as the collection target for any eligible Artist-associated 
 The current implementation does not satisfy the administrator-only maintenance requirement. Hiding UI controls alone is not authorization; enforcement must be on the API and data-access boundary.
 
 **Proposed**
-Use Rockpedia-local authorization roles/permissions based on the validated Auth-Gateway subject. Auth-Gateway authenticates; Rockpedia authorizes encyclopedia maintenance. Keep the policy centralized and test every write use case at the API/application boundary.
+Use Rockpedia-local authorization roles/permissions based on the validated Auth-Gateway subject. Auth-Gateway authenticates; Rockpedia authorizes encyclopedia maintenance. Keep the policy centralized and test every write use case at the API/application boundary. This Administrator-only boundary applies to all shared catalog CRUD, including bibliographic Sources and Evidence, and to any future research-policy maintenance workflow. Only Administrators may refine the normative Markdown criteria in the repository; no in-app editor is implied. Ordinary users may only vote and maintain their own personal collections, in addition to read access.
 
 ### Person maintenance form — administrator workflow
 
@@ -224,7 +225,7 @@ These are candidate metrics, not a final dashboard specification. Counts must us
 | Create/update/delete encyclopedia records | Deny | Deny | Allow |
 | Manage application roles/permissions | Deny | Deny | Allow, subject to separate admin policy |
 
-Administrator access to private user data is not implied merely by encyclopedia maintenance. Any moderation/support access must be a separate explicit policy.
+Administrator access to private user data is not implied merely by encyclopedia maintenance. Ordinary users have no write access to shared catalog entities or research criteria; their write capabilities are limited to their own ratings and personal collection entries. Any moderation/support access must be a separate explicit policy.
 
 ## 7. Cross-cutting rules and risks
 

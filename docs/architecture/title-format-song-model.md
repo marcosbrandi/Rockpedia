@@ -5,7 +5,7 @@
 
 ## 1. Owner-defined behavior
 
-A canonical `Song` can appear in more than one `Title`. Within a particular `Title`, however, that Song may belong to only one of its available `Format` variants.
+A canonical `Song` can appear in more than one `Title`. Within a particular `Title`, however, that Song may belong to **only one** of that Title's available `Format` variants. The invariant is unique at the `(Title, Song)` level, not merely at `(TitleFormat, Song)`.
 
 Examples:
 
@@ -58,9 +58,12 @@ The same Song may therefore be in an Album Title's CD TitleFormat and also in a 
 
 `TitleFormatSong` answers: **is this canonical Song part of this Title in this Format?**
 
-It does not describe the exact track position on every edition.
+The owner-defined invariant is unique at the `(Title, Song)` level: one canonical Song may be associated with only one Format of a given Title. The same Song can still be reused by other Titles.
 
-A recommended optional `DefaultSequence` may preserve a reference/default order for the Song list of a TitleFormat. It is not the authoritative track number for a concrete Release and must never overwrite Release Tracks. Whether this default order is needed, and whether a Song may occur more than once in the same TitleFormat, remain details to confirm before schema design.
+**Recommendation: do not store a default sequence on TitleFormatSong in V1.** Track order belongs to a concrete Release. When multiple Releases of the same TitleFormat have different tracklists, each Release is authoritative for its own order. A TitleFormatSong row exists once per `(Title, Song)` and identifies the one Format in which that Song belongs to the Title. The relational schema must enforce this uniqueness even though the row is associated with TitleFormat.
+
+A TitleFormatSong association can exist because the Song appears in at least one known Release of that format; it does not imply that every Release of the format contains the Song.
+
 
 ## 4. Release and Track remain edition-specific
 
@@ -69,12 +72,22 @@ A Release is a concrete edition of a TitleFormat, not merely a Title with a Form
 The Release's Track list is authoritative for that edition:
 
 - Track stores the actual disc/side/track position and edition-specific metadata.
-- A Release may omit a Song present in the TitleFormat's reference list.
-- A Release may include edition-specific variations only when those Songs are valid members of that TitleFormat; adding format-exclusive bonus material may require refining the TitleFormatSong membership or modeling the relevant edition policy.
+- A Release may omit a Song associated with its TitleFormat.
+- An edition-exclusive bonus Song is associated with that TitleFormat at the catalog level, but has Track rows only on the concrete Release editions that contain it. Thus TitleFormatSong represents membership in the format's cataloged Song set, not guaranteed presence in every edition.
 - Changing TitleFormatSong must not silently rewrite existing Release Tracks.
 - Multiple Releases of the same TitleFormat may have different track orders, omissions or other edition-specific tracklist differences.
 
 The precise policy for bonus tracks that exist only on one particular edition, rather than on the format generally, remains open. Do not force such a track into every Release of that TitleFormat.
+
+## 5. Referential integrity
+
+The model must prevent a Track from referencing a Song that is not part of the Release's TitleFormat.
+
+A simple pair of unrelated foreign keys (`Track.ReleaseId` and `Track.SongId`) does not express that invariant by itself. The persistence design should preserve the association between Release → TitleFormat and Track → TitleFormatSong, and enforce that both references resolve to the same TitleFormat. A composite key/foreign-key design or an equivalent relational constraint should be evaluated during EF Core schema design; do not leave this solely to Blazor validation.
+
+The TitleFormatSong uniqueness must be enforced across the parent Title, not just within a TitleFormat. This prevents the same Song from being assigned to both the LP and CD formats of one Title. A future relational design can use a composite key/unique constraint involving TitleId and SongId while retaining a foreign key to the selected TitleFormat.
+
+A Track is an occurrence, not the canonical Song membership. Multiple Track rows may reference the same TitleFormatSong when a concrete edition intentionally repeats a Song. The `(Title, Song)` uniqueness applies to TitleFormatSong membership; it does not prevent a Song from appearing more than once in a Release tracklist. Track ordering uniqueness should be scoped to the concrete Release and its disc/side layout, not globally to Song.
 
 ## 5. Referential integrity
 
@@ -118,11 +131,9 @@ Do not create a project per entity or feature. Keep a small number of projects a
 
 ## 9. Decisions still open before schema design
 
-1. Whether `TitleFormatSong.DefaultSequence` is required or if default ordering should be derived from a selected Release.
-2. Whether a Song can occur more than once in one TitleFormat and how repeated occurrences are represented.
-3. How edition-exclusive bonus tracks are represented when they do not belong to every Release of a TitleFormat.
-4. Whether a Release's format is always inherited from TitleFormat (recommended) and whether any legitimate format-less Release exists.
-5. Exact disc/side/track position fields and uniqueness rules for Track.
-6. Whether a format catalog is a fixed enum, a database-backed controlled list, or another extensible definition.
+1. Whether every Release must inherit its Format from TitleFormat (recommended).
+2. Exact disc/side/track position and uniqueness rules for Track.
+3. Whether the Format catalog is a fixed enum, a database-backed controlled list, or another extensible definition. A controlled database catalog is recommended to avoid code changes for new supported media.
+4. Whether duplicate Song occurrences within one Release need explicit occurrence metadata beyond Track position.
 
 No EF entities, mappings, migrations, endpoints, CRUD UI or ingestion features are created or authorized by this proposal. The design must be closed before persistence implementation.

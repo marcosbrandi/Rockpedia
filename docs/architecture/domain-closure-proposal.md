@@ -73,7 +73,7 @@ A source implementation is evidence of prior design, not automatic product appro
 - Administrator-only catalog create/update/delete use cases.
 - Artist and Person identities, with a minimal band-membership relationship.
 - Title, TitleFormat, TitleFormatSong, Release and Track.
-- Numeric ratings only (1–5), no written reviews.
+- Numeric ratings are scores only (1–5), with no comment text embedded in Rating. Public community comments are a separate owner-approved capability attached to Artist, Title or Song.
 - A personal catalog of eligible Artist-associated Titles (including Albums, Singles and EPs), not a physical-copy inventory.
 - Public ranking derived from user votes.
 - Server-side ownership and authorization based on the validated Credentials subject and Rockpedia-local profile.

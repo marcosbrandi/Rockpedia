@@ -483,3 +483,15 @@ For Line-up Discography and Songbook, the owner chose the simpler catalog relati
 - The Line-up chosen as an editable initial template during Title creation is not automatically a persisted historical association; the Administrator explicitly confirms it.
 
 This replaces the earlier many-to-many TitleLineUp and TitleLineUpSong proposal. The catalog is a curated studio-work selection intended to complete the Artist's studio Songbook meaningfully, not an exhaustive list of all commercial titles/editions. The inclusion policy for compilations and Greatest Hits remains open.
+
+## Owner approval — contextual Role vocabulary (2026-12-06)
+
+When an Administrator maintains a Line-up or work credits, the application uses one reusable Role vocabulary with context-specific applicability:
+
+- Line-up membership suggestions: Vocals, Guitar, Bass, Drums, Keyboards, Percussion.
+- General Title credits: Producer, Co-producer, Arranger, Recording Engineer, Mixing Engineer, Mastering Engineer, Vocals, Guitar, Bass, Drums, Keyboards.
+- Song-specific credits: Vocals, Backing Vocals, Guitar, Bass, Drums, Keyboards, Percussion, Composer, Lyricist, Arranger.
+
+The initial list is extensible, not exhaustive. Only Roles explicitly valid for the current context may be selected. A Role may be reused in more than one context where allowed; Producer, for example, is not a Line-up membership Role. Roles describe a Person's contribution in that context and are not global Person attributes.
+
+This approval defines the initial vocabulary and workflow semantics only; persistence and UI implementation remain deferred until their design gates.

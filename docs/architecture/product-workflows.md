@@ -138,7 +138,7 @@ This is a UI convenience backed by a server-side application invariant. Hiding o
 
 The existing source suggests this navigation spine:
 
-\x60\x60\x60text
+```text
 Artist
   └── Title (canonical Album / Single / EP concept)
         └── TitleFormat (Title + Format, e.g. CD or LP)
@@ -146,7 +146,7 @@ Artist
               └── Release (concrete edition of this TitleFormat)
                     └── Track (actual Song occurrence and position on that Release)
                           └── Song (canonical Song identity, reusable across Titles)
-\x60\x60\x60
+```
 
 The following distinctions must remain explicit:
 

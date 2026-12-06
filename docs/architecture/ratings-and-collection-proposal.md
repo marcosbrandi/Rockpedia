@@ -127,7 +127,12 @@ The Song ranking uses the approved canonical Song identity and the owner-approve
 - Comments are also separate from private CollectionEntry `Observations/Comments`; the latter remain visible only within the user's own collection.
 - The product calls for a separate comments list for each Artist, Title and Song, rather than embedding comment text in Rating or catalog entities.
 - The server derives the author from the authenticated local user mapped from `(iss, sub)`; clients must not choose another author identity.
-- Exact cardinality (one current comment per user/item versus multiple comments), edit/delete lifecycle, text validation/length, ordering, pagination, abuse reporting, moderation/removal authority and retention are open.
+- Enforce at most one current comment per `(ApplicationUserId, target item)` for each target type (Artist, Title or Song). The same user may comment on different items and target types.
+- The author may edit or delete their own comment. Deletion removes it from the public list; whether deletion is hard or soft and whether deleted comments are retained for moderation/audit are implementation/policy details.
+- Users may report a comment. Administrators have moderation capability, including review and removal/hiding of reported or otherwise inappropriate comments. Exact report reasons, moderation states/actions, notification and appeal process remain open.
+- Comment text must have a defined maximum length; the numeric limit and any formatting/markup rules remain open.
+- Each item has a separately paginated comments list with a defined ordering. Default sort (e.g. newest first), page size, allowed sort options and pagination contract remain open.
+- Rate limiting, retention and audit policy remain open.
 - The persistence shape must preserve explicit target integrity for Artist, Title and Song; do not assume a generic unconstrained polymorphic `EntityType + EntityId` design without evaluating referential integrity.
 ## 4. Personal collection: Title or Release?
 
@@ -203,7 +208,7 @@ The ApplicationUser is local to Rockpedia and mapped from a validated Credential
 | RC-06 | Collection cardinality | One membership per user per eligible Title | Proposed |
 | RC-14 | Personal collection operations | Authenticated users can create, read, update and delete their own collection entries; no catalog write access | Owner-approved |
 | RC-15 | Collection entry metadata | Optional user-authored free-text Observations/Comments field; Update maintains it; validation limits remain open | Owner-approved (field); validation open |
-| RC-16 | Public community comments | Registered users may comment on Artist, Title and Song; separate public list, independent of Ratings and private collection observations | Owner-approved capability; lifecycle/moderation/schema open |
+| RC-16 | Public community comments | One current comment per user/item; author can edit/delete; users can report; admins can moderate; lists are ordered and paginated with bounded text | Owner-approved behavior; exact limits, ordering and workflow details open |
 | RC-07 | Physical copy inventory | Defer | Proposed |
 | RC-08 | Collection privacy | Private by default | Proposed |
 | RC-09 | Ranking formula and tie-break | Define separately | Open |
@@ -214,7 +219,7 @@ The ApplicationUser is local to Rockpedia and mapped from a validated Credential
 
 ## 8. Implementation gate
 
-The owner has approved the Title and Song rating targets/cardinalities and the 1–5 score range, authenticated user-owned collection CRUD and its optional private Observations/Comments field, plus public user-authored comments on Artist, Title and Song. Do not create EF entities, database constraints, migrations, endpoints or UI yet: vote update/removal lifecycle, comment cardinality and edit/delete lifecycle, comment moderation/abuse controls and validation, ranking minimum-vote thresholds/tie-breaks/filters, and remaining collection-field validation details still require definition. This proposal intentionally does not alter source data or claim that the legacy Release-based model is correct for the target product.
+The owner has approved the Title and Song rating targets/cardinalities and the 1–5 score range, authenticated user-owned collection CRUD and its optional private Observations/Comments field, plus public user-authored comments on Artist, Title and Song. Do not create EF entities, database constraints, migrations, endpoints or UI yet: vote update/removal lifecycle, comment text maximum/formatting, default ordering/page size, moderation workflow details and retention/audit policy, ranking minimum-vote thresholds/tie-breaks/filters, and remaining collection-field validation details still require definition. This proposal intentionally does not alter source data or claim that the legacy Release-based model is correct for the target product.
 
 
 ## 9. Dashboard Top 10 rankings and Artist ranking boundary

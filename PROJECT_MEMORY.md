@@ -1056,3 +1056,24 @@ Use exactly the same ordering for public rankings and the unsaved Rankings Setti
 Latest verified pre-closeout snapshot: RockPedia `foundation/architecture` HEAD `694b21ca83dfa32cb74f25bb9696f0734db1d4f5`; PR #4 is open, Draft=true, base `master`, head `foundation/architecture` (matching the branch). Exact-SHA pull-request workflow runs returned: 1. CI therefore remains unverified for this SHA. The five ranking/workflow/memory documents were re-fetched after their updates and include the approved tie-break order. Auth-Gateway `foundation/identity-architecture` and its project memory were consulted; no shared identity/OIDC/BFF/session contract changes, so no Auth-Gateway update is required.
 
 The owner-approved ranking order is unrounded AverageScore DESC, VoteCount DESC, case-insensitive canonical display name ASC, then stable unique ID ASC. The earlier owner-approved configurable threshold policy and unsaved Top 10 preview remain as recorded; exact threshold tier values remain open. Documentation only: no application code, schema, migration, endpoint, ranking implementation or UI was created. No merge, PR retargeting or deployment occurred.
+
+
+## Owner approval — explanatory guidance for Rankings Settings (2026-12-06)
+
+The owner approved permanent explanatory guidance on **Administration → Settings → Rankings**. The page must explain:
+- The purpose of minimum participation thresholds and the two independent global indicators: RockPedia-local registered users and global current ratings across canonical Titles and Songs.
+- What counts as a current vote (one current Rating record; edits do not add votes) and what is excluded (rating-history events, comments, reports and collection entries).
+- The three values in each ordered tier: minimum registered users, minimum global current votes, and minimum contributing VoteCount per item.
+- Both community thresholds must be met; the highest qualifying tier applies. The page should guide Administrators to configure progressively increasing tiers.
+- Item-specific VoteCount semantics: Title's own current ratings; Song's own current ratings; Artist's pooled current Title-rating records across eligible Titles, excluding Song votes and applying active filters before calculating both average and count.
+- Arithmetic-average ranking, exclusion below the active per-item threshold, and the rule that fewer than ten results are shown rather than lowering the threshold.
+- Preview semantics: same server-side ranking rules as public results; effective tier/threshold, AverageScore, VoteCount, insufficient-vote exclusions, saved-versus-proposed additions/removals/position changes; read-only until explicit Save Settings.
+
+The approved explanatory copy and administrator workflow were added to:
+- `docs/architecture/catalog-search-and-rankings.md`
+- `docs/architecture/product-workflows.md`
+
+This approval concerns the page guidance and workflow explanation only. It does **not** approve the sample numerical tier values previously proposed; exact initial tier values remain open. The existing tie-break sequence remains owner-approved. Documentation only: no Settings entity, schema, migration, endpoint, ranking implementation, UI or deployment was created. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; no Auth-Gateway update is required.
+
+Reference repositories were rechecked at live refs during this continuation (RockLib-V1 `dc92d1fd03206a682fc482a251f56b7a4822f2df`, RockLibNew `ccccbec3e6a325b3dd05259f8e934a5450e81a25`, RockLibV2 `8bb5cbe761bf97774e813548df4014ba49a3115b`, legacy Rockpedia `59385ba709e2c174f0254b5de54997b30b2c2c23`, RockCatalog `d4fbf8b98e532498581caff42cda0a959439a5cd`, AI-Gateway `b501f75a924e857982564e590e13c7a4aad9a9cb`). No reference repository was modified. Auth-Gateway `PROJECT_MEMORY.md` and `foundation/identity-architecture` were also consulted; no shared contract impact was found.
+

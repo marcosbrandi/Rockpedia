@@ -19,9 +19,9 @@ Rockpedia has three related but distinct areas:
 
 1. **Encyclopedia:** shared catalog information maintained by administrators and readable by everyone.
 2. **Personal collection:** a registered user's own selection of eligible Artist-associated Titles already in the encyclopedia, including Albums, Singles and EPs.
-3. **Community rankings:** two independent public rankings derived from registered users' 1–5 votes: one for canonical Titles (Albums, Singles and EPs) and another for canonical Songs in the V1 studio catalog.
+3. **Community interaction:** separate public rankings derived from registered users' 1–5 votes for canonical Titles and Songs, plus public user-authored comments on Artists, Titles and Songs.
 
-A user's rating does not add an item to their collection. Adding a Title to a collection does not create a rating.
+A user's rating does not add an item to their collection. Adding a Title to a collection does not create a rating. Comments are independent of both ratings and private collection observations.
 
 ## 3. User workflows
 
@@ -76,7 +76,33 @@ The existing UI is a CRUD-oriented prototype. It is not yet the public read-firs
 **Proposed**
 Use one current vote per user per canonical Title or canonical Song, according to the selected ranking. Keep Title and Song aggregates separate. Expose at least vote count and arithmetic average as aggregate data, but keep ranking formula, minimum-vote threshold, tie-break and cooldown policy open. Vote update/removal lifecycle remains to be specified. No implementation is authorized by these domain approvals alone.
 
-### 3.3 Registered user — maintain a personal catalog/collection
+
+### 3.3 Registered user — publish and consult community comments
+
+**Baseline**
+1. Authenticate as a registered user.
+2. Open an Artist, Title or Song detail page.
+3. Add a user-authored comment about that specific catalog item.
+4. Consult the separate comments list associated with that Artist, Title or Song.
+
+Comments are public community content, not canonical catalog edits. They do not change the item's data, create or alter a numeric Rating, or contribute to any ranking. A user may comment without voting. The private Observations/Comments field on a CollectionEntry remains separate and is not part of this public list.
+
+**Owner-approved**
+- Registered users may add public comments to Artist, Title and Song.
+- Each item has a separate list of associated comments.
+- Author identity is derived server-side from the authenticated local user mapped from `(iss, sub)`; a client cannot post as another user.
+- Ordinary users gain no permission to edit shared Artist, Title or Song catalog data.
+
+**Open**
+- Whether one user may publish multiple comments for the same item or only one current comment.
+- Whether authors may edit/delete their comments and what happens to comments when an account is disabled/deleted.
+- Text length/formatting, ordering, pagination and rate limits.
+- Reporting, moderation, administrative removal, retention and audit policy.
+- Exact relational persistence shape for the three target types.
+
+No implementation is authorized by this capability decision alone.
+
+### 3.4 Registered user — maintain a personal catalog/collection
 
 **Baseline**
 1. Authenticate as a registered user.
@@ -109,7 +135,7 @@ The collection CRUD boundary is strictly user-owned: a user may create, read, up
 **Proposed**
 Use canonical Title as the collection target for any eligible Artist-associated TitleType (Album, Single, EP at minimum). Expose user-scoped CRUD for collection entries. One membership per user per Title remains the proposed duplicate policy. The Observations/Comments text field is owner-approved; its maximum length and other validation constraints remain open. Other entry metadata and whether physical-copy inventory/multiple copies are supported remain open; do not infer Format, Condition or copy-count fields until specified.
 
-### 3.4 Administrator — maintain the encyclopedia and research policy
+### 3.5 Administrator — maintain the encyclopedia and research policy
 
 **Baseline**
 1. Authenticate as an administrator.
@@ -129,7 +155,7 @@ Use canonical Title as the collection target for any eligible Artist-associated 
 The current implementation does not satisfy the administrator-only maintenance requirement. Hiding UI controls alone is not authorization; enforcement must be on the API and data-access boundary.
 
 **Proposed**
-Use Rockpedia-local authorization roles/permissions based on the validated Auth-Gateway subject. Auth-Gateway authenticates; Rockpedia authorizes encyclopedia maintenance. Keep the policy centralized and test every write use case at the API/application boundary. This Administrator-only boundary applies to all shared catalog CRUD, including bibliographic Sources and Evidence, and to any future research-policy maintenance workflow. Only Administrators may refine the normative Markdown criteria in the repository; no in-app editor is implied. Ordinary users may only vote and maintain their own personal collections, in addition to read access.
+Use Rockpedia-local authorization roles/permissions based on the validated Auth-Gateway subject. Auth-Gateway authenticates; Rockpedia authorizes encyclopedia maintenance. Keep the policy centralized and test every write use case at the API/application boundary. This Administrator-only boundary applies to all shared catalog CRUD, including bibliographic Sources and Evidence, and to any future research-policy maintenance workflow. Only Administrators may refine the normative Markdown criteria in the repository; no in-app editor is implied. Ordinary users may vote, publish their own community comments and maintain their own personal collections, in addition to read access. Community comments are user-generated content, not shared canonical catalog CRUD.
 
 ### Person maintenance form — administrator workflow
 

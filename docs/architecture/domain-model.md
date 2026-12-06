@@ -176,7 +176,7 @@ The following is the current target vocabulary. It describes domain concepts, no
 | Rating | Current user's numeric vote | One score from 1 to 5; owner-approved target is canonical Title, one current vote per `(ApplicationUserId, TitleId)` |
 | CollectionEntry (current source name: UserCollection) | Membership of an eligible Artist-associated Title in a user's personal catalog | Independent of Rating; canonical Title target; Album, Single and EP explicitly eligible |
 | ApplicationUser | Rockpedia-local profile and authorization context | Linked to validated Auth-Gateway issuer/subject; owns ratings and collection entries |
-| Genre | Controlled catalog vocabulary for musical genres, subgenres and style labels | Owner-confirmed optional many-to-many Title tagging through TitleGenre; SongGenre remains open |
+| Genre | Controlled catalog vocabulary for musical genres, subgenres and style labels | Owner-confirmed optional many-to-many TitleGenre and SongGenre tagging; the two classifications are independent |
 | Source/Evidence (proposed) | Provenance for researched catalog facts | Recommended for biographical, membership and discographical assertions; scope open |
 
 The recommended Line-up Discography path is TitleLineUp → Title. The recommended Line-up Songbook path is TitleLineUp → TitleLineUpSong → TitleFormatSong → Song. TitleLineUp is many-to-many because one Title may span more than one historical formation. TitleLineUpSong explicitly scopes which Songs on that Title are attributed to each formation; it must reference a TitleFormatSong belonging to the same Title as its parent TitleLineUp. This avoids treating every Song on a multi-Line-up Title as belonging to every associated formation. Neither relationship creates Person credits. This is a proposed relational shape, not an approved schema.
@@ -297,7 +297,7 @@ Musical genre tagging is documented in [Musical genre classification](genre-clas
 - **Owner-confirmed:** a canonical Title may have zero or more Genre tags through an explicit many-to-many TitleGenre relationship.
 - Genre is a controlled, administrator-maintained catalog vocabulary, not an enum or arbitrary free text. It may include genres, subgenres and commonly used style labels such as Hard Rock, Classic Rock, Heavy Metal, Krautrock and Progressive Rock.
 - Genre assignments are non-exclusive and optional. They belong to canonical Title, not to Release or TitleFormat, so all editions/formats of that Title share the classification.
-- **Open:** whether canonical Song records should have their own independent optional Genre tags through SongGenre. If approved, Song tagging must not inherit or aggregate Title tags automatically.
+- **Owner-confirmed:** a canonical Song may also have zero or more independent Genre tags through SongGenre. Song tags do not inherit Title tags, and Title tags are not aggregated from Songs.
 - Artist-level tagging, strict hierarchy, aliases, automatic classification and query OR/AND behavior are not decided here.
 
 No schema, EF entity, migration, endpoint or UI is created by this domain clarification.
@@ -309,7 +309,7 @@ The owner requested composable catalog queries that can filter by one or more Ge
 
 - Title Genre filters use TitleGenre directly.
 - Artist Genre filters are contextual: an Artist matches when its catalog contains a Title with the selected Genre.
-- Until SongGenre is approved, Song Genre filters are contextual through matching Titles containing the canonical Song; this does not classify the Song intrinsically.
+- Song queries distinguish direct SongGenre classification from contextual filtering through matching Titles containing the canonical Song; these are separate filter meanings.
 - Dashboard Top 10 lists are separate server-side read models for Artist, Title and Song, with drill-down preserving filter and ranking context.
 - Title and Song ranking identities are their approved canonical rating targets; formulas, minimum votes and tie-breaks remain open.
 - Artist Top 10 is required, but its metric remains open. No ArtistRating/direct Artist vote is approved. A derived score from Title ratings is only a candidate pending definition.

@@ -7,7 +7,7 @@ Defined: 2026-12-04
 
 **Rockpedia is an encyclopedia of rock music:** a structured catalog of artists and their albums, songs, and the people involved in creating and performing the music.
 
-The encyclopedia is the central, shared body of information. Registered users can build a personal catalog by selecting eligible works associated with an Artist from the encyclopedia, including Albums, Singles and EPs. The product's initial community interaction is deliberately limited to rating eligible catalog items and maintaining a personal collection.
+The encyclopedia is the central, shared body of information. Registered users can build a personal catalog by selecting eligible works associated with an Artist from the encyclopedia, including Albums, Singles and EPs. Community interaction includes numeric ratings, public user comments on Artists/Titles/Songs, and each user's private personal collection.
 
 This definition is the product baseline. Future capabilities may be considered later, but must not be treated as current requirements without an explicit product decision.
 
@@ -17,6 +17,7 @@ This definition is the product baseline. Future capabilities may be considered l
 |---|---:|---:|---:|
 | Browse and consult the encyclopedia | Yes | Yes | Yes |
 | Rate albums, singles and EPs from 1 to 5 | No | Yes | Yes |
+| Add a public comment to an Artist, Title or Song | No | Yes | Yes |
 | Add an eligible Artist-associated Title (Album, Single, EP, etc.) to a personal catalog/collection | No | Yes | Yes |
 | Create, edit or delete encyclopedia data | No | No | Yes |
 
@@ -24,11 +25,12 @@ This definition is the product baseline. Future capabilities may be considered l
 
 - The **encyclopedia** is shared catalog data, administered centrally.
 - A **personal catalog/collection** is a user's own selection of eligible Artist-associated Titles that already exist in the encyclopedia, including Albums, Singles and EPs. It is not a physical-copy inventory. It does not create or modify encyclopedia records.
-- A **vote/rating** is a score from 1 to 5 for an eligible album, single or EP. It contributes to a public ranking.
+- A **vote/rating** is a score from 1 to 5 for an eligible Title or Song. It contributes to the corresponding public ranking.
+- A **community comment** is user-authored text about a specific Artist, Title or Song. It is separate from ratings and from private collection observations; it does not alter canonical encyclopedia data.
 - Collection membership and rating are independent: adding a Title to a collection does not imply a vote, and voting does not imply collection membership.
 - Administrator permissions cover all creation, editing and deletion of shared encyclopedia/catalog data, including Artist, Person, Title, Song, membership, lineup, credit, bibliographic Source and Evidence records. Ordinary users cannot perform these operations or submit edits that directly change canonical data.
 - Only Administrators may maintain and refine the repository's normative Markdown research criteria and workflow documents. Criteria changes are version-controlled and reviewable; this does not imply an in-app Markdown editor or grant ordinary users access to modify research policy.
-- The current baseline does not include written reviews, comments, user-submitted encyclopedia edits, or public ownership inventories.
+- Ordinary users may publish comments about Artists, Titles and Songs, but cannot edit canonical encyclopedia data. Comment lifecycle, moderation and abuse controls remain to be defined. This does not authorize public ownership inventories or user-submitted catalog edits.
 
 ## 3. Scope language
 
@@ -55,7 +57,7 @@ The source projects contain ideas or technical placeholders that may be reconsid
 
 - rich person biographies and extended biographical details;
 - detailed historical lineups, time-bounded membership histories and advanced person-to-artist relationships;
-- written reviews beyond a numeric vote;
+- long-form editorial reviews beyond the approved user-comment capability;
 - richer user profiles;
 - detailed physical-copy collection metadata (format, condition, notes);
 - search and advanced filtering;

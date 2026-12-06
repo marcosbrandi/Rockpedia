@@ -264,3 +264,12 @@ This later clarification supersedes any interpretation of section 6.8 as authori
 ### Legacy Rockpedia — Genre enum recheck (2026-12-06)
 
 The live legacy `master` tree at `59385ba709e2c174f0254b5de54997b30b2c2c23` contains `src/Rockpedia.Shared.Models/Enums/Genre.cs` (blob `96391dc70fce2d7dd1f233ab8c63ac2b6b8f86f6`). Its enum values are Rock, HeavyMetal, Punk, Alternative, Grunge, Progressive, Classic, Hard, Blues, Jazz and Other. This is an existing legacy classification, but the short/ambiguous values (Classic, Hard, Progressive) and compile-time enum constraint are not suitable as the target extensible catalog vocabulary. The new design preserves the concept while using canonical Genre records and explicit many-to-many associations. No corresponding Title/Song genre implementation was found in the inspected RockCatalog domain; it remains a calendar/research domain rather than a discography reference.
+
+
+## 9. Source and Evidence prior art — focused recheck (2026-12-06)
+
+RockCatalog's current `ResearchFinding` is implemented as `SubjectId + Kind + JSONB Payload + Status` (`src/RockCatalog.Domain/Entities/Research.cs`, blob `9c4cba25929d76f1577efdd08ebdf75cdc7e9afa`). Its checked-in research-result examples preserve source references, access dates, claim summaries, contradictory claims and explicit unresolved/review states. This is valuable prior art for traceability and editorial conflict handling.
+
+However, RockCatalog's canonical research finding is not a strongly typed FK to a LineUp, LineUpMember, TitleCredit or SongCredit. Its membership remains an atemporal PersonId/ArtistId pair with no date, role or source FK. Legacy Rockpedia and RockLib-V1 do not provide a structured source/evidence model for the relevant historical and credit assertions. No inspected reference project provides a complete relational model for these RockPedia requirements.
+
+**Disposition:** preserve RockCatalog's evidence-backed research and conflict-review principles, but do not copy its JSONB finding as canonical domain provenance or introduce its agent/queue infrastructure in the current phase. RockPedia's recommended direction is reusable Source + claim-specific Evidence + typed FK-backed assertion associations, as detailed in [Source and Evidence model](source-evidence-model.md). This remains a proposal, not an approved schema or implementation.

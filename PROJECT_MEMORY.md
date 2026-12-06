@@ -104,6 +104,33 @@ This supersedes any interpretation that intelligent ingestion should be implemen
 
 This is a sequencing clarification only. No implementation was performed. Detailed ingestion design remains deferred until the CRUD-ready milestone.
 
+## RockPedia domain continuation — Person, Line-up, Role and credits (2026-12-06)
+
+The current domain-design continuation focuses on the boundaries between Person, Artist, official membership, Line-up, Role, TitleCredit and SongCredit. The focused source review rechecked RockLib-V1's Person model and RockCatalog's Person, PersonArtistMembership and PersonRole entities.
+
+Owner-approved semantics retained:
+- Person is a human; Artist is a public musical identity. BirthName belongs to Person; optional Person.ArtistId identifies only the individual's solo Artist.
+- Line-up is an Artist formation and an editable initial template for Titles/Songs. Suggested People/Roles are not definitive credits and never auto-create credits.
+- TitleCredit and SongCredit are independent Person/Role relationships. SongCredit attaches directly to canonical Song in studio-only V1; no Recording, ReleaseCredit or TrackCredit.
+- Discography is a future query over relationships for Artist, Person and Line-up.
+
+New design recommendations, not yet owner-approved:
+- Use a controlled Role catalog referenced by contextual association rows; do not store global PersonRole attributes.
+- Represent Line-up membership through LineUpMember and LineUpMemberRole, deriving Person–Artist membership through LineUp → Artist; avoid a duplicate direct ArtistMembership unless the product requires membership facts independent of a known Line-up.
+- Person Discography derives from TitleCredit and SongCredit → Song → TitleSong, returning distinct Titles.
+- A persisted Title–Line-up relationship is likely needed for Line-up Discography, but one-to-one vs many-to-many cardinality remains open.
+- Keep Role taxonomy, membership/date precision, Person biography fields, credit metadata/provenance and artist-level collaboration credits open pending domain closure.
+
+Documentation updated on `foundation/architecture`:
+- `docs/architecture/artist-membership-and-credits.md` — consolidated semantic boundaries and proposed relational shape.
+- `docs/architecture/domain-model.md` — added Person/Line-up/Role/credit relationships.
+- `docs/architecture/domain-closure-proposal.md` — added recommended model and remaining decisions.
+- `docs/architecture/product-workflows.md` — added Person, Line-up, credit and Discography workflows.
+- `docs/architecture/reference-project-assessment.md` — recorded source-derived design consequences.
+- This `PROJECT_MEMORY.md` — recorded status and next gates.
+
+No application code, entities, EF mappings, migrations, endpoints, UI or ingestion infrastructure were created. Intelligent ingestion remains explicitly deferred until the domain/database/UI and conventional CRUD application are complete and operational.
+
 ## Product and responsibility
 
 Rockpedia is an encyclopedia and catalog of rock music. Its baseline product scope includes artists, people, albums/titles, songs, releases, credits and memberships, plus public browsing, ratings, personal collections and administrator-managed catalog data.

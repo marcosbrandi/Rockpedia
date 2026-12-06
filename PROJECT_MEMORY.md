@@ -336,7 +336,7 @@ The owner clarified that a Song can belong to only one Format of a given Title, 
 Recommended conceptual model (relational shape remains proposed until domain closure):
 - `Title` is the canonical catalog item and has one or more `TitleFormat` associations.
 - `Format` is the reusable medium definition (LP, CD, K7, SP, etc.); it is distinct from TitleType (Album, Single, EP, etc.).
-- `TitleFormatSong` declares that a canonical Song belongs to one specific TitleFormat.
+- `TitleFormatSong` declares that a canonical Song belongs to one specific TitleFormat, with a unique membership at `(Title, Song)` scope so the same Song cannot be assigned to both LP and CD formats of one Title.
 - `Release` represents a concrete edition of one TitleFormat.
 - `Track` records the actual occurrence and position of a valid TitleFormatSong on a concrete Release.
 - The persistence model must ensure a Track's Release and TitleFormatSong resolve to the same TitleFormat. A simple independent ReleaseId/SongId pair is not sufficient to guarantee this invariant.
@@ -355,12 +355,10 @@ Detailed proposal: `docs/architecture/title-format-song-model.md`. Updated domai
 - `AGENTS.md`
 
 Open before database/schema design:
-1. Whether TitleFormatSong needs an optional default sequence or the default list should be derived from a Release.
-2. Whether the same Song can occur more than once in one TitleFormat.
-3. How to represent edition-exclusive bonus tracks that are not common to every Release of a TitleFormat.
-4. Whether every Release must inherit its Format from TitleFormat (recommended).
-5. Exact disc/side/track position and uniqueness rules.
-6. Format catalog representation (fixed enum vs controlled extensible catalog).
+1. Whether every Release must inherit its Format from TitleFormat (recommended).
+2. Exact disc/side/track position and uniqueness rules for Track.
+3. Whether Format should be a fixed enum or a controlled database catalog (a controlled catalog is recommended).
+4. Whether repeated occurrences of the same Song on one Release need explicit metadata beyond Track position.
 
 ### Delivery sequencing clarification retained
 
@@ -379,4 +377,13 @@ Live branch refs checked during this task:
 
 ### Documentation verification addendum
 
-After the initial documentation commits, formatting issues in the domain relationship table/diagram and workflow navigation diagram were corrected and re-fetched from GitHub. The final pre-memory domain-model commit is `bdf60353c3c9260d7310dd3c6a030c10da600ace`. All changes remain documentation-only. The latest exact-head CI result must be rechecked after this memory update; the previously passing workflow #62 is tied only to `567151af6677c7726a5a4c60805b2007544f4a93`.
+After the initial documentation commits, formatting issues in the domain relationship table/diagram and workflow navigation diagram were corrected and re-fetched from GitHub. The final pre-memory domain-model commit is `ef507904092e80b20dcd5e9aeea2486ed719569c`. All changes remain documentation-only. The latest exact-head CI result must be rechecked after this memory update; the previously passing workflow #62 is tied only to `567151af6677c7726a5a4c60805b2007544f4a93`.
+
+
+### Format-membership invariant refinement
+
+Further domain analysis clarified the exact integrity boundary: uniqueness is `(Title, Song)`, not `(TitleFormat, Song)`. The same Song may be reused by different Titles, but may be assigned to only one Format within any one Title. This is an owner-defined rule and must be enforced by a database unique constraint or an equivalent relational key strategy.
+
+`TitleFormatSong` is a format-level catalog membership, not a promise that every Release of that format contains the Song. The association exists if the Song appears in at least one known Release of that TitleFormat. An edition-exclusive bonus track is represented by a TitleFormatSong association and Track rows only on the concrete Releases that contain it. V1 should not store a default sequence on TitleFormatSong; concrete Release Track rows define order. A repeated occurrence of a Song on one Release is represented by multiple Track rows referencing the same TitleFormatSong, subject to Release track-position uniqueness.
+
+The detailed document now reflects these refined semantics. The remaining open work is exact composite key/FK design and Track position constraints, not the owner-defined membership rule or bonus-track behavior.

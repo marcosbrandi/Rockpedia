@@ -16,10 +16,10 @@ Both are queries/projections over catalog relationships. Neither requires a pers
 |---|---|---|---|
 | Artist Discography | Artist | Distinct Titles owned by the Artist | Artist → Title |
 | Person Discography | Person | Distinct Titles with a TitleCredit or at least one SongCredit by the Person | TitleCredit; SongCredit → Song → TitleFormatSong → Title |
-| Line-up Discography | Line-up | Distinct Titles associated with the Line-up | Explicit Title–Line-up association |
+| Line-up Discography | Line-up | Distinct Titles associated with the Line-up | TitleLineUp (recommended many-to-many) |
 | Artist Songbook | Artist | Distinct Songs appearing in the Artist's Titles | Artist → Title → TitleFormatSong → Song |
 | Person Songbook | Person | Distinct Songs credited to the Person | Person → SongCredit → Song (recommended; pending confirmation) |
-| Line-up Songbook | Line-up | Distinct Songs appearing in Titles explicitly associated with the Line-up | Line-up → TitleLineUp → Title → TitleFormatSong → Song |
+| Line-up Songbook | Line-up | Distinct Songs explicitly attributed to the Line-up within associated Titles | Line-up → TitleLineUp → TitleLineUpSong → TitleFormatSong → Song (proposed) |
 
 ## 2. Artist Songbook
 
@@ -47,14 +47,14 @@ This strict boundary avoids falsely attributing every track on an album to a pro
 
 ## 4. Line-up Songbook
 
-**Defined V1 behavior:** list every distinct canonical Song that belongs to at least one TitleFormat of a Title explicitly associated with the requested Line-up.
+**Owner-approved product capability; membership implementation proposed:** list every distinct canonical Song explicitly attributed to the requested Line-up within a Title. The proposed attribution path is TitleLineUp → TitleLineUpSong → TitleFormatSong → Song.
 
 Consequences:
 - The Line-up Songbook is based on the formation's explicit Title associations, not on the union of its members' Person Songbooks.
 - A Person's participation in a Line-up does not automatically create SongCredits or imply that the Person performed every Song in the Line-up Songbook.
-- A Title associated with a Line-up contributes its format-specific catalog Songs; the same Song is listed once even if it appears in multiple Formats or Releases.
+- A TitleLineUp association alone is sufficient for Line-up Discography but does not imply that every Song on the Title belongs to that Line-up. TitleLineUpSong explicitly scopes the Songs attributed to each formation.\n- A Song is listed once even if it appears in multiple Titles or Releases; its Title/Artist/Format appearances remain available as context.
 - Associated Titles, Artist context, Formats and Release/Track appearances should remain available as context.
-- An explicit Title–Line-up relationship is required. Its cardinality and lifecycle remain open for domain closure; the same relationship supports both Line-up Discography and Line-up Songbook.
+- A many-to-many TitleLineUp relationship is recommended because a Title may span multiple formations. TitleLineUpSong is recommended to map the Songs attributable to each formation. Both are proposed relational structures pending owner confirmation and later schema design.
 - The query remains limited to the studio catalog in V1.
 
 ## 5. Song identity, appearances and context

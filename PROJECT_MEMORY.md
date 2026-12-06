@@ -729,3 +729,39 @@ The owner confirmed that the Top 10 criterion for Artists, Titles and Songs is t
 Artist has no direct rating target. Its Top 10 score is derived as the pooled arithmetic average of current Title-rating records across the Artist's eligible Titles; VoteCount is the total contributing Title votes. Do not average Title averages equally, count unrated Titles, include Song votes or introduce ArtistRating. For Genre-filtered Artist rankings, include only votes on matching Titles in both average and count. Title and Song rankings average their own canonical current ratings independently. Minimum-vote thresholds and tie-break rules remain open.
 
 Updated documentation on `foundation/architecture` only: `docs/architecture/catalog-search-and-rankings.md`, `docs/architecture/ratings-and-collection-proposal.md`, and this memory. No code, schema, endpoint, UI, migration or ranking cache was implemented. Auth-Gateway identity contracts are unaffected.
+
+
+## Source and Evidence domain proposal (2026-12-06)
+
+Continued domain definition on `foundation/architecture`. Rechecked live Auth-Gateway memory/branch, RockPedia branch/PR/CI and relevant source projects before work. Auth-Gateway `foundation/identity-architecture` was at `d64c3d0525a5d95e89d655f1d2da98c59784baee`; latest Auth-Gateway memory blob `32ce8c300967c0091cb583ce075ed181a0af91fe` was consulted. This work changes no shared identity/OIDC/BFF/session contract; no Auth-Gateway update is required.
+
+### Reference findings rechecked
+
+- RockCatalog `master` remains at `d4fbf8b98e532498581caff42cda0a959439a5cd`.
+- `src/RockCatalog.Domain/Entities/Research.cs` blob `9c4cba25929d76f1577efdd08ebdf75cdc7e9afa` confirms ResearchSubject plus ResearchFinding(SubjectId, Kind, JSONB Payload, Status). It is a flexible research record, not a strongly typed FK to a canonical LineUpMember/TitleCredit/SongCredit.
+- RockCatalog research-result snapshots demonstrate recording source references, access dates, claim summaries, contradictory claims and explicit Needs Review outcomes. This is useful governance/evidence prior art, not an adopted canonical schema.
+- RockCatalog's PersonArtistMembership remains an atemporal PersonId/ArtistId pair without dates, role context or source FK; legacy Rockpedia has no structured provenance for historical memberships or musical credits. RockLib-V1 Person likewise has no provenance relationship.
+- No reference repository supplies a complete typed evidence model for RockPedia's formation/date/credit assertions. The proposal therefore preserves RockCatalog's traceability/conflict-handling principle while improving referential integrity.
+
+### Proposed Source/Evidence semantics (not owner-approved schema)
+
+- Separate reusable `Source` (bibliographic/publication/online reference identity) from `Evidence` (a specific claim/observation extracted from that Source).
+- Source may be physical or digital; URL is optional. Record useful metadata such as source type, title, author/publisher, publication date, access date, external identifier, archive reference and precise locator.
+- Evidence stores a concise claim/observation, optional short excerpt or faithful paraphrase, source locator, assessment (supports/contradicts/qualifies/cannot establish), editorial confidence/quality and review metadata. Do not default to retaining full copyrighted source text.
+- Attach Evidence to typed domain assertions, avoiding generic `EntityType + EntityId` polymorphic references. Candidate targets: LineUp, LineUpMember, TitleCredit and SongCredit through FK-backed evidence associations.
+- Evidence aspect must identify the exact fact it supports: formation existence/name/start/end; member participation/start/end/role; Title/Song credit participation/role/detail. A citation for membership does not prove exact joining/leaving dates; attach endpoint evidence separately.
+- Preserve contradictory evidence rather than overwrite it or choose by source count. Canonical values remain distinct from their evidence; conflicts are surfaced for editorial review. Source authority is contextual, not a universal ranking.
+- Recommended provenance minimum: evidence for LineUp existence, official membership and Title/Song credits; endpoint-specific evidence for each populated historical start/end date. Whether unverified facts may be published and the exact mandatory policy remain open.
+- No research agent, queue, proposal store, JSONB canonical finding, crawling or ingestion-specific implementation is introduced. Intelligent ingestion remains deferred until the conventional CRUD application is operational.
+
+### Documentation updated (documentation only)
+
+- `docs/architecture/source-evidence-model.md` — detailed proposal.
+- `docs/architecture/artist-membership-and-credits.md` — provenance attachment points and cross-reference.
+- `docs/architecture/domain-model.md` — Source/Evidence conceptual boundary.
+- `docs/architecture/domain-closure-proposal.md` — owner decisions still required.
+- `docs/architecture/reference-project-assessment.md` — RockCatalog and legacy evidence-model findings.
+- `README.md` — link to the proposal.
+- `PROJECT_MEMORY.md` — this handoff.
+
+No code, entity, EF mapping, migration, endpoint, CRUD screen or ingestion infrastructure was implemented. PR #4 remains Draft/open against `master`; no merge/deployment occurred. The exact final branch head and CI outcome must be verified before handoff.

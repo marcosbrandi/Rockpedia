@@ -91,7 +91,7 @@ When a Genre filter is active for an Artist ranking, calculate the Artist's scor
 | Artist Top 10 metric | Owner-approved: pooled arithmetic average of current Title votes across the Artist's eligible Titles; no direct ArtistRating |
 | Display of VoteCount | Owner-approved mandatory for every Top 10 result; count must match votes included in the displayed average |
 | Minimum-vote policy | Owner-approved: configurable tiers require both minimum registered-user count and minimum global current-vote count; exact tier values remain open |
-| Ranking tie-breaks | Open |
+| Ranking tie-breaks | Owner-approved: unrounded AverageScore DESC, VoteCount DESC, canonical display name case-insensitive ASC, stable unique ID ASC |
 | Direct SongGenre tagging | Owner-approved: optional, independent many-to-many classification on canonical Song |
 | Genre multi-select semantics | Owner-approved: support OR and AND; OR is the default, AND is an explicit alternative |
 | Whether ranking metric can be user-selected | Open |
@@ -130,6 +130,17 @@ Preview behavior:
 - Recompute when an edited parameter changes. The server remains authoritative for current community counts and ranking data.
 
 The preview is an administrative decision aid, not a separate ranking product. It must preserve the same Genre filters and OR/AND semantics when a preview is requested in a filtered context.
+
+## 10. Deterministic Top 10 tie-break order
+
+The owner approved the following ordering for all three Top 10 rankings:
+
+1. **AverageScore descending**, using the full unrounded arithmetic average. Display rounding must never affect ordering.
+2. **VoteCount descending** when the exact averages are equal. This is a confidence/evidence preference only; it does not change the average itself.
+3. **Canonical display name ascending**, using case-insensitive comparison.
+4. **Stable unique identifier ascending** as the final deterministic tie-break, ensuring repeatable pagination and preview/public result consistency even if names are equal.
+
+Apply the same order in public rankings, administrative previews and saved-versus-proposed comparisons. The exact database collation/comparison implementation must be chosen and verified for PostgreSQL during query design; the semantic requirement is case-insensitive ascending name order. No additional score weighting or confidence adjustment is implied.
 
 ## 10. Implementation boundary
 

@@ -131,3 +131,32 @@ Rockpedia's local session also needs its own idle and absolute expiration. Neith
 - Auth-Gateway: [OIDC Token, Session and Logout Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-token-session-contract.md)
 - Rockpedia: [Target Architecture](target-architecture.md)
 - Rockpedia: [Solution Boundaries and Vertical Slices](solution-boundaries.md)
+
+
+## 8. Owner decision — RockPedia selects the BFF pattern (2026-12-06)
+
+The RockPedia owner has explicitly approved using a **RockPedia-owned server-side BFF from the beginning**, integrated with Auth-Gateway. This resolves the consumer browser-pattern selection for RockPedia:
+
+- RockPedia will not implement a Blazor WebAssembly public OIDC client or expose bearer tokens to the browser.
+- The RockPedia server/API host is the initial preferred location for BFF modules; this does not require a separate BFF microservice. Final composition and same-origin hosting topology remain implementation/architecture validation items.
+- The BFF handles the OIDC Authorization Code + PKCE relying-party flow and confidential-client code redemption on the server.
+- Browser authentication uses a secure RockPedia session cookie; tokens and client credentials remain server-side.
+- Auth-Gateway remains the central identity issuer and authentication authority. RockPedia owns its local profile, roles, permissions, authorization and consumer BFF session.
+- The local user identity is resolved from the validated exact `(iss, sub)` pair. Email is not an identity key and must not trigger automatic account linking.
+- Anonymous visitors may browse without a local account. Authentication is required for registered-user capabilities.
+- Auth-Gateway-hosted login is the intended sign-in experience. RockPedia may provide sign-in/registration entry actions, but does not collect provider credentials or implement a separate local-password system.
+
+This owner decision supersedes the open choice among browser patterns in RPI-01 and the dependent client-type choice in RPI-04. It does **not** approve or freeze the proposed `AuthGateway.Bff` NuGet API, authorize package installation, finalize client registration/scopes/audience, select public self-registration, or resolve all cookie, CSRF, logout, revocation and deployment details.
+
+### Remaining joint validation gates
+
+1. Validate the proposed AuthGateway.Bff API against a compiled RockPedia sample before adopting package method names or DTOs.
+2. Prove Blazor WebAssembly browser requests, credential inclusion and antiforgery handling with no custom JavaScript unless a separately approved exception is necessary.
+3. Select exact client registration, confidential-client authentication method, redirect/callback URIs, audience, scopes and token policy.
+4. Define RockPedia BFF persistence ownership, durable session/ticket storage, Data Protection key management and local session lifetime.
+5. Validate Secure, HttpOnly, host-only cookie behavior, SameSite/callback behavior, CSRF defenses and same-origin DEV/HML/PRD topology.
+6. Align local logout, RP-Initiated Logout, Back-Channel Logout, session invalidation and token revocation with the current Auth-Gateway contract.
+7. Complete real-browser end-to-end tests; the isolated Auth-Gateway POC's HTTP smoke tests are not a substitute for this validation.
+8. Decide Auth-Gateway's registration/access policy for the RockPedia OIDC client separately. Public self-registration remains open and is not implied by BFF approval.
+
+The decision is architectural and does not authorize implementation, schema/migrations, package installation, client registration or production rollout.

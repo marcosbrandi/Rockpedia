@@ -1018,3 +1018,16 @@ Final verification for Genre multi-select decision:
 - PR #4 remains Draft/open against `master`, and its head matched that SHA.
 - No GitHub workflow run was returned for that exact SHA. Documentation consistency was checked by re-fetching the changed files; CI remains unverified for this head.
 - The domain-closure Genre section title was reconciled to show both Title and Song tagging as confirmed. `docs/architecture/catalog-search-and-rankings.md` status now records OR/AND as approved with OR default.
+
+
+## Owner clarification — configurable ranking thresholds and Top 10 preview (2026-12-06)
+
+The owner approved a configurable minimum-vote policy for all three Top 10 rankings, based on both:
+- Number of registered RockPedia users.
+- Global number of current ratings across canonical Titles and Songs.
+
+Administrators will manage ordered threshold tiers in **Administration → Settings → Rankings**. Each tier has minimum registered users, minimum global current votes and the resulting minimum VoteCount per item; both community thresholds must be met. Exact tier values/defaults remain open. Global votes count current Title and Song Rating records once each, not vote-history events, comments, reports or collection entries. The denominator is the RockPedia-local registered-user population, not all Auth-Gateway identities.
+
+The same Settings page must preview the Artist, Title and Song Top 10 results using unsaved edits. Preview must reuse the same server-side ranking query logic as public rankings, show AverageScore and exact VoteCount, explain effective thresholds and excluded-item counts, compare saved/current versus proposed results (entries, exits and position changes), and never persist until explicit Save Settings. If fewer than ten items qualify, do not relax the threshold to fill the list. Artist VoteCount remains pooled current Title votes after active filters; Song votes are excluded.
+
+Exact tier values and tie-break policy remain open. Documentation-only update on `foundation/architecture`; no Settings entity, schema, migration, API, ranking implementation or UI created. Auth-Gateway identity/OIDC/BFF/session contracts are unchanged; no Auth-Gateway update is required.

@@ -1,6 +1,6 @@
 # Rockpedia local-user lifecycle
 
-**Status:** Proposed application policy; owner decisions required before implementation.
+**Status:** Owner-approved identity boundary and BFF selection; remaining local onboarding/lifecycle policies require decisions before implementation.
 **Date:** 2026-12-05
 **Scope:** Rockpedia local application users, identity mapping, authorization and user-owned data.
 
@@ -31,7 +31,7 @@ The local database may use its own immutable user ID. Ratings and collection ent
 ### Proposed flow
 
 1. Auth-Gateway authenticates the person and authorizes the registered Rockpedia client under its own client-access policy.
-2. Rockpedia validates the OIDC result at its server trust boundary, according to the approved BFF/public-client design.
+2. RockPedia validates the OIDC result at its server trust boundary through the selected RockPedia-owned confidential BFF.
 3. Rockpedia extracts trusted iss and sub.
 4. In one transaction, it looks up the exact (Issuer, Subject) mapping.
 5. If a mapping exists, apply the local account-state rules in section 4.
@@ -168,7 +168,7 @@ Rockpedia local session state is distinct from the Auth-Gateway issuer session a
 - Process duplicate notifications idempotently and durably; acknowledge only after local invalidation is committed.
 - If Rockpedia is unavailable, Auth-Gateway retries delivery. Central revocation proceeds independently, and any residual access-token window remains explicit.
 
-The browser pattern and token revocation strategy remain open. The end-to-end authentication/authorization, SSO reuse and logout sequence is defined in Auth-Gateway's [OIDC Authentication, Authorization and Session Lifecycle](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-authentication-authorization-lifecycle.md). The proposed central sid semantics are defined in Auth-Gateway's OIDC token/session contract. The protocol and delivery requirements are specified in Auth-Gateway's [Consumer Logout and Revocation Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/consumer-logout-and-revocation-contract.md) and [OIDC Token, Session and Logout Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-token-session-contract.md).
+The RockPedia-owned BFF browser pattern is owner-approved. Token format, residual validity and exact revocation/session behavior remain subject to the Auth-Gateway contract. The end-to-end authentication/authorization, SSO reuse and logout sequence is defined in Auth-Gateway's [OIDC Authentication, Authorization and Session Lifecycle](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-authentication-authorization-lifecycle.md). The proposed central sid semantics are defined in Auth-Gateway's OIDC token/session contract. The protocol and delivery requirements are specified in Auth-Gateway's [Consumer Logout and Revocation Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/consumer-logout-and-revocation-contract.md) and [OIDC Token, Session and Logout Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-token-session-contract.md).
 
 ## 11. Audit
 
@@ -196,8 +196,8 @@ Events should include immutable event ID, UTC timestamp, event type/outcome, act
 ## 13. Implementation gates
 
 Do not create local-user schema, migrations, provisioning endpoints or production authorization until:
-1. Auth-Gateway issuer, client-access, token and revocation contracts are approved.
-2. Rockpedia browser pattern and server trust boundary are selected.
+1. Auth-Gateway issuer, client-access, token and revocation contracts are approved for consumer use.
+2. The owner-approved RockPedia BFF integration is implemented and its browser/session boundary is validated.
 3. The owner decides automatic provisioning vs invitation/approval/disabled onboarding.
 4. Local states and account-closure semantics are approved.
 5. Local administrator bootstrap no longer relies on email equality alone.
@@ -214,3 +214,15 @@ A public read-only catalog slice may proceed independently. Ratings, collection 
 - [Auth-Gateway OIDC Token, Session and Logout Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-token-session-contract.md)
 - [Auth-Gateway Registration and Consumer Client Access Policy](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/registration-and-client-access-policy.md)
 - [Auth-Gateway Account Security Lifecycle Policy](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/account-security-lifecycle-policy.md)
+
+
+## 14. Anonymous visitor and authentication entry experience — owner-approved (2026-12-06)
+
+- Visitor is anonymous and has no persisted local profile, ApplicationUser row or Visitor role. Public browsing does not provision a local account.
+- Anonymous access is read-only. Voting, public comments, personal collection operations, catalog-information reports and administrative operations require an authenticated local profile with the corresponding RockPedia permission.
+- The RockPedia application provides Sign in and Register entry actions. They route through the RockPedia BFF into Auth-Gateway's hosted OIDC experience; RockPedia never collects provider credentials or stores local passwords.
+- Register is an entry point, not an unconditional promise of public self-registration. The per-client Auth-Gateway registration/access policy must be explicitly configured. Public self-registration versus invitation/approval remains open.
+- Successful OIDC authentication is mapped to the local profile by exact validated `(iss, sub)`. New users receive only ordinary User privileges, never Admin.
+- The BFF is the selected browser integration from the beginning of the RockPedia architecture. The Blazor WebAssembly client receives no OAuth tokens; the BFF owns the server-side OIDC callback, token custody and RockPedia browser session.
+
+This section records the approved product boundary and BFF selection, not implementation authorization. The Auth-Gateway BFF public package/API proposal remains provisional; validate the actual consumer integration and browser behavior before treating authentication as operational.

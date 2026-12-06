@@ -1,3 +1,21 @@
+## Consolidated community and user-contribution model (2026-12-06)
+
+Added a consolidated conceptual recommendation to docs/architecture/domain-closure-proposal.md (documentation only; no schema approval or implementation):
+- Rating: one row per ApplicationUser + exactly one canonical Title or Song; separate partial unique indexes; score 1–5. No comment/review body.
+- CollectionEntry: private ApplicationUser + Title membership, recommended unique pair; nullable private Observations.
+- CommunityComment: one current comment per author and Artist/Title/Song target; separate from Rating and CollectionEntry.
+- CommentReport: report of a CommunityComment, FK-backed and distinct from catalog reports.
+- CatalogInformationReport: report of one shared catalog record, never an edit; target FKs must be typed and constrained.
+- CommentModerationAction: explicit Administrator hide/remove/restore audit.
+- Separate typed CommentReportReviewAction and CatalogInformationReportReviewAction preserve report history without generic polymorphic IDs.
+- Critical uniqueness refinement: partial comment uniqueness excludes only author-deleted comments (AuthorDeletedAt IS NULL), not administrator-hidden/removed comments. This prevents evading moderation by posting a replacement and preserves report references.
+- Catalog report target set proposed: Artist, Person, Title, Song, LineUp, LineUpMember, TitleCredit, SongCredit, TitleFormat, Release and Track. Source/Evidence deferred until their public lifecycle is closed. A single table with many typed nullable FKs/check constraint is feasible but grows in complexity; validate against separate target-family report tables at schema design.
+- Stable field/relationship locator must be server-allow-listed per target type; it is context only, never a dynamic write instruction.
+- Rating aggregates exclude comments/reports/collections; public comment lists filter to visible/non-author-deleted and use deterministic ordering + server-side paging.
+- Preserve report/action history; account deletion/anonymization and retention need explicit privacy policy.
+- All model shapes and operational choices remain recommendations pending owner approval. No entity, mapping, migration, endpoint, contract, UI or implementation created.
+- Auth-Gateway identity contract unchanged; no cross-repository update required.
+
 ## Community reports — proposed V1 operational rules (2026-12-06)
 
 The latest proposal in `docs/architecture/community-comments-and-catalog-reports.md` now covers the operational workflow, in addition to relational recommendations.

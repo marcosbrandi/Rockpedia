@@ -4,6 +4,24 @@
 **Canonical location:** repository root, `PROJECT_MEMORY.md`  
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
+## RockPedia target-model consistency correction — 2026-12-06
+
+A focused consistency pass reconciled the current target model across `docs/architecture/domain-model.md`, `docs/architecture/artist-membership-and-credits.md` and `docs/architecture/domain-closure-proposal.md`:
+- Legacy `TitleSong` is historical source behavior only. Target V1 uses `Title → TitleFormat → TitleFormatSong → Song`; `TitleFormatSong` has no sequence, and concrete order belongs to `Track` on a `Release` that belongs to one `TitleFormat`.
+- Person Discography follows TitleCredit and SongCredit through `Song → TitleFormatSong → Title`; stale TitleSong traversal references were corrected.
+- `LineUpMember → LineUp → Artist` is the preferred V1 official-membership path. A separate direct ArtistMembership is only an alternative if a distinct requirement cannot be represented by a formation; this remains proposed pending owner confirmation.
+- TitleLineUp many-to-many and TitleLineUpSong explicit Song attribution remain recommendations pending owner confirmation, not accepted schema decisions.
+- The domain closure now reflects owner-approved Title/Song rating targets, personal collection Observations/Comments, TitleFormat-owned Release identity, and the studio-only V1 exclusion of Recording/alternate-performance modeling. Public reviews/comments remain deferred; private collection Observations/Comments are distinct and approved.
+
+This pass corrected stale earlier alternatives; it did not create new owner decisions. Source lineage was rechecked against legacy Rockpedia `TitleSong.cs` (`TitleId`, `SongId`, `TrackNumber`) and `Track.cs` (`ReleaseId`, `SongId`, `TrackNumber`), and RockCatalog's README (separate birthday-calendar domain, no TitleFormat discography model). No Auth-Gateway identity/OIDC/BFF/session/logout contract is affected. No code, EF mapping, migration, endpoint, UI or intelligent-ingestion component was created.
+
+Documentation commits on `foundation/architecture` during this correction:
+- `853ad89786a61259ac22183bacc39a0349065dd5` — initial domain-model consistency correction.
+- `35419a6f1cc76d43aaf125013f97fccdf0c640c1` — Person/Artist membership and credit path corrections.
+- `df216ad2077a00cbbb1ecb3f4d88a51e55b4d01b` — domain-closure model reconciliation.
+- `36ea8044f97ed681b56e2639381578ffbcc926df` — domain-model membership and V1 Song semantics.
+- `bb8746308fc640ad07b0be3e8329989d36ead31c` — domain-closure rating/collection/Release/Recording alignment.
+
 ## Cross-repository working rule
 
 Before work in either Auth-Gateway or RockPedia, consult the latest `PROJECT_MEMORY.md` from both repositories. Auth-Gateway is actively evolving and its current memory must be checked before any RockPedia authentication/identity/OIDC/BFF/session/logout integration work. Auth-Gateway work affecting consumer contracts must also consult RockPedia's memory. Verify live branches, PRs and exact-SHA CI rather than treating memory statements as proof of current implementation. For shared-contract changes, update both repository memories and relevant docs on their owning branches; reconcile cross-project status at closeout. The root `AGENTS.md` makes this mandatory.

@@ -1310,3 +1310,22 @@ Documentation commits on `foundation/architecture`:
 The RockPedia branch head after these documentation commits is `5748bdef3868fbd0eb730f57ac1e9479d326fb08`; PR #4 remains Draft/open against `master`. No workflow run was found for the pre-update head; check CI for the new head separately. No application code, schema, migrations, endpoints, package installation, Auth-Gateway client registration or production rollout was authorized.
 
 Remaining integration gates: validate the proposed `AuthGateway.Bff` public API in a compiled consumer sample; real-browser Blazor and antiforgery/cookie tests; exact OIDC client configuration/scopes/audience; durable BFF session/ticket storage and Data Protection; cookie/CSRF/topology; logout/revocation alignment. Auth-Gateway's public-registration policy for RockPedia remains open; BFF approval does not decide self-registration or local provisioning defaults.
+
+
+## Owner decision — three RockPedia access roles and first Administrator bootstrap (2026-12-06)
+
+The owner confirmed three effective RockPedia access roles:
+
+- `Admin`: authenticated local profile with administrator permissions.
+- `User`: authenticated local profile with ordinary-user permissions.
+- `Visitor`: anonymous, read-only access. Visitors have no persisted local profile or role assignment.
+
+The first RockPedia Administrator is identified only by the configured `Bootstrap:AdminEmail` value in application configuration. During initial provisioning, if no local Administrator exists and the validated Auth-Gateway identity carries that configured email, RockPedia assigns `Admin`; other newly provisioned authenticated profiles receive `User`. Authentication and identity mapping still use the validated exact `(iss, sub)` pair. The email is a bootstrap selector, not an identity key; it must not be used to link or merge existing local accounts. After the first Administrator is established, ordinary sign-ins do not promote users by email. Visitor is never provisioned.
+
+This is a RockPedia-local authorization/bootstrap rule. It does not change Auth-Gateway's generic identity, OIDC, client-access, registration or BFF contracts, so no Auth-Gateway documentation or memory update is required. No application code, schema, migration, endpoint, package installation, OIDC client registration or UI implementation was authorized.
+
+Documented on `foundation/architecture`:
+- `docs/architecture/local-user-lifecycle.md` — commit `dd0e7efa486e40c24e0923ff28b7db27f6af1978`
+- `docs/architecture/product-workflows.md` — commit `cb75a42cdb66b17fe65c4edec6776ca56c737a72`
+
+At the time of this decision, RockPedia PR #4 remained Draft/open against `master`. The latest pre-change CI run checked was successful for commit `8a0ab5f374e88b80d7b6aed329e76fa3dfa8d600`; the new documentation commits require exact-head CI revalidation. No merge or deployment was performed.

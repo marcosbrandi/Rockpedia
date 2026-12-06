@@ -247,3 +247,22 @@ These references are source lineage, not a mandate to preserve their limitations
 ## 10. Implementation boundary
 
 This design does not authorize EF Core entities, mappings, migrations, endpoints, UI or intelligent-ingestion components. Complete the product/domain decisions first, then define the database and UI, and only later implement conventional CRUD. RockCatalog-inspired intelligent ingestion remains a separate future phase after the CRUD application is operational.
+
+
+## 7. Source and Evidence provenance — proposed
+
+The recommended provenance model separates a reusable `Source` record from an `Evidence` record describing a specific claim or observation extracted from that source. One Source may support many Evidence records. Evidence should attach to the exact assertion through typed, FK-backed associations rather than a generic `EntityType + EntityId` reference.
+
+Candidate typed targets:
+- `LineUpEvidence` → formation existence/name and, separately, formation StartDate or EndDate.
+- `LineUpMemberEvidence` → official membership, member StartDate/EndDate and contextual membership Role.
+- `TitleCreditEvidence` → Person participation, credited Role and relevant credit detail.
+- `SongCreditEvidence` → Person participation, credited Role and relevant credit detail.
+
+The typed association should identify the assertion aspect it supports. A source establishing membership does not automatically establish exact joining/leaving dates; evidence for each populated temporal endpoint must be attachable separately. Likewise, TitleCredit does not imply participation in every Song, and a membership source does not establish every musical credit.
+
+Preserve contradictory sources and record whether each supports, contradicts, qualifies or cannot establish the assertion. Keep the canonical domain value separate from evidence; surface conflicts for editorial review rather than silently selecting a source. Source authority is contextual, not a universal ranking. A short excerpt or faithful paraphrase and precise locator are preferred over storing full source text.
+
+Recommended provenance minimum is one source-backed assertion for LineUp existence, official LineUpMember membership and each TitleCredit/SongCredit; each populated historical date endpoint should have evidence specifically supporting that endpoint. Whether unverified assertions may be published, the exact mandatory policy, confidence scale and review lifecycle remain open.
+
+The complete proposal, including Source metadata, Evidence fields, conflict handling, reference findings and deferred implementation boundary, is in [Source and Evidence model](source-evidence-model.md). This remains a domain proposal: no schema, entity, migration, endpoint, CRUD UI or intelligent-ingestion workflow is approved by it.

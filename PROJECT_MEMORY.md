@@ -72,6 +72,23 @@ This decision and its consequences were documented on `foundation/architecture` 
 
 Remaining open: exact Role taxonomy and required fields, detailed membership history, multi-Artist/collaboration rules, rating target/formula, genre taxonomy, date precision, provenance depth and catalog deletion/archive policy. Documentation only; no EF entities, migrations, endpoints or UI were created. The foundation PR remains Draft/open.
 
+
+
+## Owner-supplied reference repositories — mandatory source review
+
+The owner supplied `RockLib-V1`, `RockLibNew`, `RockLibV2`, legacy `Rockpedia` and `AI-Gateway` as source/reference projects. Before designing or extending Rockpedia, inspect the relevant existing code, models, EF mappings/migrations, workflows and docs; do not treat the work as greenfield. Root `AGENTS.md` makes this mandatory, and `docs/architecture/reference-project-assessment.md` records the initial inspection (not an exhaustive audit).
+
+Initial findings recorded on 2026-12-06:
+- Legacy Rockpedia already contains Artist, Title, Song, TitleSong, Release, Track, Rating and UserCollection models plus EF mappings/migration. Its Release combines ReleaseType and Format; its TitleSong and Track both store track numbering for different levels; Rating and UserCollection target Release. These are source facts, not all accepted V1 decisions.
+- RockLib-V1 has a basic Person model with Name, RealName, BirthDate, BirthPlace and DeathPlace, but no credits/membership/Line-up model in the inspected files.
+- RockLibNew contains SharedUI and Blazor Server/MAUI hosting experiments; inspected components are mainly scaffolding/sample UI, not an implemented music domain.
+- RockLibV2 contains reusable architecture experiments: Minimal API endpoint abstraction, feature handlers, Contracts separated from Domain, FluentValidation/decorator, Result/error types, logging decorator, Repository/UnitOfWork and an EF audit interceptor. These require critical review; they are not automatically mandated for Rockpedia.
+- AI-Gateway is a backend/infrastructure reference, not a source for music-domain semantics; inspect its live memory and architecture before shared infrastructure decisions.
+
+Inspected default refs for this first pass: RockLib-V1 `master`, RockLibNew `master`, RockLibV2 `main`, legacy Rockpedia `master`, AI-Gateway `main`. Re-fetch live refs before relying on this snapshot. No reference repository was modified. This initial pass is selective and must not be described as an exhaustive audit.
+
+The reference assessment is at `docs/architecture/reference-project-assessment.md`. Future domain decisions should identify whether existing reference behavior is preserved, refined, replaced or deferred, and include migration/data-preservation implications where relevant.
+
 ## Product and responsibility
 
 Rockpedia is an encyclopedia and catalog of rock music. Its baseline product scope includes artists, people, albums/titles, songs, releases, credits and memberships, plus public browsing, ratings, personal collections and administrator-managed catalog data.

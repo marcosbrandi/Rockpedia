@@ -16,13 +16,14 @@ The same filters should be usable in ordinary catalog lists without ranking. Ran
 
 ## 2. Genre filtering semantics
 
-The accepted direct classification is TitleGenre: a canonical Title has zero or more Genre tags.
+The owner-approved direct classifications are TitleGenre and SongGenre: canonical Titles and canonical Songs each have zero or more Genre tags through separate associations.
 
 Recommended query behavior:
 - **Title queries:** filter directly through TitleGenre.
 - **Artist queries:** include an Artist when one or more of its Titles match the selected Genre filters. Return the Artist once, not once per matching Title; matching Titles can be included as drill-down context.
-- **Song queries:** until SongGenre is approved, a Song can match a Genre filter through at least one associated TitleFormatSong → Title → TitleGenre path. The Song remains one canonical result even if it appears in several matching Titles. This is contextual filtering, not an assertion that the Song itself has that Genre.
-- If SongGenre is approved later, expose direct Song classification as a distinct filter from "appears on a Title tagged with Genre". Do not merge these meanings silently.
+- **Song direct queries:** filter through SongGenre when the user asks for the Song's own canonical Genre tags.
+- **Song contextual queries:** separately allow filtering through TitleFormatSong → Title → TitleGenre to find Songs appearing on Titles tagged with a Genre. The Song remains one canonical result even if it appears in several matching Titles. This is contextual filtering, not an assertion that the Song itself has that Genre.
+- Expose direct Song classification and "appears on a Title tagged with Genre" as distinct filter dimensions. Do not merge these meanings silently.
 
 Multiple selected Genres need explicit selection semantics:
 - **OR:** match at least one selected Genre.
@@ -90,7 +91,7 @@ When a Genre filter is active for an Artist ranking, calculate the Artist's scor
 | Artist Top 10 metric | Owner-approved: pooled arithmetic average of current Title votes across the Artist's eligible Titles; no direct ArtistRating |
 | Display of VoteCount | Owner-approved mandatory for every Top 10 result; count must match votes included in the displayed average |
 | Minimum vote thresholds and tie-breaks | Open |
-| Direct SongGenre tagging | Open |
+| Direct SongGenre tagging | Owner-approved: optional, independent many-to-many classification on canonical Song |
 | Genre multi-select default (OR or AND) | Open |
 | Whether ranking metric can be user-selected | Open |
 | Other query dimensions and per-type applicability | Open |

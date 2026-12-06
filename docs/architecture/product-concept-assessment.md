@@ -105,3 +105,19 @@ The following cannot be treated as settled merely because the source schema cont
 - Catalog archival/deletion rules and preservation of historical/user references.
 
 The architecture work should produce recommended defaults for these points, clearly labeled for owner confirmation, before generating persistence schema.
+
+## 10. Owner-confirmed first-version catalog scope (2026-12-06)
+
+**Status: Accepted by the product owner.** This section is authoritative where earlier exploratory wording in this document or linked proposals differs.
+
+The first version is an encyclopedia of Artists and their works recorded in studio. The initial catalog includes studio Albums, Singles, EPs and other studio-release types explicitly supported by the catalog policy. Live recordings and live releases are out of first-version scope; they may be considered in a future extension.
+
+For this first version:
+- Do not introduce an independent `Recording` entity.
+- `Song` is the canonical song identity used by the studio catalog.
+- `Track` represents the appearance of a `Song` in a concrete `Release`, including edition-specific position and metadata.
+- Song-level `Person`/`Role` credits describe participation in the cataloged studio song. This is a first-version simplification; it does not claim to distinguish multiple performances or alternate recordings of the same Song.
+- Title-level credits remain separate and describe general participation in the Title.
+- Live, alternate-take, remix, acoustic re-recording and other distinct-performance modeling is deferred with the future Recording/versioning extension.
+
+This approval settles the first-version studio-only boundary and the non-use of Recording initially. It does not settle every credit role, collaboration policy, rating identity/formula, genre taxonomy, date precision or catalog lifecycle rule.

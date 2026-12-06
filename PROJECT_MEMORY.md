@@ -685,3 +685,35 @@ Updated on `foundation/architecture` (documentation only):
 - `README.md` — links the new domain document.
 
 No application code, EF entity, mapping, migration, API contract, endpoint, UI or intelligent-ingestion component was created. PR #4 remains Draft/open against `master`; no merge or deployment occurred. At task start the branch head was `f94988a3b6586697833eb71df8600b67906c00e6`; workflow #137 (run `47678877616`) had completed successfully on that exact prior SHA. The final documentation SHA and its own CI status must be verified before handoff.
+
+
+## Owner request — Genre-filtered queries and Dashboard Top 10 lists (2026-12-06)
+
+The owner requested catalog queries that can filter by Genre and/or ranking, and three distinct Top 10 lists on the home Dashboard: Artists, Titles and Songs. These are required product/query capabilities. They are composable: a query may filter by Genre without ranking, rank an unfiltered set, or combine selected Genre filters with a ranking metric. Dashboard lists must link to detail and drill-down while preserving selected filters and ranking context.
+
+Genre filter paths:
+- Title: direct through the owner-approved TitleGenre association.
+- Artist: contextual through matching Titles belonging to the Artist; return each Artist once.
+- Song: until SongGenre is explicitly approved, contextual through TitleFormatSong → Title → TitleGenre; this does not mean the Song itself has that Genre. If SongGenre is later approved, distinguish intrinsic Song tags from Title-context filters.
+- Multi-select OR versus AND semantics remain open.
+
+Ranking boundaries:
+- Title and Song rankings use the owner-approved canonical Title/Song rating identities and 1–5 scores, but formula, minimum-vote threshold and tie-break remain open.
+- Top 10 Artists is required, but its metric is not defined. No direct Artist rating or ArtistRating model is approved. A score derived from associated Title ratings is a candidate only and needs explicit treatment of catalog size, unrated Titles, vote volume and minimum evidence. Do not present Title scores as direct Artist ratings.
+- Server-side PostgreSQL aggregate/read-model queries are required; no full-catalog download to WebAssembly, persisted Top 10 table or ranking cache is recommended initially. Separate Artist/Title/Song Vertical Slices. Drill-down state should preserve Genre selections, OR/AND mode, ranking metric and sort context.
+- Dashboard live refresh continues to follow the previously recorded deferred PostgreSQL trigger/change-capture/SignalR direction.
+
+Rechecked reference repositories and source lineage:
+- Legacy Rockpedia master remains tree 59385ba709e2c174f0254b5de54997b30b2c2c23; Rating.cs blob ac814e597ebab53870dce90ac148b1e6d9797c9c rates Release (not canonical Title/Artist), and Artist.cs blob 742d6192b244279969d3f46bb47c2a3217772c7c has Artist → Titles only. The new ranking semantics deliberately refine the legacy model.
+- RockLib-V1 master tree dc92d1fd03206a682fc482a251f56b7a4822f2df has a legacy Dashboard page but no relevant Genre/rating domain implementation. RockLibNew master cccccbec3e6a325b3dd05259f8e934a5450e81a25, RockLibV2 main 8bb5cbe761bf97774e813548df4014ba49a3115b, AI-Gateway main b501f75a924e857982564e590e13c7a4aad9a9cb, and RockCatalog master d4fbf8b98e532498581caff42cda0a959439a5cd were live-checked; no applicable Genre/Artist ranking implementation was identified.
+- Auth-Gateway foundation/identity-architecture live head 6f85306a3f45b41ae93451595e97f00bec1f1c17 and memory blob 426977ab4b36cfee4f8d40b7c194365bbfb2f9ed were consulted. This product/query work does not alter shared identity/OIDC/BFF/session contracts; no Auth-Gateway update is required.
+
+Updated on foundation/architecture (documentation only):
+- docs/architecture/catalog-search-and-rankings.md — new detailed query, Genre filtering and Top 10 model.
+- docs/architecture/product-workflows.md — composable query/ranking capability and Dashboard Top 10 requirements.
+- docs/architecture/domain-model.md — query/ranking domain boundaries.
+- docs/architecture/genre-classification.md — Genre filter paths and contextual Song behavior.
+- docs/architecture/ratings-and-collection-proposal.md — Artist ranking boundary and Top 10 implications.
+- README.md — link to the new document.
+
+No application code, EF entity, migration, endpoint, API contract, ranking persistence/cache or UI was implemented. Intelligent ingestion remains deferred until the conventional CRUD application is operational. PR #4 remains Draft/open against master; no merge/deployment occurred. At task start RockPedia foundation/architecture was db0fa684ea7b32c2c21980269f6acf689b8dc432, PR #4 head matched it, and workflow #139 was still in progress on that exact SHA. Final documentation SHA and CI must be checked before handoff.

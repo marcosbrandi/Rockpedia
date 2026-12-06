@@ -1,6 +1,6 @@
 # Catalog search, genre filters and rankings
 
-**Status:** Genre-based catalog queries and the three Dashboard Top 10 lists are owner-requested capabilities. The owner has approved arithmetic average of assigned ratings as the ranking criterion for Artists, Titles and Songs, requires the contributing vote count to be displayed, and approved multi-Genre OR/AND semantics with OR as the default. The owner has also approved a configurable minimum-vote policy based on both registered RockPedia users and the global volume of current Title and Song votes, plus an unsaved-settings Top 10 preview in the administrative Rankings Settings page. Exact initial tier values remain open; the deterministic tie-break order is owner-approved. This is a domain/query design proposal, not implementation authorization.
+**Status:** Genre-based catalog queries and the three Dashboard Top 10 lists are owner-requested capabilities. The owner has approved arithmetic average of assigned ratings as the ranking criterion for Artists, Titles and Songs, requires the contributing vote count to be displayed, and approved multi-Genre OR/AND semantics with OR as the default. The owner has also approved a configurable minimum-vote policy based on both registered RockPedia users and the global volume of current Title and Song votes, plus an unsaved-settings Top 10 preview in the administrative Rankings Settings page. Initial tier values are owner-approved; the deterministic tie-break order is also owner-approved. This is a domain/query design proposal, not implementation authorization.
 
 ## 1. Catalog queries and rankings
 
@@ -106,7 +106,7 @@ The owner approved determining the minimum votes required for an item to enter a
 
 The global vote total counts each current Title or Song Rating once. It does not count rating-history events, comments, reports or collection entries. The registered-user denominator is RockPedia's local registered-user population, not the population of the central Auth-Gateway shared across consumers.
 
-The minimum-vote policy is configurable through **Administration → Settings → Rankings**. It is represented as ordered tiers. Each tier has a minimum registered-user count, a minimum global current-vote count and the resulting minimum VoteCount required for an individual ranked item. A tier applies only when both of its community thresholds are met; the highest qualifying tier determines the item threshold. Exact tier boundaries and values are intentionally not fixed yet and must be supplied as initial defaults when the Settings feature is designed.
+The minimum-vote policy is configurable through **Administration → Settings → Rankings**. It is represented as ordered tiers. Each tier has a minimum registered-user count, a minimum global current-vote count and the resulting minimum VoteCount required for an individual ranked item. A tier applies only when both of its community thresholds are met; the highest qualifying tier determines the item threshold. The owner-approved initial defaults are listed below. Administrators may adjust them later through Settings.
 
 The item-level threshold is checked against the exact VoteCount contributing to that item's average:
 - Title: current ratings for that canonical Title.
@@ -169,6 +169,19 @@ Each ordered tier defines three values:
 - **Minimum votes per item:** the number of contributing votes an individual ranked item must have to qualify.
 
 Both community thresholds must be reached. The system automatically selects the highest tier for which both thresholds are satisfied. The per-item minimum from that tier is then applied to each candidate. Tier values should increase progressively so that higher tiers represent a larger and more active community. The exact initial defaults are a separate configuration decision and are not prescribed by this explanatory text.
+
+
+### Owner-approved initial tier defaults
+
+| Tier | Minimum registered users | Minimum global current votes | Minimum votes per ranked item |
+|---|---:|---:|---:|
+| 1 — Initial | 0 | 0 | 1 |
+| 2 | 50 | 100 | 2 |
+| 3 | 200 | 500 | 3 |
+| 4 | 500 | 1,500 | 5 |
+| 5 | 1,000 | 5,000 | 10 |
+
+These are the initial values to seed when the Settings capability is implemented. They are defaults, not fixed limits: Administrators may revise them in the Rankings Settings page. Both global thresholds must be met to activate a tier, and the highest qualifying tier applies. For example, 600 registered users and 1,200 global votes activate Tier 3, not Tier 4, because the global-vote requirement for Tier 4 has not been reached.
 
 ### How votes are counted for each ranking
 

@@ -18,10 +18,10 @@ This document maps the agreed product behavior to the current source implementat
 Rockpedia has three related but distinct areas:
 
 1. **Encyclopedia:** shared catalog information maintained by administrators and readable by everyone.
-2. **Personal collection:** a registered user's own selection of albums already in the encyclopedia.
+2. **Personal collection:** a registered user's own selection of eligible Artist-associated Titles already in the encyclopedia, including Albums, Singles and EPs.
 3. **Community ranking:** public aggregate scores derived from registered users' 1–5 votes for albums, singles and EPs.
 
-A user's rating does not add an item to their collection. Adding an album to a collection does not create a rating.
+A user's rating does not add an item to their collection. Adding a Title to a collection does not create a rating.
 
 ## 3. User workflows
 
@@ -97,7 +97,7 @@ Collection membership is independent of rating.
 - If a user has two copies, should they be two entries? Are Format, Condition and Notes needed in the first version?
 
 **Proposed**
-Start with one collection membership per user and canonical album Title. Do not add physical-copy inventory, condition tracking or multiple-copy support unless explicitly required. This keeps the product's stated “select an album for their own catalog” behavior simple.
+Start with one collection membership per user and canonical Title for any eligible Artist-associated TitleType (Album, Single, EP at minimum). Do not add physical-copy inventory, condition tracking or multiple-copy support unless explicitly required. This keeps the product's stated “select an album for their own catalog” behavior simple.
 
 ### 3.4 Administrator — maintain the encyclopedia
 
@@ -212,7 +212,7 @@ Administrator access to private user data is not implied merely by encyclopedia 
 | ID | Decision | Why it matters | Current status |
 |---|---|---|---|
 | PD-01 | Rating targets Title or Release | Defines vote identity and ranking aggregation | Open |
-| PD-02 | Collection targets Title or Release | Defines whether collection is an album list or edition inventory | Open |
+| PD-02 | Collection targets Title or Release and eligible TitleTypes | Owner clarified: canonical Title; Album, Single and EP at minimum | Resolved for initial scope |
 | PD-03 | Ranking formula and minimum vote policy | Defines public ranking behavior | Open |
 | PD-04 | Song means composition or recording | Affects versions, live recordings and credits | Open |
 | PD-05 | Person, membership and credit scope | Defines the people encyclopedia | Open |
@@ -222,7 +222,7 @@ Administrator access to private user data is not implied merely by encyclopedia 
 
 ## 9. Recommended delivery sequence
 
-1. Confirm core identity semantics for rating and collection.
+1. Confirm core identity semantics for rating and collection; collection target and minimum eligible types have been clarified by the owner.
 2. Define Person, Artist membership and credits to the minimum depth required by the encyclopedia.
 3. Define Title/Release and Song/Recording semantics, date precision and delete lifecycle.
 4. Specify public read contracts, pagination and catalog navigation.

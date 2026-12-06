@@ -46,7 +46,7 @@ The Aspire AppHost and Dockerfiles are an initial development scaffold. GitHub A
 
 ## Legacy material
 
-Older setup guides and code may refer to .NET 10, Supabase, GitHub Pages, Visual Studio startup profiles or Docker Compose. Those are historical artifacts, not the accepted target. Root-level files `STATUS.md`, `IMPLEMENTATION_SUMMARY.md`, `QUICKSTART.md` and `QUICK_START.md` are explicitly marked as superseded historical snapshots. The original versions remain available in Git history.
+Older setup guides and code may refer to .NET 10, Supabase, GitHub Pages, Visual Studio startup profiles or Docker Compose. Those are historical artifacts, not the accepted target. Root-level files `STATUS.md`, `IMPLEMENTATION_SUMMARY.md`, `QUICKSTART.md`, `QUICK_START.md` and `Rockpedia — Complete Implementation.md` are explicitly marked as superseded historical snapshots. The original versions remain available in Git history.
 
 ## Persistent project memory
 

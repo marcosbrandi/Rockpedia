@@ -361,3 +361,14 @@ The owner also requested a preview of the resulting Top 10 Artists, Titles and S
 For Artist eligibility, the item's VoteCount remains the pooled count of current Title-rating records across eligible Titles after active filters; Song votes are excluded. Title and Song eligibility use their own canonical current-rating counts. If fewer than ten items meet the selected threshold, show fewer than ten rather than silently relaxing it.
 
 Exact tier values and ranking tie-breaks remain open. This is a product/workflow decision only; no schema, Settings entity, endpoint, ranking implementation, migration or UI is authorized by this clarification.
+
+
+## Owner clarification — deterministic Top 10 tie-break order (2026-12-06)
+
+The owner approved the same deterministic ordering for Artist, Title and Song Top 10 results:
+1. Full, unrounded arithmetic AverageScore descending.
+2. VoteCount descending when the exact averages are equal.
+3. Canonical display name ascending, case-insensitive.
+4. Stable unique identifier ascending as the final deterministic tie-break.
+
+VoteCount is a secondary evidence/confidence preference only; it does not modify the average. The ordering must be identical in public rankings and unsaved Settings previews, and must remain stable for pagination and comparison. The concrete PostgreSQL collation/comparison implementation remains a query-design/verification detail. Exact threshold tier values remain open. This clarification authorizes documentation only, not implementation.

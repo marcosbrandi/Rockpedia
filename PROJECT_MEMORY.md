@@ -1,3 +1,19 @@
+## Owner clarification — incorrect encyclopedia information reports (2026-12-06)
+
+- Registered ordinary users must be able to alert Administrators that information in a shared encyclopedia record may be incorrect.
+- The report is associated with the relevant catalog record and is submitted for administrative review. Administrators decide whether a canonical correction is warranted and make any accepted change under the existing Administrator-only catalog CRUD policy.
+- A report is not a direct edit and must never automatically mutate canonical Artist/Person/Title/Song or related catalog data.
+- This is distinct from reporting an inappropriate community comment. The report purposes and target/review semantics must remain distinguishable even if the administrative interface later shares infrastructure.
+- Exact payload (field/relationship, explanation, suggested correction, optional supporting Source/URL), duplicate handling, lifecycle/statuses, user-visible tracking, notifications, rate limits, retention/audit and implementation design remain open.
+- No Auth-Gateway contract changes: reports use the existing authenticated local user context and RockPedia Administrator authorization.
+- No schema, entity, endpoint, API contract, UI, notification or report-management implementation was created.
+
+Documentation updated on `foundation/architecture`:
+- `docs/architecture/product-concept-assessment.md`
+- `docs/architecture/product-workflows.md`
+- `docs/architecture/domain-closure-proposal.md`
+- `PROJECT_MEMORY.md`
+
 ## Owner clarification — community comment lifecycle (2026-12-06)
 
 The owner resolved the comment policy questions:

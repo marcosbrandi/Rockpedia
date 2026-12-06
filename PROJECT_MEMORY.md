@@ -1256,3 +1256,19 @@ The owner approved using a Tag Box / multi-select control for selected filter fi
 - Prefer a suitable MudBlazor multi-selection/tag presentation and verify exact component/responsive behavior during UI implementation; no custom JavaScript is implied.
 
 Recorded in `docs/architecture/product-workflows.md` on `foundation/architecture`. The existing `docs/architecture/catalog-search-and-rankings.md` already defines Genre multi-select OR/AND semantics. This is a UI/filter behavior decision only: no implementation, API contract, schema, persistence or authorization change was authorized. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; no Auth-Gateway memory update is required. Reference review: RockLibV2 and RockCatalog list examples do not establish this specific multi-select interaction; the owner-approved RockPedia standard takes precedence.
+
+## Owner decision — global search experience (2026-12-06)
+
+The owner approved the global search experience documented in `docs/architecture/product-workflows.md`:
+
+- A compact global search field is available in the application top bar across application pages.
+- Home has a top-level `Search` tab alongside `Home`, `Artist`, `Person`, `Title` and `Song`; these main tabs are above the tabs inside entity detail pages.
+- Submitting a query from the top bar navigates to the Home-level Search tab and shows its results; this is not a modal or separate standalone page.
+- Search covers canonical names for Artist, Person, Title and Song. Artist and Person searches also match their approved aliases and resolve to the existing canonical identity. Alias support is not implied for Title or Song.
+- Results are grouped by Artist, Person, Title and Song, identify each entity type, show a count for each group, and support filtering by entity type.
+- Results follow the global expandable-list standard: explicit compact read-only preview expansion is separate from selecting the canonical record/name to open its dedicated detail page.
+- Use server-side search and pagination. Preserve the query while navigating between results and returning to Search.
+
+This is a product/navigation decision only. It does not authorize a specific search algorithm, database/index design, alias persistence model, API contract, route/component implementation or UI implementation. Existing role-based authorization remains unchanged; search does not grant catalog-edit permissions to ordinary users.
+
+The decision is documented on `foundation/architecture` in `docs/architecture/product-workflows.md`. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; its current `PROJECT_MEMORY.md` was consulted and no Auth-Gateway update is required. Reference-project context was checked against the existing assessment: RockLibNew/RockLibV2 navigation examples are scaffolds rather than a governing global-search pattern; the current owner-approved RockPedia workflow takes precedence. No reference repository was modified.

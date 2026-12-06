@@ -172,7 +172,7 @@ V1 catalog relationships:
 
 A Line-up is an Artist formation record that supports historical lookup and can be selected as an initial template when creating a Title/Songs. Its members and Roles are suggestions only; administrators can remove, change or supplement them. Line-up membership does not automatically create Title or Song credits.
 
-The absence of Recording is a deliberate V1 simplification. If future scope adds live recordings, alternate takes, remixes or distinct re-recordings, introduce and design that extension before cataloging those distinctions. This approval does not close the full Role taxonomy, multi-Artist collaboration rules, rating policy, genre, dates or lifecycle decisions.
+The absence of Recording is a deliberate V1 simplification. If future scope adds live recordings, alternate takes, remixes or distinct re-recordings, introduce and design that extension before cataloging those distinctions. This approval does not close the full Role taxonomy, rating policy, genre, dates or lifecycle decisions. Separately, the owner has confirmed that each Title belongs to exactly one Artist; multi-Artist Title ownership is not supported in V1. A collaboration or compilation that needs a single catalog owner must be represented by one Artist identity for that Title.
 
 
 ## 13. Person, membership, Role and credit design refinement (2026-12-06)

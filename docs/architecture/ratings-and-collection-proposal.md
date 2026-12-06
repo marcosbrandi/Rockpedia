@@ -4,7 +4,7 @@
 **Date:** 2026-12-04  
 **Authority:** the owner-defined Rockpedia product baseline in [Product Concept Assessment](product-concept-assessment.md).
 
-This document isolates two independent user-facing concepts: public voting and a private personal catalog/collection. The Title and Song rating identities/cardinalities below are owner-approved. Other recommendations remain proposed until explicitly approved.
+This document separates three user-facing concepts: public numeric voting, public community comments, and a private personal catalog/collection. The Title and Song rating identities/cardinalities and the existence/scope of community comments are owner-approved. Other recommendations remain proposed until explicitly approved.
 
 ## 1. Product baseline (already accepted)
 
@@ -15,7 +15,8 @@ This document isolates two independent user-facing concepts: public voting and a
 - Rating and collection membership are independent: neither operation implies the other.
 - Ordinary users do not create or edit encyclopedia records.
 - Owner clarification: collection is not restricted to Albums. It supports any eligible Artist-associated TitleType, explicitly including Album, Single and EP.
-- The rating baseline does not include public reviews or comments. Separately, **owner-approved personal collection metadata** includes a user-authored text field for observations/comments on each collection entry; it is private collection data, not a public review or catalog contribution.
+- Registered users may add public user-authored comments about a specific Artist, canonical Title or canonical Song. Comments are independent of ratings and do not modify shared catalog data.
+- Separately, **owner-approved personal collection metadata** includes a user-authored Observations/Comments field on each collection entry; it is private collection data and is not a community comment.
 
 ## 2. The identity question: Title or Release?
 
@@ -89,7 +90,7 @@ A rating-history/audit trail is a separate concern. Do not introduce immutable v
 - The Rating belongs to the canonical `Title`, not a concrete `Release`; editions and Formats share the same vote identity.
 - Enforce one current Rating per `(ApplicationUserId, TitleId)`. Creating when none exists adds the vote; submitting a new score for an existing vote updates that same row rather than creating vote history.
 - Score is an integer from 1 through 5. The server derives the local user from the authenticated `(iss, sub)` identity mapping; the client never supplies an authoritative user ID.
-- Removing a Rating withdraws the user's current contribution. No review/comment text is stored in V1.
+- Removing a Rating withdraws the user's current contribution. The Rating record itself stores no comment/review text; community comments are a separate capability and data concern.
 - Public aggregate read models should expose at least `VoteCount` and `AverageScore`. Calculate these from current ratings in PostgreSQL; do not persist a denormalized aggregate until measured performance justifies it.
 - The owner has approved arithmetic average as the ranking score for Title and Song Top 10 lists. Every ranked result must display both `AverageScore` and the `VoteCount` contributing to that average. Minimum-vote eligibility and tie-breaking remain open.
 
@@ -116,6 +117,18 @@ These affect presentation and ranking queries, but do not require changing the p
 
 The Song ranking uses the approved canonical Song identity and the owner-approved arithmetic average of current Song ratings. Every Song Top 10 result must display the number of current Song votes contributing to its average. Minimum-vote threshold, tie-break, filters and vote update/removal policy remain open.
 
+
+
+## 3A. Public community comments — owner-approved capability
+
+- An authenticated registered user may publish a user-authored comment about a specific canonical `Artist`, `Title` or `Song`.
+- Comments are separate from numeric Ratings: a comment does not create/change a vote, contribute to an average, or affect Top 10 rankings. A user may comment without voting, and voting does not require a comment.
+- Comments are public community content associated with the referenced catalog item. They do not modify the Artist, Title or Song record and are not administrator-curated encyclopedia facts.
+- Comments are also separate from private CollectionEntry `Observations/Comments`; the latter remain visible only within the user's own collection.
+- The product calls for a separate comments list for each Artist, Title and Song, rather than embedding comment text in Rating or catalog entities.
+- The server derives the author from the authenticated local user mapped from `(iss, sub)`; clients must not choose another author identity.
+- Exact cardinality (one current comment per user/item versus multiple comments), edit/delete lifecycle, text validation/length, ordering, pagination, abuse reporting, moderation/removal authority and retention are open.
+- The persistence shape must preserve explicit target integrity for Artist, Title and Song; do not assume a generic unconstrained polymorphic `EntityType + EntityId` design without evaluating referential integrity.
 ## 4. Personal collection: Title or Release?
 
 ### Option A — a personal catalog of canonical Titles (recommended)
@@ -154,7 +167,7 @@ Choose **Option A** for the first release. It is a private list of canonical Tit
 ## 5. Privacy, authorization and lifecycle
 
 Recommended safeguards:
-- Only an authenticated user can create, update or remove their own Rating and CollectionEntry.
+- Only an authenticated user can create, update or remove their own Rating and CollectionEntry. Community-comment authoring is also authenticated and author identity is server-derived.
 - A user cannot submit another user's identifier to act on their behalf.
 - Public ranking exposes aggregates, not the identity or individual vote of each voter, unless a separate public-profile feature is approved.
 - Collection entries are private by default; public sharing is outside the baseline.
@@ -171,6 +184,8 @@ Recommended safeguards:
       │     └── Title (Album | Single | EP)
       ├── SongRating (0..1 per eligible Song)
       │     └── Song (V1 studio catalog)
+      ├── CommunityComment (public comment on one Artist, Title or Song)
+      │     └── one explicit catalog target
       └── CollectionEntry (0..1 per eligible Title)
             └── Title (Album | Single | EP | other eligible type)
 
@@ -188,6 +203,7 @@ The ApplicationUser is local to Rockpedia and mapped from a validated Credential
 | RC-06 | Collection cardinality | One membership per user per eligible Title | Proposed |
 | RC-14 | Personal collection operations | Authenticated users can create, read, update and delete their own collection entries; no catalog write access | Owner-approved |
 | RC-15 | Collection entry metadata | Optional user-authored free-text Observations/Comments field; Update maintains it; validation limits remain open | Owner-approved (field); validation open |
+| RC-16 | Public community comments | Registered users may comment on Artist, Title and Song; separate public list, independent of Ratings and private collection observations | Owner-approved capability; lifecycle/moderation/schema open |
 | RC-07 | Physical copy inventory | Defer | Proposed |
 | RC-08 | Collection privacy | Private by default | Proposed |
 | RC-09 | Ranking formula and tie-break | Define separately | Open |
@@ -198,7 +214,7 @@ The ApplicationUser is local to Rockpedia and mapped from a validated Credential
 
 ## 8. Implementation gate
 
-The owner has approved the Title and Song rating targets/cardinalities and the 1–5 score range, authenticated user-owned collection CRUD, and an optional user-authored Observations/Comments text field on each collection entry maintained through Update. Do not create EF entities, database constraints, migrations, endpoints or UI yet: vote update/removal lifecycle, ranking formulas, minimum-vote thresholds, tie-breaks, filters and remaining collection-field validation details still require definition. This proposal intentionally does not alter source data or claim that the legacy Release-based model is correct for the target product.
+The owner has approved the Title and Song rating targets/cardinalities and the 1–5 score range, authenticated user-owned collection CRUD and its optional private Observations/Comments field, plus public user-authored comments on Artist, Title and Song. Do not create EF entities, database constraints, migrations, endpoints or UI yet: vote update/removal lifecycle, comment cardinality and edit/delete lifecycle, comment moderation/abuse controls and validation, ranking minimum-vote thresholds/tie-breaks/filters, and remaining collection-field validation details still require definition. This proposal intentionally does not alter source data or claim that the legacy Release-based model is correct for the target product.
 
 
 ## 9. Dashboard Top 10 rankings and Artist ranking boundary

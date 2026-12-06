@@ -12,6 +12,19 @@ Auth-Gateway and RockPedia are coupled projects. Before **every task or continua
 - If a change affects a shared contract or integration decision, update the relevant memory and documentation in **both repositories**, on their owning development branches, with explicit branch targets and current SHAs. Do not merge or consolidate branches without authorization.
 - At closeout, reconcile both memories with the cross-project impact, exact branch heads, CI evidence and remaining work. If the other repository's memory or live state cannot be consulted, stop short of making integration assumptions and report the blocker.
 
+
+
+## Mandatory reference-project consultation
+
+The owner supplied reference repositories whose existing concepts and implementations must be consulted before designing or extending Rockpedia. Do not treat domain modeling as greenfield work.
+
+- Review the relevant source code, EF mappings/migrations, configuration, workflows and documentation in `RockLib-V1`, `RockLibNew`, `RockLibV2`, legacy `Rockpedia` and, for backend/infrastructure questions, `AI-Gateway`.
+- Start with `docs/architecture/reference-project-assessment.md`, then inspect the actual relevant files and live refs. The assessment is an inventory, not a substitute for source verification or an exhaustive audit.
+- For every overlapping concept, record what is implemented, what was only planned, what limitations exist, and whether the current owner decision preserves, refines, replaces or defers it.
+- Never copy a legacy technology choice or schema limitation merely because it exists. Current explicit owner decisions and the active architecture branch take precedence over legacy source.
+- Update the reference assessment and `PROJECT_MEMORY.md` when material new source findings affect domain/architecture decisions. Link relevant domain docs to the source lineage.
+- Do not modify the reference repositories unless the owner explicitly asks; they are source material for Rockpedia.
+
 ## Mandatory preflight
 
 1. Confirm the repository and task-owning branch from live GitHub refs; never assume `master` or `main` is the implementation branch.

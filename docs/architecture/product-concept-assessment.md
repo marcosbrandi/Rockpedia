@@ -18,6 +18,7 @@ This definition is the product baseline. Future capabilities may be considered l
 | Browse and consult the encyclopedia | Yes | Yes | Yes |
 | Rate albums, singles and EPs from 1 to 5 | No | Yes | Yes |
 | Add a public comment to an Artist, Title or Song | No | Yes | Yes |
+| Report potentially incorrect encyclopedia information | No | Yes | Yes |
 | Add an eligible Artist-associated Title (Album, Single, EP, etc.) to a personal catalog/collection | No | Yes | Yes |
 | Create, edit or delete encyclopedia data | No | No | Yes |
 
@@ -27,10 +28,11 @@ This definition is the product baseline. Future capabilities may be considered l
 - A **personal catalog/collection** is a user's own selection of eligible Artist-associated Titles that already exist in the encyclopedia, including Albums, Singles and EPs. It is not a physical-copy inventory. It does not create or modify encyclopedia records.
 - A **vote/rating** is a score from 1 to 5 for an eligible Title or Song. It contributes to the corresponding public ranking.
 - A **community comment** is user-authored text about a specific Artist, Title or Song. It is separate from ratings and from private collection observations; it does not alter canonical encyclopedia data.
+- An **information-correction report** lets a registered user alert Administrators that information in a shared encyclopedia record may be incorrect. It is a report for administrative review, not a user edit or direct change to canonical data. It is distinct from reporting an inappropriate community comment.
 - Collection membership and rating are independent: adding a Title to a collection does not imply a vote, and voting does not imply collection membership.
 - Administrator permissions cover all creation, editing and deletion of shared encyclopedia/catalog data, including Artist, Person, Title, Song, membership, lineup, credit, bibliographic Source and Evidence records. Ordinary users cannot perform these operations or submit edits that directly change canonical data.
 - Only Administrators may maintain and refine the repository's normative Markdown research criteria and workflow documents. Criteria changes are version-controlled and reviewable; this does not imply an in-app Markdown editor or grant ordinary users access to modify research policy.
-- Ordinary users may publish comments about Artists, Titles and Songs, but cannot edit canonical encyclopedia data. Comment lifecycle, moderation and abuse controls remain to be defined. This does not authorize public ownership inventories or user-submitted catalog edits.
+- Ordinary users may publish comments about Artists, Titles and Songs, and report potentially incorrect information in encyclopedia records. Administrators review these reports and decide whether a catalog correction is warranted; users cannot directly edit canonical data. This does not authorize public ownership inventories or user-submitted catalog edits.
 
 ## 3. Scope language
 

@@ -16,7 +16,7 @@ The legacy Rockpedia model contains a useful distinction between Title-level Son
 | Title | Canonical named work associated with one primary Artist; e.g. an album, EP or single as a catalog title | Has available formats through TitleFormat and Releases through those formats |
 | Format | Reusable medium definition (LP, CD, K7, SP, etc.) | Associated with Titles through TitleFormat | 
 | TitleFormat | A particular Format in which a Title is available | Joins Title and Format; owns format-specific Song membership and Releases | 
-| TitleFormatSong | Declares that a canonical Song belongs to one TitleFormat | Joins TitleFormat and Song; may carry an optional default sequence |
+| TitleFormatSong | Declares that a canonical Song belongs to one TitleFormat | Joins TitleFormat and Song; unique for a given parent Title + Song |
 | Release | A concrete edition/publication of one TitleFormat | Belongs to one TitleFormat; has its own Tracks |
 | Track | A Song's occurrence and position on a specific Release | Joins Release and the corresponding TitleFormatSong; carries edition-specific ordering and notes |
 | Rating | A user's 1–5 vote for an eligible encyclopedia item (album, single or EP) | Current source schema points to one Release; unique per (Release, User); final target (canonical Title vs concrete Release) is **Open** |
@@ -30,7 +30,7 @@ The legacy Rockpedia model contains a useful distinction between Title-level Son
 
 `Track` is the actual occurrence and position of a Song on one concrete Release. Different editions of the same TitleFormat may have different orders, omissions or edition-specific tracklist details.
 
-An optional default sequence on TitleFormatSong may provide a reference order, but the Release Track list remains authoritative for that edition. Later edits to TitleFormatSong must never silently rewrite historical Release Tracks. See [Title, Format, Song and Release tracklist model](title-format-song-model.md) for the detailed proposal.
+The same Song may belong to only one Format of a given Title, so uniqueness is at the (Title, Song) level. Do not store a default sequence on TitleFormatSong in V1; ordering belongs to the concrete Release Track list. Later edits to TitleFormatSong must never silently rewrite historical Release Tracks. See [Title, Format, Song and Release tracklist model](title-format-song-model.md) for the detailed proposal.
 
 ```mermaid
 flowchart TB
@@ -67,7 +67,7 @@ flowchart TB
 - A Title can have multiple Releases.
 - A Release belongs to exactly one TitleFormat.
 - A Title has available formats through TitleFormat.
-- Song membership is scoped to TitleFormat through TitleFormatSong; a Song need not belong to every format of the same Title.
+- Song membership is scoped to TitleFormat through TitleFormatSong; a Song belongs to at most one Format within a given Title (unique Title + Song), but can be reused in other Titles.
 - A Release has its own ordered tracklist through Track.
 - A Title can have multiple Releases within the same TitleFormat, with edition-specific tracklists.
 - Ratings and collection entries belong to the local application user, not to Auth-Gateway.
@@ -253,4 +253,4 @@ Key consequences:
 - Artist Discography continues to return canonical Titles; it does not multiply rows by format or Release.
 - Person Discography traverses Song → TitleFormatSong → Title and returns distinct Titles.
 
-The owner-defined format-specific membership behavior is accepted. The proposed relational keys, default ordering, repeated-Song policy and edition-exclusive bonus-track policy remain open until domain closure. No schema, entity, migration, endpoint or UI is implemented by this documentation update.
+The owner-defined one-Format-per-Title membership rule is accepted and must be enforced by a unique constraint at Title + Song scope. The proposed relational key strategy and concrete Release track-position rules remain to be finalized. TitleFormatSong is a format-level catalog association and does not imply presence on every Release; edition-exclusive bonus Songs have Track rows only on Releases that contain them. No default sequence is recommended for TitleFormatSong in V1. No schema, entity, migration, endpoint or UI is implemented by this documentation update.

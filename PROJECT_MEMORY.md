@@ -43,7 +43,7 @@ This clarification has been applied to:
 - `docs/architecture/domain-model.md`;
 - `docs/architecture/product-workflows.md`.
 
-The previous Albums-only language is superseded. Rating target/formula and other domain decisions remain open. No EF Core entities, migrations, endpoints or UI were created. The foundation PR remains documentation-only.
+The previous Albums-only language is superseded. The canonical Title rating target and one-current-rating-per-user cardinality have since been owner-approved (2026-12-06); ranking formula and other domain decisions remain open. No EF Core entities, migrations, endpoints or UI were created. The foundation PR remains documentation-only.
 
 
 
@@ -70,7 +70,7 @@ This decision and its consequences were documented on `foundation/architecture` 
 - `docs/architecture/artist-membership-and-credits.md`
 - `docs/architecture/product-workflows.md`
 
-Remaining open: exact Role taxonomy and required fields, detailed membership history, multi-Artist/collaboration rules, rating target/formula, genre taxonomy, date precision, provenance depth and catalog deletion/archive policy. Documentation only; no EF entities, migrations, endpoints or UI were created. The foundation PR remains Draft/open.
+Remaining open: exact Role taxonomy and required fields, detailed membership history, multi-Artist/collaboration rules, rating/ranking formula and minimum-vote policy, genre taxonomy, date precision, provenance depth and catalog deletion/archive policy. Documentation only; no EF entities, migrations, endpoints or UI were created. The foundation PR remains Draft/open.
 
 
 
@@ -212,7 +212,7 @@ The architecture branch and PR #4 review description identify these decisions as
 - Production Auth-Gateway client registration, authorization and browser/session integration.
 - Shared Aspire AppHost ownership and the joint DEV/HML/PRD infrastructure decisions.
 
-The collection target and minimum eligible types have been explicitly clarified by the owner: canonical Title, including Album, Single and EP. One membership per user per Title remains the proposed cardinality. Rating target/formula and other domain decisions remain unresolved.
+The collection target and minimum eligible types have been explicitly clarified by the owner: canonical Title, including Album, Single and EP. One membership per user per Title remains the proposed cardinality. The rating target/cardinality have now been owner-approved; ranking formula, minimum-vote threshold and other domain decisions remain unresolved.
 
 ## Repository architecture references
 
@@ -577,3 +577,29 @@ Updated on `foundation/architecture`:
 - `docs/architecture/ratings-and-collection-proposal.md` — explicit recommended V1 behavior and aggregate read-model guidance.
 
 Commits: `5845f0d541962c6383f9949cacd80b7167f8b660`, `1ca59225f24b70be2465ae384f3674892459dd7c`, `49def0cdd0c3ce90e275f66bc358dbe56c82c7f1`. These commits are branch-only; PR #4 remains Draft/open and unmerged. No code or database changes were made.
+
+
+## Owner decision — canonical Title rating identity (2026-12-06)
+
+The owner explicitly approved the rating identity recommendation:
+
+- A Rating belongs to the canonical `Title`, not to a concrete `Release` or `Format`.
+- There is at most one current Rating for each `(ApplicationUserId, TitleId)`.
+- Different Formats and Release editions of the same Album, Single or EP therefore contribute to the same Title-level rating/ranking identity.
+- This approval resolves the target identity and cardinality only. It does **not** approve the remaining voting lifecycle, ranking formula, minimum-vote threshold, tie-break, cooldown/rate-limit policy or any optional edition context; those remain open/proposed as documented.
+- The existing legacy Rockpedia model targets `ReleaseId`; this is a deliberate product/domain refinement, not a claim that the legacy schema already supports Title-level ratings.
+- The existing product baseline still limits rating eligibility to Album, Single and EP unless deliberately expanded.
+
+Updated documentation on `foundation/architecture`:
+- `docs/architecture/domain-model.md`
+- `docs/architecture/product-workflows.md`
+- `docs/architecture/ratings-and-collection-proposal.md`
+
+Source recheck for this decision:
+- Legacy Rockpedia `master`: `Rating.cs` still has `ReleaseId`; `Release.cs` owns the Rating navigation. This confirms the source behavior being refined.
+- RockCatalog `master` remains at `d4fbf8b98e532498581caff42cda0a959439a5cd`; it has no relevant rating model and does not determine this decision.
+- Auth-Gateway `foundation/identity-architecture` live head was `79c64c89a89e6373f78a5bc1dbc21fbbfb667d2b`. This domain decision changes no shared identity/OIDC/BFF contract, so no Auth-Gateway documentation or memory update was required.
+
+No application code, entities, EF mappings, migrations, API contracts/endpoints, UI or rating persistence were implemented. No database/schema decision beyond the approved domain identity/cardinality is implied.
+
+At the start of this documentation update, RockPedia `foundation/architecture` was at `4650b0d8e76710323c86ba98c63a122e36e21946`; the sequential documentation commits advanced it through `db416a8`, `384bf4c`, `90940db`, `e8cdb4b` and `b272fc9`. PR [#4](https://github.com/marcosbrandi/RockPedia/pull/4) remains Draft/open against `master`. No push-triggered workflow run was reported for the pre-memory documentation head `4650b0d8e76710323c86ba98c63a122e36e21946`; no CI pass is claimed for these documentation commits.

@@ -24,6 +24,12 @@ This file is the durable project memory. It must be updated from whichever branc
 
 The root `AGENTS.md` makes these rules mandatory for future work.
 
+## Auth-Gateway dependency snapshot — 2026-12-06
+
+The active Auth-Gateway executable POC branch is `poc/openiddict-dotnet11`. Its latest full successful CI run is workflow [#178](https://github.com/marcosbrandi/Auth-Gateway/actions/runs/47651871512), passed on exact commit `c4fec457bf45e18cd4eee56bdc341a82642ce893`. The POC includes the OIDC/BFF and RP-Initiated plus Back-Channel Logout work described in Auth-Gateway's own `PROJECT_MEMORY.md`. This is isolated POC evidence, not a production-ready or integrated RockPedia authentication implementation. Auth-Gateway's architecture branch remains separate and PR #1 remains Draft/open; verify its live state before integration work.
+
+Always consult the current Auth-Gateway `PROJECT_MEMORY.md` and live branches before changing RockPedia identity/authentication integration. The cross-repository rule in root `AGENTS.md` is mandatory.
+
 ## Product and responsibility
 
 Rockpedia is an encyclopedia and catalog of rock music. Its baseline product scope includes artists, people, albums/titles, songs, releases, credits and memberships, plus public browsing, ratings, personal collections and administrator-managed catalog data.

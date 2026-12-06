@@ -109,10 +109,13 @@ The typed provenance associations are recommended. Exact mandatory-evidence poli
 - Person: `Id`, `BirthName`, optional public/known name if required, partial birth/death dates, birth/death place and other approved biographical fields, timestamps.
 - Person.ArtistId: nullable FK to Artist, with a unique filtered index if the intended relation is one Person per solo Artist.
 
+**Owner-approved**
+- Each Title belongs to exactly one Artist. A Title cannot have multiple owning Artists in V1.
+- A collaboration must therefore be represented through one catalog Artist identity (for example, a collaboration/project Artist) rather than multiple Artist-to-Title ownership links.
+
 **Open**
 - Whether Person needs a separate display/known-as name in addition to BirthName.
 - Alias/stage-name model and multiple solo identities are deferred.
-- Artist collaboration and multiple owning Artists per Title remain open. The current baseline assumes one owning Artist per Title; do not silently introduce a many-to-many ArtistTitle association.
 - Artist and Person deletion/merge/redirect lifecycle needs explicit rules. Prefer restricted deletion and explicit merge/redirect workflows over cascading historical data away.
 
 ### 3.2 LineUp and membership
@@ -414,13 +417,12 @@ Do not add:
 
 The following are the meaningful remaining owner/product decisions. Other implementation details can be proposed in the detailed EF design once these are closed.
 
-1. **Title ownership/collaborations:** Is one owning Artist per Title sufficient for V1, or must a Title support multiple Artists from day one?
-2. **SongGenre:** approve or reject independent optional Song genre tags.
-3. **Credit subjects:** can an Artist receive Title/Song credits, or are credits strictly Person-based in V1?
-4. **Report coverage:** approve the proposed CatalogInformationReport target list (including LineUp, membership, credits, TitleFormat, Release and Track), or narrow it.
-5. **Collection uniqueness:** confirm one CollectionEntry per user/Title.
-6. **Deletion/retirement:** confirm catalog records are retired/merged rather than physically deleted when referenced, and define merge/redirect semantics.
-7. **Partial-date scope:** confirm reusable year/month/day partial dates for Person, LineUp, LineUpMember, Title and Release.
+1. **SongGenre:** approve or reject independent optional Song genre tags.
+2. **Credit subjects:** can an Artist receive Title/Song credits, or are credits strictly Person-based in V1?
+3. **Report coverage:** approve the proposed CatalogInformationReport target list (including LineUp, membership, credits, TitleFormat, Release and Track), or narrow it.
+4. **Collection uniqueness:** confirm one CollectionEntry per user/Title.
+5. **Deletion/retirement:** confirm catalog records are retired/merged rather than physically deleted when referenced, and define merge/redirect semantics.
+6. **Partial-date scope:** confirm reusable year/month/day partial dates for Person, LineUp, LineUpMember, Title and Release.
 
 The following are detailed design defaults that can remain recommendations until implementation review: numeric text limits, report categories/status names, pagination defaults, rate limits, evidence confidence scale, exact indexes beyond required uniqueness/FKs, concurrency token and physical Source field lengths.
 

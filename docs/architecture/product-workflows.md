@@ -269,3 +269,53 @@ A future **Discography** query/view will list Titles related to an Artist, Perso
 Discography is a read/query projection over catalog relationships, not necessarily a persisted domain entity or table. Line-up is also a reusable initial template for new Titles and Songs; suggested members/Roles remain editable and do not automatically become credits.
 
 This approval does not settle the full Role taxonomy, detailed membership dates, collaborations, rating identity/formula, genre or catalog lifecycle policy.
+
+
+## 6. Person, Line-up and credit workflows
+
+### 6.1 Administrator — maintain a Person
+
+- Create one canonical Person per human being; BirthName is the accepted identity field.
+- Optionally link the Person to their individual/solo Artist through Person.ArtistId. The Artist public name remains in Artist.Name.
+- Do not create a new Person merely because the same human appears under a different credited name.
+- Biography fields, aliases, date precision and source evidence remain subject to the Person domain closure.
+- The Person's global profile must not store a permanent list of musical Roles; Roles are contextual.
+
+### 6.2 Administrator — maintain an Artist Line-up
+
+- Open an Artist and create/select a historical Line-up.
+- Add official member Persons to the Line-up.
+- Assign one or more suggested Roles to each LineUpMember.
+- Record formation/member period information only to the precision supported by the available facts.
+- A return to the Artist is represented as a later formation/membership period, not by erasing earlier history.
+- Touring-only, guest, session, rehearsal and audition participants are not automatically official Line-up members.
+
+The exact relationship between Line-up periods and individual membership periods, and whether a separate ArtistMembership entity is needed, remain proposed/open as documented in the domain design.
+
+### 6.3 Administrator — create a Title using a Line-up template
+
+- Select the Artist and, where appropriate, a historical Line-up as the starting template.
+- Show its People and Roles as editable suggestions.
+- Remove Persons who did not participate, change suggested Roles and add guest/session contributors as needed.
+- Explicitly create TitleCredit rows for confirmed Title-level contributions.
+- Do not create credits automatically just because a Person appears in the selected Line-up.
+
+A persistent Title–Line-up relationship is still an open decision needed to support Line-up Discography.
+
+### 6.4 Administrator — maintain TitleCredit and SongCredit
+
+- TitleCredit captures a Person's general participation across a Title.
+- SongCredit captures a Person's contribution to a canonical Song.
+- The same Person may have different Roles at the two levels.
+- A TitleCredit does not generate SongCredits; SongCredits do not generate a TitleCredit.
+- A guest/session contributor can receive a credit without being a Line-up member.
+- For V1, SongCredit is attached to Song and shared by every Title appearance of that canonical Song. It is not edition/recording-specific.
+- No ReleaseCredit, TrackCredit or Recording-specific attribution is included in V1.
+
+### 6.5 Discography queries
+
+- Artist Discography lists Titles by the Artist's primary relationship.
+- Person Discography returns distinct Titles from both TitleCredit and SongCredit relationships through TitleSong.
+- Line-up Discography requires an explicit Title–Line-up relationship; its cardinality is not yet decided.
+
+These workflows describe the intended domain behavior. They do not imply that Person CRUD, Line-up CRUD, credit CRUD or their persistence has been implemented.

@@ -124,14 +124,14 @@ The following are the remaining product decisions that materially affect the ini
 
 | ID | Decision | Recommended default |
 |---|---|---|
-| DC-01 | Should a rating belong to Title or Release? | Title |
-| DC-02 | Should collection membership belong to Title or Release, and which TitleTypes are eligible? | Title; any eligible Artist-associated TitleType, including Album, Single and EP |
+| DC-01 | Should a rating belong to Title or Release? | **Owner-approved:** canonical Title; one current vote per user per Title |
+| DC-02 | Should collection membership belong to Title or Release, and which TitleTypes are eligible? | **Owner-approved:** canonical Title; Album, Single and EP are eligible examples; other TitleTypes follow catalog eligibility policy |
 | DC-03 | Is arithmetic average with vote count an acceptable ranking baseline, and should a minimum-vote threshold apply? | Average + count; threshold still needs value/policy |
 | DC-04 | Is one primary Artist per Title acceptable for the first release? | Yes, with explicit future collaboration support |
 | DC-05 | Is LineUpMember sufficient as the official membership fact, without a second direct ArtistMembership? | Prefer LineUpMember; retain a direct ArtistMembership only for a distinct fact not represented by a formation |
-| DC-06 | Must first release distinguish multiple recordings/versions of a Song? | No; defer Recording unless actual seed catalog requires it |
+| DC-06 | Must first release distinguish multiple recordings/versions of a Song? | **Owner-approved:** no; studio-only V1, defer Recording and alternate-performance modeling |
 | DC-07 | What is the initial Genre taxonomy and can a Title have multiple genres? | Controlled taxonomy; cardinality to confirm |
-| DC-08 | Which credit roles and catalog targets must be supported in the first release? | Start with essential performing/primary credits; exact scope to confirm |
+| DC-08 | Which credit roles and catalog targets must be supported in the first release? | Person-level TitleCredit and SongCredit are owner-approved; exact starter Role vocabulary and applicability remain proposed (see artist-membership-and-credits.md) |
 | DC-09 | Should catalog deletion be restricted/archived when references exist? | Yes; no cascading deletion of history or user data |
 | DC-10 | What minimum source/provenance data is mandatory for curated facts? | Source references for biographical and historical assertions |
 

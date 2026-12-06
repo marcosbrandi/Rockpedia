@@ -1,3 +1,14 @@
+# RockPedia — Persistent Project Memory
+
+## Owner-confirmed authorization and research-policy boundary — 2026-12-06
+
+- Shared encyclopedia/catalog CRUD is restricted to Administrators. This includes Artist, Person, Title, Song, Line-up/membership, credits, bibliographic Source and Evidence records.
+- Ordinary users may browse, vote on eligible Titles and Songs, and maintain only their own personal collections. Their collection CRUD and ratings do not grant write access to shared catalog data.
+- Only Administrators may refine the normative research criteria and workflow documents in the version-controlled Markdown files in the RockPedia repository. Changes are reviewable through Git history/pull requests. This does not imply an in-app Markdown editor; ordinary users cannot modify criteria.
+- Future criteria-driven intelligent ingestion is an administrator-operated catalog-maintenance capability. Agents may research and prepare proposals, but cannot write canonical records directly; explicit authorized approval precedes promotion.
+- Research executions/proposals should retain the exact criteria version or commit used, preserving the decision basis after later criteria refinements.
+- Administrator access to private user collections/ratings is not implied by catalog administration.
+
 # Rockpedia — Persistent Project Memory
 
 **Last updated:** 2026-12-06  

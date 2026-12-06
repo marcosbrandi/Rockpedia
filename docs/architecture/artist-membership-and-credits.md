@@ -35,10 +35,31 @@ The owner-approved Line-up concept has two purposes:
 - `LineUp` belongs to exactly one `Artist`.
 - `LineUpMember` associates a `Person` with a `LineUp`.
 - `LineUpMemberRole` associates one or more `Role` definitions with a LineUpMember.
-- A Line-up may have a designation/name and optional period metadata. Exact date precision and whether dates belong to the Line-up, individual membership or both remain open.
+- A Line-up represents one **historical occurrence of a formation** of an Artist, with an optional designation/name and optional overall period.
 - A Person can appear in multiple Line-ups for the same Artist, allowing returns and formation changes to be represented without overwriting history.
 
 **Recommendation:** use LineUpMember as the canonical official-membership fact for V1, deriving the Person's Artist membership through LineUp → Artist. Avoid creating a second direct ArtistMembership table that duplicates the same fact. Revisit a separate ArtistMembership only if the product needs official membership periods that cannot be represented by a Line-up.
+
+### Proposed temporal semantics — pending owner confirmation
+
+The recommended temporal model separates the historical formation from each Person's membership in it:
+
+- `LineUp.StartDate` / `LineUp.EndDate` describe the known period of that particular historical formation.
+- `LineUpMember.StartDate` / `LineUpMember.EndDate` describe the known period in which that Person belonged to that formation. A Person may join after the formation began or leave before it ended.
+- Both endpoints are optional independently. A missing date means **unknown**, not “still active”, “from the beginning” or “until the end”. Do not infer a Person's membership dates from the Line-up dates.
+- If the official roster changes, close the historical formation and create a new LineUp occurrence for the new formation. A later return to the Artist is represented by another LineUp occurrence; even if the same roster is reconstituted later, it is a distinct historical occurrence. A stable display designation may be reused, but it is not the identity.
+- Under this occurrence-based recommendation, a Person appears at most once in a given LineUp. Rejoining after an intervening formation is represented in the later LineUp, not by reopening or rewriting the old membership.
+- LineUpMember remains the official membership fact. Do not add a second direct ArtistMembership merely to store the same dates.
+
+This is intentionally a **formation-history** model, not a complete employment/contract history. Touring-only, guest and session participation remain outside official membership unless separately supported by the catalog's membership policy.
+
+#### Partial and uncertain dates
+
+Historical music sources often provide only a year or month/year. The recommended domain representation is a structured partial calendar date with Year required and Month/Day optional; precision is inferred from the populated components. Do not use sentinel strings or invent missing components. Validate real calendar combinations when month/day are present.
+
+Preserve the precision actually supported by evidence. For example, a year-only start remains year-only; do not silently turn it into January 1. If partial endpoints do not establish an unambiguous chronological order or overlap, retain the recorded precision and flag the chronology for review rather than asserting an exact interval. Exact storage types, comparison helpers and database constraints belong to later schema design.
+
+A source may support the Line-up's overall period but not an individual's exact joining/leaving dates. Provenance should therefore be attachable to the specific temporal assertion it supports, not merely to the Artist or Person in general. Where evidence conflicts, retain the conflict for editorial resolution; do not silently choose a date.
 
 This recommendation preserves the distinction between an official member and other kinds of participation:
 - official band/project member → LineUpMember;
@@ -215,13 +236,13 @@ These references are source lineage, not a mandate to preserve their limitations
 | PC-01 | Exact Person biographical fields and date precision | BirthName required; add only useful optional facts with explicit precision | Open |
 | PC-02 | Is Person.ArtistId one-to-one? | Enforce unique nullable FK | Proposed |
 | PC-03 | Does LineUpMember replace a direct ArtistMembership table? | Yes for V1; derive membership through Line-up | Proposed |
-| PC-04 | Line-up and membership date semantics | Preserve unknown precision; decide whether periods belong to Line-up, member or both | Open |
+| PC-04 | Line-up and membership date semantics | Separate LineUp overall period from each LineUpMember period; support partial dates and unknown endpoints as in section 2 | Proposed; owner confirmation pending |
 | PC-05 | Title–Line-up cardinality and Song scope | Many-to-many TitleLineUp plus explicit TitleLineUpSong → TitleFormatSong attribution | Proposed; owner confirmation pending |
 | PC-06 | Initial Role catalog and categories | Start with the contextual starter vocabulary in section 3; extend only for documented catalog needs | Proposed; owner confirmation pending |
 | PC-07 | Role applicability per context | A Role may be shared across contexts only where explicitly allowed; reject invalid combinations | Proposed; exact mapping deferred to schema/application design |
 | PC-08 | Are credit detail and credited-as fields required in V1? | Optional fields if source/catalog data needs them | Open |
 | PC-09 | Are artist-level credits/collaborations required? | Keep one primary Artist in V1; define explicit Artist credits if needed | Open |
-| PC-10 | Minimum provenance/source data for membership and credits | Preserve source references for factual assertions | Open |
+| PC-10 | Minimum provenance/source data for membership and credits | Source evidence should support the specific membership and date assertions it establishes; conflicts require editorial review | Proposed; scope and storage open |
 
 ## 10. Implementation boundary
 

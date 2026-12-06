@@ -495,3 +495,43 @@ This is a refinement of the previous proposal that Line-up Songbook included all
 - Workflow #47664773803 for exact SHA `a1824e2ebc904f587e56f9a08ac148bec81d6699` was in progress at recheck. Earlier exact-SHA runs for preceding commits were also in progress or completed; none validates a later memory commit. No CI pass is claimed for this update.
 - Auth-Gateway `foundation/identity-architecture` remains `ea3e6c80eeb9a011cbe852404667917de5b9d030`; PR #1 remains Draft/open against `master`.
 - No branches were merged, retargeted, rebased or deleted. No reference repository was modified.
+
+
+## Release identity and Track positioning proposal — 2026-12-06
+
+Continued domain closure after the Title–Line-up proposal. The current detailed model is docs/architecture/title-format-song-model.md; it refines earlier alternatives in docs/architecture/title-release-song-recording.md, which now carries a note identifying the newer format-specific model as the current V1 direction.
+
+**Recommended Release semantics:**
+- Release belongs to exactly one TitleFormat and inherits its Format; do not duplicate Format as an independent Release field.
+- One TitleFormat may have zero or many Releases. Multiple concrete editions (original, reissue, remaster, regional/expanded edition) are expected.
+- Release has stable internal identity. Do not impose uniqueness on TitleFormatId, TitleFormatId + Format or TitleId + Format.
+- Label, CatalogNumber, Country/Market, ReleaseDate, EditionDesignation and barcode are optional evidence fields; historical metadata may be incomplete.
+- There is no universal natural key. Use evidence-based duplicate detection and administrator review rather than an over-restrictive global unique constraint.
+- Release is a cataloged publication/edition, not a user's physical copy.
+
+**Recommended Track semantics:**
+- Track is one occurrence of TitleFormatSong on one concrete Release.
+- Required position: positive Sequence, unique within Release, to define deterministic total order.
+- Recommended printed/local position fields: DiscNumber (positive, default 1), optional Side (e.g. A/B), and positive TrackNumber (may restart per disc/side).
+- Enforce unique (ReleaseId, Sequence).
+- Also enforce printed position uniqueness: (ReleaseId, DiscNumber, TrackNumber) when Side is absent; (ReleaseId, DiscNumber, Side, TrackNumber) when Side is present. PostgreSQL NULL uniqueness behavior must be handled explicitly with filtered/partial indexes or equivalent normalized position keys.
+- The same TitleFormatSong may occur multiple times on a Release at different positions (e.g. reprise); uniqueness applies to position, not Song.
+- A Release may omit any TitleFormatSong; its Track rows are authoritative for that edition.
+- Persistence must enforce that Track.Release and Track.TitleFormatSong resolve to the same TitleFormat, using composite FK/key design or an equivalent database constraint.
+
+These are design recommendations; exact key/index syntax and owner confirmation remain for schema design. No entity, EF mapping, migration, endpoint, UI or CRUD implementation was created.
+
+### Reference lineage
+
+Legacy Rockpedia was rechecked live: its Release belongs to Title and combines ReleaseType + Format; Track joins Release + Song and stores an optional TrackNumber; TitleSong has a separate Title + Song relationship and stores a canonical track number. The redesign preserves the distinction between catalog membership and edition placement, while refining it to TitleFormatSong and a concrete Release identity. RockCatalog has no relevant Release/Track discography model. The older title-release-song-recording.md alternatives are now explicitly marked as superseded for current V1 by title-format-song-model.md.
+
+### Documentation and branch state
+
+Updated on foundation/architecture:
+- docs/architecture/title-format-song-model.md
+- docs/architecture/domain-model.md
+- docs/architecture/product-workflows.md
+- docs/architecture/title-release-song-recording.md (supersession note)
+- PROJECT_MEMORY.md
+
+RockPedia branch head before this memory update: d34915cc2b675b10a4657a212e55cdaa92f6444c. PR #4 remains Draft/open against master, merged=false. Workflow #47664947848 was in progress for exact SHA d34915cc2b675b10a4657a212e55cdaa92f6444c; no pass is claimed for this work or the following memory commit. Auth-Gateway identity architecture was rechecked and remains unchanged; no shared authentication contract was affected. No reference repository or other branch was modified.

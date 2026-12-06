@@ -30,7 +30,7 @@ A source implementation is evidence of prior design, not automatic product appro
 | TitleFormatSong | Canonical Song membership in one TitleFormat | Use unordered format-specific membership; Track owns concrete Release order |
 | Release | Concrete publication/edition of one TitleFormat | Include; inherits its Format |
 | Track | Ordered song placement on a specific Release | Preserve |
-| Genre | Controlled classification | Include only after taxonomy/cardinality decision |
+| Genre | Controlled classification with optional independent TitleGenre and SongGenre associations | Include; Title and Song tagging owner-approved |
 | Rating | User's current 1–5 vote | Include; owner-approved targets are canonical Title and canonical Song, each with one current vote per user |
 | UserCollection / CollectionEntry | User's personal catalog of eligible canonical Titles associated with an Artist (e.g. Album, Single, EP) | Include; target = Title; optional user-authored Observations/Comments field maintained through Update |
 | ApplicationUser | Rockpedia-local profile and authorization context | Include with Auth-Gateway identity integration |
@@ -323,3 +323,12 @@ The field/relationship locator should be a stable, validated key from a server-d
 
 Preserve report and review-action records when comments are hidden/removed or catalog records are retired. Prefer restrictive deletion/soft-retirement of referenced catalog records over cascading away report history. Account deletion/anonymization and legal retention need an explicit privacy policy before implementation. Do not choose cascade behavior merely for EF convenience.
 
+
+
+## Owner decision: independent Song genre tagging — 2026-12-06
+
+The owner explicitly confirmed that canonical Songs may have optional Genre tags, independently of Title genre tags. The V1 domain therefore includes both `TitleGenre` and `SongGenre`, each as a many-to-many association to the shared controlled `Genre` catalog. A Title or Song may have zero, one or multiple Genres.
+
+The associations are independent: Title genres are not copied to Songs, and Title genres are not inferred by aggregating Song genres. A Song reused across Albums, Singles, EPs, TitleFormats or Releases retains one canonical SongGenre classification. Genre queries must distinguish direct Song classification through SongGenre from contextual filtering through the Genres of Titles containing that Song. Artist-level genre tags, Genre hierarchy/aliases and OR/AND defaults for multi-Genre filters remain open.
+
+This is a domain/product approval only. It does not approve a physical schema, EF entities/mappings, migrations, API contracts/endpoints, UI or intelligent-ingestion implementation. V1 SongGenre classifies the canonical Song identity, not individual recordings or performances; revisit that boundary if a future Recording/version model is approved.

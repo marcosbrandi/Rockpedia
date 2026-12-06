@@ -26,7 +26,8 @@ This definition is the product baseline. Future capabilities may be considered l
 - A **personal catalog/collection** is a user's own selection of eligible Artist-associated Titles that already exist in the encyclopedia, including Albums, Singles and EPs. It is not a physical-copy inventory. It does not create or modify encyclopedia records.
 - A **vote/rating** is a score from 1 to 5 for an eligible album, single or EP. It contributes to a public ranking.
 - Collection membership and rating are independent: adding a Title to a collection does not imply a vote, and voting does not imply collection membership.
-- Administrator permissions cover inclusion, editing and deletion of encyclopedia data. Ordinary users cannot perform those operations.
+- Administrator permissions cover all creation, editing and deletion of shared encyclopedia/catalog data, including Artist, Person, Title, Song, membership, lineup, credit, bibliographic Source and Evidence records. Ordinary users cannot perform these operations or submit edits that directly change canonical data.
+- Only Administrators may maintain and refine the repository's normative Markdown research criteria and workflow documents. Criteria changes are version-controlled and reviewable; this does not imply an in-app Markdown editor or grant ordinary users access to modify research policy.
 - The current baseline does not include written reviews, comments, user-submitted encyclopedia edits, or public ownership inventories.
 
 ## 3. Scope language
@@ -70,7 +71,7 @@ These are **candidate future capabilities**, not commitments for the initial pro
 - Whether ratings attach to a canonical album/single/EP or to a concrete edition/release. This affects whether different formats of the same album share one ranking score or receive separate scores.
 - Whether collection membership is simply a saved canonical Title or can later represent multiple physical copies/editions. The initial collection supports eligible Artist-associated Titles (Album, Single, EP and other approved TitleTypes), not Albums only.
 - Exact rules for what qualifies as rock and which adjacent genres are included.
-- Whether the encyclopedia is curated exclusively by administrators or whether a moderated contribution process may be introduced later.
+- The administrator-only catalog and research-policy maintenance boundary is part of the current product baseline. Any future moderated contribution process would require a separate explicit product decision.
 - The required depth of biographies and discography metadata.
 - Whether offline access and a MAUI client remain desirable future goals.
 

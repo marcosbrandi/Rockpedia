@@ -956,3 +956,33 @@ Updated on `foundation/architecture`:
 - `docs/architecture/relational-model-proposal.md`: Artist/Person section and remaining owner decisions.
 - `docs/architecture/domain-closure-proposal.md`: domain closure statement.
 No Auth-Gateway identity/OIDC/BFF/session/token contract changes; no Auth-Gateway update required. No schema, entity, EF mapping or migration was created.
+
+
+## Owner decision: independent Song genre tagging — 2026-12-06
+
+The owner explicitly confirmed that canonical Songs may have optional Genre tags, independently of Title genre tags. Both `TitleGenre` and `SongGenre` are owner-approved V1 domain associations to the shared controlled `Genre` catalog. A Title or Song may have zero, one or multiple Genres.
+
+Domain/query rules:
+- TitleGenre and SongGenre are independent. Never copy Title tags to Songs or infer Title tags by aggregating Song tags.
+- A canonical Song retains one SongGenre classification across all Title, TitleFormat and Release appearances.
+- Song queries distinguish direct SongGenre filtering from contextual filtering through TitleFormatSong → Title → TitleGenre. The two meanings must not be merged into one ambiguous filter.
+- Artist-level Genre tags, hierarchy/aliases and OR/AND defaults for multi-Genre selection remain open.
+- SongGenre classifies the canonical Song identity, not a distinct recording/performance. Revisit only if a future Recording/version model is approved.
+
+Reference lineage was rechecked: legacy Rockpedia's Genre enum is prior art but too coarse for the controlled catalog; RockCatalog and the RockLib/AI-Gateway references do not supply an applicable Title/Song genre-association model. No reference repository was modified.
+
+Documentation updated on `foundation/architecture`:
+- `docs/architecture/genre-classification.md`
+- `docs/architecture/catalog-search-and-rankings.md`
+- `docs/architecture/relational-model-proposal.md`
+- `docs/architecture/domain-model.md`
+- `docs/architecture/domain-closure-proposal.md`
+- This `PROJECT_MEMORY.md`
+
+This is domain/product approval only. No physical schema, EF entity/mapping, migration, API contract/endpoint, UI, ranking implementation or intelligent-ingestion component was created. No Auth-Gateway identity/OIDC/BFF/session/token contract changes; Auth-Gateway `PROJECT_MEMORY.md` and `foundation/identity-architecture` were consulted, and no Auth-Gateway update is required.
+
+Live closeout before this memory update:
+- RockPedia `foundation/architecture` head: `28b4d40f53b20a3d61d13b72f555159f4f4eec91`.
+- PR #4 remains Draft/open against `master`, with its head matching the branch.
+- No workflow run was returned for this exact SHA at the time of the check. Earlier workflow #173 (run `47687287711`) passed on the prior SHA `dd181a3a1642100cea4a55315160e20fbdd7b4a4`; that result does not validate the newer documentation commits.
+- No merge, deployment, schema or migration occurred.

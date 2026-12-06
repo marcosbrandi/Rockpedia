@@ -30,7 +30,7 @@ A source implementation is evidence of prior design, not automatic product appro
 | Track | Ordered song placement on a specific Release | Preserve |
 | Genre | Controlled classification | Include only after taxonomy/cardinality decision |
 | Rating | User's current 1–5 vote | Include; target pending |
-| UserCollection / CollectionEntry | User's saved album membership | Include; target pending |
+| UserCollection / CollectionEntry | User's personal catalog of eligible canonical Titles associated with an Artist (e.g. Album, Single, EP) | Include; target = Title, eligible TitleTypes to be catalogued explicitly |
 | ApplicationUser | Rockpedia-local profile and authorization context | Include when Credentials integration is implemented |
 | Source/Evidence | Provenance for researched facts | Recommended; determine minimal scope |
 
@@ -43,6 +43,7 @@ A source implementation is evidence of prior design, not automatic product appro
 - Title has a canonical song sequence through TitleSong and may have one or more concrete Releases.
 - Release has an edition-specific track sequence through Track.
 - Rating and collection membership are independent relationships owned by ApplicationUser.
+- A collection entry references a canonical Title, not a concrete Release/edition. It is not limited to Albums: any eligible Artist-associated TitleType may be collected, including Album, Single and EP. The collection is a personal catalog/list, not a physical-copy inventory.
 
 ### Person and Artist invariants
 
@@ -73,7 +74,7 @@ A source implementation is evidence of prior design, not automatic product appro
 - Artist and Person identities, with a minimal band-membership relationship.
 - Title, Song, TitleSong, Release and Track.
 - Numeric ratings only (1–5), no written reviews.
-- A personal saved-album list, not a physical-copy inventory.
+- A personal catalog of eligible Artist-associated Titles (including Albums, Singles and EPs), not a physical-copy inventory.
 - Public ranking derived from user votes.
 - Server-side ownership and authorization based on the validated Credentials subject and Rockpedia-local profile.
 - Dashboard aggregates and drill-down over catalog records.
@@ -95,10 +96,10 @@ These are recommendations, not accepted decisions.
 | Topic | Recommendation | Reason |
 |---|---|---|
 | Rating target | Canonical Title | Product ranks albums/singles/EPs, not CD/LP editions; editions should not split the public score by default |
-| Collection target | Canonical album Title | Baseline says select an album for a personal catalog; avoid accidental physical inventory scope |
+| Collection target | Canonical Title of any eligible Artist-associated type (Album, Single, EP, and other approved TitleTypes) | One consistent catalog identity; supports collecting an artist's different work types without tying membership to a specific edition |
 | Rating cardinality | One current rating per user per Title; editing replaces the current score | Simple behavior; matches the source's one-current-rating constraint but moves identity from Release to Title |
 | Ranking | Arithmetic average plus vote count; sort by average only with a minimum-vote policy explicitly selected | Transparent, explainable baseline; threshold still needs owner choice |
-| Collection cardinality | One membership per user per Title; add/remove membership | Matches a saved-album list; no multiple copies |
+| Collection cardinality | One membership per user per Title; add/remove membership | A personal catalog of works, not a physical-copy inventory; the same rule applies across eligible TitleTypes |
 | Song semantics | Song is a canonical named song identity; track duration and edition-specific title/notes belong to Track | Avoid treating duration as invariant across versions/editions |
 | Recording | Defer unless the first catalog needs separate identities for studio/live/remix/acoustic versions | Avoid premature entity growth; preserve a migration path |
 | Primary Artist | Keep one primary Artist per Title in the first release; design explicit multi-artist credits before collaborations/compilations are entered | Existing source has one ArtistId; do not overload it |
@@ -119,12 +120,12 @@ These are recommendations, not accepted decisions.
 
 ## 6. Decisions requiring owner confirmation
 
-The following are the remaining product decisions that materially affect the initial domain schema:
+The following are the remaining product decisions that materially affect the initial domain schema. **Owner clarification received:** collection entries must support any eligible work associated with an Artist, not Albums only; Album, Single and EP are explicit examples. This resolves the collection target to canonical Title rather than Release. The precise eligibility policy for less common/future TitleTypes remains a catalog/product rule, not a reason to bind collection entries to Release.
 
 | ID | Decision | Recommended default |
 |---|---|---|
 | DC-01 | Should a rating belong to Title or Release? | Title |
-| DC-02 | Should collection membership belong to Title or Release? | Title |
+| DC-02 | Should collection membership belong to Title or Release, and which TitleTypes are eligible? | Title; any eligible Artist-associated TitleType, including Album, Single and EP |
 | DC-03 | Is arithmetic average with vote count an acceptable ranking baseline, and should a minimum-vote threshold apply? | Average + count; threshold still needs value/policy |
 | DC-04 | Is one primary Artist per Title acceptable for the first release? | Yes, with explicit future collaboration support |
 | DC-05 | Is the minimal ArtistMembership relationship sufficient initially, without detailed historical periods? | Yes |
@@ -140,7 +141,7 @@ For the detailed membership and credit model, see [Artist Membership and Musical
 
 Domain design can move to EF Core entity/mapping design when:
 
-1. DC-01 through DC-04 are explicitly decided.
+1. DC-01, DC-03 and DC-04 are explicitly decided; DC-02 is resolved as canonical Title with Artist-associated eligible TitleTypes (Album, Single, EP at minimum).
 2. The initial Person/Artist membership and credit scope is defined.
 3. Song semantics and the need (or non-need) for Recording are explicit.
 4. Genre and date precision are sufficiently defined for the first catalog slice.

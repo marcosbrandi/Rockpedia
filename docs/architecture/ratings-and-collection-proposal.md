@@ -83,6 +83,15 @@ Recommended initial rule:
 
 A rating-history/audit trail is a separate concern. Do not introduce immutable vote history unless audit, abuse prevention or analytics requirements justify it. If history is retained, it must not be confused with multiple active votes.
 
+### Recommended V1 behavior (pending owner confirmation)
+
+- The Rating belongs to the canonical `Title`, not a concrete `Release`; editions and Formats share the same vote identity.
+- Enforce one current Rating per `(ApplicationUserId, TitleId)`. Creating when none exists adds the vote; submitting a new score for an existing vote updates that same row rather than creating vote history.
+- Score is an integer from 1 through 5. The server derives the local user from the authenticated `(iss, sub)` identity mapping; the client never supplies an authoritative user ID.
+- Removing a Rating withdraws the user's current contribution. No review/comment text is stored in V1.
+- Public aggregate read models should expose at least `VoteCount` and `AverageScore`. Calculate these from current ratings in PostgreSQL; do not persist a denormalized aggregate until measured performance justifies it.
+- The recommended transparent base statistic is arithmetic average. Whether it is also the ranking score, whether a minimum vote count is required, and how ties are ordered remain open product decisions.
+
 ### Ranking questions still open
 
 1. Is ranking ordered by raw average, Bayesian/weighted score, or another method?

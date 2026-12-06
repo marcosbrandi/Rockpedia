@@ -120,7 +120,7 @@ The existing EF schema, migration and seed data are useful references. They are 
 - key and index strategy;
 - required/optional values;
 - cascade/restrict behavior;
-- ordering uniqueness for TitleSong and Track;
+- legacy ordering behavior: source `TitleSong` and `Track` constraints must be assessed separately; the target model replaces `TitleSong` with `TitleFormatSong` (unordered) and keeps edition order on `Track`;
 - rating uniqueness at the intended product identity level (the source currently has a unique (ReleaseId, UserId) index) and score range;
 - collection duplicate policy;
 - audit fields and actor identity;
@@ -153,7 +153,7 @@ The exact UI, authorization, validation, audit and dependency rules remain open.
 
 ## 9. Minimum conceptual model and relationship boundaries
 
-The following is the current target vocabulary. It describes domain concepts, not final table names or EF Core mappings.
+The following is the current target vocabulary. It describes domain concepts, not final table names or EF Core mappings. `TitleSong` belongs only to the inspected legacy schema and is not a target V1 relationship.
 
 | Concept | Responsibility | Relationship rule |
 |---|---|---|
@@ -163,13 +163,16 @@ The following is the current target vocabulary. It describes domain concepts, no
 | LineUpMember | A Person's membership in a specific LineUp | Joins LineUp and Person; suggested Roles are contextual and do not create work credits |
 | TitleLineUp | Explicit association between a catalog Title and a historical LineUp | Recommended many-to-many; enables Line-up Discography; one Title may involve multiple formations |
 | TitleLineUpSong | Associates a TitleLineUp with a TitleFormatSong | Recommended explicit song scope for Line-up Songbook; target must belong to the same Title as TitleLineUp |
-| ArtistMembership (provisional) | Person's membership in an Artist, especially a band | Separate Person–Artist association; never encoded in Person.ArtistId |
+| ArtistMembership (alternative, not preferred) | Direct Person–Artist membership independent of a formation | Keep only if a real V1 requirement exists that cannot be represented by LineUpMember; never encode band membership in Person.ArtistId |
 | Credit (conceptual) | Specific contribution by a Person or Artist | Separate from membership and solo identity; exact relational design remains open |
 | Title | Canonical catalog item such as album, single or EP | Has one or more credited Artists once collaboration rules are defined |
 | Song | Catalog song identity | Used by canonical song lists and/or release tracks; composition-versus-recording semantics remain open |
-| TitleSong | Canonical/default song sequence for a Title | Independent ordered association |
-| Release | Concrete publication/edition of a Title | Belongs to one Title; carries edition-specific metadata |
-| Track | Placement of a song/recording on a Release | Independent ordered association |
+| Format | Reusable physical/media format definition (LP, CD, K7, SP, etc.) | Separate from TitleType; EP is a TitleType, not a Format |
+| TitleFormat | Availability/configuration of a Title in one Format | Joins canonical Title to Format; one Title may have multiple Formats |
+| TitleFormatSong | Canonical Song membership in one TitleFormat | Unique at Title + Song scope; does not carry track order |
+| Release | Concrete publication/edition of a TitleFormat | Belongs to one TitleFormat; inherits Format and carries edition-specific metadata |
+| Track | One occurrence of a TitleFormatSong on a concrete Release | Stores deterministic sequence and edition-specific disc/side/track position |
+
 | Rating | Current user's numeric vote | One score from 1 to 5; owner-approved target is canonical Title, one current vote per `(ApplicationUserId, TitleId)` |
 | CollectionEntry (current source name: UserCollection) | Membership of an eligible Artist-associated Title in a user's personal catalog | Independent of Rating; canonical Title target; Album, Single and EP explicitly eligible |
 | ApplicationUser | Rockpedia-local profile and authorization context | Linked to validated Auth-Gateway issuer/subject; owns ratings and collection entries |
@@ -189,7 +192,7 @@ The model must not introduce a generic polymorphic EntityType + EntityId foreign
 - Membership and specific credits are separate concepts. A LineUpMember relationship never creates TitleCredit or SongCredit automatically.
 - Line-up Discography uses the explicit TitleLineUp association. The recommended Line-up Songbook traverses TitleLineUpSong to explicitly attributed TitleFormatSong rows and canonical Songs, not through member Persons. A Title may have multiple associated Line-ups.
 - A Title is not a Release. A Release must belong to one Title.
-- TitleSong and Track are separate ordered associations; changing a canonical list must not silently rewrite edition tracklists.
+- `TitleFormatSong` is an unordered format-level catalog association; `Track` is the ordered occurrence on a concrete Release. Changing catalog membership must not silently rewrite concrete edition tracklists.
 - Rating and collection membership are independent user actions.
 - Title ratings target canonical Title and are restricted to eligible Title types (Album, Single and EP); one current vote per `(ApplicationUserId, TitleId)` is owner-approved.
 - Song ratings target canonical Song in the V1 studio catalog; one current vote per `(ApplicationUserId, SongId)` is owner-approved. A Song appearing in multiple Titles, Formats or Releases still has one rating identity. Title and Song ratings are independent.
@@ -205,8 +208,8 @@ The model must not introduce a generic polymorphic EntityType + EntityId foreign
 Recommended minimum scope for the first catalog implementation:
 
 - Artist and Person identities with the accepted direct solo-identity relationship.
-- A simple, explicit ArtistMembership association for band membership, with no assumption that all guest/session/touring contributions are memberships.
-- Title, Song, TitleSong, Release and Track, preserving their separate identities.
+- A historical LineUp formation with LineUpMember associations as the recommended V1 source of official membership; a separate direct ArtistMembership remains an alternative only if a distinct requirement is identified.
+- Title, TitleFormat, TitleFormatSong, Release and Track, preserving canonical Song membership separately from concrete edition track placement. `TitleFormatSong` has no default sequence; `Track` owns edition order.
 - Numeric Rating only; no written review.
 - A personal catalog of eligible Artist-associated Titles (Album, Single, EP at minimum), without physical-copy inventory, condition or multiple-copy management.
 - Administrator-only catalog maintenance and public read access.
@@ -249,7 +252,7 @@ Key boundaries:
 - V1 SongCredit attaches to canonical Song; it does not distinguish alternate recorded performances.
 - Discography is a query over relationships, not a required persisted entity.
 
-The proposed use of LineUpMember as the official membership association still requires owner confirmation. TitleLineUp is required for Line-up Discography; many-to-many is recommended. TitleLineUpSong is recommended to scope Songs attributed to each formation for Line-up Songbook. Exact fields, provenance and lifecycle remain open. No schema or migrations are approved by this section.
+The recommended V1 shape uses LineUpMember as the official membership association, deriving Person–Artist membership through LineUp → Artist; a separate direct ArtistMembership is not recommended unless a distinct requirement cannot be represented by a formation. This remains a proposal pending owner confirmation. TitleLineUp is required for Line-up Discography; many-to-many is recommended. TitleLineUpSong is recommended to scope Songs attributed to each formation for Line-up Songbook. Exact fields, provenance and lifecycle remain open. No schema or migrations are approved by this section.
 
 
 ## 15. Discography and Songbook queries
@@ -257,7 +260,7 @@ The proposed use of LineUpMember as the official membership association still re
 The product includes two complementary read-only catalog views: **Discography** lists canonical Titles; **Songbook** lists canonical Songs. Both are query projections, not persisted entities. Their subject-specific membership rules are documented in [Discography and Songbook](discography-and-songbook.md).
 
 - Artist Discography: distinct Titles owned by the Artist.
-- Person Discography: distinct Titles reached through either TitleCredit or SongCredit.
+- Person Discography: distinct Titles reached through either TitleCredit or SongCredit → Song → TitleFormatSong → Title.
 - Line-up Discography: distinct Titles through the explicit TitleLineUp relationship.
 - Artist Songbook: distinct Songs associated with any TitleFormat of the Artist's Titles.
 - Person Songbook: distinct Songs with an explicit SongCredit for that Person (recommended; pending owner confirmation).

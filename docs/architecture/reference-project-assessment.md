@@ -217,3 +217,22 @@ Principal files inspected in master:
 - Project files confirmed the .NET 10 target and EF Core InMemory test provider.
 
 This is a deep review of the relevant current source surface, not an exhaustive audit of every archived plan, all 149 knowledge-base rows, every research finding or the live PostgreSQL database. Recheck the live RockCatalog ref before using these findings in a future implementation task.
+
+
+### 6.8 Owner clarification — RockCatalog as the default intelligent-ingestion reference
+
+The owner clarified that RockCatalog's most important contribution to RockPedia is **the criteria-driven way new Artists and People are researched, validated and prepared for inclusion**, not merely its Person/Artist schema. RockPedia must not treat ordinary CRUD forms as the default onboarding mechanism. The default input paradigm for canonical catalog data is intelligent, criteria-driven ingestion: the administrator defines the target and criteria; the system researches candidates, checks existing canonical data and duplicates, validates evidence and eligibility, prepares a reviewable proposal, and promotes approved changes through a controlled application workflow.
+
+RockCatalog is therefore the principal reference for this ingestion capability. Its Artist-level orchestration, Person-level research, separate audit workflow, structured outputs, server-side schema validation, duplicate checks and explicit approval before Primary Master promotion are the key concepts to study and adapt.
+
+This direction is not limited to Artist/Person forever. The same paradigm should be considered the default for future Title, Song, credit, membership and related catalog ingestion, with criteria appropriate to each workflow. CRUD remains useful for targeted corrections and exceptional maintenance, but is not the main path for adding catalog data.
+
+Important boundaries:
+- RockCatalog's official-member + officially released studio-recording criterion informs Artist membership eligibility in RockPedia's approved studio-only V1 scope. It does not exclude non-member contributors such as producers, engineers, composers or lyricists from Person records and TitleCredit/SongCredit.
+- Research is not approval; the default governance direction separates research, validation, proposal, approval, canonical promotion and post-promotion audit.
+- Criteria must be explicit, inspectable and reusable; they should not live only as opaque agent prompt text.
+- Research evidence, confidence, conflicts, duplicate decisions and exact proposed changes must be reviewable and traceable.
+- Agent output must be schema-validated; research execution must not write directly to canonical tables. Promotion is a separate authorized, idempotent application operation.
+- This does not mean copying RockCatalog's .NET 10 implementation, DB-resident prompts, pgvector, queue/worker, JSONB research model or birthday-calendar-specific domain.
+
+The owner-approved direction and the open technical design questions are recorded in `docs/architecture/intelligent-catalog-ingestion.md`. This is a product/architecture direction, not implementation authorization: no ingestion entities, migrations, endpoints, agent runtime, queue or UI have been created.

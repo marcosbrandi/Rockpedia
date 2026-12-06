@@ -19,7 +19,7 @@ The legacy Rockpedia model contains a useful distinction between Title-level Son
 | TitleFormatSong | Declares that a canonical Song belongs to one TitleFormat | Joins TitleFormat and Song; unique for a given parent Title + Song |
 | Release | A concrete edition/publication of one TitleFormat | Belongs to one TitleFormat; has its own Tracks |
 | Track | A Song's occurrence and position on a specific Release | Joins Release and the corresponding TitleFormatSong; carries edition-specific ordering and notes |
-| Rating | A user's current 1–5 vote for an eligible Title (Album, Single or EP) | Recommended target is canonical Title; one current Rating per (ApplicationUser, Title). This remains **Proposed**, pending owner confirmation |
+| Rating | A user's current 1–5 vote for an eligible Title (Album, Single or EP) | **Owner-approved:** canonical Title; one current Rating per `(ApplicationUserId, TitleId)`, independent of Format and Release edition |
 | UserCollection / CollectionEntry | A user's personal selection of eligible Artist-associated catalog Titles (Album, Single, EP, etc.) | Owner clarified the target is canonical Title, not Release; one entry per user per eligible Title |
 
 | ApplicationUser | Rockpedia-local profile and authorization identity | Maps to a stable subject issued by Auth-Gateway |
@@ -85,7 +85,7 @@ flowchart TB
 
 ### Product-alignment decisions (must be resolved before implementation)
 
-- **Rating target — recommended, not yet owner-approved:** attach each vote to the canonical `Title`, not a concrete `Release`, with one current rating per `(ApplicationUserId, TitleId)`. This keeps votes for the same album/single/EP together across formats and editions. Eligibility remains limited to the product baseline (Album, Single and EP) unless expanded deliberately. The legacy Release-based relationship is source history, not the target recommendation. Do not implement until the owner confirms.
+- **Rating target — owner-approved:** attach each vote to the canonical `Title`, not a concrete `Release`, with one current rating per `(ApplicationUserId, TitleId)`. Votes for the same Album, Single or EP are combined across Formats and Release editions. The current score is replaceable; deleting the user's rating withdraws the vote. Eligibility follows the rating product baseline (Album, Single and EP) unless expanded deliberately. The legacy Release-based relationship is source history, not the target design.
 - **Personal catalog/collection target — owner clarified:** collection entries reference the canonical `Title`, not a concrete `Release`. The collection is not Albums-only: it supports eligible Artist-associated TitleTypes, explicitly including Album, Single and EP. It is a personal catalog/list, not physical-copy inventory. The eligibility of additional/future TitleTypes is a catalog policy.
 - Numeric rating is 1–5. Written reviews are not part of the current product baseline, even though the legacy `Rating` entity has a `Review` field.
 
@@ -166,7 +166,7 @@ The following is the current target vocabulary. It describes domain concepts, no
 | TitleSong | Canonical/default song sequence for a Title | Independent ordered association |
 | Release | Concrete publication/edition of a Title | Belongs to one Title; carries edition-specific metadata |
 | Track | Placement of a song/recording on a Release | Independent ordered association |
-| Rating | Current user's numeric vote | One score from 1 to 5; target identity remains open |
+| Rating | Current user's numeric vote | One score from 1 to 5; owner-approved target is canonical Title, one current vote per `(ApplicationUserId, TitleId)` |
 | CollectionEntry (current source name: UserCollection) | Membership of an eligible Artist-associated Title in a user's personal catalog | Independent of Rating; canonical Title target; Album, Single and EP explicitly eligible |
 | ApplicationUser | Rockpedia-local profile and authorization context | Linked to validated Auth-Gateway issuer/subject; owns ratings and collection entries |
 | Genre | Controlled catalog classification | Relationship cardinality and taxonomy require a separate decision |

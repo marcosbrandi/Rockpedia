@@ -1,15 +1,16 @@
 # Ratings and Personal Collection — Domain Decision Proposal
 
-**Status:** Rating target owner-approved; remaining voting/ranking policies proposed or open. No schema or implementation authorization  
+**Status:** Title and Song rating targets/cardinalities owner-approved; remaining voting lifecycle and ranking policies proposed or open. No schema or implementation authorization  
 **Date:** 2026-12-04  
 **Authority:** the owner-defined Rockpedia product baseline in [Product Concept Assessment](product-concept-assessment.md).
 
-This document isolates two independent user-facing concepts: public voting and a private personal catalog/collection. The recommendations below are not accepted until explicitly approved.
+This document isolates two independent user-facing concepts: public voting and a private personal catalog/collection. The Title and Song rating identities/cardinalities below are owner-approved. Other recommendations remain proposed until explicitly approved.
 
 ## 1. Product baseline (already accepted)
 
-- Registered users may rate encyclopedia Albums, Singles and EPs with an integer score from 1 to 5.
-- Those votes contribute to a public ranking.
+- Registered users may rate encyclopedia Albums, Singles and EPs with an integer score from 1 to 5; each vote targets the canonical Title.
+- Registered users may also rate canonical Songs in the V1 studio catalog with an integer score from 1 to 5; each vote targets the canonical Song.
+- Title and Song votes contribute to separate public rankings.
 - Registered users may add an eligible encyclopedia Title associated with an Artist to their personal collection, including Albums, Singles and EPs.
 - Rating and collection membership are independent: neither operation implies the other.
 - Ordinary users do not create or edit encyclopedia records.
@@ -102,6 +103,20 @@ A rating-history/audit trail is a separate concern. Do not introduce immutable v
 
 These affect presentation and ranking queries, but do not require changing the proposed Title-level rating identity.
 
+### Song rating identity — owner-approved
+
+- A Song rating belongs to the canonical `Song`, not to a Title, TitleFormat or Release appearance.
+- Enforce one current rating per `(ApplicationUserId, SongId)`.
+- Score is an integer from 1 through 5.
+- If the same canonical Song appears in an Album and a Single, or in multiple Formats or Release editions, the user still has one Song rating. These appearances do not create additional rating slots.
+- Song ratings are independent of Title ratings: a user's rating of an Album does not rate its Songs, and rating a Song does not rate the Album or Single containing it.
+- V1 eligibility is limited to canonical Songs included in the studio catalog. Live/alternate recording-specific ratings are outside V1; there is no Recording-level rating target.
+- The exact persistence shape (one shared Rating table with enforceable target constraints versus separate Title/Song rating records) is an implementation/schema decision and is not approved here.
+
+### Song ranking questions still open
+
+The Song ranking uses the approved canonical Song identity, but its formula, minimum-vote threshold, tie-break, filters and vote update/removal policy remain open. These policies may be shared with the Title ranking or differ, but that requires an explicit product decision.
+
 ## 4. Personal collection: Title or Release?
 
 ### Option A — a personal catalog of canonical Titles (recommended)
@@ -151,8 +166,10 @@ Recommended safeguards:
 ## 6. Proposed conceptual model
 
     ApplicationUser
-      ├── Rating (0..1 per eligible Title)
+      ├── TitleRating (0..1 per eligible Title)
       │     └── Title (Album | Single | EP)
+      ├── SongRating (0..1 per eligible Song)
+      │     └── Song (V1 studio catalog)
       └── CollectionEntry (0..1 per eligible Title)
             └── Title (Album | Single | EP | other eligible type)
 
@@ -163,7 +180,7 @@ The ApplicationUser is local to Rockpedia and mapped from a validated Credential
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
 | RC-01 | Rating target | Canonical Title; one current rating per `(ApplicationUserId, TitleId)`, independent of Format and Release edition | Owner-approved |
-| RC-02 | Rating cardinality | One current rating per user per Title | Proposed |
+| RC-02 | Title rating cardinality | One current rating per user per Title | Owner-approved |
 | RC-03 | Rating score | Integer 1–5 | Baseline |
 | RC-04 | Review/comment field | Exclude from first release | Proposed |
 | RC-05 | Collection target | Canonical Title for any eligible Artist-associated TitleType (Album, Single, EP at minimum) | Owner clarified; target recommendation updated |
@@ -172,7 +189,10 @@ The ApplicationUser is local to Rockpedia and mapped from a validated Credential
 | RC-08 | Collection privacy | Private by default | Proposed |
 | RC-09 | Ranking formula and tie-break | Define separately | Open |
 | RC-10 | Rating history and cooldown | Define only if required | Open |
+| RC-11 | Song rating target/cardinality | Canonical Song; one current rating per `(ApplicationUserId, SongId)`, independent of Title/Format/Release appearance | Owner-approved |
+| RC-12 | Song rating score | Integer 1–5 | Owner-approved |
+| RC-13 | Song ranking formula and eligibility details | Define ranking formula, minimum votes, tie-break and filters; V1 Song eligibility is studio catalog | Open |
 
 ## 8. Implementation gate
 
-Do not create EF entities, database constraints, migrations, endpoints or UI for these features until the target identity and lifecycle rules have been approved. This proposal intentionally does not alter source data or claim that the legacy Release-based model is correct for the target product.
+The owner has approved the Title and Song rating targets/cardinalities and the 1–5 score range. Do not create EF entities, database constraints, migrations, endpoints or UI yet: vote update/removal lifecycle, ranking formulas, minimum-vote thresholds, tie-breaks, filters and other required product policies remain open. This proposal intentionally does not alter source data or claim that the legacy Release-based model is correct for the target product.

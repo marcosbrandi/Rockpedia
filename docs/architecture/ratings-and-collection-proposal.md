@@ -92,7 +92,7 @@ A rating-history/audit trail is a separate concern. Do not introduce immutable v
 - Score is an integer from 1 through 5. The server derives the local user from the authenticated `(iss, sub)` identity mapping; the client never supplies an authoritative user ID.
 - Removing a Rating withdraws the user's current contribution. The Rating record itself stores no comment/review text; community comments are a separate capability and data concern.
 - Public aggregate read models should expose at least `VoteCount` and `AverageScore`. Calculate these from current ratings in PostgreSQL; do not persist a denormalized aggregate until measured performance justifies it.
-- The owner has approved arithmetic average as the ranking score for Title and Song Top 10 lists. Every ranked result must display both `AverageScore` and the `VoteCount` contributing to that average. Minimum-vote eligibility and tie-breaking remain open.
+- The owner has approved arithmetic average as the ranking score for Title and Song Top 10 lists. Every ranked result must display both `AverageScore` and the `VoteCount` contributing to that average. The two-indicator configurable minimum-vote policy is owner-approved; exact tier values and tie-breaking remain open.
 
 ### Ranking questions still open
 
@@ -115,7 +115,7 @@ These affect presentation and ranking queries, but do not require changing the p
 
 ### Song ranking questions still open
 
-The Song ranking uses the approved canonical Song identity and the owner-approved arithmetic average of current Song ratings. Every Song Top 10 result must display the number of current Song votes contributing to its average. Minimum-vote threshold, tie-break, filters and vote update/removal policy remain open.
+The Song ranking uses the approved canonical Song identity and the owner-approved arithmetic average of current Song ratings. Every Song Top 10 result must display the number of current Song votes contributing to its average. Exact minimum-vote tier values, tie-break, filters and vote update/removal policy remain open.
 
 
 

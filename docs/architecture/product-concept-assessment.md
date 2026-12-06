@@ -126,3 +126,8 @@ For this first version:
 - Live, alternate-take, remix, acoustic re-recording and other distinct-performance modeling is deferred with the future Recording/versioning extension.
 
 This approval settles the first-version studio-only boundary and the non-use of Recording initially. It does not settle every credit role, collaboration policy, rating identity/formula, genre taxonomy, date precision or catalog lifecycle rule.
+
+
+## User feedback and correction reports
+
+Registered users may submit public community comments and alert Administrators about potentially incorrect encyclopedia information. These are distinct capabilities: comments are public user content, comment reports concern inappropriate comments, and catalog information reports request administrative review of a shared record. None grants ordinary users catalog-edit permissions. See [Community Comments and Catalog Reports](community-comments-and-catalog-reports.md) for the proposed relational design; it is not implementation authorization.

@@ -79,13 +79,14 @@ Use one current vote per user per canonical Title or canonical Song, according t
 ### 3.3 Registered user — maintain a personal catalog/collection
 
 **Baseline**
-1. Browse the encyclopedia.
-2. Select an album that already exists in the encyclopedia.
-3. Add it to the user's personal catalog/collection.
-4. View the user's own collection.
-5. Remove a Title from the collection without deleting the encyclopedia record.
+1. Authenticate as a registered user.
+2. Browse the encyclopedia and select an eligible Title already in the catalog.
+3. Add that Title to the user's personal collection.
+4. Read/list and inspect the user's own collection.
+5. Update the user-maintained data associated with their collection entries through collection CRUD operations.
+6. Remove a Title from the collection without deleting or modifying the encyclopedia record.
 
-Collection membership is independent of rating.
+The collection CRUD boundary is strictly user-owned: a user may create, read, update and delete only their own collection entries. These operations do not grant permission to create or edit canonical Artist, Title, Song or Release data. Collection membership is independent of rating.
 
 **Observed in the source**
 - UserCollection stores UserId and ReleaseId plus optional Format, Condition and Notes.
@@ -95,13 +96,17 @@ Collection membership is independent of rating.
 - No verified “my collection” workflow or duplicate policy exists.
 - No unique constraint was found for collection entries.
 
+**Owner-approved**
+- A registered user can add eligible catalog Titles to their personal collection and use CRUD operations to maintain their own collection data.
+- CRUD applies to the user's collection records, not to shared encyclopedia/catalog entities.
+
 **Open**
-- Does collection membership identify the canonical album Title or a concrete Release/edition?
-- Is the first version simply a saved-album list, or does each entry represent an owned physical copy?
-- If a user has two copies, should they be two entries? Are Format, Condition and Notes needed in the first version?
+- Which user-maintained fields belong on a collection entry, and which are required/optional?
+- Does the collection remain a simple personal catalog/list, or should it represent owned physical copies?
+- If a user has two copies, should they be two entries? Are Format, Condition and Notes needed?
 
 **Proposed**
-Start with one collection membership per user and canonical Title for any eligible Artist-associated TitleType (Album, Single, EP at minimum). Do not add physical-copy inventory, condition tracking or multiple-copy support unless explicitly required. This keeps the product's stated personal catalog behavior simple across eligible Artist-associated TitleTypes.
+Use canonical Title as the collection target for any eligible Artist-associated TitleType (Album, Single, EP at minimum). Expose user-scoped CRUD for collection entries. One membership per user per Title remains the proposed duplicate policy. The exact entry metadata and whether physical-copy inventory/multiple copies are supported remain open; do not infer Format, Condition, Notes or copy-count fields until specified.
 
 ### 3.4 Administrator — maintain the encyclopedia
 
@@ -210,7 +215,7 @@ Administrator access to private user data is not implied merely by encyclopedia 
 ## 7. Cross-cutting rules and risks
 
 - Never trust a client-supplied UserId for ownership. Resolve the authenticated subject and local profile server-side.
-- Scope personal collection and rating operations to the current user.
+- Scope personal collection CRUD and rating operations to the current user; collection CRUD must never grant write access to shared catalog records.
 - Enforce admin permissions on the API, not only in the UI.
 - Keep user actions separate from encyclopedia maintenance.
 - Define delete/archive behavior before implementing catalog deletion; preserve references needed by ratings and collections.

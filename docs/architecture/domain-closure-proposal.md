@@ -407,3 +407,17 @@ The owner rejected the proposed many-to-many TitleLineUp and per-Song TitleLineU
 The intended catalog is a curated studio-work catalog to complete an Artist's studio Songbook meaningfully, not an exhaustive inventory of every commercial title/edition. Inclusion rules for compilations/Greatest Hits remain open; do not add them merely for exhaustive release coverage, but consider them when they add relevant studio-song coverage otherwise missing.
 
 This supersedes the earlier proposed many-to-many/per-Song association. The decision approves domain semantics only, not EF entity shape, FK/composite constraints, migrations, API or UI.
+
+## Owner decision — contextual Role vocabulary (2026-12-06)
+
+The owner approved one reusable Role definition catalog with explicit context applicability. The initial vocabulary is:
+
+- **LineUpMemberRole:** Vocals, Guitar, Bass, Drums, Keyboards, Percussion.
+- **TitleCredit:** Producer, Co-producer, Arranger, Recording Engineer, Mixing Engineer, Mastering Engineer, Vocals, Guitar, Bass, Drums, Keyboards.
+- **SongCredit:** Vocals, Backing Vocals, Guitar, Bass, Drums, Keyboards, Percussion, Composer, Lyricist, Arranger.
+
+The vocabulary is a starter set, not exhaustive; additions are driven by documented catalog needs. A Role can be shared across contexts only where explicitly allowed. Invalid combinations must be rejected (for example, Producer is not a LineUpMemberRole). Roles remain contextual to membership or credit associations and are never permanent Person attributes. Do not create separate Role catalogs per context or a generic rules engine.
+
+The design preserves the distinction from RockCatalog's global PersonRole pattern, which stores roles directly on Person. RockPedia requires contextual membership/work roles instead.
+
+This approves domain semantics and initial vocabulary only. Exact Role-to-context persistence, EF mappings, constraints, seed implementation, migrations, endpoints and UI remain for later design.

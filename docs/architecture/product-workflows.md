@@ -442,3 +442,19 @@ Administrators must be able to configure the minimum-vote eligibility policy for
 The page must provide a live preview based on the unsaved values currently being edited. It shows all three Top 10 results with AverageScore and VoteCount, the effective tier/threshold, and counts of items excluded for insufficient votes. It compares saved/current results with proposed results and highlights additions, removals and position changes. Preview calculations reuse the same server-side ranking queries and rules as public rankings; they must not use a separate implementation or calculate over a client-downloaded catalog. The preview is read-only: changes are persisted only after an explicit Save Settings action.
 
 This workflow does not authorize implementation ahead of the domain, database, API and conventional CRUD gates.
+
+
+### Administrator — configure and preview ranking eligibility
+
+**Owner-approved workflow**
+1. Open **Administration → Settings → Rankings**.
+2. Review the current RockPedia registered-user count and global count of current Title and Song ratings.
+3. Configure ordered tiers. Each tier defines a minimum registered-user count, a minimum global current-vote count, and a minimum contributing VoteCount per ranked item.
+4. Understand that both community thresholds must be met; the highest qualifying tier is selected automatically. Its per-item minimum is applied to the Artist, Title and Song candidate lists.
+5. Use **Preview** to calculate all three rankings with the unsaved values. Review the effective tier and threshold, AverageScore, VoteCount, insufficient-vote exclusions, additions, removals and position changes against the saved configuration.
+6. Select **Save Settings** to persist the changes. Preview alone never changes saved settings or public rankings.
+
+**Required explanatory guidance in the page**
+The page must explain that registered users are counted from RockPedia's local user population, while global votes count current ratings on canonical Titles and Songs once each. Rating-history events, comments, reports and collection entries are excluded. Title and Song rankings count their own current ratings. Artist ranking pools current Title-rating records across eligible Titles and never includes Song votes; active filters constrain the contributing Titles and VoteCount. The score is the arithmetic average. Items below the active per-item minimum are excluded, and a list may contain fewer than ten items rather than relaxing the threshold. The detailed approved page copy and semantics are maintained in [Catalog search, genre filters and rankings](catalog-search-and-rankings.md).
+
+The explanatory text is an owner-approved UI requirement. Exact initial tier values remain open; this approval does not approve the sample numerical defaults previously proposed.

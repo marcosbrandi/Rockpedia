@@ -7,7 +7,7 @@ Defined: 2026-12-04
 
 **Rockpedia is an encyclopedia of rock music:** a structured catalog of artists and their albums, songs, and the people involved in creating and performing the music.
 
-The encyclopedia is the central, shared body of information. Registered users can build a personal catalog by selecting albums from the encyclopedia. The product's initial community interaction is deliberately limited to rating eligible catalog items and maintaining a personal collection.
+The encyclopedia is the central, shared body of information. Registered users can build a personal catalog by selecting eligible works associated with an Artist from the encyclopedia, including Albums, Singles and EPs. The product's initial community interaction is deliberately limited to rating eligible catalog items and maintaining a personal collection.
 
 This definition is the product baseline. Future capabilities may be considered later, but must not be treated as current requirements without an explicit product decision.
 
@@ -17,15 +17,15 @@ This definition is the product baseline. Future capabilities may be considered l
 |---|---:|---:|---:|
 | Browse and consult the encyclopedia | Yes | Yes | Yes |
 | Rate albums, singles and EPs from 1 to 5 | No | Yes | Yes |
-| Add an encyclopedia album to a personal catalog/collection | No | Yes | Yes |
+| Add an eligible Artist-associated Title (Album, Single, EP, etc.) to a personal catalog/collection | No | Yes | Yes |
 | Create, edit or delete encyclopedia data | No | No | Yes |
 
 ### Important distinctions
 
 - The **encyclopedia** is shared catalog data, administered centrally.
-- A **personal catalog/collection** is a user's own selection of albums that already exist in the encyclopedia. It does not create or modify encyclopedia records.
+- A **personal catalog/collection** is a user's own selection of eligible Artist-associated Titles that already exist in the encyclopedia, including Albums, Singles and EPs. It is not a physical-copy inventory. It does not create or modify encyclopedia records.
 - A **vote/rating** is a score from 1 to 5 for an eligible album, single or EP. It contributes to a public ranking.
-- Collection membership and rating are independent: adding an album to a collection does not imply a vote, and voting does not imply collection membership.
+- Collection membership and rating are independent: adding a Title to a collection does not imply a vote, and voting does not imply collection membership.
 - Administrator permissions cover inclusion, editing and deletion of encyclopedia data. Ordinary users cannot perform those operations.
 - The current baseline does not include written reviews, comments, user-submitted encyclopedia edits, or public ownership inventories.
 
@@ -68,7 +68,7 @@ These are **candidate future capabilities**, not commitments for the initial pro
 
 - How to represent people, musician credits, band membership and time-bounded lineups.
 - Whether ratings attach to a canonical album/single/EP or to a concrete edition/release. This affects whether different formats of the same album share one ranking score or receive separate scores.
-- Whether collection membership is simply a saved album or can later represent multiple physical copies/editions.
+- Whether collection membership is simply a saved canonical Title or can later represent multiple physical copies/editions. The initial collection supports eligible Artist-associated Titles (Album, Single, EP and other approved TitleTypes), not Albums only.
 - Exact rules for what qualifies as rock and which adjacent genres are included.
 - Whether the encyclopedia is curated exclusively by administrators or whether a moderated contribution process may be introduced later.
 - The required depth of biographies and discography metadata.
@@ -97,7 +97,7 @@ Future design must distinguish associating an existing Artist, unlinking while p
 The following cannot be treated as settled merely because the source schema contains a particular FK or table:
 
 - Rating identity: canonical Title versus concrete Release; the source currently uses Release.
-- Collection identity: canonical album Title versus concrete Release; the source currently uses Release.
+- Collection identity: canonical Title versus concrete Release; owner clarification establishes any eligible Artist-associated Title (Album, Single, EP at minimum), not Albums only. The source currently uses Release.
 - Ranking calculation, vote change/removal policy and any minimum-vote threshold.
 - Song semantics (composition versus recorded performance) and whether Recording is required.
 - Artist collaboration/co-primary rules and the scope of specific Person/Artist credits.

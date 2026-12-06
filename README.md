@@ -32,7 +32,8 @@ The Aspire AppHost and Dockerfiles are an initial development scaffold. GitHub A
 - `src/Rockpedia.Shared.Models`: shared model types.
 - `src/Rockpedia.Shared.UI`: reusable Razor components.
 - `docs/architecture`: target architecture, domain model and contracts.
-- `docs/architecture/reference-project-assessment.md`: source inventory and assessment of the owner-supplied reference projects.\n- `docs/architecture/title-format-song-model.md`: format-specific Song membership and the distinction between TitleFormatSong and edition-specific Release Tracks.
+- `docs/architecture/reference-project-assessment.md`: source inventory and assessment of the owner-supplied reference projects. 
+- `docs/architecture/title-format-song-model.md`: format-specific Song membership and the distinction between TitleFormatSong and edition-specific Release Tracks.
 - `docs/architecture/intelligent-catalog-ingestion.md`: owner-approved future direction for criteria-driven intelligent ingestion. Its implementation is explicitly deferred until the domain, database, UI and conventional CRUD application are complete and operational.
 - `docs/decisions`: accepted and proposed architecture decisions.
 - `docs/development`: development workflows.

@@ -19,7 +19,8 @@ The legacy Rockpedia model contains a useful distinction between Title-level Son
 | TitleFormatSong | Declares that a canonical Song belongs to one TitleFormat | Joins TitleFormat and Song; unique for a given parent Title + Song |
 | Release | A concrete edition/publication of one TitleFormat | Belongs to one TitleFormat; has its own Tracks |
 | Track | A Song's occurrence and position on a specific Release | Joins Release and the corresponding TitleFormatSong; carries edition-specific ordering and notes |
-| Rating | A user's current 1–5 vote for an eligible Title (Album, Single or EP) | **Owner-approved:** canonical Title; one current Rating per `(ApplicationUserId, TitleId)`, independent of Format and Release edition |
+| TitleRating (conceptual) | A user's 1–5 vote for an eligible Title (Album, Single or EP) | **Owner-approved:** canonical Title; one current vote per `(ApplicationUserId, TitleId)`, independent of Format and Release edition |
+| SongRating (conceptual) | A user's 1–5 vote for a canonical Song in the V1 studio catalog | **Owner-approved:** canonical Song; one current vote per `(ApplicationUserId, SongId)`, independent of every Title, TitleFormat or Release appearance |
 | UserCollection / CollectionEntry | A user's personal selection of eligible Artist-associated catalog Titles (Album, Single, EP, etc.) | Owner clarified the target is canonical Title, not Release; one entry per user per eligible Title |
 
 | ApplicationUser | Rockpedia-local profile and authorization identity | Maps to a stable subject issued by Auth-Gateway |
@@ -85,7 +86,8 @@ flowchart TB
 
 ### Product-alignment decisions (must be resolved before implementation)
 
-- **Rating target — owner-approved:** attach each vote to the canonical `Title`, not a concrete `Release`, with one current rating per `(ApplicationUserId, TitleId)`. Votes for the same Album, Single or EP are combined across Formats and Release editions. Eligibility follows the rating product baseline (Album, Single and EP) unless expanded deliberately. The legacy Release-based relationship is source history, not the target design.
+- **Title rating target — owner-approved:** attach each vote to the canonical `Title`, not a concrete `Release`, with one current rating per `(ApplicationUserId, TitleId)`. Votes for the same Album, Single or EP are combined across Formats and Release editions. Eligibility follows the rating product baseline unless expanded deliberately. The legacy Release-based relationship is source history, not the target design.
+- **Song rating target — owner-approved:** attach each vote to the canonical `Song`, with one current rating per `(ApplicationUserId, SongId)`. The same Song receives one rating identity even when it appears on multiple Titles (for example, an Album and a Single), Formats or Releases. This is a separate ranking from Title ratings; neither rating is inferred from the other. V1 Song rating eligibility is limited to Songs in the studio catalog.
 - **Personal catalog/collection target — owner clarified:** collection entries reference the canonical `Title`, not a concrete `Release`. The collection is not Albums-only: it supports eligible Artist-associated TitleTypes, explicitly including Album, Single and EP. It is a personal catalog/list, not physical-copy inventory. The eligibility of additional/future TitleTypes is a catalog policy.
 - Numeric rating is 1–5. Written reviews are not part of the current product baseline, even though the legacy `Rating` entity has a `Review` field.
 
@@ -187,7 +189,8 @@ The model must not introduce a generic polymorphic EntityType + EntityId foreign
 - A Title is not a Release. A Release must belong to one Title.
 - TitleSong and Track are separate ordered associations; changing a canonical list must not silently rewrite edition tracklists.
 - Rating and collection membership are independent user actions.
-- Ratings are restricted to the product-eligible Title types (album, single and EP); the precise Title/Release target is still open.
+- Title ratings target canonical Title and are restricted to eligible Title types (Album, Single and EP); one current vote per `(ApplicationUserId, TitleId)` is owner-approved.
+- Song ratings target canonical Song in the V1 studio catalog; one current vote per `(ApplicationUserId, SongId)` is owner-approved. A Song appearing in multiple Titles, Formats or Releases still has one rating identity. Title and Song ratings are independent.
 - Collection selection targets canonical Title and is not restricted to Albums; eligible Artist-associated TitleTypes include Album, Single and EP at minimum.
 - Only administrators may create, edit or delete encyclopedia data. A registered user may manage only their own ratings and collection.
 - User identity and ownership are derived server-side from the validated Auth-Gateway subject and local profile, never trusted from a client-supplied UserId.

@@ -300,7 +300,7 @@ The exact relationship between Line-up periods and individual membership periods
 - Explicitly create TitleCredit rows for confirmed Title-level contributions.
 - Do not create credits automatically just because a Person appears in the selected Line-up.
 
-A persistent explicit Title–Line-up relationship is required for both Line-up Discography and Line-up Songbook. Its cardinality and lifecycle remain open and must be closed before schema design.
+A persistent explicit TitleLineUp relationship is required for Line-up Discography. The recommended cardinality is many-to-many because a Title may span multiple formations. For precise Line-up Songbook results, the recommended TitleLineUpSong association explicitly maps each formation to the TitleFormatSong rows attributed to it. These are proposed relationships pending owner confirmation; exact fields, provenance and lifecycle remain for schema design.
 
 ### 6.4 Administrator — maintain TitleCredit and SongCredit
 
@@ -316,7 +316,7 @@ A persistent explicit Title–Line-up relationship is required for both Line-up 
 
 - Artist Discography lists Titles by the Artist's primary relationship.
 - Person Discography returns distinct Titles from TitleCredit and SongCredit relationships through Song → TitleFormatSong → Title.
-- Line-up Discography requires an explicit Title–Line-up relationship; its cardinality is not yet decided.
+- Line-up Discography derives distinct Titles through TitleLineUp. The recommended relationship is many-to-many.
 
 These workflows describe the intended domain behavior. They do not imply that Person CRUD, Line-up CRUD, credit CRUD or their persistence has been implemented.
 
@@ -341,10 +341,10 @@ The previous Title-wide `TitleSong` relationship is superseded by the proposed `
 Songbook is a distinct catalog read view alongside Discography:
 - **Artist Songbook** lists distinct canonical Songs appearing in any TitleFormat of the Artist's Titles.
 - **Person Songbook** is currently recommended to list distinct canonical Songs with an explicit SongCredit for the Person, including credited Roles. This rule remains pending owner confirmation.
-- **Line-up Songbook** lists distinct canonical Songs appearing in any TitleFormat of Titles explicitly associated with that Line-up. It is not the union of the members' Person Songbooks.
+- **Line-up Songbook** lists distinct canonical Songs explicitly attributed to the Line-up through TitleLineUpSong → TitleFormatSong. A Title may involve multiple Line-ups, so TitleLineUp alone does not imply that every Song belongs to every associated formation. It is not the union of the members' Person Songbooks.
 - A Song is listed once even when it appears in multiple Titles, Formats or Releases; its Title/Artist appearances are shown as context.
 - Under the current Person Songbook recommendation, a TitleCredit alone does not add every Song from that Title to the Person Songbook; it remains sufficient for Person Discography.
 - The optional Person.ArtistId link does not automatically union the individual Artist Songbook into the Person Songbook.
-- The explicit Title–Line-up association is required for both Line-up Discography and Line-up Songbook; its cardinality and lifecycle remain open.
+- TitleLineUp is required for Line-up Discography; many-to-many is recommended. TitleLineUpSong is recommended to scope the Songs attributed to each formation. Both remain proposed pending owner confirmation and schema design.
 
 These definitions are query semantics, not new persisted entities. See [Discography and Songbook](discography-and-songbook.md) for the detailed read-model and Vertical Slice proposal. Exact filtering, sorting, paging and response contracts remain part of later UI/API design.

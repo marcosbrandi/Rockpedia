@@ -1,203 +1,193 @@
-# Artist Membership and Musical Credits — Domain Design
+# Person, Artist Membership, Line-ups, Roles and Credits
 
-**Status:** proposed domain design; no persistence schema approved.  
-**Date:** 2026-12-04
+**Status:** Owner-approved domain semantics for TitleCredit, SongCredit and Line-up purpose; proposed relational design; no persistence schema approved.  
+**Date:** 2026-12-06
 
-This document closes the conceptual boundary between a Person's solo identity, membership in a band/project, and a specific contribution to a musical work or release. It expands the existing [domain refinement proposal](domain-refinement-proposal.md) without approving EF Core entities or migrations.
+This document defines the boundaries between a human Person, a public Artist identity, official membership in an Artist formation, a reusable Role definition, and a Person's contribution to a Title or Song. It is a domain design proposal, not an EF Core schema or migration specification.
 
-## 1. Three different relationships
+## 1. Person and Artist are different identities
 
-The model must not treat every Person–Artist association as the same thing.
+- `Person` represents one human being.
+- `Artist` represents a musical identity: band, solo act, duo, trio, project or other credited act.
+- `Person.BirthName` is the human identity's birth name. Do not duplicate an individual Artist's public/stage name in Person.
+- Optional `Person.ArtistId` links the Person to their individual/solo Artist identity. `Artist.Name` is the public/catalog name.
+- This optional link is not band membership and is not a work credit.
+- A Person can have an individual Artist identity, belong to multiple band/project formations and receive credits on works without being a member of the credited Artist.
 
-| Relationship | Question answered | Example | Domain meaning |
-|---|---|---|---|
-| Person.ArtistId | Under which individual public/solo identity does this person perform? | A musician's solo stage identity | Direct optional identity link |
-| ArtistMembership | Was this person a member of this band/project? | A guitarist is a member of a band | Membership/lineup relationship |
-| Credit | What did this person or artist contribute to this particular work/release? | Guitar performed on a particular track; produced an album | Work-specific contribution |
+The current create workflow remains: the “Solo Artist?” choice creates/links the Artist and Person atomically. A unique constraint on the nullable Person.ArtistId is recommended so one individual Artist identity is not accidentally linked to multiple people. The full unlink/replace/rename/delete lifecycle remains separately governed by reference checks.
 
-These relationships are independent. A person can have a solo Artist identity, be a member of multiple bands and receive credits on works without being a member of the credited Artist. A guest/session performer can have a credit without being a member. A band member does not automatically receive a credit on every album or track.
+### Person information
 
-## 2. ArtistMembership
+The minimum accepted identity field is BirthName. BirthDate, DeathDate, BirthPlace and DeathPlace are useful biographical attributes already seen in RockLib-V1/RockCatalog, but date precision, place normalization, optionality and further biography fields must be settled in the wider Person/domain closure. Do not copy RockCatalog's string dates or unknown-date sentinels into the new model. Do not add CauseOfDeath or calendar-specific fields merely because RockCatalog has them.
 
-### Purpose
+Aliases, alternate spellings and stage-name history are deferred unless a concrete catalog requirement justifies them. A credit may optionally preserve the name as printed on a source without turning that value into another Person identity.
 
-ArtistMembership records a Person's membership in an Artist that represents a band or musical project. It is not a shortcut for the Person's solo identity and is not a work credit.
+## 2. Official membership and Line-up
 
-### Recommended first-release shape
+A Person–Artist relationship has to answer whether the Person was an official member of the Artist, not merely whether the Person worked with or appeared alongside the Artist.
 
-Conceptually:
+The owner-approved Line-up concept has two purposes:
+1. historical lookup of an Artist's formations;
+2. an editable initial template when an administrator creates a Title and its Songs.
 
-- ArtistId — required FK to Artist.
-- PersonId — required FK to Person.
-- Membership classification — initially limited to the agreed meaning of member; do not silently classify every guest/session/touring contribution as membership.
-- Start and end date — optional, with explicit date precision if historical dates are captured.
-- Source/evidence reference — recommended for researched historical claims.
+### Proposed relational shape
 
-Instrument/role information should be represented as one or more membership roles only if the catalog needs to distinguish roles across a membership period. Do not assume a single text field is enough for people who play multiple instruments or change roles.
+- `LineUp` belongs to exactly one `Artist`.
+- `LineUpMember` associates a `Person` with a `LineUp`.
+- `LineUpMemberRole` associates one or more `Role` definitions with a LineUpMember.
+- A Line-up may have a designation/name and optional period metadata. Exact date precision and whether dates belong to the Line-up, individual membership or both remain open.
+- A Person can appear in multiple Line-ups for the same Artist, allowing returns and formation changes to be represented without overwriting history.
 
-### Historical periods
+**Recommendation:** use LineUpMember as the canonical official-membership fact for V1, deriving the Person's Artist membership through LineUp → Artist. Avoid creating a second direct ArtistMembership table that duplicates the same fact. Revisit a separate ArtistMembership only if the product needs official membership periods that cannot be represented by a Line-up.
 
-If the catalog records lineup history, a return to a band must be a new membership period. Do not overwrite an earlier end date or merge two separate periods into one continuous membership.
+This recommendation preserves the distinction between an official member and other kinds of participation:
+- official band/project member → LineUpMember;
+- guest/session contributor → TitleCredit and/or SongCredit when there is a documented work contribution;
+- touring-only musician → not an official Line-up member under the current catalog policy; may have a work credit only when the relevant studio work supports it;
+- producer, composer or lyricist → credit, not Artist membership.
 
-If the first release does not have reliable date evidence, unknown dates should remain unknown. Do not invent exact days from a year-only source.
+The Line-up's members and Roles are **suggestions**, not definitive credits. When creating a Title or Song, the UI may prepopulate editable suggestions from a selected Line-up. The administrator must explicitly confirm, remove, change or add contributors. Selecting a Line-up never creates TitleCredit or SongCredit rows automatically.
 
-### Classification boundary
+### Relationship between a Line-up and a Title
 
-The following should not automatically create ArtistMembership rows:
+The owner wants future Discography queries to list Titles for an Artist, Person or Line-up. Artist and Person paths are clear:
+- Artist → Title through the primary Artist relationship;
+- Person → Title through TitleCredit or through SongCredit → Song → TitleSong.
 
-- guest appearance;
-- session musician credit;
-- touring-only participation;
-- audition or rehearsal;
-- producer, composer or lyricist contribution.
+A persisted Title–Line-up association is therefore likely needed for Line-up Discography, but its cardinality is still open: one selected Line-up per Title, or multiple Line-ups associated with a Title. Do not assume this relationship or add a foreign key until the product rule is confirmed. The initial-template selection can work independently from a permanent historical association.
 
-Those are credits or other participation facts. If Rockpedia later needs to document touring lineups, the product should define that as a distinct membership classification with clear meaning and sources.
+## 3. Role is a reusable definition, not a global Person attribute
 
-### Constraints to consider
+A Role describes *what a Person did in a particular context*. It is not a permanent property of the Person.
 
-- Both FKs must reference existing records.
-- Prevent duplicate overlapping membership periods for the same Person/Artist when period tracking is enabled.
-- Permit multiple distinct periods for a Person/Artist pair when the person leaves and later returns.
-- Do not cascade-delete historical memberships when a Person or Artist is removed; define archive/restrict behavior.
-- Preserve source provenance for disputed or date-sensitive lineup assertions.
+**Recommendation:** use a controlled `Role` catalog referenced by context-specific associations:
+- LineUpMemberRole;
+- TitleCredit;
+- SongCredit.
 
-## 3. Musical credits
+A Role definition may have a stable key, display name, optional category/description and active status. Exact fields and the taxonomy remain proposed. Candidate categories include performance, composition, production and technical work; the first-release list must be based on actual catalog needs rather than an exhaustive enum.
 
-### Purpose
+Examples for discussion (not an approved exhaustive list):
+- performance: vocals, backing vocals, guitar, bass, drums, keyboards, percussion;
+- composition: composer, lyricist;
+- production: producer, co-producer, arranger;
+- technical: recording engineer, mixing engineer, mastering engineer.
 
-A Credit identifies a specific contribution by a Person or Artist to a defined catalog object. It must identify both the credited party and the target object, plus the role of the contribution.
+The same Person may have several Roles in the same context and different Roles on different Songs. A Line-up Role is only a suggested role in that historical formation; a TitleCredit/SongCredit Role is the documented contribution to that work.
 
-Possible roles include:
+Do **not** copy RockCatalog's `PersonRole` design as the RockPedia model. That entity attaches roles globally to a Person and can make “drummer” look like a permanent Person attribute. RockPedia needs contextual roles on membership/credit associations. A Role catalog can be shared without assigning Roles directly to Person.
 
-- primary artist / performing artist;
-- featured artist;
-- performer or instrumental role;
-- composer;
-- lyricist;
-- producer;
-- arranger;
-- conductor;
-- engineer or other production role.
+Role applicability may differ by context (for example, a producer role is not a Line-up membership role). The initial application/domain validation should prevent invalid combinations. Add a separate Role-to-context mapping only if the real taxonomy requires it; do not introduce a generic rules engine prematurely.
 
-This list is illustrative, not an approved first-release taxonomy. Roles may differ by target level and should not be hard-coded as an exhaustive enum before source data and product scope are reviewed.
+## 4. Two independent V1 credit relationships
 
-### Credited party
+The owner explicitly approved two credit levels for the studio-only V1 catalog:
 
-A credit may refer to either:
+### TitleCredit
 
-- a Person, for an individual contributor; or
-- an Artist, for a band, solo act or other credited musical identity.
+Describes a Person's general participation across a canonical Title.
 
-Exactly one credited party must be present. A credit must not require both PersonId and ArtistId, nor allow neither.
+Examples: album-level producer, arranger, engineer, or a musician credited generally across the album.
 
-### Target level
+Conceptual fields:
+- TitleId;
+- PersonId;
+- RoleId;
+- optional credit detail (for example, “additional production”);
+- optional display-as value when the printed credit differs from the canonical Person name.
 
-A credit must attach to the catalog object at the level where the fact is true:
+### SongCredit
 
-| Target | Suitable facts | Important limitation |
-|---|---|---|
-| Title | Main artist, featured artist, album-level producer or general album credit | Cannot describe differences between tracks |
-| Release | Edition-specific producer, remixer, mastering or personnel credit | Different editions may have different credits |
-| Song | Composition-level composer/lyricist | Does not identify who performed a particular recording |
-| Track | Track-specific performer/guest credit for the specific edition | Track currently points to Song, not a distinct Recording |
+Describes a Person's specific participation in a canonical Song in the studio catalog.
 
-Do not assign a performer credit to a canonical Song if the actual fact is about one particular performance or recording. This becomes especially important for live versions, alternate takes, remixes and re-recordings.
+Examples: vocals, guitar, bass, drums, keyboards, composer or lyricist for that Song.
 
-## 4. Persistence alternatives
+Conceptual fields:
+- SongId;
+- PersonId;
+- RoleId;
+- optional credit detail (for example, “12-string guitar” or “backing vocals”);
+- optional display-as value when the printed credit differs from the canonical Person name.
 
-### Alternative A — separate typed association entities
+A Person may have a TitleCredit, SongCredits, both or neither. The same Person may have multiple Roles on different Songs and may have a different Role at Title level and Song level.
 
-Examples:
+### Rules
 
-- TitleArtistCredit / TitlePersonCredit
-- ReleaseArtistCredit / ReleasePersonCredit
-- SongPersonCredit
-- TrackPersonCredit
+- TitleCredit and SongCredit are independent facts.
+- A TitleCredit is **not** automatically copied to every Song on the Title.
+- SongCredits are **not** automatically promoted to TitleCredit.
+- LineUpMember and LineUpMemberRole do not automatically create credits.
+- A guest/session contributor may receive a work credit without being an official Line-up member.
+- Each credit identifies a Person and a Role. The Title's primary Artist remains represented by the existing Title–Artist relationship.
+- Artist-level collaboration/featured-Artist credits are not part of this Person-credit design. If required, define explicit Artist-credit relationships; do not overload PersonId or use an untyped polymorphic EntityType/EntityId reference.
 
-Advantages:
-- Every relationship has ordinary, enforceable foreign keys.
-- The target type is explicit.
-- Different target levels can carry only the attributes they need.
+**Recommended uniqueness:** one association per target + Person + Role. If the catalog needs multiple distinct instances of the same Role for the same Person and target, define a meaningful discriminator before schema design rather than allowing accidental duplicate rows.
 
-Disadvantages:
-- More tables and repeated association structure.
-- Requires deliberate shared conventions for role, order, notes and provenance.
+## 5. V1 SongCredit semantics and boundaries
 
-### Alternative B — one Credit table with explicit nullable FKs
+For V1, SongCredit attaches directly to canonical Song. It describes the Person's contribution to that studio-catalog Song and does not distinguish alternate performances or recordings of the same Song.
 
-A single Credit record could contain nullable PersonId and ArtistId plus nullable TitleId, ReleaseId, SongId and TrackId.
+This is an explicit, accepted simplification:
+- no independent Recording entity in V1;
+- no ReleaseCredit or TrackCredit in the initial model;
+- no live, alternate-take, remix or re-recording-specific performer attribution;
+- Track remains the placement of a Song in a concrete Release, not a separate credit target.
 
-Advantages:
-- One conceptual credit vocabulary and one common role model.
-- Easier to query all credits for a Person or Artist.
+A Song can appear in more than one Title (for example, an Album and a Single). Because SongCredit belongs to the canonical Song, the credit is shared by all Title appearances of that Song. If future catalog facts require different credits for different recorded versions, introduce a Recording/versioning concept before storing those distinctions.
 
-Disadvantages:
-- Requires database CHECK constraints enforcing exactly one credited party and exactly one target.
-- Role/target combinations need additional validation.
-- Many nullable FKs and more complex EF Core mapping.
-- A generic EntityType + EntityId pair would be worse: it would remove ordinary FK integrity and is not recommended.
+## 6. Discography projections
 
-### Recommendation
+Discography is a query/read model, not necessarily a persisted domain entity.
 
-Prefer explicit typed association entities for the first schema unless the first-release query requirements demonstrate a compelling need for one shared Credit table with enforceable CHECK constraints. Do not use an untyped polymorphic (EntityType, EntityId) pair.
+- **Artist Discography:** Titles whose primary Artist is that Artist.
+- **Person Discography:** distinct Titles with a TitleCredit for the Person, plus Titles containing a Song with a SongCredit for the Person through TitleSong.
+- **Line-up Discography:** Titles connected through a future explicit Title–Line-up association; the association cardinality remains open.
 
-The domain can still expose a common conceptual Credit abstraction in application queries without forcing a single physical table.
+Queries must return distinct Titles when the same Person has both a TitleCredit and SongCredits on Songs appearing in that Title, or when the same Song appears in multiple Title relationships.
 
-## 5. Recommended first-release scope
+## 7. Persistence and integrity recommendations
 
-The owner-defined product requires people involved in music to be cataloged, but it does not yet specify every credit role or target level.
+Prefer explicit typed association tables:
+- LineUpMember;
+- LineUpMemberRole;
+- TitleCredit;
+- SongCredit.
 
-Recommended minimum:
+Each association should have ordinary foreign keys. Avoid one generic Credit table with nullable target columns unless there is a compelling, enforceable schema design; never use a polymorphic EntityType + EntityId pair that bypasses FK integrity.
 
-1. Include Person and Artist as separate identities.
-2. Keep optional Person.ArtistId for one individual/solo identity.
-3. Include a minimal ArtistMembership association for documented band membership.
-4. Support the primary credited Artist for a Title, preserving the current simple one-primary-Artist rule unless collaborations are approved.
-5. Include only a small, explicitly chosen set of Person credits required by the initial catalog data.
-6. Defer comprehensive track-by-track performer credits until Song versus Recording semantics and target granularity are resolved.
-7. Store source/evidence references for historical membership and biographical/credit claims where feasible.
+Recommended constraints to evaluate during schema design:
+- unique Person.ArtistId where not null;
+- unique Person per LineUp;
+- unique LineUpMember + Role;
+- unique Title + Person + Role;
+- unique Song + Person + Role;
+- restrict/archive behavior for referenced Persons, Artists, Line-ups, Titles and Songs rather than cascading away historical catalog facts.
 
-This avoids pretending that a simple membership list is a complete personnel database while also avoiding a premature, universal credit engine.
+The exact provenance/source model, audit fields, date precision, deletion policy and concurrency behavior remain part of the wider schema design. No ingestion-specific persistence is implied.
 
-## 6. Decisions still open
+## 8. Reference-project assessment and lineage
+
+- **RockLib-V1:** provides a basic Person with Name, RealName, BirthDate, BirthPlace and DeathPlace. It has no membership or credit model in the inspected source. RockPedia refines it to BirthName plus an optional individual Artist link and contextual membership/credits.
+- **RockCatalog:** provides a canonical Person and an atemporal Person–Artist membership pair. Its PersonRole is global to Person rather than scoped to a membership or work. RockPedia preserves the one-Person-across-many-Artists principle, but refines membership through historical Line-ups and roles through contextual association rows. RockCatalog's calendar-specific birth-date representation and eligibility policy are not copied as universal Person/credit rules.
+- **Legacy Rockpedia:** has no Person, Line-up or credit domain in the inspected implementation. Its Artist/Title/Release/Track concepts remain separate and do not define these relationships.
+
+These references are source lineage, not a mandate to preserve their limitations.
+
+## 9. Decisions still open
 
 | ID | Decision | Recommended direction | Status |
 |---|---|---|---|
-| MC-01 | Is ArtistMembership initially limited to official band/project members? | Yes; do not infer guest/session/touring status | Proposed |
-| MC-02 | Are membership dates needed in the first release? | Optional year/month/day precision; unknown remains null | Open |
-| MC-03 | Are multiple instruments/roles per membership required? | Support multiple roles only if initial catalog data needs them | Open |
-| MC-04 | Which Person credit roles are first-release requirements? | Start with only evidenced, high-value roles | Open |
-| MC-05 | Which target levels need credits? | Title-level first; Release/Song/Track after semantics are confirmed | Open |
-| MC-06 | Is a distinct Recording entity required for track-specific performer credits? | Defer unless first-release data requires version-specific credits | Open |
-| MC-07 | Can a Title have multiple primary/co-primary Artists? | Keep one primary Artist in first release; explicit collaboration model later | Proposed |
-| MC-08 | How is provenance attached? | Preserve evidence for historical membership and credits | Proposed |
+| PC-01 | Exact Person biographical fields and date precision | BirthName required; add only useful optional facts with explicit precision | Open |
+| PC-02 | Is Person.ArtistId one-to-one? | Enforce unique nullable FK | Proposed |
+| PC-03 | Does LineUpMember replace a direct ArtistMembership table? | Yes for V1; derive membership through Line-up | Proposed |
+| PC-04 | Line-up and membership date semantics | Preserve unknown precision; decide whether periods belong to Line-up, member or both | Open |
+| PC-05 | Does a Title persist a relationship to one or multiple Line-ups? | Add explicit association only after deciding cardinality | Open |
+| PC-06 | Initial Role catalog and categories | Start small; support performance, composition and production needs | Open |
+| PC-07 | Role applicability per context | Validate allowed roles for Line-up, Title and Song | Proposed |
+| PC-08 | Are credit detail and credited-as fields required in V1? | Optional fields if source/catalog data needs them | Open |
+| PC-09 | Are artist-level credits/collaborations required? | Keep one primary Artist in V1; define explicit Artist credits if needed | Open |
+| PC-10 | Minimum provenance/source data for membership and credits | Preserve source references for factual assertions | Open |
 
-## 7. Consequences for implementation planning
+## 10. Implementation boundary
 
-Before creating EF Core mappings:
-
-- Confirm the first membership classification and whether date history is in scope.
-- Confirm the minimum Person credit roles and target levels.
-- Resolve whether a Track credit describes a Song composition or a particular Recording.
-- Ensure that ArtistMembership and Credit cannot be substituted for one another.
-- Define restrict/archive behavior for historical membership and credit references.
-- Define source/evidence ownership and update/audit behavior.
-
-No schema, migration, seed data or application code is changed by this proposal.
-
-## 8. Owner-confirmed V1 credit and Line-up semantics (2026-12-06)
-
-**Status: Accepted by the product owner for the first-version domain boundary.**
-
-Two independent credit levels are required:
-
-1. **TitleCredit** — general participation by a Person/Role across a Title (for example, production or other album-level contribution).
-2. **SongCredit** — specific participation by a Person/Role on a canonical Song in the studio catalog (for example, vocals, guitar, bass, drums or keyboards for that song).
-
-A Person may have a TitleCredit, SongCredits, both or neither. TitleCredit is not automatically copied to every Song, and SongCredit does not automatically create a TitleCredit. A Person may have different Roles on different Songs. The complete Role vocabulary and required metadata remain to be defined.
-
-For V1, SongCredit attaches directly to Song; no Recording entity is introduced. It records the person's contribution to the studio-catalog song and does not attempt to distinguish multiple recorded performances of the same Song. Live recordings and other alternate-performance distinctions are deferred.
-
-A **Line-up** is an Artist formation with two purposes: historical lookup of the Artist's formations, and an initial template when creating a Title and its Songs. The template may suggest People and Roles. These suggestions are editable: remove people who did not participate, change Roles, or add guests/session contributors as appropriate. Line-up membership is not proof of participation in a Title or Song and never creates credits automatically.
-
-The relational implementation may use distinct TitleCredit and SongCredit associations even if both reuse a shared Role catalog. This section settles the conceptual boundaries, not final table names, Role taxonomy or EF mappings.
+This design does not authorize EF Core entities, mappings, migrations, endpoints, UI or intelligent-ingestion components. Complete the product/domain decisions first, then define the database and UI, and only later implement conventional CRUD. RockCatalog-inspired intelligent ingestion remains a separate future phase after the CRUD application is operational.

@@ -46,6 +46,17 @@ Song genres should be independent of Title genres:
 
 The owner has raised Song tagging as a possibility, not yet confirmed it. Therefore `SongGenre` is not an accepted V1 requirement until confirmed.
 
+## Genre filters in catalog queries
+
+Genre tags are intended to be usable as search facets and ranking filters:
+- Title results filter directly by TitleGenre.
+- Artist results may be filtered contextually by whether the Artist has matching Titles.
+- Until SongGenre is approved, Song results may be filtered contextually through the Genres of Titles containing the Song. This must be understood as Title-context filtering, not a direct Song genre.
+- Selecting multiple Genres can use OR (any selected tag) or AND (all selected tags); default behavior remains open.
+- Genre filters can be combined with ranking, with selected filters preserved in drill-down.
+
+See [Catalog search, Genre filters and rankings](catalog-search-and-rankings.md) for the query and Dashboard Top 10 proposal.
+
 ## Boundaries and future query behavior
 
 - Do not add Artist-level Genre tagging based on this decision; that is a separate product question.

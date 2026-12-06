@@ -34,7 +34,9 @@ Always consult the current Auth-Gateway `PROJECT_MEMORY.md`, live refs and PR be
 
 ## Owner clarification — personal collection scope (2026-12-06)
 
-The product owner clarified that a personal collection is **not limited to Albums**. A user may collect any eligible catalog item associated with an Artist, explicitly including **Album, Single and EP**. The collection references the canonical `Title`, not a concrete `Release`/edition; it remains a personal catalog/list rather than a physical-copy inventory. The initial eligibility policy must include Album, Single and EP; whether additional/future TitleTypes are eligible is a catalog/product rule. One membership per `(ApplicationUserId, TitleId)` remains the recommended cardinality.
+The product owner clarified that a personal collection is **not limited to Albums**. A user may collect any eligible catalog item associated with an Artist, explicitly including **Album, Single and EP**. The collection references the canonical `Title`, not a concrete `Release`/edition. The initial eligibility policy must include Album, Single and EP; whether additional/future TitleTypes are eligible is a catalog/product rule. One membership per `(ApplicationUserId, TitleId)` remains the recommended cardinality.
+
+**Additional owner decision (2026-12-06):** an authenticated user can add Titles to their personal collection and has CRUD resources to maintain their own collection data. This means create/add, read/list, update and delete/remove collection entries, strictly scoped to the authenticated owner. It does **not** grant permission to create or edit shared encyclopedia/catalog entities. The fields users can maintain on a collection entry, their validation rules, and whether the collection represents only a personal catalog/list or also physical-copy inventory remain to be defined; do not assume Format, Condition, Notes or copy-count fields.
 
 This clarification has been applied to:
 - `docs/architecture/product-concept-assessment.md` (owner-defined product baseline);
@@ -43,7 +45,7 @@ This clarification has been applied to:
 - `docs/architecture/domain-model.md`;
 - `docs/architecture/product-workflows.md`.
 
-The previous Albums-only language is superseded. The canonical Title rating target and one-current-rating-per-user cardinality have since been owner-approved (2026-12-06); ranking formula and other domain decisions remain open. No EF Core entities, migrations, endpoints or UI were created. The foundation PR remains documentation-only.
+The previous Albums-only language is superseded. Collection CRUD ownership/scope is owner-approved; entry metadata and duplicate policy remain open/proposed. The canonical Title and Song rating targets and one-current-rating-per-user cardinalities have since been owner-approved (2026-12-06); ranking formulas and other domain decisions remain open. No EF Core entities, migrations, endpoints or UI were created. The foundation PR remains documentation-only.
 
 
 

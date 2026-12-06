@@ -558,3 +558,22 @@ The owner requires the home Dashboard to reflect relevant database updates live/
 The owner cited SQL Server SqlTableDependency + SignalR as a conceptual example. RockPedia's accepted persistence target is PostgreSQL, so SqlTableDependency itself is not applicable. Recommended design direction (not implementation-approved): durable transactional change/outbox capture, PostgreSQL LISTEN/NOTIFY as a low-latency wake-up signal, server-side dispatch through SignalR, and targeted API aggregate re-queries by Blazor clients. SignalR messages should invalidate/identify affected metrics rather than be treated as authoritative aggregate snapshots. Initial connection/reconnection must reload current aggregates; batching/debouncing and duplicate handling are needed for bulk changes.
 
 Owner decision: updates made outside Rockpedia application write paths (including direct SQL, maintenance jobs and external database writers) should also trigger Dashboard refresh. PostgreSQL database triggers are the preferred future change-capture mechanism because they cover all database writers, not only application commands. Implementation is deliberately deferred to a later phase; do not create triggers, outbox tables, notification infrastructure, SignalR hubs, endpoints or UI during the current domain/CRUD foundation work. When that phase begins, define durable transactional capture, post-commit notification, batching/duplicate handling, retry/recovery, multi-instance coordination and authorization. This records a product/architecture direction only; no implementation or schema has been created. No Auth-Gateway contract or behavior is affected.
+
+
+## Rating domain proposal refinement — 2026-12-06
+
+Continued the domain-definition phase after the owner-confirmed studio-only V1 scope. Rechecked live GitHub branches and the cross-repository Auth-Gateway memory before proceeding. Auth-Gateway's current architecture remains a separate identity authority; this work does not alter OIDC, BFF, session, logout or consumer contracts, so no Auth-Gateway change is required.
+
+Focused legacy Rockpedia source reinspection confirmed:
+- `Rating` stores `ReleaseId`, `UserId`, integer `Score`, optional `Review`, and timestamps; its navigation targets concrete Release and User.
+- `UserCollection` also targets Release and carries legacy Format/Condition/Notes fields.
+- Legacy `Release` combines ReleaseType and Format and belongs to Title. These are source implementation facts, not binding decisions for the new model.
+
+The target rating recommendation is now consistently documented as **canonical Title-level** (not Release-level), with one current rating per `(ApplicationUserId, TitleId)`. Updating replaces the current score; deleting withdraws it. The score remains integer 1–5; no written review/comment in V1; user identity is derived server-side from validated `(iss, sub)`. Public aggregate read models should expose at least vote count and arithmetic average, computed from PostgreSQL current-rating rows. Whether arithmetic average is the ranking score, minimum-vote threshold, tie-break and cooldown/rate-limit policy remain open. This is still a **proposal**, not an owner-approved decision; no schema, EF entity, endpoint, UI or migration was created.
+
+Updated on `foundation/architecture`:
+- `docs/architecture/domain-model.md` — Rating relationship and diagram now show the proposed Title target.
+- `docs/architecture/product-workflows.md` — PD-01 is Proposed, with canonical Title recommendation and remaining ranking questions.
+- `docs/architecture/ratings-and-collection-proposal.md` — explicit recommended V1 behavior and aggregate read-model guidance.
+
+Commits: `5845f0d541962c6383f9949cacd80b7167f8b660`, `1ca59225f24b70be2465ae384f3674892459dd7c`, `49def0cdd0c3ce90e275f66bc358dbe56c82c7f1`. These commits are branch-only; PR #4 remains Draft/open and unmerged. No code or database changes were made.

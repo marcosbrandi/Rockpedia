@@ -552,6 +552,19 @@ The tab set is role-sensitive and consistent across Artist, Person, Title and So
 
 Related lists must use server-side filtering, sorting and pagination rather than loading the full catalog into the browser.
 
+### List row expansion and entity navigation
+
+The Artist, Person, Title and Song list views support two complementary interactions:
+
+- **Row expansion:** an explicit expand/details control reveals an inline, read-only summary of the entity's primary Info data while keeping the user in the current list. This is a quick preview, not a second editing surface and not a replacement for the full Info tab.
+- **Full detail page:** selecting the entity row (or its canonical name) opens the entity's dedicated detail page within the shared application layout. The page provides the complete tabbed experience and the permitted actions for the current role.
+- An explicit expand control must be visually distinct from row selection so the two actions are not ambiguous. Expansion must not accidentally trigger navigation.
+- The expanded summary is a compact presentation of relevant Info fields; it must not attempt to reproduce every related tab or load the full related catalog.
+- Administrators may use the expanded preview to inspect the record, but catalog creation/editing remains in the full entity page's Info tab. Ordinary users receive the same preview without administrative actions.
+- The list's search, filters, sorting and pagination remain in place when a row is expanded. Expansion is a presentation-only interaction and does not change authorization or catalog data.
+
+The intended component behavior is compatible with a MudBlazor data grid/table expansion pattern, subject to confirming the exact component API and responsive layout during UI implementation. No modal is used as the primary entity-detail surface.
+
 ### Cross-entity navigation
 
 Whenever an Artist, Person or Title is displayed as a foreign-key relationship or related record on another page, its canonical name must link to its own detail page. Apply this consistently in tables, lists, search results, credits, memberships, selectors where navigation is appropriate, and drill-down views. The same principle should apply to canonical Song links. Do not render a navigable canonical relationship as inert plain text.

@@ -26,12 +26,12 @@ A source implementation is evidence of prior design, not automatic product appro
 | Title | Canonical catalog identity for album, single, EP and other supported title types | Include |
 | Song | Canonical song identity used by tracklists | Include; semantics explicitly documented |
 | TitleFormatSong | Canonical Song membership in one TitleFormat | Use unordered format-specific membership; Track owns concrete Release order |
-| Release | Concrete publication/edition of a Title | Include |
+| Release | Concrete publication/edition of one TitleFormat | Include; inherits its Format |
 | Track | Ordered song placement on a specific Release | Preserve |
 | Genre | Controlled classification | Include only after taxonomy/cardinality decision |
-| Rating | User's current 1–5 vote | Include; target pending |
-| UserCollection / CollectionEntry | User's personal catalog of eligible canonical Titles associated with an Artist (e.g. Album, Single, EP) | Include; target = Title, eligible TitleTypes to be catalogued explicitly |
-| ApplicationUser | Rockpedia-local profile and authorization context | Include when Credentials integration is implemented |
+| Rating | User's current 1–5 vote | Include; owner-approved targets are canonical Title and canonical Song, each with one current vote per user |
+| UserCollection / CollectionEntry | User's personal catalog of eligible canonical Titles associated with an Artist (e.g. Album, Single, EP) | Include; target = Title; optional user-authored Observations/Comments field maintained through Update |
+| ApplicationUser | Rockpedia-local profile and authorization context | Include with Auth-Gateway identity integration |
 | Source/Evidence | Provenance for researched facts | Recommended; determine minimal scope |
 
 ### Core relationships
@@ -59,7 +59,7 @@ A source implementation is evidence of prior design, not automatic product appro
 ### Title and Release invariants
 
 - Title is the canonical album/single/EP catalog identity.
-- Release is a concrete publication or edition of exactly one Title.
+- Release is a concrete publication or edition of exactly one TitleFormat and inherits its Format.
 - Format is not sufficient to uniquely identify a Release; different editions may share a format.
 - TitleFormatSong is unordered catalog membership for a Format; Track is the ordered occurrence on a concrete Release.
 - Updating TitleFormatSong must not silently rewrite existing Release Track rows.
@@ -84,9 +84,9 @@ A source implementation is evidence of prior design, not automatic product appro
 - Multiple solo identities/aliases per Person.
 - Complex membership timelines and full touring/session/guest taxonomy.
 - Detailed credit taxonomy and every possible credit target.
-- Recording entity, unless distinct versions (live, studio, acoustic, remix, radio edit) are required in the first catalog slice.
+- Recording entity and alternate-performance/version modeling; V1 is studio-only and does not distinguish alternate takes, live performances, remixes or re-recordings.
 - Detailed pressings, manufacturing variants, multi-medium inventory and physical-copy tracking.
-- Reviews, comments, community edits, moderation, offline sync and mobile client.
+- Public reviews/comments, community edits, moderation, offline sync and mobile client. Personal collection Observations/Comments remain supported as private entry metadata.
 - Rich biography, image processing and advanced external-source ingestion.
 
 ## 4. Recommended defaults for unresolved decisions

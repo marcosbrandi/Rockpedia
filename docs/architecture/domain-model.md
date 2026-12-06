@@ -14,7 +14,9 @@ The legacy Rockpedia model contains a useful distinction between Title-level Son
 | Person | Individual human being involved in creating or performing music; records BirthName | Optional `ArtistId` points to that person's individual/solo Artist identity; its public name is stored in `Artist.Name`; band participation and specific credits are separate |
 | Song | Canonical Song identity for the studio catalog | Appears in one or more TitleFormatSong associations and concrete Release Tracks |
 | Title | Canonical named work associated with one primary Artist; e.g. an album, EP or single as a catalog title | Has available formats through TitleFormat and Releases through those formats |
-| Format | Reusable medium definition (LP, CD, K7, SP, etc.) | Associated with Titles through TitleFormat |\n| TitleFormat | A particular Format in which a Title is available | Joins Title and Format; owns format-specific Song membership and Releases |\n| TitleFormatSong | Declares that a canonical Song belongs to one TitleFormat | Joins TitleFormat and Song; may carry an optional default sequence |
+| Format | Reusable medium definition (LP, CD, K7, SP, etc.) | Associated with Titles through TitleFormat | 
+| TitleFormat | A particular Format in which a Title is available | Joins Title and Format; owns format-specific Song membership and Releases | 
+| TitleFormatSong | Declares that a canonical Song belongs to one TitleFormat | Joins TitleFormat and Song; may carry an optional default sequence |
 | Release | A concrete edition/publication of one TitleFormat | Belongs to one TitleFormat; has its own Tracks |
 | Track | A Song's occurrence and position on a specific Release | Joins Release and the corresponding TitleFormatSong; carries edition-specific ordering and notes |
 | Rating | A user's 1–5 vote for an eligible encyclopedia item (album, single or EP) | Current source schema points to one Release; unique per (Release, User); final target (canonical Title vs concrete Release) is **Open** |

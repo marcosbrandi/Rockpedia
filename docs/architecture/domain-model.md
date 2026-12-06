@@ -46,9 +46,11 @@ flowchart TB
     TitleFormat --> Release
     Release --> Track
     Track --> TitleFormatSong
-    Title --> Rating
+    Title --> TitleRating
+    Song --> SongRating
     Title --> UserCollection
-    ApplicationUser --> Rating
+    ApplicationUser --> TitleRating
+    ApplicationUser --> SongRating
     ApplicationUser --> UserCollection
 ```
 

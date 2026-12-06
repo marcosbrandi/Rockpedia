@@ -22,6 +22,30 @@ Documentation commits on `foundation/architecture` during this correction:
 - `36ea8044f97ed681b56e2639381578ffbcc926df` — domain-model membership and V1 Song semantics.
 - `bb8746308fc640ad07b0be3e8329989d36ead31c` — domain-closure rating/collection/Release/Recording alignment.
 
+## RockPedia — historical Line-up and membership temporal proposal — 2026-12-06
+
+Continued domain closure after rechecking both repositories' live memories, branches, PRs and reference source repositories. Auth-Gateway remains a separate identity authority; this work changes no issuer, OIDC, BFF, session, refresh, logout or consumer contract, so no Auth-Gateway change is required.
+
+Live reference verification:
+- RockCatalog `master` remains at `d4fbf8b98e532498581caff42cda0a959439a5cd`. `PersonArtistMembership.cs` contains only PersonId, ArtistId and CreatedAt; there is no membership interval. `Person.cs` stores birth/death dates as strings with unknown-date sentinels; RockPedia must not copy this temporal representation.
+- Legacy Rockpedia `master` remains at `59385ba709e2c174f0254b5de54997b30b2c2c23`. Artist and Title have no Line-up or membership history. Its Title date uses nullable Year/Month/Day, useful as prior art for partial dates but not a complete temporal model.
+- RockLib-V1 `master` remains at `dc92d1fd03206a682fc482a251f56b7a4822f2df`; Person has DateTime? BirthDate but no membership/formation periods.
+- RockLibV2 `main` `8bb5cbe761bf97774e813548df4014ba49a3115b`, RockLibNew `master` `ccccbec3e6a325b3dd05259f8e934a5450e81a25`, and AI-Gateway `main` `b501f75a924e857982564e590e13c7a4aad9a9cb` were branch-head checked; no relevant temporal membership implementation was found or needed for this domain pass.
+
+New **proposal, pending owner confirmation** in `docs/architecture/artist-membership-and-credits.md`:
+- `LineUp` represents one historical occurrence of an Artist formation and may carry its own optional overall StartDate/EndDate.
+- `LineUpMember` may carry its own optional StartDate/EndDate for the Person's membership within that formation. The two periods are distinct; do not infer member dates from formation dates.
+- Missing endpoints mean unknown, not active/current or inherited.
+- A roster change closes the previous formation and creates a new LineUp occurrence. A later return is represented as a new historical occurrence; even a reconstituted roster later is a distinct occurrence. A stable display designation may be reused.
+- A Person occurs at most once in a given LineUp occurrence under this recommendation. This is formation history, not a full employment/contract history.
+- Partial dates preserve supported precision: Year required, Month/Day optional; never invent January 1 or use sentinel strings. When partial endpoints cannot establish chronology/overlap, preserve precision and flag for editorial review rather than asserting an exact interval.
+- Provenance should attach to the specific temporal assertion it supports; conflicting evidence requires editorial review.
+- No separate direct ArtistMembership table is added merely to store duplicate dates.
+
+Updated `docs/architecture/domain-model.md` and `docs/architecture/domain-closure-proposal.md` to reflect the proposed temporal distinction and link to the detailed document. This remains a proposal; no temporal behavior was owner-approved by this continuation. Exact date type, comparison semantics, persistence constraints, provenance model, and whether the occurrence-based LineUp lifecycle matches the owner's intended catalog semantics remain open.
+
+Reference-source observations reconfirm prior assessment; no source repository was modified. No application code, EF entity, mapping, migration, endpoint, UI or ingestion component was added.
+
 ## RockPedia — contextual Role proposal and domain decision matrix — 2026-12-06
 
 The domain-definition pass continued after the successful validation run for commit `d4ccef7`. Current documentation changes on `foundation/architecture`:

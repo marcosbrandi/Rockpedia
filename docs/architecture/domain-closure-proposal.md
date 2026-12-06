@@ -346,3 +346,18 @@ The owner approved supporting both OR and AND when users select multiple Genre t
 - Direct Song classification and Title-context classification remain distinct filter dimensions.
 
 This is a query/product behavior approval only. It does not authorize persistence changes, API implementation, UI implementation or schema changes.
+
+
+## Owner clarification — configurable ranking eligibility and Settings preview (2026-12-06)
+
+The owner approved that Top 10 minimum-vote eligibility must consider both community size and actual participation:
+- Registered RockPedia user count.
+- Global count of current ratings across canonical Titles and canonical Songs.
+
+The global total counts current Rating records, not historical vote changes, comments, reports or collection entries. It is a RockPedia-local community measure. The policy is to be configurable by Administrators in **Administration → Settings → Rankings**, using ordered tiers with minimum registered-user count, minimum global current-vote count and resulting minimum VoteCount per ranked item. Both community thresholds must be met for a tier to apply; the highest qualifying tier determines the item threshold. Exact tier boundaries/default values remain open.
+
+The owner also requested a preview of the resulting Top 10 Artists, Titles and Songs using unsaved Settings values. The preview must reuse the public rankings' server-side calculation/query logic; show AverageScore and VoteCount; disclose effective thresholds and exclusions; compare saved/current results with proposed results; and identify additions, removals and position changes. Previewing must not persist Settings or alter public rankings. Explicit Save Settings is the persistence boundary.
+
+For Artist eligibility, the item's VoteCount remains the pooled count of current Title-rating records across eligible Titles after active filters; Song votes are excluded. Title and Song eligibility use their own canonical current-rating counts. If fewer than ten items meet the selected threshold, show fewer than ten rather than silently relaxing it.
+
+Exact tier values and ranking tie-breaks remain open. This is a product/workflow decision only; no schema, Settings entity, endpoint, ranking implementation, migration or UI is authorized by this clarification.

@@ -54,7 +54,7 @@ Live branch refs checked on GitHub:
 |---|---|---|
 | `master` | `59385ba` | Default branch; legacy .NET 10/Supabase documentation and baseline. Not the current target architecture. |
 | `main` | `59385ba` | Same commit as `master`; duplicate default-era ref, not a separate implementation line. |
-| `foundation/architecture` | `00f9f0b` | Active architecture and initial .NET 11 Docker/Aspire scaffold. PR [#4](https://github.com/marcosbrandi/Rockpedia/pull/4) is Draft/open against `master`. This branch owns the current target architecture and this memory update. |
+| `foundation/architecture` | `97f809f` before this memory sync | Active architecture, initial .NET 11 Docker/Aspire scaffold, repository memory and agent instructions. PR [#4](https://github.com/marcosbrandi/Rockpedia/pull/4) is Draft/open against `master`. |
 | `copilot/complete-implementation-plan` | `59385ba` | Snapshot equal to current default baseline; no separate open PR identified in the repository PR list. |
 | `copilot/featurescaffold-rockpedia` | `38203bf` | Separate Copilot-generated branch; not integrated into the current foundation branch. Inspect its diff before reuse. |
 | `copilot/featurescaffold-rockpedia-again` | `fa12253` | Separate Copilot-generated branch; not integrated into the current foundation branch. Inspect its diff before reuse. |
@@ -71,7 +71,7 @@ The `foundation/architecture` branch contains an initial development scaffold:
 - Docker + Aspire development guide and updated .NET 11 SDK/project configuration.
 - Build-only GitHub Actions validation.
 
-The latest recorded successful workflow is [#17](https://github.com/marcosbrandi/RockPedia/actions/runs/47538127080), on exact branch head `00f9f0b7ee75841528868ec0ed6ff6a25f7abf09`. It passed the configured build/scaffold checks. This is **not** proof of a working runtime environment.
+The latest successful validation is workflow [#19](https://github.com/marcosbrandi/RockPedia/actions/runs/47651690117) on exact commit `97f809f24d16096a7473752f803b928de04b844c`; both `dotnet-build` and `docker-build` jobs passed. Workflow [#18](https://github.com/marcosbrandi/RockPedia/actions/runs/47651683424) also passed both jobs on `7cb4ac46f6c11b0f06bd6f3ca27a604b42375b6e`. These runs validate compilation and Docker image builds after adding the repository memory/agent instructions. They do **not** prove a working runtime environment or replace final local validation. Earlier workflow #17 also passed the initial scaffold checks.
 
 Still requiring final local validation:
 

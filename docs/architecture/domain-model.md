@@ -238,7 +238,21 @@ Key boundaries:
 The proposed use of LineUpMember as the official membership association and the possible Title–Line-up relationship still require owner confirmation. No schema or migrations are approved by this section.
 
 
-## 15. Format-specific Song membership
+## 15. Discography and Songbook queries
+
+The product includes two complementary read-only catalog views: **Discography** lists canonical Titles; **Songbook** lists canonical Songs. Both are query projections, not persisted entities. Their subject-specific membership rules are documented in [Discography and Songbook](discography-and-songbook.md).
+
+- Artist Discography: distinct Titles owned by the Artist.
+- Person Discography: distinct Titles reached through either TitleCredit or SongCredit.
+- Line-up Discography: distinct Titles through an explicit Title–Line-up relationship, if that relationship is approved.
+- Artist Songbook: distinct Songs associated with any TitleFormat of the Artist's Titles.
+- Person Songbook: distinct Songs with an explicit SongCredit for that Person.
+
+TitleCredit does not automatically add every Song on that Title to a Person's Songbook. The Person's Title may appear in Person Discography through TitleCredit, while only explicitly SongCredited Songs appear in Person Songbook. The optional Person.ArtistId link also does not implicitly union an individual's Artist Songbook into their Person Songbook.
+
+These are read-model capabilities and must be implemented as separate Vertical Slices for Artist and Person, with focused server-side projections. No Songbook entity/table is required.
+
+## 16. Format-specific Song membership
 
 The owner clarified that a Song can belong to only one Format of a given Title. The previous Title-wide `TitleSong` relationship cannot express this rule and is superseded in the target domain model by `TitleFormatSong`.
 

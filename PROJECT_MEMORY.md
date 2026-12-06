@@ -253,3 +253,15 @@ Key concepts to adapt from RockCatalog:
 The pattern is intended to extend to future Title, Song, credit and membership ingestion with entity-specific criteria. RockCatalog's official-member + officially released studio-recording criterion applies to Artist membership eligibility under RockPedia's approved studio-only V1 scope, not to all contributors: producers, engineers, composers and lyricists can have valid work credits without Artist membership.
 
 This is an owner-approved default product direction, not implementation authorization or a finished technical design. Criteria schema/versioning, source integrations/provenance, orchestration runtime, proposal persistence, approval permissions, concurrency/idempotency, audit/rollback and the exact first milestone remain to be designed. No ingestion entities, migrations, endpoints, agents, queue infrastructure or UI were created. Reconsult the live RockCatalog implementation before detailed design; do not copy its full infrastructure or stale/archived agent definitions by default.
+
+
+### Intelligent-ingestion documentation closeout — 2026-12-06
+
+Documentation was added on `foundation/architecture`:
+- `docs/architecture/intelligent-catalog-ingestion.md` — new owner-approved direction and design boundaries.
+- `docs/architecture/reference-project-assessment.md` — RockCatalog section 6.8 records the owner clarification.
+- `AGENTS.md` — mandatory use of the intelligent-ingestion direction for catalog onboarding.
+- `README.md` — links the new architecture document.
+- This `PROJECT_MEMORY.md` — records the owner decision and closeout.
+
+The final branch head before this memory closeout was `f93f98a27e9f201c1c34b94bd8e7a84632cd8efd`; PR #4 remains Draft/open against master. No workflow run for that exact SHA was returned at the time of verification. CI must be checked again against the final post-memory commit before reporting a result. Changes are documentation only; no product code, entity, migration, endpoint, agent runtime or UI was implemented.

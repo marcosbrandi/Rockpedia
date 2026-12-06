@@ -33,7 +33,8 @@ The Aspire AppHost and Dockerfiles are an initial development scaffold. GitHub A
 - `src/Rockpedia.Shared.Models`: shared model types.
 - `src/Rockpedia.Shared.UI`: reusable Razor components.
 - `docs/architecture`: target architecture, domain model and contracts.
-- `docs/architecture/reference-project-assessment.md`: source inventory and assessment of the owner-supplied reference projects. 
+- `docs/architecture/reference-project-assessment.md`: source inventory and assessment of the owner-supplied reference projects.
+- `docs/architecture/source-evidence-model.md`: proposed typed provenance for historical formations, membership periods and musical credits; no ingestion infrastructure.
 - `docs/architecture/title-format-song-model.md`: format-specific Song membership and the distinction between TitleFormatSong and edition-specific Release Tracks.
 - `docs/architecture/genre-classification.md`: optional, multi-valued controlled Genre tags for Titles; Song tagging remains an open decision.
 - `docs/architecture/catalog-search-and-rankings.md`: composable Genre-filtered catalog queries and Dashboard Top 10 Artist/Title/Song ranking semantics.

@@ -3,6 +3,8 @@
 **Status:** proposed domain design; owner confirmation required for remaining product choices.  
 **Date:** 2026-12-04
 
+> **Current model note (2026-12-06):** This document preserves earlier exploration of Title, Release, Song and Recording semantics. The owner-approved V1 studio scope and the newer format-specific model in [Title, Format, Song and Release tracklist model](title-format-song-model.md) supersede its earlier Title-level Release/Track alternatives. For current V1, Release belongs to TitleFormat; Track references TitleFormatSong and carries edition-specific placement. Do not use the earlier alternative tables here as the current implementation target.
+
 This document clarifies the catalog identity boundaries among a catalog title, its published editions, a musical composition and a particular recorded performance. It is a conceptual proposal, not an EF Core schema or migration specification.
 
 ## 1. Four concepts, four questions

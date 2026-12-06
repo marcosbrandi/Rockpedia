@@ -50,9 +50,10 @@ This strict boundary avoids falsely attributing every track on an album to a pro
 **Owner-approved product capability; membership implementation proposed:** list every distinct canonical Song explicitly attributed to the requested Line-up within a Title. The proposed attribution path is TitleLineUp → TitleLineUpSong → TitleFormatSong → Song.
 
 Consequences:
-- The Line-up Songbook is based on the formation's explicit Title associations, not on the union of its members' Person Songbooks.
+- The Line-up Songbook is based on explicit TitleLineUpSong attribution, not on the union of its members' Person Songbooks.
 - A Person's participation in a Line-up does not automatically create SongCredits or imply that the Person performed every Song in the Line-up Songbook.
-- A TitleLineUp association alone is sufficient for Line-up Discography but does not imply that every Song on the Title belongs to that Line-up. TitleLineUpSong explicitly scopes the Songs attributed to each formation.\n- A Song is listed once even if it appears in multiple Titles or Releases; its Title/Artist/Format appearances remain available as context.
+- A TitleLineUp association alone is sufficient for Line-up Discography but does not imply that every Song on the Title belongs to that Line-up. TitleLineUpSong explicitly scopes the Songs attributed to each formation.
+- A Song is listed once even if it appears in multiple Titles or Releases; its Title/Artist/Format appearances remain available as context.
 - Associated Titles, Artist context, Formats and Release/Track appearances should remain available as context.
 - A many-to-many TitleLineUp relationship is recommended because a Title may span multiple formations. TitleLineUpSong is recommended to map the Songs attributable to each formation. Both are proposed relational structures pending owner confirmation and later schema design.
 - The query remains limited to the studio catalog in V1.
@@ -75,7 +76,7 @@ The Songbook deduplicates the Song identity but should provide its associated Ti
 - Include Song identity fields and the associated Title(s).
 - For Artist Songbook, include the Title(s) through which the Song is associated with the requested Artist.
 - For Person Songbook, include all matching SongCredit Roles and the Title/Artist context derived through TitleFormatSong. This membership rule remains proposed pending owner confirmation.
-- For Line-up Songbook, include the Titles explicitly associated with the Line-up and their Artist/Format context.
+- For Line-up Songbook, include the explicitly attributed Songs and their Title, Artist and Format context.
 - Keep query filtering and pagination server-side; do not load the entire catalog into memory.
 - Use focused projections and database-translatable queries.
 - Keep Artist and Person queries as separate Vertical Slices because they have different membership rules, even if they share small internal projection helpers.

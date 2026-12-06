@@ -36,9 +36,18 @@ The user supplies a target and criteria, not a complete manually populated entit
 - Expand or verify an existing Artist's known People and memberships without creating duplicates.
 - In later catalog workflows, research an Artist's studio Titles, Songs, tracklists, credits and release relationships under their own validation criteria.
 
-Criteria must be explicit, versionable and inspectable. They define eligibility, required facts, accepted evidence quality, conflict handling, duplicate resolution and review requirements. Criteria must not be hidden solely inside an opaque prompt.
+Criteria must be explicit, versionable and inspectable. They define eligibility, required facts, accepted evidence quality, conflict handling, duplicate resolution and review requirements. Criteria must not be hidden solely inside an opaque prompt. The normative criteria and workflow are maintained in Markdown files in the RockPedia repository. Only Administrators may refine these files; changes are version-controlled and reviewable. Ordinary users cannot edit criteria or alter shared catalog policy. This is repository-based governance, not a requirement for an in-app Markdown editor.
 
-## 4. Default ingestion lifecycle
+## 4. Criteria ownership and change governance
+
+- Research criteria and workflow rules are maintained as Markdown documents in the repository, following the RockCatalog practice of keeping detailed rules explicit and inspectable.
+- Only Administrators may author or refine these normative documents. Each change should be committed with a clear rationale and remain reviewable in version history.
+- Keep one canonical Markdown source for each rule; avoid duplicating the same eligibility or audit rule across prompts, database settings and application code.
+- Research executions and proposals should record the criteria document/version (or commit identity) used, so a later refinement does not silently rewrite the basis of an earlier decision.
+- Ordinary users cannot change research criteria, shared catalog data or ingestion policy. Their write scope remains limited to their own ratings and personal collection entries.
+- The repository is the authoring surface in this phase; an in-app criteria editor is not implied.
+
+## 5. Default ingestion lifecycle
 
 The default conceptual lifecycle is:
 
@@ -53,7 +62,7 @@ The default conceptual lifecycle is:
 
 Existing canonical data must be considered during research, not only at the final insert. A request to add an already existing Artist should naturally become a verification/enrichment workflow rather than a duplicate-create operation.
 
-## 5. Artist and Person orchestration
+## 6. Artist and Person orchestration
 
 RockCatalog's strongest reusable idea is orchestration at different scopes:
 - An Artist-level workflow researches the Artist and its eligible official members, then delegates or invokes Person-level research for each candidate.
@@ -70,7 +79,7 @@ The RockCatalog criterion of official membership plus participation in an offici
 
 Line-up remains a historical formation and an editable template for entering a Title/Song; suggested members and roles must not be converted automatically into definitive credits.
 
-## 6. Criteria and evidence are first-class concerns
+## 7. Criteria and evidence are first-class concerns
 
 The system should make criteria inspectable and reusable. The future design should determine whether criteria are represented as versioned structured definitions, policy/rule objects, workflow configuration or a combination. Do not assume that copying RockCatalog's DB-resident agent prompts is the right implementation.
 
@@ -86,7 +95,7 @@ At minimum, criteria should be able to express:
 
 Research assertions and source evidence should remain traceable. A model-generated claim is not itself authoritative evidence. Conflicting sources and uncertain identity matches must be surfaced for review, not silently resolved by the agent.
 
-## 7. Automation boundaries and safeguards
+## 8. Automation boundaries and safeguards
 
 - Research/agent execution may be asynchronous and report progress; the UI should show lifecycle state and allow users to inspect results.
 - Agent output must conform to explicit structured contracts and be validated server-side before it can become a proposal.
@@ -98,7 +107,7 @@ Research assertions and source evidence should remain traceable. A model-generat
 - Authentication and business authorization remain owned by RockPedia and must integrate with Auth-Gateway according to the current cross-repository contract. No unauthenticated production mutation path is implied.
 - Manual CRUD may remain for targeted edits, but edits should still pass domain validation and audit rules.
 
-## 8. What to reuse from RockCatalog — and what not to copy
+## 9. What to reuse from RockCatalog — and what not to copy
 
 Reuse the concepts:
 - criteria-first research instead of manual form-first entry;
@@ -120,7 +129,7 @@ Do not copy blindly:
 - DB-resident prompts, pgvector, MCP or a queue/worker architecture without a demonstrated RockPedia requirement;
 - RockCatalog's birthday-calendar-specific eligibility as a global Person/credit rule.
 
-## 9. Architecture implications and open design work
+## 10. Architecture implications and open design work
 
 This is an approved future product direction and sequencing decision, not current implementation authorization or a completed technical design. No ingestion entities, migrations, endpoints, agents, queue infrastructure or UI should be introduced before the core application and CRUD phase is complete.
 
@@ -138,7 +147,7 @@ Future design work must decide:
 
 The architecture must remain compatible with RockPedia's accepted .NET 11/C# 15, Minimal API, PostgreSQL/EF Core, Blazor WASM, Clean Architecture, Vertical Slices and lightweight CQRS direction. Prefer direct application use cases and focused services over adopting RockCatalog's full agent infrastructure.
 
-## 10. Decision summary
+## 11. Decision summary
 
 | Decision | Status |
 |---|---|

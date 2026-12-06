@@ -256,7 +256,7 @@ Before EF Core entities and migrations are designed, the following boundaries mu
 - Title versus Release; canonical song list versus edition tracklist.
 - Song semantics and whether a separate Recording is needed.
 - Multi-artist/collaboration representation and credit attachment points.
-- Rating target identity and ranking formula.
+- Ranking formula and minimum-vote policy.
 - Personal collection target and eligible TitleTypes; the owner has clarified canonical Title and Album/Single/EP minimum, while physical-copy inventory remains out of scope.
 - Genre taxonomy, date precision, source provenance and catalog lifecycle/deletion behavior.
 - Local user profile and server-derived ownership/authorization from Auth-Gateway identity.

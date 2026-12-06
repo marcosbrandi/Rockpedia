@@ -1215,3 +1215,16 @@ The owner clarified tab visibility for Artist, Person, Title and Song detail pag
 - Hiding an empty tab for ordinary users is presentation-only and does not alter authorization or data semantics.
 
 Documented in `docs/architecture/product-workflows.md` on `foundation/architecture`. This is a product/UI behavior decision only; no UI implementation, route, API contract, schema or persistence change was authorized. It does not affect Auth-Gateway identity/OIDC/BFF/session contracts; Auth-Gateway memory was consulted and no update is required.
+
+
+## Owner decision — expandable entity list previews and full detail navigation (2026-12-06)
+
+For the Artist, Person, Title and Song list views, the owner approved combining inline row expansion with dedicated entity detail pages:
+- An explicit expand/details control reveals a compact, read-only preview of relevant primary Info fields without leaving the list.
+- Selecting the row or canonical entity name opens the dedicated full detail page inside the shared application layout, with the entity's own tabs and role-appropriate actions.
+- Expansion and row navigation must be distinct actions; the expand control must not trigger navigation.
+- The expanded preview is not an editing surface and does not replace the complete Info tab. Administrator catalog CRUD remains on the full detail page; ordinary users see the same preview without admin actions.
+- Search, filters, sorting and pagination remain in the list while a row is expanded. Expansion is presentation-only.
+- Use a MudBlazor table/data-grid expansion pattern where suitable; confirm exact component API and responsive behavior during UI implementation. A modal is not the primary entity-detail surface.
+
+Documented in `docs/architecture/product-workflows.md` on `foundation/architecture`. Product/UI behavior only: no component, route, API, schema, persistence or CRUD implementation was authorized. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; its memory was consulted and no update is required. Reference review: RockLibNew and RockLibV2 layouts/navigation are basic scaffolds rather than reusable patterns; RockCatalog has a separate list/detail example but does not establish this interaction. The owner-approved RockPedia interaction takes precedence.

@@ -1,0 +1,31 @@
+# Rockpedia repository agent instructions
+
+The canonical repository-wide project memory is `PROJECT_MEMORY.md`. It belongs to the repository, not to one branch. It must describe the state of all relevant branches and clearly separate branch-local work from integrated/default-branch state.
+
+## Mandatory preflight
+
+1. Confirm the repository and task-owning branch from live GitHub refs; never assume `master` or `main` is the implementation branch.
+2. Read `PROJECT_MEMORY.md`, `README.md`, applicable `docs/architecture/`, `docs/decisions/` and development guides.
+3. Fetch the exact current head SHA and inspect open PRs, base/head relationships and CI runs for the exact SHA.
+4. Inspect other branches whenever a task affects shared contracts, product scope, architecture, integration or project-wide status.
+5. Use live GitHub remote refs/files as the source of truth; do not infer local checkout state.
+
+## Change rules
+
+- Every substantive architecture, implementation, test, CI, security, product-scope or documentation change updates `PROJECT_MEMORY.md` on the branch where the work occurs, in the same commit where practical or immediately afterward.
+- Keep the memory repository-wide: maintain the branch map, exact heads, branch ownership, PR status, verified evidence, failures, open decisions and next gates.
+- Never describe branch-only work as integrated or a Draft/open PR as merged.
+- Reconcile memory deliberately when multiple branches change; do not overwrite another branch's still-relevant status.
+- Every GitHub write must explicitly specify the intended branch and use the latest blob/head SHA. Never force-push or write to the default branch by omission.
+- CI evidence applies only to the exact SHA tested. Running, cancelled, skipped and failed jobs are not passes.
+- Do not store secrets, tokens, private keys or personal data.
+- Do not merge, rebase, cherry-pick, reset, force-push, retarget, close or delete branches/PRs without explicit authorization.
+- Do not introduce production migrations or deploy without explicit authorization.
+
+## Mandatory closeout
+
+1. Re-fetch the branch head after the final write.
+2. Verify the latest relevant CI result for that exact SHA.
+3. Update `PROJECT_MEMORY.md` and the relevant README/ADR/status document before handoff.
+4. Record exact branch, SHA, changed files, validation evidence and remaining gates.
+5. Do not declare work complete while required memory/status updates are stale.

@@ -217,3 +217,12 @@ The owner confirmed that each canonical Title may have optional genre tags and m
 The owner mentioned Song tagging as a possibility but did not confirm it. A separate SongGenre many-to-many relationship is recommended if approved later; Song tags would be independent of Title tags, with no automatic inheritance or aggregation. Artist-level tags, taxonomy hierarchy, aliases and filtering semantics remain open.
 
 The detailed recommendation and source lineage are in [Musical genre classification](genre-classification.md). Legacy Rockpedia's `Genre` enum is historical prior art only; the target model refines it into an extensible controlled catalog. No entities, mappings, migrations, endpoints, UI or automatic classification were implemented. Intelligent ingestion remains deferred until conventional CRUD is operational.
+
+
+## Source / Evidence — domain closure status (2026-12-06)
+
+**Recommended, pending owner confirmation:** separate reusable Source records from claim-specific Evidence records; attach Evidence to LineUp, LineUpMember, TitleCredit and SongCredit through strongly typed FK-backed associations. The evidence aspect must identify the exact assertion (formation existence/name/start/end, membership/individual start/end/role, or Title/Song credit participation/role/detail). Conflicting evidence must be retained and referred for editorial review.
+
+Recommended minimum provenance is source evidence for LineUp existence, official membership and work credits, plus endpoint-specific evidence for each populated historical membership/formation date. Whether unverified facts may be published, mandatory evidence policy, exact fields, confidence/review states and normalized persistence shape remain open.
+
+See [Source and Evidence model](source-evidence-model.md). This is domain design only; no persistence or intelligent-ingestion implementation is authorized.

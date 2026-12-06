@@ -433,3 +433,12 @@ These definitions are query semantics, not new persisted entities. See [Discogra
 ## Community feedback and catalog correction reports
 
 The relational design recommendations and the separation between community comments, comment reports and catalog information reports are documented in [Community Comments and Catalog Reports](community-comments-and-catalog-reports.md). The design is a proposal only; it does not authorize schema or implementation.
+
+
+## Administrative ranking settings and preview
+
+Administrators must be able to configure the minimum-vote eligibility policy for the Artist, Title and Song Top 10 lists in **Administration → Settings → Rankings**. The policy uses configurable ordered tiers based on both the number of registered RockPedia users and the global number of current ratings across canonical Titles and Songs. Both minimum community thresholds must be met for a tier to apply. The selected tier supplies the minimum VoteCount required for an individual ranked item. Exact tier values remain open; the global vote count excludes rating history, comments, reports and collection entries.
+
+The page must provide a live preview based on the unsaved values currently being edited. It shows all three Top 10 results with AverageScore and VoteCount, the effective tier/threshold, and counts of items excluded for insufficient votes. It compares saved/current results with proposed results and highlights additions, removals and position changes. Preview calculations reuse the same server-side ranking queries and rules as public rankings; they must not use a separate implementation or calculate over a client-downloaded catalog. The preview is read-only: changes are persisted only after an explicit Save Settings action.
+
+This workflow does not authorize implementation ahead of the domain, database, API and conventional CRUD gates.

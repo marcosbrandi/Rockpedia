@@ -145,3 +145,134 @@ No Auth-Gateway identity/OIDC/BFF/session contract change is needed. RockPedia u
 7. Exact EF Core mappings, PostgreSQL CHECK constraints, partial unique indexes, deletion behavior and concurrency strategy.
 
 The owner-approved capabilities are established; the relational design and lifecycle suggestions in this document remain recommendations. No entity, migration, endpoint, API contract, UI, notification or moderation infrastructure is created by this proposal.
+
+
+## 7. Recommended operational workflows for V1 (proposal, not owner-approved)
+
+The following defaults make the feature usable without turning user reports into a public discussion forum. They are recommendations for owner review, not finalized product requirements.
+
+### 7.1 Catalog information report
+
+**User submission**
+1. The user starts the report from the catalog detail page or from the specific displayed field/relationship when the UI can identify it.
+2. The target record is preselected by the server-side route/context; the client cannot submit an arbitrary owner or bypass target validation.
+3. The user selects a reason:
+   - Incorrect information
+   - Missing information
+   - Duplicate record
+   - Incorrect relationship/credit/membership
+   - Outdated information
+   - Other
+4. The user must provide a concise explanation. A suggested correction and one or more supporting URLs are optional.
+5. The user reviews and submits. The server records the authenticated reporter and a snapshot of the relevant target identifier/field locator for audit context. The report does not snapshot or replace the full canonical record.
+
+**Administrator queue**
+- Default queue order: oldest unreviewed first, with filters for status, target type, reason and submission date.
+- Administrator can open the target record and report together, inspect any supplied URLs, add internal review notes and decide the outcome.
+- Candidate outcomes: Accepted for correction, Corrected, Not substantiated, Duplicate, Unable to verify, Rejected/Out of scope, Withdrawn/Closed.
+- If accepted, the administrator performs a separate normal catalog edit. The report workflow must not execute catalog writes or silently promote the user's suggested value.
+- If duplicate, the administrator may link it to the primary report; retain the duplicate report and its reporter attribution rather than deleting it.
+- Resolution note is required for terminal outcomes other than a straightforward duplicate link. The exact requirement remains subject to policy approval.
+
+**Reporter experience**
+- Recommended V1 includes a private “My reports” list for the submitting user, showing target, submitted date, current status and final resolution summary.
+- The user sees only their own reports. Other users' submissions and internal administrator notes remain private.
+- Status changes should be visible on next page load; an in-app notification is a later enhancement, not a prerequisite. Email notifications are not assumed.
+- No appeal/reopen mechanism is recommended for V1; the user may submit a new report with materially new evidence.
+
+### 7.2 Comment report and moderation
+
+**User submission**
+- User reports a specific comment and chooses a reason:
+  - Spam or advertising
+  - Harassment or abusive language
+  - Hate or discriminatory content
+  - Personal or sensitive information
+  - Off-topic or disruptive content
+  - Copyright or attribution concern
+  - Other
+- Optional explanation provides context. Reporter identity is always authenticated and server-derived.
+
+**Administrator review**
+- Candidate outcomes: No action, Comment hidden, Comment removed, Duplicate report, Escalated.
+- Hiding/removal is an explicit Administrator action; a report alone does not automatically hide content in V1.
+- Preserve the report and moderation action history, including actor, timestamp, reason and optional internal note.
+- The comment author may see that moderation occurred and a concise public-facing reason if policy later defines it; internal reporter identity and private review notes are not exposed.
+- A report does not itself establish that a comment violates policy.
+
+### 7.3 Duplicate handling and abuse controls
+
+- Do not impose a hard uniqueness constraint on all reports per user/target: two reports may concern different fields or provide materially different evidence.
+- Detect likely duplicates in the administrator queue using target + field/relationship locator + open/terminal state; allow the administrator to link them manually. Preserve each submission.
+- Apply server-side rate limits per authenticated user and abuse monitoring. Exact thresholds should be configured and measured rather than hard-coded as domain rules.
+- Do not expose report counts or reporter identities publicly; public counts can enable brigading and reveal reporting behavior.
+- Require authentication for V1 report submission. Anonymous reports are not recommended because identity, abuse control and private status tracking depend on a registered user.
+
+### 7.4 Proposed text limits and validation defaults
+
+Suggested initial limits for review:
+- Community comment body: 2,000 characters.
+- Catalog report explanation: 2,000 characters.
+- Suggested correction: 2,000 characters.
+- Optional report details: 1,000 characters.
+- Administrator resolution summary: 2,000 characters.
+
+These are pragmatic starting values, not approved limits. Store plain text in V1; do not accept arbitrary HTML or Markdown rendering. URLs should be parsed and length-limited separately, validated as HTTP/HTTPS, and treated as untrusted external references. A user-provided URL is not automatically a trusted Source/Evidence record.
+
+### 7.5 Retention, deletion and account lifecycle
+
+- Preserve submitted reports and administrative decisions as audit records; do not cascade-delete reports when a comment is hidden or a catalog record is retired.
+- Use restricted/soft deletion or a tombstone for report targets where necessary to preserve referential integrity. Exact catalog deletion behavior is governed by the catalog lifecycle.
+- On account deletion/disablement, preserve audit integrity while applying the product's future privacy/retention policy. Whether reporter identity is anonymized, retained under legal basis or deleted remains an explicit policy decision; do not silently cascade-delete report history.
+- No public appeal, email notification or automatic threshold-based moderation is recommended for V1.
+
+## 8. Suggested initial status models (proposal, not owner-approved)
+
+Keep report lifecycle states separate from reasons and from administrator actions.
+
+**CatalogInformationReport**
+- Submitted
+- UnderReview
+- AcceptedForCorrection
+- Corrected
+- NotSubstantiated
+- Duplicate
+- UnableToVerify
+- OutOfScope
+- Closed
+
+**CommentReport**
+- Submitted
+- UnderReview
+- ActionTaken
+- NoAction
+- Duplicate
+- Closed
+
+A report can be accepted for correction before the catalog edit is performed; `Corrected` should only be set after the separate catalog change has been saved. For comment reports, `ActionTaken` must be accompanied by an explicit moderation action record. Status transitions should be validated server-side and recorded in append-only review history. Exact transition graph and permissions remain to be approved.
+
+## 9. Target coverage recommendation
+
+The user-facing entry point should exist wherever a user can inspect a meaningful shared catalog fact. For V1, plan typed target support for:
+- Artist
+- Person
+- Title
+- Song
+- LineUp and LineUpMember
+- TitleCredit and SongCredit
+- TitleFormat, Release and Track
+
+Source/Evidence reporting may be added when those records and their public presentation are finalized. This list is target-coverage guidance, not a claim that all those entities or screens are already implemented. The persistence design should use explicit nullable FK columns and a CHECK constraint for exactly one target, or a set of separate report tables if the final schema shows the single-table form has become unwieldy. Never use an unconstrained polymorphic ID.
+
+## 10. Decisions deliberately left open
+
+The following must be settled before implementation:
+1. Owner approval of reason lists, status vocabularies and transition rules.
+2. Final text and URL length limits, URL count, accepted URL schemes and whether attachments are ever supported.
+3. Whether “My reports” is part of V1 and exact information visible to the reporter.
+4. Whether in-app notifications are V1; email remains out of scope unless explicitly approved.
+5. Admin permissions for assignment, escalation, hiding/removing/restoring comments and report closure.
+6. Account deletion/anonymization and retention policy.
+7. Exact target table coverage once the complete catalog schema is closed.
+8. Exact relational mapping, EF Core configuration, indexes, concurrency and audit implementation.
+

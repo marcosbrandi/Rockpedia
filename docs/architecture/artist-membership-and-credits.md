@@ -255,3 +255,21 @@ Preserve contradictory sources and record whether each supports, contradicts, qu
 Recommended provenance minimum is one source-backed assertion for LineUp existence, official LineUpMember membership and each TitleCredit/SongCredit; each populated historical date endpoint should have evidence specifically supporting that endpoint. Whether unverified assertions may be published, the exact mandatory policy, confidence scale and review lifecycle remain open.
 
 The complete proposal, including Source metadata, Evidence fields, conflict handling, reference findings and deferred implementation boundary, is in [Source and Evidence model](source-evidence-model.md). This remains a domain proposal: no schema, entity, migration, endpoint, CRUD UI or intelligent-ingestion workflow is approved by it.
+
+## Owner approval — contextual Role vocabulary (2026-12-06)
+
+The owner approved the recommended separation between a reusable Role catalog and the contexts in which each Role is valid. A Role is not a permanent Person attribute, and the same Role definition may be reused across contexts only when explicitly allowed.
+
+The approved starter vocabulary is:
+
+| Context | Initial Roles |
+|---|---|
+| LineUpMemberRole | Vocals, Guitar, Bass, Drums, Keyboards, Percussion |
+| TitleCredit | Producer, Co-producer, Arranger, Recording Engineer, Mixing Engineer, Mastering Engineer, Vocals, Guitar, Bass, Drums, Keyboards |
+| SongCredit | Vocals, Backing Vocals, Guitar, Bass, Drums, Keyboards, Percussion, Composer, Lyricist, Arranger |
+
+This is an initial vocabulary, not a closed or exhaustive taxonomy. New Roles may be added when supported by actual catalog facts. Context applicability is explicit: for example, Producer is valid for TitleCredit but not LineUpMemberRole. The same Role may be allowed in multiple contexts, but invalid combinations must be rejected.
+
+Keep the single reusable Role definition catalog; do not create separate Role catalogs per context, attach Role directly to Person, or introduce a generic rules engine. The exact persistence representation of applicability (for example, a small RoleContext association or equivalent validated metadata) remains a schema/application design detail.
+
+This approves domain vocabulary and applicability semantics only. It does not approve EF entities/mappings, database schema/constraints, seed implementation, migrations, endpoints or UI.

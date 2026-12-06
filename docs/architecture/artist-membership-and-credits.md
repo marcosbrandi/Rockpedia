@@ -273,3 +273,11 @@ This is an initial vocabulary, not a closed or exhaustive taxonomy. New Roles ma
 Keep the single reusable Role definition catalog; do not create separate Role catalogs per context, attach Role directly to Person, or introduce a generic rules engine. The exact persistence representation of applicability (for example, a small RoleContext association or equivalent validated metadata) remains a schema/application design detail.
 
 This approves domain vocabulary and applicability semantics only. It does not approve EF entities/mappings, database schema/constraints, seed implementation, migrations, endpoints or UI.
+
+## Owner approval — Person Songbook eligibility (2026-12-06)
+
+A Person's Songbook includes only canonical Songs for which that Person has an explicit `SongCredit`. A `TitleCredit` alone does not include every Song belonging to that Title in the Person's Songbook. This preserves the distinction between general participation in a Title and specifically documented participation in an individual Song.
+
+The Person Discography remains broader: it includes Titles where the Person has either a `TitleCredit` or at least one `SongCredit`. Therefore, a Person may appear in the Discography of a Title without every Song on that Title appearing in the Person Songbook.
+
+This is a domain/query semantic decision only. It does not authorize schema, EF mappings, migrations, endpoints, query implementation or UI.

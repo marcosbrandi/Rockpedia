@@ -1146,3 +1146,14 @@ This is a starter vocabulary, not an exhaustive/closed list. Roles may be reused
 Reference comparison: RockCatalog PersonRole (master, blob 6c2effd023026aede4809b846fa11dd7076e7809) attaches RoleKey/DisplayName/Instrument/Notes globally to Person. RockPedia deliberately does not copy that scope; its Roles are contextual. RockCatalog membership (master, blob f0b64dc7fe8e0a8eadf95f805a0979cbf25a1094) remains atemporal and does not change the already approved RockPedia LineUp/LineUpMember temporal model.
 
 This is a domain decision only. No EF entities/mappings, schema, seed data, migration, endpoint, API or UI was authorized. No shared Auth-Gateway identity/OIDC/BFF/session contract is affected; no Auth-Gateway update is required.
+
+## Owner approval — Person Songbook eligibility (2026-12-06)
+
+The owner confirmed the Person Songbook rule:
+- Person Songbook includes a canonical Song only when that Person has an explicit `SongCredit` for the Song.
+- `TitleCredit` alone does not imply participation in every Song on that Title.
+- Person Discography remains broader: a Title appears when the Person has either a `TitleCredit` or at least one `SongCredit`.
+
+This distinguishes general participation in a Title from documented song-specific participation. It closes the domain/query semantics only; no schema, EF mappings, migrations, endpoint, query implementation or UI was authorized. No shared Auth-Gateway identity/OIDC/BFF/session contract is affected; no Auth-Gateway update is required.
+
+Reference comparison revalidated: RockCatalog's `PersonRole` (`master`, blob `6c2effd023026aede4809b846fa11dd7076e7809`) is a global Person attribute and does not implement RockPedia's Title/Song credit semantics. Its membership entity (`master`, blob `f0b64dc7fe8e0a8eadf95f805a0979cbf25a1094`) is also simpler and atemporal. Legacy Rockpedia has no TitleCredit/SongCredit model at the inspected master ref; no implementation was copied from it.

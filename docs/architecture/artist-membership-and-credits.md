@@ -20,7 +20,18 @@ The current create workflow remains: the “Solo Artist?” choice creates/links
 
 The minimum accepted identity field is BirthName. BirthDate, DeathDate, BirthPlace and DeathPlace are useful biographical attributes already seen in RockLib-V1/RockCatalog, but date precision, place normalization, optionality and further biography fields must be settled in the wider Person/domain closure. Do not copy RockCatalog's string dates or unknown-date sentinels into the new model. Do not add CauseOfDeath or calendar-specific fields merely because RockCatalog has them.
 
-Aliases, alternate spellings and stage-name history are deferred unless a concrete catalog requirement justifies them. A credit may optionally preserve the name as printed on a source without turning that value into another Person identity.
+### Owner-approved aliases and alternate names (2026-12-06)
+
+Both canonical identity types support aliases:
+
+- **Artist aliases** represent alternate names of the musical identity, including former names, abbreviations and spelling variants.
+- **Person aliases** represent alternate names of the same human being, including stage names, pseudonyms and spelling/name variants.
+- Catalog search must resolve a match on either the canonical name or any alias to the existing canonical Artist or Person. An alias is not a separate Artist or Person and must not create a duplicate identity.
+- Artist and Person aliases remain scoped to their respective identity types. A solo Artist's public name remains Artist.Name; do not automatically duplicate every Artist name into the linked Person's aliases. A stage name may also be a Person alias when it is genuinely used as an alternate name for that human.
+- Aliases do not replace Person.BirthName or the canonical Artist.Name / Person identity fields. They provide additional lookup names.
+- A name printed beside a specific credit in a source remains source-specific evidence/provenance; it is not automatically promoted to a Person alias.
+
+The owner approved these domain capabilities only. Whether aliases are stored as a shared entity/table or typed owned collections, alias categories, temporal metadata, normalization, uniqueness/collision handling, and administration UX remain schema/application design details. If the same alias matches multiple canonical records, search must expose the ambiguity rather than silently merging or selecting identities.
 
 ## 2. Official membership and Line-up
 

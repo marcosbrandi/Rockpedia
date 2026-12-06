@@ -109,3 +109,110 @@ The domain model, closure proposal and workflow docs should link back to this as
 ## Not yet exhaustively reviewed
 
 This first pass inspected the principal music entities and EF mappings in legacy Rockpedia, the Person model in RockLib-V1, representative shared UI structure in RockLibNew, and representative architecture/pipeline/persistence files in RockLibV2. It did not audit every commit, every file, all branches, all MAUI platform behavior, or every historical product decision. Further focused inspection is required whenever a new concept overlaps those areas.
+
+
+## 6. RockCatalog — music-person research and birthday-calendar system
+
+**Inspected repository:** [marcosbrandi/RockCatalog](https://github.com/marcosbrandi/RockCatalog)  
+**Ref inspected:** master at d4fbf8b98e532498581caff42cda0a959439a5cd (latest commit shown by GitHub; 2026-09-17).  
+**Repository state:** private; GitHub returned only the master branch. The inspected source tree was complete.  
+**Assessment status:** deep source inspection completed for the checked-in application, schema scripts, governance snapshots, representative runtime-agent snapshots, services, API, UI and tests. The live PostgreSQL database and its current rows were not queried; database contents described by repository docs/commit messages are not independently revalidated here.
+
+### 6.1 What RockCatalog actually is
+
+RockCatalog is not a general music-discography catalog. Its implemented product is a **birthday calendar and research/eligibility system for hard-rock musicians**. Its README describes a PostgreSQL Primary Master containing 351 people across 59 source Artists. The database is declared the sole source of truth for approved people, Artist memberships, calendar entries and agent knowledge. The Markdown calendar, JSON views and master governance/research documents were retired to backup as historical snapshots; runtime agent definitions and governed document chunks were migrated into PostgreSQL/pgvector.
+
+The repository is a useful source for Person/Artist association, musician eligibility, research governance, evidence handling and controlled promotion workflows. It does not implement the RockPedia Title/Song/Release/Track catalog.
+
+### 6.2 Implemented domain and persistence
+
+The checked-in domain currently contains:
+
+| RockCatalog concept | Implemented shape | Assessment for RockPedia |
+|---|---|---|
+| Artist | Guid, required Name, timestamps; unique name index | Confirms a separate Artist identity, but is intentionally minimal. RockPedia needs richer Artist/catalog identity and must not inherit name-only identity. |
+| Person | Guid, Name, required BirthDate string, optional DeathDate, CountryCode, CauseOfDeath, timestamps, PersonRoles | Useful prior art for biography and one-person deduplication. Lacks BirthName/RealName, aliases, birthplace, date precision and structured provenance. |
+| Membership | PersonId + ArtistId + CreatedAt; unique PersonId/ArtistId pair | Concrete many-to-many Person–Artist association. No membership period, classification, role, source or historical return-period semantics. |
+| PersonRole | PersonId, RoleKey, DisplayName, optional Instrument/Notes; unique PersonId/RoleKey | A global role assigned to a Person, not a role in a particular Artist membership or a work credit. Do not conflate it with RockPedia membership roles, TitleCredit or SongCredit. |
+| CalendarItem | PersonId + denormalized MonthDay (MM/DD) | Calendar projection/storage helper, not a music-catalog entity. Derive birthday views from canonical Person dates unless a measured requirement justifies denormalization. |
+| ResearchSubject | Canonical subject + normalized unique LookupKey + L2/L3 status + notes | Useful research-workflow root and stable lookup key. |
+| ResearchFinding | SubjectId, Kind, JSONB Payload, Status, timestamps | Flexible research/audit record, but weakly typed and not a normalized catalog model. Findings must not replace first-class Artist/Title/Song/Release/credit relationships. |
+| AgentKnowledge, AgentOutput | DB-resident workflow definitions and asynchronous run output | Evidence of a database-driven agent system, not a requirement for RockPedia architecture. |
+
+EF Core mappings in RockCatalogDbContext enforce primary/foreign keys, unique Artist name, unique Person/Artist membership, unique Person/RoleKey, and indexes for name, calendar date and research lookup. SQL schema is maintained in hand-authored scripts under tools/db; no EF Core migration files were present in the inspected tree.
+
+Important limitations visible in the implementation:
+- BirthDate and DeathDate are strings in DD/MM/YYYY format, with ??/??/???? as an unknown-date sentinel. This is project-specific, not a suitable general-purpose date model for RockPedia. Calendar date is separately stored as MM/DD; the checked-in schema does not show a database check validating real dates or consistency between the two values.
+- CountryCode is documented as ISO 3166-1 alpha-2, but historical data/agent examples sometimes use UK; the ISO code for the United Kingdom is GB. Any data migration must normalize such values only after validation.
+- CauseOfDeath is nullable and has an evidence rule in a validator, but the boolean hasEvidence is not a relational FK to a source record. ResearchFindings may hold evidence payloads, but the model does not enforce that connection.
+- Membership is a timeless pair. It cannot represent leaving and rejoining, exact/partial membership dates, membership roles changing over time, or source-backed historical assertions.
+- PersonRole is attached to Person globally. It cannot express that a person was guitarist in one Artist and vocalist in another, or that their role changed during a particular membership.
+- The model has no aliases/name history, no separate solo Artist identity link, no lineup entity, no Title, Song, TitleSong, Release, Track, Recording, TitleCredit or SongCredit.
+- ResearchFinding.Kind uses values such as recording, participant, exclusion and audit-result, but these are JSON research assertions, not normalized recording/credit entities.
+
+### 6.3 Eligibility and research governance
+
+The normative criteria snapshot (backup/CRITERIA.md, now described as database-resident rule chunks) requires both:
+1. official membership in an Artist; and
+2. participation in at least one officially released studio recording by that Artist.
+
+It explicitly excludes touring-only, session, guest, occasional substitute, rehearsal/audition, demo-only, bootleg and exclusively live participation. It also defines one Person row across multiple Artist memberships, Level 2 research for solo/artist-centered projects and co-led collaborations, Level 3 for other independent Artists, and strict separation between research and promotion.
+
+The governance workflow is:
+**Research → Audit → Discussion/Review → Explicit approval → Promotion**.
+Research findings do not automatically alter the Primary Master. The historical research snapshot for Steve Morse demonstrates recording-level candidate lists, participant lists, exclusions, unresolved cases and separate L2/L3 status. It is useful as an example of research discipline, but its findings are not automatically validated or imported into RockPedia.
+
+**Compatibility with RockPedia:** the official-member + studio-recording boundary strongly aligns with the owner's explicit studio-only V1 scope for cataloging band membership. However, it must not be used as a blanket eligibility rule for all RockPedia People or credits: RockPedia also intends to catalog producers, engineers, composers, lyricists and other contributors who may have valid TitleCredit/SongCredit without being official Artist members. Membership and credits remain separate relationships. RockCatalog's Level 2/3 research taxonomy may inform future research features, but is not an accepted RockPedia product feature.
+
+### 6.4 Agents and knowledge workflow
+
+The README and current code distinguish two categories:
+- runtime data-workflow agents, whose active definitions are stored in PostgreSQL agent_knowledge_base and executed asynchronously through AgentExecutionService; and
+- code-development agents/prompts, stored as Markdown under .github/agents and .github/prompts, not exposed as runtime data workflows.
+
+The documented active runtime set is rock-add-artist, rock-add-musician, rock-research-workflow and rock-calendar-audit. Historical Markdown snapshots in backup/agents are explicitly not live definitions. Some snapshots contain references to the retired lock agent and old file-based workflow; they must not be treated as current behavior.
+
+The code implements a queue/hosted worker, LLM HTTP client, result validation and persisted run status/output. Knowledge entries are chunked and SHA-256 hashed; the C# KnowledgeTool replaced earlier Python ingestion tooling. The API exposes knowledge reads and a conditional/key-protected write path. This demonstrates useful patterns for controlled research automation, validation, explicit promotion gates and auditability. It also adds substantial operational complexity (pgvector, DB-resident agent definitions, queue/worker, LLM configuration, content hashing and governance APIs). RockPedia should adopt only a concrete user-facing workflow need, not this infrastructure wholesale.
+
+### 6.5 Application architecture and UI
+
+The inspected solution uses .NET 10 / C# (principal projects target net10.0), Minimal API, Blazor WebAssembly, EF Core with PostgreSQL, Aspire AppHost and separate Domain, Application, Infrastructure, Services, API, Client and MCP projects. Query request/response records are separated from EF entities. Feature-specific query services project results into DTOs. This is useful prior implementation evidence, but the target RockPedia baseline remains .NET 11 / C# 15, Clean Architecture + Vertical Slices, a modular monolith, lightweight CQRS and direct handler invocation.
+
+Implementation caveats worth remembering:
+- SearchQueryService loads all People into memory before filtering, then performs additional membership/Artist queries; this is not a pattern to copy for a growing catalog.
+- ArtistQueryService materializes Artists and counts memberships per Artist; the query shape risks N+1 database round trips.
+- Membership filtering uses StringComparison.OrdinalIgnoreCase in a LINQ-to-EF query; provider translation must be verified rather than assumed.
+- API CORS origins are hard-coded to local ports. No consumer authentication/authorization integration is visible in the inspected API startup; the knowledge write endpoint's API-key/If-Match gate is a narrow API-specific mechanism, not a substitute for Auth-Gateway.
+- The client has a manually maintained country-code-to-label dictionary, which is incomplete and contains UK rather than ISO GB in its sample values.
+- Person detail uses several focused queries and DTO projection, a reasonable simple pattern; Search is less efficient.
+- Tests use EF Core InMemory for service-level persistence behavior. This does not prove PostgreSQL-specific constraints, SQL translation or runtime behavior.
+- The latest repository commit message reports a successful build (0 errors/0 warnings), 83 passing tests and a 149-row/zero-drift knowledge-base verification on 2026-09-17. These are commit-reported validation results, not a CI workflow result. The current repository tree contains no .github/workflows files; README still says 64 tests, so that count is stale relative to the latest commit report.
+- The checked-in database is described as the source of truth, but its live PostgreSQL contents were not available to this source inspection. GitHub source snapshots and commit reports must not be presented as a fresh database audit.
+
+### 6.6 Reuse and non-reuse decisions for RockPedia
+
+| Area | RockCatalog contribution | RockPedia disposition |
+|---|---|---|
+| Artist/Person separation | Concrete distinct tables and identities | **Preserve/refine.** Already part of the RockPedia domain baseline. |
+| Person ↔ Artist membership | Unique many-to-many pair | **Preserve concept, refine schema.** RockPedia needs historical periods, role context and provenance as required; do not copy timeless pair as final model. |
+| Person role | Global PersonRole vocabulary | **Do not equate with membership roles or credits.** Evidence that a controlled role vocabulary was explored; refine roles by relationship/target. |
+| Studio eligibility | Official member + released studio recording | **Align selectively.** Applies to official band/project membership assertions, not all contributor credits. V1 live material remains deferred. |
+| One canonical Person across Artists | Explicit deduplication rule | **Preserve.** Fits the Person identity model and many-to-many membership direction. |
+| L2/L3 research | Status per research subject and findings | **Candidate future capability.** No current product adoption. |
+| Source evidence and audit | URL/access date and discrepancy logging in research workflow | **Preserve principle; improve structure.** Prefer explicit provenance/source records or strongly typed evidence contracts over unvalidated JSON-only payloads. |
+| Approval-gated promotion | Research/audit/review/owner approval | **Candidate governance pattern.** Apply to admin catalog changes only if needed; do not import its database agent architecture. |
+| CalendarEntry denormalization | Stored MM/DD calendar row | **Do not adopt by default.** Derive from Person birth date unless performance evidence says otherwise. |
+| DB-resident agents/pgvector | AgentKnowledge, AgentOutput, MCP and KnowledgeTool | **Defer/reject as default architecture.** Not part of accepted RockPedia architecture; consider only after a specific agent workflow is approved. |
+| .NET 10 layered solution | Minimal API, Blazor WASM, Aspire, EF Core | **Use as historical implementation reference only.** RockPedia's accepted target is .NET 11/C# 15 and its current solution boundaries. |
+| Search/query implementation | EF Core query services and DTOs | **Reuse the projection concept, not inefficient query shapes.** Prefer server-side filtered/paged queries and explicit SQL/provider validation. |
+
+### 6.7 Source inventory inspected
+
+Principal files inspected in master:
+- Repository/governance: README.md, MEMORY.MD, RULES.md, AGENTS.md, .github/copilot-instructions.md, governance/BIRTHDAY-CALENDAR-GOD.md, backup/CRITERIA.md, backup/RESEARCH-DEEP.md and backup/HISTORY.md.
+- Domain/persistence: RockCatalog.Domain entities Artist, Person, PersonArtistMembership, PersonRole, CalendarEntry, Research and AgentEntities; RockCatalogDbContext, service registration, MusicianQueryRepository, and SQL scripts 001_calendar_tables.sql, 001_agent_knowledge_base.sql, 002_name_keyed_locks_pendencies_research.sql, 003_agent_name_keys.sql and person_domain_schema_migration.sql.
+- Application/API/UI: representative query records and services for Artists, People, Musicians, Search and Calendar; API endpoint maps and Program.cs; Blazor Person detail, Artist member, Search and Calendar pages; Aspire AppHost.
+- Workflow/validation: representative archived agent snapshots, AgentExecutionService, AgentResultValidator, KnowledgeService, ResearchMigrationService, and People/Search/Calendar service tests.
+- Project files confirmed the .NET 10 target and EF Core InMemory test provider.
+
+This is a deep review of the relevant current source surface, not an exhaustive audit of every archived plan, all 149 knowledge-base rows, every research finding or the live PostgreSQL database. Recheck the live RockCatalog ref before using these findings in a future implementation task.

@@ -391,3 +391,10 @@ Both community thresholds must be met, and the highest qualifying tier applies. 
 These values are initial defaults, not hard-coded limits. Administrators may change the ordered tiers in Rankings Settings. The page's explanatory guidance and unsaved Top 10 preview remain required; only explicit Save Settings persists edits. The example values are not a schema or implementation approval.
 
 This closes the initial threshold-default decision. It does not authorize implementation ahead of the project's domain, database, API and conventional CRUD gates.
+
+
+## Owner decision — Line-up and membership temporal semantics (2026-12-06)
+
+The owner approved the temporal model specified in [Person, Artist Membership, Line-ups, Roles and Credits](artist-membership-and-credits.md): the LineUp period and each LineUpMember period are independent; all date endpoints are independently optional and missing values mean unknown; official roster changes create new historical LineUp occurrences; returns (including reconstituted rosters) create new occurrences; a Person appears at most once per occurrence; and partial date precision is preserved without inventing missing components. Ambiguous chronology is retained for editorial review.
+
+This is a domain decision only. It does not approve persistence schema, EF mappings, migrations, API endpoints or UI. The Title–Line-up relationship, Role vocabulary/applicability and Source/Evidence policy remain open.

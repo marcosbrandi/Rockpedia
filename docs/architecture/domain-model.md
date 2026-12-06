@@ -159,8 +159,8 @@ The following is the current target vocabulary. It describes domain concepts, no
 |---|---|---|
 | Artist | Catalog-facing musical identity: band, solo identity or musical project | Owns catalog-facing name; may be linked to People, Titles and credits |
 | Person | Human identity involved in music | Has BirthName; optional direct ArtistId for one individual/solo identity |
-| LineUp | A historical formation of an Artist | Belongs to one Artist and groups official member Persons through LineUpMember; also serves as an editable template |
-| LineUpMember | A Person's membership in a specific LineUp | Joins LineUp and Person; suggested Roles are contextual and do not create work credits |
+| LineUp | One historical occurrence of an Artist formation | Belongs to one Artist; optional overall period; groups official member Persons through LineUpMember; also serves as an editable template |
+| LineUpMember | A Person's membership in a specific historical LineUp occurrence | Joins LineUp and Person; has its own optional membership period; suggested Roles are contextual and do not create work credits |
 | TitleLineUp | Explicit association between a catalog Title and a historical LineUp | Recommended many-to-many; enables Line-up Discography; one Title may involve multiple formations |
 | TitleLineUpSong | Associates a TitleLineUp with a TitleFormatSong | Recommended explicit song scope for Line-up Songbook; target must belong to the same Title as TitleLineUp |
 | ArtistMembership (alternative, not preferred) | Direct Person–Artist membership independent of a formation | Keep only if a real V1 requirement exists that cannot be represented by LineUpMember; never encode band membership in Person.ArtistId |
@@ -190,6 +190,8 @@ The model must not introduce a generic polymorphic EntityType + EntityId foreign
 - Person.ArtistId is optional and identifies only that Person's directly linked individual/solo Artist identity. It is not band membership or a work credit.
 - The same Person may have a linked solo Artist identity and participate in multiple bands.
 - Membership and specific credits are separate concepts. A LineUpMember relationship never creates TitleCredit or SongCredit automatically.
+- The proposed temporal model separates a LineUp's overall period from each LineUpMember's individual period. Unknown endpoints remain unknown; partial dates preserve supported precision without invented components.
+- The proposed occurrence model records a new LineUp when the official roster changes; a later return is another historical occurrence rather than rewriting a previous formation. This remains pending owner confirmation.
 - Line-up Discography uses the explicit TitleLineUp association. The recommended Line-up Songbook traverses TitleLineUpSong to explicitly attributed TitleFormatSong rows and canonical Songs, not through member Persons. A Title may have multiple associated Line-ups.
 - A Title is not a Release. A Release must belong to exactly one TitleFormat and inherits its Format.
 - `TitleFormatSong` is an unordered format-level catalog association; `Track` is the ordered occurrence on a concrete Release. Changing catalog membership must not silently rewrite concrete edition tracklists.

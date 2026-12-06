@@ -85,7 +85,7 @@ flowchart TB
 
 ### Product-alignment decisions (must be resolved before implementation)
 
-- **Rating target — owner-approved:** attach each vote to the canonical `Title`, not a concrete `Release`, with one current rating per `(ApplicationUserId, TitleId)`. Votes for the same Album, Single or EP are combined across Formats and Release editions. The current score is replaceable; deleting the user's rating withdraws the vote. Eligibility follows the rating product baseline (Album, Single and EP) unless expanded deliberately. The legacy Release-based relationship is source history, not the target design.
+- **Rating target — owner-approved:** attach each vote to the canonical `Title`, not a concrete `Release`, with one current rating per `(ApplicationUserId, TitleId)`. Votes for the same Album, Single or EP are combined across Formats and Release editions. Eligibility follows the rating product baseline (Album, Single and EP) unless expanded deliberately. The legacy Release-based relationship is source history, not the target design.
 - **Personal catalog/collection target — owner clarified:** collection entries reference the canonical `Title`, not a concrete `Release`. The collection is not Albums-only: it supports eligible Artist-associated TitleTypes, explicitly including Album, Single and EP. It is a personal catalog/list, not physical-copy inventory. The eligibility of additional/future TitleTypes is a catalog policy.
 - Numeric rating is 1–5. Written reviews are not part of the current product baseline, even though the legacy `Rating` entity has a `Review` field.
 

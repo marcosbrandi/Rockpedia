@@ -157,7 +157,7 @@ The following is the current target vocabulary. It describes domain concepts, no
 | Person | Human identity involved in music | Has BirthName; optional direct ArtistId for one individual/solo identity |
 | LineUp | A historical formation of an Artist | Belongs to one Artist and groups official member Persons through LineUpMember; also serves as an editable template |
 | LineUpMember | A Person's membership in a specific LineUp | Joins LineUp and Person; suggested Roles are contextual and do not create work credits |
-| TitleLineUp | Required explicit association between a catalog Title and a historical LineUp | Enables Line-up Discography and Line-up Songbook; relational cardinality and lifecycle remain open |
+| TitleLineUp | Explicit association between a catalog Title and a historical LineUp | Recommended many-to-many; enables Line-up Discography; one Title may involve multiple formations |\n| TitleLineUpSong | Associates a TitleLineUp with a TitleFormatSong | Recommended explicit song scope for Line-up Songbook; target must belong to the same Title as TitleLineUp |
 | ArtistMembership (provisional) | Person's membership in an Artist, especially a band | Separate Person–Artist association; never encoded in Person.ArtistId |
 | Credit (conceptual) | Specific contribution by a Person or Artist | Separate from membership and solo identity; exact relational design remains open |
 | Title | Canonical catalog item such as album, single or EP | Has one or more credited Artists once collaboration rules are defined |
@@ -171,7 +171,7 @@ The following is the current target vocabulary. It describes domain concepts, no
 | Genre | Controlled catalog classification | Relationship cardinality and taxonomy require a separate decision |
 | Source/Evidence (proposed) | Provenance for researched catalog facts | Recommended for biographical, membership and discographical assertions; scope open |
 
-The Line-up Songbook is derived through TitleLineUp → Title → TitleFormatSong → Song. It must not be calculated by unioning the Person Songbooks of LineUpMembers: membership in a formation is not proof of participation in every Song on a Title. The explicit TitleLineUp relationship is also the basis for Line-up Discography; its cardinality, effective dates and lifecycle must be closed before schema design.
+The recommended Line-up Discography path is TitleLineUp → Title. The recommended Line-up Songbook path is TitleLineUp → TitleLineUpSong → TitleFormatSong → Song. TitleLineUp is many-to-many because one Title may span more than one historical formation. TitleLineUpSong explicitly scopes which Songs on that Title are attributed to each formation; it must reference a TitleFormatSong belonging to the same Title as its parent TitleLineUp. This avoids treating every Song on a multi-Line-up Title as belonging to every associated formation. Neither relationship creates Person credits. This is a proposed relational shape, not an approved schema.
 
 The model must not introduce a generic polymorphic EntityType + EntityId foreign-key substitute for Artist/Person credits unless referential integrity is explicitly solved. Prefer explicit foreign keys or a normalized credited-party design with enforceable references.
 
@@ -182,7 +182,7 @@ The model must not introduce a generic polymorphic EntityType + EntityId foreign
 - Person.ArtistId is optional and identifies only that Person's directly linked individual/solo Artist identity. It is not band membership or a work credit.
 - The same Person may have a linked solo Artist identity and participate in multiple bands.
 - Membership and specific credits are separate concepts. A LineUpMember relationship never creates TitleCredit or SongCredit automatically.
-- Line-up Discography and Line-up Songbook use an explicit Title–Line-up association; Line-up Songbook traverses that association to the Title's TitleFormatSong rows and canonical Songs, not through the member Persons.
+- Line-up Discography uses the explicit TitleLineUp association. The recommended Line-up Songbook traverses TitleLineUpSong to explicitly attributed TitleFormatSong rows and canonical Songs, not through member Persons. A Title may have multiple associated Line-ups.
 - A Title is not a Release. A Release must belong to one Title.
 - TitleSong and Track are separate ordered associations; changing a canonical list must not silently rewrite edition tracklists.
 - Rating and collection membership are independent user actions.
@@ -253,11 +253,11 @@ The product includes two complementary read-only catalog views: **Discography** 
 - Line-up Discography: distinct Titles through the explicit TitleLineUp relationship.
 - Artist Songbook: distinct Songs associated with any TitleFormat of the Artist's Titles.
 - Person Songbook: distinct Songs with an explicit SongCredit for that Person (recommended; pending owner confirmation).
-- Line-up Songbook: distinct Songs in TitleFormats of Titles explicitly associated through TitleLineUp.
+- Line-up Songbook: distinct Songs explicitly attributed to the Line-up through TitleLineUpSong → TitleFormatSong.
 
 TitleCredit does not automatically add every Song on that Title to a Person's Songbook. The Person's Title may appear in Person Discography through TitleCredit, while only explicitly SongCredited Songs appear in Person Songbook. The optional Person.ArtistId link also does not implicitly union an individual's Artist Songbook into their Person Songbook.
 
-These are read-model capabilities and must be implemented as separate Vertical Slices for Artist and Person, with focused server-side projections. No Songbook entity/table is required.
+These are read-model capabilities and must be implemented as separate Vertical Slices for Artist, Person and Line-up, with focused server-side projections. No Songbook entity/table is required.
 
 ## 16. Format-specific Song membership
 

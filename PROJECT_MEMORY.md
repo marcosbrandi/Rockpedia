@@ -24,11 +24,13 @@ This file is the durable project memory. It must be updated from whichever branc
 
 The root `AGENTS.md` makes these rules mandatory for future work.
 
-## Auth-Gateway dependency snapshot — 2026-12-06
+## Auth-Gateway dependency snapshot — 2026-12-06 (live recheck)
 
-The active Auth-Gateway executable POC branch is `poc/openiddict-dotnet11`. Its latest full successful CI run is workflow [#178](https://github.com/marcosbrandi/Auth-Gateway/actions/runs/47651871512), passed on exact commit `c4fec457bf45e18cd4eee56bdc341a82642ce893`. The POC includes the OIDC/BFF and RP-Initiated plus Back-Channel Logout work described in Auth-Gateway's own `PROJECT_MEMORY.md`. This is isolated POC evidence, not a production-ready or integrated RockPedia authentication implementation. Auth-Gateway's architecture branch remains separate and PR #1 remains Draft/open; verify its live state before integration work.
+The active Auth-Gateway executable POC branch is `poc/openiddict-dotnet11`, whose live branch ref is `d054914bb1fbb1b247f67232d2e40f8a5dc9e4cb`. Its latest verified full successful run is workflow [#179](https://github.com/marcosbrandi/Auth-Gateway/actions/runs/47652267159) on exact implementation commit `877e75f3ed9f79c3f07d788e3d6e3d0f3ab91372`. The run passed AppHost/API/BFF builds, 24 PostgreSQL-backed protocol/security tests and Aspire smoke. The smoke covered networked OP-to-BFF Back-Channel Logout and shared session continuity/revocation across two independent BFF containers using the consumer-owned session database and Data Protection key ring. No workflow run was found for the current documentation-advanced branch head `d054914...`; #179 is evidence for its exact implementation SHA, not the current head.
 
-Always consult the current Auth-Gateway `PROJECT_MEMORY.md` and live branches before changing RockPedia identity/authentication integration. The cross-repository rule in root `AGENTS.md` is mandatory.
+Auth-Gateway's architecture branch listing returned `73276b9dbd1bd2a84406438690e5decf7c46ad95`, while open Draft PR [#1](https://github.com/marcosbrandi/Auth-Gateway/pull/1) reports head SHA `969aae64150bc41f8e2065507092936061a35bd7`. This inconsistency must be reconciled in Auth-Gateway before relying on the architecture branch as a finalized consumer contract. PR #1 remains Draft/open against `master`. Auth-Gateway is still a separate POC/architecture effort; none of this is an integrated or production-ready Rockpedia authentication implementation.
+
+Always consult the current Auth-Gateway `PROJECT_MEMORY.md`, live refs and PR before changing Rockpedia identity/authentication integration. The cross-repository rule in root `AGENTS.md` is mandatory.
 
 ## Product and responsibility
 
@@ -56,20 +58,20 @@ The architecture branch documents the current target:
 - Each application owns its database, schema and migrations. Integrated local development may share a PostgreSQL server/container with separate databases and least-privilege users.
 - HML/PRD topology, hosting, domains and deployment remain deferred to a joint architecture across AI-Gateway, Auth-Gateway and Rockpedia.
 
-## Cross-branch snapshot — 2026-12-06
+## Cross-branch snapshot — 2026-12-06 (live recheck)
 
-Live branch refs checked on GitHub:
+Live branch refs checked on GitHub before the current documentation updates:
 
-| Branch | Head (short SHA) | Classification / status |
+| Branch | Head | Classification / status |
 |---|---|---|
-| `master` | `59385ba` | Default branch; legacy .NET 10/Supabase documentation and baseline. Not the current target architecture. |
-| `main` | `59385ba` | Same commit as `master`; duplicate default-era ref, not a separate implementation line. |
-| `foundation/architecture` | `e883e66` before this memory sync | Active architecture, initial .NET 11 Docker/Aspire scaffold, repository memory and agent instructions. PR [#4](https://github.com/marcosbrandi/Rockpedia/pull/4) is Draft/open against `master`. |
-| `copilot/complete-implementation-plan` | `59385ba` | Snapshot equal to current default baseline; no separate open PR identified in the repository PR list. |
-| `copilot/featurescaffold-rockpedia` | `38203bf` | Separate Copilot-generated branch; not integrated into the current foundation branch. Inspect its diff before reuse. |
-| `copilot/featurescaffold-rockpedia-again` | `fa12253` | Separate Copilot-generated branch; not integrated into the current foundation branch. Inspect its diff before reuse. |
+| `master` | `59385ba709e2c174f0254b5de54997b30b2c2c23` | Default branch; legacy baseline, not the active architecture target. |
+| `main` | `59385ba709e2c174f0254b5de54997b30b2c2c23` | Same commit as `master`. |
+| `foundation/architecture` | `95914f5c2dd3e5388037103bad02433b587fb3d9` before this documentation cleanup | Active architecture/scaffold branch. PR [#4](https://github.com/marcosbrandi/Rockpedia/pull/4) is Draft/open against `master`. |
+| `copilot/complete-implementation-plan` | `59385ba709e2c174f0254b5de54997b30b2c2c23` | Same snapshot as default branch. |
+| `copilot/featurescaffold-rockpedia` | `38203bfd6f77fe803346ac9aa83865c86eb85714` | Separate Copilot branch; not integrated. Inspect before reuse. |
+| `copilot/featurescaffold-rockpedia-again` | `fa12253096028f8f8f5f7c22c842b9ec024158ef` | Separate Copilot branch; not integrated. Inspect before reuse. |
 
-Do not delete or consolidate the Copilot branches based only on their names. Their code and history have not been reconciled here.
+The current foundation branch has since advanced with the documentation commits listed in this memory's latest handoff; re-fetch its live head before the next task. Do not delete or consolidate Copilot branches based only on their names. Their code and history have not been reconciled.
 
 ## Current implementation and validation
 
@@ -81,7 +83,7 @@ The `foundation/architecture` branch contains an initial development scaffold:
 - Docker + Aspire development guide and updated .NET 11 SDK/project configuration.
 - Build-only GitHub Actions validation.
 
-The latest successful validation is workflow [#21](https://github.com/marcosbrandi/Rockpedia/actions/runs/47652126907) on exact commit `e883e669b8de5cb6b3d105659c377dde02a88be3`; both `dotnet-build` and `docker-build` jobs passed. Workflow #20 also passed both jobs on `a7374ef26012bc6abe5f220942c4975a3563b70a`, #19 passed on `97f809f24d16096a7473752f803b928de04b844c`, and #18 passed on `7cb4ac46f6c11b0f06bd6f3ca27a604b42375b6e`. These runs validate compilation and Docker image builds after adding the repository memory/agent instructions. They do **not** prove a working runtime environment or replace final local validation. Earlier workflow #17 also passed the initial scaffold checks.
+Workflow [#25](https://github.com/marcosbrandi/RockPedia/actions/runs/47653062694) passed on exact commit `95914f5c2dd3e5388037103bad02433b587fb3d9`: both `dotnet-build` (API, Web and Aspire AppHost) and `docker-build` (API and Web images) jobs succeeded. This is build/image-build evidence only; it does not validate runtime startup, browser/API routing, PostgreSQL persistence, authentication or production readiness. The branch has advanced with documentation-only commits after that tested SHA; do not attribute #25 to later commits.
 
 Still requiring final local validation:
 
@@ -93,6 +95,10 @@ Still requiring final local validation:
 - Real user workflows and end-to-end tests.
 
 No production deployment, domain migration or production database migration has been performed by this scaffold.
+
+### Legacy documentation cleanup
+
+The root `STATUS.md`, `IMPLEMENTATION_SUMMARY.md`, `QUICKSTART.md` and `QUICK_START.md` were replaced with explicit superseded/historical notices because they described a former .NET 10/Supabase implementation and contained inaccurate completion/production-readiness claims. `README.md` now identifies those files as historical and points to the current Docker + Aspire guide. Original content remains in Git history. This cleanup does not change application code or domain decisions.
 
 ## Product and domain decisions still open
 

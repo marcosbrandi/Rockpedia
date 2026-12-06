@@ -72,14 +72,14 @@ The existing UI is a CRUD-oriented prototype. It is not yet the public read-firs
 **Proposed**
 Prefer one current vote per user per canonical catalog item if the public ranking is intended to compare the album/work regardless of CD, LP or digital edition. Keep this as a recommendation only; do not implement until the owner confirms the intended identity.
 
-### 3.3 Registered user — maintain a personal album collection
+### 3.3 Registered user — maintain a personal catalog/collection
 
 **Baseline**
 1. Browse the encyclopedia.
 2. Select an album that already exists in the encyclopedia.
 3. Add it to the user's personal catalog/collection.
 4. View the user's own collection.
-5. Remove an album from the collection without deleting the encyclopedia record.
+5. Remove a Title from the collection without deleting the encyclopedia record.
 
 Collection membership is independent of rating.
 
@@ -97,7 +97,7 @@ Collection membership is independent of rating.
 - If a user has two copies, should they be two entries? Are Format, Condition and Notes needed in the first version?
 
 **Proposed**
-Start with one collection membership per user and canonical Title for any eligible Artist-associated TitleType (Album, Single, EP at minimum). Do not add physical-copy inventory, condition tracking or multiple-copy support unless explicitly required. This keeps the product's stated “select an album for their own catalog” behavior simple.
+Start with one collection membership per user and canonical Title for any eligible Artist-associated TitleType (Album, Single, EP at minimum). Do not add physical-copy inventory, condition tracking or multiple-copy support unless explicitly required. This keeps the product's stated personal catalog behavior simple across eligible Artist-associated TitleTypes.
 
 ### 3.4 Administrator — maintain the encyclopedia
 
@@ -249,7 +249,7 @@ Before EF Core entities and migrations are designed, the following boundaries mu
 - Song semantics and whether a separate Recording is needed.
 - Multi-artist/collaboration representation and credit attachment points.
 - Rating target identity and ranking formula.
-- Personal collection target and whether it is only a saved-album list or physical-copy inventory.
+- Personal collection target and eligible TitleTypes; the owner has clarified canonical Title and Album/Single/EP minimum, while physical-copy inventory remains out of scope.
 - Genre taxonomy, date precision, source provenance and catalog lifecycle/deletion behavior.
 - Local user profile and server-derived ownership/authorization from Auth-Gateway identity.
 

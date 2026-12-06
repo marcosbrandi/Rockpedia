@@ -1031,3 +1031,10 @@ Administrators will manage ordered threshold tiers in **Administration → Setti
 The same Settings page must preview the Artist, Title and Song Top 10 results using unsaved edits. Preview must reuse the same server-side ranking query logic as public rankings, show AverageScore and exact VoteCount, explain effective thresholds and excluded-item counts, compare saved/current versus proposed results (entries, exits and position changes), and never persist until explicit Save Settings. If fewer than ten items qualify, do not relax the threshold to fill the list. Artist VoteCount remains pooled current Title votes after active filters; Song votes are excluded.
 
 Exact tier values and tie-break policy remain open. Documentation-only update on `foundation/architecture`; no Settings entity, schema, migration, API, ranking implementation or UI created. Auth-Gateway identity/OIDC/BFF/session contracts are unchanged; no Auth-Gateway update is required.
+
+
+## Documentation closeout — ranking thresholds and preview (2026-12-06)
+
+Live closeout snapshot before this memory entry: RockPedia `foundation/architecture` at `dd98798f84d138cad6753d9b927c2743b12a2348`; PR #4 remains Draft/open against `master`, with its head matching the branch. No pull-request workflow run was returned for that exact SHA, so CI is unverified. The five ranking/workflow/memory documents were re-fetched after updates and contain the new requirements. Reference repositories were rechecked as part of the task; none was modified. Auth-Gateway `foundation/identity-architecture` and its `PROJECT_MEMORY.md` were consulted; no shared identity/OIDC/BFF/session contract is affected, so no Auth-Gateway write is required.
+
+This work is documentation/product definition only. No application code, Settings entity, database schema/migration, API, ranking query implementation, UI or deployment was created. PR #4 was not merged or retargeted.

@@ -698,8 +698,11 @@ Genre filter paths:
 - Multi-select OR versus AND semantics remain open.
 
 Ranking boundaries:
-- Title and Song rankings use the owner-approved canonical Title/Song rating identities and 1–5 scores, but formula, minimum-vote threshold and tie-break remain open.
-- Top 10 Artists is required, but its metric is not defined. No direct Artist rating or ArtistRating model is approved. A score derived from associated Title ratings is a candidate only and needs explicit treatment of catalog size, unrated Titles, vote volume and minimum evidence. Do not present Title scores as direct Artist ratings.
+- Title and Song rankings use the owner-approved canonical Title/Song rating identities and 1–5 scores. The owner has approved arithmetic average of current assigned ratings as the ranking criterion for all three Top 10 lists. Every result must display both AverageScore and the exact VoteCount contributing to that average.
+- Title Top 10: arithmetic mean of current ratings for the canonical Title; VoteCount is its current Title-rating count.
+- Song Top 10: arithmetic mean of current ratings for the canonical Song; VoteCount is its current Song-rating count.
+- Artist Top 10: no direct Artist rating is approved or implied. Calculate a pooled arithmetic mean across all current Title-rating records on that Artist's eligible Titles (not an unweighted mean of per-Title averages). VoteCount is the total Title-rating records included. Unrated Titles contribute neither score nor count; Song ratings do not contribute. With a Genre filter, use only votes on matching Titles for both average and count; without one, use all eligible rated Titles for that Artist.
+- Minimum-vote eligibility, tie-breaking and display precision remain open. Rank using the unrounded arithmetic average; deterministic secondary ordering must be defined later. Never present an Artist aggregate as a direct Artist vote.
 - Server-side PostgreSQL aggregate/read-model queries are required; no full-catalog download to WebAssembly, persisted Top 10 table or ranking cache is recommended initially. Separate Artist/Title/Song Vertical Slices. Drill-down state should preserve Genre selections, OR/AND mode, ranking metric and sort context.
 - Dashboard live refresh continues to follow the previously recorded deferred PostgreSQL trigger/change-capture/SignalR direction.
 
@@ -713,7 +716,16 @@ Updated on foundation/architecture (documentation only):
 - docs/architecture/product-workflows.md — composable query/ranking capability and Dashboard Top 10 requirements.
 - docs/architecture/domain-model.md — query/ranking domain boundaries.
 - docs/architecture/genre-classification.md — Genre filter paths and contextual Song behavior.
-- docs/architecture/ratings-and-collection-proposal.md — Artist ranking boundary and Top 10 implications.
+- docs/architecture/ratings-and-collection-proposal.md — owner-approved arithmetic-average rankings, mandatory vote counts and derived Artist aggregate.
 - README.md — link to the new document.
 
 No application code, EF entity, migration, endpoint, API contract, ranking persistence/cache or UI was implemented. Intelligent ingestion remains deferred until the conventional CRUD application is operational. PR #4 remains Draft/open against master; no merge/deployment occurred. At task start RockPedia foundation/architecture was db0fa684ea7b32c2c21980269f6acf689b8dc432, PR #4 head matched it, and workflow #139 was still in progress on that exact SHA. Final documentation SHA and CI must be checked before handoff.
+
+
+## Owner clarification — Top 10 rating criterion and vote count (2026-12-06)
+
+The owner confirmed that the Top 10 criterion for Artists, Titles and Songs is the arithmetic average of assigned ratings. Each result in all three Top 10 lists must display the number of votes contributing to the displayed average. The count must match the exact population used in the calculation and must respect active filters. Calculate ordering from the unrounded average; presentation precision is still open.
+
+Artist has no direct rating target. Its Top 10 score is derived as the pooled arithmetic average of current Title-rating records across the Artist's eligible Titles; VoteCount is the total contributing Title votes. Do not average Title averages equally, count unrated Titles, include Song votes or introduce ArtistRating. For Genre-filtered Artist rankings, include only votes on matching Titles in both average and count. Title and Song rankings average their own canonical current ratings independently. Minimum-vote thresholds and tie-break rules remain open.
+
+Updated documentation on `foundation/architecture` only: `docs/architecture/catalog-search-and-rankings.md`, `docs/architecture/ratings-and-collection-proposal.md`, and this memory. No code, schema, endpoint, UI, migration or ranking cache was implemented. Auth-Gateway identity contracts are unaffected.

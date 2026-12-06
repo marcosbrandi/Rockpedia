@@ -16,7 +16,7 @@ Both are queries/projections over catalog relationships. Neither requires a pers
 |---|---|---|---|
 | Artist Discography | Artist | Distinct Titles owned by the Artist | Artist → Title |
 | Person Discography | Person | Distinct Titles with a TitleCredit or at least one SongCredit by the Person | TitleCredit; SongCredit → Song → TitleFormatSong → Title |
-| Line-up Discography | Line-up | Distinct Titles associated with the Line-up | Explicit Title–Line-up association, if approved |
+| Line-up Discography | Line-up | Distinct Titles associated with the Line-up | Explicit Title–Line-up association |
 | Artist Songbook | Artist | Distinct Songs appearing in the Artist's Titles | Artist → Title → TitleFormatSong → Song |
 | Person Songbook | Person | Distinct Songs credited to the Person | Person → SongCredit → Song (recommended; pending confirmation) |
 | Line-up Songbook | Line-up | Distinct Songs appearing in Titles explicitly associated with the Line-up | Line-up → TitleLineUp → Title → TitleFormatSong → Song |

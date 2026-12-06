@@ -18,8 +18,8 @@ Auth-Gateway and RockPedia are coupled projects. Before **every task or continua
 
 The owner supplied reference repositories whose existing concepts and implementations must be consulted before designing or extending Rockpedia. Do not treat domain modeling as greenfield work.
 
-- Review the relevant source code, EF mappings/migrations, configuration, workflows and documentation in `RockLib-V1`, `RockLibNew`, `RockLibV2`, legacy `Rockpedia` and, for backend/infrastructure questions, `AI-Gateway`.
-- Start with `docs/architecture/reference-project-assessment.md`, then inspect the actual relevant files and live refs. The assessment is an inventory, not a substitute for source verification or an exhaustive audit.
+- Review the relevant source code, EF mappings/migrations, configuration, workflows and documentation in `RockLib-V1`, `RockLibNew`, `RockLibV2`, legacy `Rockpedia`, `RockCatalog` and, for backend/infrastructure questions, `AI-Gateway`.
+- Start with `docs/architecture/reference-project-assessment.md`, then inspect the actual relevant files and live refs. RockCatalog is a mandatory reference for Person/Artist membership, studio-recording eligibility, research evidence/governance and approval-gated data workflows; its deep assessment is recorded in that document. Do not mistake it for a complete music-discography implementation. The assessment is an inventory, not a substitute for source verification or an exhaustive audit.
 - For every overlapping concept, record what is implemented, what was only planned, what limitations exist, and whether the current owner decision preserves, refines, replaces or defers it.
 - Never copy a legacy technology choice or schema limitation merely because it exists. Current explicit owner decisions and the active architecture branch take precedence over legacy source.
 - Update the reference assessment and `PROJECT_MEMORY.md` when material new source findings affect domain/architecture decisions. Link relevant domain docs to the source lineage.

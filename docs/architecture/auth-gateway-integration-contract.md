@@ -1,10 +1,10 @@
 # Auth-Gateway integration contract
 
-**Status:** Proposed integration analysis; browser authentication pattern requires owner approval.
+**Status:** Owner-approved integration architecture; BFF is selected for RockPedia. Detailed package/API, deployment and protocol contracts remain subject to validation.
 **Date:** 2026-12-05
 **Scope:** Rockpedia as an OIDC consumer of Auth-Gateway.
 
-This document records the integration boundary and the unresolved browser-client decision. It does not authorize authentication code, package installation, client registration, token persistence, schema changes or migrations.
+This document records the owner-approved BFF integration boundary for RockPedia. The selection is an architectural decision, not authorization to implement authentication code, install packages, register an OIDC client, persist tokens, create schema or run migrations.
 
 ## 1. Responsibility boundary
 
@@ -29,17 +29,15 @@ Email and display name are profile attributes, not identity keys. Rockpedia must
 
 Auth-Gateway may reuse an existing OP browser session for SSO, but Rockpedia access is still evaluated independently for every authorization request. An authenticated central Account is not automatically authorized for this client. The complete SSO reuse, client authorization, code/token, refresh and logout sequence is defined in Auth-Gateway's [OIDC Authentication, Authorization and Session Lifecycle](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-authentication-authorization-lifecycle.md).
 
-## 2. The unresolved Blazor WebAssembly decision
+## 2. Selected browser integration — Rockpedia-owned BFF
 
 Rockpedia's accepted frontend technology is Blazor WebAssembly. This identifies where the UI runs; it does **not** decide how OAuth tokens or the browser session are handled.
 
-The current Rockpedia target architecture describes the browser initiating Authorization Code + PKCE, while the Auth-Gateway analysis recommends a confidential Backend for Frontend (BFF) as the preferred browser pattern. Those statements are not yet a single approved integration design.
+The owner selected a Rockpedia-owned confidential Backend for Frontend (BFF) as the required browser integration from the beginning of the project. Blazor WebAssembly remains the presentation client; it is not an OAuth public client and does not receive access, refresh or ID tokens.
 
 Blazor WebAssembly is a browser-based client for OAuth threat analysis. Running C# in WebAssembly does not make browser memory, browser storage or the application origin a confidential environment. The no-JavaScript rule does not change that security boundary.
 
-Three patterns remain under consideration:
-
-### Option A — Rockpedia-owned BFF (preferred security direction)
+The selected pattern has these responsibilities:
 
 - Rockpedia's server-side API host also handles the OIDC confidential-client callback and browser session. This can be implemented as modules in the existing Rockpedia API host; it does not require a separate microservice by default.
 - Authorization Code + PKCE and confidential-client authentication are handled server-side.
@@ -48,24 +46,7 @@ Three patterns remain under consideration:
 - State-changing requests require a deliberate CSRF defense. CORS is not authorization and SameSite alone is not a complete CSRF defense.
 - Rockpedia maps the authenticated central `iss` + `sub` to its local user and applies local roles and ownership rules.
 
-**Trade-off:** strongest browser token isolation, but requires a server-side session, callback handling, cookie/CSRF design and a suitable same-origin or same-site hosting topology. HML/PRD topology remains a shared infrastructure decision and is not selected here.
-
-### Option B — Token-mediating backend
-
-- A Rockpedia server component handles the authorization-code exchange and retains refresh-token custody.
-- The browser receives short-lived access tokens and calls the Rockpedia API directly.
-- This reduces browser responsibility for the full OAuth lifecycle but still exposes access tokens to browser runtime code.
-
-**Trade-off:** less API proxying than a BFF, but weaker token isolation. Must not be described as equivalent to a BFF.
-
-### Option C — Blazor WebAssembly public OIDC client
-
-- Blazor WebAssembly is registered as a public OIDC client.
-- It performs Authorization Code + PKCE (S256) and calls the Rockpedia API using access tokens.
-- No client secret can be embedded in the WASM bundle.
-- Token storage, refresh-token policy, XSS exposure, audience/scope and revocation limitations require explicit approval and tests.
-
-**Trade-off:** simplest fit for a static frontend, but weakest of the three patterns for protecting bearer tokens from malicious code executing in the application origin. Do not use Implicit flow or put refresh tokens in browser-readable persistent storage.
+This choice deliberately excludes token-mediating and public-WASM-client alternatives for RockPedia's initial architecture. The BFF should first be evaluated as modules in the existing RockPedia API host; a separate microservice is not assumed. The exact placement remains subject to the target solution composition.
 
 ## 3. Protocol and authorization invariants
 
@@ -86,10 +67,10 @@ Regardless of the selected browser pattern:
 
 | ID | Decision | Current position |
 |---|---|---|
-| RPI-01 | Browser pattern | Open; BFF preferred for security |
-| RPI-02 | BFF placement | If selected, first evaluate modules in the existing Rockpedia API host |
+| RPI-01 | Browser pattern | **Owner-approved: RockPedia-owned confidential BFF** |
+| RPI-02 | BFF placement | Existing RockPedia API host is the preferred first option; confirm during solution composition |
 | RPI-03 | Frontend/API origin topology | Deferred to joint HML/PRD infrastructure architecture; DEV must use Aspire + Docker |
-| RPI-04 | OIDC client type | Depends on RPI-01; confidential BFF or public WASM client |
+| RPI-04 | OIDC client type | Confidential server-side OIDC client; exact client-authentication method follows the validated Auth-Gateway contract |
 | RPI-05 | Token format, audience, scopes and lifetimes | Follow Auth-Gateway token/session contract after approval |
 | RPI-06 | Local session and logout mapping | Open; must align with central session/grant revocation |
 | RPI-07 | Cookie, callback, CORS and CSRF behavior | Open; required if a server-side browser session is selected |
@@ -99,14 +80,14 @@ Regardless of the selected browser pattern:
 
 Do not implement production authentication until:
 
-1. The owner selects the browser pattern for Rockpedia.
-2. Auth-Gateway approves its OIDC token/session and client-registration contracts.
-3. The client type, audience, scopes, redirect URIs and client authentication method are defined.
-4. The browser origin, API/BFF topology and cookie/CSRF behavior are testable in the chosen environment.
-5. The selected .NET libraries are reviewed for JavaScript interop, token storage and browser security implications.
-6. An end-to-end proof of concept validates sign-in, API authorization, local-user mapping, logout and revocation behavior.
+1. Auth-Gateway's OIDC token/session, client-access and registration contracts are approved for consumer use.
+2. The RockPedia OIDC client, audience, scopes, exact redirect/post-logout URIs and confidential-client authentication method are registered and documented.
+3. The BFF placement, browser/API origin topology, cookie policy and CSRF behavior are defined for DEV and later environments.
+4. The selected .NET libraries and AuthGateway.Bff integration surface are validated against the no-custom-JavaScript policy.
+5. A real-browser Blazor WebAssembly integration validates anonymous browsing, login challenge/callback, local-user mapping, session retrieval, CSRF-protected writes, local logout and central revocation.
+6. Only after these checks may protected writes be treated as production-secure.
 
-The first Rockpedia catalog read-only vertical slice can proceed without production authentication. User-owned data and catalog-administration writes must not be treated as secure until the approved identity integration is implemented and validated.
+The BFF integration boundary is part of RockPedia's initial solution architecture; do not build a temporary public-WASM authentication path and plan to replace it later. Anonymous catalog browsing may work before the real issuer is available, but authenticated features must remain unavailable or clearly disabled until the BFF flow is implemented and validated.
 
 ## 6. Central logout and revocation propagation
 
@@ -126,7 +107,7 @@ If Rockpedia is unavailable, Auth-Gateway must retain and retry the notification
 
 Auth-Gateway's logical ownership of Accounts, OP sessions, client assignments, consent, grants, refresh families and revocation delivery is documented in its [Logical Persistence Model and Transaction Invariants](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/logical-persistence-model.md). Rockpedia must not create shadow copies of these central records; it persists only its own local identity mapping and session state.
 
-The end-to-end request, SSO reuse, per-client authorization, refresh and logout sequence is defined in Auth-Gateway's [OIDC Authentication, Authorization and Session Lifecycle](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-authentication-authorization-lifecycle.md). The OP-session sid lifecycle, client-grant separation and client-audience mapping are defined in Auth-Gateway's [OIDC Token, Session and Logout Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-token-session-contract.md). The exact protocol, delivery, validation and residual-access requirements are defined in Auth-Gateway's [Consumer Logout and Revocation Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/consumer-logout-and-revocation-contract.md). This proposal does not select BFF, JWT versus reference tokens, access-token lifetime or session topology.
+The end-to-end request, SSO reuse, per-client authorization, refresh and logout sequence is defined in Auth-Gateway's [OIDC Authentication, Authorization and Session Lifecycle](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-authentication-authorization-lifecycle.md). The OP-session sid lifecycle, client-grant separation and client-audience mapping are defined in Auth-Gateway's [OIDC Token, Session and Logout Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/oidc-token-session-contract.md). The exact protocol, delivery, validation and residual-access requirements are defined in Auth-Gateway's [Consumer Logout and Revocation Contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/consumer-logout-and-revocation-contract.md). The BFF pattern is selected for RockPedia. JWT versus reference tokens, access-token lifetime and exact session topology remain governed by the validated Auth-Gateway contracts and joint deployment architecture.
 
 ## 7. Consent and Rockpedia authorization boundary
 

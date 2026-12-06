@@ -138,15 +138,15 @@ This is a UI convenience backed by a server-side application invariant. Hiding o
 
 The existing source suggests this navigation spine:
 
-```text
+\x60\x60\x60text
 Artist
-  └── Title (canonical album / single / EP concept)
-        ├── TitleSong (canonical/default song sequence)
-        │     └── Song
-        └── Release (specific publication / edition)
-              └── Track (edition-specific sequence)
-                    └── Song
-```
+  └── Title (canonical Album / Single / EP concept)
+        └── TitleFormat (Title + Format, e.g. CD or LP)
+              ├── TitleFormatSong (Songs belonging to this TitleFormat)
+              └── Release (concrete edition of this TitleFormat)
+                    └── Track (actual Song occurrence and position on that Release)
+                          └── Song (canonical Song identity, reusable across Titles)
+\x60\x60\x60
 
 The following distinctions must remain explicit:
 
@@ -156,7 +156,7 @@ The following distinctions must remain explicit:
 - **Membership** is a separate association describing a person's relationship with a band/Artist over time. It is not the same as a recording credit.
 - **Credit/participation** identifies who performed, wrote, produced or otherwise contributed to a particular catalog object.
 - **Title** is the canonical catalog identity; **Release** is a concrete publication/edition.
-- **TitleSong** is the default/canonical sequence; **Track** is the sequence on a specific Release.
+- **TitleFormatSong** defines Song membership for one Title + Format; **Track** is the actual sequence on a specific Release.
 
 **Open:** exact credit roles, which catalog objects accept credits, how collaborations and compilations work, and whether Song needs a separate Recording concept. See [Artist Membership and Musical Credits](artist-membership-and-credits.md) for the detailed relational design proposal and [Title, Release, Song and Recording](title-release-song-recording.md) for the catalog identity and versioning alternatives.
 
@@ -319,3 +319,18 @@ A persistent Title–Line-up relationship is still an open decision needed to su
 - Line-up Discography requires an explicit Title–Line-up relationship; its cardinality is not yet decided.
 
 These workflows describe the intended domain behavior. They do not imply that Person CRUD, Line-up CRUD, credit CRUD or their persistence has been implemented.
+
+
+## 8. Format-specific catalog navigation
+
+The owner clarified that a Song may belong to only one Format of a given Title. The canonical Song itself remains reusable across different Titles.
+
+The target navigation is therefore:
+
+- Artist Discography lists canonical Titles, not a separate entry for each Format or Release.
+- Title detail exposes its available TitleFormats.
+- A selected TitleFormat shows the Songs associated with that format and the concrete Releases available in it.
+- A selected Release shows its own Track list, which is authoritative for that edition.
+- Person Discography follows TitleCredit and SongCredit through Song → TitleFormatSong → Title and returns distinct Titles.
+
+The previous Title-wide `TitleSong` relationship is superseded by the proposed `TitleFormatSong` relationship. This is a domain-model refinement, not an application implementation. See [Title, Format, Song and Release tracklist model](title-format-song-model.md). The default sequence, repeated Song occurrence and edition-exclusive bonus-track policies remain open before schema design.

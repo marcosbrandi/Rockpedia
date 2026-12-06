@@ -458,3 +458,16 @@ This workflow does not authorize implementation ahead of the domain, database, A
 The page must explain that registered users are counted from RockPedia's local user population, while global votes count current ratings on canonical Titles and Songs once each. Rating-history events, comments, reports and collection entries are excluded. Title and Song rankings count their own current ratings. Artist ranking pools current Title-rating records across eligible Titles and never includes Song votes; active filters constrain the contributing Titles and VoteCount. The score is the arithmetic average. Items below the active per-item minimum are excluded, and a list may contain fewer than ten items rather than relaxing the threshold. The detailed approved page copy and semantics are maintained in [Catalog search, genre filters and rankings](catalog-search-and-rankings.md).
 
 The explanatory text and initial tier defaults are owner-approved. The numerical defaults are documented in [Catalog search, genre filters and rankings](catalog-search-and-rankings.md).
+
+
+## Owner approval — Line-up and membership temporal semantics (2026-12-06)
+
+The owner approved the temporal model in `docs/architecture/artist-membership-and-credits.md`:
+- `LineUp.StartDate/EndDate` describe the known period of a historical formation occurrence.
+- `LineUpMember.StartDate/EndDate` independently describe the known period of an individual's membership in that occurrence; membership may begin after the formation starts or end before it does.
+- Each endpoint is independently optional. Missing dates mean unknown and must not be interpreted as an open-ended/current interval or inferred from the parent Line-up.
+- An official roster change creates a new LineUp occurrence. A later return, including a reconstitution of the same roster, is represented by another occurrence.
+- A Person appears at most once in one LineUp occurrence; rejoining belongs to a later occurrence.
+- Partial dates preserve supported precision (year, year/month, or complete date); missing components are never invented. Ambiguous chronology is retained for review rather than asserted as exact.
+
+This approves domain semantics only. It does not approve EF entities, mappings, database types/constraints, migrations, endpoints or UI. The broader formation/Title attribution, Role taxonomy and provenance decisions remain open.

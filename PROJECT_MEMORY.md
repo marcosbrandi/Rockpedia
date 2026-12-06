@@ -550,3 +550,11 @@ The owner reinforced the RockPedia UI direction:
 This is a UI/product direction only. It does not authorize implementation of dashboard components, API endpoints, query models, persistence, or CRUD before the relevant domain and architecture design gates are complete. Auth-Gateway is unaffected; no shared identity or consumer contract changed.
 
 At the time of recording, RockPedia `foundation/architecture` head was `0d0e26f472c9f44e2560bf4d6aa30af9b906a348`; PR #4 remained Draft/open against `master`. This update is branch-local and must not be described as integrated into the default branch.
+
+## Owner clarification — live Dashboard data (2026-12-06)
+
+The owner requires the home Dashboard to reflect relevant database updates live/near-real-time: once a catalog update is committed, connected Dashboard clients should update without manual page refresh or reliance on periodic polling. This applies to affected statistical indicators and chart breakdowns and complements the accepted expandable/filterable Dashboard and drill-down behavior.
+
+The owner cited SQL Server SqlTableDependency + SignalR as a conceptual example. RockPedia's accepted persistence target is PostgreSQL, so SqlTableDependency itself is not applicable. Recommended design direction (not implementation-approved): durable transactional change/outbox capture, PostgreSQL LISTEN/NOTIFY as a low-latency wake-up signal, server-side dispatch through SignalR, and targeted API aggregate re-queries by Blazor clients. SignalR messages should invalidate/identify affected metrics rather than be treated as authoritative aggregate snapshots. Initial connection/reconnection must reload current aggregates; batching/debouncing and duplicate handling are needed for bulk changes.
+
+Open design scope: determine whether direct SQL/maintenance jobs outside Rockpedia application write paths must also trigger updates. If yes, application-only outbox writes are insufficient; consider database triggers or another PostgreSQL change-capture mechanism. Also define durable dispatch/retry, multi-instance coordination and authorization. This is a product requirement and architecture direction only: no implementation, schema, trigger, outbox table, endpoint, SignalR hub or UI has been created. No Auth-Gateway contract or behavior is affected.

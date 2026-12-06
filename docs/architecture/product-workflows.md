@@ -614,3 +614,39 @@ The tabbed detail-page structure is a product/UI requirement, not approval of sp
 - After successful authentication, RockPedia resolves the local profile using the exact validated `(iss, sub)` pair. Email is not an identity key. A new local profile must never receive Administrator automatically.
 
 This is a product/access and integration decision. It does not authorize schema, endpoints, BFF package installation, OIDC client registration, migrations, UI components or authentication implementation.
+
+
+## 7. Authentication, anonymous access and user administration — owner decisions 2026-12-06
+
+### Anonymous visitor
+
+- Visitor is an anonymous person, not a persisted RockPedia profile or application role.
+- Anonymous visitors may browse the public encyclopedia, dashboard and public search.
+- Anonymous visitors cannot vote, publish comments, maintain personal collections or submit catalog-correction reports.
+- Authentication is required only when entering a registered-user capability. The public browsing experience must not force account creation.
+
+### Auth-Gateway and RockPedia BFF
+
+- **Owner-approved architecture:** RockPedia integrates with Auth-Gateway from the beginning through a RockPedia-owned server-side Backend for Frontend (BFF).
+- The BFF is the browser authentication/session boundary. OIDC Authorization Code + PKCE, confidential-client code redemption, token custody and session handling remain server-side. Access, refresh and ID tokens must never be exposed to Blazor WebAssembly or browser storage.
+- Auth-Gateway owns central identity authentication, upstream identity providers and OIDC issuer behavior. RockPedia owns its local application profile, local roles/permissions, authorization decisions, user-owned data and its BFF session boundary.
+- The stable external identity mapping is the validated exact pair `(iss, sub)`; email and display name are profile attributes, never identity keys or automatic account-linking keys.
+- RockPedia's local authorization must be enforced server-side. A successful Auth-Gateway sign-in does not grant RockPedia Administrator privileges.
+- The BFF architecture choice is accepted for RockPedia. The exact public `AuthGateway.Bff` package API, Blazor/browser integration, cookie/CSRF behavior, hosting topology, client registration, scopes/audience and logout/revocation details remain subject to joint contract validation. Do not treat a proposed package contract or isolated POC as a released production package.
+- Public self-registration for the RockPedia OIDC client, account provisioning/activation defaults and client access policy remain open. Do not infer that approving BFF integration also approves open registration.
+
+### Login and registration entry
+
+- RockPedia provides sign-in and registration entry points that initiate the registered OIDC authorization flow through its BFF.
+- The actual authentication/provider experience is hosted by Auth-Gateway; RockPedia does not collect or store upstream provider passwords and does not implement a parallel local-password login.
+- Registration availability is governed by the separately approved Auth-Gateway policy for the RockPedia OIDC client. Until that policy is decided and configured, the UI must not promise unrestricted public registration.
+
+### Local user administration
+
+- The existing MudBlazor administrative template's user-administration icon in the upper-right area is the entry point to RockPedia's user-administration area.
+- That entry point and its administrative operations are visible only to Administrators.
+- The user-administration area manages RockPedia-local profiles, roles/permissions and local account state; it does not manage Auth-Gateway credentials, upstream providers or central identities.
+- The shared application shell remains consistent across anonymous visitors, registered users and Administrators. Available actions and administrative navigation are determined by effective RockPedia permissions.
+- Administrators receive catalog CRUD actions where applicable. Registered users receive only their permitted actions (ratings, comments, own collections and catalog-correction reports). Anonymous visitors receive read-only navigation.
+
+This section records product and integration decisions only. It does not authorize implementation, schema changes, endpoint creation, package installation, Auth-Gateway client registration or production authentication rollout.

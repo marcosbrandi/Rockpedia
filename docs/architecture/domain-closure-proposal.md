@@ -5,6 +5,8 @@ Date: 2026-12-04
 
 This document is the working decision surface for closing the first Rockpedia domain model. It consolidates the owner-defined product baseline, observed source capabilities and proposed refinements. It is not an EF Core schema or migration specification.
 
+The consolidated PostgreSQL relational recommendation is documented separately in [relational model proposal](relational-model-proposal.md). That proposal is a design artifact only and does not authorize EF Core entities, mappings or migrations.
+
 ## 1. Authority and evidence
 
 - **Owner baseline:** the official product concept and explicit decisions recorded in product-concept-assessment.md and ADRs.

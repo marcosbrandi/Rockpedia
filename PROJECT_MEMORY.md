@@ -800,7 +800,7 @@ At the start of this documentation update, RockPedia `foundation/architecture` w
 
 The owner confirmed that each canonical `Title` may have optional musical-genre tags and may carry one or more tags simultaneously. Examples include Hard Rock, Classic Rock, Heavy Metal, Krautrock and Progressive Rock. The target recommendation is a controlled, administrator-maintained `Genre` catalog and explicit many-to-many `TitleGenre` association. Tags classify the canonical Title, not its individual Release or TitleFormat editions. The vocabulary may include genres, subgenres and common style labels; it should not be a compile-time enum, arbitrary free text, exclusive classification or mandatory field.
 
-Song tagging was mentioned as a possibility but not confirmed. `SongGenre` is documented as a recommended independent many-to-many extension, pending owner decision. If adopted, Song tags do not inherit from Title tags and Title tags are not aggregated from Songs. Artist-level tagging, hierarchy, aliases, full taxonomy, filtering semantics and automatic classification remain open.
+The owner subsequently approved `SongGenre` as an independent optional many-to-many association to the controlled Genre catalog. Song tags do not inherit from Title tags and Title tags are not aggregated from Songs. The owner also approved both OR and AND for multi-Genre filters, with OR as the default. Artist-level tagging, hierarchy, aliases, full taxonomy and automatic classification remain open.
 
 Source lineage was rechecked against legacy Rockpedia `master` at `59385ba709e2c174f0254b5de54997b30b2c2c23`: `src/Rockpedia.Shared.Models/Enums/Genre.cs` (blob `96391dc70fce2d7dd1f233ab8c63ac2b6b8f86f6`) contains Rock, HeavyMetal, Punk, Alternative, Grunge, Progressive, Classic, Hard, Blues, Jazz and Other. The target design refines this coarse enum into a managed catalog. RockCatalog remains a people/calendar/research model without Title/Song genre relationships. The other owner-supplied reference branch heads were live-checked; no relevant genre implementation was identified in RockLib-V1, RockLibNew, RockLibV2 or AI-Gateway. Auth-Gateway memory and live branch were consulted; this does not change any shared identity/OIDC/BFF/session contract, so no Auth-Gateway update is required.
 
@@ -821,8 +821,9 @@ The owner requested catalog queries that can filter by Genre and/or ranking, and
 Genre filter paths:
 - Title: direct through the owner-approved TitleGenre association.
 - Artist: contextual through matching Titles belonging to the Artist; return each Artist once.
-- Song: until SongGenre is explicitly approved, contextual through TitleFormatSong → Title → TitleGenre; this does not mean the Song itself has that Genre. If SongGenre is later approved, distinguish intrinsic Song tags from Title-context filters.
-- Multi-select OR versus AND semantics remain open.
+- Song direct classification: through owner-approved SongGenre.
+- Song contextual classification: through TitleFormatSong → Title → TitleGenre; this does not mean the Song itself has that Genre. Keep direct and contextual filter dimensions distinct.
+- Multi-Genre selection supports OR and AND, with OR as the default. The selected mode is preserved through query state, pagination and drill-down; distinct active classification dimensions combine with AND.
 
 Ranking boundaries:
 - Title and Song rankings use the owner-approved canonical Title/Song rating identities and 1–5 scores. The owner has approved arithmetic average of current assigned ratings as the ranking criterion for all three Top 10 lists. Every result must display both AverageScore and the exact VoteCount contributing to that average.
@@ -921,7 +922,7 @@ Important refinements:
 - Source/Evidence retains typed provenance links; no generic target IDs.
 - Recording/live/alternate-performance, intelligent ingestion infrastructure, dashboard event/outbox/trigger/SignalR implementation and physical-copy inventory remain excluded from this schema phase.
 
-The proposal's open owner decisions are: multi-Artist Title ownership; SongGenre; whether Artist can receive work credits; exact CatalogInformationReport target coverage; CollectionEntry uniqueness; catalog retirement/merge semantics; and reusable partial-date scope. These remain recommendations/open questions, not approved schema.
+The remaining owner decisions include whether Artist can receive work credits; exact CatalogInformationReport target coverage; CollectionEntry uniqueness; catalog retirement/merge semantics; and reusable partial-date scope. SongGenre and multi-Genre OR/AND semantics have since been explicitly approved. These remaining items are recommendations/open questions, not approved schema.
 
 Live reference recheck for this continuation:
 - Legacy Rockpedia: TitleSong SHA `5a71952f3ff5b9ac3fee9976bcbbfae989caa08f`; Release SHA `e208eac1a5ab4405e2f31db42671cbe337c3c4df`; Track SHA `3aab505b88734746bf7816f734832a41ef987ffa`; Rating SHA `ac814e597ebab53870dce90ac148b1e6d9797c9c`.
@@ -966,7 +967,7 @@ Domain/query rules:
 - TitleGenre and SongGenre are independent. Never copy Title tags to Songs or infer Title tags by aggregating Song tags.
 - A canonical Song retains one SongGenre classification across all Title, TitleFormat and Release appearances.
 - Song queries distinguish direct SongGenre filtering from contextual filtering through TitleFormatSong → Title → TitleGenre. The two meanings must not be merged into one ambiguous filter.
-- Artist-level Genre tags, hierarchy/aliases and OR/AND defaults for multi-Genre selection remain open.
+- Artist-level Genre tags and Genre hierarchy/aliases remain open. Multi-Genre query semantics are owner-confirmed: support OR and AND, with OR as the default.
 - SongGenre classifies the canonical Song identity, not a distinct recording/performance. Revisit only if a future Recording/version model is approved.
 
 Reference lineage was rechecked: legacy Rockpedia's Genre enum is prior art but too coarse for the controlled catalog; RockCatalog and the RockLib/AI-Gateway references do not supply an applicable Title/Song genre-association model. No reference repository was modified.
@@ -986,3 +987,27 @@ Live closeout before this memory update:
 - PR #4 remains Draft/open against `master`, with its head matching the branch.
 - No workflow run was returned for this exact SHA at the time of the check. Earlier workflow #173 (run `47687287711`) passed on the prior SHA `dd181a3a1642100cea4a55315160e20fbdd7b4a4`; that result does not validate the newer documentation commits.
 - No merge, deployment, schema or migration occurred.
+
+
+## Owner decision: Genre multi-select query semantics — 2026-12-06
+
+The owner approved both OR and AND semantics for selecting multiple Genres, with OR as the default.
+
+- OR matches a record with at least one selected Genre; AND requires every selected Genre.
+- One selected Genre makes both modes equivalent; no selected Genre applies no Genre predicate.
+- The selected mode is explicit query/navigation state and must survive pagination and drill-down.
+- The mode applies within each classification dimension. Distinct active dimensions combine with AND (for example, direct SongGenre plus contextual TitleGenre), while each dimension has its own OR/AND selection mode.
+- Direct SongGenre and contextual TitleGenre filters remain distinct and must not be merged into one ambiguous Genre filter.
+
+The decision updates docs/architecture/catalog-search-and-rankings.md, docs/architecture/genre-classification.md, docs/architecture/relational-model-proposal.md, docs/architecture/domain-model.md and docs/architecture/domain-closure-proposal.md. This is product/query approval only; no schema, API, UI or implementation is authorized by it.
+
+Reference projects were rechecked live: legacy Rockpedia tree 59385ba709e2c174f0254b5de54997b30b2c2c23 contains the old Genre enum; RockCatalog tree d4fbf8b98e532498581caff42cda0a959439a5cd has search services but no applicable Title/Song Genre classification or OR/AND semantics; RockLib-V1 dc92d1fd03206a682fc482a251f56b7a4822f2df, RockLibNew cccccbec3e6a325b3dd05259f8e934a5450e81a25, and RockLibV2 8bb5cbe761bf97774e813548df4014ba49a3115b contain no relevant Genre classification implementation. Reference repositories were not modified.
+
+No Auth-Gateway contract change is involved. Auth-Gateway PROJECT_MEMORY.md and foundation/identity-architecture were rechecked; no Auth-Gateway update is required.
+
+Branch-local closeout before this memory update:
+- RockPedia branch: foundation/architecture.
+- Prior branch head before this work: bc71f3bf48cf53b9cb3fe5e1d1c60118363abc05.
+- PR #4 remains Draft/open against master; no merge.
+- No workflow run was returned for the prior exact head. The current documentation changes likewise require exact-SHA CI evidence; do not reuse earlier passing workflow results as validation.
+- No schema, migration, API, UI, ranking implementation or ingestion component was created.

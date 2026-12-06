@@ -91,15 +91,14 @@ A rating-history/audit trail is a separate concern. Do not introduce immutable v
 - Score is an integer from 1 through 5. The server derives the local user from the authenticated `(iss, sub)` identity mapping; the client never supplies an authoritative user ID.
 - Removing a Rating withdraws the user's current contribution. No review/comment text is stored in V1.
 - Public aggregate read models should expose at least `VoteCount` and `AverageScore`. Calculate these from current ratings in PostgreSQL; do not persist a denormalized aggregate until measured performance justifies it.
-- The recommended transparent base statistic is arithmetic average. Whether it is also the ranking score, whether a minimum vote count is required, and how ties are ordered remain open product decisions.
+- The owner has approved arithmetic average as the ranking score for Title and Song Top 10 lists. Every ranked result must display both `AverageScore` and the `VoteCount` contributing to that average. Minimum-vote eligibility and tie-breaking remain open.
 
 ### Ranking questions still open
 
-1. Is ranking ordered by raw average, Bayesian/weighted score, or another method?
-2. Is there a minimum number of votes before an item appears in the ranked list?
-3. How are ties handled?
-4. Are rankings global only, or also filterable by type, decade, genre or artist?
-5. Are users allowed to remove/change a vote at any time, or are there rate limits/cooldowns?
+1. Minimum number of votes before an item appears in the ranked list remains open.
+2. Tie-breaking remains open; sorting must be deterministic and must use the unrounded arithmetic average as the primary metric.
+3. Rankings may be global or filtered by supported dimensions such as type, decade, Genre or Artist; applicability is defined in the catalog query/ranking design.
+4. Whether users may remove/change a vote at any time, or whether rate limits/cooldowns apply, remains open.
 
 These affect presentation and ranking queries, but do not require changing the proposed Title-level rating identity.
 
@@ -115,7 +114,7 @@ These affect presentation and ranking queries, but do not require changing the p
 
 ### Song ranking questions still open
 
-The Song ranking uses the approved canonical Song identity, but its formula, minimum-vote threshold, tie-break, filters and vote update/removal policy remain open. These policies may be shared with the Title ranking or differ, but that requires an explicit product decision.
+The Song ranking uses the approved canonical Song identity and the owner-approved arithmetic average of current Song ratings. Every Song Top 10 result must display the number of current Song votes contributing to its average. Minimum-vote threshold, tie-break, filters and vote update/removal policy remain open.
 
 ## 4. Personal collection: Title or Release?
 
@@ -209,3 +208,10 @@ The owner requested three separate Top 10 Dashboard lists: Artists, Titles and S
 No Artist rating target or ArtistRating model has been approved. The Top 10 Artists capability is required, but its metric remains open. A derived Artist score from its associated Title ratings is a candidate only; it must define treatment of catalog size, unrated Titles, vote volume and minimum evidence. Do not reinterpret Title ratings as direct Artist ratings.
 
 Rankings may be combined with Genre and other catalog filters. Genre query semantics and the detailed read-model approach are documented in [Catalog search, Genre filters and rankings](catalog-search-and-rankings.md). No persisted ranking table or denormalized score is approved.
+
+
+## Artist Top 10 — owner-approved derived metric
+
+There is no direct Artist rating in the approved rating model. The owner has approved arithmetic average as the criterion for the Top 10 Artists list. Calculate it as the pooled arithmetic mean of all current Title-rating records across the Artist's eligible Titles; do not average the per-Title averages equally. Display `VoteCount` as the total number of Title-rating records contributing to the Artist average. Titles with no votes contribute neither score nor count, and Song ratings do not contribute to Artist ranking. This remains an aggregate of ratings assigned to Titles, not a direct Artist vote or an `ArtistRating` entity.
+
+When the Artist ranking is filtered by Genre, include only votes belonging to Titles matching the selected Genre filter in both the average and VoteCount. Without a Genre filter, include all eligible rated Titles of the Artist. Minimum-vote eligibility and tie-breaking remain open.

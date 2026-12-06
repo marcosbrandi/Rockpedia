@@ -1038,3 +1038,14 @@ Exact tier values and tie-break policy remain open. Documentation-only update on
 Live closeout snapshot before this memory entry: RockPedia `foundation/architecture` at `dd98798f84d138cad6753d9b927c2743b12a2348`; PR #4 remains Draft/open against `master`, with its head matching the branch. No pull-request workflow run was returned for that exact SHA, so CI is unverified. The five ranking/workflow/memory documents were re-fetched after updates and contain the new requirements. Reference repositories were rechecked as part of the task; none was modified. Auth-Gateway `foundation/identity-architecture` and its `PROJECT_MEMORY.md` were consulted; no shared identity/OIDC/BFF/session contract is affected, so no Auth-Gateway write is required.
 
 This work is documentation/product definition only. No application code, Settings entity, database schema/migration, API, ranking query implementation, UI or deployment was created. PR #4 was not merged or retargeted.
+
+
+## Owner clarification — deterministic Top 10 tie-break order (2026-12-06)
+
+The owner approved a common deterministic tie-break sequence for Artist, Title and Song rankings:
+1. Full unrounded arithmetic AverageScore descending.
+2. VoteCount descending for exact average ties (evidence/confidence preference only; does not modify the average).
+3. Canonical display name ascending, case-insensitive.
+4. Stable unique identifier ascending as final deterministic tie-break.
+
+Use exactly the same ordering for public rankings and the unsaved Rankings Settings preview, including comparisons and pagination. PostgreSQL collation/comparison mechanics remain to be selected and verified during query design. The configurable threshold policy and preview are already owner-approved; exact initial tier values remain open. Documentation-only change on `foundation/architecture`; no implementation/schema/API/UI created.

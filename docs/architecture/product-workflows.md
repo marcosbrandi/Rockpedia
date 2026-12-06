@@ -502,3 +502,49 @@ This approval defines the initial vocabulary and workflow semantics only; persis
 A Person's Songbook lists canonical Songs with an explicit `SongCredit` for that Person. A general `TitleCredit` does not automatically attribute every Song on that Title to the Person. The Person's Discography remains broader and includes a Title when the Person has either a `TitleCredit` or at least one `SongCredit`. This lets users distinguish general album participation from song-specific participation.
 
 This defines the catalog/query behavior only; persistence and UI implementation remain subject to their respective design gates.
+
+
+## 10. Catalog entity detail pages and navigation
+
+The detail page is the central place to inspect and, for Administrators, maintain each canonical entity. Use a tabbed layout so the primary CRUD form remains focused while related catalog views are available without losing entity context.
+
+### Artist
+
+- **Info** — primary Artist fields and Administrator CRUD.
+- **Line-up** — historical Line-ups for the Artist, where applicable.
+- **People / Roles** — People associated through LineUp membership, with their contextual roles; this is not a substitute for Title/Song credits.
+- **Titles** — the Artist's curated Titles, with filtering, sorting and server-side pagination.
+- **Songbook** — distinct canonical Songs across the Artist's Titles, with filtering, sorting and server-side pagination.
+- **References** — bibliographic Sources associated with the Artist.
+
+### Person
+
+- **Info** — primary Person fields and Administrator CRUD, including the optional solo Artist relationship.
+- **Artists** — Artists associated through LineUp membership, plus the optional individual/solo Artist link, with the relationship context made clear.
+- **Titles** — the Person's Discography: Titles with a TitleCredit or at least one SongCredit.
+- **Songbook** — only canonical Songs with an explicit SongCredit for this Person; a TitleCredit alone does not imply every Song.
+- **References** — bibliographic Sources associated with the Person.
+
+### Title
+
+- **Info** — primary Title fields and Administrator CRUD.
+- **Songs** — canonical Songs belonging to each TitleFormat, with the relevant Format context.
+- **Line-up** — the optional zero-or-one historical Line-up association for the Title, if present.
+- **Credits** — separate Title-level credits and Song-level credits; do not infer Song participation from a TitleCredit.
+- **Releases / Formats** — available TitleFormats and their concrete Releases/editions.
+- **References** — bibliographic Sources associated with the Title.
+
+### Song
+
+- **Info** — primary Song fields and Administrator CRUD.
+- **Titles** — Titles/TitleFormats in which the canonical Song appears.
+- **Credits** — Person/Role SongCredits for the canonical Song.
+- **References** — bibliographic Sources associated with the Song.
+
+Tabs for optional or empty relationships may be hidden or shown with an empty state; the choice should be consistent across entity pages. Related lists must use server-side filtering, sorting and pagination rather than loading the full catalog into the browser.
+
+### Cross-entity navigation
+
+Whenever an Artist, Person or Title is displayed as a foreign-key relationship or related record on another page, its canonical name must link to its own detail page. Apply this consistently in tables, lists, search results, credits, memberships, selectors where navigation is appropriate, and drill-down views. The same principle should apply to canonical Song links. Do not render a navigable canonical relationship as inert plain text.
+
+The tabbed detail-page structure is a product/UI requirement, not approval of specific Blazor components, routes, API contracts, entities or persistence schema. MudBlazor remains the standard UI component library, subject to the project's no-JavaScript rule.

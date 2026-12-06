@@ -254,3 +254,18 @@ Before EF Core entities and migrations are designed, the following boundaries mu
 - Local user profile and server-derived ownership/authorization from Auth-Gateway identity.
 
 A proposal may be prepared for each item, but a proposal must remain labeled as such until the product owner accepts it.
+
+## 12. Owner-confirmed studio catalog and discography behavior (2026-12-06)
+
+**Accepted first-version baseline:** the encyclopedia covers Artists and their studio-recorded works. Live recordings/releases are deferred. V1 does not introduce a Recording entity: Song is the canonical song identity and Track associates that Song with a concrete Release.
+
+Each Title has a list of Songs. Each Song may have its own Person/Role credits, while the Title may separately have general Person/Role credits. These are independent levels; neither is inferred from the other.
+
+A future **Discography** query/view will list Titles related to an Artist, Person or Line-up:
+- Artist: Titles belonging to that Artist.
+- Person: Titles where the Person has a TitleCredit or at least one SongCredit.
+- Line-up: Titles associated with that formation as a historical/template reference. Association with a Line-up does not imply every member participated in the Title.
+
+Discography is a read/query projection over catalog relationships, not necessarily a persisted domain entity or table. Line-up is also a reusable initial template for new Titles and Songs; suggested members/Roles remain editable and do not automatically become credits.
+
+This approval does not settle the full Role taxonomy, detailed membership dates, collaborations, rating identity/formula, genre or catalog lifecycle policy.

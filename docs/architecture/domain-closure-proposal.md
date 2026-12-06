@@ -128,7 +128,7 @@ The following are the remaining product decisions that materially affect the ini
 | DC-02 | Should collection membership belong to Title or Release, and which TitleTypes are eligible? | **Owner-approved:** canonical Title; Album, Single and EP are eligible examples; other TitleTypes follow catalog eligibility policy |
 | DC-03 | Is arithmetic average with vote count an acceptable ranking baseline, and should a minimum-vote threshold apply? | Average + count; threshold still needs value/policy |
 | DC-04 | Is one primary Artist per Title acceptable for the first release? | Yes, with explicit future collaboration support |
-| DC-05 | Is LineUpMember sufficient as the official membership fact, without a second direct ArtistMembership? | Prefer LineUpMember; retain a direct ArtistMembership only for a distinct fact not represented by a formation |
+| DC-05 | Is LineUpMember sufficient as the official membership fact, without a second direct ArtistMembership? | Prefer LineUpMember; use historical LineUp occurrences and separate formation/member periods as proposed in artist-membership-and-credits.md; retain direct ArtistMembership only for a distinct fact not represented by a formation |
 | DC-06 | Must first release distinguish multiple recordings/versions of a Song? | **Owner-approved:** no; studio-only V1, defer Recording and alternate-performance modeling |
 | DC-07 | What is the initial Genre taxonomy and can a Title have multiple genres? | Controlled taxonomy; cardinality to confirm |
 | DC-08 | Which credit roles and catalog targets must be supported in the first release? | Person-level TitleCredit and SongCredit are owner-approved; exact starter Role vocabulary and applicability remain proposed (see artist-membership-and-credits.md) |

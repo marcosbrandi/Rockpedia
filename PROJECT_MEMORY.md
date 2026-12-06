@@ -1117,3 +1117,18 @@ The owner approved the temporal model documented in `docs/architecture/artist-me
 - Preserve partial date precision (year, year/month, full date); never invent missing components. Ambiguous chronology is flagged for review.
 
 This is a product/domain decision only. It does not authorize EF entities/mappings, schema, migrations, API or UI. Title–Line-up attribution, initial Role vocabulary/applicability, detailed Person biography and Source/Evidence policy remain open. No shared Auth-Gateway identity/OIDC/BFF/session contract is affected, so no Auth-Gateway change is required.
+
+
+## Owner decision — optional single Line-up per Title and curated studio catalog (2026-12-06)
+
+The owner rejected the proposed many-to-many `TitleLineUp` plus per-Song `TitleLineUpSong` model as unnecessary complexity. The approved domain rule is:
+- A Title may belong to zero or one Line-up; a Line-up may have zero or many Titles.
+- If a Title has a Line-up, it must be a Line-up of the Title's primary Artist.
+- All canonical Songs belonging to that Title contribute to the Line-up Songbook; there is no per-Song Line-up attribution.
+- A Title without a Line-up is valid and remains part of the Artist Songbook.
+- Selecting a Line-up as a creation template is not itself a persisted historical association; an Administrator confirms the optional association.
+- This relationship does not create Person TitleCredits or SongCredits.
+
+The owner also clarified that the intended catalog is a curated studio-work catalog to complete an Artist's studio Songbook meaningfully, not an exhaustive inventory of every commercial title/edition. Album, Single, EP and supported studio TitleTypes remain in scope, but inclusion is selective. Exact compilation/Greatest Hits criteria remain open; do not add them solely for exhaustive release coverage, but consider them if they contribute relevant studio-song coverage otherwise missing.
+
+This supersedes the earlier proposed many-to-many/per-Song Title–Line-up design. Domain semantics only: no persistence schema, EF mapping, migration, endpoint, API or UI was authorized. No shared Auth-Gateway identity/OIDC/BFF/session contract is affected; no Auth-Gateway update is required.

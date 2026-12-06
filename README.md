@@ -22,7 +22,7 @@ HML and PRD hosting, domains, reverse proxy, TLS, registry, CI/CD and deployment
 
 See [Docker + Aspire development guide](docs/development/docker-aspire.md).
 
-The Aspire AppHost and Dockerfiles are an initial development scaffold. GitHub Actions successfully restored and built the API, Web and AppHost projects and built both Docker images on 2026-12-05 ([run](https://github.com/marcosbrandi/RockPedia/actions/runs/47537956756)). Container startup, browser/API routing, PostgreSQL readiness and persistence still require the final local validation described in the development guide.
+The Aspire AppHost and Dockerfiles are an initial development scaffold. GitHub Actions run [#25](https://github.com/marcosbrandi/RockPedia/actions/runs/47653062694) passed on exact commit `95914f5c2dd3e5388037103bad02433b587fb3d9`: API, Web and AppHost .NET builds and both API/Web Docker image builds succeeded. This is build-only evidence. Container startup, browser/API routing, PostgreSQL runtime readiness and persistence still require the final local validation described in the development guide.
 
 ## Repository structure
 
@@ -46,8 +46,7 @@ The Aspire AppHost and Dockerfiles are an initial development scaffold. GitHub A
 
 ## Legacy material
 
-Older setup guides and code may refer to .NET 10, Supabase, GitHub Pages, Visual Studio startup profiles or Docker Compose. Those are historical artifacts, not the accepted target. Use the architecture and development documents linked above.
-
+Older setup guides and code may refer to .NET 10, Supabase, GitHub Pages, Visual Studio startup profiles or Docker Compose. Those are historical artifacts, not the accepted target. Root-level files `STATUS.md`, `IMPLEMENTATION_SUMMARY.md`, `QUICKSTART.md` and `QUICK_START.md` are explicitly marked as superseded historical snapshots. The original versions remain available in Git history.
 
 ## Persistent project memory
 

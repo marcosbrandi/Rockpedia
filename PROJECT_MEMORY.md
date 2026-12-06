@@ -212,3 +212,21 @@ The collection target and minimum eligible types have been explicitly clarified 
 2. Reconcile this memory with all affected branches and update it before handoff.
 3. Report exact branch, SHA, changed files, CI evidence and unresolved items.
 4. A task is not complete while required memory/status documentation is stale.
+
+
+## Owner-supplied reference — RockCatalog (deep assessment added 2026-12-06)
+
+RockCatalog is now a mandatory source repository alongside RockLib-V1, RockLibNew, RockLibV2, legacy Rockpedia and AI-Gateway. Its current inspected ref was master at d4fbf8b98e532498581caff42cda0a959439a5cd (latest commit shown by GitHub, 2026-09-17); GitHub returned only that branch. Recheck its live ref before relying on these findings later.
+
+The deep source assessment is in docs/architecture/reference-project-assessment.md, section 6. It covers checked-in domain entities, EF mappings, SQL schema scripts, governance/criteria snapshots, research workflow, representative runtime agent snapshots, services, API, UI and tests. The live PostgreSQL database and its current rows were not queried; reported row counts and validation outcomes are source/commit claims, not a fresh DB audit.
+
+Key findings:
+- RockCatalog is a birthday-calendar and musician eligibility/research system, not a general discography catalog. It has Artist, Person, a timeless Person–Artist Membership, global PersonRole, CalendarItem, ResearchSubject/ResearchFinding JSONB, and DB-resident agent knowledge/run entities.
+- Its eligibility criterion (official Artist member + at least one officially released studio recording) aligns with RockPedia's approved studio-only boundary for band/project membership. It must not be applied to all contributor credits: producers, engineers, composers and other contributors may have TitleCredit/SongCredit without Artist membership.
+- Preserve the canonical one-Person-across-many-Artists principle. Refine its timeless membership pair: RockPedia's membership design must be able to represent periods/returns, relationship-specific roles and provenance as needed. Its global PersonRole is not a membership role or a work credit.
+- Research/audit/evidence discipline and the Research → Audit → Review → explicit approval → Promotion gate are useful prior art. L2/L3 research is a candidate future capability, not an adopted RockPedia feature.
+- RockCatalog has no Title, Song, Release, Track, Recording, TitleCredit or SongCredit catalog implementation. Its JSON research findings are not substitutes for normalized catalog entities.
+- Its .NET 10 / Blazor WASM / Minimal API / EF Core / PostgreSQL / Aspire implementation is historical reference only; RockPedia remains on its accepted .NET 11 / C# 15 architecture. Do not copy the inefficient all-People in-memory search, N+1 artist counts, string-based date/calendar model, hard-coded local CORS or DB-resident agent/pgvector architecture by default.
+- Its latest commit reports 83 passing tests and a clean build, but no GitHub Actions workflow files were present in the inspected tree; README's 64-test count is stale relative to the commit message. Tests use EF Core InMemory, not PostgreSQL-backed integration tests.
+
+No RockCatalog source was modified. No RockPedia domain decision, entity, migration, endpoint or UI was changed as a result of the assessment. The assessment is reference knowledge only; future design work must compare it with current owner-approved RockPedia decisions and inspect the live RockCatalog source again.

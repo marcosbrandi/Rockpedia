@@ -58,6 +58,16 @@ A source implementation is evidence of prior design, not automatic product appro
 7. The Solo Artist? checkbox is the baseline create workflow. Create Person, Artist and FK assignment atomically.
 8. Future UI/domain work must distinguish associating an existing Artist, unlinking, replacing, renaming and deleting. Unlinking must not implicitly delete; replacement must not transfer historical references automatically. Full lifecycle rules remain open.
 
+### Owner-approved Artist and Person aliases (2026-12-06)
+
+- Artist supports aliases for former names, abbreviations and spelling variants.
+- Person supports aliases for stage names, pseudonyms and spelling/name variants.
+- Search by a canonical name or any alias resolves to the existing canonical Artist or Person; aliases do not create separate identities or duplicate catalog records.
+- Artist aliases and Person aliases belong to their respective identity types. Artist.Name remains the public/catalog name for a solo Artist; it is not automatically copied to the linked Person's aliases. A stage name may additionally be a Person alias when it is genuinely used as an alternate name for that human.
+- A name printed in a particular source credit remains source-specific evidence and is not automatically a Person alias.
+
+This approves domain behavior only. Alias storage shape, categories, temporal metadata, normalization, uniqueness/collision handling and administration UX remain open for later schema/application design. Ambiguous alias matches must be surfaced rather than silently merged or arbitrarily resolved. No EF entity/mapping, migration, endpoint, API or UI is authorized by this decision.
+
 ### Title and Release invariants
 
 - Title is the canonical album/single/EP catalog identity.

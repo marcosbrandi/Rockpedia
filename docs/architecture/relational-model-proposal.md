@@ -41,9 +41,9 @@ The status labels below are deliberate:
 | `TitleFormatSong` | Song belongs to one TitleFormat | N:1 TitleFormat and Song; referenced by Tracks |
 | `Release` | Concrete edition/publication of one TitleFormat | N:1 TitleFormat; 1:N Tracks |
 | `Track` | Occurrence/position of a TitleFormatSong on a concrete Release | N:1 Release and TitleFormatSong |
-| `Genre` | Controlled musical genre vocabulary | N:N Titles; Song relation pending approval |
+| `Genre` | Controlled musical genre vocabulary | N:N Titles through TitleGenre and Songs through SongGenre |
 | `TitleGenre` | Title classification | N:1 Title and Genre |
-| `SongGenre` | Song classification | N:1 Song and Genre; pending owner approval |
+| `SongGenre` | Canonical Song classification | N:1 Song and Genre; optional many-to-many assignment |
 
 ### 2.2 People, formations and credits
 
@@ -187,21 +187,23 @@ This explicitly preserves the useful legacy distinction between TitleSong member
 ### 3.4 Genre classification
 
 **Owner-approved**
-- A Title may have zero, one or many genre tags.
+- A Title and a canonical Song may each have zero, one or many Genre tags.
 - Genre is a controlled catalog, not an enum or free-text field.
-- TitleGenre is many-to-many.
+- TitleGenre and SongGenre are independent many-to-many associations.
 - No mandatory hierarchy in V1; a genre can exist independently (for example, Classic Rock without a parent).
 
-**Recommended**
+**Recommended relational shape**
 - Genre: `Id`, stable unique `Code`, `Name`, optional description, active state.
 - TitleGenre: composite primary/unique key `(TitleId, GenreId)`.
+- SongGenre: composite primary/unique key `(SongId, GenreId)`.
 - Do not assign genres automatically from Artist, Release, TitleFormat or another Title.
-- Do not inherit Title genres onto Songs.
+- Do not inherit Title genres onto Songs or aggregate Song genres back onto Titles.
+- SongGenre classifies the canonical Song, not a specific recording/performance; revisit if a future Recording/version model requires per-performance genres.
 
 **Open**
-- SongGenre many-to-many was recommended but is not yet owner-approved.
 - Artist-level genre classification is not defined.
 - Genre synonyms, aliases, translations and future hierarchy are open; do not add parent/child taxonomy now without approval.
+- OR/AND semantics for selecting multiple Genres in queries remain open.
 
 ### 3.5 Credits
 
@@ -385,7 +387,7 @@ Recommended default:
 | Track | Unique `(ReleaseId, DiscNumber, TrackNumber)` |
 | LineUpMemberRole | Unique `(LineUpMemberId, RoleId)` |
 | TitleGenre | Unique/PK `(TitleId, GenreId)` |
-| SongGenre | Unique/PK `(SongId, GenreId)` if approved |
+| SongGenre | Unique/PK `(SongId, GenreId)` — owner-approved domain association |
 | TitleRating | Unique `(ApplicationUserId, TitleId)`; Score 1–5 |
 | SongRating | Unique `(ApplicationUserId, SongId)`; Score 1–5 |
 | CollectionEntry | Unique `(ApplicationUserId, TitleId)` (recommended) |
@@ -417,7 +419,7 @@ Do not add:
 
 The following are the meaningful remaining owner/product decisions. Other implementation details can be proposed in the detailed EF design once these are closed.
 
-1. **SongGenre:** approve or reject independent optional Song genre tags.
+1. **Genre multi-select semantics:** choose the default OR/AND behavior for multiple selected Genre filters.
 2. **Credit subjects:** can an Artist receive Title/Song credits, or are credits strictly Person-based in V1?
 3. **Report coverage:** approve the proposed CatalogInformationReport target list (including LineUp, membership, credits, TitleFormat, Release and Track), or narrow it.
 4. **Collection uniqueness:** confirm one CollectionEntry per user/Title.

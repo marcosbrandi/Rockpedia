@@ -154,7 +154,7 @@ The following is the current target vocabulary. It describes domain concepts, no
 | Concept | Responsibility | Relationship rule |
 |---|---|---|
 | Artist | Catalog-facing musical identity: band, solo identity or musical project | Owns catalog-facing name; may be linked to People, Titles and credits |
-| Person | Human identity involved in music | Has BirthName; optional direct ArtistId for one individual/solo identity |
+| Person | Human identity involved in music | Has BirthName; optional direct ArtistId for one individual/solo identity |\n| LineUp | A historical formation of an Artist | Belongs to one Artist and groups official member Persons through LineUpMember; also serves as an editable template |\n| LineUpMember | A Person's membership in a specific LineUp | Joins LineUp and Person; suggested Roles are contextual and do not create work credits |\n| TitleLineUp (proposed) | Explicit association between a catalog Title and a historical LineUp | Enables Line-up Discography and Line-up Songbook; cardinality and lifecycle remain open |
 | ArtistMembership (provisional) | Person's membership in an Artist, especially a band | Separate Person–Artist association; never encoded in Person.ArtistId |
 | Credit (conceptual) | Specific contribution by a Person or Artist | Separate from membership and solo identity; exact relational design remains open |
 | Title | Canonical catalog item such as album, single or EP | Has one or more credited Artists once collaboration rules are defined |
@@ -168,7 +168,7 @@ The following is the current target vocabulary. It describes domain concepts, no
 | Genre | Controlled catalog classification | Relationship cardinality and taxonomy require a separate decision |
 | Source/Evidence (proposed) | Provenance for researched catalog facts | Recommended for biographical, membership and discographical assertions; scope open |
 
-The model must not introduce a generic polymorphic EntityType + EntityId foreign-key substitute for Artist/Person credits unless referential integrity is explicitly solved. Prefer explicit foreign keys or a normalized credited-party design with enforceable references.
+The Line-up Songbook is derived through TitleLineUp → Title → TitleFormatSong → Song. It must not be calculated by unioning the Person Songbooks of LineUpMembers: membership in a formation is not proof of participation in every Song on a Title. The explicit TitleLineUp relationship is also the basis for Line-up Discography; its cardinality, effective dates and lifecycle must be closed before schema design.\n\nThe model must not introduce a generic polymorphic EntityType + EntityId foreign-key substitute for Artist/Person credits unless referential integrity is explicitly solved. Prefer explicit foreign keys or a normalized credited-party design with enforceable references.
 
 ## 10. Domain invariants to carry into application design
 
@@ -176,7 +176,7 @@ The model must not introduce a generic polymorphic EntityType + EntityId foreign
 - Person.BirthName is the person's name at birth. The public name of a linked solo identity is stored once in Artist.Name.
 - Person.ArtistId is optional and identifies only that Person's directly linked individual/solo Artist identity. It is not band membership or a work credit.
 - The same Person may have a linked solo Artist identity and participate in multiple bands.
-- Membership and specific credits are separate concepts.
+- Membership and specific credits are separate concepts. A LineUpMember relationship never creates TitleCredit or SongCredit automatically.\n- Line-up Discography and Line-up Songbook use an explicit Title–Line-up association; Line-up Songbook traverses that association to the Title's TitleFormatSong rows and canonical Songs, not through the member Persons.
 - A Title is not a Release. A Release must belong to one Title.
 - TitleSong and Track are separate ordered associations; changing a canonical list must not silently rewrite edition tracklists.
 - Rating and collection membership are independent user actions.

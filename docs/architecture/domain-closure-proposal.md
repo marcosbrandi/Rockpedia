@@ -21,11 +21,11 @@ A source implementation is evidence of prior design, not automatic product appro
 | Artist | Public/catalog musical identity: band, solo identity, or musical project | Include |
 | Person | Human identity; BirthName required | Include |
 | Person.ArtistId | Optional FK to that Person's individual/solo Artist identity; Artist.Name stores public name | Accepted |
-| ArtistMembership | Separate Person–Artist association for band membership | Include minimal form |
+| LineUp / LineUpMember | Historical Artist formation and official Person membership | Preferred V1 membership source; separate direct ArtistMembership only if a distinct requirement cannot be represented by a formation |
 | Credits | Specific musical contributions by Person or Artist to catalog objects | Define minimum scope before schema |
 | Title | Canonical catalog identity for album, single, EP and other supported title types | Include |
 | Song | Canonical song identity used by tracklists | Include; semantics explicitly documented |
-| TitleSong | Canonical/default ordered song list for a Title | Preserve |
+| TitleFormatSong | Canonical Song membership in one TitleFormat | Use unordered format-specific membership; Track owns concrete Release order |
 | Release | Concrete publication/edition of a Title | Include |
 | Track | Ordered song placement on a specific Release | Preserve |
 | Genre | Controlled classification | Include only after taxonomy/cardinality decision |
@@ -38,9 +38,9 @@ A source implementation is evidence of prior design, not automatic product appro
 
 - Artist has catalog Titles.
 - Person may optionally point to one individual/solo Artist through Person.ArtistId.
-- Person may participate in several Artists through ArtistMembership.
+- Person may participate in several Artists through LineUpMember → LineUp → Artist; a direct ArtistMembership remains an alternative only if a separate requirement exists.
 - Person and Artist may each receive specific credits; membership is not a credit.
-- Title has a canonical song sequence through TitleSong and may have one or more concrete Releases.
+- Title has one or more TitleFormats; each TitleFormat has its own TitleFormatSong membership and may have multiple concrete Releases.
 - Release has an edition-specific track sequence through Track.
 - Rating and collection membership are independent relationships owned by ApplicationUser.
 - A collection entry references a canonical Title, not a concrete Release/edition. It is not limited to Albums: any eligible Artist-associated TitleType may be collected, including Album, Single and EP. The collection is a personal catalog/list, not a physical-copy inventory.
@@ -61,8 +61,8 @@ A source implementation is evidence of prior design, not automatic product appro
 - Title is the canonical album/single/EP catalog identity.
 - Release is a concrete publication or edition of exactly one Title.
 - Format is not sufficient to uniquely identify a Release; different editions may share a format.
-- TitleSong is the canonical/default sequence; Track is the edition-specific sequence.
-- Updating TitleSong must not silently rewrite existing Track rows.
+- TitleFormatSong is unordered catalog membership for a Format; Track is the ordered occurrence on a concrete Release.
+- Updating TitleFormatSong must not silently rewrite existing Release Track rows.
 - The current source's Release model and tracklist are useful prior art, not a complete edition/pressing model.
 
 ## 3. Recommended first-release boundaries
@@ -72,7 +72,7 @@ A source implementation is evidence of prior design, not automatic product appro
 - Public read access to the curated encyclopedia.
 - Administrator-only catalog create/update/delete use cases.
 - Artist and Person identities, with a minimal band-membership relationship.
-- Title, Song, TitleSong, Release and Track.
+- Title, TitleFormat, TitleFormatSong, Release and Track.
 - Numeric ratings only (1–5), no written reviews.
 - A personal catalog of eligible Artist-associated Titles (including Albums, Singles and EPs), not a physical-copy inventory.
 - Public ranking derived from user votes.
@@ -103,14 +103,14 @@ These are recommendations, not accepted decisions.
 | Song semantics | Song is a canonical named song identity; track duration and edition-specific title/notes belong to Track | Avoid treating duration as invariant across versions/editions |
 | Recording | Defer unless the first catalog needs separate identities for studio/live/remix/acoustic versions | Avoid premature entity growth; preserve a migration path |
 | Primary Artist | Keep one primary Artist per Title in the first release; design explicit multi-artist credits before collaborations/compilations are entered | Existing source has one ArtistId; do not overload it |
-| Membership | Minimal ArtistMembership with PersonId and ArtistId; optional dates/role only when curated data supports them | Separates band membership from credits without over-modeling |
+| Membership | LineUpMember with LineUp and Person; membership periods/roles remain to be defined | Derives Person–Artist membership through a historical formation without duplicating the same fact |
 | Credits | Model only the required roles and targets for first catalog data; avoid polymorphic EntityType/EntityId without FK integrity | Keeps referential integrity |
 | Deletion | Restrict deletion when dependent catalog/history/user records exist; prefer archive/inactive status where appropriate | Prevent accidental loss of historical references |
 | Provenance | Store source references for factual Person/membership/credit assertions | Music encyclopedia needs traceable research |
 
 ## 5. Source-derived constraints and corrections
 
-- Rockpedia source has Artist, Title, Song, TitleSong, Release and Track. Preserve the useful separation.
+- Legacy Rockpedia source has Artist, Title, Song, TitleSong, Release and Track. Preserve the useful separation between catalog Song membership and concrete Release placement, but replace TitleSong in the target model with TitleFormatSong and keep edition order on Track.
 - Source Rating points to Release and has unique (ReleaseId, UserId); it validates 1–5 but does not enforce authenticated ownership.
 - Source UserCollection points to Release and contains optional format/condition/notes, but it does not establish a verified personal collection experience or duplicate policy.
 - Source has no Person in its music domain. RockLib-V1 has only a basic Person record with name/real-name and biographical fields; it does not model memberships or credits.
@@ -128,7 +128,7 @@ The following are the remaining product decisions that materially affect the ini
 | DC-02 | Should collection membership belong to Title or Release, and which TitleTypes are eligible? | Title; any eligible Artist-associated TitleType, including Album, Single and EP |
 | DC-03 | Is arithmetic average with vote count an acceptable ranking baseline, and should a minimum-vote threshold apply? | Average + count; threshold still needs value/policy |
 | DC-04 | Is one primary Artist per Title acceptable for the first release? | Yes, with explicit future collaboration support |
-| DC-05 | Is the minimal ArtistMembership relationship sufficient initially, without detailed historical periods? | Yes |
+| DC-05 | Is LineUpMember sufficient as the official membership fact, without a second direct ArtistMembership? | Prefer LineUpMember; retain a direct ArtistMembership only for a distinct fact not represented by a formation |
 | DC-06 | Must first release distinguish multiple recordings/versions of a Song? | No; defer Recording unless actual seed catalog requires it |
 | DC-07 | What is the initial Genre taxonomy and can a Title have multiple genres? | Controlled taxonomy; cardinality to confirm |
 | DC-08 | Which credit roles and catalog targets must be supported in the first release? | Start with essential performing/primary credits; exact scope to confirm |
@@ -162,7 +162,7 @@ V1 catalog relationships:
 - `TitleFormat` identifies a medium/format in which the Title is available; format is distinct from TitleType.
 - `Release` identifies a concrete publication/edition of a Title/format.
 - `Song` is the canonical song identity; it can appear in multiple Titles.
-- `TitleSong` is the canonical/default song sequence for a Title.
+- Legacy `TitleSong` represented a Title-wide song list; it is superseded in the target V1 model by unordered `TitleFormatSong` membership, while concrete order belongs to `Track`.
 - `Track` identifies a Song's placement in a concrete Release.
 - No independent `Recording` entity is part of V1.
 - `TitleCredit` represents general Person/Role participation in a Title; `SongCredit` represents Person/Role participation specific to a Song. The two levels are independent and are not copied into each other automatically.
@@ -183,11 +183,11 @@ The owner-approved semantics for Person/Artist identity, Line-up, TitleCredit an
 - Use LineUp → LineUpMember → Person to represent the People in an Artist formation. Use LineUpMemberRole for one or more suggested Roles. This is the recommended V1 replacement for a second direct ArtistMembership table, pending owner confirmation.
 - Use explicit TitleCredit(Title, Person, Role) and SongCredit(Song, Person, Role) associations. They are independent and never auto-propagate.
 - Do not add ReleaseCredit, TrackCredit or Recording to V1.
-- Derive Person Discography from TitleCredit and SongCredit → Song → TitleSong; return distinct Titles.
+- Derive Person Discography from TitleCredit and SongCredit → Song → TitleFormatSong → Title; return distinct Titles.
 
 ### Important open points before schema design
 
-- Whether LineUpMember is sufficient as the official membership fact or a separate ArtistMembership is also needed.
+- Confirm whether LineUpMember is sufficient as the official membership fact; a separate ArtistMembership should be added only if a distinct membership fact cannot be represented through LineUp.
 - Whether a Title is related to one or multiple Line-ups for historical Discography.
 - Line-up/membership date precision and periods.
 - Initial Role vocabulary and context applicability.

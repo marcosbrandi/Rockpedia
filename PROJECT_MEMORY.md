@@ -1228,3 +1228,18 @@ For the Artist, Person, Title and Song list views, the owner approved combining 
 - Use a MudBlazor table/data-grid expansion pattern where suitable; confirm exact component API and responsive behavior during UI implementation. A modal is not the primary entity-detail surface.
 
 Documented in `docs/architecture/product-workflows.md` on `foundation/architecture`. Product/UI behavior only: no component, route, API, schema, persistence or CRUD implementation was authorized. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; its memory was consulted and no update is required. Reference review: RockLibNew and RockLibV2 layouts/navigation are basic scaffolds rather than reusable patterns; RockCatalog has a separate list/detail example but does not establish this interaction. The owner-approved RockPedia interaction takes precedence.
+
+
+## Owner decision — global expandable-list interaction standard (2026-12-06)
+
+The owner extended the previously approved Artist/Person/Title/Song list behavior into a default interaction standard for **all record lists throughout the RockPedia application**, including top-level catalog lists, related-record lists inside detail tabs, administrative lists and other user-facing record-list views wherever row expansion is meaningful:
+- At most one row may be expanded at a time within each list instance; expanding another collapses the prior row.
+- An explicit expand/details control displays a compact, context-appropriate, read-only summary of the record's primary information. The fields vary by list/record type, while the interaction remains consistent.
+- Selecting the record row or canonical name opens its dedicated detail page when one exists. Lists of records without a dedicated detail page follow their explicitly defined row action instead.
+- Expansion is a separate action and must not trigger row navigation or other row actions.
+- The preview is not an editing surface and does not grant extra permissions. Role-appropriate CRUD remains in the full page or authorized workflow.
+- Expansion is presentation-only and preserves search, filters, sorting, pagination and other list state wherever supported.
+- Expanded content stays compact, does not load the full related catalog, and must work on narrow screens.
+- Use a suitable MudBlazor table/data-grid expansion pattern. Any technically or semantically inapplicable list requires a consistent, documented exception. A modal is not the primary detail surface.
+
+The previous entity-specific section in `docs/architecture/product-workflows.md` has been generalized into `### Global list interaction standard`. This is a product/UI behavior decision only. No component, route, API, schema, persistence or CRUD implementation was authorized. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; both repository memories were consulted and no Auth-Gateway update is required. Reference-project review was refreshed: RockLibNew and RockLibV2 contain layout/navigation and list examples/scaffolds, RockCatalog contains list/detail patterns for its own domain, legacy Rockpedia contains older catalog lists, and AI-Gateway remains an infrastructure reference; none overrides the current owner-approved global interaction standard.

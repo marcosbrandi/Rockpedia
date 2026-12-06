@@ -1,6 +1,6 @@
 # Rockpedia local-user lifecycle
 
-**Status:** Owner-approved identity boundary and BFF selection; remaining local onboarding/lifecycle policies require decisions before implementation.
+**Status:** Owner-approved identity boundary, BFF selection and initial Administrator bootstrap rule; remaining local onboarding/lifecycle policies require decisions before implementation.
 **Date:** 2026-12-05
 **Scope:** Rockpedia local application users, identity mapping, authorization and user-owned data.
 
@@ -38,11 +38,9 @@ The local database may use its own immutable user ID. Ratings and collection ent
 6. If none exists, apply the approved local onboarding policy: automatic provisioning, invitation/approval, or disabled provisioning.
 7. Record provisioning/denial as an auditable event. Never store tokens or full raw claim payloads.
 
-### Recommendation
+### Owner-approved default
 
-For a public Rockpedia catalog with user ratings and private collections, recommend automatic local provisioning after Auth-Gateway has authorized the Rockpedia client. New users receive only the ordinary User role and Active status.
-
-This is not an owner-approved product decision. If Rockpedia is private or moderated, explicitly choose invitation or approval. Auth-Gateway client access and Rockpedia local onboarding are separate gates; neither implies the other.
+After Auth-Gateway has authenticated the person and authorized the RockPedia client, RockPedia automatically provisions a local profile for a previously unseen validated `(iss, sub)` identity. New accounts receive the `User` role and `Active` local status, except for the configured first-Administrator bootstrap described below. Auth-Gateway client access and RockPedia local provisioning remain separate gates; neither implies the other.
 
 ### Concurrency and retries
 
@@ -71,21 +69,31 @@ Local suspension is independent: a Rockpedia administrator may suspend a profile
 
 ## 5. Roles and permissions
 
-- New local users receive only the ordinary User role.
-- Admin is a Rockpedia-local privilege. Never infer it from Auth-Gateway roles, provider groups, email domain, display name or client scopes.
-- Only an already-authorized Rockpedia administrator or a separately approved one-time bootstrap may grant Admin.
-- Role changes must be server-side, authorized, audited and concurrency-safe.
-- Prevent removal/demotion of the last active administrator unless another administrator is first established through an approved recovery procedure.
-- Hiding UI actions is not authorization; the API is the security boundary.
+- RockPedia has three effective access roles: `Admin`, `User` and `Visitor`.
+- `Admin` and `User` are local roles assigned to authenticated local profiles. `Visitor` is the anonymous, read-only access role; it has no local profile or persisted role assignment.
+- New authenticated users receive `User`, except when the initial Administrator bootstrap applies.
+- RockPedia roles are local privileges. Never infer them from Auth-Gateway roles, provider groups, email domain, display name or client scopes.
+- Role changes are server-side and authorized. Hiding UI actions is not authorization; the API is the security boundary.
 
-### Initial administrator bootstrap
+### Initial administrator bootstrap — owner-approved
 
-The local first-administrator bootstrap is distinct from Auth-Gateway's bootstrap and ordinary user provisioning.
+The first RockPedia Administrator is identified by one configured email address:
 
-The current target-architecture example uses an email as a bootstrap locator. Email equality alone must never grant Admin. Any bootstrap must prove a validated Auth-Gateway identity and use a separate protected, one-time operational authorization mechanism. It must be atomic, auditable, concurrency-safe and permanently closed after success. No bootstrap secret/proof may be shipped in Blazor WebAssembly configuration.
+```json
+{
+  "Bootstrap": {
+    "AdminEmail": "admin@example.com"
+  }
+}
+```
 
-The exact mechanism and operator procedure remain open. Do not implement email-only elevation.
+During initial local-user provisioning, if no RockPedia Administrator exists and the validated Auth-Gateway identity carries the configured email address, RockPedia assigns that local profile the `Admin` role. All other newly provisioned authenticated profiles receive `User`.
 
+The email is only the bootstrap selector; authentication and identity mapping still rely on the validated Auth-Gateway result and exact `(iss, sub)` pair. Do not link or merge existing local accounts by email. Do not accept a client-supplied role. After the first Administrator is established, ordinary sign-ins use the existing local role and do not promote users based on email.
+
+Anonymous visitors have effective `Visitor` access and are not provisioned as local users.
+
+This is a RockPedia-local bootstrap setting. It does not change Auth-Gateway's identity, OIDC, client-access or BFF contracts.
 ## 6. Profile claims and synchronization
 
 Treat claims as data from a validated issuer, not authorization instructions.

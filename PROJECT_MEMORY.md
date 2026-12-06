@@ -60,7 +60,7 @@ Accepted V1 modeling consequences:
 - SongCredit attaches directly to Song in V1 and does not distinguish alternate performances of the same Song.
 - A future Recording/versioning extension is deferred until live material, alternate takes, remixes or other distinct recorded performances become product scope.
 - Line-up is both a historical Artist formation and an editable initial template for creating Titles/Songs. Suggested People/Roles are not definitive credits and are never applied automatically.
-- A future Discography query/view can list Titles related to Artist, Person or Line-up; it can be a projection over relationships rather than a persisted entity.
+- Discography lists Titles related to Artist, Person or Line-up; Songbook lists Songs related to Artist, Person or Line-up. Both are query projections, not persisted entities.
 
 This decision and its consequences were documented on `foundation/architecture` in:
 - `docs/architecture/product-concept-assessment.md`
@@ -407,12 +407,12 @@ Owner-defined capability:
 
 Recommended V1 membership semantics (documented as proposed where not explicitly specified):
 - **Artist Songbook:** distinct canonical Songs that appear in any TitleFormat of a Title owned by that Artist, traversing Artist → Title → TitleFormat → TitleFormatSong → Song. The same Song appears once in the result even if it occurs in an Album and Single, multiple Formats or multiple Releases. The associated Titles/Artist context should remain visible. This does not claim authorship or ownership.
-- **Person Songbook:** distinct canonical Songs with at least one explicit SongCredit for that Person, exposing all credited Roles. A TitleCredit alone does not imply participation in every Song on the Title and therefore does not automatically add those Songs to Person Songbook.
+- **Person Songbook:** recommended semantics remain distinct canonical Songs with at least one explicit SongCredit for that Person, exposing all credited Roles. A TitleCredit alone would not imply participation in every Song on the Title. This specific membership rule remains pending owner confirmation.\n- **Line-up Songbook:** distinct canonical Songs appearing in any TitleFormat of Titles explicitly associated with the Line-up, traversing LineUp → TitleLineUp → Title → TitleFormatSong → Song. It is not the union of the Person Songbooks of LineUpMembers. Line-up membership does not automatically create TitleCredit or SongCredit.
 - Person Discography remains broader: distinct Titles reached through either TitleCredit or SongCredit.
 - Optional Person.ArtistId does not implicitly union the individual Artist Songbook into Person Songbook; Person and Artist remain distinct identities.
 - Songbook deduplicates canonical Song identities, not Track occurrences. Track occurrences and edition contexts remain visible as related details.
-- Artist and Person Songbook are separate Application Vertical Slices because their membership rules differ. Infrastructure uses focused server-side EF projections; do not materialize the whole catalog, add a generic Songbook repository, persist a Songbook table, or create a project solely for this capability.
-- Proposed endpoint shapes are `GET /api/artists/{artistId}/songbook` and `GET /api/people/{personId}/songbook`; routes/contracts, filters, sorting and paging are not approved and remain for API/UI design.
+- Artist, Person and Line-up Songbook are separate Application Vertical Slices because their membership rules differ. Infrastructure uses focused server-side EF projections; do not materialize the whole catalog, add a generic Songbook repository, persist a Songbook table, or create a project solely for this capability.\n- An explicit Title–Line-up association is required for both Line-up Discography and Line-up Songbook. Its cardinality and lifecycle remain open for domain closure before schema design.
+- Proposed endpoint shapes are `GET /api/artists/{artistId}/songbook`, `GET /api/people/{personId}/songbook` and `GET /api/line-ups/{lineUpId}/songbook`; routes/contracts, filters, sorting and paging are not approved and remain for API/UI design.
 
 ### Reference source check
 
@@ -442,3 +442,4 @@ No Auth-Gateway contract or identity behavior changed. Auth-Gateway memory was c
 ### CI follow-up after Songbook memory sync
 
 The exact branch head immediately before this final memory reconciliation was `001a11404195d42f31f1f7d657e1461660e7deee`; PR #4 remained Draft/open against `master`. Workflow run #47663604843 was running on that exact SHA, with both `dotnet-build` and `docker-build` in progress. No pass is claimed for the Songbook commits. The earlier successful #83 remains scoped to SHA `33f6630edd02b556f86f339af2c5a4269029b4bb` only. Recheck CI for the resulting memory commit before treating validation as complete.
+\n\n### Line-up Songbook clarification — 2026-12-06\n\nThe owner confirmed that Line-up must also have a Songbook query. Its membership is derived from canonical Songs in TitleFormats belonging to Titles explicitly associated with the Line-up. It must not be inferred from the union of member Persons' Songbooks, because Line-up membership does not establish participation in every Song. The explicit Title–Line-up association is required for both Line-up Discography and Line-up Songbook; cardinality and lifecycle remain open. This documentation-only change updates `docs/architecture/discography-and-songbook.md`, `docs/architecture/domain-model.md` and `docs/architecture/product-workflows.md`. No entity, schema, migration, endpoint, UI or implementation was created. Person Songbook's TitleCredit-vs-SongCredit inclusion rule remains unresolved.\n

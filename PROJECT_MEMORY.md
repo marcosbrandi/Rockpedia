@@ -1,3 +1,21 @@
+## Owner approval — Artist and Person aliases (2026-12-06)
+
+The owner approved all three alias capabilities:
+- Artist aliases cover former names, abbreviations and spelling variants.
+- Person aliases cover stage names, pseudonyms and spelling/name variants.
+- Catalog search resolves canonical names and aliases to the existing canonical Artist or Person; aliases never create separate identities or duplicate records.
+
+Artist and Person aliases remain scoped to their respective identity types. Artist.Name remains the public/catalog name for a solo Artist and is not automatically copied to the linked Person's aliases, although a stage name may also be a Person alias when genuinely used as that person's alternate name. A source-specific printed credit name remains provenance and is not automatically an alias.
+
+Alias storage shape, categories, temporal metadata, normalization, uniqueness/collision handling and administration UX remain open. Ambiguous alias matches must be shown as candidates, not silently merged or arbitrarily resolved. This is domain behavior only: no schema, EF mapping, migration, endpoint, API or UI was authorized.
+
+The decision is documented in:
+- docs/architecture/artist-membership-and-credits.md
+- docs/architecture/domain-closure-proposal.md
+- docs/architecture/product-workflows.md
+
+No shared Auth-Gateway identity/OIDC/BFF/session contract is affected; no Auth-Gateway update is required. No reference repository was modified.
+
 ## Consolidated community and user-contribution model (2026-12-06)
 
 Added a consolidated conceptual recommendation to docs/architecture/domain-closure-proposal.md (documentation only; no schema approval or implementation):

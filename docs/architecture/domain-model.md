@@ -252,7 +252,8 @@ The product includes two complementary read-only catalog views: **Discography** 
 - Person Discography: distinct Titles reached through either TitleCredit or SongCredit.
 - Line-up Discography: distinct Titles through the explicit TitleLineUp relationship.
 - Artist Songbook: distinct Songs associated with any TitleFormat of the Artist's Titles.
-- Person Songbook: distinct Songs with an explicit SongCredit for that Person (recommended; pending owner confirmation).\n- Line-up Songbook: distinct Songs in TitleFormats of Titles explicitly associated through TitleLineUp.
+- Person Songbook: distinct Songs with an explicit SongCredit for that Person (recommended; pending owner confirmation).
+- Line-up Songbook: distinct Songs in TitleFormats of Titles explicitly associated through TitleLineUp.
 
 TitleCredit does not automatically add every Song on that Title to a Person's Songbook. The Person's Title may appear in Person Discography through TitleCredit, while only explicitly SongCredited Songs appear in Person Songbook. The optional Person.ArtistId link also does not implicitly union an individual's Artist Songbook into their Person Songbook.
 

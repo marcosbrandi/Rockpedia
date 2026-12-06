@@ -35,6 +35,7 @@ The Aspire AppHost and Dockerfiles are an initial development scaffold. GitHub A
 - `docs/architecture`: target architecture, domain model and contracts.
 - `docs/architecture/reference-project-assessment.md`: source inventory and assessment of the owner-supplied reference projects. 
 - `docs/architecture/title-format-song-model.md`: format-specific Song membership and the distinction between TitleFormatSong and edition-specific Release Tracks.
+- `docs/architecture/genre-classification.md`: optional, multi-valued controlled Genre tags for Titles; Song tagging remains an open decision.
 - `docs/architecture/discography-and-songbook.md`: Discography and Songbook query semantics for Artists, People and Line-ups.
 - `docs/architecture/intelligent-catalog-ingestion.md`: owner-approved future direction for criteria-driven intelligent ingestion. Its implementation is explicitly deferred until the domain, database, UI and conventional CRUD application are complete and operational.
 - `docs/decisions`: accepted and proposed architecture decisions.

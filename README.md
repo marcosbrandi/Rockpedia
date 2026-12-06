@@ -32,6 +32,7 @@ The Aspire AppHost and Dockerfiles are an initial development scaffold. GitHub A
 - `src/Rockpedia.Shared.Models`: shared model types.
 - `src/Rockpedia.Shared.UI`: reusable Razor components.
 - `docs/architecture`: target architecture, domain model and contracts.
+- `docs/architecture/reference-project-assessment.md`: source inventory of the owner-supplied reference projects.
 - `docs/decisions`: accepted and proposed architecture decisions.
 - `docs/development`: development workflows.
 

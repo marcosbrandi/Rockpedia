@@ -59,7 +59,9 @@ Genre tags are usable as search facets and ranking filters, with direct and cont
 
 A Song query may expose both direct SongGenre and Title-context Genre filters. The UI and query contract must label these separately; do not silently combine them into one ambiguous Genre filter.
 
-Selecting multiple Genres can use OR (any selected tag) or AND (all selected tags); default behavior remains open. Genre filters can be combined with ranking, with selected filters preserved in drill-down.
+Selecting multiple Genres supports both modes: **OR** matches records with any selected tag, while **AND** matches records with every selected tag. **OR is the default**; users may explicitly switch to AND. With one selected Genre, both modes are equivalent. With no selected Genre, no Genre predicate is applied. The selected mode must be preserved in query/navigation state, pagination and drill-down.
+
+The mode applies within one classification dimension. If a query activates multiple distinct Genre dimensions (for example, direct SongGenre plus contextual TitleGenre), those dimensions combine with AND: the Song must satisfy each active dimension, while each dimension applies its own OR/AND selection mode. Direct Song classification and Title-context classification remain separate. Genre filters can be combined with ranking, with selected filters preserved in drill-down.
 
 See [Catalog search, Genre filters and rankings](catalog-search-and-rankings.md) for the query and Dashboard Top 10 proposal.
 
@@ -68,7 +70,7 @@ See [Catalog search, Genre filters and rankings](catalog-search-and-rankings.md)
 - Do not add Artist-level Genre tagging based on this decision; that is a separate product question.
 - Do not use a polymorphic `TargetType + TargetId` join for genre assignments. Explicit TitleGenre and SongGenre relationships preserve relational integrity.
 - Genre tags are catalog metadata, not evidence/provenance records. If editorial confidence or conflicting classifications need to be tracked, that belongs to the separately designed Source/Evidence model.
-- Whether multiple selected Genres use OR or AND semantics is a query/UI decision, not part of this domain approval.
+- The OR-default/AND-alternative behavior for multiple selected Genres is owner-approved query behavior; the exact control presentation remains a UI design detail.
 - V1 Song tags classify the canonical Song, not an individual recording or performance. The current studio-only model has no Recording entity. If alternate recordings, remixes, acoustic versions or other distinct performances later require different classifications, revisit the classification target alongside the deferred Recording/version model.
 
 ## Reference-project lineage

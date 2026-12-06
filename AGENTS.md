@@ -46,6 +46,15 @@ The owner supplied reference repositories whose existing concepts and implementa
 - Do not merge, rebase, cherry-pick, reset, force-push, retarget, close or delete branches/PRs without explicit authorization.
 - Do not introduce production migrations or deploy without explicit authorization.
 
+## Mandatory UI standard — MudBlazor and dashboard home
+
+- MudBlazor is the standard component library for RockPedia pages, layouts, navigation, forms, tables, dialogs and dashboard visualizations wherever suitable components exist.
+- The home page is an expandable, filterable statistics dashboard over the catalog, not a static landing page. Indicators must support drill-down to the underlying records.
+- Design the dashboard for incremental extension: new indicators and supported filter dimensions should not require restructuring the page or unrelated indicators.
+- Define concrete indicators, filter dimensions, expansion behavior and preference persistence only after the domain, query capabilities and UI workflows are sufficiently defined.
+- Dashboard aggregation belongs in purpose-built server-side query/read models and database queries; never download the full catalog to compute statistics in the browser.
+- Preserve the project-wide JavaScript restriction and use MudBlazor/Blazor capabilities without custom JavaScript unless an explicit exception is approved.
+
 ## Mandatory architecture style — Clean Architecture + Vertical Slices
 
 All RockPedia solution and feature work must follow **Clean Architecture + Vertical Slices** together. This is a project-wide architectural constraint, not an optional pattern.

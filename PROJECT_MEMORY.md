@@ -1,3 +1,28 @@
+## Owner clarification — public community comments (2026-12-06)
+
+The owner approved a public user-comment capability, separate from numeric Ratings and private collection observations:
+- A registered ordinary user may add a personal/public comment about a specific Artist, canonical Title or canonical Song.
+- Each Artist, Title and Song detail has its own associated comments list.
+- Comments do not modify shared canonical catalog data, create/change a numeric vote, contribute to averages/Top 10 rankings, or imply a collection entry.
+- Comment author identity is derived server-side from the authenticated local user mapped from `(iss, sub)`; clients cannot choose another author.
+- This is user-generated community content and does not change the Administrator-only shared catalog CRUD or research-policy boundary.
+- Private CollectionEntry Observations/Comments remain a separate owner-only field and must never be exposed as public community comments.
+
+Still open: one-versus-many comments per user/item, author edit/delete lifecycle, text length/formatting, ordering/pagination/rate limits, reporting/moderation/removal authority, account deletion/disable behavior, retention/audit and exact FK-backed persistence shape. No implementation, entity, migration, endpoint, API contract or UI was created.
+
+Reference comparison rechecked for this decision:
+- Legacy Rockpedia `Rating.cs` (blob `ac814e597ebab53870dce90ac148b1e6d9797c9c`) has a nullable `Review` field attached to a Release-based Rating. This is useful prior art only; the target deliberately separates comments from ratings and attaches them to Artist/Title/Song.
+- RockCatalog's current model is a musician/calendar research domain and provides no relevant public catalog-comment model.
+- RockLib-V1, RockLibNew and RockLibV2 provide no applicable Artist/Title/Song community-comment model in the inspected source.
+- Auth-Gateway remains the identity authority; RockPedia derives local author/permission context. This capability does not alter OIDC, BFF, session, token, issuer or consumer contracts, so no Auth-Gateway documentation update is required.
+
+Documentation updated on `foundation/architecture`:
+- `docs/architecture/product-concept-assessment.md`
+- `docs/architecture/product-workflows.md`
+- `docs/architecture/ratings-and-collection-proposal.md`
+- `docs/architecture/domain-closure-proposal.md`
+- `PROJECT_MEMORY.md`
+
 # RockPedia — Persistent Project Memory
 
 ## Owner-confirmed authorization and research-policy boundary — 2026-12-06

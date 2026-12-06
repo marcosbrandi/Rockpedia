@@ -1175,3 +1175,33 @@ The owner confirmed the Person Songbook rule:
 This distinguishes general participation in a Title from documented song-specific participation. It closes the domain/query semantics only; no schema, EF mappings, migrations, endpoint, query implementation or UI was authorized. No shared Auth-Gateway identity/OIDC/BFF/session contract is affected; no Auth-Gateway update is required.
 
 Reference comparison revalidated: RockCatalog's `PersonRole` (`master`, blob `6c2effd023026aede4809b846fa11dd7076e7809`) is a global Person attribute and does not implement RockPedia's Title/Song credit semantics. Its membership entity (`master`, blob `f0b64dc7fe8e0a8eadf95f805a0979cbf25a1094`) is also simpler and atemporal. Legacy Rockpedia has no TitleCredit/SongCredit model at the inspected master ref; no implementation was copied from it.
+
+
+## Owner decision — optional manual references and future Agent provenance (2026-12-06)
+
+The owner clarified how bibliographic references and Evidence should be populated:
+- Manual catalog CRUD must not require Sources or Evidence. Administrators may create or edit facts first and add references later.
+- References remain optional on Artist, Person, Title and Song records; when present, they are displayed in a dedicated References tab/list.
+- Future intelligent catalog ingestion should research and populate Source and claim-specific Evidence records alongside the proposed factual data.
+- Agent-produced data and references remain a reviewable proposal. Explicit Administrator approval is required before canonical records or their references are promoted; the Agent must not write canonical records directly.
+- The intelligent-ingestion phase remains deferred until the domain, database, UI and conventional CRUD application are complete and operational. This decision does not authorize Agent infrastructure or ingestion implementation now.
+- Keep Source (reusable bibliographic resource) distinct from Evidence (specific claim/observation and its relation to a typed catalog assertion). Entity-level References lists do not replace assertion-specific Evidence.
+
+## Owner decision — tabbed catalog detail pages and linked relationships (2026-12-06)
+
+The owner defined the following detail-page information architecture:
+- Artist: Info; Line-up; People / Roles; Titles (filter/sort); Songbook (filter/sort); References.
+- Person: Info; Artists; Titles (Person Discography); Songbook; References.
+- Title: Info; Songs; optional Line-up; Credits; Releases / Formats; References.
+- Song: Info; Titles where it appears; Credits; References.
+- Info is the primary CRUD form. Shared catalog CRUD remains Administrator-only; other users browse/read.
+- Artist/Person/Title canonical names shown as foreign-key relationships or related records on other pages must link to their own detail pages. Apply consistently across lists, tables, credits, memberships, search results and drill-downs; canonical Song links should follow the same navigation principle.
+- Titles and Songbooks on Artist/Person pages support filtering and sorting, with server-side pagination/querying rather than full-catalog browser loading.
+- Optional relationship tabs may be hidden when inapplicable or shown with a consistent empty state; exact visual treatment remains a UI design detail.
+
+Documentation-only decision recorded in:
+- docs/architecture/source-evidence-model.md
+- docs/architecture/product-workflows.md
+- This PROJECT_MEMORY.md
+
+No EF entities, mappings, schema, migrations, API contracts/endpoints, UI components or intelligent-ingestion infrastructure were created. This does not affect Auth-Gateway identity/OIDC/BFF/session contracts; Auth-Gateway memory was consulted and no update is required.

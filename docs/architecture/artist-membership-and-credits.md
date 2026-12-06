@@ -184,3 +184,20 @@ Before creating EF Core mappings:
 - Define source/evidence ownership and update/audit behavior.
 
 No schema, migration, seed data or application code is changed by this proposal.
+
+## 8. Owner-confirmed V1 credit and Line-up semantics (2026-12-06)
+
+**Status: Accepted by the product owner for the first-version domain boundary.**
+
+Two independent credit levels are required:
+
+1. **TitleCredit** — general participation by a Person/Role across a Title (for example, production or other album-level contribution).
+2. **SongCredit** — specific participation by a Person/Role on a canonical Song in the studio catalog (for example, vocals, guitar, bass, drums or keyboards for that song).
+
+A Person may have a TitleCredit, SongCredits, both or neither. TitleCredit is not automatically copied to every Song, and SongCredit does not automatically create a TitleCredit. A Person may have different Roles on different Songs. The complete Role vocabulary and required metadata remain to be defined.
+
+For V1, SongCredit attaches directly to Song; no Recording entity is introduced. It records the person's contribution to the studio-catalog song and does not attempt to distinguish multiple recorded performances of the same Song. Live recordings and other alternate-performance distinctions are deferred.
+
+A **Line-up** is an Artist formation with two purposes: historical lookup of the Artist's formations, and an initial template when creating a Title and its Songs. The template may suggest People and Roles. These suggestions are editable: remove people who did not participate, change Roles, or add guests/session contributors as appropriate. Line-up membership is not proof of participation in a Title or Song and never creates credits automatically.
+
+The relational implementation may use distinct TitleCredit and SongCredit associations even if both reuse a shared Role catalog. This section settles the conceptual boundaries, not final table names, Role taxonomy or EF mappings.

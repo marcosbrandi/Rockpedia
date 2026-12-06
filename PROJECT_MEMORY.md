@@ -316,3 +316,62 @@ The six documentation updates were verified on `foundation/architecture`. The fi
 The principal new proposal is to represent official membership through `LineUp` → `LineUpMember` (with contextual `LineUpMemberRole`), avoiding a duplicate direct ArtistMembership table unless the product needs membership independent of a known Line-up. A controlled `Role` catalog is referenced from contextual associations; RockCatalog's global PersonRole pattern is not copied. TitleCredit and SongCredit remain separate Person/Role relationships.
 
 Open owner decisions before schema design: direct ArtistMembership vs LineUpMember-only; Title–Line-up cardinality; membership/date precision; Role taxonomy and context applicability; Person biography fields; optional credit detail/credited-as; provenance; artist-level collaboration credits. No entities, EF mappings, migrations, endpoints or UI were created. Intelligent ingestion remains deferred until the complete CRUD application is operational.
+
+
+## Domain and architecture continuation — format-specific Songs and Clean Architecture (2026-12-06)
+
+The owner confirmed that the solution structure must use **Clean Architecture + Vertical Slices**. This is a mandatory, combined architectural constraint:
+- Clean Architecture governs dependency direction and boundaries (Domain, Application, Infrastructure, API and Web responsibilities).
+- Vertical Slices organize use cases by business capability inside the relevant projects.
+- Keep the project count small; do not create one project per feature/entity.
+- Use lightweight CQRS and direct handler invocation by default; avoid mandatory mediator/message bus and generic repository abstractions without a demonstrated need.
+- Keep business invariants out of UI-only validation and enforce relational rules in the application and persistence layers.
+
+This is already consistent with the accepted target in `docs/architecture/target-architecture.md`; the root `AGENTS.md` now makes it an explicit mandatory rule for future work.
+
+### Owner clarification — format-specific Song membership
+
+The owner clarified that a Song can belong to only one Format of a given Title, while the same canonical Song can appear in multiple Titles (for example, an Album and a Single). This supersedes the previous Title-wide `TitleSong` assumption.
+
+Recommended conceptual model (relational shape remains proposed until domain closure):
+- `Title` is the canonical catalog item and has one or more `TitleFormat` associations.
+- `Format` is the reusable medium definition (LP, CD, K7, SP, etc.); it is distinct from TitleType (Album, Single, EP, etc.).
+- `TitleFormatSong` declares that a canonical Song belongs to one specific TitleFormat.
+- `Release` represents a concrete edition of one TitleFormat.
+- `Track` records the actual occurrence and position of a valid TitleFormatSong on a concrete Release.
+- The persistence model must ensure a Track's Release and TitleFormatSong resolve to the same TitleFormat. A simple independent ReleaseId/SongId pair is not sufficient to guarantee this invariant.
+- Artist Discography lists canonical Titles; format and Release are detail/navigation levels, not duplicate Discography entries.
+- Person Discography traverses Song → TitleFormatSong → Title and returns distinct Titles.
+
+The legacy Rockpedia model was rechecked live: `TitleSong(TitleId, SongId, TrackNumber, Notes)` is Title-wide; `Release` combines TitleId, ReleaseType and Format; `Track(ReleaseId, SongId, TrackNumber, Notes)` is edition-specific. Preserve the distinction between catalog membership and edition track placement, but refine TitleSong to format-specific membership and keep TitleType, Format, TitleFormat and Release separate. RockCatalog has no discography entities; its relevance remains the future criteria-driven ingestion/research workflow.
+
+Detailed proposal: `docs/architecture/title-format-song-model.md`. Updated domain references:
+- `docs/architecture/domain-model.md`
+- `docs/architecture/title-release-song-recording.md`
+- `docs/architecture/domain-closure-proposal.md`
+- `docs/architecture/product-workflows.md`
+- `docs/architecture/reference-project-assessment.md` (section 6.9 clarifies the later ingestion sequencing decision)
+- `README.md`
+- `AGENTS.md`
+
+Open before database/schema design:
+1. Whether TitleFormatSong needs an optional default sequence or the default list should be derived from a Release.
+2. Whether the same Song can occur more than once in one TitleFormat.
+3. How to represent edition-exclusive bonus tracks that are not common to every Release of a TitleFormat.
+4. Whether every Release must inherit its Format from TitleFormat (recommended).
+5. Exact disc/side/track position and uniqueness rules.
+6. Format catalog representation (fixed enum vs controlled extensible catalog).
+
+### Delivery sequencing clarification retained
+
+The later owner clarification remains authoritative over the older wording in the RockCatalog assessment and older memory entries: intelligent catalog ingestion is a **future phase**, after domain closure, database/API architecture, UI, and conventional CRUD are implemented and operational. RockCatalog remains the principal conceptual reference for that future phase. No ingestion entities, migrations, endpoints, agents, queues, proposal stores or UI are to be introduced now. The section 6.9 addition to the reference assessment explicitly supersedes any contrary interpretation of section 6.8.
+
+### Closeout and live cross-project state
+
+Documentation-only work was performed on `foundation/architecture`; no application code, entities, EF mappings, migrations, endpoints, CRUD UI or ingestion infrastructure were created. No shared Auth-Gateway contract or identity behavior was changed.
+
+Live branch refs checked during this task:
+- RockPedia `foundation/architecture` was at `9d2bbcf4ed4012e8a74d44a5a7721fa998b7ce07` immediately before this memory update. PR #4 remains Draft/open; no merge or branch consolidation was performed.
+- RockPedia `master` and `main` remain at `59385ba709e2c174f0254b5de54997b30b2c2c23`; the three Copilot branches remain separate and unreconciled.
+- Auth-Gateway live `foundation/identity-architecture` head was `ea3e6c80eeb9a011cbe852404667917de5b9d030`; live `poc/openiddict-dotnet11` head was `1d302509c5e69659e1092ddd7f514bb27d3dec29`; `poc/openiddict-dotnet10` remains historical at `fa1a2ddefe979c9453bdb2b7ee101b95bbb4647a`. Auth-Gateway was consulted; no shared contract changed, so no Auth-Gateway write was required.
+- RockPedia workflow #62 passed on exact SHA `567151af6677c7726a5a4c60805b2007544f4a93`. This is earlier scaffold/build validation only and does not validate the later documentation commits. Recheck CI for the final memory commit before claiming validation.

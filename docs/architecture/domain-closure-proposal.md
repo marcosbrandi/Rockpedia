@@ -195,3 +195,16 @@ The owner-approved semantics for Person/Artist identity, Line-up, TitleCredit an
 - Artist-level collaboration credits.
 
 These are domain-design questions. No EF entities, mappings, migrations or UI are authorized by this proposal.
+
+
+## 14. Format-specific Song membership — owner clarification (2026-12-06)
+
+The owner clarified that a Song can belong to only one Format of a given Title, while the same canonical Song may be reused in other Titles (for example, an Album and a Single).
+
+This supersedes the earlier Title-wide `TitleSong` recommendation in the V1 model. The proposed relationship chain is:
+
+`Title → TitleFormat → TitleFormatSong → Song`
+
+A concrete `Release` belongs to one `TitleFormat`; its `Track` rows represent the actual Song occurrences and order for that edition. Track must only reference a Song that belongs to the same TitleFormat as its Release. This invariant must be enforced by persistence, not only by UI or endpoint validation.
+
+The detailed proposal is in [Title, Format, Song and Release tracklist model](title-format-song-model.md). The owner-defined membership behavior is accepted; the relational key strategy, optional default sequence, repeated-Song policy and edition-exclusive bonus-track behavior remain open before schema design. No entity, EF mapping, migration, endpoint or UI is created by this clarification.

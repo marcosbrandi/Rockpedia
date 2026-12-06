@@ -567,6 +567,19 @@ All application lists that present catalog or user-facing records must follow th
 
 Implement this standard using an appropriate MudBlazor table/data-grid expansion pattern, confirming the exact component API and responsive behavior during UI implementation. A modal is not the primary entity-detail surface. Lists where expansion is technically or semantically inapplicable must provide a consistent, documented exception rather than silently adopting a different interaction.
 
+### Multi-select filters and Tag Box controls
+
+Filters may use a **Tag Box / multi-select control** when the field supports selecting more than one value. This is an available standard filter presentation, not a requirement to use it for every field.
+
+- Use it for suitable controlled vocabularies and other fields whose query semantics genuinely support multiple selected values (for example, Genre, where applicable).
+- Display selected values as removable tags/chips; allow searching the available options, selecting multiple values without closing the control after each selection, and clearing all selections.
+- The control's option source and selection cardinality must reflect the field's actual domain/query contract. Do not imply that a single-valued relationship or attribute accepts multiple values merely because the UI control can.
+- Apply filtering through server-side queries and preserve the selected values, filter mode, sorting and pagination context through list navigation and drill-down.
+- Define how multiple selected values combine according to each field's meaning. For Genre, retain the already approved behavior: OR is the default and AND is an explicit alternative. Do not assume that Genre's OR/AND rule automatically applies to every other multi-select field.
+- Use MudBlazor's suitable multi-selection/tag presentation where available; confirm the exact component and responsive behavior during UI implementation. No custom JavaScript is required or implied.
+
+This pattern is optional per filter field and does not alter domain cardinality, catalog relationships or authorization.
+
 ### Cross-entity navigation
 
 Whenever an Artist, Person or Title is displayed as a foreign-key relationship or related record on another page, its canonical name must link to its own detail page. Apply this consistently in tables, lists, search results, credits, memberships, selectors where navigation is appropriate, and drill-down views. The same principle should apply to canonical Song links. Do not render a navigable canonical relationship as inert plain text.

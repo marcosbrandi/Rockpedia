@@ -315,7 +315,7 @@ A persistent Title–Line-up relationship is still an open decision needed to su
 ### 6.5 Discography queries
 
 - Artist Discography lists Titles by the Artist's primary relationship.
-- Person Discography returns distinct Titles from both TitleCredit and SongCredit relationships through TitleSong.
+- Person Discography returns distinct Titles from TitleCredit and SongCredit relationships through Song → TitleFormatSong → Title.
 - Line-up Discography requires an explicit Title–Line-up relationship; its cardinality is not yet decided.
 
 These workflows describe the intended domain behavior. They do not imply that Person CRUD, Line-up CRUD, credit CRUD or their persistence has been implemented.
@@ -334,3 +334,15 @@ The target navigation is therefore:
 - Person Discography follows TitleCredit and SongCredit through Song → TitleFormatSong → Title and returns distinct Titles.
 
 The previous Title-wide `TitleSong` relationship is superseded by the proposed `TitleFormatSong` relationship. This is a domain-model refinement, not an application implementation. See [Title, Format, Song and Release tracklist model](title-format-song-model.md). No default sequence is recommended on TitleFormatSong in V1; Release Tracks define order. The same Song may have multiple Track occurrences on one Release if the edition repeats it. Exact track-position constraints remain open before schema design.
+
+
+## 9. Songbook queries
+
+Songbook is a distinct catalog read view alongside Discography:
+- **Artist Songbook** lists distinct canonical Songs appearing in any TitleFormat of the Artist's Titles.
+- **Person Songbook** lists distinct canonical Songs for which the Person has an explicit SongCredit, including the credited Roles.
+- A Song is listed once even when it appears in multiple Titles, Formats or Releases; its Title/Artist appearances are shown as context.
+- A TitleCredit alone does not add every Song from that Title to the Person Songbook. It remains sufficient for Person Discography.
+- The optional Person.ArtistId link does not automatically union the individual Artist Songbook into the Person Songbook.
+
+These definitions are query semantics, not new persisted entities. See [Discography and Songbook](discography-and-songbook.md) for the detailed read-model and Vertical Slice proposal. Exact filtering, sorting, paging and response contracts remain part of later UI/API design.

@@ -76,7 +76,7 @@ Remaining open: exact Role taxonomy and required fields, detailed membership his
 
 ## Owner-supplied reference repositories — mandatory source review
 
-The owner supplied `RockLib-V1`, `RockLibNew`, `RockLibV2`, legacy `Rockpedia` and `AI-Gateway` as source/reference projects. Before designing or extending Rockpedia, inspect the relevant existing code, models, EF mappings/migrations, workflows and docs; do not treat the work as greenfield. Root `AGENTS.md` makes this mandatory, and `docs/architecture/reference-project-assessment.md` records the initial inspection (not an exhaustive audit).
+The owner supplied `RockLib-V1`, `RockLibNew`, `RockLibV2`, legacy `Rockpedia`, `RockCatalog` and `AI-Gateway` as source/reference projects. Before designing or extending Rockpedia, inspect the relevant existing code, models, EF mappings/migrations, workflows and docs; do not treat the work as greenfield. Root `AGENTS.md` makes this mandatory, and `docs/architecture/reference-project-assessment.md` records the initial inspection (not an exhaustive audit).
 
 Initial findings recorded on 2026-12-06:
 - Legacy Rockpedia already contains Artist, Title, Song, TitleSong, Release, Track, Rating and UserCollection models plus EF mappings/migration. Its Release combines ReleaseType and Format; its TitleSong and Track both store track numbering for different levels; Rating and UserCollection target Release. These are source facts, not all accepted V1 decisions.

@@ -1,3 +1,20 @@
+## Community comments and catalog information reports — design continuation (2026-12-06)
+
+The owner-approved capabilities are distinct:
+- Public user-authored comments on Artist, Title and Song; one current comment per author/item; author edit/delete; comment reporting and Administrator moderation; maximum text length, ordering and pagination.
+- Catalog information reports submitted by registered users to alert Administrators that a shared encyclopedia record may be incorrect. Administrators decide whether a correction is warranted and perform any catalog change. Reports never directly mutate catalog records.
+- Reporting an inappropriate comment and reporting potentially incorrect encyclopedia information are different report purposes and must remain distinguishable.
+
+A documentation-only relational design proposal was added:
+- `docs/architecture/community-comments-and-catalog-reports.md`
+- Recommended `CommunityComment`: one table with nullable typed ArtistId/TitleId/SongId FKs, a CHECK requiring exactly one target, and three partial unique indexes for one current comment per author/target.
+- Recommended `CommentReport`: FK to CommunityComment, reporter FK, reason/details and review lifecycle.
+- Recommended `CatalogInformationReport`: typed nullable FKs to reportable catalog records (initially Artist/Person/Title/Song), CHECK requiring exactly one target, reporter FK, explanation, optional suggested correction and supporting URL; a structured Source FK can follow when Source is closed.
+- Recommend preserving review/moderation history with typed FK-backed action records rather than generic `TargetType + TargetId`.
+- These persistence and lifecycle shapes are recommendations, not owner-approved schema. Exact payloads, report states, duplicate policy, user-visible tracking, notifications, moderation/deletion semantics, rate limits, audit/retention and EF/PostgreSQL implementation details remain open.
+- No schema, EF entity/mapping, migration, endpoint, API contract, UI, notification or moderation infrastructure was created.
+- Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; no Auth-Gateway update is required.
+
 ## Owner clarification — incorrect encyclopedia information reports (2026-12-06)
 
 - Registered ordinary users must be able to alert Administrators that information in a shared encyclopedia record may be incorrect.

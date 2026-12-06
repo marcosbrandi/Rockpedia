@@ -266,8 +266,8 @@ The previous Title-wide `TitleSong` association is therefore insufficient. The r
 - `Release`: belongs to one TitleFormat and represents a concrete edition/publication.
 - `Track`: records the actual occurrence and position of a TitleFormatSong on a concrete Release.
 
-This retains the accepted studio-only V1 boundary and does not reintroduce Recording. The exact relational key strategy must enforce that a Track's Release and TitleFormatSong belong to the same TitleFormat.
+This retains the accepted studio-only V1 boundary and does not reintroduce Recording. The relational model must enforce both that a Song belongs to only one Format per Title (unique Title + Song) and that a Track's Release and TitleFormatSong belong to the same TitleFormat.
 
 The detailed conceptual model, including default ordering and edition-exclusive bonus-track questions, is in [Title, Format, Song and Release tracklist model](title-format-song-model.md).
 
-The format-specific membership rule is owner-defined. The proposed entity names/keys, default sequence, repeated-Song policy and edition-specific bonus-track policy remain subject to domain closure before schema design. No entities, mappings, migrations or application behavior are implemented by this documentation update.
+The format-specific membership rule and its Title + Song uniqueness are owner-defined. The recommended V1 shape has no default sequence on TitleFormatSong; ordering belongs to concrete Release Tracks. A TitleFormatSong association means the Song occurs in at least one Release of that format, not necessarily every edition, so edition-exclusive bonus tracks are represented only by Track rows on the Releases that contain them. Exact composite keys and track-position constraints remain to be finalized before schema design. No entities, mappings, migrations or application behavior are implemented by this documentation update.

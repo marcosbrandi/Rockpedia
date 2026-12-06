@@ -21,7 +21,7 @@ The legacy Rockpedia model contains a useful distinction between Title-level Son
 | Track | A Song's occurrence and position on a specific Release | Joins Release and the corresponding TitleFormatSong; carries edition-specific ordering and notes |
 | TitleRating (conceptual) | A user's 1–5 vote for an eligible Title (Album, Single or EP) | **Owner-approved:** canonical Title; one current vote per `(ApplicationUserId, TitleId)`, independent of Format and Release edition |
 | SongRating (conceptual) | A user's 1–5 vote for a canonical Song in the V1 studio catalog | **Owner-approved:** canonical Song; one current vote per `(ApplicationUserId, SongId)`, independent of every Title, TitleFormat or Release appearance |
-| UserCollection / CollectionEntry | A user's personal selection of eligible Artist-associated catalog Titles (Album, Single, EP, etc.) | Owner-approved user-scoped CRUD; target is canonical Title, not Release. One entry per user per eligible Title remains proposed |
+| UserCollection / CollectionEntry | A user's personal selection of eligible Artist-associated catalog Titles (Album, Single, EP, etc.) | Owner-approved user-scoped CRUD; target is canonical Title, not Release; each entry has optional user-authored Observations/Comments text maintained through Update. One entry per user per eligible Title remains proposed |
 
 | ApplicationUser | Rockpedia-local profile and authorization identity | Maps to a stable subject issued by Auth-Gateway |
 
@@ -195,7 +195,7 @@ The model must not introduce a generic polymorphic EntityType + EntityId foreign
 - Song ratings target canonical Song in the V1 studio catalog; one current vote per `(ApplicationUserId, SongId)` is owner-approved. A Song appearing in multiple Titles, Formats or Releases still has one rating identity. Title and Song ratings are independent.
 - Collection selection targets canonical Title and is not restricted to Albums; eligible Artist-associated TitleTypes include Album, Single and EP at minimum.
 - Authenticated users have CRUD permissions over their own collection entries only. Collection operations must not grant write access to shared catalog entities; ownership is derived server-side from the validated principal.
-- The collection-entry user-maintained fields and their validation rules remain to be defined.
+- Each personal CollectionEntry includes an optional user-authored free-text Observations/Comments field. The user maintains it through Update; it is scoped to that user's entry and cannot modify the shared Title or another user's data. Maximum length and other validation constraints remain open.
 - Only administrators may create, edit or delete encyclopedia data. A registered user may manage only their own ratings and collection.
 - User identity and ownership are derived server-side from the validated Auth-Gateway subject and local profile, never trusted from a client-supplied UserId.
 - Deleting catalog records must not accidentally delete or orphan user ratings/collection entries or historical credits/memberships.

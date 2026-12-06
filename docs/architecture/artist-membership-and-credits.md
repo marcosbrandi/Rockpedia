@@ -236,7 +236,7 @@ These references are source lineage, not a mandate to preserve their limitations
 | PC-01 | Exact Person biographical fields and date precision | BirthName required; add only useful optional facts with explicit precision | Open |
 | PC-02 | Is Person.ArtistId one-to-one? | Enforce unique nullable FK | Proposed |
 | PC-03 | Does LineUpMember replace a direct ArtistMembership table? | Yes for V1; derive membership through Line-up | Proposed |
-| PC-04 | Line-up and membership date semantics | Separate LineUp overall period from each LineUpMember period; support partial dates and unknown endpoints as in section 2 | Proposed; owner confirmation pending |
+| PC-04 | Line-up and membership date semantics | Separate LineUp overall period from each LineUpMember period; support partial dates and unknown endpoints as in section 2 | **Owner-approved 2026-12-06** |
 | PC-05 | Title–Line-up cardinality and Song scope | Many-to-many TitleLineUp plus explicit TitleLineUpSong → TitleFormatSong attribution | Proposed; owner confirmation pending |
 | PC-06 | Initial Role catalog and categories | Start with the contextual starter vocabulary in section 3; extend only for documented catalog needs | Proposed; owner confirmation pending |
 | PC-07 | Role applicability per context | A Role may be shared across contexts only where explicitly allowed; reject invalid combinations | Proposed; exact mapping deferred to schema/application design |

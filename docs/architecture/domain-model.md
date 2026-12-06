@@ -201,3 +201,18 @@ Do not silently add a full Recording entity, detailed pressing/medium inventory,
 The lifecycle of the Rockpedia-local ApplicationUser, including first-login provisioning, local status, role assignment, suspension/reactivation, account closure, identity reassociation, user-data ownership and session interaction, is specified in [Rockpedia Local-User Lifecycle](local-user-lifecycle.md).
 
 That document is a proposed policy and does not approve schema or implementation. The local identity remains keyed by the validated Auth-Gateway issuer and subject; email is not an identity key.
+
+## 13. Owner-confirmed first-version studio catalog scope (2026-12-06)
+
+**Accepted by the product owner.** This section supersedes earlier open/proposed alternatives in this document where they conflict with the approved first-version scope.
+
+- Rockpedia V1 is an encyclopedia of Artists and their studio-recorded works.
+- Studio Albums, Singles, EPs and other explicitly supported studio TitleTypes are in scope. Live recordings and live releases are deferred to a possible future version.
+- No independent `Recording` entity is introduced in V1.
+- `Song` is the canonical song identity for the studio catalog.
+- `Track` links a `Song` to a concrete `Release` and carries edition-specific ordering/metadata.
+- `SongCredit` links a `Person` and `Role` directly to a canonical `Song` for V1. It describes the person's contribution to that studio song, with the known limitation that V1 does not distinguish alternate performances/recordings of the same Song.
+- `TitleCredit` remains a separate relationship for general participation in a Title. Neither credit level is inferred automatically from the other.
+- A future Recording/versioning extension may be introduced if the catalog later includes live material, alternate takes, remixes, re-recordings or other distinct recorded performances.
+
+This approval does not finalize the complete Role taxonomy, multi-Artist collaboration rules, rating policy, genre taxonomy, date precision or deletion/archive policy. It authorizes domain documentation only; it does not create entities, migrations, endpoints or UI.

@@ -131,3 +131,10 @@ This approval settles the first-version studio-only boundary and the non-use of 
 ## User feedback and correction reports
 
 Registered users may submit public community comments and alert Administrators about potentially incorrect encyclopedia information. These are distinct capabilities: comments are public user content, comment reports concern inappropriate comments, and catalog information reports request administrative review of a shared record. None grants ordinary users catalog-edit permissions. See [Community Comments and Catalog Reports](community-comments-and-catalog-reports.md) for the proposed relational design; it is not implementation authorization.
+
+
+## 11. Owner clarification — curated studio Songbook catalog (2026-12-06)
+
+The owner clarified that the first-version catalog is not intended to enumerate every title or edition ever made available by an Artist. Its purpose is to include the studio works that make sense to represent and complete the Artist's studio Songbook. Album, Single, EP and other supported studio TitleTypes remain within the studio-only baseline, but catalog inclusion is selective rather than an exhaustive commercial-release inventory. Compilation/Greatest Hits inclusion criteria remain open; such a Title should not be added solely to mirror every marketed collection, though it may be relevant where it contributes meaningful studio-song coverage otherwise missing.
+
+For Line-up attribution, each Title may have zero or one Line-up. All Songs belonging to that Title are included in that Line-up's Songbook; no per-Song Line-up mapping is required. A Title without a Line-up remains valid.

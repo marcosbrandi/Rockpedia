@@ -1,6 +1,6 @@
 # Catalog search, genre filters and rankings
 
-**Status:** Genre-based catalog queries and the three Dashboard Top 10 lists are owner-requested capabilities. The owner has approved arithmetic average of assigned ratings as the ranking criterion for Artists, Titles and Songs, requires the contributing vote count to be displayed, and approved multi-Genre OR/AND semantics with OR as the default. The owner has also approved a configurable minimum-vote policy based on both registered RockPedia users and the global volume of current Title and Song votes, plus an unsaved-settings Top 10 preview in the administrative Rankings Settings page. Exact tier values and tie-breaking remain open. This is a domain/query design proposal, not implementation authorization.
+**Status:** Genre-based catalog queries and the three Dashboard Top 10 lists are owner-requested capabilities. The owner has approved arithmetic average of assigned ratings as the ranking criterion for Artists, Titles and Songs, requires the contributing vote count to be displayed, and approved multi-Genre OR/AND semantics with OR as the default. The owner has also approved a configurable minimum-vote policy based on both registered RockPedia users and the global volume of current Title and Song votes, plus an unsaved-settings Top 10 preview in the administrative Rankings Settings page. Exact initial tier values remain open; the deterministic tie-break order is owner-approved. This is a domain/query design proposal, not implementation authorization.
 
 ## 1. Catalog queries and rankings
 
@@ -142,6 +142,48 @@ The owner approved the following ordering for all three Top 10 rankings:
 
 Apply the same order in public rankings, administrative previews and saved-versus-proposed comparisons. The exact database collation/comparison implementation must be chosen and verified for PostgreSQL during query design; the semantic requirement is case-insensitive ascending name order. No additional score weighting or confidence adjustment is implied.
 
-## 10. Implementation boundary
+
+## 11. Administrator-facing explanation for Rankings Settings
+
+The **Administration → Settings → Rankings** page must include the following explanatory content near the tier editor. It is approved user-facing guidance, not merely internal documentation.
+
+### How ranking eligibility works
+
+The Top 10 rankings for Artists, Titles and Songs use minimum participation requirements so that a small number of votes does not produce a misleading ranking. Administrators configure these requirements globally for all three rankings.
+
+### Community indicators
+
+The system considers two independent indicators:
+
+- **Registered users:** the total number of accounts registered in RockPedia.
+- **Global votes:** the total number of current ratings recorded for canonical Titles and Songs.
+
+Each current rating counts once. Changing an existing rating does not create an additional vote. Rating-history events, comments, reports and personal collection entries are not included. The user count is local to RockPedia; it does not include every identity registered in Auth-Gateway.
+
+### Configure the tiers
+
+Each ordered tier defines three values:
+
+- **Minimum registered users:** the minimum RockPedia user population required for the tier.
+- **Minimum global votes:** the minimum current Title and Song ratings required for the tier.
+- **Minimum votes per item:** the number of contributing votes an individual ranked item must have to qualify.
+
+Both community thresholds must be reached. The system automatically selects the highest tier for which both thresholds are satisfied. The per-item minimum from that tier is then applied to each candidate. Tier values should increase progressively so that higher tiers represent a larger and more active community. The exact initial defaults are a separate configuration decision and are not prescribed by this explanatory text.
+
+### How votes are counted for each ranking
+
+- **Top 10 Titles:** current ratings for that canonical Title.
+- **Top 10 Songs:** current ratings for that canonical Song.
+- **Top 10 Artists:** current Title-rating records pooled across the Artist's eligible Titles. Song ratings are never included. When filters are active, only votes from Titles matching those filters contribute to both the average and VoteCount.
+
+The ranking score is the arithmetic average on the 1–5 scale. Only items meeting the selected tier's per-item minimum are eligible. If fewer than ten items qualify, the ranking shows fewer than ten; the system never lowers the threshold just to fill the list.
+
+### Preview before saving
+
+Use **Preview** to see the three Top 10 lists calculated with the unsaved values currently being edited. The preview uses the same server-side ranking rules as the public rankings and shows the effective tier, minimum-vote threshold, AverageScore, VoteCount and the number of items excluded for insufficient votes. It also compares the saved results with the proposed results, identifying new entries, removals and position changes.
+
+Preview is read-only: it does not save settings, change ratings or alter public rankings. Changes take effect only after **Save Settings**.
+
+## 12. Implementation boundary
 
 This document records the product/query capabilities and recommended semantics only. It does not authorize schema changes, EF entities, migrations, API contracts/endpoints, UI, persisted ranking tables, caches or rating-policy changes. Implement only after domain closure, database/API architecture, UI workflows and conventional CRUD sequencing gates are satisfied.

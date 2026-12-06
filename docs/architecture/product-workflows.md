@@ -94,11 +94,11 @@ Comments are public community content, not canonical catalog edits. They do not 
 - Ordinary users gain no permission to edit shared Artist, Title or Song catalog data.
 
 **Open**
-- Whether one user may publish multiple comments for the same item or only one current comment.
-- Whether authors may edit/delete their comments and what happens to comments when an account is disabled/deleted.
-- Text length/formatting, ordering, pagination and rate limits.
-- Reporting, moderation, administrative removal, retention and audit policy.
-- Exact relational persistence shape for the three target types.
+- Enforce one current comment per `(ApplicationUserId, target item)`; the same user may comment on multiple items.
+- Authors may edit/delete their own comments. Deletion visibility/retention and behavior when an account is disabled/deleted need policy detail.
+- Comments have a maximum text length, ordered lists and pagination. Exact character limit, formatting, default sort, page size and rate limits remain open.
+- Users may report comments; Administrators may review and moderate/remove them. Exact moderation states, report reasons, notifications, appeals, retention and audit policy remain open.
+- Exact FK-backed relational persistence shape for the three target types remains open.
 
 No implementation is authorized by this capability decision alone.
 

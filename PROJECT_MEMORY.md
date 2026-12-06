@@ -1105,3 +1105,15 @@ This closes the initial threshold-default decision, but does not authorize imple
 
 Reference repositories were rechecked live during this continuation: RockLib-V1 `dc92d1fd03206a682fc482a251f56b7a4822f2df`; RockLibNew `ccccbec3e6a325b3dd05259f8e934a5450e81a25`; RockLibV2 `8bb5cbe761bf97774e813548df4014ba49a3115b`; legacy Rockpedia `59385ba709e2c174f0254b5de54997b30b2c2c23`; RockCatalog `d4fbf8b98e532498581caff42cda0a959439a5cd`; AI-Gateway `b501f75a924e857982564e590e13c7a4aad9a9cb`. No reference repository was modified.
 
+
+
+## Owner approval — Line-up and membership temporal semantics (2026-12-06)
+
+The owner approved the temporal model documented in `docs/architecture/artist-membership-and-credits.md` and formalized in `docs/architecture/domain-closure-proposal.md` (PC-04):
+- `LineUp.StartDate/EndDate` describe the known period of one historical formation occurrence.
+- `LineUpMember.StartDate/EndDate` independently describe the known period of one Person's membership in that occurrence. A member may join after formation start or leave before formation end.
+- Each endpoint is independently optional. Missing values mean unknown, not current/open-ended, and must not be inferred from LineUp dates.
+- Official roster changes create a new LineUp occurrence. A later return, even with the same roster, is a new occurrence. A Person occurs at most once per LineUp occurrence.
+- Preserve partial date precision (year, year/month, full date); never invent missing components. Ambiguous chronology is flagged for review.
+
+This is a product/domain decision only. It does not authorize EF entities/mappings, schema, migrations, API or UI. Title–Line-up attribution, initial Role vocabulary/applicability, detailed Person biography and Source/Evidence policy remain open. No shared Auth-Gateway identity/OIDC/BFF/session contract is affected, so no Auth-Gateway change is required.

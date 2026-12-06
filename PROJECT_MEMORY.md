@@ -1049,3 +1049,10 @@ The owner approved a common deterministic tie-break sequence for Artist, Title a
 4. Stable unique identifier ascending as final deterministic tie-break.
 
 Use exactly the same ordering for public rankings and the unsaved Rankings Settings preview, including comparisons and pagination. PostgreSQL collation/comparison mechanics remain to be selected and verified during query design. The configurable threshold policy and preview are already owner-approved; exact initial tier values remain open. Documentation-only change on `foundation/architecture`; no implementation/schema/API/UI created.
+
+
+## Documentation closeout — approved ranking tie-break (2026-12-06)
+
+Latest verified pre-closeout snapshot: RockPedia `foundation/architecture` HEAD `694b21ca83dfa32cb74f25bb9696f0734db1d4f5`; PR #4 is open, Draft=true, base `master`, head `foundation/architecture` (matching the branch). Exact-SHA pull-request workflow runs returned: 1. CI therefore remains unverified for this SHA. The five ranking/workflow/memory documents were re-fetched after their updates and include the approved tie-break order. Auth-Gateway `foundation/identity-architecture` and its project memory were consulted; no shared identity/OIDC/BFF/session contract changes, so no Auth-Gateway update is required.
+
+The owner-approved ranking order is unrounded AverageScore DESC, VoteCount DESC, case-insensitive canonical display name ASC, then stable unique ID ASC. The earlier owner-approved configurable threshold policy and unsaved Top 10 preview remain as recorded; exact threshold tier values remain open. Documentation only: no application code, schema, migration, endpoint, ranking implementation or UI was created. No merge, PR retargeting or deployment occurred.

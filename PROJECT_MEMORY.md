@@ -307,3 +307,12 @@ Documentation was added on `foundation/architecture`:
 - This `PROJECT_MEMORY.md` — records the owner decision and closeout.
 
 The final branch head before this memory closeout was `f93f98a27e9f201c1c34b94bd8e7a84632cd8efd`; PR #4 remains Draft/open against master. No workflow run for that exact SHA was returned at the time of verification. CI must be checked again against the final post-memory commit before reporting a result. Changes are documentation only; no product code, entity, migration, endpoint, agent runtime or UI was implemented.
+
+
+### Person/Line-up/Role/credit design closeout — 2026-12-06
+
+The six documentation updates were verified on `foundation/architecture`. The final domain-documentation commit before this memory closeout was `2da94a4f6643a7fbee0858c1686a327c8d511191`; PR #4 is still Draft/open against `master`. No push workflow run was returned for that exact commit. The work is documentation-only and proposes, but does not approve, the relational implementation shape.
+
+The principal new proposal is to represent official membership through `LineUp` → `LineUpMember` (with contextual `LineUpMemberRole`), avoiding a duplicate direct ArtistMembership table unless the product needs membership independent of a known Line-up. A controlled `Role` catalog is referenced from contextual associations; RockCatalog's global PersonRole pattern is not copied. TitleCredit and SongCredit remain separate Person/Role relationships.
+
+Open owner decisions before schema design: direct ArtistMembership vs LineUpMember-only; Title–Line-up cardinality; membership/date precision; Role taxonomy and context applicability; Person biography fields; optional credit detail/credited-as; provenance; artist-level collaboration credits. No entities, EF mappings, migrations, endpoints or UI were created. Intelligent ingestion remains deferred until the complete CRUD application is operational.

@@ -22,6 +22,20 @@ Documentation commits on `foundation/architecture` during this correction:
 - `36ea8044f97ed681b56e2639381578ffbcc926df` — domain-model membership and V1 Song semantics.
 - `bb8746308fc640ad07b0be3e8329989d36ead31c` — domain-closure rating/collection/Release/Recording alignment.
 
+## RockPedia — contextual Role proposal and domain decision matrix — 2026-12-06
+
+The domain-definition pass continued after the successful validation run for commit `d4ccef7`. Current documentation changes on `foundation/architecture`:
+- `docs/architecture/artist-membership-and-credits.md`: added a proposed starter Role vocabulary by context (LineUpMemberRole, TitleCredit, SongCredit), with explicit applicability validation. Candidate roles include core performers/instruments, composer/lyricist, arranger, producer/co-producer and recording/mixing/mastering engineer. This is a proposal, not an owner-approved exhaustive taxonomy; add roles based on actual catalog needs. Role is contextual, never a global Person attribute. Persistence shape remains open.
+- `docs/architecture/domain-closure-proposal.md`: marked DC-01 (rating targets canonical Title), DC-02 (collection target canonical Title with Album/Single/EP examples) and DC-06 (studio-only V1; defer Recording/alternate performances) as owner-approved. DC-08 now distinguishes approved TitleCredit/SongCredit relationships from the still-proposed Role vocabulary.
+- `docs/architecture/domain-model.md`: corrected stale vocabulary: Song is canonical studio Song identity; Release belongs to TitleFormat and inherits Format; Title has one primary Artist in current V1, while multi-Artist collaborations remain open.
+
+No new owner decision was inferred. PC-06/PC-07 Role vocabulary/applicability remain proposals. Membership periods, Title–Line-up cardinality and explicit Song attribution, Person biographical date precision, provenance, artist-level collaborations, Genre taxonomy, rating ranking policy and collection validation remain open as recorded. No code, schema, EF mapping, migration, endpoint or UI was added. No Auth-Gateway contract is affected.
+
+Relevant documentation commits in this pass:
+- `383950065e849efb165d80cf9de43bc8065238bf` — contextual Role starter proposal.
+- `fb5bb5b1362ca723a0174c4a2455233161d089a9` — domain closure matrix aligned with approved decisions.
+- `fc0d884deaaf033a0136d8dfadae3ccc262bb837` — core domain vocabulary corrections.
+
 ## Cross-repository working rule
 
 Before work in either Auth-Gateway or RockPedia, consult the latest `PROJECT_MEMORY.md` from both repositories. Auth-Gateway is actively evolving and its current memory must be checked before any RockPedia authentication/identity/OIDC/BFF/session/logout integration work. Auth-Gateway work affecting consumer contracts must also consult RockPedia's memory. Verify live branches, PRs and exact-SHA CI rather than treating memory statements as proof of current implementation. For shared-contract changes, update both repository memories and relevant docs on their owning branches; reconcile cross-project status at closeout. The root `AGENTS.md` makes this mandatory.

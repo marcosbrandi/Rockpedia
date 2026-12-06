@@ -19,7 +19,7 @@ The legacy Rockpedia model contains a useful distinction between Title-level Son
 | TitleFormatSong | Declares that a canonical Song belongs to one TitleFormat | Joins TitleFormat and Song; unique for a given parent Title + Song |
 | Release | A concrete edition/publication of one TitleFormat | Belongs to one TitleFormat; has its own Tracks |
 | Track | A Song's occurrence and position on a specific Release | Joins Release and the corresponding TitleFormatSong; carries edition-specific ordering and notes |
-| Rating | A user's 1–5 vote for an eligible encyclopedia item (album, single or EP) | Current source schema points to one Release; unique per (Release, User); final target (canonical Title vs concrete Release) is **Open** |
+| Rating | A user's current 1–5 vote for an eligible Title (Album, Single or EP) | Recommended target is canonical Title; one current Rating per (ApplicationUser, Title). This remains **Proposed**, pending owner confirmation |
 | UserCollection / CollectionEntry | A user's personal selection of eligible Artist-associated catalog Titles (Album, Single, EP, etc.) | Owner clarified the target is canonical Title, not Release; one entry per user per eligible Title |
 
 | ApplicationUser | Rockpedia-local profile and authorization identity | Maps to a stable subject issued by Auth-Gateway |
@@ -45,7 +45,7 @@ flowchart TB
     TitleFormat --> Release
     Release --> Track
     Track --> TitleFormatSong
-    Release --> Rating
+    Title --> Rating
     Title --> UserCollection
     ApplicationUser --> Rating
     ApplicationUser --> UserCollection
@@ -85,7 +85,7 @@ flowchart TB
 
 ### Product-alignment decisions (must be resolved before implementation)
 
-- **Rating target:** the product baseline says users vote on albums, singles and EPs and those votes feed rankings. The current schema attaches each vote to a concrete `Release`. Decide whether a vote belongs to the canonical `Title` (one score shared across formats/editions) or to a concrete `Release` (edition-specific scores). The ranking must aggregate at the same identity level as the vote. Do not implement aggregate rankings until this is settled.
+- **Rating target — recommended, not yet owner-approved:** attach each vote to the canonical `Title`, not a concrete `Release`, with one current rating per `(ApplicationUserId, TitleId)`. This keeps votes for the same album/single/EP together across formats and editions. Eligibility remains limited to the product baseline (Album, Single and EP) unless expanded deliberately. The legacy Release-based relationship is source history, not the target recommendation. Do not implement until the owner confirms.
 - **Personal catalog/collection target — owner clarified:** collection entries reference the canonical `Title`, not a concrete `Release`. The collection is not Albums-only: it supports eligible Artist-associated TitleTypes, explicitly including Album, Single and EP. It is a personal catalog/list, not physical-copy inventory. The eligibility of additional/future TitleTypes is a catalog policy.
 - Numeric rating is 1–5. Written reviews are not part of the current product baseline, even though the legacy `Rating` entity has a `Review` field.
 

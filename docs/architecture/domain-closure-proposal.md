@@ -372,3 +372,22 @@ The owner approved the same deterministic ordering for Artist, Title and Song To
 4. Stable unique identifier ascending as the final deterministic tie-break.
 
 VoteCount is a secondary evidence/confidence preference only; it does not modify the average. The ordering must be identical in public rankings and unsaved Settings previews, and must remain stable for pagination and comparison. The concrete PostgreSQL collation/comparison implementation remains a query-design/verification detail. Exact threshold tier values remain open. This clarification authorizes documentation only, not implementation.
+
+
+## Owner decision — initial ranking threshold tier values (2026-12-06)
+
+The owner approved the following initial defaults for **Administration → Settings → Rankings**:
+
+| Tier | Minimum registered RockPedia users | Minimum global current Title + Song votes | Minimum contributing votes per ranked item |
+|---|---:|---:|---:|
+| 1 — Initial | 0 | 0 | 1 |
+| 2 | 50 | 100 | 2 |
+| 3 | 200 | 500 | 3 |
+| 4 | 500 | 1,500 | 5 |
+| 5 | 1,000 | 5,000 | 10 |
+
+Both community thresholds must be met, and the highest qualifying tier applies. The per-item minimum is then enforced against the exact VoteCount contributing to each item's average: Title's own current Title votes; Song's own current Song votes; Artist's pooled current Title votes across eligible Titles after active filters, never Song votes. If fewer than ten items qualify, show fewer than ten rather than reducing the threshold.
+
+These values are initial defaults, not hard-coded limits. Administrators may change the ordered tiers in Rankings Settings. The page's explanatory guidance and unsaved Top 10 preview remain required; only explicit Save Settings persists edits. The example values are not a schema or implementation approval.
+
+This closes the initial threshold-default decision. It does not authorize implementation ahead of the project's domain, database, API and conventional CRUD gates.

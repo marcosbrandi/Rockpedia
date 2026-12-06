@@ -495,3 +495,9 @@ When an Administrator maintains a Line-up or work credits, the application uses 
 The initial list is extensible, not exhaustive. Only Roles explicitly valid for the current context may be selected. A Role may be reused in more than one context where allowed; Producer, for example, is not a Line-up membership Role. Roles describe a Person's contribution in that context and are not global Person attributes.
 
 This approval defines the initial vocabulary and workflow semantics only; persistence and UI implementation remain deferred until their design gates.
+
+## Owner approval — Person Songbook (2026-12-06)
+
+A Person's Songbook lists canonical Songs with an explicit `SongCredit` for that Person. A general `TitleCredit` does not automatically attribute every Song on that Title to the Person. The Person's Discography remains broader and includes a Title when the Person has either a `TitleCredit` or at least one `SongCredit`. This lets users distinguish general album participation from song-specific participation.
+
+This defines the catalog/query behavior only; persistence and UI implementation remain subject to their respective design gates.

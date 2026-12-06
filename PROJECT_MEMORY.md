@@ -1,3 +1,23 @@
+## Owner clarification — community comment lifecycle (2026-12-06)
+
+The owner resolved the comment policy questions:
+- **Cardinality:** one current comment per user per target item, for Artist, Title or Song. A user may comment on many different items.
+- **Author controls:** the author may edit or delete their own comment.
+- **Reporting/moderation:** users may report comments; Administrators may review and moderate, including hide/remove actions.
+- **Presentation/validation:** comment text has a maximum length; each item's comments list is ordered and paginated.
+- Numeric maximum length, formatting rules, default sort, page size, report reasons, moderation states/notifications/appeals, rate limits, retention/audit and exact FK-backed schema remain open.
+- The author is derived server-side from the authenticated local user. Comments remain independent of Ratings and private CollectionEntry Observations/Comments.
+- Persistence must enforce one current comment per author/item and referential integrity to the selected Artist/Title/Song. Do not default to an unconstrained polymorphic EntityType + EntityId.
+- This decision does not change Auth-Gateway identity/OIDC/BFF/session contracts; no Auth-Gateway update is needed.
+
+Updated documentation on `foundation/architecture`:
+- `docs/architecture/ratings-and-collection-proposal.md`
+- `docs/architecture/product-workflows.md`
+- `docs/architecture/domain-closure-proposal.md`
+- `PROJECT_MEMORY.md`
+
+No code, entity, EF mapping, migration, endpoint, API contract, UI or moderation infrastructure was implemented.
+
 ## Owner clarification — public community comments (2026-12-06)
 
 The owner approved a public user-comment capability, separate from numeric Ratings and private collection observations:

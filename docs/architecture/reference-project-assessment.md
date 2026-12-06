@@ -51,7 +51,7 @@ Important differences from the current owner-approved direction:
 - Legacy `TitleSong.TrackNumber` stores an ordered Title-level song list, while `Track.TrackNumber` stores placement in a concrete Release. The distinction should be preserved and clarified as canonical/default Title song sequence versus edition-specific track placement.
 - Legacy `Title` has a single required Artist FK. Collaboration/multi-Artist support remains an explicit open policy in the redesign.
 - Legacy model has no Person catalog, membership/Line-up model, TitleCredit or SongCredit.
-- Legacy Rating and UserCollection target Release. The current collection owner clarification instead targets canonical Title; rating target remains open.
+- Legacy Rating and UserCollection target Release. The current owner-approved redesign targets canonical Title for Title ratings and canonical Song for Song ratings; collection targets canonical Title. The legacy code has no Song rating model.
 - The legacy implementation contains live-capable generic types and no clear studio-only invariant. The new V1 studio-only boundary is an explicit owner decision and takes precedence.
 
 Source files inspected include `Artist.cs`, `Title.cs`, `TitleSong.cs`, `Song.cs`, `Release.cs`, `Track.cs`, `Rating.cs`, `UserCollection.cs`, `Format.cs`, `ReleaseType.cs`, `RockpediaDbContext.cs` and the initial EF migration.

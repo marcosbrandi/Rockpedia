@@ -25,11 +25,11 @@ A user's rating does not add an item to their collection. Adding a Title to a co
 
 ## 3. User workflows
 
-### 3.1 Visitor — explore the encyclopedia
+### 3.1 Anonymous visitor — explore the encyclopedia
 
 **Baseline**
-1. Open the home dashboard.
-2. Inspect catalog statistics and breakdowns.
+1. Open the public application without signing in or creating an account.
+2. Open the home dashboard and inspect catalog statistics and breakdowns.
 3. Select a statistic or chart segment to drill down into the corresponding filtered records.
 4. Browse artists and their catalog titles.
 5. Open a title to inspect its songs and available releases.
@@ -50,7 +50,7 @@ The existing UI is a CRUD-oriented prototype. It is not yet the public read-firs
 ### 3.2 Registered user — rate an encyclopedia item
 
 **Baseline**
-1. Sign in through the separate Auth-Gateway identity platform when that integration is delivered.
+1. Sign in through the Auth-Gateway identity platform using the RockPedia-owned BFF.
 2. Open an eligible Album, Single or EP, or a Song in the V1 studio catalog.
 3. Submit a score from 1 to 5 for the selected Title or Song.
 4. See the score reflected in the corresponding public aggregate ranking.
@@ -81,7 +81,7 @@ Use one current vote per user per canonical Title or canonical Song, according t
 ### 3.3 Registered user — publish and consult community comments
 
 **Baseline**
-1. Authenticate as a registered user.
+1. Authenticate through Auth-Gateway using the RockPedia-owned BFF.
 2. Open an Artist, Title or Song detail page.
 3. Add a user-authored comment about that specific catalog item.
 4. Consult the separate comments list associated with that Artist, Title or Song.
@@ -106,7 +106,7 @@ No implementation is authorized by this capability decision alone.
 ### 3.4 Registered user — maintain a personal catalog/collection
 
 **Baseline**
-1. Authenticate as a registered user.
+1. Authenticate through Auth-Gateway using the RockPedia-owned BFF.
 2. Browse the encyclopedia and select an eligible Title already in the catalog.
 3. Add that Title to the user's personal collection.
 4. Read/list and inspect the user's own collection.
@@ -599,3 +599,18 @@ This defines product navigation and search behavior only. It does not authorize 
 Whenever an Artist, Person or Title is displayed as a foreign-key relationship or related record on another page, its canonical name must link to its own detail page. Apply this consistently in tables, lists, search results, credits, memberships, selectors where navigation is appropriate, and drill-down views. The same principle should apply to canonical Song links. Do not render a navigable canonical relationship as inert plain text.
 
 The tabbed detail-page structure is a product/UI requirement, not approval of specific Blazor components, routes, API contracts, entities or persistence schema. MudBlazor remains the standard UI component library, subject to the project's no-JavaScript rule.
+
+
+## Owner-approved access model — anonymous visitor, User and Administrator (2026-12-06)
+
+- **Visitor is anonymous**, not a persisted RockPedia profile or role. No local ApplicationUser is created for someone who only browses.
+- Anonymous visitors may navigate public catalog pages, lists, global search and public read-only content. They cannot vote, comment, manage a personal collection, report catalog information or use administrative actions.
+- A registered local **User** may use ordinary-user capabilities after successful Auth-Gateway authentication, RockPedia local-user resolution and local authorization.
+- **Administrator** is a RockPedia-local role. Admin-only CRUD and administrative operations are shown only where applicable and remain enforced server-side.
+- The application keeps a common MudBlazor shell and navigation structure. The available action buttons vary by effective authorization: Admin sees relevant catalog CRUD actions; User sees only permitted personal/community actions; anonymous Visitor sees no write actions.
+- The MudBlazor template's existing user-administration icon in the upper-right is the entry point to user administration and is visible only to Administrators. It is not the login/register entry point.
+- Provide a RockPedia entry experience for **Sign in** and **Register**. Both initiate the Auth-Gateway flow through the RockPedia BFF; RockPedia does not collect or store provider passwords and does not implement a parallel local credential system. Auth-Gateway owns the hosted authentication experience.
+- Whether Register performs public self-registration, invitation or approval remains governed by the RockPedia OIDC client's Auth-Gateway registration policy and is not decided by the existence of the page/button. Keep the registration option unavailable or show the applicable policy outcome until that client policy is explicitly configured.
+- After successful authentication, RockPedia resolves the local profile using the exact validated `(iss, sub)` pair. Email is not an identity key. A new local profile must never receive Administrator automatically.
+
+This is a product/access and integration decision. It does not authorize schema, endpoints, BFF package installation, OIDC client registration, migrations, UI components or authentication implementation.

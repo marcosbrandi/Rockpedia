@@ -222,3 +222,32 @@ Before EF Core mappings or migrations:
 8. Define deletion/archive behavior for Titles, Releases, Songs, Recordings, Tracks and historical credits.
 
 No schema, migration, seed data, application code or production data is changed by this proposal.
+
+## 11. Owner-confirmed first-version scope — studio catalog (2026-12-06)
+
+**Status: Accepted by the product owner.** This decision supersedes the alternative recommendations above for the first version.
+
+Rockpedia V1 is limited to an encyclopedia of Artists and their works recorded in studio. Studio Albums, Singles, EPs and other supported studio TitleTypes are included. Live recordings/releases are deferred to a possible future version.
+
+The V1 model is the minimal Song-based alternative:
+- No independent `Recording` entity.
+- `Song` is the canonical song identity.
+- `TitleSong` is the canonical/default ordered Song list for a Title.
+- `Track` links a Song to a specific Release and stores that edition's position and track-specific metadata.
+- `TitleCredit` captures general Person/Role participation in a Title.
+- `SongCredit` captures Person/Role participation specific to a Song. In V1 this is directly attached to Song and represents the studio-catalog contribution; it does not distinguish multiple recordings of the same Song.
+
+Do not model live versions, alternate takes, remixes or materially distinct re-recordings as separate recorded objects in V1. If such catalog scope is approved later, revisit Recording and the migration/backfill implications before entering version-specific data.
+
+### Updated decision register
+
+| ID | Decision | Owner-confirmed V1 outcome | Status |
+|---|---|---|---|
+| TR-01 | Song semantics | Canonical Song identity for the studio catalog | Accepted |
+| TR-02 | Recording in V1 | No independent Recording entity; defer to future extension | Accepted |
+| TR-03 | Track relationship | Track references Song through the Release | Accepted |
+| TR-04 | Rating target | Title vs Release remains unresolved | Open |
+| TR-05 | Collection target | Canonical Title; Album, Single and EP minimum | Accepted |
+| TR-06 | Primary Artist cardinality | One primary Artist initially; collaboration policy remains to be finalized | Proposed |
+| TR-07 | Compilation/multi-Artist Title support | Requires explicit policy | Open |
+| TR-08 | Release duplicate identity | No unique Title+Format assumption; use scoped evidence/review | Proposed |

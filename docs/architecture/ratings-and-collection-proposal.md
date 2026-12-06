@@ -1,6 +1,6 @@
 # Ratings and Personal Collection — Domain Decision Proposal
 
-**Status:** Proposed; no schema or implementation authorization  
+**Status:** Rating target owner-approved; remaining voting/ranking policies proposed or open. No schema or implementation authorization  
 **Date:** 2026-12-04  
 **Authority:** the owner-defined Rockpedia product baseline in [Product Concept Assessment](product-concept-assessment.md).
 
@@ -27,7 +27,7 @@ The existing source schema attaches Rating and UserCollection to Release. The ta
 
 **Option A — rate a canonical Title (recommended)**
 
-One current rating per user per eligible Title. The public ranking is calculated per Title, so different editions of the same album contribute to one score.
+One current rating per user per eligible Title. **Owner-approved:** the public ranking is calculated per canonical Title, so different Formats and Release editions of the same Album, Single or EP contribute to one score.
 
 Advantages:
 - Matches the product language: users rate an album, single or EP as a catalog work.
@@ -83,7 +83,7 @@ Recommended initial rule:
 
 A rating-history/audit trail is a separate concern. Do not introduce immutable vote history unless audit, abuse prevention or analytics requirements justify it. If history is retained, it must not be confused with multiple active votes.
 
-### Recommended V1 behavior (pending owner confirmation)
+### Owner-approved V1 rating identity and recommended behavior
 
 - The Rating belongs to the canonical `Title`, not a concrete `Release`; editions and Formats share the same vote identity.
 - Enforce one current Rating per `(ApplicationUserId, TitleId)`. Creating when none exists adds the vote; submitting a new score for an existing vote updates that same row rather than creating vote history.
@@ -162,7 +162,7 @@ The ApplicationUser is local to Rockpedia and mapped from a validated Credential
 
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
-| RC-01 | Rating target | Canonical Title | Proposed |
+| RC-01 | Rating target | Canonical Title; one current rating per `(ApplicationUserId, TitleId)`, independent of Format and Release edition | Owner-approved |
 | RC-02 | Rating cardinality | One current rating per user per Title | Proposed |
 | RC-03 | Rating score | Integer 1–5 | Baseline |
 | RC-04 | Review/comment field | Exclude from first release | Proposed |

@@ -316,3 +316,12 @@ The owner requested composable catalog queries that can filter by one or more Ge
 - Multi-Genre OR/AND semantics remain open.
 
 No ranking entity/table, query endpoint, cache, EF mapping, migration or UI is created by this documentation update.
+
+
+## Source and Evidence provenance — proposed domain boundary
+
+`Source` identifies a reusable publication, archive item or online reference. `Evidence` records a specific claim/observation extracted from a Source and attaches to the exact catalog assertion through typed FK-backed associations. Candidate assertion targets are LineUp, LineUpMember, TitleCredit and SongCredit. Avoid generic polymorphic `EntityType + EntityId` references.
+
+Evidence must distinguish formation existence from formation dates, member participation from each member date endpoint, and credit participation from the credited Role/detail. Contradictory sources remain recorded and are surfaced for editorial review; canonical domain values are not replaced by unreviewed evidence. The detailed field and relationship proposal is in [Source and Evidence model](source-evidence-model.md).
+
+This is a recommended provenance design, not an owner-approved schema. Mandatory evidence policy, exact metadata/aspect vocabularies, confidence/review lifecycle and persistence shape remain open. No entities, EF mappings, migrations, endpoints, CRUD screens or research automation are implemented.

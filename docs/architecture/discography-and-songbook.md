@@ -1,0 +1,88 @@
+# Discography and Songbook
+
+**Status:** Songbook is an owner-defined product query; detailed membership semantics below are the recommended V1 interpretation and remain subject to owner confirmation where marked proposed.  
+**Scope:** Domain query semantics and user-facing behavior only. This is not an API contract, EF schema or implementation specification.
+
+## 1. Two complementary catalog views
+
+Rockpedia provides two distinct read models:
+
+- **Discography** lists canonical `Title` items associated with an `Artist`, `Person` or `Line-up`.
+- **Songbook** lists canonical `Song` items associated with an `Artist` or `Person`.
+
+Both are queries/projections over catalog relationships. Neither requires a persisted Discography or Songbook entity.
+
+| View | Subject | Result | Relationship basis |
+|---|---|---|---|
+| Artist Discography | Artist | Distinct Titles owned by the Artist | Artist → Title |
+| Person Discography | Person | Distinct Titles with a TitleCredit or at least one SongCredit by the Person | TitleCredit; SongCredit → Song → TitleFormatSong → Title |
+| Line-up Discography | Line-up | Distinct Titles associated with the Line-up | Explicit Title–Line-up association, if approved |
+| Artist Songbook | Artist | Distinct Songs appearing in the Artist's Titles | Artist → Title → TitleFormatSong → Song |
+| Person Songbook | Person | Distinct Songs with a SongCredit for the Person | Person → SongCredit → Song |
+
+## 2. Artist Songbook
+
+**Recommended V1 definition:** list every distinct canonical Song that belongs to at least one TitleFormat of a Title whose primary Artist is the requested Artist.
+
+Consequences:
+- The same Song is listed once even if it appears in an Album and a Single by that Artist, or across several formats and Releases.
+- A Song may appear in Songbooks for multiple Artists if it is included in Titles owned by each Artist. This is catalog association, not a claim of authorship or ownership.
+- The Artist Songbook includes the catalog's Songs regardless of which People wrote, performed or produced them.
+- Format and Release are contextual details, not additional Song rows.
+- The query is limited to the studio catalog in V1. Live material remains deferred.
+
+## 3. Person Songbook
+
+**Recommended V1 definition:** list every distinct canonical Song for which the Person has at least one explicit `SongCredit`.
+
+Consequences:
+- Any credited Role may qualify: performance, composition, lyrics, production/arrangement or another approved Role. The query should expose the Person's Roles for each Song and may offer Role filtering.
+- Multiple SongCredit rows for different Roles do not duplicate the Song; show all relevant Roles.
+- If the Person has a `TitleCredit` but no `SongCredit` for a Song, that Song is **not** automatically added to the Person Songbook.
+- A TitleCredit is still sufficient to include the Title in Person Discography, but it does not identify which Songs the Person contributed to.
+- The Person Songbook does not automatically union the Songbook of the Person's optional individual/solo Artist. Person and Artist are separate identities; only explicit SongCredits establish Person Songbook membership.
+
+This strict boundary avoids falsely attributing every track on an album to a producer, engineer, photographer or other person credited only at Title level. If the product later needs album-wide musician credits to imply every Song, that must be an explicit credit-scope feature rather than implicit propagation.
+
+## 4. Song identity, appearances and context
+
+Songbook rows represent canonical `Song` identities, not Track occurrences.
+
+A Song can appear:
+- in more than one Title (e.g. Album and Single);
+- in only one Format of any particular Title, under the owner-defined `(Title, Song)` uniqueness rule;
+- in several concrete Releases of that TitleFormat;
+- more than once in a particular Release tracklist, through distinct Track occurrences.
+
+The Songbook deduplicates the Song identity but should provide its associated Titles and Artist context. When the user opens a Song, the detail view can show its TitleFormat membership and concrete Release/Track appearances.
+
+## 5. Suggested read-model behavior
+
+- Return one row per canonical Song.
+- Include Song identity fields and the associated Title(s).
+- For Artist Songbook, include the Title(s) through which the Song is associated with the requested Artist.
+- For Person Songbook, include all matching SongCredit Roles and the Title/Artist context derived through TitleFormatSong.
+- Keep query filtering and pagination server-side; do not load the entire catalog into memory.
+- Use focused projections and database-translatable queries.
+- Keep Artist and Person queries as separate Vertical Slices because they have different membership rules, even if they share small internal projection helpers.
+- Songbook is read-only and does not create or modify SongCredit, TitleCredit, TitleFormatSong or Track data.
+
+Exact sort order, search fields, pagination defaults and whether the UI offers Role/Title/Year filters remain open for the UI design phase.
+
+## 6. Clean Architecture + Vertical Slices
+
+The query capability must follow the mandatory project architecture:
+- Domain defines the underlying catalog and credit semantics, not UI-specific Songbook objects.
+- Application owns separate Artist Songbook and Person Songbook query use cases, organized as feature slices.
+- Infrastructure implements efficient EF Core projections and database execution.
+- API exposes the transport endpoints/contracts and maps to Application results.
+- Web presents Songbook navigation and results without containing catalog query logic.
+
+Do not introduce a generic Songbook repository, a persisted Songbook table, or a new project solely for Songbook. Reuse focused query helpers only where they reduce real duplication without hiding the different membership rules.
+
+## 7. Proposed endpoint shape (not yet an approved API contract)
+
+- `GET /api/artists/{artistId}/songbook`
+- `GET /api/people/{personId}/songbook`
+
+The final route, filtering, pagination and response contracts belong to API design and must be settled consistently with the existing same-origin API conventions. No endpoint or code is implemented by this document.

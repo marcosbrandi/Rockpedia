@@ -133,7 +133,7 @@ The following are the remaining product decisions that materially affect the ini
 | DC-04 | Is one primary Artist per Title acceptable for the first release? | Yes, with explicit future collaboration support |
 | DC-05 | Is LineUpMember sufficient as the official membership fact, without a second direct ArtistMembership? | Prefer LineUpMember; use historical LineUp occurrences and separate formation/member periods as proposed in artist-membership-and-credits.md; retain direct ArtistMembership only for a distinct fact not represented by a formation |
 | DC-06 | Must first release distinguish multiple recordings/versions of a Song? | **Owner-approved:** no; studio-only V1, defer Recording and alternate-performance modeling |
-| DC-07 | What is the initial Genre taxonomy and can a Title have multiple genres? | Controlled taxonomy; cardinality to confirm |
+| DC-07 | What initial Genre taxonomy and query facets are required? | Controlled catalog; TitleGenre and SongGenre approved; OR/AND supported with OR default; exact taxonomy/hierarchy open |
 | DC-08 | Which credit roles and catalog targets must be supported in the first release? | Person-level TitleCredit and SongCredit are owner-approved; exact starter Role vocabulary and applicability remain proposed (see artist-membership-and-credits.md) |
 | DC-09 | Should catalog deletion be restricted/archived when references exist? | Yes; no cascading deletion of history or user data |
 | DC-10 | What minimum source/provenance data is mandatory for curated facts? | Source references for biographical and historical assertions |
@@ -329,7 +329,7 @@ Preserve report and review-action records when comments are hidden/removed or ca
 
 The owner explicitly confirmed that canonical Songs may have optional Genre tags, independently of Title genre tags. The V1 domain therefore includes both `TitleGenre` and `SongGenre`, each as a many-to-many association to the shared controlled `Genre` catalog. A Title or Song may have zero, one or multiple Genres.
 
-The associations are independent: Title genres are not copied to Songs, and Title genres are not inferred by aggregating Song genres. A Song reused across Albums, Singles, EPs, TitleFormats or Releases retains one canonical SongGenre classification. Genre queries must distinguish direct Song classification through SongGenre from contextual filtering through the Genres of Titles containing that Song. Artist-level genre tags, Genre hierarchy/aliases and OR/AND defaults for multi-Genre filters remain open.
+The associations are independent: Title genres are not copied to Songs, and Title genres are not inferred by aggregating Song genres. A Song reused across Albums, Singles, EPs, TitleFormats or Releases retains one canonical SongGenre classification. Genre queries distinguish direct Song classification through SongGenre from contextual filtering through the Genres of Titles containing that Song. The owner also approved supporting both OR and AND for multi-Genre selection, with OR as the default. Artist-level genre tags and Genre hierarchy/aliases remain open.
 
 This is a domain/product approval only. It does not approve a physical schema, EF entities/mappings, migrations, API contracts/endpoints, UI or intelligent-ingestion implementation. V1 SongGenre classifies the canonical Song identity, not individual recordings or performances; revisit that boundary if a future Recording/version model is approved.
 

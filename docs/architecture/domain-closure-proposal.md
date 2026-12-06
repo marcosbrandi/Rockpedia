@@ -217,7 +217,7 @@ The detailed proposal is in [Title, Format, Song and Release tracklist model](ti
 
 The owner confirmed that each canonical Title may have optional genre tags and may carry more than one tag at the same time. The target domain uses a controlled Genre catalog and an explicit many-to-many TitleGenre relationship. Examples include Hard Rock, Classic Rock, Heavy Metal, Krautrock and Progressive Rock. Genre is a catalog-managed vocabulary covering genres, subgenres and useful style labels; it is not a fixed enum, free-text field or exclusive classification. Tags attach to canonical Title, not individual Releases or Formats.
 
-The owner mentioned Song tagging as a possibility but did not confirm it. A separate SongGenre many-to-many relationship is recommended if approved later; Song tags would be independent of Title tags, with no automatic inheritance or aggregation. Artist-level tags, taxonomy hierarchy, aliases and filtering semantics remain open.
+The owner later explicitly approved optional, independent Song tagging through SongGenre. Both TitleGenre and SongGenre are many-to-many associations to the controlled Genre catalog; neither inherits from or aggregates into the other. Artist-level tags and taxonomy hierarchy/aliases remain open. Query filtering supports OR and AND across multiple selected Genres, with OR as the default.
 
 The detailed recommendation and source lineage are in [Musical genre classification](genre-classification.md). Legacy Rockpedia's `Genre` enum is historical prior art only; the target model refines it into an extensible controlled catalog. No entities, mappings, migrations, endpoints, UI or automatic classification were implemented. Intelligent ingestion remains deferred until conventional CRUD is operational.
 
@@ -332,3 +332,17 @@ The owner explicitly confirmed that canonical Songs may have optional Genre tags
 The associations are independent: Title genres are not copied to Songs, and Title genres are not inferred by aggregating Song genres. A Song reused across Albums, Singles, EPs, TitleFormats or Releases retains one canonical SongGenre classification. Genre queries must distinguish direct Song classification through SongGenre from contextual filtering through the Genres of Titles containing that Song. Artist-level genre tags, Genre hierarchy/aliases and OR/AND defaults for multi-Genre filters remain open.
 
 This is a domain/product approval only. It does not approve a physical schema, EF entities/mappings, migrations, API contracts/endpoints, UI or intelligent-ingestion implementation. V1 SongGenre classifies the canonical Song identity, not individual recordings or performances; revisit that boundary if a future Recording/version model is approved.
+
+
+## Owner decision: Genre multi-select query semantics — 2026-12-06
+
+The owner approved supporting both OR and AND when users select multiple Genre tags, with OR as the default.
+
+- OR matches a record with at least one of the selected Genres.
+- AND matches a record with every selected Genre.
+- With one selected Genre, the modes are equivalent; with no selected Genre, no Genre predicate is applied.
+- The selected mode must be explicit query state and preserved through navigation, pagination and drill-down.
+- The mode applies within each Genre classification dimension. If multiple distinct dimensions are active (for example, direct SongGenre and contextual TitleGenre), those dimensions combine with AND, while each dimension independently applies its selected OR/AND mode.
+- Direct Song classification and Title-context classification remain distinct filter dimensions.
+
+This is a query/product behavior approval only. It does not authorize persistence changes, API implementation, UI implementation or schema changes.

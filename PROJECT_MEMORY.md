@@ -230,3 +230,26 @@ Key findings:
 - Its latest commit reports 83 passing tests and a clean build, but no GitHub Actions workflow files were present in the inspected tree; README's 64-test count is stale relative to the commit message. Tests use EF Core InMemory, not PostgreSQL-backed integration tests.
 
 No RockCatalog source was modified. No RockPedia domain decision, entity, migration, endpoint or UI was changed as a result of the assessment. The assessment is reference knowledge only; future design work must compare it with current owner-approved RockPedia decisions and inspect the live RockCatalog source again.
+
+
+## Owner decision — intelligent catalog ingestion is the default input paradigm (2026-12-06)
+
+The owner clarified that RockCatalog's most important contribution is its criteria-driven, intelligent method of adding new Artists and People. RockPedia must not use ordinary CRUD as the default onboarding path. The default input paradigm for canonical catalog data is intelligent ingestion: an administrator defines the target and criteria; the system researches candidate data, checks canonical records and duplicates, validates eligibility and evidence, prepares a reviewable proposal, and promotes approved changes through a controlled application workflow. CRUD remains available for targeted corrections and exceptional maintenance, not as the primary onboarding mechanism.
+
+This is the principal product/architecture direction for the future catalog-ingestion capability and is recorded in:
+- `docs/architecture/intelligent-catalog-ingestion.md` — owner-approved direction, lifecycle, safeguards, RockCatalog patterns to reuse/avoid and open design work.
+- `docs/architecture/reference-project-assessment.md`, section 6.8 — owner clarification to the RockCatalog assessment.
+- `AGENTS.md` — mandatory rule to use the intelligent-ingestion direction when designing catalog onboarding.
+
+Key concepts to adapt from RockCatalog:
+- criteria-first research, with criteria explicit and inspectable rather than hidden only in prompts;
+- Artist-level orchestration coordinating Person-level research;
+- independent identity/duplicate resolution, validation and audit;
+- source-backed evidence, confidence and conflict reporting;
+- schema-validated structured research results;
+- reviewable proposal/diff and explicit approval before canonical promotion;
+- controlled, idempotent promotion and post-promotion audit.
+
+The pattern is intended to extend to future Title, Song, credit and membership ingestion with entity-specific criteria. RockCatalog's official-member + officially released studio-recording criterion applies to Artist membership eligibility under RockPedia's approved studio-only V1 scope, not to all contributors: producers, engineers, composers and lyricists can have valid work credits without Artist membership.
+
+This is an owner-approved default product direction, not implementation authorization or a finished technical design. Criteria schema/versioning, source integrations/provenance, orchestration runtime, proposal persistence, approval permissions, concurrency/idempotency, audit/rollback and the exact first milestone remain to be designed. No ingestion entities, migrations, endpoints, agents, queue infrastructure or UI were created. Reconsult the live RockCatalog implementation before detailed design; do not copy its full infrastructure or stale/archived agent definitions by default.

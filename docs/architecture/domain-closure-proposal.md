@@ -86,7 +86,8 @@ A source implementation is evidence of prior design, not automatic product appro
 - Detailed credit taxonomy and every possible credit target.
 - Recording entity and alternate-performance/version modeling; V1 is studio-only and does not distinguish alternate takes, live performances, remixes or re-recordings.
 - Detailed pressings, manufacturing variants, multi-medium inventory and physical-copy tracking.
-- Public reviews/comments, community edits, moderation, offline sync and mobile client. Personal collection Observations/Comments remain supported as private entry metadata.
+- Community comments on Artist, Title and Song, comment reporting/moderation, and catalog-information reports are now owner-approved V1 capabilities; their proposed relational model and operational workflows are documented separately. They remain documentation-only until schema/implementation is explicitly authorized.
+- Community edits, offline sync and mobile client remain deferred. Personal collection Observations/Comments remain private entry metadata.
 - Rich biography, image processing and advanced external-source ingestion.
 
 ## 4. Recommended defaults for unresolved decisions
@@ -265,3 +266,58 @@ The basic user capability and administrative-review boundary are owner-approved.
 
 
 The recommended relational shape and remaining design questions for community comments, comment reports and incorrect-catalog-information reports are consolidated in [Community Comments and Catalog Reports](community-comments-and-catalog-reports.md). Typed foreign keys and database constraints are recommended; exact schema remains unapproved.
+
+
+## 8. Consolidated community and user-contribution model (recommendation)
+
+This section consolidates community interactions with the existing ApplicationUser, Rating and CollectionEntry concepts. It is a conceptual/relational recommendation, not an approved physical schema.
+
+### 8.1 Ownership and separation
+
+All user-owned records reference the RockPedia-local `ApplicationUser`. The authenticated external identity remains mapped by the existing `(iss, sub)` integration; no feature accepts an authoritative user ID from the client.
+
+| Concept | Owner | Target | Visibility / effect |
+|---|---|---|---|
+| Rating | ApplicationUser | One canonical Title or Song | Public aggregate; score 1–5; contributes only to the corresponding ranking |
+| CollectionEntry | ApplicationUser | One eligible canonical Title | Private; optional Observations; no public rating effect |
+| CommunityComment | ApplicationUser | One Artist, Title or Song | Public text; no catalog or rating mutation |
+| CommentReport | ApplicationUser (reporter) | One CommunityComment | Private administrative review |
+| CatalogInformationReport | ApplicationUser (reporter) | One shared catalog record | Private administrative review; never edits catalog |
+| CommentModerationAction | Administrator | One CommunityComment | Audit of hide/remove/restore decisions |
+| ReportReviewAction | Administrator | One report | Append-only review history |
+
+These are separate records and use cases. A Rating must not contain review/comment text; a CollectionEntry observation must not become public; a CommunityComment must not count as a vote; a report must not become a catalog edit.
+
+### 8.2 Suggested relational invariants
+
+- `Rating`: one current row per (ApplicationUserId, TitleId) OR (ApplicationUserId, SongId), with exactly one target FK populated; enforce 1–5 score and uniqueness with separate partial unique indexes. The target-specific CHECK and indexes prevent a user from accidentally having both a Title and Song rating in one row.
+- `CollectionEntry`: FK to ApplicationUser and Title; unique (ApplicationUserId, TitleId); Observations nullable and private. The unique pair is the recommended interpretation of one personal catalog membership per Title.
+- `CommunityComment`: one row with exactly one of ArtistId, TitleId or SongId; author FK; plain-text Body; CreatedAt/UpdatedAt; separate author-deletion and moderation visibility state. Enforce one current comment per author/target with three partial unique indexes.
+- `CommentReport`: FK to CommunityComment and reporter ApplicationUser; reason, optional details and submission time. Do not enforce a universal one-report-per-user/comment constraint; separate reports may contain materially different context.
+- `CatalogInformationReport`: reporter FK, required explanation, optional suggested correction and supporting URL, one typed target FK, submission timestamp and current workflow state. Its exact target FK set must match the catalog entities approved for user reporting.
+- `CommentModerationAction`: FK to CommunityComment and acting Administrator; action (hide/remove/restore), timestamp, reason and optional internal note.
+- `CommentReportReviewAction` and `CatalogInformationReportReviewAction`: each has a typed FK to its corresponding report, acting Administrator, transition/outcome, timestamp and resolution/internal note. Separate tables preserve FK integrity without a generic target ID.
+- Use database CHECK constraints, foreign keys, unique/partial indexes and application validation together. Never rely only on UI checks.
+
+### 8.3 Important comment uniqueness nuance
+
+The partial unique index should exclude only comments explicitly deleted by their author, not comments hidden or removed by an Administrator. Otherwise an author could evade a moderation removal by immediately posting a replacement. Keep author deletion distinct from moderation status (for example, nullable `AuthorDeletedAt` plus a moderation visibility/status field). A hidden/removed comment remains the author's current comment until author deletion or a separately approved administrative lifecycle decision. Preserve the comment row for report/audit references.
+
+### 8.4 Catalog report target integrity and growth
+
+The current product model points toward reportable targets including Artist, Person, Title, Song, LineUp, LineUpMember, TitleCredit, SongCredit, TitleFormat, Release and Track. A single report table with nullable typed FKs plus an exactly-one-target CHECK is feasible, but its constraint grows as target types are added. Keep this as a trade-off to validate during schema design; alternative is separate report tables by target family, not an unconstrained `TargetType + TargetId`. Source/Evidence targets should be added only after their public/catalog lifecycle is closed.
+
+The field/relationship locator should be a stable, validated key from a server-defined allow-list for the selected target type. It is contextual metadata, never a dynamic property name or write instruction. Suggested correction remains untrusted text and must be reviewed by an Administrator.
+
+### 8.5 Aggregate and query boundaries
+
+- Rating aggregates and Top 10 calculations read only current Rating rows. Community comments, reports, collection observations and moderation actions never enter rating calculations.
+- Public comments queries filter to the public-visible moderation state and non-author-deleted records, then apply deterministic ordering (recommended newest first with Id as a stable tie-breaker) and server-side pagination.
+- Comment/report administration queries are separate from public catalog read models. Reporter-facing report status, if approved, is scoped to the authenticated reporter.
+- Collection reads/writes are always scoped by authenticated ApplicationUser; client-supplied ApplicationUserId is ignored/rejected.
+- Report and moderation history is not exposed in public catalog endpoints.
+
+### 8.6 Lifecycle and deletion
+
+Preserve report and review-action records when comments are hidden/removed or catalog records are retired. Prefer restrictive deletion/soft-retirement of referenced catalog records over cascading away report history. Account deletion/anonymization and legal retention need an explicit privacy policy before implementation. Do not choose cascade behavior merely for EF convenience.
+

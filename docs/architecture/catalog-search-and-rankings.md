@@ -1,6 +1,6 @@
 # Catalog search, genre filters and rankings
 
-**Status:** Genre-based catalog queries and the three Dashboard Top 10 lists are owner-requested capabilities. Ranking metrics and some filter semantics remain open. This is a domain/query design proposal, not implementation authorization.
+**Status:** Genre-based catalog queries and the three Dashboard Top 10 lists are owner-requested capabilities. The owner has approved arithmetic average of assigned ratings as the ranking criterion for Artists, Titles and Songs, and requires the contributing vote count to be displayed. Minimum-vote eligibility, tie-breaking and some filter semantics remain open. This is a domain/query design proposal, not implementation authorization.
 
 ## 1. Catalog queries and rankings
 
@@ -38,9 +38,11 @@ The owner requested three distinct Top 10 lists on the home Dashboard:
 2. **Top 10 Titles**
 3. **Top 10 Songs**
 
-Each list should:
+Each list must:
 - Display a deterministic ordered set of up to ten distinct canonical records.
-- Show the ranking metric and supporting context (for rating-based rankings, at least average score and vote count).
+- Rank by the arithmetic average of the ratings assigned to the ranked entity, using the applicable rating population defined below.
+- Display the average score and the exact number of votes contributing to that average for every result. Vote count is mandatory context, not an optional secondary detail.
+- Calculate and sort using the unrounded average; presentation rounding must not change rank order.
 - Support relevant Dashboard filters, including Genre where applicable.
 - Link to the corresponding detail page.
 - Offer drill-down to the complete ranked result set while preserving the selected ranking metric and filters.
@@ -57,7 +59,7 @@ The owner-approved rating identities provide the basis for public Title and Song
 - A Title's Formats and Release editions do not create extra ranking entries.
 - A Song's appearances across Titles, Formats and Releases do not create extra ranking entries.
 
-The ranking formula is not yet approved. Candidate inputs include arithmetic average, Bayesian/weighted score, vote count and minimum-vote eligibility. Tie-breaking, minimum sample size and rating lifecycle remain open. Public aggregate data should include at least AverageScore and VoteCount; the ranking score may be a separate calculated value once selected.
+The owner has approved the arithmetic average as the ranking criterion. For each Title, calculate the mean of its current Title ratings; for each Song, calculate the mean of its current Song ratings. VoteCount is the number of current rating records included in that exact average. Do not substitute a Bayesian/weighted score or use vote count as the primary ranking metric. Minimum-vote eligibility, tie-breaking and rating lifecycle remain open. Public aggregate data must expose AverageScore and VoteCount.
 
 A Top 10 result must be deterministic. The final tie-break chain should be defined with the ranking formula (for example, ranking score, vote count, then stable canonical name/identifier), rather than relying on database row order.
 
@@ -65,12 +67,9 @@ A Top 10 result must be deterministic. The final tie-break chain should be defin
 
 The current approved rating model contains Title and Song targets only. It does not approve an ArtistRating or direct user votes for Artists.
 
-Therefore, the Top 10 Artists list is a required Dashboard capability, but its ranking metric remains open. Candidate approaches include:
-- Derive an Artist score from ratings of its canonical Titles (for example, average of eligible Title scores, with a minimum number of rated Titles).
-- Rank by another catalog/community metric such as number of ratings, rated Titles or catalog activity.
-- Introduce direct Artist ratings only if separately approved as a product capability.
+The Top 10 Artists ranking also uses arithmetic average, derived from the current Title ratings belonging to that Artist's eligible Titles. The Artist average is the arithmetic mean of the individual Title-rating records across those Titles (a pooled vote average), not an unweighted average of each Title's already-calculated average. The displayed Artist VoteCount is the total number of Title-rating records contributing to that pooled average. Titles with no votes contribute neither score nor vote count. Song ratings do not contribute to Artist ranking. This is an aggregate of ratings on the Artist's Titles, not a direct Artist rating; do not create ArtistRating or imply that users voted directly for the Artist.
 
-Do not silently create ArtistRating or claim that a Title's score is an Artist score. If the Artist ranking derives from Title ratings, define how to treat Artists with different catalog sizes, unrated Titles, minimum evidence and ties. Genre-filtered Artist rankings should include only Titles matching the selected Genre context when calculating the candidate metric, if that approach is selected.
+When a Genre filter is active for an Artist ranking, calculate the Artist's score and vote count only from ratings on the Artist's Titles that match the selected Genre filter. Without a Genre filter, use all eligible rated Titles belonging to the Artist. Return each Artist once. This keeps the metric and its displayed VoteCount aligned with the filtered result set.
 
 ## 6. Dashboard and query architecture
 
@@ -86,10 +85,11 @@ Do not silently create ArtistRating or claim that a Title's score is an Artist s
 
 | Question | Current status |
 |---|---|
-| Title ranking formula | Open |
-| Song ranking formula | Open |
+| Title ranking formula | Owner-approved: arithmetic average of current Title votes |
+| Song ranking formula | Owner-approved: arithmetic average of current Song votes |
+| Artist Top 10 metric | Owner-approved: pooled arithmetic average of current Title votes across the Artist's eligible Titles; no direct ArtistRating |
+| Display of VoteCount | Owner-approved mandatory for every Top 10 result; count must match votes included in the displayed average |
 | Minimum vote thresholds and tie-breaks | Open |
-| Artist Top 10 metric | Open; no ArtistRating approved |
 | Direct SongGenre tagging | Open |
 | Genre multi-select default (OR or AND) | Open |
 | Whether ranking metric can be user-selected | Open |

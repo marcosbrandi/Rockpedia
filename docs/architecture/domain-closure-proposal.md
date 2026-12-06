@@ -170,3 +170,28 @@ V1 catalog relationships:
 A Line-up is an Artist formation record that supports historical lookup and can be selected as an initial template when creating a Title/Songs. Its members and Roles are suggestions only; administrators can remove, change or supplement them. Line-up membership does not automatically create Title or Song credits.
 
 The absence of Recording is a deliberate V1 simplification. If future scope adds live recordings, alternate takes, remixes or distinct re-recordings, introduce and design that extension before cataloging those distinctions. This approval does not close the full Role taxonomy, multi-Artist collaboration rules, rating policy, genre, dates or lifecycle decisions.
+
+
+## 13. Person, membership, Role and credit design refinement (2026-12-06)
+
+The owner-approved semantics for Person/Artist identity, Line-up, TitleCredit and SongCredit are detailed in [Person, Artist Membership, Line-ups, Roles and Credits](artist-membership-and-credits.md).
+
+### Recommended domain shape — still proposed where noted
+
+- Keep Person and Artist as separate identities; Person.BirthName is the human birth name, and optional Person.ArtistId identifies only the individual/solo Artist identity.
+- Use a controlled Role catalog. Roles belong to contextual associations, not globally to Person.
+- Use LineUp → LineUpMember → Person to represent the People in an Artist formation. Use LineUpMemberRole for one or more suggested Roles. This is the recommended V1 replacement for a second direct ArtistMembership table, pending owner confirmation.
+- Use explicit TitleCredit(Title, Person, Role) and SongCredit(Song, Person, Role) associations. They are independent and never auto-propagate.
+- Do not add ReleaseCredit, TrackCredit or Recording to V1.
+- Derive Person Discography from TitleCredit and SongCredit → Song → TitleSong; return distinct Titles.
+
+### Important open points before schema design
+
+- Whether LineUpMember is sufficient as the official membership fact or a separate ArtistMembership is also needed.
+- Whether a Title is related to one or multiple Line-ups for historical Discography.
+- Line-up/membership date precision and periods.
+- Initial Role vocabulary and context applicability.
+- Exact Person biography fields, credited-as/detail metadata and provenance.
+- Artist-level collaboration credits.
+
+These are domain-design questions. No EF entities, mappings, migrations or UI are authorized by this proposal.

@@ -50,6 +50,27 @@ The Line-up's members and Roles are **suggestions**, not definitive credits. Whe
 
 ### Relationship between a Line-up and a Title
 
+The product requires Line-up Discography and Line-up Songbook. A Title may span more than one historical formation: a band's personnel can change during a multi-song work, and a Title can contain contributions from different formations. Restricting every Title to one Line-up would therefore encode a limitation that does not reliably match catalog history.
+
+**Recommended conceptual model (pending owner confirmation):**
+
+- `TitleLineUp` is an explicit many-to-many association between `Title` and `LineUp`.
+  - One Line-up can be associated with many Titles.
+  - One Title can be associated with multiple Line-ups.
+  - The association is a catalog-history fact, not a credit and not the initial-template selection itself.
+- `TitleLineUpSong` scopes the association to the Songs attributed to that Line-up within that Title. It references a `TitleFormatSong` through its `TitleLineUp`.
+  - A TitleLineUp row may exist before its tracklist is complete; it is sufficient for Line-up Discography.
+  - Line-up Songbook includes only canonical Songs explicitly associated through TitleLineUpSong.
+  - If the same Song belongs to two different Titles (for example, Album and Single), each Title has its own TitleFormatSong and its own formation attribution.
+  - If a Song genuinely has contributions from more than one Line-up within a Title, the model can associate it with both; no exclusivity is assumed without a separate product rule.
+- The database must enforce that a TitleLineUpSong's TitleFormatSong belongs to the same Title as its parent TitleLineUp. A composite foreign-key strategy should enforce this; UI-only validation is insufficient.
+- The ordinary CRUD UI may offer a bulk action to associate all current TitleFormatSongs with a selected Line-up, while allowing individual adjustments. This is conventional catalog maintenance, not intelligent ingestion.
+
+This explicit song scope avoids the inaccurate rule that every Song on a multi-Line-up Title belongs to every associated formation. It also avoids deriving a Line-up's Songbook from the Person Songbooks of its members. Neither TitleLineUp nor TitleLineUpSong creates Person TitleCredits or SongCredits.
+
+This is a recommendation, not an owner-approved schema. Exact fields, provenance and lifecycle remain for schema design after domain closure.
+
+
 The owner wants future Discography queries to list Titles for an Artist, Person or Line-up. Artist and Person paths are clear:
 - Artist → Title through the primary Artist relationship;
 - Person → Title through TitleCredit or through SongCredit → Song → TitleSong.
@@ -181,7 +202,7 @@ These references are source lineage, not a mandate to preserve their limitations
 | PC-02 | Is Person.ArtistId one-to-one? | Enforce unique nullable FK | Proposed |
 | PC-03 | Does LineUpMember replace a direct ArtistMembership table? | Yes for V1; derive membership through Line-up | Proposed |
 | PC-04 | Line-up and membership date semantics | Preserve unknown precision; decide whether periods belong to Line-up, member or both | Open |
-| PC-05 | Does a Title persist a relationship to one or multiple Line-ups? | Add explicit association only after deciding cardinality | Open |
+| PC-05 | Title–Line-up cardinality and Song scope | Many-to-many TitleLineUp plus explicit TitleLineUpSong → TitleFormatSong attribution | Proposed; owner confirmation pending |
 | PC-06 | Initial Role catalog and categories | Start small; support performance, composition and production needs | Open |
 | PC-07 | Role applicability per context | Validate allowed roles for Line-up, Title and Song | Proposed |
 | PC-08 | Are credit detail and credited-as fields required in V1? | Optional fields if source/catalog data needs them | Open |

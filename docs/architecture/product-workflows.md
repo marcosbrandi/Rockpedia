@@ -19,7 +19,7 @@ Rockpedia has three related but distinct areas:
 
 1. **Encyclopedia:** shared catalog information maintained by administrators and readable by everyone.
 2. **Personal collection:** a registered user's own selection of eligible Artist-associated Titles already in the encyclopedia, including Albums, Singles and EPs.
-3. **Community ranking:** public aggregate scores derived from registered users' 1–5 votes for albums, singles and EPs.
+3. **Community rankings:** two independent public rankings derived from registered users' 1–5 votes: one for canonical Titles (Albums, Singles and EPs) and another for canonical Songs in the V1 studio catalog.
 
 A user's rating does not add an item to their collection. Adding a Title to a collection does not create a rating.
 
@@ -50,10 +50,10 @@ The existing UI is a CRUD-oriented prototype. It is not yet the public read-firs
 
 **Baseline**
 1. Sign in through the separate Auth-Gateway identity platform when that integration is delivered.
-2. Open an eligible album, single or EP.
-3. Submit a score from 1 to 5.
-4. See the user's score reflected in the public aggregate ranking.
-5. Be able to change the user's own score according to the final voting policy.
+2. Open an eligible Album, Single or EP, or a Song in the V1 studio catalog.
+3. Submit a score from 1 to 5 for the selected Title or Song.
+4. See the score reflected in the corresponding public aggregate ranking.
+5. Title and Song ratings are independent; rating a Title does not rate its Songs, and rating a Song does not rate its Titles.
 
 **Observed in the source**
 - Rating stores ReleaseId, UserId and Score; the API validates Score between 1 and 5.
@@ -63,14 +63,18 @@ The existing UI is a CRUD-oriented prototype. It is not yet the public read-firs
 - A basic ratings CRUD page exists, including a Review field.
 - No aggregate ranking calculation or public ranking page was found.
 
+**Owner-approved rating identities**
+- **Title:** canonical Title, one current vote per `(ApplicationUserId, TitleId)`, so editions/formats do not split the ranking.
+- **Song:** canonical Song, one current vote per `(ApplicationUserId, SongId)`, even when the Song appears in multiple Titles, Formats or Releases.
+- Title and Song ratings are independent and feed separate rankings.
+
 **Open**
-- **Rating target (owner-approved):** canonical Title, one current vote per `(ApplicationUserId, TitleId)`, so editions/formats do not split the ranking. Updating replaces the current score; deleting withdraws the vote.
 - Is the ranking based on arithmetic average, another aggregation, minimum vote threshold, or additional confidence/recency rules?
 - Can a user remove a vote, or only change it?
 - Are rankings separated by item type, genre, period or other dimensions?
 
 **Proposed**
-Prefer one current vote per user per canonical Title. Updating replaces the current score; deleting withdraws the vote. Expose at least vote count and arithmetic average as aggregate data, but keep ranking formula, minimum-vote threshold, tie-break and cooldown policy open. This is a recommendation only; do not implement until the owner confirms.
+Use one current vote per user per canonical Title or canonical Song, according to the selected ranking. Keep Title and Song aggregates separate. Expose at least vote count and arithmetic average as aggregate data, but keep ranking formula, minimum-vote threshold, tie-break and cooldown policy open. Vote update/removal lifecycle remains to be specified. No implementation is authorized by these domain approvals alone.
 
 ### 3.3 Registered user — maintain a personal catalog/collection
 
@@ -219,7 +223,8 @@ Administrator access to private user data is not implied merely by encyclopedia 
 
 | ID | Decision | Why it matters | Current status |
 |---|---|---|---|
-| PD-01 | Rating target | Canonical Title; one current vote per `(ApplicationUserId, TitleId)`, independent of Format/Release edition | Owner-approved |
+| PD-01 | Title rating target/cardinality | Canonical Title; one current vote per `(ApplicationUserId, TitleId)`, independent of Format/Release edition | Owner-approved |
+| PD-09 | Song rating target/cardinality | Canonical Song; one current vote per `(ApplicationUserId, SongId)`, independent of Title/Format/Release appearance | Owner-approved |
 | PD-02 | Collection targets Title or Release and eligible TitleTypes | Owner clarified: canonical Title; Album, Single and EP at minimum | Resolved for initial scope |
 | PD-03 | Ranking formula and minimum vote policy | Defines public ranking behavior | Open |
 | PD-04 | Song means composition or recording | Affects versions, live recordings and credits | Open |
@@ -230,7 +235,7 @@ Administrator access to private user data is not implied merely by encyclopedia 
 
 ## 9. Recommended delivery sequence
 
-1. Define the remaining ranking policy; the owner has approved canonical Title as the rating target and clarified collection target/minimum eligible types.
+1. Define the remaining ranking policy and vote lifecycle; the owner has approved canonical Title and canonical Song as separate rating targets, and clarified the collection target/minimum eligible types.
 2. Define Person, Artist membership and credits to the minimum depth required by the encyclopedia.
 3. Define Title/Release and Song/Recording semantics, date precision and delete lifecycle.
 4. Specify public read contracts, pagination and catalog navigation.

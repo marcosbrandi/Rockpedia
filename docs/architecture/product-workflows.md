@@ -428,3 +428,8 @@ Songbook is a distinct catalog read view alongside Discography:
 - TitleLineUp is required for Line-up Discography; many-to-many is recommended. TitleLineUpSong is recommended to scope the Songs attributed to each formation. Both remain proposed pending owner confirmation and schema design.
 
 These definitions are query semantics, not new persisted entities. See [Discography and Songbook](discography-and-songbook.md) for the detailed read-model and Vertical Slice proposal. Exact filtering, sorting, paging and response contracts remain part of later UI/API design.
+
+
+## Community feedback and catalog correction reports
+
+The relational design recommendations and the separation between community comments, comment reports and catalog information reports are documented in [Community Comments and Catalog Reports](community-comments-and-catalog-reports.md). The design is a proposal only; it does not authorize schema or implementation.

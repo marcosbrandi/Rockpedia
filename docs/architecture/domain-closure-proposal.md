@@ -213,7 +213,7 @@ A concrete `Release` belongs to one `TitleFormat`; its `Track` rows represent th
 The detailed proposal is in [Title, Format, Song and Release tracklist model](title-format-song-model.md). The owner-defined one-Format-per-Title membership behavior and Title + Song uniqueness are accepted. Exact composite key strategy and concrete Track position constraints remain to be finalized before schema design. A Song may appear more than once on a concrete Release if represented by separate Track occurrences. No entity, EF mapping, migration, endpoint or UI is created by this clarification.
 
 
-## 15. Musical genre tags — Title confirmed, Song open (2026-12-06)
+## 15. Musical genre tags — Title and Song confirmed (2026-12-06)
 
 The owner confirmed that each canonical Title may have optional genre tags and may carry more than one tag at the same time. The target domain uses a controlled Genre catalog and an explicit many-to-many TitleGenre relationship. Examples include Hard Rock, Classic Rock, Heavy Metal, Krautrock and Progressive Rock. Genre is a catalog-managed vocabulary covering genres, subgenres and useful style labels; it is not a fixed enum, free-text field or exclusive classification. Tags attach to canonical Title, not individual Releases or Formats.
 

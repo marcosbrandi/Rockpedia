@@ -236,3 +236,6 @@ Rankings may be combined with Genre and other catalog filters. Genre query seman
 There is no direct Artist rating in the approved rating model. The owner has approved arithmetic average as the criterion for the Top 10 Artists list. Calculate it as the pooled arithmetic mean of all current Title-rating records across the Artist's eligible Titles; do not average the per-Title averages equally. Display `VoteCount` as the total number of Title-rating records contributing to the Artist average. Titles with no votes contribute neither score nor count, and Song ratings do not contribute to Artist ranking. This remains an aggregate of ratings assigned to Titles, not a direct Artist vote or an `ArtistRating` entity.
 
 When the Artist ranking is filtered by Genre, include only votes belonging to Titles matching the selected Genre filter in both the average and VoteCount. Without a Genre filter, include all eligible rated Titles of the Artist. Minimum-vote eligibility and tie-breaking remain open.
+
+
+Public community comments, comment reports and reports of potentially incorrect catalog information are separate from numeric Ratings and personal collection observations. Their current relational design proposal is documented in [Community Comments and Catalog Reports](community-comments-and-catalog-reports.md); no Rating review-text field is reintroduced.

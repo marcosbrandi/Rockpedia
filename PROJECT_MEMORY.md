@@ -32,6 +32,20 @@ Auth-Gateway's architecture branch listing returned `73276b9dbd1bd2a84406438690e
 
 Always consult the current Auth-Gateway `PROJECT_MEMORY.md`, live refs and PR before changing Rockpedia identity/authentication integration. The cross-repository rule in root `AGENTS.md` is mandatory.
 
+## Owner clarification — personal collection scope (2026-12-06)
+
+The product owner clarified that a personal collection is **not limited to Albums**. A user may collect any eligible catalog item associated with an Artist, explicitly including **Album, Single and EP**. The collection references the canonical `Title`, not a concrete `Release`/edition; it remains a personal catalog/list rather than a physical-copy inventory. The initial eligibility policy must include Album, Single and EP; whether additional/future TitleTypes are eligible is a catalog/product rule. One membership per `(ApplicationUserId, TitleId)` remains the recommended cardinality.
+
+This clarification has been applied to:
+- `docs/architecture/product-concept-assessment.md` (owner-defined product baseline);
+- `docs/architecture/domain-closure-proposal.md`;
+- `docs/architecture/ratings-and-collection-proposal.md`;
+- `docs/architecture/domain-model.md`;
+- `docs/architecture/product-workflows.md`.
+
+The previous Albums-only language is superseded. Rating target/formula and other domain decisions remain open. No EF Core entities, migrations, endpoints or UI were created. The foundation PR remains documentation-only.
+
+
 ## Product and responsibility
 
 Rockpedia is an encyclopedia and catalog of rock music. Its baseline product scope includes artists, people, albums/titles, songs, releases, credits and memberships, plus public browsing, ratings, personal collections and administrator-managed catalog data.
@@ -105,7 +119,7 @@ The root `STATUS.md`, `IMPLEMENTATION_SUMMARY.md`, `QUICKSTART.md` and `QUICK_ST
 The architecture branch and PR #4 review description identify these decisions as unresolved or proposed:
 
 - Whether ratings target canonical `Title` or concrete `Release`.
-- Whether personal collection membership targets canonical album Title or concrete Release.
+- Personal collection membership: owner clarified canonical Title, including eligible Artist-associated Album, Single and EP (not Albums only); other TitleTypes require an explicit eligibility rule.
 - Rating formula, tie-break, minimum-vote policy and rating history.
 - Minimum Person membership/credit scope and whether Recording is needed in the first release.
 - Dashboard metric definitions and drill-down dimensions.
@@ -113,7 +127,7 @@ The architecture branch and PR #4 review description identify these decisions as
 - Production Auth-Gateway client registration, authorization and browser/session integration.
 - Shared Aspire AppHost ownership and the joint DEV/HML/PRD infrastructure decisions.
 
-The ratings/collection proposal recommends Title-level semantics, but that recommendation is not an accepted decision until explicitly approved and recorded in the relevant ADR/design documents.
+The collection target and minimum eligible types have been explicitly clarified by the owner: canonical Title, including Album, Single and EP. One membership per user per Title remains the proposed cardinality. Rating target/formula and other domain decisions remain unresolved.
 
 ## Repository architecture references
 

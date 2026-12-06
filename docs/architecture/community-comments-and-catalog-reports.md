@@ -57,9 +57,9 @@ Suggested columns:
 Required database invariants:
 - CHECK: exactly one of ArtistId, TitleId and SongId is populated.
 - Three filtered/partial unique indexes enforcing one current comment per author and target:
-  - (AuthorApplicationUserId, ArtistId) WHERE ArtistId IS NOT NULL
-  - (AuthorApplicationUserId, TitleId) WHERE TitleId IS NOT NULL
-  - (AuthorApplicationUserId, SongId) WHERE SongId IS NOT NULL
+  - (AuthorApplicationUserId, ArtistId) WHERE ArtistId IS NOT NULL AND DeletedAt IS NULL
+  - (AuthorApplicationUserId, TitleId) WHERE TitleId IS NOT NULL AND DeletedAt IS NULL
+  - (AuthorApplicationUserId, SongId) WHERE SongId IS NOT NULL AND DeletedAt IS NULL
 - Real foreign keys to the three target tables and the local author table.
 - Body maximum length enforced in both application validation and database column definition.
 
@@ -112,7 +112,7 @@ For comment moderation, retain who hid/removed/restored a comment and when. Whet
 - Hidden by administrator
 - Removed/deleted (author deletion and administrator removal should be distinguishable in audit/history)
 
-The UI should show only comments eligible for public display. Soft deletion is recommended so reports and moderation history do not lose their target, but retention, restoration and account-deletion behavior require a separate policy decision.
+The UI should show only comments eligible for public display. Soft deletion is recommended so reports and moderation history do not lose their target. If an author-deleted comment is soft-deleted, the active-comment unique indexes should exclude it (for example, with `DeletedAt IS NULL`) so the author can later publish a replacement; hidden-but-not-deleted comments should continue to occupy the one-current-comment slot. Retention, restoration and account-deletion behavior require a separate policy decision.
 
 ### Comment report
 Possible states: Submitted, UnderReview, ActionTaken, NoAction, Duplicate, Closed.

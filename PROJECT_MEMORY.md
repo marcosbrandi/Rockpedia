@@ -1205,3 +1205,13 @@ Documentation-only decision recorded in:
 - This PROJECT_MEMORY.md
 
 No EF entities, mappings, schema, migrations, API contracts/endpoints, UI components or intelligent-ingestion infrastructure were created. This does not affect Auth-Gateway identity/OIDC/BFF/session contracts; Auth-Gateway memory was consulted and no update is required.
+
+## Owner decision — role-based visibility of entity detail tabs (2026-12-06)
+
+The owner clarified tab visibility for Artist, Person, Title and Song detail pages:
+- Ordinary users see a relationship/content tab only when it contains information to browse. Empty tabs are hidden from ordinary users; the primary Info tab remains visible.
+- Administrators always see every tab defined for the entity, including empty/optional relationships, because each tab is an entry point to permitted catalog CRUD. Empty administrative tabs provide the relevant create action or empty-state guidance.
+- Applies consistently to Line-ups, People / Roles, Titles, Songbooks, Artists, Songs, Credits, Releases / Formats and References, as applicable to each entity.
+- Hiding an empty tab for ordinary users is presentation-only and does not alter authorization or data semantics.
+
+Documented in `docs/architecture/product-workflows.md` on `foundation/architecture`. This is a product/UI behavior decision only; no UI implementation, route, API contract, schema or persistence change was authorized. It does not affect Auth-Gateway identity/OIDC/BFF/session contracts; Auth-Gateway memory was consulted and no update is required.

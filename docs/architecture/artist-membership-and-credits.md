@@ -31,7 +31,7 @@ Both canonical identity types support aliases:
 - Aliases do not replace Person.BirthName or the canonical Artist.Name / Person identity fields. They provide additional lookup names.
 - A name printed beside a specific credit in a source remains source-specific evidence/provenance; it is not automatically promoted to a Person alias.
 
-The owner approved these domain capabilities only. Whether aliases are stored as a shared entity/table or typed owned collections, alias categories, temporal metadata, normalization, uniqueness/collision handling, and administration UX remain schema/application design details. If the same alias matches multiple canonical records, search must expose the ambiguity rather than silently merging or selecting identities.
+The owner approved these domain capabilities only. Whether aliases are stored as a shared entity/table or typed owned collections, alias categories, temporal metadata, normalization, uniqueness/collision handling, and administration UX remain schema/application design details. Alias normalization and collision handling remain open search-design details; an alias match alone must never be treated as authorization to merge canonical identities.
 
 ## 2. Official membership and Line-up
 

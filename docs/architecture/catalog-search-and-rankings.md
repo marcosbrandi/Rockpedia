@@ -1,6 +1,6 @@
 # Catalog search, genre filters and rankings
 
-**Status:** Genre-based catalog queries and the three Dashboard Top 10 lists are owner-requested capabilities. The owner has approved arithmetic average of assigned ratings as the ranking criterion for Artists, Titles and Songs, requires the contributing vote count to be displayed, and approved multi-Genre OR/AND semantics with OR as the default. Minimum-vote eligibility, tie-breaking and applicability of some other filter dimensions remain open. This is a domain/query design proposal, not implementation authorization.
+**Status:** Genre-based catalog queries and the three Dashboard Top 10 lists are owner-requested capabilities. The owner has approved arithmetic average of assigned ratings as the ranking criterion for Artists, Titles and Songs, requires the contributing vote count to be displayed, and approved multi-Genre OR/AND semantics with OR as the default. The owner has also approved a configurable minimum-vote policy based on both registered RockPedia users and the global volume of current Title and Song votes, plus an unsaved-settings Top 10 preview in the administrative Rankings Settings page. Exact tier values and tie-breaking remain open. This is a domain/query design proposal, not implementation authorization.
 
 ## 1. Catalog queries and rankings
 
@@ -90,12 +90,47 @@ When a Genre filter is active for an Artist ranking, calculate the Artist's scor
 | Song ranking formula | Owner-approved: arithmetic average of current Song votes |
 | Artist Top 10 metric | Owner-approved: pooled arithmetic average of current Title votes across the Artist's eligible Titles; no direct ArtistRating |
 | Display of VoteCount | Owner-approved mandatory for every Top 10 result; count must match votes included in the displayed average |
-| Minimum vote thresholds and tie-breaks | Open |
+| Minimum-vote policy | Owner-approved: configurable tiers require both minimum registered-user count and minimum global current-vote count; exact tier values remain open |
+| Ranking tie-breaks | Open |
 | Direct SongGenre tagging | Owner-approved: optional, independent many-to-many classification on canonical Song |
 | Genre multi-select semantics | Owner-approved: support OR and AND; OR is the default, AND is an explicit alternative |
 | Whether ranking metric can be user-selected | Open |
 | Other query dimensions and per-type applicability | Open |
 
-## 8. Implementation boundary
+## 8. Configurable minimum-vote eligibility
+
+The owner approved determining the minimum votes required for an item to enter a Top 10 from two global community-size indicators:
+
+1. The number of registered RockPedia users.
+2. The global number of current ratings across canonical Titles and Songs.
+
+The global vote total counts each current Title or Song Rating once. It does not count rating-history events, comments, reports or collection entries. The registered-user denominator is RockPedia's local registered-user population, not the population of the central Auth-Gateway shared across consumers.
+
+The minimum-vote policy is configurable through **Administration → Settings → Rankings**. It is represented as ordered tiers. Each tier has a minimum registered-user count, a minimum global current-vote count and the resulting minimum VoteCount required for an individual ranked item. A tier applies only when both of its community thresholds are met; the highest qualifying tier determines the item threshold. Exact tier boundaries and values are intentionally not fixed yet and must be supplied as initial defaults when the Settings feature is designed.
+
+The item-level threshold is checked against the exact VoteCount contributing to that item's average:
+- Title: current ratings for that canonical Title.
+- Song: current ratings for that canonical Song.
+- Artist: current Title-rating records pooled across its eligible Titles, applying active filters before calculating both average and VoteCount. Song ratings never contribute to Artist ranking.
+
+If fewer than ten items qualify, return fewer than ten; do not lower the threshold automatically to fill the list. The displayed VoteCount remains the exact contributing population.
+
+## 9. Administrative Rankings Settings and Top 10 preview
+
+The administrative Settings page must allow Administrators to edit ranking-eligibility tiers. It must also provide a preview of the three Top 10 lists using the values currently being edited, before those values are saved.
+
+Preview behavior:
+- Recalculate the Artist, Title and Song Top 10 results using the unsaved values in the editor.
+- Use the same server-side ranking query/read-model logic, filters, eligibility rules and deterministic ordering as the public rankings. Do not implement a separate preview formula.
+- Show AverageScore and VoteCount for every preview result; order by the full unrounded average.
+- Explain the effective tier and minimum-vote threshold derived from the current global user and vote counts.
+- Show how many candidate items are excluded for insufficient votes, separately for Artists, Titles and Songs.
+- Compare the saved/current configuration results with the proposed unsaved configuration, identifying new entries, removed entries and position changes.
+- Preview is read-only and must not persist settings, alter ratings, write ranking snapshots or change public rankings. Only an explicit Save Settings action persists the edited configuration.
+- Recompute when an edited parameter changes. The server remains authoritative for current community counts and ranking data.
+
+The preview is an administrative decision aid, not a separate ranking product. It must preserve the same Genre filters and OR/AND semantics when a preview is requested in a filtered context.
+
+## 10. Implementation boundary
 
 This document records the product/query capabilities and recommended semantics only. It does not authorize schema changes, EF entities, migrations, API contracts/endpoints, UI, persisted ranking tables, caches or rating-policy changes. Implement only after domain closure, database/API architecture, UI workflows and conventional CRUD sequencing gates are satisfied.

@@ -262,7 +262,9 @@ These are candidate metrics, not a final dashboard specification. Counts must us
 
 ## 6. Authorization matrix
 
-| Operation | Visitor | Registered user | Administrator |
+RockPedia defines three effective access roles: `Visitor`, `User` and `Admin`. Visitor is anonymous and has no persisted local profile or role assignment; User and Admin are local roles for authenticated profiles. The first Admin is bootstrapped from the configured `Bootstrap:AdminEmail` setting as specified in [Local-user lifecycle](local-user-lifecycle.md).
+
+| Operation | Visitor (anonymous) | User | Admin |
 |---|---:|---:|---:|
 | Read public encyclopedia | Allow | Allow | Allow |
 | Read public ranking | Allow | Allow | Allow |

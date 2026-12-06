@@ -18,7 +18,8 @@ Both are queries/projections over catalog relationships. Neither requires a pers
 | Person Discography | Person | Distinct Titles with a TitleCredit or at least one SongCredit by the Person | TitleCredit; SongCredit → Song → TitleFormatSong → Title |
 | Line-up Discography | Line-up | Distinct Titles associated with the Line-up | Explicit Title–Line-up association, if approved |
 | Artist Songbook | Artist | Distinct Songs appearing in the Artist's Titles | Artist → Title → TitleFormatSong → Song |
-| Person Songbook | Person | Distinct Songs credited to the Person | Person → SongCredit → Song (recommended; pending confirmation) |\n| Line-up Songbook | Line-up | Distinct Songs appearing in Titles explicitly associated with the Line-up | Line-up → TitleLineUp → Title → TitleFormatSong → Song |
+| Person Songbook | Person | Distinct Songs credited to the Person | Person → SongCredit → Song (recommended; pending confirmation) |
+| Line-up Songbook | Line-up | Distinct Songs appearing in Titles explicitly associated with the Line-up | Line-up → TitleLineUp → Title → TitleFormatSong → Song |
 
 ## 2. Artist Songbook
 
@@ -44,7 +45,19 @@ Consequences:
 
 This strict boundary avoids falsely attributing every track on an album to a producer, engineer, photographer or other person credited only at Title level. If the product later needs album-wide musician credits to imply every Song, that must be an explicit credit-scope feature rather than implicit propagation.
 
-## 4. Line-up Songbook\n\n**Defined V1 behavior:** list every distinct canonical Song that belongs to at least one TitleFormat of a Title explicitly associated with the requested Line-up.\n\nConsequences:\n- The Line-up Songbook is based on the formation's explicit Title associations, not on the union of its members' Person Songbooks.\n- A Person's participation in a Line-up does not automatically create SongCredits or imply that the Person performed every Song in the Line-up Songbook.\n- A Title associated with a Line-up contributes its format-specific catalog Songs; the same Song is listed once even if it appears in multiple Formats or Releases.\n- Associated Titles, Artist context, Formats and Release/Track appearances should remain available as context.\n- An explicit Title–Line-up relationship is required. Its cardinality and lifecycle remain open for domain closure; the same relationship supports both Line-up Discography and Line-up Songbook.\n- The query remains limited to the studio catalog in V1.\n\n## 5. Song identity, appearances and context
+## 4. Line-up Songbook
+
+**Defined V1 behavior:** list every distinct canonical Song that belongs to at least one TitleFormat of a Title explicitly associated with the requested Line-up.
+
+Consequences:
+- The Line-up Songbook is based on the formation's explicit Title associations, not on the union of its members' Person Songbooks.
+- A Person's participation in a Line-up does not automatically create SongCredits or imply that the Person performed every Song in the Line-up Songbook.
+- A Title associated with a Line-up contributes its format-specific catalog Songs; the same Song is listed once even if it appears in multiple Formats or Releases.
+- Associated Titles, Artist context, Formats and Release/Track appearances should remain available as context.
+- An explicit Title–Line-up relationship is required. Its cardinality and lifecycle remain open for domain closure; the same relationship supports both Line-up Discography and Line-up Songbook.
+- The query remains limited to the studio catalog in V1.
+
+## 5. Song identity, appearances and context
 
 Songbook rows represent canonical `Song` identities, not Track occurrences.
 
@@ -61,7 +74,8 @@ The Songbook deduplicates the Song identity but should provide its associated Ti
 - Return one row per canonical Song.
 - Include Song identity fields and the associated Title(s).
 - For Artist Songbook, include the Title(s) through which the Song is associated with the requested Artist.
-- For Person Songbook, include all matching SongCredit Roles and the Title/Artist context derived through TitleFormatSong. This membership rule remains proposed pending owner confirmation.\n- For Line-up Songbook, include the Titles explicitly associated with the Line-up and their Artist/Format context.
+- For Person Songbook, include all matching SongCredit Roles and the Title/Artist context derived through TitleFormatSong. This membership rule remains proposed pending owner confirmation.
+- For Line-up Songbook, include the Titles explicitly associated with the Line-up and their Artist/Format context.
 - Keep query filtering and pagination server-side; do not load the entire catalog into memory.
 - Use focused projections and database-translatable queries.
 - Keep Artist and Person queries as separate Vertical Slices because they have different membership rules, even if they share small internal projection helpers.
@@ -83,6 +97,7 @@ Do not introduce a generic Songbook repository, a persisted Songbook table, or a
 ## 8. Proposed endpoint shape (not yet an approved API contract)
 
 - `GET /api/artists/{artistId}/songbook`
-- `GET /api/people/{personId}/songbook`\n- `GET /api/line-ups/{lineUpId}/songbook`
+- `GET /api/people/{personId}/songbook`
+- `GET /api/line-ups/{lineUpId}/songbook`
 
 The final route, filtering, pagination and response contracts belong to API design and must be settled consistently with the existing same-origin API conventions. No endpoint or code is implemented by this document.

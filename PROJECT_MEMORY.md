@@ -112,13 +112,13 @@ Owner-approved semantics retained:
 - Person is a human; Artist is a public musical identity. BirthName belongs to Person; optional Person.ArtistId identifies only the individual's solo Artist.
 - Line-up is an Artist formation and an editable initial template for Titles/Songs. Suggested People/Roles are not definitive credits and never auto-create credits.
 - TitleCredit and SongCredit are independent Person/Role relationships. SongCredit attaches directly to canonical Song in studio-only V1; no Recording, ReleaseCredit or TrackCredit.
-- Discography is a future query over relationships for Artist, Person and Line-up.
+- Discography lists Titles related to Artist, Person and Line-up; Songbook lists Songs related to Artist, Person and Line-up. Both are read-only query projections.
 
 New design recommendations, not yet owner-approved:
 - Use a controlled Role catalog referenced by contextual association rows; do not store global PersonRole attributes.
 - Represent Line-up membership through LineUpMember and LineUpMemberRole, deriving Person–Artist membership through LineUp → Artist; avoid a duplicate direct ArtistMembership unless the product requires membership facts independent of a known Line-up.
 - Person Discography derives from TitleCredit and SongCredit → Song → TitleSong, returning distinct Titles.
-- A persisted Title–Line-up relationship is likely needed for Line-up Discography, but one-to-one vs many-to-many cardinality remains open.
+- An explicit Title–Line-up relationship is required for both Line-up Discography and Line-up Songbook; one-to-one vs many-to-many cardinality and lifecycle remain open.
 - Keep Role taxonomy, membership/date precision, Person biography fields, credit metadata/provenance and artist-level collaboration credits open pending domain closure.
 
 Documentation updated on `foundation/architecture`:
@@ -391,7 +391,7 @@ The detailed document now reflects these refined semantics. The remaining open w
 
 ## Discography and Songbook query design — 2026-12-06
 
-The owner confirmed a product query named **Songbook** that lists Songs for each Artist or Person. This is complementary to **Discography**, which lists Titles for Artist, Person and Line-up. Both are read-only query projections, not persisted entities.
+The owner confirmed a product query named **Songbook** that lists Songs for each Artist, Person and Line-up. This is complementary to **Discography**, which lists Titles for Artist, Person and Line-up. Both are read-only query projections, not persisted entities.
 
 New design document: `docs/architecture/discography-and-songbook.md`. Updated:
 - `docs/architecture/domain-model.md` (section 15)
@@ -449,3 +449,16 @@ The exact branch head immediately before this final memory reconciliation was `0
 ### Line-up Songbook clarification — 2026-12-06
 
 The owner confirmed that Line-up must also have a Songbook query. Its membership is derived from canonical Songs in TitleFormats belonging to Titles explicitly associated with the Line-up. It must not be inferred from the union of member Persons' Songbooks, because Line-up membership does not establish participation in every Song. The explicit Title–Line-up association is required for both Line-up Discography and Line-up Songbook; cardinality and lifecycle remain open. This documentation-only change updates `docs/architecture/discography-and-songbook.md`, `docs/architecture/domain-model.md` and `docs/architecture/product-workflows.md`. No entity, schema, migration, endpoint, UI or implementation was created. Person Songbook's TitleCredit-vs-SongCredit inclusion rule remains unresolved.
+
+
+### Documentation update — Line-up Songbook — 2026-12-06
+
+Owner-confirmed: Line-up Songbook is part of the product alongside Artist Songbook and Person Songbook. It lists distinct canonical Songs found through the TitleFormats of Titles explicitly associated with the Line-up. It is not computed by unioning members' Person Songbooks. The same explicit Title–Line-up relationship supports Line-up Discography and Line-up Songbook; the association is required, while its relational cardinality, dates and lifecycle remain open. Person Songbook's TitleCredit-versus-SongCredit inclusion rule remains proposed pending owner confirmation.
+
+Updated on `foundation/architecture`:
+- `docs/architecture/discography-and-songbook.md`
+- `docs/architecture/domain-model.md`
+- `docs/architecture/product-workflows.md`
+- `PROJECT_MEMORY.md`
+
+Documentation only. No schema, entity, migration, API endpoint, UI, CRUD or intelligent-ingestion implementation was created. No Auth-Gateway contract or behavior changed, so no Auth-Gateway document or memory update was required. Legacy Rockpedia's TitleSong/Track distinction, RockLib-V1 Person, RockLibV2 Vertical Slice handler structure and RockCatalog's lack of discography/Songbook relationships were rechecked as reference context; no reference repository was modified.

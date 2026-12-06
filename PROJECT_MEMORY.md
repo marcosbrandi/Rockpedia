@@ -89,6 +89,21 @@ Inspected default refs for this first pass: RockLib-V1 `master`, RockLibNew `mas
 
 The reference assessment is at `docs/architecture/reference-project-assessment.md`. Future domain decisions should identify whether existing reference behavior is preserved, refined, replaced or deferred, and include migration/data-preservation implications where relevant.
 
+## Owner clarification — intelligent catalog ingestion direction (2026-12-06)
+
+The owner clarified the implementation sequence: RockCatalog-inspired intelligent catalog ingestion is a **future phase**, to be undertaken only after RockPedia's complete product/domain structure, database, application architecture, UI and conventional CRUD operations have been defined and the app is ready for normal CRUD use.
+
+Required sequence:
+1. Complete product/domain definition and relationships.
+2. Define technical architecture, persistence/database schema, APIs and contracts.
+3. Define UI and operational workflows.
+4. Implement and validate conventional CRUD so the application is operational on its finalized core model.
+5. Only then design and implement criteria-driven intelligent ingestion, using RockCatalog as the principal reference and adapting its concepts to the finalized RockPedia domain.
+
+This supersedes any interpretation that intelligent ingestion should be implemented as an immediate first milestone or before CRUD. The strategic direction remains accepted: intelligent ingestion is intended to become the default onboarding paradigm for canonical catalog data in the future; CRUD remains useful for corrections and exceptional maintenance. Until the later phase, do not create ingestion-specific entities, migrations, endpoints, agents, queues, proposal stores or UI, and do not let speculative ingestion requirements prematurely determine the core schema or architecture.
+
+This is a sequencing clarification only. No implementation was performed. Detailed ingestion design remains deferred until the CRUD-ready milestone.
+
 ## Product and responsibility
 
 Rockpedia is an encyclopedia and catalog of rock music. Its baseline product scope includes artists, people, albums/titles, songs, releases, credits and memberships, plus public browsing, ratings, personal collections and administrator-managed catalog data.

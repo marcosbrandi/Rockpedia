@@ -79,7 +79,45 @@ The Release's Track list is authoritative for that edition:
 
 An edition-exclusive bonus track is valid in the TitleFormat's cataloged Song set, but it is not assumed to appear on every Release. Its presence is expressed only by Track rows on the concrete editions that contain it.
 
-## 5. Referential integrity
+## 5. Recommended Release identity and Track position rules
+
+The following closes the conceptual direction for Release and Track while leaving exact EF Core keys/index syntax for schema design.
+
+### Release identity
+
+- A `Release` belongs to exactly one `TitleFormat`; its Format is inherited through that relationship and is not stored as a second independent Format value.
+- A `TitleFormat` may have zero or more Releases. Multiple Releases of the same TitleFormat are expected: original publication, reissue, remaster, regional edition, expanded edition and other concrete editions.
+- Each Release has a stable internal identity. Do not define uniqueness as `TitleFormatId + Format`, `TitleId + Format` or `TitleFormatId` alone.
+- Edition-identifying attributes such as Label, CatalogNumber, Country/Market, ReleaseDate, EditionDesignation and barcode may be optional because historical sources are incomplete and identifiers are not universal.
+- No single natural key is reliable across all Releases. Duplicate detection should use available evidence (for example, label + catalog number + market, date, artwork and tracklist) and administrator review, not a universal hard unique constraint.
+- Release describes a published edition in the catalog. It is not a user's physical copy or ownership record.
+
+### Track occurrence and position
+
+A `Track` is one occurrence of a `TitleFormatSong` on a concrete Release.
+
+Recommended fields/semantics:
+- `ReleaseId`: required FK to one Release.
+- `TitleFormatSongId`: required FK to the canonical Song membership.
+- `Sequence`: required positive integer defining deterministic total order within the Release; unique per Release.
+- `DiscNumber`: positive integer, default 1, to distinguish multi-disc editions.
+- `Side`: optional short side label (for example A/B) for LP/K7-style layouts.
+- `TrackNumber`: positive integer representing the printed/local track number within the disc/side; may restart on another disc or side.
+- Track-specific display/notes/duration fields remain optional and should not redefine canonical Song identity.
+
+Position rules:
+- Unique `(ReleaseId, Sequence)` is the invariant for deterministic ordering and must always be enforced.
+- When Side is absent, the printed/local position is unique by `(ReleaseId, DiscNumber, TrackNumber)`.
+- When Side is present, it is unique by `(ReleaseId, DiscNumber, Side, TrackNumber)`.
+- The exact database implementation may use filtered/partial unique indexes or an equivalent normalized position key; PostgreSQL NULL semantics must be considered explicitly. Do not assume a nullable Side column inside one ordinary unique constraint prevents duplicates.
+- A repeated occurrence of the same TitleFormatSong on one Release is valid when it has a different Sequence/position (for example, a reprise or repeated track). Uniqueness is about position, not Song.
+- A Release need not contain every TitleFormatSong. Track rows are authoritative for the edition; bonus tracks and omissions are edition-specific.
+
+The database must also enforce that the Track's Release and TitleFormatSong belong to the same TitleFormat. A pair of unrelated ReleaseId and TitleFormatSongId foreign keys is insufficient by itself; use a composite FK/key strategy or equivalent relational constraint.
+
+This model preserves the legacy distinction between canonical Title-level Song membership and edition-specific Track placement, while refining membership to TitleFormatSong and making Release identity edition-aware.
+
+## 6. Referential integrity
 
 The model must prevent a Track from referencing a Song that is not part of the Release's TitleFormat.
 
@@ -89,7 +127,7 @@ The TitleFormatSong uniqueness must be enforced across the parent Title, not jus
 
 A Track is an occurrence, not the canonical Song membership. Multiple Track rows may reference the same TitleFormatSong when a concrete edition intentionally repeats a Song. The `(Title, Song)` uniqueness applies to TitleFormatSong membership; it does not prevent a Song from appearing more than once in a Release tracklist. Track ordering uniqueness should be scoped to the concrete Release and its disc/side layout, not globally to Song.
 
-## 6. Discography and navigation
+## 7. Discography and navigation
 
 Artist Discography remains a query over Artist → Title and lists canonical Titles, not one row per format or Release.
 
@@ -97,7 +135,7 @@ Title detail can expose its available formats. Selecting a format shows its Titl
 
 Person Discography remains derived from TitleCredit and SongCredit → Song → TitleFormatSong → Title, returning distinct Titles. A Song reused across Album and Single Titles can therefore lead to both Titles appearing in a Person's Discography without duplicating the Song identity.
 
-## 7. Legacy model comparison
+## 8. Legacy model comparison
 
 The legacy Rockpedia source has:
 
@@ -109,7 +147,7 @@ The distinction between Title-level membership/order and Release-level Track pla
 
 RockCatalog does not implement this discography model; its value remains in Artist/Person research, evidence and controlled catalog governance. No RockCatalog-specific schema is imported here.
 
-## 8. Clean Architecture and Vertical Slices
+## 9. Clean Architecture and Vertical Slices
 
 This domain model is implemented later within the accepted Clean Architecture + Vertical Slices solution:
 
@@ -121,7 +159,7 @@ This domain model is implemented later within the accepted Clean Architecture + 
 
 Do not create a project per entity or feature. Keep a small number of projects aligned to Clean Architecture dependency boundaries, and organize feature-specific code inside those projects by vertical slice. Use lightweight CQRS and direct handler invocation by default; do not add mandatory mediator, generic repository or message-bus infrastructure.
 
-## 9. Decisions still open before schema design
+## 10. Decisions still open before schema design
 
 1. Whether every Release must inherit its Format from TitleFormat (recommended).
 2. Exact disc/side/track position and uniqueness rules for Track.

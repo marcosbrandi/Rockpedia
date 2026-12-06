@@ -1,3 +1,23 @@
+## Community reports — proposed V1 operational rules (2026-12-06)
+
+The latest proposal in `docs/architecture/community-comments-and-catalog-reports.md` now covers the operational workflow, in addition to relational recommendations.
+
+Recommendations (not owner-approved requirements):
+- Catalog report reasons: Incorrect information, Missing information, Duplicate record, Incorrect relationship/credit/membership, Outdated information, Other.
+- Catalog report lifecycle candidates: Submitted, UnderReview, AcceptedForCorrection, Corrected, NotSubstantiated, Duplicate, UnableToVerify, OutOfScope, Closed. `Corrected` only after a separate administrator catalog edit is saved.
+- Comment report reasons: Spam/advertising, Harassment/abusive language, Hate/discriminatory content, Personal/sensitive information, Off-topic/disruptive content, Copyright/attribution concern, Other.
+- Comment report outcomes: NoAction, CommentHidden, CommentRemoved, Duplicate, Escalated; a report alone does not automatically hide a comment.
+- Recommend private "My reports" tracking for the submitting user, with target/date/status/resolution summary; no access to others' reports or internal admin notes. In-app notifications are optional later; email is not assumed.
+- Recommend administrator queues ordered oldest unreviewed first, with status/target/reason/date filters; preserve duplicates and allow linking to a primary report instead of deleting submissions.
+- Recommend authenticated submissions only, server-derived reporter identity, rate limits, no public report counts, and no hard uniqueness constraint that could suppress distinct reports about different fields/evidence.
+- Proposed starting text limits: comments 2,000 chars; catalog explanation 2,000; suggested correction 2,000; optional report details 1,000; resolution summary 2,000. All values need owner approval.
+- Plain text only for V1; no arbitrary HTML/Markdown rendering. URLs optional, validated as HTTP/HTTPS, length-limited and untrusted; a URL is not automatically a Source/Evidence record.
+- Recommend preserving reports/review actions for audit, no cascade deletion; account deletion/anonymization and retention remain policy decisions.
+- Recommended catalog report target coverage includes Artist, Person, Title, Song, LineUp, LineUpMember, TitleCredit, SongCredit, TitleFormat, Release and Track, with Source/Evidence deferred until public data model is closed. Use typed FK integrity, never unconstrained polymorphic IDs.
+- These are proposals, not owner-approved reason/status lists, retention policy, notification scope, UI or schema.
+- No schema, code, EF mapping, migration, endpoint, API contract, UI, notification or moderation infrastructure was created.
+- Auth-Gateway identity/OIDC/BFF/session contract remains unchanged.
+
 ## Community comments and catalog information reports — design continuation (2026-12-06)
 
 The owner-approved capabilities are distinct:

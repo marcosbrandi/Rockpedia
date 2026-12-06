@@ -232,8 +232,8 @@ Rockpedia V1 is limited to an encyclopedia of Artists and their works recorded i
 The V1 model is the minimal Song-based alternative:
 - No independent `Recording` entity.
 - `Song` is the canonical song identity.
-- `TitleSong` is the canonical/default ordered Song list for a Title.
-- `Track` links a Song to a specific Release and stores that edition's position and track-specific metadata.
+- `TitleFormat` associates a Title with an available Format.\n- `TitleFormatSong` declares which canonical Songs belong to that TitleFormat; a Song need not belong to every Format of the same Title.
+- `Release` is a concrete edition of one TitleFormat.\n- `Track` records the actual occurrence of a TitleFormatSong on a specific Release and stores that edition's position and track-specific metadata.
 - `TitleCredit` captures general Person/Role participation in a Title.
 - `SongCredit` captures Person/Role participation specific to a Song. In V1 this is directly attached to Song and represents the studio-catalog contribution; it does not distinguish multiple recordings of the same Song.
 
@@ -251,3 +251,21 @@ Do not model live versions, alternate takes, remixes or materially distinct re-r
 | TR-06 | Primary Artist cardinality | One primary Artist initially; collaboration policy remains to be finalized | Proposed |
 | TR-07 | Compilation/multi-Artist Title support | Requires explicit policy | Open |
 | TR-08 | Release duplicate identity | No unique Title+Format assumption; use scoped evidence/review | Proposed |
+
+
+## 12. Format-specific Song membership — owner clarification (2026-12-06)
+
+The owner clarified an additional V1 catalog rule: **a Song may belong to only one Format of a given Title**. A canonical Song can still appear in multiple Titles (for example, both an Album and a Single), but within one Title its membership is format-specific.
+
+The previous Title-wide `TitleSong` association is therefore insufficient. The recommended replacement is:
+
+- `TitleFormat`: associates Title and Format.
+- `TitleFormatSong`: associates Song with one specific TitleFormat.
+- `Release`: belongs to one TitleFormat and represents a concrete edition/publication.
+- `Track`: records the actual occurrence and position of a TitleFormatSong on a concrete Release.
+
+This retains the accepted studio-only V1 boundary and does not reintroduce Recording. The exact relational key strategy must enforce that a Track's Release and TitleFormatSong belong to the same TitleFormat.
+
+The detailed conceptual model, including default ordering and edition-exclusive bonus-track questions, is in [Title, Format, Song and Release tracklist model](title-format-song-model.md).
+
+The format-specific membership rule is owner-defined. The proposed entity names/keys, default sequence, repeated-Song policy and edition-specific bonus-track policy remain subject to domain closure before schema design. No entities, mappings, migrations or application behavior are implemented by this documentation update.

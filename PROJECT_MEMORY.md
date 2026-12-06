@@ -1132,3 +1132,17 @@ The owner rejected the proposed many-to-many `TitleLineUp` plus per-Song `TitleL
 The owner also clarified that the intended catalog is a curated studio-work catalog to complete an Artist's studio Songbook meaningfully, not an exhaustive inventory of every commercial title/edition. Album, Single, EP and supported studio TitleTypes remain in scope, but inclusion is selective. Exact compilation/Greatest Hits criteria remain open; do not add them solely for exhaustive release coverage, but consider them if they contribute relevant studio-song coverage otherwise missing.
 
 This supersedes the earlier proposed many-to-many/per-Song Title–Line-up design. Domain semantics only: no persistence schema, EF mapping, migration, endpoint, API or UI was authorized. No shared Auth-Gateway identity/OIDC/BFF/session contract is affected; no Auth-Gateway update is required.
+
+## Owner approval — contextual Role vocabulary (2026-12-06)
+
+The owner approved one reusable Role definition catalog with explicit applicability by context. Initial values:
+
+- LineUpMemberRole: Vocals, Guitar, Bass, Drums, Keyboards, Percussion.
+- TitleCredit: Producer, Co-producer, Arranger, Recording Engineer, Mixing Engineer, Mastering Engineer, Vocals, Guitar, Bass, Drums, Keyboards.
+- SongCredit: Vocals, Backing Vocals, Guitar, Bass, Drums, Keyboards, Percussion, Composer, Lyricist, Arranger.
+
+This is a starter vocabulary, not an exhaustive/closed list. Roles may be reused across contexts only where explicitly allowed; invalid combinations must be rejected (e.g. Producer is not valid for LineUpMemberRole). Roles remain contextual to membership/credit, never permanent Person attributes. Do not create separate Role catalogs per context or a generic rules engine. The exact Role-to-context persistence representation remains a later schema/application design detail.
+
+Reference comparison: RockCatalog PersonRole (master, blob 6c2effd023026aede4809b846fa11dd7076e7809) attaches RoleKey/DisplayName/Instrument/Notes globally to Person. RockPedia deliberately does not copy that scope; its Roles are contextual. RockCatalog membership (master, blob f0b64dc7fe8e0a8eadf95f805a0979cbf25a1094) remains atemporal and does not change the already approved RockPedia LineUp/LineUpMember temporal model.
+
+This is a domain decision only. No EF entities/mappings, schema, seed data, migration, endpoint, API or UI was authorized. No shared Auth-Gateway identity/OIDC/BFF/session contract is affected; no Auth-Gateway update is required.

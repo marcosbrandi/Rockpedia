@@ -573,7 +573,7 @@ The following are the actual unresolved items to close before schema/API/UI impl
 
 ### P1 — Close exact domain and persistence details
 
-6. Exact entity/relationship/field design for Person activity periods, Person DefaultRoles, MembershipRole periods, RecordingVersion ranges, ReleaseMedium and multi-Title Release.
+6. Exact entity/relationship/field design for Person activity periods, Person DefaultRoles, MembershipRole periods, RecordingVersion ranges, ReleaseMedium persistence and multi-Title Release. The semantic ReleaseMedium → ReleaseFormat cardinality is owner-approved: exactly one required ReleaseFormat per ReleaseMedium.
 7. Exact date/precision representation and chronology warning rules for Person activity, Line-up, Membership and MembershipRole.
 8. Role alias representation, normalization/collision behavior and catalog-specific alias policy.
 9. Line-up differentiator persistence/display behavior and deterministic generation/adjustment rules.
@@ -645,3 +645,15 @@ The exact catalog state-transition graph, public visibility of Draft/Archived re
 - A Track does not leave its version choice implicit, and a Recording must not have zero or multiple defaults.
 
 The semantic rule is closed. The relational representation and enforcement strategy (including circular-FK avoidance, uniqueness and transactional creation/update behavior) remain P1 schema-design work. This approval does not authorize EF Core entities/mappings, migrations, endpoints, contracts, UI or runtime implementation.
+
+
+## Owner decision — ReleaseMedium has exactly one ReleaseFormat (2026-12-08)
+
+**Approved by the product owner.** Each `ReleaseMedium` must be associated with exactly one `ReleaseFormat`.
+
+- `ReleaseFormat` remains the reusable, Admin-managed catalog of formats.
+- Each concrete `ReleaseMedium` belongs to one `Release` and has exactly one required `ReleaseFormat`.
+- A `Release` may contain multiple `ReleaseMedium` records, and those media may use different formats.
+- A `ReleaseMedium` cannot have no format or multiple formats.
+
+This closes the domain cardinality/optionality question. Exact FK/unique constraints, delete/deactivation behavior and persistence details remain part of P1 schema design. This approval does not authorize schema, migrations, API, UI or runtime implementation.

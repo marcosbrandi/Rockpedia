@@ -1371,3 +1371,8 @@ The P0 Role wording conflict is resolved. Factual Roles remain contextual to Mem
 ## Owner decision — catalog lifecycle and community separation (2026-12-08)
 
 P0 conflict #5 is closed at domain-semantics level. Shared catalog records use Admin-managed Draft, Published and Archived states; shared catalog CRUD/publication is Admin-only. User CatalogInformationReports do not edit records or create editorial approval workflows. Comments, ratings, collections/observations and reports are not catalog records. Comment moderation (hide/remove/restore) is distinct from editorial publication and does not modify canonical catalog data. Report review is also separate. Exact catalog transitions, Draft/Archived visibility, Published edit/revision and restore behavior remain P2; exact moderation/report transition details remain open. No User catalog editing/approval workflow is authorized.
+
+
+## Owner approval — exactly one default RecordingVersion (2026-12-08)
+
+The owner approved the invariant that every `Recording` has exactly one `RecordingVersion` designated as its default. Additional non-default versions are allowed. Every `Track` references a specific RecordingVersion; when no distinct variant is identified, it references the default version belonging to that Recording. A Recording with zero or multiple defaults is invalid. The relational representation, uniqueness/FK enforcement and transactional behavior remain P1 design work. This semantic approval does not authorize schema, migrations, API, UI or runtime implementation.

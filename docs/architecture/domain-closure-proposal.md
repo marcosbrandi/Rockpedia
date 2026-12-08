@@ -610,7 +610,7 @@ The following are the actual unresolved items to close before schema/API/UI impl
 - Where a Recording has no distinct version, Track uses its default RecordingVersion. Do not create duplicate Recording identities merely to satisfy a Track.
 - Song composition credits remain attached to Song and are not copied to Recording or Track, including for medleys.
 
-This closes the semantic P0 contradiction between the earlier no-Recording studio V1 proposal and the later approved Recording/RecordingVersion model. It also supersedes the old one-TitleFormat-per-Release and TitleFormat-owned tracklist model. Exact relational keys, required structural FKs, optional relationships, position constraints, default-version representation and multi-Title integrity remain P1 schema-design work. These domain decisions do not authorize schema, migrations, API, UI or agent-runtime implementation.
+This closes the semantic P0 contradiction between the earlier no-Recording studio V1 proposal and the later approved Recording/RecordingVersion model. It also supersedes the old one-TitleFormat-per-Release and TitleFormat-owned tracklist model. Exact relational keys, required structural FKs, optional relationships, position constraints, persistence/constraint implementation of the mandatory default RecordingVersion and multi-Title integrity remain P1 schema-design work. These domain decisions do not authorize schema, migrations, API, UI or agent-runtime implementation.
 
 ## Owner decision — Person DefaultRoles versus factual contextual Roles (2026-12-08)
 
@@ -633,3 +633,15 @@ P0 conflict #5 is closed at domain-semantics level:
 - Report review is separate from both catalog publication and comment moderation. A catalog report never directly changes its target record.
 
 The exact catalog state-transition graph, public visibility of Draft/Archived records, edit/revision behavior for Published records and restore semantics remain P2. Exact comment/report moderation states and transition rules remain open in the community design. No User catalog-edit or editorial-approval workflow is authorized.
+
+
+## Owner decision — mandatory default RecordingVersion (2026-12-08)
+
+**Approved by the product owner.** Every `Recording` must have exactly one `RecordingVersion` designated as its default version. This is a domain integrity invariant, not merely a UI convenience.
+
+- Each `Recording` has one and only one default `RecordingVersion` belonging to that same Recording.
+- A `Recording` may have additional non-default versions.
+- Every `Track` references a `RecordingVersion` explicitly. When no specific variant is identified for the Track, it references the default `RecordingVersion` of its Recording.
+- A Track does not leave its version choice implicit, and a Recording must not have zero or multiple defaults.
+
+The semantic rule is closed. The relational representation and enforcement strategy (including circular-FK avoidance, uniqueness and transactional creation/update behavior) remain P1 schema-design work. This approval does not authorize EF Core entities/mappings, migrations, endpoints, contracts, UI or runtime implementation.

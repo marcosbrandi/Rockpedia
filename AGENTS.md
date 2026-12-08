@@ -85,3 +85,7 @@ Before designing, editing or implementing catalog entities/relationships, consul
 ## Person DefaultRoles interpretation for agents
 
 When working with Person/Role forms or domain definitions, distinguish factual contextual Roles from Person DefaultRoles. Contextual Roles describe established MembershipRole or work-credit facts. Person DefaultRoles are multiple optional template suggestions only; never treat them as evidence, factual credits/memberships, automatic links or dynamic inheritance. The user must confirm, change or remove prefilled suggestions. See the owner decision register in `docs/architecture/domain-closure-proposal.md`.
+
+## Catalog publication and community moderation boundary
+
+Shared catalog records use Admin-managed Draft, Published and Archived states. Only Admin may create, edit, publish or archive shared catalog records. User comments, ratings, collections/observations and reports are separate resources and must never be put into the catalog editorial workflow. Comment moderation and report review are separate processes, not editorial approval, and must not directly mutate catalog records. CatalogInformationReports alert Admin; Admin performs any warranted catalog correction separately. Exact lifecycle transitions, visibility and revision/restore behavior remain pending.

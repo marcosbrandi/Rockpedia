@@ -94,3 +94,8 @@ Shared catalog records use Admin-managed Draft, Published and Archived states. O
 ## Default RecordingVersion invariant
 
 For the catalog domain, every Recording must have exactly one default RecordingVersion; additional non-default versions are allowed. Track always references a specific RecordingVersion and uses the default belonging to that Recording when no distinct variant is selected. Never allow zero or multiple defaults. Treat the semantic invariant as owner-approved; persistence and constraint strategy remain open. Do not implement schema or runtime changes without the implementation gate.
+
+
+## ReleaseMedium format invariant
+
+Every ReleaseMedium must reference exactly one required ReleaseFormat. A Release may have multiple ReleaseMedium records with different formats. ReleaseFormat remains a reusable/administered catalog. Never model the format as optional or multi-valued on a ReleaseMedium. Exact persistence constraints remain open; do not implement schema/runtime changes without the implementation gate.

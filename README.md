@@ -66,3 +66,7 @@ Older setup guides and code may refer to .NET 10, Supabase, GitHub Pages, Visual
 ## Persistent project memory
 
 The repository-wide working memory is [`PROJECT_MEMORY.md`](PROJECT_MEMORY.md). It records the state of all relevant branches, exact heads, open PRs, verified CI evidence, unresolved product/architecture decisions and next gates. It must be updated from whichever branch is under development, not only from the default branch. The mandatory preflight, synchronization and closeout rules are in [`AGENTS.md`](AGENTS.md).
+
+### Current catalog domain authority
+
+The current owner-approved recording-aware model and the supersession of older TitleFormat/TitleFormatSong proposals are recorded in [the domain decision register](docs/architecture/domain-closure-proposal.md). Treat older conflicting sections in linked design documents as historical proposals, not implementation instructions.

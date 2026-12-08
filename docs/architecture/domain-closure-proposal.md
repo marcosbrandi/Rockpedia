@@ -569,7 +569,7 @@ The following are the actual unresolved items to close before schema/API/UI impl
 2. **Closed at domain-semantics level (2026-12-08):** Release may contain multiple Titles, including Titles by different Artists; no required direct Release.Artist. Track keeps its own explicit Artist association(s).
 3. **Closed at domain-semantics level (2026-12-08):** Track belongs to ReleaseMedium, references its source Title and a RecordingVersion; Recording.Artist and Track.Artist are independent. Song composition credits remain on Song.
 4. **Closed at domain-semantics level (2026-12-08):** factual contextual Roles remain distinct from multiple Person DefaultRoles, which are form suggestions only. Exact persistence shape remains P1.
-5. Reconcile Draft/Published/Archived catalog lifecycle with Admin-only shared catalog CRUD and the already-defined separate comment moderation/report workflows.
+5. **Closed at domain-semantics level (2026-12-08):** Admin-only Draft/Published/Archived catalog lifecycle is separate from user comments, ratings, collections and report review; comment moderation is not editorial approval. Exact transitions/visibility/revision behavior remain P2.
 
 ### P1 — Close exact domain and persistence details
 
@@ -622,3 +622,14 @@ P0 conflict #4 is closed at domain-semantics level:
 - Exact DefaultRole association name and persistence shape remain P1.
 
 This clarifies, rather than reverses, the earlier rule against a global factual PersonRole.
+
+## Owner decision — catalog publication lifecycle versus community moderation (2026-12-08)
+
+P0 conflict #5 is closed at domain-semantics level:
+- Shared catalog records use the states `Draft`, `Published` and `Archived`, administered by Admin.
+- Shared catalog creation, editing, publication and archival are Admin-only. User-submitted CatalogInformationReports alert Admin but do not edit records or enter an editorial approval queue.
+- Community comments, ratings, personal collections/observations, CommentReports and CatalogInformationReports are not shared catalog records and do not participate in the Draft/Published/Archived lifecycle.
+- Comment moderation is a separate administrative moderation process (including hide/remove/restore as supported by the approved capability); it is not editorial approval and does not publish or change a catalog record.
+- Report review is separate from both catalog publication and comment moderation. A catalog report never directly changes its target record.
+
+The exact catalog state-transition graph, public visibility of Draft/Archived records, edit/revision behavior for Published records and restore semantics remain P2. Exact comment/report moderation states and transition rules remain open in the community design. No User catalog-edit or editorial-approval workflow is authorized.

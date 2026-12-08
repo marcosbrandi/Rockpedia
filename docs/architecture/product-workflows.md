@@ -652,3 +652,7 @@ This is a product/access and integration decision. It does not authorize schema,
 - Administrators receive catalog CRUD actions where applicable. Registered users receive only their permitted actions (ratings, comments, own collections and catalog-correction reports). Anonymous visitors receive read-only navigation.
 
 This section records product and integration decisions only. It does not authorize implementation, schema changes, endpoint creation, package installation, Auth-Gateway client registration or production authentication rollout.
+
+## Current owner-approved recording-aware catalog model (2026-12-08)
+
+The older navigation spine in this document is historical and superseded where it describes TitleFormat-owned Releases or Track → Song/TitleFormatSong. The current model is: TitleSong (Title + Song + required default position); Release (may contain multiple Titles and has no required Artist); ReleaseFormat; ReleaseMedium (ordered medium within Release); Track (within ReleaseMedium, with source Title, RecordingVersion and explicit Artist association(s)); Recording (specific performance of Song); RecordingVersion (mix/edit/remaster variant of that same performance). Track.Title must also be associated with the Release containing its ReleaseMedium. Recording.Artist and Track.Artist are independent. Song composition credits remain on Song and are not copied to Recording/Track. See [domain-closure-proposal.md](domain-closure-proposal.md) for the authoritative owner decision register.

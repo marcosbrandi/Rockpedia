@@ -89,3 +89,8 @@ When working with Person/Role forms or domain definitions, distinguish factual c
 ## Catalog publication and community moderation boundary
 
 Shared catalog records use Admin-managed Draft, Published and Archived states. Only Admin may create, edit, publish or archive shared catalog records. User comments, ratings, collections/observations and reports are separate resources and must never be put into the catalog editorial workflow. Comment moderation and report review are separate processes, not editorial approval, and must not directly mutate catalog records. CatalogInformationReports alert Admin; Admin performs any warranted catalog correction separately. Exact lifecycle transitions, visibility and revision/restore behavior remain pending.
+
+
+## Default RecordingVersion invariant
+
+For the catalog domain, every Recording must have exactly one default RecordingVersion; additional non-default versions are allowed. Track always references a specific RecordingVersion and uses the default belonging to that Recording when no distinct variant is selected. Never allow zero or multiple defaults. Treat the semantic invariant as owner-approved; persistence and constraint strategy remain open. Do not implement schema or runtime changes without the implementation gate.

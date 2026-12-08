@@ -289,4 +289,9 @@ This section supersedes the older alternatives and the 2026-12-06 studio-only V1
 - Track.Title must also be associated with the Release that owns its ReleaseMedium. Recording.Artist and Track.Artist are independent and are not inferred from each other.
 - Song composition credits remain on Song; they are not copied to Recording or Track, including medleys.
 
-Exact FK strategy, structural ownership, default RecordingVersion representation, position constraints and optional relationships remain open schema-design details. This domain approval does not authorize implementation.
+Every Recording must have exactly one default RecordingVersion. A Track always references a specific RecordingVersion and uses that Recording's default when no distinct variant is identified. Exact FK strategy, structural ownership, persistence/constraint enforcement of the mandatory default version, position constraints and optional relationships remain open schema-design details. This domain approval does not authorize implementation.
+
+
+## Owner-approved default RecordingVersion invariant (2026-12-08)
+
+Every `Recording` has exactly one default `RecordingVersion`; additional non-default versions are allowed. A `Track` always references one specific version, using the default belonging to its Recording whenever no distinct variant is selected. A Recording with no default or more than one default is invalid. How the relational model enforces this rule remains open and must be designed without weakening the domain invariant. No schema, mapping or migration is authorized by this decision.

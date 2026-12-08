@@ -337,6 +337,7 @@ This section supersedes conflicting earlier sections in this file that describe 
 - `Release` may contain multiple Titles, including Titles by different Artists, and has no required Artist of its own.
 - `ReleaseFormat` is the reusable format catalog; `ReleaseMedium` is a concrete, ordered medium within a Release, with an optional identifier.
 - `ReleaseMedium` owns the only Release tracklist. Each `Track` belongs to a ReleaseMedium, references its source Title and a RecordingVersion, and has explicit Artist association(s).
+- Each `Track` has a required position unique within its owning ReleaseMedium; different media may reuse the same position.
 - Track.Title must also be associated with the Release that owns its ReleaseMedium. This consistency is required for multi-Title and multi-medium releases.
 - `Recording.Artist` and `Track.Artist` are independent explicit associations; neither is inferred from the other.
 - Song composition credits stay on Song and are not copied to Recording or Track.
@@ -358,3 +359,8 @@ Every `Recording` must have exactly one `RecordingVersion` designated as its def
 ## Owner-approved ReleaseMedium → ReleaseFormat cardinality (2026-12-08)
 
 Each concrete `ReleaseMedium` must reference exactly one required `ReleaseFormat`. A `Release` may contain multiple media, and different media within the same Release may use different formats. `ReleaseFormat` remains a reusable/administered catalog. Missing or multiple formats for a ReleaseMedium are invalid. The exact relational constraints and persistence behavior remain schema-design work; no implementation is authorized by this semantic decision.
+
+
+## Owner-approved Track position invariant (2026-12-08)
+
+Every `Track` has a required position within its owning `ReleaseMedium`. Position uniqueness is scoped to that ReleaseMedium only: positions cannot repeat within one medium, but may repeat across different media of the same Release. Each ReleaseMedium therefore owns its independent ordered track sequence. The position's exact representation and whether gaps are allowed remain open schema/design details; no implementation is authorized.

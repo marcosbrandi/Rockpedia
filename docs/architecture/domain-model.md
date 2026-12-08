@@ -341,10 +341,15 @@ This section supersedes conflicting earlier sections in this file that describe 
 - `Recording.Artist` and `Track.Artist` are independent explicit associations; neither is inferred from the other.
 - Song composition credits stay on Song and are not copied to Recording or Track.
 
-Exact keys, optional versus required complementary relationships, constraints and default RecordingVersion persistence remain open schema-design work. No schema or implementation is authorized by this correction.
+Every Recording must have exactly one default RecordingVersion; each Track references a RecordingVersion explicitly and uses that default when no specific variant is identified. The persistence representation and enforcement constraints for this invariant, along with other exact keys, optional versus required complementary relationships and constraints, remain open schema-design work. No schema or implementation is authorized by this correction.
 
 ## Owner-approved Person DefaultRoles clarification (2026-12-08)
 
 The statement that Role is not a global Person attribute applies to factual membership and credit Roles. It does not prohibit the separately approved Person DefaultRoles template association.
 
 A Person may have multiple DefaultRoles used only to prefill relevant forms. They are suggestions, not evidence or factual PersonRole/credit/membership records; users confirm, edit or remove them, and they never create contextual relationships automatically or inherit dynamically. The exact persistence shape remains open.
+
+
+## Owner-approved default RecordingVersion invariant (2026-12-08)
+
+Every `Recording` must have exactly one `RecordingVersion` designated as its default. A Recording may have additional non-default versions. Every `Track` references a specific RecordingVersion; when no particular variant is identified, it references the default version belonging to that Recording. Zero defaults and multiple defaults are invalid domain states. The database representation and enforcement strategy remain schema-design work; this decision does not authorize implementation.

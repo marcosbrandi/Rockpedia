@@ -295,3 +295,8 @@ Every Recording must have exactly one default RecordingVersion. A Track always r
 ## Owner-approved default RecordingVersion invariant (2026-12-08)
 
 Every `Recording` has exactly one default `RecordingVersion`; additional non-default versions are allowed. A `Track` always references one specific version, using the default belonging to its Recording whenever no distinct variant is selected. A Recording with no default or more than one default is invalid. How the relational model enforces this rule remains open and must be designed without weakening the domain invariant. No schema, mapping or migration is authorized by this decision.
+
+
+## Owner-approved ReleaseMedium format rule (2026-12-08)
+
+Every `ReleaseMedium` has exactly one required `ReleaseFormat`. One `Release` may contain multiple `ReleaseMedium` records with different formats. The reusable `ReleaseFormat` catalog is not replaced by per-medium free text. Exact FK/unique constraints and persistence details remain open; this decision does not authorize implementation.

@@ -325,3 +325,20 @@ No ranking entity/table, query endpoint, cache, EF mapping, migration or UI is c
 Evidence must distinguish formation existence from formation dates, member participation from each member date endpoint, and credit participation from the credited Role/detail. Contradictory sources remain recorded and are surfaced for editorial review; canonical domain values are not replaced by unreviewed evidence. The detailed field and relationship proposal is in [Source and Evidence model](source-evidence-model.md).
 
 This is a recommended provenance design, not an owner-approved schema. Mandatory evidence policy, exact metadata/aspect vocabularies, confidence/review lifecycle and persistence shape remain open. No entities, EF mappings, migrations, endpoints, CRUD screens or research automation are implemented.
+
+## Authoritative domain correction — approved recording-aware catalog (2026-12-08)
+
+This section supersedes conflicting earlier sections in this file that describe a TitleFormat-owned Release, TitleFormatSong track membership, a single primary Artist per Title, or no Recording in V1. Those passages are historical proposals and must not be used as the current target model.
+
+- `Song` is the canonical composition.
+- `Recording` identifies one captured performance of a Song. A materially different performance is a separate Recording.
+- `RecordingVersion` identifies a variant of the same Recording (for example mix, edit or remaster), not a new performance.
+- `TitleSong` links Title and Song and stores the required default/initial Song position for that Title. It is independent of Release.
+- `Release` may contain multiple Titles, including Titles by different Artists, and has no required Artist of its own.
+- `ReleaseFormat` is the reusable format catalog; `ReleaseMedium` is a concrete, ordered medium within a Release, with an optional identifier.
+- `ReleaseMedium` owns the only Release tracklist. Each `Track` belongs to a ReleaseMedium, references its source Title and a RecordingVersion, and has explicit Artist association(s).
+- Track.Title must also be associated with the Release that owns its ReleaseMedium. This consistency is required for multi-Title and multi-medium releases.
+- `Recording.Artist` and `Track.Artist` are independent explicit associations; neither is inferred from the other.
+- Song composition credits stay on Song and are not copied to Recording or Track.
+
+Exact keys, optional versus required complementary relationships, constraints and default RecordingVersion persistence remain open schema-design work. No schema or implementation is authorized by this correction.

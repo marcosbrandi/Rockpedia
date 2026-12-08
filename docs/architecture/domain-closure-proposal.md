@@ -565,9 +565,9 @@ The following are the actual unresolved items to close before schema/API/UI impl
 
 ### P0 — Resolve contradictions across the current documentation
 
-1. Reconcile the newly approved Recording/RecordingVersion/ReleaseMedium concepts with older V1 statements that exclude Recording and use TitleFormat. Update `domain-model.md`, `artist-membership-and-credits.md`, `title-format-song-model.md`, `product-workflows.md` and related documents consistently.
-2. Reconcile the current Release/Title relationship (Release may contain multiple Titles and has no required Artist) with older one-TitleFormat-per-Release and one-primary-Artist-per-Title statements.
-3. Reconcile the current Track/RecordingVersion/Artist/Title/ReleaseMedium model with earlier Song/Track assumptions. Preserve only relationships that have explicit owner approval.
+1. **Closed at domain-semantics level (2026-12-08):** Recording/RecordingVersion semantics, Release with multiple Titles and no required Artist, ReleaseFormat/ReleaseMedium, and Track → RecordingVersion/Title/Artist/ReleaseMedium. Exact persistence keys, structural FKs and constraints remain P1.
+2. **Closed at domain-semantics level (2026-12-08):** Release may contain multiple Titles, including Titles by different Artists; no required direct Release.Artist. Track keeps its own explicit Artist association(s).
+3. **Closed at domain-semantics level (2026-12-08):** Track belongs to ReleaseMedium, references its source Title and a RecordingVersion; Recording.Artist and Track.Artist are independent. Song composition credits remain on Song.
 4. Reconcile older Role wording that says Role is never a Person attribute with the approved Person DefaultRoles template association. Keep the distinction between template suggestions and factual contextual Roles.
 5. Reconcile Draft/Published/Archived catalog lifecycle with Admin-only shared catalog CRUD and the already-defined separate comment moderation/report workflows.
 
@@ -592,3 +592,22 @@ The following are the actual unresolved items to close before schema/API/UI impl
 
 **Implementation gate:** this register is documentation of decisions and open questions. Do not create or modify schema, migrations, endpoints, contracts, UI, agent runtime or production infrastructure until the P0 contradictions are reconciled and the relevant P1/P2 details are approved.
 
+## Owner decision — recording identity and multi-Title release model (2026-12-08)
+
+**Approved semantic distinction:**
+- `Song` is the canonical musical composition.
+- `Recording` is one specific captured performance of that composition. A materially different performance is a different Recording.
+- `RecordingVersion` is a variant of the same Recording, such as a mix, edit, remaster or other version that does not constitute a new performance.
+- A Recording belongs to one Song; a Song may have multiple Recordings; a Recording may have multiple RecordingVersions.
+
+**Approved catalog structure, consolidated with the owner decisions already recorded above:**
+- `TitleSong` links a canonical Title to a Song and stores the required default/initial position of that Song in the Title. It exists independently of any Release and is not a Release tracklist.
+- `Release` is a concrete publication and may contain multiple Titles, including Titles by different Artists. Release has no required direct Artist; its associated Titles provide that context.
+- `ReleaseFormat` is the reusable/administered format catalog. `ReleaseMedium` is a concrete medium within a Release, has an ordering position, and may have an optional identifier.
+- The only Release tracklist is `ReleaseMedium → Track`. A Track belongs to a ReleaseMedium, references its source Title, and references a RecordingVersion. The RecordingVersion resolves through Recording to Song.
+- Track also has its own explicit Artist association(s). These are independent from Recording.Artist; neither association is inferred from the other.
+- The Track's Title must be consistent with the ReleaseMedium's Release: that Release must also be associated with the same Title. Enforce this invariant across multi-medium and box-set cases.
+- Where a Recording has no distinct version, Track uses its default RecordingVersion. Do not create duplicate Recording identities merely to satisfy a Track.
+- Song composition credits remain attached to Song and are not copied to Recording or Track, including for medleys.
+
+This closes the semantic P0 contradiction between the earlier no-Recording studio V1 proposal and the later approved Recording/RecordingVersion model. It also supersedes the old one-TitleFormat-per-Release and TitleFormat-owned tracklist model. Exact relational keys, required structural FKs, optional relationships, position constraints, default-version representation and multi-Title integrity remain P1 schema-design work. These domain decisions do not authorize schema, migrations, API, UI or agent-runtime implementation.

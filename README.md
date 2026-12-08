@@ -70,3 +70,5 @@ The repository-wide working memory is [`PROJECT_MEMORY.md`](PROJECT_MEMORY.md). 
 ### Current catalog domain authority
 
 The current owner-approved recording-aware model and the supersession of older TitleFormat/TitleFormatSong proposals are recorded in [the domain decision register](docs/architecture/domain-closure-proposal.md). Treat older conflicting sections in linked design documents as historical proposals, not implementation instructions.
+
+The shared catalog uses Admin-managed Draft, Published and Archived states. Only Admin maintains shared catalog records. User comments/reports/ratings/collections are separate resources; comment moderation and report review are not editorial approval and never directly edit or publish catalog records. Exact lifecycle transitions and Draft/Archived public visibility remain pending.

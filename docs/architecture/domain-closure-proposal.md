@@ -437,3 +437,158 @@ This approves domain semantics and initial vocabulary only. Exact Role-to-contex
 The owner confirmed that a Person's Songbook contains only canonical Songs with an explicit `SongCredit` for that Person. A `TitleCredit` alone does not imply participation in every Song on the Title. Person Discography remains broader: it includes a Title when the Person has either a `TitleCredit` or at least one `SongCredit`. This keeps general Title participation distinct from song-specific contribution.
 
 This closes the Person Songbook attribution rule at the domain/query level only. It does not authorize schema, EF mappings, migrations, endpoints, query implementation or UI.
+
+
+---
+
+# Owner decision register — consolidated decisions from 2026-12-08
+
+**Authority:** This section records explicit owner decisions made after the earlier domain proposals. Where it conflicts with older recommendations or proposals in this document or linked documents, this newer decision register takes precedence. It does not silently approve a persistence schema, migration, API or UI implementation.
+
+## A. Person activity, Roles and templates
+
+### Person activity periods
+
+- Person activity periods are independent of biographical dates.
+- A Person may have multiple activity periods; interruptions and returns must be representable without overwriting earlier periods.
+- Do not infer activity periods from birth/death dates or from Artist, Line-up, Membership or credit dates.
+- Exact activity-period attributes, activity taxonomy and evidence requirements remain open for schema design.
+
+### Shared Role catalog
+
+- RockPedia has one reusable Role catalog shared by contextual relationships, including Line-up membership roles and credits such as Recording, Song, Title and Release credits where those contexts are supported.
+- The same Role definition may be reused in different contexts; do not create duplicate Role records solely because the context differs.
+- Role aliases preserve alternate, historical or source-specific nomenclature without duplicating the canonical Role.
+- Role catalog items are administered by Admin. An item in use cannot be physically deleted; it may be deactivated and later reactivated. Deactivation prevents new use/suggestions but preserves existing historical references. Reactivation makes it available again without changing existing relationships.
+- The shared Role catalog does not make a Role a permanent factual attribute of a Person.
+
+### Person default Roles
+
+- A Person may have **more than one** default Role. This supersedes the earlier one-default-role alternative.
+- Person default Roles are templates/suggestions for relevant Person/Role forms, not evidence and not factual credits or memberships.
+- A template may prefill candidate values only. The user must confirm, change or remove each suggestion. It must not create relationships automatically, establish participation, or dynamically inherit later changes.
+- Deactivating a default Role removes it from future suggestions but does not erase historical associations.
+- The exact association name and persistence shape remain open; do not model these suggestions as proof of a global PersonRole fact.
+
+## B. Artist formations, Memberships and contextual roles
+
+- A Line-up belongs to one Artist and may exist without Membership records while historical research is incomplete.
+- A Membership may exist without any Role when official participation is established but the function is unknown.
+- A Person may have multiple Memberships in the same Artist, preserving separate passages, Line-ups and periods. A Person may also participate in different Artists simultaneously.
+- A Membership has its own period, independent of the overall Line-up period. Incompatible known dates should produce an administrative warning, not an automatic block. Unknown or partial dates do not prevent entry.
+- A Membership may have multiple Roles. Each MembershipRole has its own independent period; a Role period need not cover the whole Membership period.
+- A Person may exercise multiple Roles simultaneously in one Membership. A departure from a Role followed by a return is represented by separate period records; do not overwrite the earlier interval.
+- Line-up and Artist periods are independent. Ending a Line-up does not automatically close Memberships or their Roles. Ending an Artist does not automatically close its Line-ups, Memberships or Role periods.
+- Line-up names need not be unique at data-entry time. When homonymous Line-ups exist within the same Artist, the application adds a differentiator on save (for example, `Mark II (a)` and `Mark II (b)`). The differentiator is administrative/display disambiguation, not necessarily part of the historically official name. The system generates it and Admin may adjust it. Name/differentiator changes do not change the Line-up identity or its relationships.
+- A Line-up may have unknown overall dates; a Membership may have unknown or approximate dates. Do not invent missing precision or infer one period from another.
+
+## C. Catalog relationships and structural integrity
+
+- Catalog entities may be created progressively without requiring all complementary relationships to exist. In particular, Artist may have no Line-up or Title; Title may have no Song or Release; Song may have no Title or Recording; Recording may have no Release or Track; Release may temporarily have no Title association while its work is unidentified; Line-up may have no Membership; Membership may have no Role.
+- This permission for incomplete catalog knowledge does not remove structural ownership/context FKs that define an entity's identity. Required structural relationships and optional complementary relationships must be distinguished explicitly in the eventual relational model.
+- A Track may be associated only with a Title that is also associated with the ReleaseMedium containing that Track. Enforce the consistency across Track, Title and ReleaseMedium, including multi-medium/box-set cases.
+- Track-to-RecordingVersion associations may describe a whole version or a selected time range. Start and End are optional; when both are present, Start must precede End. When RecordingVersion duration is known, the range must fit within it. When duration is unknown, validate Start < End but do not invent a maximum bound. Ranges from different RecordingVersions may overlap. Track duration remains independent of summing source ranges.
+- Recording and RecordingVersion are distinct concepts in the latest owner discussion. This explicitly conflicts with older V1 text that deferred Recording and alternate-performance modeling. The latest decisions are recorded here, but the older V1 scope and linked documents have not yet been fully reconciled. **Do not use the old “no Recording in V1” statement as settled without resolving this document-level conflict.**
+- Song composition credits remain attached to Song. They are not automatically copied to Recording or Track, including when a Track represents a medley.
+- Recording.Artist and Track.Artist are independent associations with different meanings; neither is inferred from the other.
+- Release may contain Titles by different Artists. Release does not require its own Artist; Artists are determined through associated Titles.
+- A Release may temporarily have no Title association while identification is pending; it may be associated later.
+- A Title may exist independently of any Release. A Song may exist independently of Title and Recording. A Recording may exist independently of Release and Track.
+- The exact mapping between the previously documented TitleFormat model and the newly discussed ReleaseMedium model remains to be reconciled. Do not implement both as duplicate abstractions without a deliberate model decision.
+
+## D. Person/Artist memberships versus contributions
+
+- Official membership and work-specific contribution remain independent facts.
+- A Person may be an official member and also have one or more credits for the same Artist.
+- A Person with no official Membership may still have credits associated with an Artist through Songs, Recordings, Titles or Releases.
+- Credits alone never create Membership; Membership never creates Credits.
+- Person → Artists presents Official Memberships separately from Other Contributions. Other Contributions are derived only from explicit Credits; no inference from dates or other members.
+- Artist → People/Roles presents Official Members separately from Other Contributors. A Person may appear in both categories for the same Artist.
+
+## E. Catalog administration, templates and lifecycle
+
+- Shared catalog CRUD is Admin-only. User does not create or edit shared catalog records. User write access is limited to the already-defined user-facing capabilities, including personal collection/notes and public community comments, ratings and catalog-information reports as previously specified. Visitor is read-only.
+- Do not put comments, notes, ratings, collections or reports into the shared catalog's editorial publication workflow. Community-comment moderation is moderation, not editorial approval.
+- Catalog states discussed are Draft, Published and Archived, administered by Admin. The exact transitions, public visibility of Archived records, revision/version behavior when editing a Published record, and publication semantics remain **pending**. In particular, no User-submitted catalog edit or approval workflow is authorized.
+- Catalog templates reuse existing records to prefill relevant forms. The user confirms, edits or removes suggestions. Templates never create links automatically, are not evidence, and do not provide dynamic inheritance.
+- For administrable catalogs, Admin may create, rename, deactivate and reactivate items. Items in use cannot be physically deleted. Deactivated items are unavailable for new associations/suggestions but remain visible on existing records and are not automatically replaced. Aliases may be maintained where useful.
+
+## F. Identity and authorization
+
+- Auth-Gateway remains responsible for central authentication and identity. RockPedia owns local ApplicationUser/profile, authorization and the application role assignment.
+- There are only three access contexts: `Visitor`, `User` and `Admin`. Do not create configurable/custom role profiles.
+- Visitor is anonymous and is not a persisted account Role. Visitor can read public/published catalog content and cannot write.
+- An authenticated account receives User by default. Admin is an explicit RockPedia-local authorization assignment, subject to the existing Auth-Gateway integration and documented bootstrap mechanism.
+- Do not duplicate or redesign the existing Auth-Gateway Admin bootstrap. Its established integration configuration remains the source for first-admin provisioning; identity linking uses validated `(iss, sub)`, never email equality.
+- User may use only the explicitly approved user capabilities. User cannot create/edit Artists, People, Titles, Songs, Releases, Recordings, Line-ups, memberships, credits or other shared catalog records.
+- Authorization must be enforced server-side as well as reflected in UI visibility.
+
+## G. Audit and access logging
+
+### Change audit
+
+- Every database write operation must generate historical audit information, not only exceptional administrative operations.
+- The audit identifies the affected entity/record, operation, timestamp, actor and before/after values where applicable.
+- The CRUD page for a record displays the timestamp and user of its last change.
+- Audit covers human users, Admins, agents, integrations and automated processes; automated actors identify the agent/process and execution where available.
+- Failed write attempts are recorded distinctly from successful persisted changes. A rolled-back transaction is not represented as a persisted data change; record the rollback and cause.
+- All writes in one logical compound operation share a transaction/correlation identifier. Preserve the relationship between its individual changes.
+- Audit history is immutable through the application, including for Admin. No UI edit/delete operation exists.
+- Full history is available from the relevant record and through an Admin-wide query with entity, user, operation and period filters.
+- Admin can export audit history as CSV and JSON.
+- Exact before/after serialization, sensitive-field redaction, retention, integrity/tamper-evidence and operational storage details remain open.
+
+### Access log
+
+- Access logging is separate from change audit and covers anonymous Visitors and authenticated accounts.
+- Record timestamp, full client IP, authenticated local user when available, access context (Visitor/User/Admin), requested resource/page, User-Agent, HTTP result/status, Referer when supplied, and authentication-flow events involving Auth-Gateway (failed attempts, redirects, callbacks/returns and validation outcome).
+- Never log passwords, access/refresh/ID tokens, cookies, secrets or other credential material.
+- Access-log consultation is Admin-only. Logs are immutable through the application; automatic retention cleanup is the only approved deletion path.
+- Retention period is configurable by Admin within the limits of the privacy policy and applicable law. Full IP is retained for security/investigation but visibility is restricted.
+- Admin has aggregate access statistics, including unique visitors, authenticated users, popular pages and access trends, with filters by period, access context, page and origin. Distinguish total requests from unique visitors. Authenticated uniqueness uses local account identity; anonymous uniqueness is an approximation based on IP + User-Agent.
+- Privacy/legal review, exact retention defaults, proxy/trusted-forwarder IP handling, anonymization and aggregate metric definitions remain open.
+
+## H. Community features — preserve the earlier decisions
+
+This section is a guard against reopening or conflating already-defined capabilities:
+
+- Ratings are numeric 1–5 and independent from comments and personal collections. They target canonical Title and Song according to the previously approved semantics; comments/reports/collections do not affect rating averages or Top 10 rankings.
+- Community comments are public user-generated content on Artist, Title and Song, separate from ratings and private collection observations. A registered User may create, edit and delete their own comment; one current comment per author/target. Comments are moderated by Admin. Moderation actions such as hide/remove/restore are not an approval workflow and do not edit the catalog.
+- Comment reports target comments. CatalogInformationReports alert Admin to potentially incorrect shared catalog information; they are not edits and never directly mutate the catalog. Admin decides whether a correction is warranted and makes any catalog change separately.
+- Personal collection entries and their private Observations/Comments are private to their owner and distinct from public CommunityComments.
+- Visitors cannot create comments, ratings, collections or reports.
+- Existing open details in the dedicated community/report and collection documents remain pending; do not replace them with new assumptions.
+
+## I. Consolidated pending decisions — priority order
+
+The following are the actual unresolved items to close before schema/API/UI implementation. Do not ask the owner to reconfirm decisions already marked approved above.
+
+### P0 — Resolve contradictions across the current documentation
+
+1. Reconcile the newly approved Recording/RecordingVersion/ReleaseMedium concepts with older V1 statements that exclude Recording and use TitleFormat. Update `domain-model.md`, `artist-membership-and-credits.md`, `title-format-song-model.md`, `product-workflows.md` and related documents consistently.
+2. Reconcile the current Release/Title relationship (Release may contain multiple Titles and has no required Artist) with older one-TitleFormat-per-Release and one-primary-Artist-per-Title statements.
+3. Reconcile the current Track/RecordingVersion/Artist/Title/ReleaseMedium model with earlier Song/Track assumptions. Preserve only relationships that have explicit owner approval.
+4. Reconcile older Role wording that says Role is never a Person attribute with the approved Person DefaultRoles template association. Keep the distinction between template suggestions and factual contextual Roles.
+5. Reconcile Draft/Published/Archived catalog lifecycle with Admin-only shared catalog CRUD and the already-defined separate comment moderation/report workflows.
+
+### P1 — Close exact domain and persistence details
+
+6. Exact entity/relationship/field design for Person activity periods, Person DefaultRoles, MembershipRole periods, RecordingVersion ranges, ReleaseMedium and multi-Title Release.
+7. Exact date/precision representation and chronology warning rules for Person activity, Line-up, Membership and MembershipRole.
+8. Role alias representation, normalization/collision behavior and catalog-specific alias policy.
+9. Line-up differentiator persistence/display behavior and deterministic generation/adjustment rules.
+10. Entity identity/uniqueness, FK/check/unique constraints, delete/archive/merge/reversal semantics, and transaction boundaries.
+11. Audit event schema, before/after redaction, failed-operation capture, rollback/correlation semantics, immutable storage and retention.
+12. Access log schema, trusted-proxy IP resolution, privacy policy, retention defaults, unique-visitor calculation and statistics definitions.
+
+### P2 — Close operational and UX details
+
+13. Draft/Published/Archived transitions, whether archived records are public, edit/revision behavior for published records, and restore semantics.
+14. Exact User write permissions for all already-approved community/personal capabilities; preserve existing policy rather than adding generic catalog CRUD.
+15. Admin screens for audit/access logs, filters, export, statistics and privacy/retention configuration.
+16. Last-modified display behavior for records changed by agents, integrations and automated jobs.
+17. Community comment/report detail fields, limits, moderation/report states, rate limits, retention and privacy details already marked open in their dedicated document.
+18. Exact public catalog visibility rules for Draft and Archived records and treatment of unpublished related records.
+
+**Implementation gate:** this register is documentation of decisions and open questions. Do not create or modify schema, migrations, endpoints, contracts, UI, agent runtime or production infrastructure until the P0 contradictions are reconciled and the relevant P1/P2 details are approved.
+

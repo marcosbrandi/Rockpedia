@@ -1367,3 +1367,7 @@ Documentation-only reconciliation was applied to the domain decision register an
 ## Owner decision — Person DefaultRoles clarification (2026-12-08)
 
 The P0 Role wording conflict is resolved. Factual Roles remain contextual to MembershipRole and work-credit associations; they are not permanent factual Person attributes. Separately, a Person may have multiple DefaultRoles used only as form templates/suggestions. They prefill candidate values and require user confirmation/change/removal; they are not evidence, do not create relationships automatically and do not dynamically inherit. Exact association/persistence shape remains P1. This preserves the shared Role catalog and its contextual applicability rules.
+
+## Owner decision — catalog lifecycle and community separation (2026-12-08)
+
+P0 conflict #5 is closed at domain-semantics level. Shared catalog records use Admin-managed Draft, Published and Archived states; shared catalog CRUD/publication is Admin-only. User CatalogInformationReports do not edit records or create editorial approval workflows. Comments, ratings, collections/observations and reports are not catalog records. Comment moderation (hide/remove/restore) is distinct from editorial publication and does not modify canonical catalog data. Report review is also separate. Exact catalog transitions, Draft/Archived visibility, Published edit/revision and restore behavior remain P2; exact moderation/report transition details remain open. No User catalog editing/approval workflow is authorized.

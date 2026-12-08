@@ -1376,3 +1376,8 @@ P0 conflict #5 is closed at domain-semantics level. Shared catalog records use A
 ## Owner approval — exactly one default RecordingVersion (2026-12-08)
 
 The owner approved the invariant that every `Recording` has exactly one `RecordingVersion` designated as its default. Additional non-default versions are allowed. Every `Track` references a specific RecordingVersion; when no distinct variant is identified, it references the default version belonging to that Recording. A Recording with zero or multiple defaults is invalid. The relational representation, uniqueness/FK enforcement and transactional behavior remain P1 design work. This semantic approval does not authorize schema, migrations, API, UI or runtime implementation.
+
+
+## Owner approval — exactly one ReleaseFormat per ReleaseMedium (2026-12-08)
+
+The owner approved that every `ReleaseMedium` references exactly one required `ReleaseFormat`. A Release may contain multiple ReleaseMedium records, including media with different formats. ReleaseFormat remains a reusable/administered catalog. Zero or multiple formats for a ReleaseMedium are invalid. Exact FK/constraint and persistence behavior remain P1 schema-design work; no schema, migration, API, UI or runtime implementation is authorized.

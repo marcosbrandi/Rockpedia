@@ -167,3 +167,18 @@ Do not create a project per entity or feature. Keep a small number of projects a
 4. Whether duplicate Song occurrences within one Release need explicit occurrence metadata beyond Track position.
 
 No EF entities, mappings, migrations, endpoints, CRUD UI or ingestion features are created or authorized by this proposal. The design must be closed before persistence implementation.
+
+## Superseded model notice — owner-approved replacement (2026-12-08)
+
+The `TitleFormat` / `TitleFormatSong` / Release-owned Tracklist model in this document is **not the current RockPedia target model**. It is retained as historical design rationale only.
+
+The approved replacement is:
+- `TitleSong`: Title–Song association with a required default/initial position, independent of Release.
+- `ReleaseFormat`: reusable format catalog.
+- `ReleaseMedium`: concrete ordered medium within a Release, with optional identifier.
+- `Track`: exists only within ReleaseMedium; references source Title and RecordingVersion and has explicit Artist association(s).
+- `Recording`: one captured performance of a Song.
+- `RecordingVersion`: variant of the same performance (mix/edit/remaster); a materially different performance is another Recording.
+- Release may contain multiple Titles, including different Artists, and has no required direct Artist.
+
+Track's Title must also be associated with the Release containing its ReleaseMedium. Recording.Artist and Track.Artist remain independent. See the authoritative owner decision register in [domain-closure-proposal.md](domain-closure-proposal.md).

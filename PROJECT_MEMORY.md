@@ -1363,3 +1363,7 @@ This approval was consolidated with the previously approved Release/Track decisi
 - Song composition credits remain on Song and are not copied to Recording or Track, including medleys.
 
 Documentation-only reconciliation was applied to the domain decision register and affected design documents. Exact FK/unique/check constraints, default RecordingVersion persistence and required-versus-optional structural relationships remain P1. No schema, migration, API, UI, agent runtime or Auth-Gateway contract was changed. The old no-Recording V1 wording and TitleFormat/TitleFormatSong tracklist proposal are historical and superseded.
+
+## Owner decision — Person DefaultRoles clarification (2026-12-08)
+
+The P0 Role wording conflict is resolved. Factual Roles remain contextual to MembershipRole and work-credit associations; they are not permanent factual Person attributes. Separately, a Person may have multiple DefaultRoles used only as form templates/suggestions. They prefill candidate values and require user confirmation/change/removal; they are not evidence, do not create relationships automatically and do not dynamically inherit. Exact association/persistence shape remains P1. This preserves the shared Role catalog and its contextual applicability rules.

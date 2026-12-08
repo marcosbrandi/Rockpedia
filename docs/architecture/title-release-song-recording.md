@@ -273,3 +273,20 @@ This retains the accepted studio-only V1 boundary and does not reintroduce Recor
 The detailed conceptual model, including default ordering and edition-exclusive bonus-track questions, is in [Title, Format, Song and Release tracklist model](title-format-song-model.md).
 
 The format-specific membership rule and its Title + Song uniqueness are owner-defined. The recommended V1 shape has no default sequence on TitleFormatSong; ordering belongs to concrete Release Tracks. A TitleFormatSong association means the Song occurs in at least one Release of that format, not necessarily every edition, so edition-exclusive bonus tracks are represented only by Track rows on the Releases that contain them. Exact composite keys and track-position constraints remain to be finalized before schema design. No entities, mappings, migrations or application behavior are implemented by this documentation update.
+
+## Owner-approved model correction — Recording and Release structure (2026-12-08)
+
+This section supersedes the older alternatives and the 2026-12-06 studio-only V1 exclusion of Recording recorded earlier in this document.
+
+- `Song` means the canonical musical composition.
+- `Recording` means one specific captured performance of that Song. A materially different performance is a distinct Recording.
+- `RecordingVersion` means a variant of the same Recording, such as a mix, edit or remaster. It is not a separate performance.
+- A Recording belongs to one Song; a Song can have multiple Recordings; a Recording can have multiple RecordingVersions.
+- `TitleSong` is the independent Title–Song association and carries the required default/initial position in the Title. It is not a Release tracklist.
+- `Release` may contain multiple Titles, including Titles by different Artists, and has no required direct Artist.
+- `ReleaseFormat` is the reusable format catalog. `ReleaseMedium` is a concrete ordered medium within a Release and may have an optional identifier.
+- The only Release tracklist is `ReleaseMedium → Track`. Track references its ReleaseMedium, source Title and RecordingVersion, and has explicit Artist association(s).
+- Track.Title must also be associated with the Release that owns its ReleaseMedium. Recording.Artist and Track.Artist are independent and are not inferred from each other.
+- Song composition credits remain on Song; they are not copied to Recording or Track, including medleys.
+
+Exact FK strategy, structural ownership, default RecordingVersion representation, position constraints and optional relationships remain open schema-design details. This domain approval does not authorize implementation.

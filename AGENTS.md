@@ -80,7 +80,7 @@ Before adding a project, abstraction or cross-slice dependency, explain which Cl
 
 ## Current music-catalog domain authority
 
-Before designing, editing or implementing catalog entities/relationships, consult the owner decision register in `docs/architecture/domain-closure-proposal.md` and `PROJECT_MEMORY.md`. The 2026-12-08 recording-aware decisions supersede older conflicting V1 text: Song is composition; Recording is a captured performance; RecordingVersion is a variant of that performance; Release may contain multiple Titles and has no required Artist; ReleaseFormat and ReleaseMedium replace TitleFormat as the format/medium concepts; the only Release tracklist is ReleaseMedium → Track; Track references source Title and RecordingVersion and has explicit Artist association(s). Track.Title must also be associated with its containing Release. Recording.Artist and Track.Artist are independent. Song composition credits remain on Song. Do not treat historical TitleFormat/TitleFormatSong or no-Recording V1 sections as current target definitions. Preserve unresolved P1 details as open; do not infer schema or implementation authorization from domain approval.
+Before designing, editing or implementing catalog entities/relationships, consult the owner decision register in `docs/architecture/domain-closure-proposal.md` and `PROJECT_MEMORY.md`. The 2026-12-08 recording-aware decisions supersede older conflicting V1 text: Song is composition; Recording is a captured performance; RecordingVersion is a variant of that performance; Release may contain multiple Titles and has no required Artist; ReleaseFormat and ReleaseMedium replace TitleFormat as the format/medium concepts; the only Release tracklist is ReleaseMedium → Track; each Track references source Title and RecordingVersion, has explicit Artist association(s), and has a required position unique within its own ReleaseMedium only (positions may repeat across media). Track.Title must also be associated with its containing Release. Recording.Artist and Track.Artist are independent. Song composition credits remain on Song. Do not treat historical TitleFormat/TitleFormatSong or no-Recording V1 sections as current target definitions. Preserve unresolved P1 details as open; do not infer schema or implementation authorization from domain approval.
 
 ## Person DefaultRoles interpretation for agents
 
@@ -99,3 +99,8 @@ For the catalog domain, every Recording must have exactly one default RecordingV
 ## ReleaseMedium format invariant
 
 Every ReleaseMedium must reference exactly one required ReleaseFormat. A Release may have multiple ReleaseMedium records with different formats. ReleaseFormat remains a reusable/administered catalog. Never model the format as optional or multi-valued on a ReleaseMedium. Exact persistence constraints remain open; do not implement schema/runtime changes without the implementation gate.
+
+
+## Track position within ReleaseMedium
+
+Every Track must have a required position within its owning ReleaseMedium. Enforce uniqueness within that ReleaseMedium only; do not enforce global or Release-wide uniqueness. Different ReleaseMedium records may each contain a Track at the same position. The exact data type/representation and whether gaps are allowed remain open. Treat the semantic rule as approved, but do not implement schema/runtime changes without the implementation gate.

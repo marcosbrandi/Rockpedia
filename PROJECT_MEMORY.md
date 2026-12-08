@@ -1329,3 +1329,19 @@ Documented on `foundation/architecture`:
 - `docs/architecture/product-workflows.md` — commit `cb75a42cdb66b17fe65c4edec6776ca56c737a72`
 
 At the time of this decision, RockPedia PR #4 remained Draft/open against `master`. The latest pre-change CI run checked was successful for commit `8a0ab5f374e88b80d7b6aed329e76fa3dfa8d600`; the new documentation commits require exact-head CI revalidation. No merge or deployment was performed.
+
+
+## Owner decision register synchronization — 2026-12-08
+
+Updated on `foundation/architecture` after consulting this repository's memory, current architecture documents, the open Draft PR #4 and the Auth-Gateway `PROJECT_MEMORY.md` on `foundation/identity-architecture`.
+
+- The working Document of Truth is `docs/architecture/domain-closure-proposal.md`; its new **Owner decision register — consolidated decisions from 2026-12-08** records the approved decisions and explicitly prioritized pending items. `README.md` now points to it and clarifies Admin-only shared catalog CRUD.
+- Recorded approved Person activity periods (multiple, independent of biographical dates), multiple Person DefaultRoles as non-factual templates, shared contextual Role catalog and aliases, Role deactivation/reactivation, Membership and MembershipRole temporal semantics, multiple Memberships, Line-up lifecycle and disambiguation, progressive/incomplete catalog relationships, Track/RecordingVersion interval rules, multi-Title Releases, independent Artist/Title/Recording/Track relationships, and Person/Artist membership-versus-contribution views.
+- Recorded authorization: Visitor is anonymous/read-only; authenticated accounts default to User; Admin is explicitly assigned locally through the existing bootstrap integration. No custom roles. User has no shared-catalog CRUD; only previously approved community/personal capabilities remain writable.
+- Preserved earlier community decisions: ratings, personal collections/private observations, public comments, CommentReports and CatalogInformationReports are separate. Comment moderation is not editorial approval; reports do not directly edit catalog data.
+- Recorded universal change audit and separate access logging, including last-change display, actor identity for agents/processes, compound-operation correlation, rollback/failure distinctions, immutable application history, Admin query/export, IP/User-Agent/Referer/HTTP status and Auth-Gateway flow events, plus access statistics and configurable retention.
+- **Important reconciliation blocker:** this discussion approves Recording/RecordingVersion and ReleaseMedium relationships that conflict with older V1 domain text which deferred Recording and used TitleFormat. The new register marks this as P0 and explicitly prohibits implementation based on the stale statements until all affected docs are reconciled. The Release/Title cardinality also conflicts with earlier one-Title-per-Release recommendations.
+- No Auth-Gateway public identity/OIDC/BFF/session contract changed. The Auth-Gateway memory was consulted; RockPedia's local authorization policy remains RockPedia-owned. No update to Auth-Gateway is required by this domain-only change.
+- Changes are documentation-only on `foundation/architecture`. PR #4 remains Draft/open against `master`; no merge or retarget was performed. No schema, migration, endpoint, contract, UI, agent runtime or production deployment was created.
+- CI evidence has not been re-run for the resulting documentation commit; prior build-only evidence must not be attributed to this new SHA.
+

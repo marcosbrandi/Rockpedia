@@ -353,3 +353,8 @@ A Person may have multiple DefaultRoles used only to prefill relevant forms. The
 ## Owner-approved default RecordingVersion invariant (2026-12-08)
 
 Every `Recording` must have exactly one `RecordingVersion` designated as its default. A Recording may have additional non-default versions. Every `Track` references a specific RecordingVersion; when no particular variant is identified, it references the default version belonging to that Recording. Zero defaults and multiple defaults are invalid domain states. The database representation and enforcement strategy remain schema-design work; this decision does not authorize implementation.
+
+
+## Owner-approved ReleaseMedium → ReleaseFormat cardinality (2026-12-08)
+
+Each concrete `ReleaseMedium` must reference exactly one required `ReleaseFormat`. A `Release` may contain multiple media, and different media within the same Release may use different formats. `ReleaseFormat` remains a reusable/administered catalog. Missing or multiple formats for a ReleaseMedium are invalid. The exact relational constraints and persistence behavior remain schema-design work; no implementation is authorized by this semantic decision.

@@ -25,6 +25,12 @@ See [Docker + Aspire development guide](docs/development/docker-aspire.md).
 
 The Aspire AppHost and Dockerfiles are an initial development scaffold. GitHub Actions run [#25](https://github.com/marcosbrandi/RockPedia/actions/runs/47653062694) passed on exact commit `95914f5c2dd3e5388037103bad02433b587fb3d9`: API, Web and AppHost .NET builds and both API/Web Docker image builds succeeded. This is build-only evidence. Container startup, browser/API routing, PostgreSQL runtime readiness and persistence still require the final local validation described in the development guide.
 
+## Domain decision authority
+
+The working **Document of Truth** for domain decisions is [Domain closure and owner decision register](docs/architecture/domain-closure-proposal.md). It distinguishes owner-approved rules from recommendations and pending decisions. The latest owner decision register takes precedence over older conflicting proposals; unresolved document contradictions are explicitly listed as implementation blockers. Do not treat a Draft PR or a proposed relational model as implementation approval.
+
+The core product rule is **Admin-only shared catalog maintenance**. `User` does not create or edit shared catalog records; authenticated users may use only the previously approved personal/community capabilities (ratings, collections and private observations, public comments, and catalog-information reports). `Visitor` is anonymous and read-only. Comment moderation and report review are separate from catalog publication/approval.
+
 ## Repository structure
 
 - `src/Rockpedia.AppHost`: local Aspire orchestration.

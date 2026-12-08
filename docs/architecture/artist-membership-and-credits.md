@@ -306,3 +306,16 @@ The earlier statements in this document that exclude Recording from V1 or state 
 - Release may contain multiple Titles; Track identifies its source Title, which must also be associated with the containing Release.
 
 Exact credit target taxonomy and persistence shape remain subject to domain/schema closure. This correction does not authorize schema or implementation.
+
+## Owner-approved clarification — Person default Roles are templates (2026-12-08)
+
+The earlier wording in §3 that says Roles are never associated with Person must be read narrowly: **factual/contextual Roles are never a permanent global Person attribute**, but the owner has approved a separate Person DefaultRoles association for form suggestions.
+
+- A Person may have multiple default Roles.
+- These defaults are templates/suggestions for relevant Person/Role forms only; they are not evidence, factual credits, MembershipRoles or proof that the Person performed that function.
+- A form may prefill candidate values. The user confirms, changes or removes each suggestion; no relationship is created automatically and no dynamic inheritance occurs.
+- Deactivating a Role removes it from future suggestions but does not erase historical contextual associations.
+- Keep the shared reusable Role catalog. Do not model Person DefaultRoles as factual global PersonRole.
+- Exact persistence shape and association naming remain open.
+
+This clarification supersedes any broad reading of “do not attach Roles to Person”; it does not weaken the contextual nature of factual membership and credit Roles.

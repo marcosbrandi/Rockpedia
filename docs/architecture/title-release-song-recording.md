@@ -1,9 +1,9 @@
 # Title, Release, Song and Recording — Domain Semantics
 
-**Status:** proposed domain design; owner confirmation required for remaining product choices.  
+**Status:** historical exploration with current owner-approved semantic corrections recorded in section 8; remaining schema/design details are still open.  
 **Date:** 2026-12-04
 
-> **Current model note (2026-12-06):** This document preserves earlier exploration of Title, Release, Song and Recording semantics. The owner-approved V1 studio scope and the newer format-specific model in [Title, Format, Song and Release tracklist model](title-format-song-model.md) supersede its earlier Title-level Release/Track alternatives. For current V1, Release belongs to TitleFormat; Track references TitleFormatSong and carries edition-specific placement. Do not use the earlier alternative tables here as the current implementation target.
+> **Historical-model warning:** Earlier sections preserve superseded alternatives. The current owner-approved recording-aware model is documented in section 8 and in [domain-model.md](domain-model.md) and [domain-closure-proposal.md](domain-closure-proposal.md). Do not treat the old TitleFormat-owned Release/Tracklist model as current.
 
 This document clarifies the catalog identity boundaries among a catalog title, its published editions, a musical composition and a particular recorded performance. It is a conceptual proposal, not an EF Core schema or migration specification.
 
@@ -300,3 +300,19 @@ Every `Recording` has exactly one default `RecordingVersion`; additional non-def
 ## Owner-approved ReleaseMedium format rule (2026-12-08)
 
 Every `ReleaseMedium` has exactly one required `ReleaseFormat`. One `Release` may contain multiple `ReleaseMedium` records with different formats. The reusable `ReleaseFormat` catalog is not replaced by per-medium free text. Exact FK/unique constraints and persistence details remain open; this decision does not authorize implementation.
+
+
+## 8. Current owner-approved ReleaseMedium and Track semantics (2026-12-08)
+
+The earlier alternatives in this document are historical where they conflict with the current owner-approved recording-aware model. The current semantic rules are:
+
+- A `Release` may contain multiple `Title` records, including Titles by different Artists; Release has no required direct Artist.
+- `ReleaseMedium` is a concrete ordered medium belonging to one Release and references exactly one required reusable `ReleaseFormat`.
+- The only Release tracklist is `ReleaseMedium → Track`.
+- Each `Track` belongs to one ReleaseMedium, references its source Title and a specific RecordingVersion, and has explicit Artist association(s).
+- A Track's Title must also be associated with the Release containing its ReleaseMedium.
+- Every Track has a required position within its ReleaseMedium. Position is unique within that medium, not across the Release; separate media may each have a Track at position 1.
+- Every Recording has exactly one default RecordingVersion; when no distinct version is selected, Track references that default.
+- Recording.Artist and Track.Artist are independent. Song composition credits remain on Song and are not copied to Recording or Track, including medleys.
+
+The position's storage type/representation and whether gaps are allowed remain unresolved. Exact FK, unique/check constraints and persistence strategy remain schema-design work. No schema, migration, API, UI or runtime implementation is authorized by these semantic approvals.

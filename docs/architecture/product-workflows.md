@@ -656,3 +656,11 @@ This section records product and integration decisions only. It does not authori
 ## Current owner-approved recording-aware catalog model (2026-12-08)
 
 The older navigation spine in this document is historical and superseded where it describes TitleFormat-owned Releases or Track → Song/TitleFormatSong. The current model is: TitleSong (Title + Song + required default position); Release (may contain multiple Titles and has no required Artist); ReleaseFormat; ReleaseMedium (ordered medium within Release); Track (within ReleaseMedium, with source Title, RecordingVersion and explicit Artist association(s)); Recording (specific performance of Song); RecordingVersion (mix/edit/remaster variant of that same performance). Track.Title must also be associated with the Release containing its ReleaseMedium. Recording.Artist and Track.Artist are independent. Song composition credits remain on Song and are not copied to Recording/Track. See [domain-closure-proposal.md](domain-closure-proposal.md) for the authoritative owner decision register.
+
+## Owner-approved catalog lifecycle and community workflow separation (2026-12-08)
+
+Shared catalog records use Admin-managed `Draft`, `Published` and `Archived` states. Only Admin may create/edit/publish/archive shared catalog records. A User's CatalogInformationReport is a report to Admin, never a catalog edit or an editorial approval request.
+
+Comments, ratings, collections and reports are separate user/community resources, not catalog records. Community comment moderation (hide/remove/restore) and report review are separate from catalog publication. Neither moderation nor report review is an editorial approval workflow and neither directly mutates canonical catalog data.
+
+The precise catalog transition graph, public visibility of Draft/Archived, Published edit/revision behavior and restore semantics remain open. Exact moderation/report status transitions remain open in the dedicated community document.

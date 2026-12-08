@@ -1345,3 +1345,21 @@ Updated on `foundation/architecture` after consulting this repository's memory, 
 - Changes are documentation-only on `foundation/architecture`. PR #4 remains Draft/open against `master`; no merge or retarget was performed. No schema, migration, endpoint, contract, UI, agent runtime or production deployment was created.
 - CI evidence has not been re-run for the resulting documentation commit; prior build-only evidence must not be attributed to this new SHA.
 
+## Owner approval — recording-aware catalog semantics (2026-12-08)
+
+The owner approved the semantic distinction:
+- `Song` = canonical musical composition.
+- `Recording` = one specific captured performance of a Song; materially different performances are separate Recordings.
+- `RecordingVersion` = a variant of the same Recording (mix, edit, remaster, etc.), not a new performance.
+
+This approval was consolidated with the previously approved Release/Track decisions:
+- `TitleSong` links Title and Song and stores a required default/initial position, independently of Release.
+- `Release` may contain multiple Titles, including Titles by different Artists, and has no required direct Artist.
+- `ReleaseFormat` is the reusable format catalog; `ReleaseMedium` is a concrete ordered medium in a Release with an optional identifier.
+- The only Release tracklist is `ReleaseMedium → Track`.
+- Track references its ReleaseMedium, source Title and RecordingVersion; it also has explicit Artist association(s).
+- Track.Title must also be associated with the Release containing the ReleaseMedium.
+- Recording.Artist and Track.Artist are independent; neither is inferred from the other.
+- Song composition credits remain on Song and are not copied to Recording or Track, including medleys.
+
+Documentation-only reconciliation was applied to the domain decision register and affected design documents. Exact FK/unique/check constraints, default RecordingVersion persistence and required-versus-optional structural relationships remain P1. No schema, migration, API, UI, agent runtime or Auth-Gateway contract was changed. The old no-Recording V1 wording and TitleFormat/TitleFormatSong tracklist proposal are historical and superseded.

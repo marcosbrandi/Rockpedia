@@ -573,7 +573,7 @@ The following are the actual unresolved items to close before schema/API/UI impl
 
 ### P1 — Close exact domain and persistence details
 
-6. Exact entity/relationship/field design for Person activity periods, Person DefaultRoles, MembershipRole periods, RecordingVersion ranges, ReleaseMedium persistence and multi-Title Release. The semantic ReleaseMedium → ReleaseFormat cardinality is owner-approved: exactly one required ReleaseFormat per ReleaseMedium.
+6. Exact entity/relationship/field design for Person activity periods, Person DefaultRoles, MembershipRole periods, RecordingVersion ranges, ReleaseMedium persistence and multi-Title Release. ReleaseMedium → ReleaseFormat is approved as exactly one required format; Track position is required and unique within its ReleaseMedium only. Position representation and whether gaps are allowed remain open.
 7. Exact date/precision representation and chronology warning rules for Person activity, Line-up, Membership and MembershipRole.
 8. Role alias representation, normalization/collision behavior and catalog-specific alias policy.
 9. Line-up differentiator persistence/display behavior and deterministic generation/adjustment rules.
@@ -657,3 +657,15 @@ The semantic rule is closed. The relational representation and enforcement strat
 - A `ReleaseMedium` cannot have no format or multiple formats.
 
 This closes the domain cardinality/optionality question. Exact FK/unique constraints, delete/deactivation behavior and persistence details remain part of P1 schema design. This approval does not authorize schema, migrations, API, UI or runtime implementation.
+
+
+## Owner approval — Track position is scoped to ReleaseMedium (2026-12-08)
+
+**Approved by the product owner.** Every `Track` must have a position within its owning `ReleaseMedium`, and that position is unique only within that same medium.
+
+- A `ReleaseMedium` has its own ordered track sequence.
+- Two Tracks in the same ReleaseMedium cannot share a position.
+- Tracks in different ReleaseMedium records may share the same position, including media belonging to the same Release (for example, Track 1 on CD 1 and Track 1 on CD 2).
+- Position is not globally unique and is not unique across the whole Release.
+
+The semantic scope and uniqueness rule are closed. Exact position data type/representation, whether gaps are allowed, and any additional ordering conventions remain P1 schema/design details. This approval does not authorize entities, EF mappings, migrations, endpoints, contracts, UI or runtime implementation.

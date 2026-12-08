@@ -568,7 +568,7 @@ The following are the actual unresolved items to close before schema/API/UI impl
 1. **Closed at domain-semantics level (2026-12-08):** Recording/RecordingVersion semantics, Release with multiple Titles and no required Artist, ReleaseFormat/ReleaseMedium, and Track → RecordingVersion/Title/Artist/ReleaseMedium. Exact persistence keys, structural FKs and constraints remain P1.
 2. **Closed at domain-semantics level (2026-12-08):** Release may contain multiple Titles, including Titles by different Artists; no required direct Release.Artist. Track keeps its own explicit Artist association(s).
 3. **Closed at domain-semantics level (2026-12-08):** Track belongs to ReleaseMedium, references its source Title and a RecordingVersion; Recording.Artist and Track.Artist are independent. Song composition credits remain on Song.
-4. Reconcile older Role wording that says Role is never a Person attribute with the approved Person DefaultRoles template association. Keep the distinction between template suggestions and factual contextual Roles.
+4. **Closed at domain-semantics level (2026-12-08):** factual contextual Roles remain distinct from multiple Person DefaultRoles, which are form suggestions only. Exact persistence shape remains P1.
 5. Reconcile Draft/Published/Archived catalog lifecycle with Admin-only shared catalog CRUD and the already-defined separate comment moderation/report workflows.
 
 ### P1 — Close exact domain and persistence details
@@ -611,3 +611,14 @@ The following are the actual unresolved items to close before schema/API/UI impl
 - Song composition credits remain attached to Song and are not copied to Recording or Track, including for medleys.
 
 This closes the semantic P0 contradiction between the earlier no-Recording studio V1 proposal and the later approved Recording/RecordingVersion model. It also supersedes the old one-TitleFormat-per-Release and TitleFormat-owned tracklist model. Exact relational keys, required structural FKs, optional relationships, position constraints, default-version representation and multi-Title integrity remain P1 schema-design work. These domain decisions do not authorize schema, migrations, API, UI or agent-runtime implementation.
+
+## Owner decision — Person DefaultRoles versus factual contextual Roles (2026-12-08)
+
+P0 conflict #4 is closed at domain-semantics level:
+- Factual Roles remain contextual to MembershipRole, TitleCredit, SongCredit and other explicitly supported work contexts. They are not permanent factual Person attributes.
+- Separately, a Person may have multiple DefaultRoles used only as form templates/suggestions.
+- DefaultRoles prefill candidate values only. The user confirms, changes or removes each suggestion. They are not evidence, do not assert participation, do not create relationships automatically and do not dynamically inherit changes.
+- The shared Role catalog remains reusable. Deactivation removes a Role from future suggestions while preserving historical contextual associations.
+- Exact DefaultRole association name and persistence shape remain P1.
+
+This clarifies, rather than reverses, the earlier rule against a global factual PersonRole.

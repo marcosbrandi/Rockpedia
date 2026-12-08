@@ -1381,3 +1381,10 @@ The owner approved the invariant that every `Recording` has exactly one `Recordi
 ## Owner approval — exactly one ReleaseFormat per ReleaseMedium (2026-12-08)
 
 The owner approved that every `ReleaseMedium` references exactly one required `ReleaseFormat`. A Release may contain multiple ReleaseMedium records, including media with different formats. ReleaseFormat remains a reusable/administered catalog. Zero or multiple formats for a ReleaseMedium are invalid. Exact FK/constraint and persistence behavior remain P1 schema-design work; no schema, migration, API, UI or runtime implementation is authorized.
+
+
+## Owner approval — Track position scoped to ReleaseMedium (2026-12-08)
+
+The owner approved that every `Track` has a required position within its owning `ReleaseMedium`. The position is unique within that medium only; positions may repeat across different media, including media in the same Release. Each ReleaseMedium has its own ordered track sequence. This closes the semantic scope/uniqueness decision. The exact position type/representation and whether gaps are allowed remain P1 schema/design details. No schema, migration, API, UI or runtime implementation is authorized.
+
+This documentation-only decision was recorded on `foundation/architecture`. The Auth-Gateway identity/BFF contract is unaffected; its latest `PROJECT_MEMORY.md` was consulted. PR #4 remains Draft/open against `master`; no merge, retarget or implementation was performed.

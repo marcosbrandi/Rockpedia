@@ -77,3 +77,7 @@ Before adding a project, abstraction or cross-slice dependency, explain which Cl
 3. Update `PROJECT_MEMORY.md` and the relevant README/ADR/status document before handoff.
 4. Record exact branch, SHA, changed files, validation evidence and remaining gates.
 5. Do not declare work complete while required memory/status updates are stale.
+
+## Current music-catalog domain authority
+
+Before designing, editing or implementing catalog entities/relationships, consult the owner decision register in `docs/architecture/domain-closure-proposal.md` and `PROJECT_MEMORY.md`. The 2026-12-08 recording-aware decisions supersede older conflicting V1 text: Song is composition; Recording is a captured performance; RecordingVersion is a variant of that performance; Release may contain multiple Titles and has no required Artist; ReleaseFormat and ReleaseMedium replace TitleFormat as the format/medium concepts; the only Release tracklist is ReleaseMedium → Track; Track references source Title and RecordingVersion and has explicit Artist association(s). Track.Title must also be associated with its containing Release. Recording.Artist and Track.Artist are independent. Song composition credits remain on Song. Do not treat historical TitleFormat/TitleFormatSong or no-Recording V1 sections as current target definitions. Preserve unresolved P1 details as open; do not infer schema or implementation authorization from domain approval.

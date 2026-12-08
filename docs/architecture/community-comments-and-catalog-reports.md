@@ -276,3 +276,13 @@ The following must be settled before implementation:
 7. Exact target table coverage once the complete catalog schema is closed.
 8. Exact relational mapping, EF Core configuration, indexes, concurrency and audit implementation.
 
+## Owner-approved separation from catalog publication (2026-12-08)
+
+The shared catalog lifecycle is Admin-only and uses Draft, Published and Archived. It is not the lifecycle for CommunityComment, CommentReport or CatalogInformationReport.
+
+- User comments and reports are community resources, not catalog records.
+- Admin comment moderation (hide/remove/restore) is moderation, not editorial approval; it does not publish or edit the associated Artist, Title or Song.
+- CatalogInformationReport is an alert to Admin. It does not modify the target catalog record or create a User editing/approval workflow.
+- Ratings and personal collection entries/observations are also outside catalog publication states.
+
+Exact catalog state transitions and visibility/revision/restore semantics remain open, as do detailed moderation/report transition rules. The separation above is approved and must be preserved regardless of the eventual UI or shared administrative queue design.

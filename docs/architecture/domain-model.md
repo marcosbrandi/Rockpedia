@@ -342,3 +342,9 @@ This section supersedes conflicting earlier sections in this file that describe 
 - Song composition credits stay on Song and are not copied to Recording or Track.
 
 Exact keys, optional versus required complementary relationships, constraints and default RecordingVersion persistence remain open schema-design work. No schema or implementation is authorized by this correction.
+
+## Owner-approved Person DefaultRoles clarification (2026-12-08)
+
+The statement that Role is not a global Person attribute applies to factual membership and credit Roles. It does not prohibit the separately approved Person DefaultRoles template association.
+
+A Person may have multiple DefaultRoles used only to prefill relevant forms. They are suggestions, not evidence or factual PersonRole/credit/membership records; users confirm, edit or remove them, and they never create contextual relationships automatically or inherit dynamically. The exact persistence shape remains open.

@@ -292,3 +292,17 @@ A Person's Songbook includes only canonical Songs for which that Person has an e
 The Person Discography remains broader: it includes Titles where the Person has either a `TitleCredit` or at least one `SongCredit`. Therefore, a Person may appear in the Discography of a Title without every Song on that Title appearing in the Person Songbook.
 
 This is a domain/query semantic decision only. It does not authorize schema, EF mappings, migrations, endpoints, query implementation or UI.
+
+## Owner-approved Recording and Track credit boundary (2026-12-08)
+
+The earlier statements in this document that exclude Recording from V1 or state that Track only places a canonical Song on a Release are superseded.
+
+- Song composition credits remain attached to Song.
+- Recording and RecordingVersion distinguish a captured performance from its mix/edit/remaster variants.
+- A materially different performance is a separate Recording.
+- Track references RecordingVersion through its ReleaseMedium and separately carries explicit Artist association(s).
+- Recording.Artist and Track.Artist have independent meanings and are not inferred from each other.
+- Do not copy Song composition credits automatically to Recording or Track, including for medleys.
+- Release may contain multiple Titles; Track identifies its source Title, which must also be associated with the containing Release.
+
+Exact credit target taxonomy and persistence shape remain subject to domain/schema closure. This correction does not authorize schema or implementation.

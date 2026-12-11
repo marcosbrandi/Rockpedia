@@ -1,5 +1,7 @@
 # Discography and Songbook
 
+> **P0 reconciliation note (2026-12-11):** query paths in this document that traversed `TitleFormatSong` are **superseded** by the owner decision of 2026-12-08 and are updated below to traverse `TitleSong` (Title–Song association, independent of Release). The only Release tracklist is now `ReleaseMedium → Track`. The `(Title, Song)` one-Format-per-Title rule in §5 is not re-asserted here — whether it survives in the new model is OPEN (question (b) in the [domain-closure-proposal.md](domain-closure-proposal.md) register).
+
 **Status:** Songbook is an owner-defined product query for Artists, People and Line-ups. Artist and Line-up membership semantics are defined below; Person Songbook membership remains a recommended interpretation pending owner confirmation.  
 **Scope:** Domain query semantics and user-facing behavior only. This is not an API contract, EF schema or implementation specification.
 
@@ -15,15 +17,15 @@ Both are queries/projections over catalog relationships. Neither requires a pers
 | View | Subject | Result | Relationship basis |
 |---|---|---|---|
 | Artist Discography | Artist | Distinct Titles owned by the Artist | Artist → Title |
-| Person Discography | Person | Distinct Titles with a TitleCredit or at least one SongCredit by the Person | TitleCredit; SongCredit → Song → TitleFormatSong → Title |
+| Person Discography | Person | Distinct Titles with a TitleCredit or at least one SongCredit by the Person | TitleCredit; SongCredit → Song → TitleSong → Title (was TitleFormatSong — superseded 2026-12-08) |
 | Line-up Discography | Line-up | Distinct Titles associated with the Line-up | TitleLineUp (recommended many-to-many) |
-| Artist Songbook | Artist | Distinct Songs appearing in the Artist's Titles | Artist → Title → TitleFormatSong → Song |
+| Artist Songbook | Artist | Distinct Songs appearing in the Artist's Titles | Artist → Title → TitleSong → Song (was TitleFormatSong — superseded 2026-12-08) |
 | Person Songbook | Person | Distinct Songs credited to the Person | Person → SongCredit → Song (recommended; pending confirmation) |
-| Line-up Songbook | Line-up | Distinct Songs explicitly attributed to the Line-up within associated Titles | Line-up → TitleLineUp → TitleLineUpSong → TitleFormatSong → Song (proposed) |
+| Line-up Songbook | Line-up | Distinct Songs explicitly attributed to the Line-up within associated Titles | Line-up → TitleLineUp → TitleLineUpSong → TitleSong → Song (proposed; was TitleFormatSong — superseded 2026-12-08) |
 
 ## 2. Artist Songbook
 
-**Recommended V1 definition:** list every distinct canonical Song that belongs to at least one TitleFormat of a Title whose primary Artist is the requested Artist.
+**Recommended V1 definition:** list every distinct canonical Song that belongs to at least one TitleFormat of a Title whose primary Artist is the requested Artist. — **Superseded in part (2026-12-08):** list every distinct canonical Song linked by TitleSong to a Title of the requested Artist. (Title Artist cardinality is OPEN question (d) in the register; "primary Artist" is not re-asserted here.)
 
 Consequences:
 - The same Song is listed once even if it appears in an Album and a Single by that Artist, or across several formats and Releases.
@@ -47,7 +49,7 @@ This strict boundary avoids falsely attributing every track on an album to a pro
 
 ## 4. Line-up Songbook
 
-**Owner-approved product capability; membership implementation proposed:** list every distinct canonical Song explicitly attributed to the requested Line-up within a Title. The proposed attribution path is TitleLineUp → TitleLineUpSong → TitleFormatSong → Song.
+**Owner-approved product capability; membership implementation proposed:** list every distinct canonical Song explicitly attributed to the requested Line-up within a Title. The proposed attribution path is TitleLineUp → TitleLineUpSong → TitleSong → Song. (Was TitleFormatSong — superseded 2026-12-08.)
 
 Consequences:
 - The Line-up Songbook is based on explicit TitleLineUpSong attribution, not on the union of its members' Person Songbooks.
@@ -55,7 +57,7 @@ Consequences:
 - A TitleLineUp association alone is sufficient for Line-up Discography but does not imply that every Song on the Title belongs to that Line-up. TitleLineUpSong explicitly scopes the Songs attributed to each formation.
 - A Song is listed once even if it appears in multiple Titles or Releases; its Title/Artist/Format appearances remain available as context.
 - Associated Titles, Artist context, Formats and Release/Track appearances should remain available as context.
-- A many-to-many TitleLineUp relationship is recommended because a Title may span multiple formations. TitleLineUpSong is recommended to map the Songs attributable to each formation. Both are proposed relational structures pending owner confirmation and later schema design.
+- A many-to-many TitleLineUp relationship is recommended because a Title may span multiple formations. TitleLineUpSong is recommended to map the Songs attributable to each formation. Both are proposed relational structures pending owner confirmation and later schema design. — **Note (2026-12-11):** only the TitleFormatSong → TitleSong leg of this path was reconciled here; the TitleLineUp/TitleLineUpSong cardinality itself was not re-decided.
 - The query remains limited to the studio catalog in V1.
 
 ## 5. Song identity, appearances and context
@@ -64,23 +66,23 @@ Songbook rows represent canonical `Song` identities, not Track occurrences.
 
 A Song can appear:
 - in more than one Title (e.g. Album and Single);
-- in only one Format of any particular Title, under the owner-defined `(Title, Song)` uniqueness rule;
-- in several concrete Releases of that TitleFormat;
+- in only one Format of any particular Title, under the owner-defined `(Title, Song)` uniqueness rule; — **OPEN question (b), recorded 2026-12-11:** whether this format-pertinence/uniqueness rule survives in the ReleaseMedium model and how it is expressed is not decided; do not treat it as settled.
+- in several concrete Releases of that TitleFormat; — **Superseded (2026-12-08):** a Song appears in several concrete Releases via ReleaseMedium → Track.
 - more than once in a particular Release tracklist, through distinct Track occurrences.
 
-The Songbook deduplicates the Song identity but should provide its associated Titles and Artist context. When the user opens a Song, the detail view can show its TitleFormat membership and concrete Release/Track appearances.
+The Songbook deduplicates the Song identity but should provide its associated Titles and Artist context. When the user opens a Song, the detail view can show its TitleFormat membership and concrete Release/Track appearances. — **Superseded in part (2026-12-08):** the detail view shows its TitleSong association and concrete ReleaseMedium/Track appearances.
 
 ## 6. Suggested read-model behavior
 
 - Return one row per canonical Song.
 - Include Song identity fields and the associated Title(s).
 - For Artist Songbook, include the Title(s) through which the Song is associated with the requested Artist.
-- For Person Songbook, include all matching SongCredit Roles and the Title/Artist context derived through TitleFormatSong. This membership rule remains proposed pending owner confirmation.
+- For Person Songbook, include all matching SongCredit Roles and the Title/Artist context derived through TitleFormatSong. This membership rule remains proposed pending owner confirmation. — **Superseded in part (2026-12-08):** context is derived through TitleSong.
 - For Line-up Songbook, include the explicitly attributed Songs and their Title, Artist and Format context.
 - Keep query filtering and pagination server-side; do not load the entire catalog into memory.
 - Use focused projections and database-translatable queries.
 - Keep Artist and Person queries as separate Vertical Slices because they have different membership rules, even if they share small internal projection helpers.
-- Songbook is read-only and does not create or modify SongCredit, TitleCredit, TitleFormatSong or Track data.
+- Songbook is read-only and does not create or modify SongCredit, TitleCredit, TitleSong or Track data. (Was TitleFormatSong — superseded 2026-12-08.)
 
 Exact sort order, search fields, pagination defaults and whether the UI offers Role/Title/Year filters remain open for the UI design phase.
 

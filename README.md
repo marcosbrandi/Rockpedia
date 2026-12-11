@@ -19,6 +19,16 @@ The accepted target is documented in [Target architecture](docs/architecture/tar
 
 HML and PRD hosting, domains, reverse proxy, TLS, registry, CI/CD and deployment topology are intentionally deferred to the shared architecture across the related projects.
 
+## Logo and brand assets
+
+During the MudBlazor UI development phase, the Rockpedia logo and images are already available in the repository, on the `main` and `master` branches under `assets/`:
+
+- `assets/rockpedia-logo-final.png` — main logo: black Les Paul guitar, horizontal, with `ROCKPEDIA` in stone-carved lettering under the neck.
+- `assets/rockpedia-icon-1024.png` — square icon, guitar only.
+- `assets/rockpedia-favicon-512.png` — favicon.
+
+Note: these files are not yet on this branch (`foundation/architecture`); use the `main` branch paths, e.g. https://github.com/marcosbrandi/Rockpedia/blob/main/assets/rockpedia-logo-final.png, until they are merged here.
+
 ## Local development
 
 See [Docker + Aspire development guide](docs/development/docker-aspire.md).

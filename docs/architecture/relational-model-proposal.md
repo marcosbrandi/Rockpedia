@@ -142,6 +142,8 @@ A member may have more than one role in a formation. A LineUpMember is a histori
 **Partial dates**
 Use a reusable partial-date representation with nullable Year, Month and Day components rather than fabricated sentinel dates such as `??/??/????` or fake full dates. Recommended validation: Month requires Year; Day requires Month; month/day ranges and calendar validity are checked in the application; end must not precede start when both can be compared. A database CHECK should enforce component dependency and basic numeric ranges. The exact EF value-object mapping is deferred.
 
+**Superseded by owner decision 2026-12-11 (Q6, recorded in the decision register):** partial dates are stored as a string column in `YYYY-MM-DD` format, where month (`MM`) and day (`DD`) are optional, plus an additional string column `precision` (`before`, `after`, `circa`, etc.). The Year/Month/Day triplet shape above no longer applies.
+
 This refines RockCatalog's Person date strings and its atemporal Person/Artist Membership: the new model needs typed dates and explicit historical LineUp context.
 
 ### 3.3 Title, TitleFormat, Song and Release
@@ -400,7 +402,7 @@ Recommended default:
 | CommunityComment | Exactly one target; partial unique author/target where AuthorDeletedAt is null |
 | CommentReport | Comment and reporter FKs; active uniqueness still open |
 | CatalogInformationReport | Exactly one typed target; reporter FK |
-| Partial dates | Year/month/day dependency, range and start/end ordering |
+| Partial dates | String `YYYY-MM-DD` with optional month/day + string `precision` (owner decision 2026-12-11, Q6); dependency/ordering rules per the decision register |
 
 Add indexes for frequent FK joins and server-side queries. Query-specific indexes should be derived from actual list/filter/sort/ranking use cases rather than added speculatively. Avoid storing aggregate rating counts/averages until a measured performance requirement justifies a cache and its consistency strategy.
 
@@ -432,7 +434,7 @@ The following are the meaningful remaining owner/product decisions. Other implem
 3. **Report coverage:** approve the proposed CatalogInformationReport target list (including LineUp, membership, credits, TitleFormat, Release and Track), or narrow it. — **Superseded in part (2026-12-08):** `TitleFormat` is replaced; re-check the list against Recording/RecordingVersion/TitleSong/ReleaseMedium/ReleaseFormat.
 4. **Collection uniqueness:** confirm one CollectionEntry per user/Title.
 5. **Deletion/retirement:** confirm catalog records are retired/merged rather than physically deleted when referenced, and define merge/redirect semantics.
-6. **Partial-date scope:** confirm reusable year/month/day partial dates for Person, LineUp, LineUpMember, Title and Release.
+6. **Partial-date scope:** confirm reusable year/month/day partial dates for Person, LineUp, LineUpMember, Title and Release. — **Decided (2026-12-11, Q6):** string `YYYY-MM-DD` with optional month/day plus a string `precision` column (`before`, `after`, `circa`, etc.); the scope (Person, LineUp, LineUpMember, Title, Release) is unchanged.
 
 The following are detailed design defaults that can remain recommendations until implementation review: numeric text limits, report categories/status names, pagination defaults, rate limits, evidence confidence scale, exact indexes beyond required uniqueness/FKs, concurrency token and physical Source field lengths.
 

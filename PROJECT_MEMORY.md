@@ -1425,3 +1425,29 @@ Reconciliation commits on `foundation/architecture` (documentation only):
 - `c49f04f3a401a5c3c5a7e442921df9fae049eb68` — discography-and-songbook query paths to TitleSong.
 
 CI evidence has not been re-run for these documentation commits; prior build-only evidence must not be attributed to the new SHAs. The Auth-Gateway identity/BFF contract is unaffected; its latest `PROJECT_MEMORY.md` (last updated 2026-12-06, on `foundation/identity-architecture`) was consulted.
+
+## Owner decisions on the four open scope questions — 2026-12-11
+
+The owner decided the four scope questions left open by the 2026-12-11 P0 documentation reconciliation, and asked that prior discussion be searched for in other branches first. Recorded in `docs/architecture/domain-closure-proposal.md` ("Open scope questions carried from the 2026-12-06 V1 model", commit 9167725cd5b962955f553ccc73eddf2efa2c6d60). No schema, migration, endpoint, contract, UI, agent runtime or Auth-Gateway contract was changed. No merge was performed; PR #4 remains Draft/open against `master`.
+
+### Branch search — what was found, per question
+
+Searched branches `main`, `master`, `foundation/architecture`, `copilot/complete-implementation-plan`, `copilot/featurescaffold-rockpedia` and `copilot/featurescaffold-rockpedia-again` (READMEs, `docs/architecture/*.md`, `PROJECT_MEMORY.md`, `AGENTS.md`, code search). Code search only indexes the default branch (`master`), so the other branches were checked by direct file reads.
+
+- (a) **Studio-only scope:** found only on `foundation/architecture` — `docs/architecture/domain-closure-proposal.md` §§3, 12 and DC-06 (2026-12-06 V1 boundary: studio-only, no Recording, alternate takes/live/remixes deferred) and this memory (e.g. the 2026-12-06 studio-only V1 entries). Not found on `main`/`master` (the only "studio" hits there are "Supabase Studio", unrelated) or on any `copilot/*` branch. No prior statement distinguished agent data-loading scope from application capability.
+- (b) **Title–Song / ReleaseMedium as template:** no prior statement found anywhere addressing ReleaseMedium inheriting TitleSong data as a template. Closest existing material, on `foundation/architecture`: `docs/architecture/domain-closure-proposal.md` §E ("Catalog templates reuse existing records to prefill relevant forms... Templates never create links automatically, are not evidence, and do not provide dynamic inheritance.") and Line-up as a creation template (§12/§A). Legacy model on `main`/`master` keeps TitleSong Title-wide and Track edition-specific (`TitleSong.cs`: `TitleId`, `SongId`, `TrackNumber`; `Track.cs`: `ReleaseId`, `SongId`, `TrackNumber`).
+- (c) **TitleSong default/initial position:** found. Legacy `main`/`master`: `TitleSong.cs` has a required `int TrackNumber`, and `.github/copilot-instructions.md` describes "Title: Album/EP/Single with default tracklist (TitleSongs)". On `foundation/architecture`, the 2026-12-08 register states TitleSong "stores the required default/initial position". Conflicting old direction: the 2026-12-06 "no default sequence" rule was stated for TitleFormatSong (`domain-closure-proposal.md` §14; this memory: "V1 should not store a default sequence on TitleFormatSong; concrete Release Track rows define order"), not for TitleSong.
+- (d) **Title with exactly one Artist:** found — the definition already existed. `docs/architecture/domain-closure-proposal.md` §12 (2026-12-06 owner-confirmed boundary, `foundation/architecture`): "the owner has confirmed that each Title belongs to exactly one Artist; multi-Artist Title ownership is not supported in V1. A collaboration or compilation that needs a single catalog owner must be represented by one Artist identity for that Title." Also in the §4 table ("Keep one primary Artist per Title in the first release") and in the legacy implementation on `main`/`master` (`Title.cs`: non-nullable `Guid ArtistId` with a single `Artist` navigation). `copilot/complete-implementation-plan` has the same legacy content as `main`; the two `copilot/featurescaffold-*` branches contain only a stub README and no domain discussion.
+
+### Owner decisions (2026-12-11)
+
+- (a) Agent data loading is basically studio-only, but the application must be prepared to register any type of recording (live, alternate takes, remixes, re-recordings, etc.).
+- (b) TitleSong is Title-level membership — Title and Song belong to the Title. A ReleaseMedium may inherit the Title's data as a template (prefill for confirmation; no automatic links, no dynamic inheritance, per the §E template principle). The exact persistence expression of any `(Title, Song)` uniqueness invariant in the ReleaseMedium model remains P1.
+- (c) The default position lives on the Title (TitleSong stores the required default/initial position) and is inherited by the ReleaseMedium. This confirms the 2026-12-08 register statement and supersedes the "no default sequence" direction for TitleSong.
+- (d) A Title has exactly one Artist, confirming the existing 2026-12-06 definition cited above. The 2026-12-08 approvals (multi-Title Releases, Titles by different Artists in one Release) do not change Title-level cardinality.
+
+### Conflicts recorded
+
+- (c): the owner decision resolves the conflict in favour of the 2026-12-08 register statement (default position on TitleSong) over the 2026-12-06 "no default sequence" direction (which concerned TitleFormatSong).
+- (a): the owner decision introduces a new distinction (agent loading scope vs. application capability) that no prior text stated; the old studio-only V1 boundary is superseded as a catalog-scope rule but retained as the agent-loading baseline.
+- No conflict for (d): all sources found agree that a Title has exactly one Artist.

@@ -29,7 +29,7 @@ A canonical `Title` may be associated with zero or more Genres through a many-to
 - A Title may have no assigned Genre.
 - A Title may have one Genre or several Genres simultaneously.
 - A Genre may classify many Titles.
-- The association belongs to canonical Title, not to Release or TitleFormat. Different editions and formats of the same Title share its catalog-level genre classification.
+- The association belongs to canonical Title, not to Release or TitleFormat. Different editions and formats of the same Title share its catalog-level genre classification. — **Superseded in part (2026-12-08):** `TitleFormat` is replaced by `ReleaseFormat`/`ReleaseMedium`; the association still belongs to canonical Title, not to Release or ReleaseMedium.
 - Genre assignment does not affect TitleType, Format, Release identity, Track membership, credits or ratings.
 
 This is an owner-approved domain requirement. Exact table/key/index design remains part of later persistence design.
@@ -41,7 +41,7 @@ A canonical `Song` may be associated with zero or more Genres through a separate
 - A Song may have no assigned Genre.
 - A Song may have one Genre or several Genres simultaneously.
 - A Genre may classify many Songs.
-- Song classification belongs to the canonical Song identity and is independent of the Titles, TitleFormats and Releases in which that Song appears.
+- Song classification belongs to the canonical Song identity and is independent of the Titles, TitleFormats and Releases in which that Song appears. — **Superseded in part (2026-12-08):** `TitleFormat` is replaced; Song classification is independent of the Titles, ReleaseMedia and Releases in which that Song appears, and of its Recordings (SongGenre classifies the canonical Song).
 - A Song reused by an Album and a Single retains the same canonical SongGenre assignments in both contexts.
 
 **TitleGenre and SongGenre are independent classifications.** Do not copy Title genres automatically to every Song on that Title, and do not infer Title genres by aggregating its Songs. The two associations answer different questions and must remain independently editable by Administrators.
@@ -54,7 +54,7 @@ Genre tags are usable as search facets and ranking filters, with direct and cont
 
 - **Title results:** filter directly through TitleGenre.
 - **Song — direct classification:** filter through SongGenre to find Songs intrinsically tagged with the selected Genre.
-- **Song — Title context:** filter through TitleFormatSong → Title → TitleGenre to find Songs appearing on Titles tagged with the selected Genre. This does not assert that the Song itself has that Genre.
+- **Song — Title context:** filter through TitleFormatSong → Title → TitleGenre to find Songs appearing on Titles tagged with the selected Genre. This does not assert that the Song itself has that Genre. — **Superseded (2026-12-08):** the path is now TitleSong → Title → TitleGenre (TitleFormatSong is replaced).
 - **Artist results:** filter contextually by whether the Artist has matching Titles. Return the Artist once, not once per matching Title; matching Titles can be included as drill-down context.
 
 A Song query may expose both direct SongGenre and Title-context Genre filters. The UI and query contract must label these separately; do not silently combine them into one ambiguous Genre filter.
@@ -71,7 +71,7 @@ See [Catalog search, Genre filters and rankings](catalog-search-and-rankings.md)
 - Do not use a polymorphic `TargetType + TargetId` join for genre assignments. Explicit TitleGenre and SongGenre relationships preserve relational integrity.
 - Genre tags are catalog metadata, not evidence/provenance records. If editorial confidence or conflicting classifications need to be tracked, that belongs to the separately designed Source/Evidence model.
 - The OR-default/AND-alternative behavior for multiple selected Genres is owner-approved query behavior; the exact control presentation remains a UI design detail.
-- V1 Song tags classify the canonical Song, not an individual recording or performance. The current studio-only model has no Recording entity. If alternate recordings, remixes, acoustic versions or other distinct performances later require different classifications, revisit the classification target alongside the deferred Recording/version model.
+- V1 Song tags classify the canonical Song, not an individual recording or performance. The current studio-only model has no Recording entity. If alternate recordings, remixes, acoustic versions or other distinct performances later require different classifications, revisit the classification target alongside the deferred Recording/version model. — **Superseded (owner decision 2026-12-08):** Song and Recording now exist as separate identities (Song = canonical composition; Recording = one specific performance; RecordingVersion = variant). SongGenre still classifies the canonical Song; whether a per-Recording classification is ever needed is an open schema-design question, not decided here. Whether V1 remains studio-only is OPEN — see open question (a) in the [domain-closure-proposal.md](domain-closure-proposal.md) register.
 
 ## Reference-project lineage
 

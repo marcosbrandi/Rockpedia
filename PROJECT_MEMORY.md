@@ -1451,3 +1451,60 @@ Searched branches `main`, `master`, `foundation/architecture`, `copilot/complete
 - (c): the owner decision resolves the conflict in favour of the 2026-12-08 register statement (default position on TitleSong) over the 2026-12-06 "no default sequence" direction (which concerned TitleFormatSong).
 - (a): the owner decision introduces a new distinction (agent loading scope vs. application capability) that no prior text stated; the old studio-only V1 boundary is superseded as a catalog-scope rule but retained as the agent-loading baseline.
 - No conflict for (d): all sources found agree that a Title has exactly one Artist.
+
+
+## P1 persistence closure — step 2 (2026-12-11)
+
+Documentation-only step 2 of the PR #4 work on `foundation/architecture`, closing the P1 persistence details as far as the existing record allows. No schema, migration, endpoint, contract, UI, agent runtime or Auth-Gateway contract was changed. No merge was performed; PR #4 remains Draft/open against `master`.
+
+### Search scope — owner instruction applied
+
+The owner noted the P1 items might already be decided somewhere, so the search was widened beyond `foundation/architecture` before anything was recorded as a pending proposal: all architecture documents on `foundation/architecture` (including `artist-membership-and-credits.md`, `domain-entity-catalog.md`, `domain-refinement-proposal.md`, `title-format-song-model.md`, `local-user-lifecycle.md`, `product-workflows.md`, `target-architecture.md`, `community-comments-and-catalog-reports.md`, `catalog-search-and-rankings.md`, `intelligent-catalog-ingestion.md`, `reference-project-assessment.md`, `source-evidence-model.md`, `ratings-and-collection-proposal.md`, `discography-and-songbook.md`, `solution-boundaries.md`, `auth-gateway-integration-contract.md`, `genre-classification.md`, `product-concept-assessment.md`, `source-capability-assessment.md`, `vertical-slice-example.md`), the five ADRs in `docs/decisions/`, this memory, `AGENTS.md`, `docs/development/docker-aspire.md`, the legacy code and `.github/copilot-instructions.md` on `master`/`main`, and the `copilot/complete-implementation-plan` branch (same legacy content as `main`; no `docs/` directory, no `PROJECT_MEMORY.md`, no `AGENTS.md`). `main` and `master` have no `docs/` directory. The ADRs contain no P1 persistence decisions (platform/identity/UI/architecture/Aspire only). The only P1-relevant material found outside `foundation/architecture` is the legacy conventions cited under Q2 below.
+
+The owner's instruction for this step was also applied throughout: where sources doubt or contradict each other, the item was recorded as an open question with its conflicting sources instead of being decided. Nothing doubtful or contradictory is recorded as decided.
+
+### What was found decided (with source)
+
+- **Keys/FKs/constraints (item 1):** structural semantics only — Song → Recording → RecordingVersion; Title → TitleSong → Song (required default/initial position); Title has exactly one Artist; Release multi-Title, no required Artist, may temporarily have no Title; ReleaseMedium exactly one required ReleaseFormat; Track → ReleaseMedium + source Title + RecordingVersion + explicit Artist association(s); Track.Title must be associated with the Release of its ReleaseMedium; Recording.Artist and Track.Artist independent; Song credits stay on Song; Track RecordingVersion ranges (Start/End optional, Start < End, fit within duration when known). Sources: owner decisions 2026-12-08 and 2026-12-11 in `docs/architecture/domain-closure-proposal.md` (register) and `docs/architecture/title-release-song-recording.md` §8. Recommended (not owner-approved): typed FKs, no polymorphic `EntityType + EntityId`, RESTRICT/NO ACTION, no cascade-delete of history (`docs/architecture/relational-model-proposal.md` §§2, 8.1).
+- **Default RecordingVersion (item 2):** the invariant is owner-approved (exactly one default per Recording; zero/multiple invalid; Track uses the default when no variant is selected). No relational representation was decided anywhere; the representation is a proposal pending approval (partial unique index on `IsDefault`, no circular FK on Recording).
+- **Track position (item 3):** required and unique within its ReleaseMedium only (owner 2026-12-08); TitleSong default/initial position required and inherited by the ReleaseMedium as a template prefill (owner 2026-12-11 (c)). Type, gaps, TitleSong-position uniqueness and DiscNumber/Side handling are **not** decided (Q3); the only detailed prior design is Release-scoped and conflicts with the 2026-12-08 approval.
+- **(Title, Song) uniqueness (item 4):** the old unique-`(Title, Song)` rule belonged to the replaced `TitleFormatSong` model and does not transfer as-is. Owner decision 2026-12-11 (b): TitleSong is Title-level membership; ReleaseMedium inherits as a template; the exact persistence expression "remains P1". TitleSong-level uniqueness and the bonus-track question are open (Q4, Q5).
+- **Dates, Role aliases, Line-up differentiator (item 5):** temporal semantics owner-approved (separate LineUp/Membership/MembershipRole periods; unknown endpoints mean unknown; incompatible known dates → admin warning, not block). Partial-date triplet representation is recommended in two documents, not owner-approved (Q6). Role-alias semantics owner-approved (aliases preserve alternate nomenclature without duplicating the canonical Role; shared catalog; deactivation/reactivation); representation/normalization/collision/policy open (Q7). Line-up differentiator behavior owner-approved (system-generated on save, e.g. `Mark II (a)`/`(b)`; Admin may adjust; identity unchanged); persistence/generation rules open (Q8).
+- **Audit and access log (item 6):** decided semantics recorded in `docs/architecture/domain-closure-proposal.md` §G (change-audit coverage/fields/immutability/export; access-log fields/never-log rules/Admin-only/retention-configurable/unique-visitor approximation) plus audit event fields in `docs/architecture/local-user-lifecycle.md` §11 (immutable event ID, UTC timestamp, type/outcome, actor/target IDs, correlation ID, controlled reason; never store tokens/codes/full claims). Serialization, redaction list, retention and integrity are open (Q9); retention defaults, proxy IP resolution, anonymization and metric definitions are open (Q10); proxy resolution is blocked by the undecided HML/PRD topology/reverse proxy (ADR-001).
+
+### What is recorded only as a proposal pending owner approval (not decided)
+
+- Full constraint table for Song, Recording, RecordingVersion, Title, TitleSong, Release, ReleaseTitle (join), ReleaseFormat, ReleaseMedium, Track, TrackArtist and RecordingArtist (`docs/architecture/relational-model-proposal.md` §13.2).
+- Default-version representation: `IsDefault` boolean + partial unique index; no circular FK; transactional creation/change/delete rules (§13.3).
+- Positions: `int` positions, unique per parent, gaps permitted; printed DiscNumber/Side fields deferred (§13.4).
+- `(Title, Song)`: unique `(TitleId, SongId)` on TitleSong; no `(Title, Song)` uniqueness at ReleaseMedium level; Track consistency = Title ∈ Release.Titles; bonus tracks allowed as Track-only rows (§13.5).
+- Dates: partial-date triplets with CHECKs (§I, P1 status update). Role aliases: separate `RoleAlias` table (§I). Line-up differentiator: stored nullable column + partial unique index (§I).
+- Audit: append-only `AuditEvent` table with JSONB before/after, correlation/transaction IDs, SHA-256 hash-chaining; access log: append-only `AccessLog` with decided fields plus raw `ForwardedFor` stored separately from resolved IP (register §G).
+
+### Open questions for the owner (Q1–Q11) — nothing here is decided
+
+Full wording with conflicting sources is in `docs/architecture/domain-closure-proposal.md`, section I ("Consolidated open questions for the owner (P1 step 2) — Q1–Q11").
+
+- **Q1:** stale "OPEN" labels for scope questions (a)–(d) in `domain-model.md` and `title-release-song-recording.md` vs the register (decided 2026-12-11) — confirm the register prevails and authorize label cleanup.
+- **Q2:** do the legacy `master` `.github/copilot-instructions.md` conventions (Guid PKs with `gen_random_uuid()`; snake_case tables; `DateTime now()`; `IsDeleted` soft-delete flag) carry over to the new model, or is key strategy still open per `domain-entity-catalog.md` §11?
+- **Q3:** Track/TitleSong/ReleaseMedium position representation: type, gaps, TitleSong-position uniqueness, DiscNumber/Side/printed numbers?
+- **Q4:** is `TitleSong` unique on `(TitleId, SongId)`? Any `(Title, Song)` invariant at ReleaseMedium/Track level?
+- **Q5:** must a Track's `(Title, Recording → Song)` pair exist in `TitleSong`, or are bonus tracks allowed as Track-only rows?
+- **Q6:** dates — approve the partial-date triplet shape or the date-plus-precision alternative? How to represent circa/before/after/ranges? Exact chronology warning rules?
+- **Q7:** Role aliases — representation, normalization, collision behavior, catalog-specific policy?
+- **Q8:** Line-up differentiator — stored column vs derived display? Deterministic generation/adjustment rules?
+- **Q9:** audit — before/after serialization format, sensitive-field redaction list, retention period, integrity/anti-tamper mechanism, operational storage?
+- **Q10:** access log — retention defaults, proxy/trusted-forwarder IP resolution (blocked by undecided HML/PRD topology), anonymization, metric definitions, privacy/legal review?
+- **Q11:** must a Track have at least one Artist, and must a Recording have an Artist (single FK or join)?
+
+### Documentation commits on `foundation/architecture` (documentation only)
+
+- Relational model P1 closure, items 1–4 (`docs/architecture/relational-model-proposal.md` §13): `cfadd1e11e91b9da1fd45632dbfadabdf7f92e1a`.
+- Domain-closure P1 status update, items 5–6 and Q1–Q11 register (`docs/architecture/domain-closure-proposal.md`, section I and §G): `1d956d46fa763d146d733956b00ddbab72ad9aca` (items 5 and 6 went in one commit because both are sections of the same register file).
+- This memory update (`PROJECT_MEMORY.md`): commit SHA to be recorded after the write.
+
+CI evidence has not been re-run for these documentation commits; prior build-only evidence must not be attributed to the new SHAs. The Auth-Gateway identity/BFF contract is unaffected.
+
+### Implementation gate — NOT released
+
+The gate remains closed. Blockers: open questions **Q1–Q11** above (owner answers required), in particular approval of the proposed constraint table, default-version representation, position representation and `(Title, Song)` treatment — or different owner decisions for Q2–Q5/Q11. P2 items (lifecycle transitions, visibility, revision behavior) also remain open per the register. Do not create or modify schema, migrations, endpoints, contracts, UI, agent runtime or production infrastructure on the basis of this step alone.

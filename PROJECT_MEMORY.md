@@ -1481,12 +1481,12 @@ The owner's instruction for this step was also applied throughout: where sources
 - Dates: partial-date triplets with CHECKs (§I, P1 status update). Role aliases: separate `RoleAlias` table (§I). Line-up differentiator: stored nullable column + partial unique index (§I).
 - Audit: append-only `AuditEvent` table with JSONB before/after, correlation/transaction IDs, SHA-256 hash-chaining; access log: append-only `AccessLog` with decided fields plus raw `ForwardedFor` stored separately from resolved IP (register §G).
 
-### Open questions for the owner (Q1–Q11) — Q2 key strategy decided 2026-12-11 (UUIDv7); the rest undecided
+### Open questions for the owner (Q1–Q11) — Q2 key strategy and soft-delete decided 2026-12-11 (UUIDv7; `IsDeleted` flag); the rest undecided
 
 Full wording with conflicting sources is in `docs/architecture/domain-closure-proposal.md`, section I ("Consolidated open questions for the owner (P1 step 2) — Q1–Q11").
 
 - **Q1:** stale "OPEN" labels for scope questions (a)–(d) in `domain-model.md` and `title-release-song-recording.md` vs the register (decided 2026-12-11) — confirm the register prevails and authorize label cleanup.
-- **Q2 — key strategy DECIDED by the owner 2026-12-11; table naming and soft-delete still open:** primary keys are **UUIDv7**. This replaces the legacy `master` `.github/copilot-instructions.md` convention of Guid PKs with `gen_random_uuid()` (random UUIDv4), which is superseded for the new model. The "Surrogate `Id` (type per Q2)" entries in `docs/architecture/relational-model-proposal.md` §13.2 now resolve to UUIDv7. Still open: do the legacy snake_case table mappings and the `IsDeleted` soft-delete flag carry over? Recorded in `docs/architecture/domain-closure-proposal.md`, section I (Q2).
+- **Q2 — key strategy and soft-delete DECIDED by the owner 2026-12-11; table naming still open:** primary keys are **UUIDv7**. This replaces the legacy `master` `.github/copilot-instructions.md` convention of Guid PKs with `gen_random_uuid()` (random UUIDv4), which is superseded for the new model. The "Surrogate `Id` (type per Q2)" entries in `docs/architecture/relational-model-proposal.md` §13.2 now resolve to UUIDv7. Soft-delete **applies** to the recording-aware model: the legacy `IsDeleted` flag carries over. Still open: do the legacy snake_case table mappings carry over? Recorded in `docs/architecture/domain-closure-proposal.md`, section I (Q2).
 - **Q3:** Track/TitleSong/ReleaseMedium position representation: type, gaps, TitleSong-position uniqueness, DiscNumber/Side/printed numbers?
 - **Q4:** is `TitleSong` unique on `(TitleId, SongId)`? Any `(Title, Song)` invariant at ReleaseMedium/Track level?
 - **Q5:** must a Track's `(Title, Recording → Song)` pair exist in `TitleSong`, or are bonus tracks allowed as Track-only rows?
@@ -1499,7 +1499,11 @@ Full wording with conflicting sources is in `docs/architecture/domain-closure-pr
 
 ### Owner decision — Q2 key strategy UUIDv7 (2026-12-11)
 
-The owner answered the key-strategy part of Q2 on 2026-12-11: primary keys for the recording-aware model are **UUIDv7**. This supersedes the legacy `master` `.github/copilot-instructions.md` convention of Guid PKs generated with `gen_random_uuid()` (random UUIDv4) for the new model. The remaining parts of Q2 — snake_case table mappings and the `IsDeleted` soft-delete flag — were not answered and remain open. Recorded in `docs/architecture/domain-closure-proposal.md`, section I (Q2), commit `0fd1b591495ede93236cb4f385468c8155e45449`. The implementation gate remains closed (see below).
+The owner answered the key-strategy part of Q2 on 2026-12-11: primary keys for the recording-aware model are **UUIDv7**. This supersedes the legacy `master` `.github/copilot-instructions.md` convention of Guid PKs generated with `gen_random_uuid()` (random UUIDv4) for the new model. Recorded in `docs/architecture/domain-closure-proposal.md`, section I (Q2), commit `0fd1b591495ede93236cb4f385468c8155e45449`. The implementation gate remains closed (see below).
+
+### Owner decision — Q2 soft-delete `IsDeleted` (2026-12-11)
+
+The owner answered the soft-delete part of Q2 on 2026-12-11: soft-delete **applies** to the recording-aware model, with the legacy `IsDeleted` flag carried over from `master` `.github/copilot-instructions.md` ("Database Identity"). The only remaining part of Q2 is the snake_case table-mapping convention, which was not answered and remains open. Recorded in `docs/architecture/domain-closure-proposal.md`, section I (Q2). The implementation gate remains closed (see below).
 
 ### Documentation commits on `foundation/architecture` (documentation only)
 
@@ -1511,4 +1515,4 @@ CI evidence has not been re-run for these documentation commits; prior build-onl
 
 ### Implementation gate — NOT released
 
-The gate remains closed. Blockers: open questions **Q1, Q3–Q11** above (owner answers required; Q2 key strategy is decided — UUIDv7 — only its table-naming and soft-delete parts remain open), in particular approval of the proposed constraint table, default-version representation, position representation and `(Title, Song)` treatment — or different owner decisions for Q3–Q5/Q11. P2 items (lifecycle transitions, visibility, revision behavior) also remain open per the register. Do not create or modify schema, migrations, endpoints, contracts, UI, agent runtime or production infrastructure on the basis of this step alone.
+The gate remains closed. Blockers: open questions **Q1, Q3–Q11** above (owner answers required; Q2 key strategy and soft-delete are decided — UUIDv7; `IsDeleted` flag — only its table-naming part remains open), in particular approval of the proposed constraint table, default-version representation, position representation and `(Title, Song)` treatment — or different owner decisions for Q3–Q5/Q11. P2 items (lifecycle transitions, visibility, revision behavior) also remain open per the register. Do not create or modify schema, migrations, endpoints, contracts, UI, agent runtime or production infrastructure on the basis of this step alone.

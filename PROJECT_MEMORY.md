@@ -1388,3 +1388,40 @@ The owner approved that every `ReleaseMedium` references exactly one required `R
 The owner approved that every `Track` has a required position within its owning `ReleaseMedium`. The position is unique within that medium only; positions may repeat across different media, including media in the same Release. Each ReleaseMedium has its own ordered track sequence. This closes the semantic scope/uniqueness decision. The exact position type/representation and whether gaps are allowed remain P1 schema/design details. No schema, migration, API, UI or runtime implementation is authorized.
 
 This documentation-only decision was recorded on `foundation/architecture`. The Auth-Gateway identity/BFF contract is unaffected; its latest `PROJECT_MEMORY.md` was consulted. PR #4 remains Draft/open against `master`; no merge, retarget or implementation was performed.
+
+
+## P0 documentation reconciliation — recording-aware model (2026-12-11)
+
+Documentation-only reconciliation on `foundation/architecture`, closing the P0 documentary contradiction recorded on 2026-12-08 between the approved Recording/RecordingVersion/ReleaseMedium model and the older V1 domain text (no Recording, studio-only, `TitleFormat`/`TitleFormatSong`, Release of a single TitleFormat). No schema, migration, endpoint, contract, UI, agent runtime or Auth-Gateway contract was changed. No merge was performed; PR #4 remains Draft/open against `master`.
+
+Documents reconciled (old V1 passages marked historical/superseded, content retained, not deleted):
+
+- `docs/architecture/domain-closure-proposal.md` — §§3, 4, 6 (DC-06), 12, 13 and 14 marked superseded; section C now records the destination of `TitleFormat`/`TitleFormatSong` (replaced by `ReleaseFormat`/`ReleaseMedium`/`TitleSong`; the two models must not coexist as duplicate abstractions); the register records four open scope questions (below) and confirms P0 items 1–5 remain closed at the semantic level with the implementation gate still conditioned on documentary reconciliation (gate **not** released).
+- `docs/architecture/relational-model-proposal.md` — §1 principles 5 and 8, §2.1, §3.3, §3.5, §6.3, §8.2, §9, §10 item 3 and §11 lineage marked superseded, pointing to the new model; exact relational keys/FKs/constraints for the new model remain P1.
+- `docs/architecture/domain-model.md` — §§2–3 rewritten to the current model (Song → Recording → RecordingVersion; Title → TitleSong → Song; Release → ReleaseMedium → Track, with the old diagram retained as labelled history); §§4, 9–11, 13, 15 and 16 annotated where they conflict with the current model.
+- `docs/architecture/title-format-song-model.md` — marked superseded in full (header banner plus a note in each section), pointing to `ReleaseFormat`/`ReleaseMedium`/`TitleSong` and to the decision register.
+- `docs/architecture/title-release-song-recording.md` — §11 and TR-02 (in §9 and in the §11 register) marked superseded; §12 likewise annotated.
+- `docs/architecture/artist-membership-and-credits.md` — §4 ("studio-only V1") and §5 ("no independent Recording entity in V1") marked superseded; Person Discography path updated to TitleSong.
+- `docs/architecture/genre-classification.md` — the "studio-only model has no Recording entity" statement marked superseded (Song and Recording are now separate identities; SongGenre still classifies the canonical Song); Song Title-context filter path updated to TitleSong → Title → TitleGenre.
+- `docs/architecture/discography-and-songbook.md` — Person Discography, Artist Songbook and Line-up Songbook paths updated from TitleFormatSong to TitleSong; the `(Title, Song)` one-Format-per-Title rule is no longer asserted there (see open question (b)).
+
+Four scope questions remain OPEN (recorded in the owner decision register in `docs/architecture/domain-closure-proposal.md`; no decision was invented for any of them):
+
+(a) Does V1 remain studio-only, or do live recordings and alternate performances become catalogable?
+(b) Does the `(Title, Song)` format-pertinence/uniqueness rule survive in the ReleaseMedium model, and how is it expressed?
+(c) TitleSong default/initial position vs. the earlier "no default sequence" direction — which governs?
+(d) Does a Title continue to have exactly one Artist?
+
+The README needed no change: its "Current catalog domain authority" section already points to the domain decision register and states that older conflicting sections are historical proposals, not implementation instructions.
+
+Reconciliation commits on `foundation/architecture` (documentation only):
+- `f6379ef65f8855822f06a61f24ad1b748a9d0bfb` — domain-closure-proposal reconciliation.
+- `4386517476bee8134eb01c87f167440c7c4a77e7` — relational-model-proposal superseded V1 passages.
+- `1b9cbc1915527aef7aaaac09a96e4c3a5e259933` — domain-model update to the recording-aware model.
+- `1a358270ffd9a8a1285de586109c969629fa6f60` — title-format-song-model superseded in full.
+- `13b7a1f28e970f9196485ee6ccad817e2978b389` — title-release-song-recording §11/TR-02 superseded.
+- `10ee5457a630457ec855bdffc44d602f98536a18` — artist-membership-and-credits no-Recording statements superseded.
+- `719978b086306e03dfb74ae7ce0355a3f8926ed9` — genre-classification studio-only Recording statement superseded.
+- `c49f04f3a401a5c3c5a7e442921df9fae049eb68` — discography-and-songbook query paths to TitleSong.
+
+CI evidence has not been re-run for these documentation commits; prior build-only evidence must not be attributed to the new SHAs. The Auth-Gateway identity/BFF contract is unaffected; its latest `PROJECT_MEMORY.md` (last updated 2026-12-06, on `foundation/identity-architecture`) was consulted.

@@ -1,9 +1,13 @@
 # Title, Format, Song and Release tracklist model
 
-**Status:** domain design proposal; the format-specific Song membership is an owner-defined requirement, while the relational shape below remains proposed pending domain closure.  
+> **SUPERSEDED IN FULL — owner decision 2026-12-08 (reconciliation 2026-12-11).** This entire document describes the replaced V1 model (`TitleFormat` / `TitleFormatSong` / Release of a single TitleFormat, no Recording, studio-only). It is retained as historical design rationale only and must not be used as the current target. The approved replacement is: `TitleSong` (Title–Song association, independent of Release); `ReleaseFormat` (reusable format catalog); `ReleaseMedium` (concrete ordered medium within a Release, with a required `ReleaseFormat`); `Recording` (one captured performance of a Song) and `RecordingVersion` (variant of the same performance, with exactly one default per Recording); the only Release tracklist is `ReleaseMedium → Track`, where Track references its source Title and a RecordingVersion. A Release may contain multiple Titles, including by different Artists, and has no required Artist. See the owner decision register in [domain-closure-proposal.md](domain-closure-proposal.md). `TitleFormat`/`TitleFormatSong` must not coexist with the new model as duplicate abstractions.
+
+**Status:** ~~domain design proposal~~ **SUPERSEDED in full (2026-12-08)**; the format-specific Song membership below is a historical owner-defined requirement, replaced by the model above.  
 **Date:** 2026-12-06
 
 ## 1. Owner-defined behavior
+
+> **Superseded (2026-12-08):** the `(Title, Song)` one-Format-per-Title rule below belonged to the replaced TitleFormat model. Whether it survives in the ReleaseMedium model is OPEN — see open question (b) in the [domain-closure-proposal.md](domain-closure-proposal.md) register.
 
 A canonical `Song` can appear in more than one `Title`. Within a particular `Title`, however, that Song may belong to **only one** of that Title's available `Format` variants. The invariant is unique at the `(Title, Song)` level, not merely at `(TitleFormat, Song)`.
 
@@ -17,6 +21,8 @@ Examples:
 This means a single Title-wide Song list is insufficient: it would incorrectly imply that every Song belongs to every format of that Title.
 
 ## 2. Recommended conceptual relationships
+
+> **Superseded (2026-12-08):** the `Title → TitleFormat → TitleFormatSong → Song` / `TitleFormat → Release → Track` chain below is replaced by `Title → TitleSong → Song` and `Release → ReleaseMedium → Track` (Track → Title + RecordingVersion).
 
 ```mermaid
 flowchart TB
@@ -56,6 +62,8 @@ The same Song may therefore be in an Album Title's CD TitleFormat and also in a 
 
 ## 3. TitleFormatSong is membership, not an edition track
 
+> **Superseded (2026-12-08):** TitleFormatSong is replaced by TitleSong. Whether TitleSong carries a default/initial position is OPEN — see open question (c) in the register.
+
 `TitleFormatSong` answers: **is this canonical Song part of this Title in this Format?**
 
 The owner-defined invariant is unique at the `(Title, Song)` level: one canonical Song may be associated with only one Format of a given Title. The same Song can still be reused by other Titles.
@@ -66,6 +74,8 @@ A TitleFormatSong association can exist because the Song appears in at least one
 
 
 ## 4. Release and Track remain edition-specific
+
+> **Superseded (2026-12-08):** a Release is no longer an edition of one TitleFormat; it may contain multiple Titles and owns its tracklist only via ReleaseMedium → Track.
 
 A Release is a concrete edition of a TitleFormat, not merely a Title with a Format column. Format alone does not identify an edition: label, catalog number, country, publication date, edition designation and other attributes may distinguish releases.
 
@@ -80,6 +90,8 @@ The Release's Track list is authoritative for that edition:
 An edition-exclusive bonus track is valid in the TitleFormat's cataloged Song set, but it is not assumed to appear on every Release. Its presence is expressed only by Track rows on the concrete editions that contain it.
 
 ## 5. Recommended Release identity and Track position rules
+
+> **Superseded (2026-12-08):** Release identity/Track position below assume one TitleFormat per Release. Current rule: every Track has a required position unique within its owning ReleaseMedium only.
 
 The following closes the conceptual direction for Release and Track while leaving exact EF Core keys/index syntax for schema design.
 
@@ -119,6 +131,8 @@ This model preserves the legacy distinction between canonical Title-level Song m
 
 ## 6. Referential integrity
 
+> **Superseded (2026-12-08):** the TitleFormat composite-FK design below is replaced. Current consistency rule: a Track's Title must also be associated with the Release that owns its ReleaseMedium.
+
 The model must prevent a Track from referencing a Song that is not part of the Release's TitleFormat.
 
 A simple pair of unrelated foreign keys (`Track.ReleaseId` and `Track.SongId`) does not express that invariant by itself. The persistence design should preserve the association between Release → TitleFormat and Track → TitleFormatSong, and enforce that both references resolve to the same TitleFormat. A composite key/foreign-key design or an equivalent relational constraint should be evaluated during EF Core schema design; do not leave this solely to Blazor validation.
@@ -129,6 +143,8 @@ A Track is an occurrence, not the canonical Song membership. Multiple Track rows
 
 ## 7. Discography and navigation
 
+> **Superseded (2026-12-08):** Discography/Songbook paths below traverse TitleFormatSong; the current paths traverse TitleSong (see [discography-and-songbook.md](discography-and-songbook.md)).
+
 Artist Discography remains a query over Artist → Title and lists canonical Titles, not one row per format or Release.
 
 Title detail can expose its available formats. Selecting a format shows its TitleFormatSong list and available Releases. Selecting a Release shows that edition's Track list.
@@ -136,6 +152,8 @@ Title detail can expose its available formats. Selecting a format shows its Titl
 Person Discography remains derived from TitleCredit and SongCredit → Song → TitleFormatSong → Title, returning distinct Titles. A Song reused across Album and Single Titles can therefore lead to both Titles appearing in a Person's Discography without duplicating the Song identity.
 
 ## 8. Legacy model comparison
+
+> **Superseded (2026-12-08):** the refinement described here (Title-wide list → TitleFormatSong) is itself superseded by the return to TitleSong plus ReleaseMedium → Track.
 
 The legacy Rockpedia source has:
 
@@ -149,6 +167,8 @@ RockCatalog does not implement this discography model; its value remains in Arti
 
 ## 9. Clean Architecture and Vertical Slices
 
+> **Superseded (2026-12-08):** the concept list below (Title, Format, TitleFormat, Song, TitleFormatSong, Release, Track) is replaced by Title, TitleSong, Song, Recording, RecordingVersion, Release, ReleaseFormat, ReleaseMedium, Track.
+
 This domain model is implemented later within the accepted Clean Architecture + Vertical Slices solution:
 
 - Domain owns the catalog concepts and invariants: Title, Format, TitleFormat, Song, TitleFormatSong, Release and Track.
@@ -160,6 +180,8 @@ This domain model is implemented later within the accepted Clean Architecture + 
 Do not create a project per entity or feature. Keep a small number of projects aligned to Clean Architecture dependency boundaries, and organize feature-specific code inside those projects by vertical slice. Use lightweight CQRS and direct handler invocation by default; do not add mandatory mediator, generic repository or message-bus infrastructure.
 
 ## 10. Decisions still open before schema design
+
+> **Superseded (2026-12-08):** these open points assumed the TitleFormat model; they are closed by replacement except where they map to the open questions (a)–(d) in the [domain-closure-proposal.md](domain-closure-proposal.md) register.
 
 1. Whether every Release must inherit its Format from TitleFormat (recommended).
 2. Exact disc/side/track position and uniqueness rules for Track.

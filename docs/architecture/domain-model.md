@@ -148,7 +148,7 @@ flowchart TB
 
 ### Proposed refinements (require domain review before implementation)
 
-- Replace the current year/month/day triplets with a carefully defined date/precision value or nullable date fields plus explicit precision, rather than allowing invalid combinations such as month 15.
+- Replace the current year/month/day triplets with a carefully defined date/precision value or nullable date fields plus explicit precision, rather than allowing invalid combinations such as month 15. — **Decided (2026-12-11, Q6):** the date/precision value is a string column `YYYY-MM-DD` with optional month/day plus a string `precision` column (`before`, `after`, `circa`, etc.).
 - Define other Person metadata and the band-membership association. `BirthName` and optional `Person.ArtistId` are the baseline; the individual artist name comes from the linked `Artist.Name`. Keep this separate from band membership and work-specific credits. Detailed biographies and historical lineup timelines may be phased later.
 - Model multi-artist credits explicitly if compilation, collaborations or split releases need them. Do not overload the single `ArtistId` field.
 - Decide whether Song represents a composition, a recording, or a trackable song identity. If different recordings/versions matter, introduce a separate Recording concept rather than conflating them. — **Decided (2026-12-08):** Song is the canonical composition; Recording is one specific performance; RecordingVersion is a variant of the same performance.

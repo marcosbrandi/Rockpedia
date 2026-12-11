@@ -1,5 +1,7 @@
 # Person, Artist Membership, Line-ups, Roles and Credits
 
+> **P0 reconciliation note (2026-12-11):** the statements in §4 ("studio-only V1 catalog") and §5 ("no independent Recording entity in V1") are **superseded** by the owner decision of 2026-12-08 (Recording/RecordingVersion approved; Track references a RecordingVersion through its ReleaseMedium). They are retained as history and marked below. Song composition credits remain on Song.
+
 **Status:** Owner-approved domain semantics for TitleCredit, SongCredit and Line-up purpose; proposed relational design; no persistence schema approved.  
 **Date:** 2026-12-06
 
@@ -137,6 +139,8 @@ Role applicability may differ by context (for example, a producer role is not a 
 
 ## 4. Two independent V1 credit relationships
 
+> **Superseded in part (2026-12-08):** this section's "studio-only V1 catalog" framing is historical. Recording/RecordingVersion are now approved; Track references a RecordingVersion through its ReleaseMedium and carries explicit Artist association(s). TitleCredit and SongCredit remain as described; Song composition credits remain on Song and are not copied to Recording or Track.
+
 The owner explicitly approved two credit levels for the studio-only V1 catalog:
 
 ### TitleCredit
@@ -181,22 +185,24 @@ A Person may have a TitleCredit, SongCredits, both or neither. The same Person m
 
 ## 5. V1 SongCredit semantics and boundaries
 
+> **Superseded in part (owner decision 2026-12-08).** The "no independent Recording entity in V1" simplification and the "no live/alternate-take/remix/re-recording-specific performer attribution" exclusion below are historical. Recording/RecordingVersion are now approved, and Track references a RecordingVersion through its ReleaseMedium. SongCredit still attaches directly to canonical Song, and Song composition credits remain on Song (not copied to Recording or Track). Whether V1 remains studio-only or live/alternative recordings become catalogable is OPEN — see open question (a) in the [domain-closure-proposal.md](domain-closure-proposal.md) register.
+
 For V1, SongCredit attaches directly to canonical Song. It describes the Person's contribution to that studio-catalog Song and does not distinguish alternate performances or recordings of the same Song.
 
 This is an explicit, accepted simplification:
-- no independent Recording entity in V1;
+- no independent Recording entity in V1; — **Superseded (2026-12-08).**
 - no ReleaseCredit or TrackCredit in the initial model;
-- no live, alternate-take, remix or re-recording-specific performer attribution;
-- Track remains the placement of a Song in a concrete Release, not a separate credit target.
+- no live, alternate-take, remix or re-recording-specific performer attribution; — **Superseded (2026-12-08)** as a model exclusion; catalog scope remains OPEN question (a).
+- Track remains the placement of a Song in a concrete Release, not a separate credit target. — **Superseded in part (2026-12-08):** Track belongs to a ReleaseMedium and references its source Title and a RecordingVersion.
 
-A Song can appear in more than one Title (for example, an Album and a Single). Because SongCredit belongs to the canonical Song, the credit is shared by all Title appearances of that Song. If future catalog facts require different credits for different recorded versions, introduce a Recording/versioning concept before storing those distinctions.
+A Song can appear in more than one Title (for example, an Album and a Single). Because SongCredit belongs to the canonical Song, the credit is shared by all Title appearances of that Song. If future catalog facts require different credits for different recorded versions, introduce a Recording/versioning concept before storing those distinctions. — **Superseded in part (2026-12-08):** the Recording/RecordingVersion concept is now approved; exact credit-target taxonomy for Recordings remains subject to domain/schema closure.
 
 ## 6. Discography projections
 
 Discography is a query/read model, not necessarily a persisted domain entity.
 
 - **Artist Discography:** Titles whose primary Artist is that Artist.
-- **Person Discography:** distinct Titles with a TitleCredit for the Person, plus Titles containing a Song with a SongCredit for the Person through TitleFormatSong.
+- **Person Discography:** distinct Titles with a TitleCredit for the Person, plus Titles containing a Song with a SongCredit for the Person through TitleFormatSong. — **Superseded (2026-12-08):** the path is now SongCredit → Song → TitleSong → Title (TitleFormatSong is replaced).
 - **Line-up Discography:** Titles whose optional LineUp reference points to that Line-up.
 
 Queries must return distinct Titles when the same Person has both a TitleCredit and SongCredits on Songs appearing in that Title, or when the same Song appears in multiple Title relationships.

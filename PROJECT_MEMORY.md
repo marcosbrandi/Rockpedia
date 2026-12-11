@@ -1501,7 +1501,7 @@ Full wording with conflicting sources is in `docs/architecture/domain-closure-pr
 
 - Relational model P1 closure, items 1–4 (`docs/architecture/relational-model-proposal.md` §13): `cfadd1e11e91b9da1fd45632dbfadabdf7f92e1a`.
 - Domain-closure P1 status update, items 5–6 and Q1–Q11 register (`docs/architecture/domain-closure-proposal.md`, section I and §G): `1d956d46fa763d146d733956b00ddbab72ad9aca` (items 5 and 6 went in one commit because both are sections of the same register file).
-- This memory update (`PROJECT_MEMORY.md`): commit SHA to be recorded after the write.
+- This memory update (`PROJECT_MEMORY.md`): `e7fa1fc91646fd95107ae9333ef03c6db1310040`.
 
 CI evidence has not been re-run for these documentation commits; prior build-only evidence must not be attributed to the new SHAs. The Auth-Gateway identity/BFF contract is unaffected.
 

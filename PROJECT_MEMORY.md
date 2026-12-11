@@ -1481,7 +1481,7 @@ The owner's instruction for this step was also applied throughout: where sources
 - Dates: partial-date triplets with CHECKs (§I, P1 status update). Role aliases: separate `RoleAlias` table (§I). Line-up differentiator: stored nullable column + partial unique index (§I).
 - Audit: append-only `AuditEvent` table with JSONB before/after, correlation/transaction IDs, SHA-256 hash-chaining; access log: append-only `AccessLog` with decided fields plus raw `ForwardedFor` stored separately from resolved IP (register §G).
 
-### Open questions for the owner (Q1–Q11) — Q2 FULLY decided 2026-12-11 (UUIDv7; `IsDeleted` flag; snake_case, always in English); the rest undecided
+### Open questions for the owner (Q1–Q11) — Q2 and Q6 decided 2026-12-11 (Q2: UUIDv7; `IsDeleted` flag; snake_case, always in English. Q6: string `YYYY-MM-DD` dates with optional month/day plus string `precision` column); the rest undecided
 
 Full wording with conflicting sources is in `docs/architecture/domain-closure-proposal.md`, section I ("Consolidated open questions for the owner (P1 step 2) — Q1–Q11").
 
@@ -1490,7 +1490,7 @@ Full wording with conflicting sources is in `docs/architecture/domain-closure-pr
 - **Q3:** Track/TitleSong/ReleaseMedium position representation: type, gaps, TitleSong-position uniqueness, DiscNumber/Side/printed numbers?
 - **Q4:** is `TitleSong` unique on `(TitleId, SongId)`? Any `(Title, Song)` invariant at ReleaseMedium/Track level?
 - **Q5:** must a Track's `(Title, Recording → Song)` pair exist in `TitleSong`, or are bonus tracks allowed as Track-only rows?
-- **Q6:** dates — approve the partial-date triplet shape or the date-plus-precision alternative? How to represent circa/before/after/ranges? Exact chronology warning rules?
+- **Q6 — DECIDED by the owner 2026-12-11:** partial dates are stored as a string column in `YYYY-MM-DD` format, where month (`MM`) and day (`DD`) are optional, so a date formats according to the values available; plus an additional string column `precision` indicating `before`, `after`, `circa`, etc. This replaces the pending triplet proposal and the date-plus-precision alternative. Ranges are expressed as period start/end dates in the same format. Still open: the exact chronology warning rules beyond "warning, not block", and the full enumerated set of allowed `precision` values. Recorded in `docs/architecture/domain-closure-proposal.md`, section I (Q6).
 - **Q7:** Role aliases — representation, normalization, collision behavior, catalog-specific policy?
 - **Q8:** Line-up differentiator — stored column vs derived display? Deterministic generation/adjustment rules?
 - **Q9:** audit — before/after serialization format, sensitive-field redaction list, retention period, integrity/anti-tamper mechanism, operational storage?
@@ -1509,6 +1509,10 @@ The owner answered the soft-delete part of Q2 on 2026-12-11: soft-delete **appli
 
 The owner answered the table-naming part of Q2 on 2026-12-11: table, column and other database names use **snake_case** and are **always in English**. This confirms the legacy snake_case table/column mapping convention in `master` `.github/copilot-instructions.md` ("DbContext Configuration" / "Naming"), which carries over to the new model, extended to all database names. With this, Q2 is fully decided (UUIDv7 primary keys; soft-delete with the `IsDeleted` flag; snake_case names always in English). Recorded in `docs/architecture/domain-closure-proposal.md`, section I (Q2). The implementation gate remains closed (see below).
 
+### Owner decision — Q6 dates as string YYYY-MM-DD plus precision (2026-12-11)
+
+The owner answered Q6 on 2026-12-11: partial dates are stored as a string column in `YYYY-MM-DD` format, where month (`MM`) and day (`DD`) are optional, so a date formats according to the values available; plus an additional string column `precision` indicating `before`, `after`, `circa`, etc. This replaces the pending triplet proposal (`Year`/`Month`/`Day` integer components) and the date-plus-precision alternative. The conflicting triplet recommendations in `docs/architecture/relational-model-proposal.md` §3.2, `docs/architecture/domain-refinement-proposal.md` §5 and the triplet proposal in `docs/architecture/domain-model.md` §4 were annotated as superseded by this decision. Ranges are expressed as period start/end dates in the same format. Still open: the exact chronology warning rules beyond "warning, not block", and the full enumerated set of allowed `precision` values (beyond `before`/`after`/`circa`). Recorded in `docs/architecture/domain-closure-proposal.md`, section I (Q6), commit `b624df176164be954f980add1bce62a441826193`. The implementation gate remains closed (see below).
+
 ### Documentation commits on `foundation/architecture` (documentation only)
 
 - Relational model P1 closure, items 1–4 (`docs/architecture/relational-model-proposal.md` §13): `cfadd1e11e91b9da1fd45632dbfadabdf7f92e1a`.
@@ -1519,4 +1523,4 @@ CI evidence has not been re-run for these documentation commits; prior build-onl
 
 ### Implementation gate — NOT released
 
-The gate remains closed. Blockers: open questions **Q1, Q3–Q11** above (owner answers required; Q2 is fully decided — UUIDv7; `IsDeleted` flag; snake_case, always in English), in particular approval of the proposed constraint table, default-version representation, position representation and `(Title, Song)` treatment — or different owner decisions for Q3–Q5/Q11. P2 items (lifecycle transitions, visibility, revision behavior) also remain open per the register. Do not create or modify schema, migrations, endpoints, contracts, UI, agent runtime or production infrastructure on the basis of this step alone.
+The gate remains closed. Blockers: open questions **Q1, Q3–Q5, Q7–Q11** above (owner answers required; Q2 is fully decided — UUIDv7; `IsDeleted` flag; snake_case, always in English — and Q6 is decided — string `YYYY-MM-DD` dates with optional month/day plus a string `precision` column), in particular approval of the proposed constraint table, default-version representation, position representation and `(Title, Song)` treatment — or different owner decisions for Q3–Q5/Q11. P2 items (lifecycle transitions, visibility, revision behavior) also remain open per the register. Do not create or modify schema, migrations, endpoints, contracts, UI, agent runtime or production infrastructure on the basis of this step alone.

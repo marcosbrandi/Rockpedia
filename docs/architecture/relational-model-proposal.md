@@ -459,3 +459,107 @@ This document is not implementation authorization. Before EF Core work:
 5. Obtain explicit authorization to implement entities, mappings and migrations.
 
 No schema, entity, mapping, migration, endpoint, API contract or UI is created by this proposal.
+
+## 13. P1 persistence closure — recording-aware model (2026-12-11)
+
+**Status:** This section closes the P1 persistence items for the recording-aware model as far as the existing record allows. It is documentation only: no schema, EF Core entity/mapping, migration, endpoint, contract, UI or runtime is created or authorized by it. The implementation gate (§12) is **not** released.
+
+**Status labels used in this section:**
+
+- **Owner-approved:** explicitly decided by the product owner; source cited.
+- **Recommended:** proposed in an existing design document; not owner-approved.
+- **Proposal — pending owner approval:** proposed in this step (2026-12-11) because no prior decision was found. It is **not** decided and must not be implemented until the owner approves it.
+- **Open question (Qn):** no decision found, or the sources conflict. Work on that point stops here; the owner must answer. Full wording is in the consolidated register in [domain-closure-proposal.md](domain-closure-proposal.md) ("P1 status update — persistence closure step 2 (2026-12-11)").
+
+**Search scope for this closure (2026-12-11):** all architecture documents on `foundation/architecture`, the five ADRs in `docs/decisions/`, `PROJECT_MEMORY.md`, `AGENTS.md`, `docs/development/docker-aspire.md`, the legacy code and `.github/copilot-instructions.md` on `master`/`main`, and the `copilot/complete-implementation-plan` branch (which holds the same legacy content as `main`; it has no `docs/` directory, no `PROJECT_MEMORY.md` and no `AGENTS.md`). `main` and `master` have no `docs/` directory. No P1 persistence decision was found outside `foundation/architecture` except the legacy conventions cited under Q2. Where a prior statement conflicts with a newer owner decision, the newer decision prevails per the register's authority rule — except for the stale labels recorded as **Q1**, which are left for the owner to confirm.
+
+### 13.1 Decided structural semantics (owner-approved)
+
+Sources: owner decisions 2026-12-08 and 2026-12-11, recorded in the register in [domain-closure-proposal.md](domain-closure-proposal.md) and in [title-release-song-recording.md](title-release-song-recording.md) §8.
+
+- `Song` is the canonical musical composition. `Recording` is one specific captured performance of a Song; a materially different performance is a separate Recording. `RecordingVersion` is a variant of the same Recording (mix, edit, remaster); it is not a new performance.
+- A Recording belongs to one Song; a Song may have multiple Recordings; a Recording may have multiple RecordingVersions.
+- `TitleSong` links a canonical Title to a Song, stores the required default/initial position of that Song in the Title, and exists independently of any Release. It is not a Release tracklist.
+- A Title has exactly one Artist (owner decision 2026-12-11, question (d)).
+- `Release` is a concrete publication/edition. It may contain multiple Titles, including Titles by different Artists; it has no required direct Artist; it may temporarily have no Title association while identification is pending.
+- `ReleaseFormat` is the reusable, Admin-managed format catalog. `ReleaseMedium` is a concrete ordered medium within a Release, has an ordering position, may have an optional identifier, and references exactly one required `ReleaseFormat`.
+- The only Release tracklist is `ReleaseMedium → Track`. A Track belongs to one ReleaseMedium, references its source Title and a specific RecordingVersion, and has explicit Artist association(s). When no distinct variant is identified, a Track references the default RecordingVersion of its Recording.
+- A Track may be associated only with a Title that is also associated with the Release containing its ReleaseMedium. Enforce this across Track, Title and ReleaseMedium, including multi-medium/box-set cases.
+- `Recording.Artist` and `Track.Artist` are independent associations; neither is inferred from the other.
+- Song composition credits remain on Song and are not copied to Recording or Track, including for medleys.
+- Track-to-RecordingVersion associations may describe a whole version or a selected time range. Start and End are optional; when both are present, Start must precede End. When the RecordingVersion duration is known, the range must fit within it; when duration is unknown, validate Start < End but do not invent a maximum bound. Ranges from different RecordingVersions may overlap. Track duration remains independent of summing source ranges.
+- Progressive/incomplete catalog knowledge is permitted: Artist may have no Line-up or Title; Title may have no Song or Release; Song may have no Title or Recording; Recording may have no Release or Track; Release may temporarily have no Title; Line-up may have no Membership; Membership may have no Role. This does not remove required structural FKs that define an entity's identity.
+
+**Recommended (not owner-approved):** typed foreign keys for every relationship; no unconstrained `EntityType + EntityId` references; RESTRICT/NO ACTION for catalog records referenced by Titles, Songs, credits, memberships, ratings, comments, reports, Sources or Evidence; no cascade-delete of historical catalog or provenance data; explicit Admin merge/redirect/retire workflows instead of physical deletion (relational-model-proposal §§2, 8.1). Optimistic concurrency is recommended for Admin-edited catalog records; the exact token strategy (PostgreSQL `xmin` versus application-managed version) is an implementation decision, not an owner decision (§8.3).
+
+### 13.2 Proposed constraint table — pending owner approval
+
+The table below is a **proposal** (2026-12-11). No row of it is decided. The decided semantics in §13.1 are the only binding content; the key strategy itself is **Q2**.
+
+| Entity | Proposed PK | Required FKs (proposal) | Proposed unique / check constraints | Proposed delete behavior |
+|---|---|---|---|---|
+| `Song` | Surrogate `Id` (type per Q2) | — | — | RESTRICT when referenced |
+| `Recording` | Surrogate `Id` | `SongId` → Song (required) | — | RESTRICT when referenced |
+| `RecordingVersion` | Surrogate `Id` | `RecordingId` → Recording (required) | Partial unique `(RecordingId) WHERE IsDefault` — see §13.3; `IsDefault boolean NOT NULL DEFAULT false` | RESTRICT when referenced by Track |
+| `Title` | Surrogate `Id` | `ArtistId` → Artist (required, exactly one Artist); `TitleTypeId` → TitleType (required) | — | RESTRICT when referenced |
+| `TitleSong` | Surrogate `Id` | `TitleId` → Title, `SongId` → Song (both required) | Unique `(TitleId, SongId)` — see §13.5 / Q4; `DefaultPosition int NOT NULL`, unique `(TitleId, DefaultPosition)` — see §13.4 / Q3 | RESTRICT when referenced |
+| `Release` | Surrogate `Id` | — (Titles via `ReleaseTitle`, §13.6) | No universal natural key; no uniqueness on Title/Format/country/label/catalog number; duplicate detection is Admin review using available evidence (§3.3, retained) | RESTRICT when referenced |
+| `ReleaseTitle` (join, proposal — no prior document names this association) | Surrogate `Id`, or composite `(ReleaseId, TitleId)` | `ReleaseId` → Release, `TitleId` → Title (both required) | Unique `(ReleaseId, TitleId)` | Delete of a ReleaseTitle row removes only that association |
+| `ReleaseFormat` | Surrogate `Id` | — | Unique `Code` (stable catalog key; cf. `Genre.Code` in §3.4) | In use: no physical delete; deactivate instead (register §E) |
+| `ReleaseMedium` | Surrogate `Id` | `ReleaseId` → Release, `ReleaseFormatId` → ReleaseFormat (both required) | `Position int NOT NULL`, unique `(ReleaseId, Position)` (proposal, see Q3); optional `Identifier` (nullable text) | RESTRICT when referenced by Track |
+| `Track` | Surrogate `Id` | `ReleaseMediumId` → ReleaseMedium, `TitleId` → Title, `RecordingVersionId` → RecordingVersion (all required) | `Position int NOT NULL`, unique `(ReleaseMediumId, Position)` (see §13.4 / Q3); cross-consistency: `TitleId` must belong to the Titles of the Release that owns the ReleaseMedium — enforce by composite FK/key design or an equivalent database constraint, not by UI validation alone (see §13.5 / Q5); optional `StartOffsetSeconds` / `EndOffsetSeconds` (nullable decimal, seconds), CHECK `Start < End` when both present (§13.1) | RESTRICT when referenced |
+| `TrackArtist` (join, proposal) | Composite `(TrackId, ArtistId)` | `TrackId` → Track, `ArtistId` → Artist (both required) | Unique `(TrackId, ArtistId)` | Row deletion removes only that association |
+| `RecordingArtist` (proposal — see Q11) | `RecordingId` → Recording (required), `ArtistId` → Artist | Nullable `ArtistId` on Recording, or a join mirroring `TrackArtist`; see Q11 | — | — |
+
+### 13.3 Exactly one default RecordingVersion per Recording
+
+**Owner-approved invariant (2026-12-08):** every Recording has exactly one RecordingVersion designated as its default. Additional non-default versions are allowed. Every Track references a specific RecordingVersion and uses the default belonging to that Recording when no distinct variant is selected. A Recording with zero or multiple defaults is invalid. Sources: register in [domain-closure-proposal.md](domain-closure-proposal.md) ("Owner decision — mandatory default RecordingVersion (2026-12-08)"), [title-release-song-recording.md](title-release-song-recording.md) ("Owner-approved default RecordingVersion invariant (2026-12-08)"), `AGENTS.md` ("Default RecordingVersion invariant"). All three state that the relational representation, uniqueness/FK enforcement and transactional behavior remain P1 — no representation was decided anywhere in the searched record.
+
+**Proposal — pending owner approval:**
+
+- Do **not** store a `DefaultRecordingVersionId` FK on Recording. That creates a circular FK (`Recording → RecordingVersion → Recording`), forces deferred constraints or multi-step creation ordering, and complicates the "exactly one" guarantee.
+- Store `RecordingVersion.IsDefault boolean NOT NULL DEFAULT false` and enforce at most one default with a partial unique index: `UNIQUE (RecordingId) WHERE IsDefault`.
+- Enforce at least one default transactionally, not by a single-row constraint: creating a Recording and its first RecordingVersion is one transaction, and the first version is created as the default; changing the default clears the old flag and sets the new flag in one transaction; deleting the default version is rejected unless a replacement default is designated in the same transaction; a Recording must never be left with zero defaults by any committed transaction.
+- Application validation mirrors the constraint, but the partial unique index is the final authority for concurrent writers.
+
+### 13.4 Track position and TitleSong default position
+
+**Owner-approved (2026-12-08 / 2026-12-11):**
+
+- Every Track has a required position within its owning ReleaseMedium. The position is unique within that medium only; positions may repeat across different media, including media in the same Release. Each ReleaseMedium has its own ordered track sequence. Sources: register ("Owner approval — Track position is scoped to ReleaseMedium (2026-12-08)"), [title-release-song-recording.md](title-release-song-recording.md) §8, `AGENTS.md` ("Track position within ReleaseMedium").
+- `TitleSong` stores the required default/initial position of its Song in the Title, and that position is inherited by the ReleaseMedium (owner decision 2026-12-11, question (c)). "Inherited" means template prefill for confirmation (register §E template principle; question (b)): it does not create links automatically and does not provide dynamic inheritance. Changing a TitleSong default position must not silently rewrite existing Release Track rows (retained from relational-model-proposal §3.3 and [title-release-song-recording.md](title-release-song-recording.md) §5).
+
+**Open question Q3:** the exact position data type/representation, whether gaps are allowed, whether the TitleSong position is unique within its Title, and how DiscNumber/Side/printed track numbers are handled in the new model are **not decided anywhere**. The only detailed prior design — [title-format-song-model.md](title-format-song-model.md) §5 (2026-12-06 recommendation, superseded model): `Sequence` positive int unique per Release, plus `DiscNumber` (positive, default 1), optional `Side` (A/B) and positive `TrackNumber`, with unique `(ReleaseId, Sequence)` and printed uniqueness `(ReleaseId, DiscNumber[, Side], TrackNumber)` — is **Release-scoped** and conflicts with the 2026-12-08 owner approval (unique within ReleaseMedium only, no Release-wide uniqueness). It must not be reused as decided. The same Release-scoped uniqueness appears in the superseded relational-model-proposal §3.3 (unique `(ReleaseId, DiscNumber, TrackNumber)`, DiscNumber defaulting to 1). Legacy prior art on `master`: `TitleSong.cs` (`TitleId`, `SongId`, required `int TrackNumber`) and `Track.cs` (`ReleaseId`, `SongId`, `TrackNumber`) — `int` position columns at Title and Release level.
+
+**Proposal — pending owner approval (Q3):**
+
+- `Track.Position int NOT NULL`, unique `(ReleaseMediumId, Position)`. Gaps are permitted (insertion/reordering without renumbering the whole medium); ordering is by `Position` ascending.
+- `TitleSong.DefaultPosition int NOT NULL`, unique `(TitleId, DefaultPosition)` (one default-list slot per Song per Title).
+- `ReleaseMedium.Position int NOT NULL`, unique `(ReleaseId, Position)` (medium ordering within its Release).
+- DiscNumber/Side/printed track numbers: no persistence decision proposed here; they remain open within Q3 (whether the new model needs printed/local position fields at all, or ordering by `Position` suffices).
+
+### 13.5 (Title, Song) uniqueness in the ReleaseMedium model
+
+**Decided:** the old owner-defined rule (2026-12-06) was that a Song may belong to only one Format of a given Title, enforced as unique `(Title, Song)` on `TitleFormatSong` ([domain-closure-proposal.md](domain-closure-proposal.md) §14; [title-release-song-recording.md](title-release-song-recording.md) §12; [title-format-song-model.md](title-format-song-model.md) §6). That rule belonged to the replaced `TitleFormat`/`TitleFormatSong` model and does not transfer as-is: formats now live on `ReleaseMedium`, not on Title–Song membership. Owner decision 2026-12-11, question (b): TitleSong is Title-level membership — Title and Song belong to the Title; a ReleaseMedium may inherit the Title's data as a template (prefill for confirmation; no automatic links, no dynamic inheritance, per the §E template principle). The register states explicitly: "The exact persistence expression of any `(Title, Song)` uniqueness invariant in the ReleaseMedium model remains P1."
+
+**Open question Q4:** is `TitleSong` unique on `(TitleId, SongId)` — i.e. can the same Song appear twice in one Title's default list (for example, a reprise)? Is there any `(Title, Song)` uniqueness invariant at ReleaseMedium or Track level? No source answers this for the new model.
+
+**Open question Q5:** must a Track's `(Title, Recording → Song)` pair exist as a `TitleSong` row, or may a Track introduce a Song that is not in the Title's default list (edition-exclusive bonus track)? The old model allowed edition-exclusive bonus tracks as Track-only rows while the Song still belonged to the TitleFormat; the new model states only that the Track's Title must be associated with the Release. No source decides the TitleSong-membership requirement for Tracks.
+
+**Proposal — pending owner approval (Q4/Q5):**
+
+- Unique `(TitleId, SongId)` on `TitleSong`: one default-list entry per Song per Title. This preserves the Title-level part of the old invariant. It does not limit Tracks: the same Song may still appear multiple times on one Release via multiple Track rows (different positions/Recordings), as the old model allowed for reprises.
+- No `(Title, Song)` uniqueness at ReleaseMedium level: a Title's Song may appear on multiple media of the same Release.
+- Track consistency enforced in persistence: `Track.TitleId` must be one of the Titles of the Release that owns the Track's ReleaseMedium (composite FK/key design or equivalent database constraint). Whether the Track's Song must additionally exist in `TitleSong` for that Title is Q5 — the proposal is to **not** require it (bonus tracks allowed as Track-only rows), but this is not decided.
+
+### 13.6 Multi-Title Release and Artist associations
+
+**Owner-approved:** a Release may contain multiple Titles, including Titles by different Artists, and has no required direct Artist; a Release may temporarily have no Title association while identification is pending (register §C). No prior document names the Release↔Title association or its keys.
+
+**Proposal — pending owner approval:** a `ReleaseTitle` join (see §13.2) with unique `(ReleaseId, TitleId)`; zero Titles allowed (no minimum enforced at database level while identification is pending). Track Artist associations via a `TrackArtist` join with unique `(TrackId, ArtistId)` (see §13.2).
+
+**Open question Q11:** must a Track have at least one Artist, and must a Recording have an Artist (single or multiple)? The documents say only that Track has "explicit Artist association(s)" and that Recording.Artist and Track.Artist are independent. No source states minimum cardinality or whether Recording.Artist is a single FK or a join. The `RecordingArtist` row in §13.2 is a proposal with both shapes left open pending Q11.
+
+### 13.7 What still blocks the gate
+
+The implementation gate (§12) is **not** released. The blockers from this section are open questions **Q1–Q5 and Q11** (full wording in the register in [domain-closure-proposal.md](domain-closure-proposal.md)), plus Q6–Q10 (dates, Role aliases, Line-up differentiator, audit, access log). In particular, no EF Core mapping or migration may be written until the owner approves the proposed constraint table (§13.2), the default-version representation (§13.3), the position representation (§13.4) and the `(Title, Song)` treatment (§13.5) — or answers Q2–Q5/Q11 with different decisions.

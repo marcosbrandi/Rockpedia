@@ -68,9 +68,9 @@ Open: minimum Disc/Side/Medium structure for the first version.
 
 ## 5. Date precision
 
-Proposed: represent date precision explicitly (year, month, day), without fabricated month/day values when only the year is known. Apply consistently to birth/death dates, membership intervals, Title dates and Release dates.
+Proposed: represent date precision explicitly (year, month, day), without fabricated month/day values when only the year is known. Apply consistently to birth/death dates, membership intervals, Title dates and Release dates. **Superseded in part by owner decision 2026-12-11 (Q6, recorded in the decision register):** precision is now a string column (`before`, `after`, `circa`, etc.) alongside a string `YYYY-MM-DD` date with optional month/day; the year/month/day triplet shape no longer applies.
 
-Open: approximate dates (circa, before, after, ranges) and their representation.
+**Decided (2026-12-11, Q6):** approximate dates use the string `precision` column (`before`, `after`, `circa`, etc.); ranges are period start/end dates in the same format. The full enumerated set of allowed `precision` values remains open.
 
 ## 6. Ratings and collections
 

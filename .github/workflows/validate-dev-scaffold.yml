@@ -14,12 +14,6 @@ on:
   pull_request:
     branches:
       - master
-    paths:
-      - ".config/**"
-      - ".dockerignore"
-      - "global.json"
-      - "src/**"
-      - ".github/workflows/validate-dev-scaffold.yml"
   workflow_dispatch:
 
 permissions:

@@ -30,6 +30,24 @@ public sealed class CatalogDbContextTests
         Assert.Equal("songs", TableName(context, typeof(Song)));
         Assert.Equal("title_songs", TableName(context, typeof(TitleSong)));
         Assert.Equal("title_types", TableName(context, typeof(TitleType)));
+        Assert.Equal("persons", TableName(context, typeof(Person)));
+        Assert.Equal("roles", TableName(context, typeof(Role)));
+        Assert.Equal("role_contexts", TableName(context, typeof(RoleContext)));
+        Assert.Equal("role_aliases", TableName(context, typeof(RoleAlias)));
+        Assert.Equal("line_up_members", TableName(context, typeof(LineUpMember)));
+        Assert.Equal(
+            "line_up_member_roles", TableName(context, typeof(LineUpMemberRole)));
+        Assert.Equal("title_credits", TableName(context, typeof(TitleCredit)));
+        Assert.Equal("song_credits", TableName(context, typeof(SongCredit)));
+        Assert.Equal(
+            "person_activity_types", TableName(context, typeof(PersonActivityType)));
+        Assert.Equal(
+            "person_activity_periods",
+            TableName(context, typeof(PersonActivityPeriod)));
+        Assert.Equal(
+            "person_default_roles", TableName(context, typeof(PersonDefaultRole)));
+        Assert.Equal("person_aliases", TableName(context, typeof(PersonAlias)));
+        Assert.Equal("artist_aliases", TableName(context, typeof(ArtistAlias)));
         Assert.Null(Schema(context, typeof(Artist)));
 
         Assert.Equal("audit_events", TableName(context, typeof(AuditEvent)));
@@ -83,6 +101,20 @@ public sealed class CatalogDbContextTests
         Assert.Equal(
             "differentiator IS NOT NULL AND NOT is_deleted",
             Index(context, typeof(LineUp), "ux_line_ups_artist_name_differentiator").GetFilter());
+        Assert.Equal(
+            "artist_id IS NOT NULL AND NOT is_deleted",
+            Index(context, typeof(Person), "ux_persons_artist_id").GetFilter());
+        Assert.Equal(
+            "NOT is_deleted",
+            Index(context, typeof(Role), "ux_roles_slug").GetFilter());
+        Assert.Equal(
+            "NOT is_deleted",
+            Index(context, typeof(TitleCredit),
+                "ux_title_credits_target_person_role_detail").GetFilter());
+        Assert.Equal(
+            "NOT is_deleted",
+            Index(context, typeof(PersonAlias),
+                "ux_person_aliases_person_normalized_alias").GetFilter());
     }
 
     [Fact]
@@ -105,6 +137,35 @@ public sealed class CatalogDbContextTests
     }
 
     [Fact]
+    public void Role_and_activity_type_seeds_are_complete()
+    {
+        using var context = CreateContext();
+
+        var roleSeed = Entity(context, typeof(Role)).GetSeedData().ToList();
+        Assert.Equal(30, roleSeed.Count);
+        Assert.Contains(roleSeed,
+            row => (string)row["CanonicalName"]! == "lead vocals");
+        Assert.Contains(roleSeed,
+            row => (string)row["CanonicalName"]! == "vocals");
+
+        var contextSeed = Entity(context, typeof(RoleContext)).GetSeedData().ToList();
+        Assert.Equal(95, contextSeed.Count);
+        Assert.All(contextSeed, row => Assert.Contains(
+            (string)row["Context"]!,
+            new[]
+            {
+                "line_up_member", "title_credit", "song_credit",
+                "recording_credit",
+            }));
+
+        var activitySeed =
+            Entity(context, typeof(PersonActivityType)).GetSeedData().ToList();
+        Assert.Equal(5, activitySeed.Count);
+        Assert.Contains(activitySeed,
+            row => (string)row["Code"]! == "performing");
+    }
+
+    [Fact]
     public void Create_script_contains_audit_schema_and_seed()
     {
         using var context = CreateContext();
@@ -114,6 +175,9 @@ public sealed class CatalogDbContextTests
         Assert.Contains("audit", script);
         Assert.Contains("audit.audit_events", script);
         Assert.Contains("INSERT INTO title_types", script);
+        Assert.Contains("INSERT INTO roles", script);
+        Assert.Contains("lead vocals", script);
+        Assert.Contains("INSERT INTO person_activity_types", script);
         Assert.Contains("'other'", script);
     }
 

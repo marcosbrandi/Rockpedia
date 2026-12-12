@@ -29,6 +29,34 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<TitleType> TitleTypes => Set<TitleType>();
 
+    public DbSet<Person> Persons => Set<Person>();
+
+    public DbSet<Role> Roles => Set<Role>();
+
+    public DbSet<RoleContext> RoleContexts => Set<RoleContext>();
+
+    public DbSet<RoleAlias> RoleAliases => Set<RoleAlias>();
+
+    public DbSet<LineUpMember> LineUpMembers => Set<LineUpMember>();
+
+    public DbSet<LineUpMemberRole> LineUpMemberRoles => Set<LineUpMemberRole>();
+
+    public DbSet<TitleCredit> TitleCredits => Set<TitleCredit>();
+
+    public DbSet<SongCredit> SongCredits => Set<SongCredit>();
+
+    public DbSet<PersonActivityType> PersonActivityTypes =>
+        Set<PersonActivityType>();
+
+    public DbSet<PersonActivityPeriod> PersonActivityPeriods =>
+        Set<PersonActivityPeriod>();
+
+    public DbSet<PersonDefaultRole> PersonDefaultRoles => Set<PersonDefaultRole>();
+
+    public DbSet<PersonAlias> PersonAliases => Set<PersonAlias>();
+
+    public DbSet<ArtistAlias> ArtistAliases => Set<ArtistAlias>();
+
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

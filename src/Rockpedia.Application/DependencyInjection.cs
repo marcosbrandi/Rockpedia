@@ -1,6 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Rockpedia.Application.Artists;
+using Rockpedia.Application.Credits;
 using Rockpedia.Application.LineUps;
+using Rockpedia.Application.Persons;
+using Rockpedia.Application.Roles;
 using Rockpedia.Application.Songs;
 using Rockpedia.Application.Titles;
 using Rockpedia.Application.TitleSongs;
@@ -26,6 +29,16 @@ public static class DependencyInjection
         services.AddScoped<TitleSongQueryHandlers>();
         services.AddScoped<TitleTypeCommandHandlers>();
         services.AddScoped<TitleTypeQueryHandlers>();
+        services.AddScoped<PersonCommandHandlers>();
+        services.AddScoped<PersonQueryHandlers>();
+        services.AddScoped<RoleCommandHandlers>();
+        services.AddScoped<RoleQueryHandlers>();
+        services.AddScoped<CreditCommandHandlers>();
+        services.AddScoped<CreditQueryHandlers>();
+        services.AddScoped<PersonActivityCommandHandlers>();
+        services.AddScoped<PersonActivityQueryHandlers>();
+        services.AddScoped<AliasCommandHandlers>();
+        services.AddScoped<AliasQueryHandlers>();
         return services;
     }
 }

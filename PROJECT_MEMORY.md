@@ -1967,3 +1967,63 @@ fail-closed writes and the seeded TitleType list.
 Outside: UI, real authentication, descriptive fields, legacy removal.
 Branch-local until CI is green on the exact head and the owner
 approves merge. No identity/OIDC contract is affected.
+
+## Person/credits slice (branch-local, 2026-12-12)
+
+The catalog API endpoints above were integrated the same day: PR #14
+merged with owner authorization, merge commit `da77c6d7` on `master`,
+CI run 49038281516 green on head `9d22a14b`; branch not deleted.
+
+Owner answers for this slice (2026-12-12): Source/Evidence is out of
+this slice (the approved rule already treats evidence as a publish
+warning, not a save blocker, so credits and memberships enter without
+registered sources for now); Person is structural only now — required
+`birth_name`, optional one-to-one Artist link, lifecycle and
+soft-delete — and the descriptive fields (birth/death dates and
+places, biography summary) come in a future step together with the
+other entities' descriptive fields, not forgotten. RecordingCredit,
+Genre and UI remain out.
+
+Branch `feat/person-credits` from `master` (`da77c6d7`) implements the
+step-3.1/P1-D/Q7 scope end to end, following the slice-2 patterns:
+Domain (`Person`, administered `Role` with `role_contexts`
+applicability and `RoleAlias`, `LineUpMember` with own Q6 dates plus
+`LineUpMemberRole`, `TitleCredit`/`SongCredit`,
+`PersonActivityType`/`PersonActivityPeriod`, `PersonDefaultRole`,
+typed `PersonAlias`/`ArtistAlias`, Q7 `NameNormalization`),
+persistence (snake_case plural tables, UUIDv7, partial unique indexes
+`WHERE NOT is_deleted`, RESTRICT foreign keys, xmin concurrency,
+migration `20261212220000_PersonCredits` with fixed-UUIDv7 seeds: the
+30-Role extended vocabulary with 95 context rows and the 5 activity
+types), Application use cases (Admin-only writes, public queries
+Published-only, typed results, Q9 audit in the same transaction, Q6
+chronology warnings never blocking, Role/context applicability
+validation, alias collision rules with Admin override plus note) and
+Api endpoints under `/api/catalog/...` (public reads, Development-only
+writes failing closed with 404 elsewhere). All code in English; no
+legacy code carried over.
+
+Implementation choices where the decided documents leave the shape
+open (not owner decisions): association rows (`role_contexts`,
+`line_up_member_roles`, `person_default_roles`) are soft-deleted like
+`title_songs` rather than physically deleted, keeping history
+auditable, with uniqueness among live rows; `LineUpMember` is an
+entity with soft-delete because it carries its own dates and roles;
+credit uniqueness stores `normalized_credit_detail` (empty string when
+absent) so the partial unique index enforces target + Person + Role +
+normalized detail; Role category/context and alias-type values are
+stored as their physical strings with check constraints; seed context
+applicability extends the approved starter vocabulary by the same
+pattern (performance Roles in all four contexts except backing vocals
+without `line_up_member`; composer/lyricist song-only; arranger and
+orchestrator title+song; production and technical Roles
+title+recording), including `recording_credit` rows seeded now so the
+future Recording slice needs no re-seed; public membership/credit
+lists additionally omit rows whose Person is not Published; alias
+canonical-collision checks compare against live same-type canonical
+names loaded through the store.
+
+Outside: Source/Evidence, descriptive fields, RecordingCredit,
+Genre, rating/collection, UI, real authentication, merge. Branch-
+local until CI is green on the exact head and the owner approves
+merge. No identity/OIDC contract is affected.

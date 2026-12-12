@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - foundation/architecture
+      - master
     paths:
       - ".config/**"
       - ".dockerignore"

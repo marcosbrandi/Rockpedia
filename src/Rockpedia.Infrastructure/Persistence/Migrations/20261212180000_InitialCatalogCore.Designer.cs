@@ -20,7 +20,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                 .HasAnnotation("ProductVersion", "11.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-            Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+            modelBuilder.UseIdentityByDefaultColumns();
 
             modelBuilder.Entity("Rockpedia.Domain.Catalog.Artist", b =>
                 {

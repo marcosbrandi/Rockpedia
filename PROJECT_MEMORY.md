@@ -1900,3 +1900,33 @@ Outside this PR: the other five entities, endpoints, UI,
 authentication, descriptive fields and merge. This work is branch-local
 until CI is green on the exact head and the owner approves merge. No
 identity/OIDC contract is affected by this slice.
+
+## Slice 2 use-case replication — LineUp, Title, Song, TitleSong, TitleType (branch-local, 2026-12-12)
+
+PR 2.4 above was integrated the same day: PR #12 merged with owner
+authorization, merge commit `bf5c1d91` on `master`, CI run 49031284343
+green on head `c315b86f`; branch `feat/slice2-use-cases` was not deleted.
+
+Branch `feat/slice2-use-cases-replication` from `master` (`bf5c1d91`)
+replicates the Artist reference pattern to the remaining slice-2
+entities, all identifiers in English: LineUp commands/queries
+(designated or undesignated with the start–end default name, Q6 partial
+dates with chronology warnings that never block, Q8 differentiator,
+P2-13 lifecycle, listing by Artist); Title commands/queries (exactly
+one Artist, active TitleType required, publishing with an unpublished
+Artist requires explicit Admin confirmation per P2-13 and does not
+block, search by name/Artist); Song commands/queries (composition, no
+Artist of its own); TitleSong association commands and ordered Title
+listing (no own lifecycle; uniqueness conflicts are typed); TitleType
+administration (snake_case code, eligibility, activate/deactivate,
+soft-delete/restore; public listing shows active types only, new types
+default to not eligible). Shared plumbing lives in
+`CatalogUseCaseSupport` (Admin enforcement, audited commit, typed
+conflicts, failed-attempt auditing); EF stores are in Infrastructure
+`CatalogStores`. Integration tests cover the full catalog flow,
+visibility, the unpublished-Artist confirmation and Q6 warnings.
+
+This closes the slice-2 use cases. Outside: endpoints, UI,
+authentication, descriptive fields and merge. Branch-local until CI is
+green on the exact head and the owner approves merge. No identity/OIDC
+contract is affected.

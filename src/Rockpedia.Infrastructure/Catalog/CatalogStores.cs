@@ -1,0 +1,165 @@
+using Microsoft.EntityFrameworkCore;
+using Rockpedia.Application.LineUps;
+using Rockpedia.Application.Songs;
+using Rockpedia.Application.Titles;
+using Rockpedia.Application.TitleSongs;
+using Rockpedia.Application.TitleTypes;
+using Rockpedia.Domain.Catalog;
+using Rockpedia.Domain.Common;
+using Rockpedia.Infrastructure.Persistence;
+
+namespace Rockpedia.Infrastructure.Catalog;
+
+public sealed class LineUpStore(CatalogDbContext dbContext) : ILineUpStore
+{
+    public Task<LineUp?> FindByIdAsync(
+        Guid lineUpId, bool includeDeleted, CancellationToken cancellationToken) =>
+        dbContext.LineUps.FirstOrDefaultAsync(
+            lineUp => lineUp.Id == lineUpId && (includeDeleted || !lineUp.IsDeleted),
+            cancellationToken);
+
+    public void Add(LineUp lineUp) => dbContext.LineUps.Add(lineUp);
+
+    public async Task<IReadOnlyList<LineUp>> ListByArtistAsync(
+        Guid artistId, bool includeUnpublished, CancellationToken cancellationToken)
+    {
+        var query = dbContext.LineUps.AsNoTracking()
+            .Where(lineUp => lineUp.ArtistId == artistId && !lineUp.IsDeleted);
+        if (!includeUnpublished)
+        {
+            query = query.Where(lineUp => lineUp.Status == CatalogStatus.Published);
+        }
+
+        return await query
+            .OrderBy(lineUp => lineUp.Name)
+            .ThenBy(lineUp => lineUp.Id)
+            .ToListAsync(cancellationToken);
+    }
+}
+
+public sealed class TitleStore(CatalogDbContext dbContext) : ITitleStore
+{
+    public Task<Title?> FindByIdAsync(
+        Guid titleId, bool includeDeleted, CancellationToken cancellationToken) =>
+        dbContext.Titles.FirstOrDefaultAsync(
+            title => title.Id == titleId && (includeDeleted || !title.IsDeleted),
+            cancellationToken);
+
+    public void Add(Title title) => dbContext.Titles.Add(title);
+
+    public async Task<(IReadOnlyList<Title> Items, int TotalCount)> SearchAsync(
+        string? searchTerm, Guid? artistId, bool includeUnpublished,
+        int page, int pageSize, CancellationToken cancellationToken)
+    {
+        var query = dbContext.Titles.AsNoTracking().Where(title => !title.IsDeleted);
+        if (!includeUnpublished)
+        {
+            query = query.Where(title => title.Status == CatalogStatus.Published);
+        }
+
+        if (artistId is not null)
+        {
+            query = query.Where(title => title.ArtistId == artistId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLower();
+            query = query.Where(title => title.Name.ToLower().Contains(term));
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+        var items = await query
+            .OrderBy(title => title.Name)
+            .ThenBy(title => title.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+        return (items, totalCount);
+    }
+}
+
+public sealed class SongStore(CatalogDbContext dbContext) : ISongStore
+{
+    public Task<Song?> FindByIdAsync(
+        Guid songId, bool includeDeleted, CancellationToken cancellationToken) =>
+        dbContext.Songs.FirstOrDefaultAsync(
+            song => song.Id == songId && (includeDeleted || !song.IsDeleted),
+            cancellationToken);
+
+    public void Add(Song song) => dbContext.Songs.Add(song);
+
+    public async Task<(IReadOnlyList<Song> Items, int TotalCount)> SearchAsync(
+        string? searchTerm, bool includeUnpublished, int page, int pageSize,
+        CancellationToken cancellationToken)
+    {
+        var query = dbContext.Songs.AsNoTracking().Where(song => !song.IsDeleted);
+        if (!includeUnpublished)
+        {
+            query = query.Where(song => song.Status == CatalogStatus.Published);
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLower();
+            query = query.Where(song => song.Name.ToLower().Contains(term));
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+        var items = await query
+            .OrderBy(song => song.Name)
+            .ThenBy(song => song.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+        return (items, totalCount);
+    }
+}
+
+public sealed class TitleSongStore(CatalogDbContext dbContext) : ITitleSongStore
+{
+    public Task<TitleSong?> FindByIdAsync(
+        Guid titleSongId, bool includeDeleted, CancellationToken cancellationToken) =>
+        dbContext.TitleSongs.FirstOrDefaultAsync(
+            titleSong => titleSong.Id == titleSongId &&
+                         (includeDeleted || !titleSong.IsDeleted),
+            cancellationToken);
+
+    public void Add(TitleSong titleSong) => dbContext.TitleSongs.Add(titleSong);
+
+    public async Task<IReadOnlyList<TitleSong>> ListByTitleAsync(
+        Guid titleId, CancellationToken cancellationToken) =>
+        await dbContext.TitleSongs.AsNoTracking()
+            .Where(titleSong => titleSong.TitleId == titleId && !titleSong.IsDeleted)
+            .OrderBy(titleSong => titleSong.DefaultPosition)
+            .ThenBy(titleSong => titleSong.Id)
+            .ToListAsync(cancellationToken);
+}
+
+public sealed class TitleTypeStore(CatalogDbContext dbContext) : ITitleTypeStore
+{
+    public Task<TitleType?> FindByIdAsync(
+        Guid titleTypeId, bool includeDeleted, CancellationToken cancellationToken) =>
+        dbContext.TitleTypes.FirstOrDefaultAsync(
+            titleType => titleType.Id == titleTypeId &&
+                         (includeDeleted || !titleType.IsDeleted),
+            cancellationToken);
+
+    public void Add(TitleType titleType) => dbContext.TitleTypes.Add(titleType);
+
+    public async Task<IReadOnlyList<TitleType>> ListAsync(
+        bool includeInactive, CancellationToken cancellationToken)
+    {
+        var query = dbContext.TitleTypes.AsNoTracking()
+            .Where(titleType => !titleType.IsDeleted);
+        if (!includeInactive)
+        {
+            query = query.Where(titleType => titleType.IsActive);
+        }
+
+        return await query
+            .OrderBy(titleType => titleType.Name)
+            .ThenBy(titleType => titleType.Id)
+            .ToListAsync(cancellationToken);
+    }
+}

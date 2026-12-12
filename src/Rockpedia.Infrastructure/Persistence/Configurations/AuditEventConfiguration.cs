@@ -43,7 +43,9 @@ internal sealed class AuditEventConfiguration : IEntityTypeConfiguration<AuditEv
             .HasConversion(new AuditActorTypeConverter())
             .IsRequired();
         builder.Property(auditEvent => auditEvent.ActorId).HasColumnName("actor_id").IsRequired();
-        builder.Property(auditEvent => auditEvent.CorrelationId).HasColumnName("correlation_id");
+        builder.Property(auditEvent => auditEvent.CorrelationId)
+            .HasColumnName("correlation_id")
+            .IsRequired();
         builder.Property(auditEvent => auditEvent.EntityType)
             .HasColumnName("entity_type")
             .IsRequired();

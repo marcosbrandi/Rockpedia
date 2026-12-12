@@ -24,11 +24,11 @@ internal sealed class TitleSongConfiguration : IEntityTypeConfiguration<TitleSon
             .HasColumnName("is_deleted")
             .HasDefaultValue(false)
             .IsRequired();
-        builder.Property(titleSong => titleSong.CreatedAtUtc)
+        builder.Property(titleSong => titleSong.CreatedAt)
             .HasColumnName("created_at_utc")
             .HasColumnType("timestamp with time zone")
             .IsRequired();
-        builder.Property(titleSong => titleSong.UpdatedAtUtc)
+        builder.Property(titleSong => titleSong.UpdatedAt)
             .HasColumnName("updated_at_utc")
             .HasColumnType("timestamp with time zone")
             .IsRequired();

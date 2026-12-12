@@ -39,18 +39,18 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
-                    b.Property<System.DateTimeOffset>("CreatedAtUtc")
+                    b.Property<System.DateTimeOffset>("CreatedAt")
                         .IsRequired()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
-                    b.Property<System.DateTimeOffset>("UpdatedAtUtc")
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
                         .IsRequired()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at_utc");
-                    b.Property<System.DateTimeOffset?>("FirstPublishedAtUtc")
+                    b.Property<System.DateTimeOffset?>("FirstPublishedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("first_published_at_utc");
-                    b.Property<System.DateTimeOffset?>("PublishedAtUtc")
+                    b.Property<System.DateTimeOffset?>("PublishedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_at_utc");
                     b.HasKey("Id");
@@ -65,9 +65,9 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<System.Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
-                    b.Property<System.Guid>("ActorId")
+                    b.Property<string>("ActorId")
                         .IsRequired()
-                        .HasColumnType("uuid")
+                        .HasColumnType("text")
                         .HasColumnName("actor_id");
                     b.Property<string>("ActorType")
                         .IsRequired()
@@ -79,7 +79,8 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<string>("BeforeJson")
                         .HasColumnType("jsonb")
                         .HasColumnName("before_json");
-                    b.Property<System.Guid?>("CorrelationId")
+                    b.Property<System.Guid>("CorrelationId")
+                        .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("correlation_id");
                     b.Property<System.Guid>("EntityId")
@@ -93,9 +94,9 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<string>("FailureReason")
                         .HasColumnType("text")
                         .HasColumnName("failure_reason");
-                    b.Property<string>("HashAlgorithmVersion")
+                    b.Property<int>("HashAlgorithmVersion")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasColumnType("integer")
                         .HasColumnName("hash_algorithm_version");
                     b.Property<System.DateTimeOffset>("OccurredAtUtc")
                         .IsRequired()
@@ -172,18 +173,18 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
-                    b.Property<System.DateTimeOffset>("CreatedAtUtc")
+                    b.Property<System.DateTimeOffset>("CreatedAt")
                         .IsRequired()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
-                    b.Property<System.DateTimeOffset>("UpdatedAtUtc")
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
                         .IsRequired()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at_utc");
-                    b.Property<System.DateTimeOffset?>("FirstPublishedAtUtc")
+                    b.Property<System.DateTimeOffset?>("FirstPublishedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("first_published_at_utc");
-                    b.Property<System.DateTimeOffset?>("PublishedAtUtc")
+                    b.Property<System.DateTimeOffset?>("PublishedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_at_utc");
                     b.HasKey("Id");
@@ -244,10 +245,6 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<System.Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
-                    b.Property<System.Guid>("ArtistId")
-                        .IsRequired()
-                        .HasColumnType("uuid")
-                        .HasColumnName("artist_id");
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text")
@@ -260,36 +257,25 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
-                    b.Property<System.DateTimeOffset>("CreatedAtUtc")
+                    b.Property<System.DateTimeOffset>("CreatedAt")
                         .IsRequired()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
-                    b.Property<System.DateTimeOffset>("UpdatedAtUtc")
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
                         .IsRequired()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at_utc");
-                    b.Property<System.DateTimeOffset?>("FirstPublishedAtUtc")
+                    b.Property<System.DateTimeOffset?>("FirstPublishedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("first_published_at_utc");
-                    b.Property<System.DateTimeOffset?>("PublishedAtUtc")
+                    b.Property<System.DateTimeOffset?>("PublishedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_at_utc");
                     b.HasKey("Id");
-                    b.HasIndex("ArtistId")
-                        .HasDatabaseName("ix_songs_artist_id");
                     b.ToTable("songs", t =>
                         {
                             t.HasCheckConstraint("ck_songs_status", "status IN ('draft', 'published', 'archived')");
                         });
-                });
-
-            modelBuilder.Entity("Rockpedia.Domain.Catalog.Song", b =>
-                {
-                    b.HasOne("Rockpedia.Domain.Catalog.Artist", null)
-                        .WithMany()
-                        .HasForeignKey("ArtistId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("Rockpedia.Domain.Catalog.Title", b =>
@@ -317,18 +303,18 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
-                    b.Property<System.DateTimeOffset>("CreatedAtUtc")
+                    b.Property<System.DateTimeOffset>("CreatedAt")
                         .IsRequired()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
-                    b.Property<System.DateTimeOffset>("UpdatedAtUtc")
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
                         .IsRequired()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at_utc");
-                    b.Property<System.DateTimeOffset?>("FirstPublishedAtUtc")
+                    b.Property<System.DateTimeOffset?>("FirstPublishedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("first_published_at_utc");
-                    b.Property<System.DateTimeOffset?>("PublishedAtUtc")
+                    b.Property<System.DateTimeOffset?>("PublishedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_at_utc");
                     b.HasKey("Id");
@@ -361,7 +347,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<System.Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
-                    b.Property<System.DateTimeOffset>("CreatedAtUtc")
+                    b.Property<System.DateTimeOffset>("CreatedAt")
                         .IsRequired()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
@@ -381,7 +367,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("title_id");
-                    b.Property<System.DateTimeOffset>("UpdatedAtUtc")
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
                         .IsRequired()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at_utc");
@@ -425,7 +411,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("code");
-                    b.Property<System.DateTimeOffset>("CreatedAtUtc")
+                    b.Property<System.DateTimeOffset>("CreatedAt")
                         .IsRequired()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
@@ -449,7 +435,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("name");
-                    b.Property<System.DateTimeOffset>("UpdatedAtUtc")
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
                         .IsRequired()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at_utc");

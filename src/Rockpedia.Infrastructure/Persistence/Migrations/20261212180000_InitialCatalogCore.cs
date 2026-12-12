@@ -90,7 +90,6 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                 columns: table => new
                 {
                     id = table.Column<System.Guid>(type: "uuid", nullable: false),
-                    artist_id = table.Column<System.Guid>(type: "uuid", nullable: false),
                     name = table.Column<string>(type: "text", nullable: false),
                     status = table.Column<string>(type: "text", nullable: false),
                     is_deleted = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
@@ -103,12 +102,6 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                 {
                     table.PrimaryKey("pk_songs", x => x.id);
                     table.CheckConstraint("ck_songs_status", "status IN ('draft', 'published', 'archived')");
-                    table.ForeignKey(
-                        name: "fk_songs_artists_artist_id",
-                        column: x => x.artist_id,
-                        principalTable: "artists",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -183,8 +176,8 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     sequence = table.Column<long>(type: "bigint", nullable: false),
                     occurred_at_utc = table.Column<System.DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     actor_type = table.Column<string>(type: "text", nullable: false),
-                    actor_id = table.Column<System.Guid>(type: "uuid", nullable: false),
-                    correlation_id = table.Column<System.Guid>(type: "uuid", nullable: true),
+                    actor_id = table.Column<string>(type: "text", nullable: false),
+                    correlation_id = table.Column<System.Guid>(type: "uuid", nullable: false),
                     entity_type = table.Column<string>(type: "text", nullable: false),
                     entity_id = table.Column<System.Guid>(type: "uuid", nullable: false),
                     operation = table.Column<string>(type: "text", nullable: false),
@@ -192,7 +185,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     after_json = table.Column<string>(type: "jsonb", nullable: true),
                     outcome = table.Column<string>(type: "text", nullable: false),
                     failure_reason = table.Column<string>(type: "text", nullable: true),
-                    hash_algorithm_version = table.Column<string>(type: "text", nullable: false),
+                    hash_algorithm_version = table.Column<int>(type: "integer", nullable: false),
                     previous_hash = table.Column<string>(maxLength: 64, type: "character varying(64)", nullable: false),
                     row_hash = table.Column<string>(maxLength: 64, type: "character varying(64)", nullable: false)
                 },
@@ -215,10 +208,10 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     { new System.Guid("01900000-0000-7000-8000-000000000002"), "ep", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero), true, true, false, true, "EP", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero) },
                     { new System.Guid("01900000-0000-7000-8000-000000000003"), "single", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero), true, true, false, true, "Single", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero) },
                     { new System.Guid("01900000-0000-7000-8000-000000000004"), "compilation", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero), true, true, false, true, "Compilation", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero) },
-                    { new System.Guid("01900000-0000-7000-8000-000000000005"), "live_album", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero), true, true, false, true, "Live Album", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero) },
+                    { new System.Guid("01900000-0000-7000-8000-000000000005"), "live_album", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero), true, true, false, true, "Live album", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero) },
                     { new System.Guid("01900000-0000-7000-8000-000000000006"), "soundtrack", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero), true, true, false, true, "Soundtrack", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero) },
                     { new System.Guid("01900000-0000-7000-8000-000000000007"), "demo", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero), true, true, false, true, "Demo", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero) },
-                    { new System.Guid("01900000-0000-7000-8000-000000000008"), "box_set", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero), true, true, false, true, "Box Set", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero) },
+                    { new System.Guid("01900000-0000-7000-8000-000000000008"), "box_set", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero), true, true, false, true, "Box set", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero) },
                     { new System.Guid("01900000-0000-7000-8000-000000000009"), "other", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero), true, false, false, false, "Other", new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero) }
                 });
 
@@ -240,11 +233,6 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                 columns: new[] { "artist_id", "name", "differentiator" },
                 unique: true,
                 filter: "differentiator IS NOT NULL AND NOT is_deleted");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_songs_artist_id",
-                table: "songs",
-                column: "artist_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_titles_artist_id",

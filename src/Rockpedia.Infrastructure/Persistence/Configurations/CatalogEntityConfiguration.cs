@@ -28,18 +28,18 @@ internal static class CatalogEntityConfiguration
             .HasColumnName("is_deleted")
             .HasDefaultValue(false)
             .IsRequired();
-        builder.Property(entity => entity.CreatedAtUtc)
+        builder.Property(entity => entity.CreatedAt)
             .HasColumnName("created_at_utc")
             .HasColumnType("timestamp with time zone")
             .IsRequired();
-        builder.Property(entity => entity.UpdatedAtUtc)
+        builder.Property(entity => entity.UpdatedAt)
             .HasColumnName("updated_at_utc")
             .HasColumnType("timestamp with time zone")
             .IsRequired();
-        builder.Property(entity => entity.FirstPublishedAtUtc)
+        builder.Property(entity => entity.FirstPublishedAt)
             .HasColumnName("first_published_at_utc")
             .HasColumnType("timestamp with time zone");
-        builder.Property(entity => entity.PublishedAtUtc)
+        builder.Property(entity => entity.PublishedAt)
             .HasColumnName("published_at_utc")
             .HasColumnType("timestamp with time zone");
     }

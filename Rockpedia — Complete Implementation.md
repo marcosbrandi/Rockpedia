@@ -1,3 +1,7 @@
+> **Historical plan — superseded.** This document describes the former .NET 10 / Supabase / GitHub Pages design from 2026-01-29. Its technology choices, setup instructions, schema decisions, authentication model, deployment assumptions and completion claims are not current. Use [README.md](README.md), [Target architecture](docs/architecture/target-architecture.md), [Domain closure proposal](docs/architecture/domain-closure-proposal.md) and [Docker + Aspire development guide](docs/development/docker-aspire.md) for the current project direction. The original plan is retained for historical context only.
+
+---
+
 Rockpedia — Complete Implementation Plan and Local Dev Runbook
 =============================================================
 

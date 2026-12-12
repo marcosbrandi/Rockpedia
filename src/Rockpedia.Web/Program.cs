@@ -6,14 +6,12 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
-var apiBaseUrl = builder.Configuration["Api:BaseUrl"];
-if (string.IsNullOrWhiteSpace(apiBaseUrl))
+// The Web container reverse-proxies /api to the API container.
+// Keeping the browser client same-origin avoids environment-specific
+// API URLs and removes the need for a permissive CORS policy.
+builder.Services.AddScoped(_ => new HttpClient
 {
-    throw new InvalidOperationException("Api:BaseUrl is not configured.");
-}
-builder.Services.AddScoped(sp => new HttpClient 
-{ 
-    BaseAddress = new Uri(apiBaseUrl),
+    BaseAddress = new Uri(builder.HostEnvironment.BaseAddress),
     Timeout = TimeSpan.FromSeconds(30)
 });
 

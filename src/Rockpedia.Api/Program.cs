@@ -4,52 +4,51 @@ using Rockpedia.Api.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddOpenApi();
 
-// Add DbContext
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-if (!string.IsNullOrEmpty(connectionString))
-{
-    builder.Services.AddDbContext<RockpediaDbContext>(options =>
-        options.UseNpgsql(connectionString));
-}
+var connectionString =
+    builder.Configuration.GetConnectionString("rockpedia") ??
+    builder.Configuration.GetConnectionString("DefaultConnection") ??
+    throw new InvalidOperationException(
+        "The Rockpedia database connection string was not provided.");
 
-// Add CORS - Allow Blazor Web app to call API
-builder.Services.AddCors(options =>
-{
-    options.AddDefaultPolicy(policy =>
-    {
-        policy.WithOrigins("https://localhost:7178", "http://localhost:7178")
-              .AllowAnyMethod()
-              .AllowAnyHeader()
-              .AllowCredentials();
-    });
-});
+builder.Services.AddDbContext<RockpediaDbContext>(options =>
+    options.UseNpgsql(connectionString));
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
-
-app.UseCors();
-app.UseHttpsRedirection();
-
-// Check for seed command
-var commandLineArgs = Environment.GetCommandLineArgs();
-if (commandLineArgs.Contains("seed") || commandLineArgs.Contains("--seed"))
+else
 {
-    using var scope = app.Services.CreateScope();
-    var context = scope.ServiceProvider.GetRequiredService<RockpediaDbContext>();
-    await DataSeeder.SeedAsync(context);
-    Console.WriteLine("Database seeded successfully.");
-    return;
+    // Until Auth-Gateway integration and local authorization are implemented,
+    // fail closed for catalog mutations and user-specific data endpoints.
+    app.Use(async (context, next) =>
+    {
+        var path = context.Request.Path;
+        var isMutation =
+            HttpMethods.IsPost(context.Request.Method) ||
+            HttpMethods.IsPut(context.Request.Method) ||
+            HttpMethods.IsPatch(context.Request.Method) ||
+            HttpMethods.IsDelete(context.Request.Method);
+
+        var isUserDataEndpoint =
+            path.StartsWithSegments("/api/ratings") ||
+            path.StartsWithSegments("/api/usercollection");
+
+        if ((isMutation && path.StartsWithSegments("/api")) || isUserDataEndpoint)
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        await next();
+    });
 }
 
-// Map API endpoints
+app.MapHealthEndpoints();
 ApiEndpoints.MapEndpoints(app);
 
 app.Run();

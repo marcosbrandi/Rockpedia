@@ -69,3 +69,5 @@ supabase/.branches/
 # User secrets
 **/appsettings.Development.json.user
 **/secrets.json
+# .NET Aspire local state and logs
+.aspire/

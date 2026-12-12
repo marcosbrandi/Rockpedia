@@ -1,0 +1,1656 @@
+# Rockpedia — Persistent Project Memory
+
+**Last updated:** 2026-12-12 (B1 documentary reconciliation pass)
+**Canonical location:** repository root, `PROJECT_MEMORY.md`
+**Scope:** repository-wide status across all relevant branches, not a branch-local work log.
+
+> **How to read this file (2026-12-12):** this memory is a chronological record. Earlier dated sections describe the state at their date and are retained as history; where a later section records a newer owner decision, the later section prevails and the earlier statement is superseded even when it is written in the present tense. Current status: Q1–Q11 (including all Q8/Q9/Q10 subpoints), the P1 proposals without a Q code (P1-A to P1-D), the P2 operational/UX items (P2-13 to P2-18) and the step-3 domain decisions are owner-approved (2026-12-11/2026-12-12); the domain-decision blockers are cleared. The implementation gate is nevertheless **not released**: Auth-Gateway integration gates, final local scaffold validation, exact-SHA CI evidence and PR #4 review/ready decision remain (see the gate reassessment at the end of this file). PR #4's description was updated on 2026-12-12 to reflect the recorded decisions; it remains Draft with no reviews or comments recorded.
+
+## Owner approval — Artist and Person aliases (2026-12-06)
+
+The owner approved all three alias capabilities:
+- Artist aliases cover former names, abbreviations and spelling variants.
+- Person aliases cover stage names, pseudonyms and spelling/name variants.
+- Catalog search resolves canonical names and aliases to the existing canonical Artist or Person; aliases never create separate identities or duplicate records.
+
+Artist and Person aliases remain scoped to their respective identity types. Artist.Name remains the public/catalog name for a solo Artist and is not automatically copied to the linked Person's aliases, although a stage name may also be a Person alias when genuinely used as that person's alternate name. A source-specific printed credit name remains provenance and is not automatically an alias.
+
+Alias storage shape, categories, temporal metadata, normalization, uniqueness/collision handling and administration UX remain open. Alias collision handling remains open; an alias match alone must never trigger automatic merging of canonical identities. This is domain behavior only: no schema, EF mapping, migration, endpoint, API or UI was authorized.
+
+The decision is documented in:
+- docs/architecture/artist-membership-and-credits.md
+- docs/architecture/domain-closure-proposal.md
+- docs/architecture/product-workflows.md
+
+No shared Auth-Gateway identity/OIDC/BFF/session contract is affected; no Auth-Gateway update is required. No reference repository was modified.
+
+## Consolidated community and user-contribution model (2026-12-06)
+
+Added a consolidated conceptual recommendation to docs/architecture/domain-closure-proposal.md (documentation only; no schema approval or implementation):
+- Rating: one row per ApplicationUser + exactly one canonical Title or Song; separate partial unique indexes; score 1–5. No comment/review body.
+- CollectionEntry: private ApplicationUser + Title membership, recommended unique pair; nullable private Observations.
+- CommunityComment: one current comment per author and Artist/Title/Song target; separate from Rating and CollectionEntry.
+- CommentReport: report of a CommunityComment, FK-backed and distinct from catalog reports.
+- CatalogInformationReport: report of one shared catalog record, never an edit; target FKs must be typed and constrained.
+- CommentModerationAction: explicit Administrator hide/remove/restore audit.
+- Separate typed CommentReportReviewAction and CatalogInformationReportReviewAction preserve report history without generic polymorphic IDs.
+- Critical uniqueness refinement: partial comment uniqueness excludes only author-deleted comments (AuthorDeletedAt IS NULL), not administrator-hidden/removed comments. This prevents evading moderation by posting a replacement and preserves report references.
+- Catalog report target set proposed: Artist, Person, Title, Song, LineUp, LineUpMember, TitleCredit, SongCredit, TitleFormat, Release and Track. Source/Evidence deferred until their public lifecycle is closed. A single table with many typed nullable FKs/check constraint is feasible but grows in complexity; validate against separate target-family report tables at schema design.
+- Stable field/relationship locator must be server-allow-listed per target type; it is context only, never a dynamic write instruction.
+- Rating aggregates exclude comments/reports/collections; public comment lists filter to visible/non-author-deleted and use deterministic ordering + server-side paging.
+- Preserve report/action history; account deletion/anonymization and retention need explicit privacy policy.
+- All model shapes and operational choices remain recommendations pending owner approval. No entity, mapping, migration, endpoint, contract, UI or implementation created.
+- Auth-Gateway identity contract unchanged; no cross-repository update required.
+
+## Community reports — proposed V1 operational rules (2026-12-06)
+
+The latest proposal in `docs/architecture/community-comments-and-catalog-reports.md` now covers the operational workflow, in addition to relational recommendations.
+
+Recommendations (not owner-approved requirements):
+- Catalog report reasons: Incorrect information, Missing information, Duplicate record, Incorrect relationship/credit/membership, Outdated information, Other.
+- Catalog report lifecycle candidates: Submitted, UnderReview, AcceptedForCorrection, Corrected, NotSubstantiated, Duplicate, UnableToVerify, OutOfScope, Closed. `Corrected` only after a separate administrator catalog edit is saved.
+- Comment report reasons: Spam/advertising, Harassment/abusive language, Hate/discriminatory content, Personal/sensitive information, Off-topic/disruptive content, Copyright/attribution concern, Other.
+- Comment report outcomes: NoAction, CommentHidden, CommentRemoved, Duplicate, Escalated; a report alone does not automatically hide a comment.
+- Recommend private "My reports" tracking for the submitting user, with target/date/status/resolution summary; no access to others' reports or internal admin notes. In-app notifications are optional later; email is not assumed.
+- Recommend administrator queues ordered oldest unreviewed first, with status/target/reason/date filters; preserve duplicates and allow linking to a primary report instead of deleting submissions.
+- Recommend authenticated submissions only, server-derived reporter identity, rate limits, no public report counts, and no hard uniqueness constraint that could suppress distinct reports about different fields/evidence.
+- Proposed starting text limits: comments 2,000 chars; catalog explanation 2,000; suggested correction 2,000; optional report details 1,000; resolution summary 2,000. All values need owner approval.
+- Plain text only for V1; no arbitrary HTML/Markdown rendering. URLs optional, validated as HTTP/HTTPS, length-limited and untrusted; a URL is not automatically a Source/Evidence record.
+- Recommend preserving reports/review actions for audit, no cascade deletion; account deletion/anonymization and retention remain policy decisions.
+- Recommended catalog report target coverage includes Artist, Person, Title, Song, LineUp, LineUpMember, TitleCredit, SongCredit, TitleFormat, Release and Track, with Source/Evidence deferred until public data model is closed. Use typed FK integrity, never unconstrained polymorphic IDs.
+- These are proposals, not owner-approved reason/status lists, retention policy, notification scope, UI or schema.
+- No schema, code, EF mapping, migration, endpoint, API contract, UI, notification or moderation infrastructure was created.
+- Auth-Gateway identity/OIDC/BFF/session contract remains unchanged.
+
+## Community comments and catalog information reports — design continuation (2026-12-06)
+
+The owner-approved capabilities are distinct:
+- Public user-authored comments on Artist, Title and Song; one current comment per author/item; author edit/delete; comment reporting and Administrator moderation; maximum text length, ordering and pagination.
+- Catalog information reports submitted by registered users to alert Administrators that a shared encyclopedia record may be incorrect. Administrators decide whether a correction is warranted and perform any catalog change. Reports never directly mutate catalog records.
+- Reporting an inappropriate comment and reporting potentially incorrect encyclopedia information are different report purposes and must remain distinguishable.
+
+A documentation-only relational design proposal was added:
+- `docs/architecture/community-comments-and-catalog-reports.md`
+- Recommended `CommunityComment`: one table with nullable typed ArtistId/TitleId/SongId FKs, a CHECK requiring exactly one target, and three partial unique indexes for one current comment per author/target.
+- Recommended `CommentReport`: FK to CommunityComment, reporter FK, reason/details and review lifecycle.
+- Recommended `CatalogInformationReport`: typed nullable FKs to reportable catalog records (initially Artist/Person/Title/Song), CHECK requiring exactly one target, reporter FK, explanation, optional suggested correction and supporting URL; a structured Source FK can follow when Source is closed.
+- Recommend preserving review/moderation history with typed FK-backed action records rather than generic `TargetType + TargetId`.
+- These persistence and lifecycle shapes are recommendations, not owner-approved schema. Exact payloads, report states, duplicate policy, user-visible tracking, notifications, moderation/deletion semantics, rate limits, audit/retention and EF/PostgreSQL implementation details remain open.
+- No schema, EF entity/mapping, migration, endpoint, API contract, UI, notification or moderation infrastructure was created.
+- Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; no Auth-Gateway update is required.
+
+## Owner clarification — incorrect encyclopedia information reports (2026-12-06)
+
+- Registered ordinary users must be able to alert Administrators that information in a shared encyclopedia record may be incorrect.
+- The report is associated with the relevant catalog record and is submitted for administrative review. Administrators decide whether a canonical correction is warranted and make any accepted change under the existing Administrator-only catalog CRUD policy.
+- A report is not a direct edit and must never automatically mutate canonical Artist/Person/Title/Song or related catalog data.
+- This is distinct from reporting an inappropriate community comment. The report purposes and target/review semantics must remain distinguishable even if the administrative interface later shares infrastructure.
+- Exact payload (field/relationship, explanation, suggested correction, optional supporting Source/URL), duplicate handling, lifecycle/statuses, user-visible tracking, notifications, rate limits, retention/audit and implementation design remain open.
+- No Auth-Gateway contract changes: reports use the existing authenticated local user context and RockPedia Administrator authorization.
+- No schema, entity, endpoint, API contract, UI, notification or report-management implementation was created.
+
+Documentation updated on `foundation/architecture`:
+- `docs/architecture/product-concept-assessment.md`
+- `docs/architecture/product-workflows.md`
+- `docs/architecture/domain-closure-proposal.md`
+- `PROJECT_MEMORY.md`
+
+## Owner clarification — community comment lifecycle (2026-12-06)
+
+The owner resolved the comment policy questions:
+- **Cardinality:** one current comment per user per target item, for Artist, Title or Song. A user may comment on many different items.
+- **Author controls:** the author may edit or delete their own comment.
+- **Reporting/moderation:** users may report comments; Administrators may review and moderate, including hide/remove actions.
+- **Presentation/validation:** comment text has a maximum length; each item's comments list is ordered and paginated.
+- Numeric maximum length, formatting rules, default sort, page size, report reasons, moderation states/notifications/appeals, rate limits, retention/audit and exact FK-backed schema remain open.
+- The author is derived server-side from the authenticated local user. Comments remain independent of Ratings and private CollectionEntry Observations/Comments.
+- Persistence must enforce one current comment per author/item and referential integrity to the selected Artist/Title/Song. Do not default to an unconstrained polymorphic EntityType + EntityId.
+- This decision does not change Auth-Gateway identity/OIDC/BFF/session contracts; no Auth-Gateway update is needed.
+
+Updated documentation on `foundation/architecture`:
+- `docs/architecture/ratings-and-collection-proposal.md`
+- `docs/architecture/product-workflows.md`
+- `docs/architecture/domain-closure-proposal.md`
+- `PROJECT_MEMORY.md`
+
+No code, entity, EF mapping, migration, endpoint, API contract, UI or moderation infrastructure was implemented.
+
+## Owner clarification — public community comments (2026-12-06)
+
+The owner approved a public user-comment capability, separate from numeric Ratings and private collection observations:
+- A registered ordinary user may add a personal/public comment about a specific Artist, canonical Title or canonical Song.
+- Each Artist, Title and Song detail has its own associated comments list.
+- Comments do not modify shared canonical catalog data, create/change a numeric vote, contribute to averages/Top 10 rankings, or imply a collection entry.
+- Comment author identity is derived server-side from the authenticated local user mapped from `(iss, sub)`; clients cannot choose another author.
+- This is user-generated community content and does not change the Administrator-only shared catalog CRUD or research-policy boundary.
+- Private CollectionEntry Observations/Comments remain a separate owner-only field and must never be exposed as public community comments.
+
+Still open: one-versus-many comments per user/item, author edit/delete lifecycle, text length/formatting, ordering/pagination/rate limits, reporting/moderation/removal authority, account deletion/disable behavior, retention/audit and exact FK-backed persistence shape. No implementation, entity, migration, endpoint, API contract or UI was created.
+
+Reference comparison rechecked for this decision:
+- Legacy Rockpedia `Rating.cs` (blob `ac814e597ebab53870dce90ac148b1e6d9797c9c`) has a nullable `Review` field attached to a Release-based Rating. This is useful prior art only; the target deliberately separates comments from ratings and attaches them to Artist/Title/Song.
+- RockCatalog's current model is a musician/calendar research domain and provides no relevant public catalog-comment model.
+- RockLib-V1, RockLibNew and RockLibV2 provide no applicable Artist/Title/Song community-comment model in the inspected source.
+- Auth-Gateway remains the identity authority; RockPedia derives local author/permission context. This capability does not alter OIDC, BFF, session, token, issuer or consumer contracts, so no Auth-Gateway documentation update is required.
+
+Documentation updated on `foundation/architecture`:
+- `docs/architecture/product-concept-assessment.md`
+- `docs/architecture/product-workflows.md`
+- `docs/architecture/ratings-and-collection-proposal.md`
+- `docs/architecture/domain-closure-proposal.md`
+- `PROJECT_MEMORY.md`
+
+## Historical section — owner-confirmed authorization and research-policy boundary (2026-12-06)
+
+- Shared encyclopedia/catalog CRUD is restricted to Administrators. This includes Artist, Person, Title, Song, Line-up/membership, credits, bibliographic Source and Evidence records.
+- Ordinary users may browse, vote on eligible Titles and Songs, and maintain only their own personal collections. Their collection CRUD and ratings do not grant write access to shared catalog data.
+- Only Administrators may refine the normative research criteria and workflow documents in the version-controlled Markdown files in the RockPedia repository. Changes are reviewable through Git history/pull requests. This does not imply an in-app Markdown editor; ordinary users cannot modify criteria.
+- Future criteria-driven intelligent ingestion is an administrator-operated catalog-maintenance capability. Agents may research and prepare proposals, but cannot write canonical records directly; explicit authorized approval precedes promotion.
+- Research executions/proposals should retain the exact criteria version or commit used, preserving the decision basis after later criteria refinements.
+- Administrator access to private user collections/ratings is not implied by catalog administration.
+
+## Historical memory header (2026-12-06; superseded by the current header at the top of this file)
+
+## RockPedia target-model consistency correction — 2026-12-06
+
+A focused consistency pass reconciled the current target model across `docs/architecture/domain-model.md`, `docs/architecture/artist-membership-and-credits.md` and `docs/architecture/domain-closure-proposal.md`:
+- Legacy `TitleSong` is historical source behavior only. Target V1 uses `Title → TitleFormat → TitleFormatSong → Song`; `TitleFormatSong` has no sequence, and concrete order belongs to `Track` on a `Release` that belongs to one `TitleFormat`.
+- Person Discography follows TitleCredit and SongCredit through `Song → TitleFormatSong → Title`; stale TitleSong traversal references were corrected.
+- `LineUpMember → LineUp → Artist` is the preferred V1 official-membership path. A separate direct ArtistMembership is only an alternative if a distinct requirement cannot be represented by a formation; this remains proposed pending owner confirmation.
+- TitleLineUp many-to-many and TitleLineUpSong explicit Song attribution remain recommendations pending owner confirmation, not accepted schema decisions.
+- The domain closure now reflects owner-approved Title/Song rating targets, personal collection Observations/Comments, TitleFormat-owned Release identity, and the studio-only V1 exclusion of Recording/alternate-performance modeling. Public community comments on Artist/Title/Song are now owner-approved as a separate user-generated-content capability; private collection Observations/Comments remain distinct and owner-only.
+
+This pass corrected stale earlier alternatives; it did not create new owner decisions. Source lineage was rechecked against legacy Rockpedia `TitleSong.cs` (`TitleId`, `SongId`, `TrackNumber`) and `Track.cs` (`ReleaseId`, `SongId`, `TrackNumber`), and RockCatalog's README (separate birthday-calendar domain, no TitleFormat discography model). No Auth-Gateway identity/OIDC/BFF/session/logout contract is affected. No code, EF mapping, migration, endpoint, UI or intelligent-ingestion component was created.
+
+Documentation commits on `foundation/architecture` during this correction:
+- `853ad89786a61259ac22183bacc39a0349065dd5` — initial domain-model consistency correction.
+- `35419a6f1cc76d43aaf125013f97fccdf0c640c1` — Person/Artist membership and credit path corrections.
+- `df216ad2077a00cbbb1ecb3f4d88a51e55b4d01b` — domain-closure model reconciliation.
+- `36ea8044f97ed681b56e2639381578ffbcc926df` — domain-model membership and V1 Song semantics.
+- `bb8746308fc640ad07b0be3e8329989d36ead31c` — domain-closure rating/collection/Release/Recording alignment.
+
+## RockPedia — historical Line-up and membership temporal proposal — 2026-12-06
+
+Continued domain closure after rechecking both repositories' live memories, branches, PRs and reference source repositories. Auth-Gateway remains a separate identity authority; this work changes no issuer, OIDC, BFF, session, refresh, logout or consumer contract, so no Auth-Gateway change is required.
+
+Live reference verification:
+- RockCatalog `master` remains at `d4fbf8b98e532498581caff42cda0a959439a5cd`. `PersonArtistMembership.cs` contains only PersonId, ArtistId and CreatedAt; there is no membership interval. `Person.cs` stores birth/death dates as strings with unknown-date sentinels; RockPedia must not copy this temporal representation.
+- Legacy Rockpedia `master` remains at `59385ba709e2c174f0254b5de54997b30b2c2c23`. Artist and Title have no Line-up or membership history. Its Title date uses nullable Year/Month/Day, useful as prior art for partial dates but not a complete temporal model.
+- RockLib-V1 `master` remains at `dc92d1fd03206a682fc482a251f56b7a4822f2df`; Person has DateTime? BirthDate but no membership/formation periods.
+- RockLibV2 `main` `8bb5cbe761bf97774e813548df4014ba49a3115b`, RockLibNew `master` `ccccbec3e6a325b3dd05259f8e934a5450e81a25`, and AI-Gateway `main` `b501f75a924e857982564e590e13c7a4aad9a9cb` were branch-head checked; no relevant temporal membership implementation was found or needed for this domain pass.
+
+New **proposal, pending owner confirmation** in `docs/architecture/artist-membership-and-credits.md`:
+- `LineUp` represents one historical occurrence of an Artist formation and may carry its own optional overall StartDate/EndDate.
+- `LineUpMember` may carry its own optional StartDate/EndDate for the Person's membership within that formation. The two periods are distinct; do not infer member dates from formation dates.
+- Missing endpoints mean unknown, not active/current or inherited.
+- A roster change closes the previous formation and creates a new LineUp occurrence. A later return is represented as a new historical occurrence; even a reconstituted roster later is a distinct occurrence. A stable display designation may be reused.
+- A Person occurs at most once in a given LineUp occurrence under this recommendation. This is formation history, not a full employment/contract history.
+- Partial dates preserve supported precision: Year required, Month/Day optional; never invent January 1 or use sentinel strings. When partial endpoints cannot establish chronology/overlap, preserve precision and flag for editorial review rather than asserting an exact interval.
+- Provenance should attach to the specific temporal assertion it supports; conflicting evidence requires editorial review.
+- No separate direct ArtistMembership table is added merely to store duplicate dates.
+
+Updated `docs/architecture/domain-model.md` and `docs/architecture/domain-closure-proposal.md` to reflect the proposed temporal distinction and link to the detailed document. This remains a proposal; no temporal behavior was owner-approved by this continuation. Exact date type, comparison semantics, persistence constraints, provenance model, and whether the occurrence-based LineUp lifecycle matches the owner's intended catalog semantics remain open.
+
+Reference-source observations reconfirm prior assessment; no source repository was modified. No application code, EF entity, mapping, migration, endpoint, UI or ingestion component was added.
+
+## RockPedia — contextual Role proposal and domain decision matrix — 2026-12-06
+
+The domain-definition pass continued after the successful validation run for commit `d4ccef7`. Current documentation changes on `foundation/architecture`:
+- `docs/architecture/artist-membership-and-credits.md`: added a proposed starter Role vocabulary by context (LineUpMemberRole, TitleCredit, SongCredit), with explicit applicability validation. Candidate roles include core performers/instruments, composer/lyricist, arranger, producer/co-producer and recording/mixing/mastering engineer. This is a proposal, not an owner-approved exhaustive taxonomy; add roles based on actual catalog needs. Role is contextual, never a global Person attribute. Persistence shape remains open.
+- `docs/architecture/domain-closure-proposal.md`: marked DC-01 (rating targets canonical Title), DC-02 (collection target canonical Title with Album/Single/EP examples) and DC-06 (studio-only V1; defer Recording/alternate performances) as owner-approved. DC-08 now distinguishes approved TitleCredit/SongCredit relationships from the still-proposed Role vocabulary.
+- `docs/architecture/domain-model.md`: corrected stale vocabulary: Song is canonical studio Song identity; Release belongs to TitleFormat and inherits Format; Title has one primary Artist in current V1, while multi-Artist collaborations remain open.
+
+No new owner decision was inferred. PC-06/PC-07 Role vocabulary/applicability remain proposals. Membership periods, Title–Line-up cardinality and explicit Song attribution, Person biographical date precision, provenance, artist-level collaborations, Genre taxonomy, rating ranking policy and collection validation remain open as recorded. No code, schema, EF mapping, migration, endpoint or UI was added. No Auth-Gateway contract is affected.
+
+Relevant documentation commits in this pass:
+- `383950065e849efb165d80cf9de43bc8065238bf` — contextual Role starter proposal.
+- `fb5bb5b1362ca723a0174c4a2455233161d089a9` — domain closure matrix aligned with approved decisions.
+- `fc0d884deaaf033a0136d8dfadae3ccc262bb837` — core domain vocabulary corrections.
+
+## Cross-repository working rule
+
+Before work in either Auth-Gateway or RockPedia, consult the latest `PROJECT_MEMORY.md` from both repositories. Auth-Gateway is actively evolving and its current memory must be checked before any RockPedia authentication/identity/OIDC/BFF/session/logout integration work. Auth-Gateway work affecting consumer contracts must also consult RockPedia's memory. Verify live branches, PRs and exact-SHA CI rather than treating memory statements as proof of current implementation. For shared-contract changes, update both repository memories and relevant docs on their owning branches; reconcile cross-project status at closeout. The root `AGENTS.md` makes this mandatory.
+
+## Governing rule — memory follows the work across branches
+
+This file is the durable project memory. It must be updated from whichever branch is being developed and must describe the state of the repository as a whole.
+
+1. Every substantive architecture, implementation, test, CI, security, product-scope or documentation change updates `PROJECT_MEMORY.md` on the branch where that work occurs, in the same commit where practical or immediately afterward.
+2. Record exact branch names and SHAs, ownership, open PR relationships, verified CI evidence, failures, unresolved decisions and next gates.
+3. Distinguish work present only on a feature branch from work integrated into the default branch. Never imply a Draft/open PR is merged.
+4. Keep a cross-branch map. When several branches are active, preserve each branch's relevant state instead of replacing it with the current branch's perspective.
+5. When branches are consolidated, reconcile the memory from all participating branches and preserve the newest verified evidence and unresolved work.
+6. The default branch receives the reconciled repository-wide memory through the normal reviewable consolidation path. Do not silently write to `master` by omitting a branch parameter.
+7. Before reporting status or ending a work session, re-fetch the branch head and latest relevant CI run. CI evidence applies only to the exact SHA tested; running, cancelled, skipped or failed jobs are not passes.
+8. Never store secrets, tokens, private keys or personal data in this file.
+9. Keep detailed architecture rationale in the relevant ADR/design documents and link them here.
+
+The root `AGENTS.md` makes these rules mandatory for future work.
+
+## Auth-Gateway dependency snapshot — 2026-12-06 (live recheck)
+
+The active Auth-Gateway executable POC branch is `poc/openiddict-dotnet11`, whose live branch ref at this recheck is `3e5e7c348b54a794ac4246a2fa70e4e4b2838d3b`. Its latest verified full successful run is workflow [#179](https://github.com/marcosbrandi/Auth-Gateway/actions/runs/47652267159) on exact implementation commit `877e75f3ed9f79c3f07d788e3d6e3d0f3ab91372`. The run passed AppHost/API/BFF builds, 24 PostgreSQL-backed protocol/security tests and Aspire smoke. The smoke covered networked OP-to-BFF Back-Channel Logout and shared session continuity/revocation across two independent BFF containers using the consumer-owned session database and Data Protection key ring. No workflow run was found for the current documentation-advanced branch head `d054914...`; #179 is evidence for its exact implementation SHA, not the current head.
+
+Auth-Gateway's architecture branch currently points to `ea3e6c80eeb9a011cbe852404667917de5b9d030`; open Draft PR [#1](https://github.com/marcosbrandi/Auth-Gateway/pull/1) reports the same head and base `1c66d9541596971a9bde700d3bfea9b2a1682830`. PR #1 remains Draft/open. The Auth-Gateway memory and architecture contracts still require their own exact-head/CI reconciliation before integration. Auth-Gateway is still a separate POC/architecture effort; none of this is an integrated or production-ready Rockpedia authentication implementation.
+
+Always consult the current Auth-Gateway `PROJECT_MEMORY.md`, live refs and PR before changing Rockpedia identity/authentication integration. The cross-repository rule in root `AGENTS.md` is mandatory.
+
+## Owner clarification — personal collection observations (2026-12-06)
+
+Each user's personal collection entry for a canonical Title includes an **optional user-authored free-text Observations/Comments field**. The user maintains this field through the collection entry's Update operation. The text belongs only to that user's CollectionEntry; it does not modify the shared encyclopedia Title, is not a public review/rating comment, and is not visible as another user's collection data. Maximum length and other validation constraints remain open. This decision refines the earlier statement that collection-entry fields were still undefined and supersedes any blanket instruction not to include Notes-like text: the approved field is specifically personal Observations/Comments, not physical-copy inventory metadata.
+
+Applied to `docs/architecture/ratings-and-collection-proposal.md`, `docs/architecture/product-workflows.md` and `docs/architecture/domain-model.md` on `foundation/architecture`.
+
+## Owner clarification — personal collection scope (2026-12-06)
+
+The product owner clarified that a personal collection is **not limited to Albums**. A user may collect any eligible catalog item associated with an Artist, explicitly including **Album, Single and EP**. The collection references the canonical `Title`, not a concrete `Release`/edition. The initial eligibility policy must include Album, Single and EP; whether additional/future TitleTypes are eligible is a catalog/product rule. One membership per `(ApplicationUserId, TitleId)` remains the recommended cardinality.
+
+**Additional owner decision (2026-12-06):** an authenticated user can add Titles to their personal collection and has CRUD resources to maintain their own collection data. This means create/add, read/list, update and delete/remove collection entries, strictly scoped to the authenticated owner. It does **not** grant permission to create or edit shared encyclopedia/catalog entities. The owner has since approved an optional user-authored free-text Observations/Comments field on each entry, maintained through Update. Its maximum length and other validation constraints remain open. Whether the collection should also represent physical-copy inventory remains to be defined; do not infer Format, Condition or copy-count fields.
+
+This clarification has been applied to:
+- `docs/architecture/product-concept-assessment.md` (owner-defined product baseline);
+- `docs/architecture/domain-closure-proposal.md`;
+- `docs/architecture/ratings-and-collection-proposal.md`;
+- `docs/architecture/domain-model.md`;
+- `docs/architecture/product-workflows.md`.
+
+The previous Albums-only language is superseded. Collection CRUD ownership/scope is owner-approved; entry metadata and duplicate policy remain open/proposed. The canonical Title and Song rating targets and one-current-rating-per-user cardinalities have since been owner-approved (2026-12-06); ranking formulas and other domain decisions remain open. No EF Core entities, migrations, endpoints or UI were created. The foundation PR remains documentation-only.
+
+
+
+
+## Owner decision — first-version studio catalog scope (2026-12-06)
+
+The product owner explicitly approved the first-version domain scope: Rockpedia V1 is an encyclopedia of Artists and their works recorded in studio. Studio Albums, Singles, EPs and other supported studio TitleTypes are in scope. Live recordings and live releases are deferred to a possible future version.
+
+Accepted V1 modeling consequences:
+- No independent `Recording` entity in V1.
+- `Song` is the canonical song identity; `Track` associates a Song with a concrete Release and carries edition-specific placement/metadata.
+- `TitleCredit` records general Person/Role participation in a Title.
+- `SongCredit` records Person/Role participation specific to a Song. The two levels are independent; neither is automatically copied into the other.
+- SongCredit attaches directly to Song in V1 and does not distinguish alternate performances of the same Song.
+- A future Recording/versioning extension is deferred until live material, alternate takes, remixes or other distinct recorded performances become product scope.
+- Line-up is both a historical Artist formation and an editable initial template for creating Titles/Songs. Suggested People/Roles are not definitive credits and are never applied automatically.
+- Discography lists Titles related to Artist, Person or Line-up; Songbook lists Songs related to Artist, Person or Line-up. Both are query projections, not persisted entities.
+
+This decision and its consequences were documented on `foundation/architecture` in:
+- `docs/architecture/product-concept-assessment.md`
+- `docs/architecture/domain-model.md`
+- `docs/architecture/title-release-song-recording.md`
+- `docs/architecture/domain-closure-proposal.md`
+- `docs/architecture/artist-membership-and-credits.md`
+- `docs/architecture/product-workflows.md`
+
+Remaining open: exact Role taxonomy and required fields, detailed membership history, multi-Artist/collaboration rules, rating/ranking formula and minimum-vote policy, genre taxonomy, date precision, provenance depth and catalog deletion/archive policy. Documentation only; no EF entities, migrations, endpoints or UI were created. The foundation PR remains Draft/open.
+
+
+
+## Owner-supplied reference repositories — mandatory source review
+
+The owner supplied `RockLib-V1`, `RockLibNew`, `RockLibV2`, legacy `Rockpedia`, `RockCatalog` and `AI-Gateway` as source/reference projects. Before designing or extending Rockpedia, inspect the relevant existing code, models, EF mappings/migrations, workflows and docs; do not treat the work as greenfield. Root `AGENTS.md` makes this mandatory, and `docs/architecture/reference-project-assessment.md` records the initial inspection (not an exhaustive audit).
+
+Initial findings recorded on 2026-12-06:
+- Legacy Rockpedia already contains Artist, Title, Song, TitleSong, Release, Track, Rating and UserCollection models plus EF mappings/migration. Its Release combines ReleaseType and Format; its TitleSong and Track both store track numbering for different levels; Rating and UserCollection target Release. These are source facts, not all accepted V1 decisions.
+- RockLib-V1 has a basic Person model with Name, RealName, BirthDate, BirthPlace and DeathPlace, but no credits/membership/Line-up model in the inspected files.
+- RockLibNew contains SharedUI and Blazor Server/MAUI hosting experiments; inspected components are mainly scaffolding/sample UI, not an implemented music domain.
+- RockLibV2 contains reusable architecture experiments: Minimal API endpoint abstraction, feature handlers, Contracts separated from Domain, FluentValidation/decorator, Result/error types, logging decorator, Repository/UnitOfWork and an EF audit interceptor. These require critical review; they are not automatically mandated for Rockpedia.
+- AI-Gateway is a backend/infrastructure reference, not a source for music-domain semantics; inspect its live memory and architecture before shared infrastructure decisions.
+
+Inspected default refs for this first pass: RockLib-V1 `master`, RockLibNew `master`, RockLibV2 `main`, legacy Rockpedia `master`, AI-Gateway `main`. Re-fetch live refs before relying on this snapshot. No reference repository was modified. This initial pass is selective and must not be described as an exhaustive audit.
+
+The reference assessment is at `docs/architecture/reference-project-assessment.md`. Future domain decisions should identify whether existing reference behavior is preserved, refined, replaced or deferred, and include migration/data-preservation implications where relevant.
+
+## Owner clarification — intelligent catalog ingestion direction (2026-12-06)
+
+The owner clarified the implementation sequence: RockCatalog-inspired intelligent catalog ingestion is a **future phase**, to be undertaken only after RockPedia's complete product/domain structure, database, application architecture, UI and conventional CRUD operations have been defined and the app is ready for normal CRUD use.
+
+Required sequence:
+1. Complete product/domain definition and relationships.
+2. Define technical architecture, persistence/database schema, APIs and contracts.
+3. Define UI and operational workflows.
+4. Implement and validate conventional CRUD so the application is operational on its finalized core model.
+5. Only then design and implement criteria-driven intelligent ingestion, using RockCatalog as the principal reference and adapting its concepts to the finalized RockPedia domain.
+
+This supersedes any interpretation that intelligent ingestion should be implemented as an immediate first milestone or before CRUD. The strategic direction remains accepted: intelligent ingestion is intended to become the default onboarding paradigm for canonical catalog data in the future; CRUD remains useful for corrections and exceptional maintenance. Until the later phase, do not create ingestion-specific entities, migrations, endpoints, agents, queues, proposal stores or UI, and do not let speculative ingestion requirements prematurely determine the core schema or architecture.
+
+This is a sequencing clarification only. No implementation was performed. Detailed ingestion design remains deferred until the CRUD-ready milestone.
+
+## RockPedia domain continuation — Person, Line-up, Role and credits (2026-12-06)
+
+The current domain-design continuation focuses on the boundaries between Person, Artist, official membership, Line-up, Role, TitleCredit and SongCredit. The focused source review rechecked RockLib-V1's Person model and RockCatalog's Person, PersonArtistMembership and PersonRole entities.
+
+Owner-approved semantics retained:
+- Person is a human; Artist is a public musical identity. BirthName belongs to Person; optional Person.ArtistId identifies only the individual's solo Artist.
+- Line-up is an Artist formation and an editable initial template for Titles/Songs. Suggested People/Roles are not definitive credits and never auto-create credits.
+- TitleCredit and SongCredit are independent Person/Role relationships. SongCredit attaches directly to canonical Song in studio-only V1; no Recording, ReleaseCredit or TrackCredit.
+- Discography lists Titles related to Artist, Person and Line-up; Songbook lists Songs related to Artist, Person and Line-up. Both are read-only query projections.
+
+New design recommendations, not yet owner-approved:
+- Use a controlled Role catalog referenced by contextual association rows; do not store global PersonRole attributes.
+- Represent Line-up membership through LineUpMember and LineUpMemberRole, deriving Person–Artist membership through LineUp → Artist; avoid a duplicate direct ArtistMembership unless the product requires membership facts independent of a known Line-up.
+- Person Discography derives from TitleCredit and SongCredit → Song → TitleSong, returning distinct Titles.
+- An explicit Title–Line-up relationship is required for both Line-up Discography and Line-up Songbook; one-to-one vs many-to-many cardinality and lifecycle remain open.
+- Keep Role taxonomy, membership/date precision, Person biography fields, credit metadata/provenance and artist-level collaboration credits open pending domain closure.
+
+Documentation updated on `foundation/architecture`:
+- `docs/architecture/artist-membership-and-credits.md` — consolidated semantic boundaries and proposed relational shape.
+- `docs/architecture/domain-model.md` — added Person/Line-up/Role/credit relationships.
+- `docs/architecture/domain-closure-proposal.md` — added recommended model and remaining decisions.
+- `docs/architecture/product-workflows.md` — added Person, Line-up, credit and Discography workflows.
+- `docs/architecture/reference-project-assessment.md` — recorded source-derived design consequences.
+- This `PROJECT_MEMORY.md` — recorded status and next gates.
+
+No application code, entities, EF mappings, migrations, endpoints, UI or ingestion infrastructure were created. Intelligent ingestion remains explicitly deferred until the domain/database/UI and conventional CRUD application are complete and operational.
+
+## Product and responsibility
+
+Rockpedia is an encyclopedia and catalog of rock music. Its baseline product scope includes artists, people, albums/titles, songs, releases, credits and memberships, plus public browsing, ratings, personal collections and administrator-managed catalog data.
+
+- Auth-Gateway is the central authentication/identity authority.
+- Rockpedia owns its local user profile, roles, permissions, catalog, ratings, collections and business authorization.
+- Rockpedia must not create a parallel local password/login system.
+- Stable external identity is mapped using the Auth-Gateway issuer/subject pair `(iss, sub)`, never email equality.
+- Preserve the distinction between Artist and Person, and between Title, TitleSong, Release and Track.
+
+## Accepted technical direction
+
+The architecture branch documents the current target:
+
+- .NET 11 / C# 15.
+- ASP.NET Core Minimal API.
+- PostgreSQL with Entity Framework Core.
+- Blazor WebAssembly.
+- MudBlazor, subject to the no-custom-JavaScript policy and component-level JS interop review.
+- Clean Architecture dependency boundaries and Vertical Slices for use-case organization.
+- Modular monolith; no project per feature.
+- Lightweight CQRS with direct handler invocation by default; no mandatory MediatR, message bus or Event Sourcing.
+- Docker for application/infrastructure workloads and .NET Aspire for local orchestration.
+- Each application owns its database, schema and migrations. Integrated local development may share a PostgreSQL server/container with separate databases and least-privilege users.
+- HML/PRD topology, hosting, domains and deployment remain deferred to a joint architecture across AI-Gateway, Auth-Gateway and Rockpedia.
+
+## Cross-branch snapshot — 2026-12-06 (live recheck)
+
+Live branch refs checked on GitHub before the current documentation updates:
+
+| Branch | Head | Classification / status |
+|---|---|---|
+| `master` | `59385ba709e2c174f0254b5de54997b30b2c2c23` | Default branch; legacy baseline, not the active architecture target. |
+| `main` | `59385ba709e2c174f0254b5de54997b30b2c2c23` | Same commit as `master`. |
+| `foundation/architecture` | `95914f5c2dd3e5388037103bad02433b587fb3d9` before this documentation cleanup | Active architecture/scaffold branch. PR [#4](https://github.com/marcosbrandi/Rockpedia/pull/4) is Draft/open against `master`. |
+| `copilot/complete-implementation-plan` | `59385ba709e2c174f0254b5de54997b30b2c2c23` | Same snapshot as default branch. |
+| `copilot/featurescaffold-rockpedia` | `38203bfd6f77fe803346ac9aa83865c86eb85714` | Separate Copilot branch; not integrated. Inspect before reuse. |
+| `copilot/featurescaffold-rockpedia-again` | `fa12253096028f8f8f5f7c22c842b9ec024158ef` | Separate Copilot branch; not integrated. Inspect before reuse. |
+
+The current foundation branch has since advanced with documentation commits; live head immediately before this memory update is `bf89573a912e46c32b9f64bb43ede704b415bab1`. Re-fetch before the next task. Do not delete or consolidate Copilot branches based only on their names. Their code and history have not been reconciled.
+
+## Current implementation and validation
+
+The `foundation/architecture` branch contains an initial development scaffold:
+
+- Aspire AppHost with PostgreSQL, API and Blazor WebAssembly/Nginx container resources.
+- API liveness/readiness endpoints and same-origin `/api` reverse proxy direction.
+- Development-only access policy for unauthenticated mutation/personal-data endpoints.
+- Docker + Aspire development guide and updated .NET 11 SDK/project configuration.
+- Build-only GitHub Actions validation.
+
+Workflow [#25](https://github.com/marcosbrandi/RockPedia/actions/runs/47653062694) passed on exact commit `95914f5c2dd3e5388037103bad02433b587fb3d9`. Documentation-only workflow [#31](https://github.com/marcosbrandi/RockPedia/actions/runs/47653775961) subsequently passed both build jobs on exact commit `70ad2b227c037bc55d75e751c8850f41d4a5abaa`. Workflow [#32](https://github.com/marcosbrandi/RockPedia/actions/runs/47654739018) subsequently completed successfully on exact commit `233d471a3d9ac75c280c7e13f234f318e4e4a265`. Workflows #33–#37, triggered by later documentation commits, were still in progress at the latest check; no pass is claimed for those commits or for the current head. These are build/image-build checks only; they do not validate runtime startup, browser/API routing, PostgreSQL persistence, authentication or production readiness. These are build/image-build checks only; they do not validate runtime startup, browser/API routing, PostgreSQL persistence, authentication or production readiness. Do not attribute a successful run to a later SHA unless that exact SHA is tested.
+
+Still requiring final local validation:
+
+- Aspire startup and container health/readiness.
+- Browser access to Blazor WebAssembly and same-origin API routing.
+- PostgreSQL runtime readiness, migrations and persistence across container restarts.
+- Authentication integration with Auth-Gateway.
+- Per-application PostgreSQL least-privilege user provisioning in the integrated AppHost.
+- Real user workflows and end-to-end tests.
+
+No production deployment, domain migration or production database migration has been performed by this scaffold.
+
+### Legacy documentation cleanup
+
+The root `STATUS.md`, `IMPLEMENTATION_SUMMARY.md`, `QUICKSTART.md` and `QUICK_START.md` were replaced with explicit superseded/historical notices because they described a former .NET 10/Supabase implementation and contained inaccurate completion/production-readiness claims. The former `Rockpedia — Complete Implementation.md` plan now has a prominent superseded notice. `README.md` identifies these files as historical and points to the current Docker + Aspire guide. Original content remains in Git history. This cleanup does not change application code or domain decisions.
+
+## Product and domain decisions still open
+
+The architecture branch and PR #4 review description identify these decisions as unresolved or proposed:
+
+- Whether ratings target canonical `Title` or concrete `Release`.
+- Personal collection membership: owner clarified canonical Title, including eligible Artist-associated Album, Single and EP (not Albums only); other TitleTypes require an explicit eligibility rule.
+- Rating formula, tie-break, minimum-vote policy and rating history.
+- Exact Person membership/credit roles and metadata; Recording is explicitly deferred from V1 under the approved studio-only scope.
+- Dashboard metric definitions and drill-down dimensions.
+- Complete lifecycle for the optional Person-to-individual-Artist relationship (associate existing, unlink, replace, rename and delete).
+- Production Auth-Gateway client registration, authorization and browser/session integration.
+- Shared Aspire AppHost ownership and the joint DEV/HML/PRD infrastructure decisions.
+
+The collection target and minimum eligible types have been explicitly clarified by the owner: canonical Title, including Album, Single and EP. One membership per user per Title remains the proposed cardinality. The rating target/cardinality have now been owner-approved; ranking formula, minimum-vote threshold and other domain decisions remain unresolved.
+
+## Repository architecture references
+
+- [Target architecture](docs/architecture/target-architecture.md)
+- [Domain model](docs/architecture/domain-model.md)
+- [Artist membership and credits](docs/architecture/artist-membership-and-credits.md)
+- [Solution boundaries](docs/architecture/solution-boundaries.md)
+- [Vertical slice example](docs/architecture/vertical-slice-example.md)
+- [Auth-Gateway integration contract](docs/architecture/auth-gateway-integration-contract.md)
+- [Docker + Aspire development guide](docs/development/docker-aspire.md)
+- [ADR-001 — Platform and hosting](docs/decisions/ADR-001-platform-and-hosting.md)
+- [ADR-002 — Identity boundary](docs/decisions/ADR-002-identity-boundary.md)
+- [ADR-003 — UI and JavaScript policy](docs/decisions/ADR-003-ui-and-javascript-policy.md)
+- [ADR-004 — Application architecture](docs/decisions/ADR-004-application-architecture.md)
+- [ADR-005 — Aspire + Docker development](docs/decisions/ADR-005-aspire-docker-development.md)
+
+## Working protocol
+
+### Start of every task or continuation
+
+1. Identify the repository and task-owning branch from live GitHub refs; never assume `master`.
+2. Read this file, root `AGENTS.md`, `README.md`, relevant architecture/ADR documents and any branch-specific plan/status.
+3. Fetch the exact current branch head.
+4. Inspect relevant open PRs, their base/head relationships and CI for the exact SHA.
+5. If the task affects shared architecture or product state, inspect the other relevant branches before deciding.
+
+### During work
+
+- Make all GitHub writes explicitly target the intended branch and use current blob/head SHAs.
+- Update this file on the branch where work happens. Keep the repository-wide branch map and cross-branch consequences accurate.
+- Update README, ADRs and development docs when their claims become stale.
+- Do not merge, rebase, cherry-pick, reset, force-push, retarget, close or delete branches/PRs without explicit authorization.
+- Do not claim CI is green except for the exact SHA it tested.
+- Defer local execution, external credentials and production validation to their designated final stage when they require the user's environment.
+
+### Closeout
+
+1. Re-fetch branch head and latest relevant CI.
+2. Reconcile this memory with all affected branches and update it before handoff.
+3. Report exact branch, SHA, changed files, CI evidence and unresolved items.
+4. A task is not complete while required memory/status documentation is stale.
+
+
+## Owner-supplied reference — RockCatalog (deep assessment added 2026-12-06)
+
+RockCatalog is now a mandatory source repository alongside RockLib-V1, RockLibNew, RockLibV2, legacy Rockpedia and AI-Gateway. Its current inspected ref was master at d4fbf8b98e532498581caff42cda0a959439a5cd (latest commit shown by GitHub, 2026-09-17); GitHub returned only that branch. Recheck its live ref before relying on these findings later.
+
+The deep source assessment is in docs/architecture/reference-project-assessment.md, section 6. It covers checked-in domain entities, EF mappings, SQL schema scripts, governance/criteria snapshots, research workflow, representative runtime agent snapshots, services, API, UI and tests. The live PostgreSQL database and its current rows were not queried; reported row counts and validation outcomes are source/commit claims, not a fresh DB audit.
+
+Key findings:
+- RockCatalog is a birthday-calendar and musician eligibility/research system, not a general discography catalog. It has Artist, Person, a timeless Person–Artist Membership, global PersonRole, CalendarItem, ResearchSubject/ResearchFinding JSONB, and DB-resident agent knowledge/run entities.
+- Its eligibility criterion (official Artist member + at least one officially released studio recording) aligns with RockPedia's approved studio-only boundary for band/project membership. It must not be applied to all contributor credits: producers, engineers, composers and other contributors may have TitleCredit/SongCredit without Artist membership.
+- Preserve the canonical one-Person-across-many-Artists principle. Refine its timeless membership pair: RockPedia's membership design must be able to represent periods/returns, relationship-specific roles and provenance as needed. Its global PersonRole is not a membership role or a work credit.
+- Research/audit/evidence discipline and the Research → Audit → Review → explicit approval → Promotion gate are useful prior art. L2/L3 research is a candidate future capability, not an adopted RockPedia feature.
+- RockCatalog has no Title, Song, Release, Track, Recording, TitleCredit or SongCredit catalog implementation. Its JSON research findings are not substitutes for normalized catalog entities.
+- Its .NET 10 / Blazor WASM / Minimal API / EF Core / PostgreSQL / Aspire implementation is historical reference only; RockPedia remains on its accepted .NET 11 / C# 15 architecture. Do not copy the inefficient all-People in-memory search, N+1 artist counts, string-based date/calendar model, hard-coded local CORS or DB-resident agent/pgvector architecture by default.
+- Its latest commit reports 83 passing tests and a clean build, but no GitHub Actions workflow files were present in the inspected tree; README's 64-test count is stale relative to the commit message. Tests use EF Core InMemory, not PostgreSQL-backed integration tests.
+
+No RockCatalog source was modified. No RockPedia domain decision, entity, migration, endpoint or UI was changed as a result of the assessment. The assessment is reference knowledge only; future design work must compare it with current owner-approved RockPedia decisions and inspect the live RockCatalog source again.
+
+
+## Owner decision — intelligent catalog ingestion is the default input paradigm (2026-12-06)
+
+The owner clarified that RockCatalog's most important contribution is its criteria-driven, intelligent method of adding new Artists and People. RockPedia must not use ordinary CRUD as the default onboarding path. The default input paradigm for canonical catalog data is intelligent ingestion: an administrator defines the target and criteria; the system researches candidate data, checks canonical records and duplicates, validates eligibility and evidence, prepares a reviewable proposal, and promotes approved changes through a controlled application workflow. CRUD remains available for targeted corrections and exceptional maintenance, not as the primary onboarding mechanism.
+
+This is the principal product/architecture direction for the future catalog-ingestion capability and is recorded in:
+- `docs/architecture/intelligent-catalog-ingestion.md` — owner-approved direction, lifecycle, safeguards, RockCatalog patterns to reuse/avoid and open design work.
+- `docs/architecture/reference-project-assessment.md`, section 6.8 — owner clarification to the RockCatalog assessment.
+- `AGENTS.md` — mandatory rule to use the intelligent-ingestion direction when designing catalog onboarding.
+
+Key concepts to adapt from RockCatalog:
+- criteria-first research, with criteria explicit and inspectable rather than hidden only in prompts;
+- Artist-level orchestration coordinating Person-level research;
+- independent identity/duplicate resolution, validation and audit;
+- source-backed evidence, confidence and conflict reporting;
+- schema-validated structured research results;
+- reviewable proposal/diff and explicit approval before canonical promotion;
+- controlled, idempotent promotion and post-promotion audit.
+
+The pattern is intended to extend to future Title, Song, credit and membership ingestion with entity-specific criteria. RockCatalog's official-member + officially released studio-recording criterion applies to Artist membership eligibility under RockPedia's approved studio-only V1 scope, not to all contributors: producers, engineers, composers and lyricists can have valid work credits without Artist membership.
+
+This is an owner-approved default product direction, not implementation authorization or a finished technical design. Criteria schema/versioning, source integrations/provenance, orchestration runtime, proposal persistence, approval permissions, concurrency/idempotency, audit/rollback and the exact first milestone remain to be designed. No ingestion entities, migrations, endpoints, agents, queue infrastructure or UI were created. Reconsult the live RockCatalog implementation before detailed design; do not copy its full infrastructure or stale/archived agent definitions by default.
+
+
+### Intelligent-ingestion documentation closeout — 2026-12-06
+
+Documentation was added on `foundation/architecture`:
+- `docs/architecture/intelligent-catalog-ingestion.md` — new owner-approved direction and design boundaries.
+- `docs/architecture/reference-project-assessment.md` — RockCatalog section 6.8 records the owner clarification.
+- `AGENTS.md` — mandatory use of the intelligent-ingestion direction for catalog onboarding.
+- `README.md` — links the new architecture document.
+- This `PROJECT_MEMORY.md` — records the owner decision and closeout.
+
+The final branch head before this memory closeout was `f93f98a27e9f201c1c34b94bd8e7a84632cd8efd`; PR #4 remains Draft/open against master. No workflow run for that exact SHA was returned at the time of verification. CI must be checked again against the final post-memory commit before reporting a result. Changes are documentation only; no product code, entity, migration, endpoint, agent runtime or UI was implemented.
+
+
+### Person/Line-up/Role/credit design closeout — 2026-12-06
+
+The six documentation updates were verified on `foundation/architecture`. The final domain-documentation commit before this memory closeout was `2da94a4f6643a7fbee0858c1686a327c8d511191`; PR #4 is still Draft/open against `master`. No push workflow run was returned for that exact commit. The work is documentation-only and proposes, but does not approve, the relational implementation shape.
+
+The principal new proposal is to represent official membership through `LineUp` → `LineUpMember` (with contextual `LineUpMemberRole`), avoiding a duplicate direct ArtistMembership table unless the product needs membership independent of a known Line-up. A controlled `Role` catalog is referenced from contextual associations; RockCatalog's global PersonRole pattern is not copied. TitleCredit and SongCredit remain separate Person/Role relationships.
+
+Open owner decisions before schema design: direct ArtistMembership vs LineUpMember-only; Title–Line-up cardinality; membership/date precision; Role taxonomy and context applicability; Person biography fields; optional credit detail/credited-as; provenance; artist-level collaboration credits. No entities, EF mappings, migrations, endpoints or UI were created. Intelligent ingestion remains deferred until the complete CRUD application is operational.
+
+
+## Domain and architecture continuation — format-specific Songs and Clean Architecture (2026-12-06)
+
+The owner confirmed that the solution structure must use **Clean Architecture + Vertical Slices**. This is a mandatory, combined architectural constraint:
+- Clean Architecture governs dependency direction and boundaries (Domain, Application, Infrastructure, API and Web responsibilities).
+- Vertical Slices organize use cases by business capability inside the relevant projects.
+- Keep the project count small; do not create one project per feature/entity.
+- Use lightweight CQRS and direct handler invocation by default; avoid mandatory mediator/message bus and generic repository abstractions without a demonstrated need.
+- Keep business invariants out of UI-only validation and enforce relational rules in the application and persistence layers.
+
+This is already consistent with the accepted target in `docs/architecture/target-architecture.md`; the root `AGENTS.md` now makes it an explicit mandatory rule for future work.
+
+### Owner clarification — format-specific Song membership
+
+The owner clarified that a Song can belong to only one Format of a given Title, while the same canonical Song can appear in multiple Titles (for example, an Album and a Single). This supersedes the previous Title-wide `TitleSong` assumption.
+
+Recommended conceptual model (relational shape remains proposed until domain closure):
+- `Title` is the canonical catalog item and has one or more `TitleFormat` associations.
+- `Format` is the reusable medium definition (LP, CD, K7, SP, etc.); it is distinct from TitleType (Album, Single, EP, etc.).
+- `TitleFormatSong` declares that a canonical Song belongs to one specific TitleFormat, with a unique membership at `(Title, Song)` scope so the same Song cannot be assigned to both LP and CD formats of one Title.
+- `Release` represents a concrete edition of one TitleFormat.
+- `Track` records the actual occurrence and position of a valid TitleFormatSong on a concrete Release.
+- The persistence model must ensure a Track's Release and TitleFormatSong resolve to the same TitleFormat. A simple independent ReleaseId/SongId pair is not sufficient to guarantee this invariant.
+- Artist Discography lists canonical Titles; format and Release are detail/navigation levels, not duplicate Discography entries.
+- Person Discography traverses Song → TitleFormatSong → Title and returns distinct Titles.
+
+The legacy Rockpedia model was rechecked live: `TitleSong(TitleId, SongId, TrackNumber, Notes)` is Title-wide; `Release` combines TitleId, ReleaseType and Format; `Track(ReleaseId, SongId, TrackNumber, Notes)` is edition-specific. Preserve the distinction between catalog membership and edition track placement, but refine TitleSong to format-specific membership and keep TitleType, Format, TitleFormat and Release separate. RockCatalog has no discography entities; its relevance remains the future criteria-driven ingestion/research workflow.
+
+Detailed proposal: `docs/architecture/title-format-song-model.md`. Updated domain references:
+- `docs/architecture/domain-model.md`
+- `docs/architecture/title-release-song-recording.md`
+- `docs/architecture/domain-closure-proposal.md`
+- `docs/architecture/product-workflows.md`
+- `docs/architecture/reference-project-assessment.md` (section 6.9 clarifies the later ingestion sequencing decision)
+- `README.md`
+- `AGENTS.md`
+
+Open before database/schema design:
+1. Whether every Release must inherit its Format from TitleFormat (recommended).
+2. Exact disc/side/track position and uniqueness rules for Track.
+3. Whether Format should be a fixed enum or a controlled database catalog (a controlled catalog is recommended).
+4. Whether repeated occurrences of the same Song on one Release need explicit metadata beyond Track position.
+
+### Delivery sequencing clarification retained
+
+The later owner clarification remains authoritative over the older wording in the RockCatalog assessment and older memory entries: intelligent catalog ingestion is a **future phase**, after domain closure, database/API architecture, UI, and conventional CRUD are implemented and operational. RockCatalog remains the principal conceptual reference for that future phase. No ingestion entities, migrations, endpoints, agents, queues, proposal stores or UI are to be introduced now. The section 6.9 addition to the reference assessment explicitly supersedes any contrary interpretation of section 6.8.
+
+### Closeout and live cross-project state
+
+Documentation-only work was performed on `foundation/architecture`; no application code, entities, EF mappings, migrations, endpoints, CRUD UI or ingestion infrastructure were created. No shared Auth-Gateway contract or identity behavior was changed.
+
+Live branch refs checked during this task:
+- RockPedia `foundation/architecture` was at `bdf60353c3c9260d7310dd3c6a030c10da600ace` immediately before this memory update. PR #4 remains Draft/open; no merge or branch consolidation was performed.
+- RockPedia `master` and `main` remain at `59385ba709e2c174f0254b5de54997b30b2c2c23`; the three Copilot branches remain separate and unreconciled.
+- Auth-Gateway live `foundation/identity-architecture` head was `ea3e6c80eeb9a011cbe852404667917de5b9d030`; live `poc/openiddict-dotnet11` head was `1d302509c5e69659e1092ddd7f514bb27d3dec29`; `poc/openiddict-dotnet10` remains historical at `fa1a2ddefe979c9453bdb2b7ee101b95bbb4647a`. Auth-Gateway was consulted; no shared contract changed, so no Auth-Gateway write was required.
+- RockPedia workflow #62 passed on exact SHA `567151af6677c7726a5a4c60805b2007544f4a93`. This is earlier scaffold/build validation only and does not validate the later documentation commits. Recheck CI for the final memory commit before claiming validation.
+
+
+### Documentation verification addendum
+
+After the initial documentation commits, formatting issues in the domain relationship table/diagram and workflow navigation diagram were corrected and re-fetched from GitHub. The final pre-memory domain-model commit is `ef507904092e80b20dcd5e9aeea2486ed719569c`. All changes remain documentation-only. The latest exact-head CI result must be rechecked after this memory update; the previously passing workflow #62 is tied only to `567151af6677c7726a5a4c60805b2007544f4a93`.
+
+
+### Format-membership invariant refinement
+
+Further domain analysis clarified the exact integrity boundary: uniqueness is `(Title, Song)`, not `(TitleFormat, Song)`. The same Song may be reused by different Titles, but may be assigned to only one Format within any one Title. This is an owner-defined rule and must be enforced by a database unique constraint or an equivalent relational key strategy.
+
+`TitleFormatSong` is a format-level catalog membership, not a promise that every Release of that format contains the Song. The association exists if the Song appears in at least one known Release of that TitleFormat. An edition-exclusive bonus track is represented by a TitleFormatSong association and Track rows only on the concrete Releases that contain it. V1 should not store a default sequence on TitleFormatSong; concrete Release Track rows define order. A repeated occurrence of a Song on one Release is represented by multiple Track rows referencing the same TitleFormatSong, subject to Release track-position uniqueness.
+
+The detailed document now reflects these refined semantics. The remaining open work is exact composite key/FK design and Track position constraints, not the owner-defined membership rule or bonus-track behavior.
+
+
+## Discography and Songbook query design — 2026-12-06
+
+The owner confirmed a product query named **Songbook** that lists Songs for each Artist, Person and Line-up. This is complementary to **Discography**, which lists Titles for Artist, Person and Line-up. Both are read-only query projections, not persisted entities.
+
+New design document: `docs/architecture/discography-and-songbook.md`. Updated:
+- `docs/architecture/domain-model.md` (section 15)
+- `docs/architecture/product-workflows.md` (section 9 and corrected Person Discography traversal to TitleFormatSong)
+- `README.md` (architecture document index)
+
+### Songbook semantics
+
+Owner-defined capability:
+- Artist Songbook exists and lists the Artist's Songs.
+- Person Songbook exists and lists the Person's Songs.
+- The name **Songbook** is accepted as the product term.
+
+Recommended V1 membership semantics (documented as proposed where not explicitly specified):
+- **Artist Songbook:** distinct canonical Songs that appear in any TitleFormat of a Title owned by that Artist, traversing Artist → Title → TitleFormat → TitleFormatSong → Song. The same Song appears once in the result even if it occurs in an Album and Single, multiple Formats or multiple Releases. The associated Titles/Artist context should remain visible. This does not claim authorship or ownership.
+- **Person Songbook:** recommended semantics remain distinct canonical Songs with at least one explicit SongCredit for that Person, exposing all credited Roles. A TitleCredit alone would not imply participation in every Song on the Title. This specific membership rule remains pending owner confirmation.
+- **Line-up Songbook:** distinct canonical Songs appearing in any TitleFormat of Titles explicitly associated with the Line-up, traversing LineUp → TitleLineUp → Title → TitleFormatSong → Song. It is not the union of the Person Songbooks of LineUpMembers. Line-up membership does not automatically create TitleCredit or SongCredit.
+- Person Discography remains broader: distinct Titles reached through either TitleCredit or SongCredit.
+- Optional Person.ArtistId does not implicitly union the individual Artist Songbook into Person Songbook; Person and Artist remain distinct identities.
+- Songbook deduplicates canonical Song identities, not Track occurrences. Track occurrences and edition contexts remain visible as related details.
+- Artist, Person and Line-up Songbook are separate Application Vertical Slices because their membership rules differ. Infrastructure uses focused server-side EF projections; do not materialize the whole catalog, add a generic Songbook repository, persist a Songbook table, or create a project solely for this capability.
+- An explicit Title–Line-up association is required for both Line-up Discography and Line-up Songbook. Its cardinality and lifecycle remain open for domain closure before schema design.
+- Proposed endpoint shapes are `GET /api/artists/{artistId}/songbook`, `GET /api/people/{personId}/songbook` and `GET /api/line-ups/{lineUpId}/songbook`; routes/contracts, filters, sorting and paging are not approved and remain for API/UI design.
+
+### Reference source check
+
+Legacy Rockpedia source was rechecked live:
+- `TitleSong(TitleId, SongId, TrackNumber, Notes)` joins a Title to a Song and is Title-wide.
+- `Track(ReleaseId, SongId, TrackNumber, Notes)` records edition placement.
+- Legacy `Song` navigates to TitleSongs and Tracks; legacy Artist navigates to Titles.
+This confirms the source has the beginnings of an Artist Songbook query via TitleSong → Title → Artist, but no Person/SongCredit Songbook semantics. The current target refines the association to TitleFormatSong to honor format-specific membership.
+
+RockCatalog was also rechecked: its Person/Artist membership and global PersonRole entities have no Song/Title catalog relationship and therefore do not provide a Songbook implementation. Its future intelligent-ingestion concepts remain deferred until after conventional CRUD is operational.
+
+### Architecture and delivery boundary
+
+The Songbook capability must follow the already owner-confirmed **Clean Architecture + Vertical Slices** rule. This task changed documentation only: no code, entity, EF mapping, migration, API endpoint, UI, CRUD or ingestion infrastructure was created.
+
+No Auth-Gateway contract or identity behavior changed. Auth-Gateway memory was consulted at blob `91cc660bc0328778c2229fcf61ad5d3e6f2a616a`; live `foundation/identity-architecture` remained `ea3e6c80eeb9a011cbe852404667917de5b9d030` and live `poc/openiddict-dotnet11` remained `1d302509c5e69659e1092ddd7f514bb27d3dec29` at the preflight recheck.
+
+### Exact branch/PR/CI closeout before this memory update
+
+- RockPedia `foundation/architecture` head before this memory update: `b1e5061a2acd7fbcee4db8b1034eed929cbf59a0`.
+- PR #4 remains Draft/open against `master`; merged=false.
+- Workflow #83 on earlier exact SHA `33f6630edd02b556f86f339af2c5a4269029b4bb` completed successfully. It does not validate the subsequent Songbook commits.
+- Workflow on exact SHA `b1e5061a2acd7fbcee4db8b1034eed929cbf59a0` was queued/in progress at closeout (run #47663556084); no pass is claimed.
+- RockPedia `master`/`main` remain at `59385ba709e2c174f0254b5de54997b30b2c2c23`; Copilot branches remain separate and unreconciled.
+
+
+### CI follow-up after Songbook memory sync
+
+The exact branch head immediately before this final memory reconciliation was `001a11404195d42f31f1f7d657e1461660e7deee`; PR #4 remained Draft/open against `master`. Workflow run #47663604843 was running on that exact SHA, with both `dotnet-build` and `docker-build` in progress. No pass is claimed for the Songbook commits. The earlier successful #83 remains scoped to SHA `33f6630edd02b556f86f339af2c5a4269029b4bb` only. Recheck CI for the resulting memory commit before treating validation as complete.
+
+
+### Line-up Songbook clarification — 2026-12-06
+
+The owner confirmed that Line-up must also have a Songbook query. Its membership is derived from canonical Songs in TitleFormats belonging to Titles explicitly associated with the Line-up. It must not be inferred from the union of member Persons' Songbooks, because Line-up membership does not establish participation in every Song. The explicit Title–Line-up association is required for both Line-up Discography and Line-up Songbook; cardinality and lifecycle remain open. This documentation-only change updates `docs/architecture/discography-and-songbook.md`, `docs/architecture/domain-model.md` and `docs/architecture/product-workflows.md`. No entity, schema, migration, endpoint, UI or implementation was created. Person Songbook's TitleCredit-vs-SongCredit inclusion rule remains unresolved.
+
+
+### Documentation update — Line-up Songbook — 2026-12-06
+
+Owner-confirmed: Line-up Songbook is part of the product alongside Artist Songbook and Person Songbook. It lists distinct canonical Songs found through the TitleFormats of Titles explicitly associated with the Line-up. It is not computed by unioning members' Person Songbooks. The same explicit Title–Line-up relationship supports Line-up Discography and Line-up Songbook; the association is required, while its relational cardinality, dates and lifecycle remain open. Person Songbook's TitleCredit-versus-SongCredit inclusion rule remains proposed pending owner confirmation.
+
+Updated on `foundation/architecture`:
+- `docs/architecture/discography-and-songbook.md`
+- `docs/architecture/domain-model.md`
+- `docs/architecture/product-workflows.md`
+- `PROJECT_MEMORY.md`
+
+Documentation only. No schema, entity, migration, API endpoint, UI, CRUD or intelligent-ingestion implementation was created. No Auth-Gateway contract or behavior changed, so no Auth-Gateway document or memory update was required. Legacy Rockpedia's TitleSong/Track distinction, RockLib-V1 Person, RockLibV2 Vertical Slice handler structure and RockCatalog's lack of discography/Songbook relationships were rechecked as reference context; no reference repository was modified.
+
+Final documentation correction: `docs/architecture/domain-model.md` was reflowed in commit `c351860ff3a6757157ab7835acbf5f95ff21f60d` to ensure the Line-up Songbook semantics are represented as normal Markdown list items. The immediately preceding exact-SHA PR workflow #95 for `b3e5e74f802f30564cd3c13eacf834f015f0cfc4` was queued; no successful CI result is claimed for this documentation update.
+
+
+## Title–Line-up relationship design proposal — 2026-12-06
+
+The owner asked to continue domain closure after confirming Line-up Songbook. The latest design recommendation refines the earlier broad Title–Line-up link so that multi-formation Titles do not incorrectly attribute every Song to every associated Line-up.
+
+**Recommended relational shape (not yet owner-approved or schema-approved):**
+- `TitleLineUp`: explicit many-to-many association between Title and LineUp. One Line-up can be associated with many Titles; one Title may span multiple Line-ups. This supports Line-up Discography even when a Title's tracklist is incomplete.
+- `TitleLineUpSong`: scopes a TitleLineUp to the specific `TitleFormatSong` rows attributed to that formation. Line-up Songbook traverses `TitleLineUp → TitleLineUpSong → TitleFormatSong → Song`.
+- A TitleLineUp row alone does not imply that every Song on the Title belongs to that formation. This avoids false attribution on Titles recorded across formation changes.
+- A Song may be attributed to more than one Line-up within a Title if the underlying catalog facts support it; no exclusivity is assumed.
+- The database must enforce that the TitleFormatSong referenced by TitleLineUpSong belongs to the same Title as its parent TitleLineUp, preferably through composite FK/key constraints. UI-only validation is insufficient.
+- A normal CRUD workflow may provide a bulk operation to associate all current TitleFormatSongs with a selected Line-up, followed by individual adjustments. This is ordinary CRUD, not the deferred intelligent-ingestion capability.
+- Neither relationship creates Person TitleCredits or SongCredits. LineUpMember remains distinct from work attribution.
+
+This is a refinement of the previous proposal that Line-up Songbook included all Songs in every Title associated with a Line-up. The product capability itself remains owner-confirmed; the many-to-many and explicit per-Song attribution shape is recommended and awaits owner confirmation. Exact fields, provenance, temporal semantics and lifecycle remain open. No schema, EF entity, migration, API, UI or implementation was created.
+
+### Reference-source recheck
+
+- Legacy Rockpedia `Title` has one ArtistId; `TitleSong` joins Title and Song; `Release` belongs to Title and combines ReleaseType with Format; `Track` joins Release and Song with edition-specific track number. This legacy implementation has no Line-up or formation-to-Song attribution model. RockPedia's current TitleFormatSong and proposed TitleLineUpSong are refinements, not direct copies.
+- RockCatalog's `Membership` is only a PersonId/ArtistId pair with CreatedAt; it has no formation periods or Title/Song associations. It does not resolve Title–Line-up cardinality or Song scope.
+- RockLib-V1's Person remains a basic biography model with no Line-up/work relationships. The prior RockLibNew/RockLibV2 review remains relevant to shared UI and Clean Architecture + Vertical Slices, but those projects do not provide a music-catalog formation attribution model.
+- Auth-Gateway memory was consulted at blob `91cc660bc0328778c2229fcf61ad5d3e6f2a616a`; live `foundation/identity-architecture` is `ea3e6c80eeb9a011cbe852404667917de5b9d030`, with Draft/open PR #1 against master. No identity/OIDC/BFF/session/logout contract was changed, so Auth-Gateway docs/memory were not modified.
+
+### Exact branch and validation state before this memory reconciliation
+
+- RockPedia `foundation/architecture` head before this memory update: `a1824e2ebc904f587e56f9a08ac148bec81d6699`.
+- PR #4 remains Draft/open against `master`; merged=false.
+- Workflow #47664773803 for exact SHA `a1824e2ebc904f587e56f9a08ac148bec81d6699` was in progress at recheck. Earlier exact-SHA runs for preceding commits were also in progress or completed; none validates a later memory commit. No CI pass is claimed for this update.
+- Auth-Gateway `foundation/identity-architecture` remains `ea3e6c80eeb9a011cbe852404667917de5b9d030`; PR #1 remains Draft/open against `master`.
+- No branches were merged, retargeted, rebased or deleted. No reference repository was modified.
+
+
+## Release identity and Track positioning proposal — 2026-12-06
+
+Continued domain closure after the Title–Line-up proposal. The current detailed model is docs/architecture/title-format-song-model.md; it refines earlier alternatives in docs/architecture/title-release-song-recording.md, which now carries a note identifying the newer format-specific model as the current V1 direction.
+
+**Recommended Release semantics:**
+- Release belongs to exactly one TitleFormat and inherits its Format; do not duplicate Format as an independent Release field.
+- One TitleFormat may have zero or many Releases. Multiple concrete editions (original, reissue, remaster, regional/expanded edition) are expected.
+- Release has stable internal identity. Do not impose uniqueness on TitleFormatId, TitleFormatId + Format or TitleId + Format.
+- Label, CatalogNumber, Country/Market, ReleaseDate, EditionDesignation and barcode are optional evidence fields; historical metadata may be incomplete.
+- There is no universal natural key. Use evidence-based duplicate detection and administrator review rather than an over-restrictive global unique constraint.
+- Release is a cataloged publication/edition, not a user's physical copy.
+
+**Recommended Track semantics:**
+- Track is one occurrence of TitleFormatSong on one concrete Release.
+- Required position: positive Sequence, unique within Release, to define deterministic total order.
+- Recommended printed/local position fields: DiscNumber (positive, default 1), optional Side (e.g. A/B), and positive TrackNumber (may restart per disc/side).
+- Enforce unique (ReleaseId, Sequence).
+- Also enforce printed position uniqueness: (ReleaseId, DiscNumber, TrackNumber) when Side is absent; (ReleaseId, DiscNumber, Side, TrackNumber) when Side is present. PostgreSQL NULL uniqueness behavior must be handled explicitly with filtered/partial indexes or equivalent normalized position keys.
+- The same TitleFormatSong may occur multiple times on a Release at different positions (e.g. reprise); uniqueness applies to position, not Song.
+- A Release may omit any TitleFormatSong; its Track rows are authoritative for that edition.
+- Persistence must enforce that Track.Release and Track.TitleFormatSong resolve to the same TitleFormat, using composite FK/key design or an equivalent database constraint.
+
+These are design recommendations; exact key/index syntax and owner confirmation remain for schema design. No entity, EF mapping, migration, endpoint, UI or CRUD implementation was created.
+
+### Reference lineage
+
+Legacy Rockpedia was rechecked live: its Release belongs to Title and combines ReleaseType + Format; Track joins Release + Song and stores an optional TrackNumber; TitleSong has a separate Title + Song relationship and stores a canonical track number. The redesign preserves the distinction between catalog membership and edition placement, while refining it to TitleFormatSong and a concrete Release identity. RockCatalog has no relevant Release/Track discography model. The older title-release-song-recording.md alternatives are now explicitly marked as superseded for current V1 by title-format-song-model.md.
+
+### Documentation and branch state
+
+Updated on foundation/architecture:
+- docs/architecture/title-format-song-model.md
+- docs/architecture/domain-model.md
+- docs/architecture/product-workflows.md
+- docs/architecture/title-release-song-recording.md (supersession note)
+- PROJECT_MEMORY.md
+
+RockPedia branch head before this memory update: d34915cc2b675b10a4657a212e55cdaa92f6444c. PR #4 remains Draft/open against master, merged=false. Workflow #47664947848 was in progress for exact SHA d34915cc2b675b10a4657a212e55cdaa92f6444c; no pass is claimed for this work or the following memory commit. Auth-Gateway identity architecture was rechecked and remains unchanged; no shared authentication contract was affected. No reference repository or other branch was modified.
+
+## Owner clarification — UI component and home dashboard standard (2026-12-06)
+
+The owner reinforced the RockPedia UI direction:
+- MudBlazor is the standard component library for the application UI.
+- The home page is a statistics Dashboard, not a static landing page.
+- The Dashboard must support expansion and filtering and be designed to accommodate additional indicators and supported filter dimensions over time.
+- Indicators should provide drill-down to the underlying catalog records; relevant filters/dimensions should be preserved during navigation.
+- Exact indicators, filter dimensions, expansion behavior, defaults and whether user preferences are persisted remain to be defined during UI/workflow design against the finalized domain and query capabilities.
+- Aggregations belong in server-side query/read models and database queries, not browser-side loading of the entire catalog.
+- Use Blazor/.NET and MudBlazor capabilities while respecting the existing no-custom-JavaScript-by-default/owner-approval policy.
+
+This is a UI/product direction only. It does not authorize implementation of dashboard components, API endpoints, query models, persistence, or CRUD before the relevant domain and architecture design gates are complete. Auth-Gateway is unaffected; no shared identity or consumer contract changed.
+
+At the time of recording, RockPedia `foundation/architecture` head was `0d0e26f472c9f44e2560bf4d6aa30af9b906a348`; PR #4 remained Draft/open against `master`. This update is branch-local and must not be described as integrated into the default branch.
+
+## Owner clarification — live Dashboard data (2026-12-06)
+
+The owner requires the home Dashboard to reflect relevant database updates live/near-real-time: once a catalog update is committed, connected Dashboard clients should update without manual page refresh or reliance on periodic polling. This applies to affected statistical indicators and chart breakdowns and complements the accepted expandable/filterable Dashboard and drill-down behavior.
+
+The owner cited SQL Server SqlTableDependency + SignalR as a conceptual example. RockPedia's accepted persistence target is PostgreSQL, so SqlTableDependency itself is not applicable. Recommended design direction (not implementation-approved): durable transactional change/outbox capture, PostgreSQL LISTEN/NOTIFY as a low-latency wake-up signal, server-side dispatch through SignalR, and targeted API aggregate re-queries by Blazor clients. SignalR messages should invalidate/identify affected metrics rather than be treated as authoritative aggregate snapshots. Initial connection/reconnection must reload current aggregates; batching/debouncing and duplicate handling are needed for bulk changes.
+
+Owner decision: updates made outside Rockpedia application write paths (including direct SQL, maintenance jobs and external database writers) should also trigger Dashboard refresh. PostgreSQL database triggers are the preferred future change-capture mechanism because they cover all database writers, not only application commands. Implementation is deliberately deferred to a later phase; do not create triggers, outbox tables, notification infrastructure, SignalR hubs, endpoints or UI during the current domain/CRUD foundation work. When that phase begins, define durable transactional capture, post-commit notification, batching/duplicate handling, retry/recovery, multi-instance coordination and authorization. This records a product/architecture direction only; no implementation or schema has been created. No Auth-Gateway contract or behavior is affected.
+
+
+## Rating domain proposal refinement — 2026-12-06
+
+Continued the domain-definition phase after the owner-confirmed studio-only V1 scope. Rechecked live GitHub branches and the cross-repository Auth-Gateway memory before proceeding. Auth-Gateway's current architecture remains a separate identity authority; this work does not alter OIDC, BFF, session, logout or consumer contracts, so no Auth-Gateway change is required.
+
+Focused legacy Rockpedia source reinspection confirmed:
+- `Rating` stores `ReleaseId`, `UserId`, integer `Score`, optional `Review`, and timestamps; its navigation targets concrete Release and User.
+- `UserCollection` also targets Release and carries legacy Format/Condition/Notes fields.
+- Legacy `Release` combines ReleaseType and Format and belongs to Title. These are source implementation facts, not binding decisions for the new model.
+
+The target rating recommendation is now consistently documented as **canonical Title-level** (not Release-level), with one current rating per `(ApplicationUserId, TitleId)`. Updating replaces the current score; deleting withdraws it. The score remains integer 1–5; no written review/comment in V1; user identity is derived server-side from validated `(iss, sub)`. Public aggregate read models should expose at least vote count and arithmetic average, computed from PostgreSQL current-rating rows. Whether arithmetic average is the ranking score, minimum-vote threshold, tie-break and cooldown/rate-limit policy remain open. This is still a **proposal**, not an owner-approved decision; no schema, EF entity, endpoint, UI or migration was created.
+
+Updated on `foundation/architecture`:
+- `docs/architecture/domain-model.md` — Rating relationship and diagram now show the proposed Title target.
+- `docs/architecture/product-workflows.md` — PD-01 is Proposed, with canonical Title recommendation and remaining ranking questions.
+- `docs/architecture/ratings-and-collection-proposal.md` — explicit recommended V1 behavior and aggregate read-model guidance.
+
+Commits: `5845f0d541962c6383f9949cacd80b7167f8b660`, `1ca59225f24b70be2465ae384f3674892459dd7c`, `49def0cdd0c3ce90e275f66bc358dbe56c82c7f1`. These commits are branch-only; PR #4 remains Draft/open and unmerged. No code or database changes were made.
+
+
+## Owner decision — canonical Title rating identity (2026-12-06)
+
+The owner explicitly approved the rating identity recommendation:
+
+- A Rating belongs to the canonical `Title`, not to a concrete `Release` or `Format`.
+- There is at most one current Rating for each `(ApplicationUserId, TitleId)`.
+- Different Formats and Release editions of the same Album, Single or EP therefore contribute to the same Title-level rating/ranking identity.
+- This approval resolves the target identity and cardinality only. It does **not** approve the remaining voting lifecycle, ranking formula, minimum-vote threshold, tie-break, cooldown/rate-limit policy or any optional edition context; those remain open/proposed as documented.
+- The existing legacy Rockpedia model targets `ReleaseId`; this is a deliberate product/domain refinement, not a claim that the legacy schema already supports Title-level ratings.
+- The existing product baseline still limits rating eligibility to Album, Single and EP unless deliberately expanded.
+
+Updated documentation on `foundation/architecture`:
+- `docs/architecture/domain-model.md`
+- `docs/architecture/product-workflows.md`
+- `docs/architecture/ratings-and-collection-proposal.md`
+
+Source recheck for this decision:
+- Legacy Rockpedia `master`: `Rating.cs` still has `ReleaseId`; `Release.cs` owns the Rating navigation. This confirms the source behavior being refined.
+- RockCatalog `master` remains at `d4fbf8b98e532498581caff42cda0a959439a5cd`; it has no relevant rating model and does not determine this decision.
+- Auth-Gateway `foundation/identity-architecture` live head was `79c64c89a89e6373f78a5bc1dbc21fbbfb667d2b`. This domain decision changes no shared identity/OIDC/BFF contract, so no Auth-Gateway documentation or memory update was required.
+
+No application code, entities, EF mappings, migrations, API contracts/endpoints, UI or rating persistence were implemented. No database/schema decision beyond the approved domain identity/cardinality is implied.
+
+At the start of this documentation update, RockPedia `foundation/architecture` was at `4650b0d8e76710323c86ba98c63a122e36e21946`; the sequential documentation commits advanced it through `db416a8`, `384bf4c`, `90940db`, `e8cdb4b` and `b272fc9`. PR [#4](https://github.com/marcosbrandi/RockPedia/pull/4) remains Draft/open against `master`. No push-triggered workflow run was reported for the pre-memory documentation head `4650b0d8e76710323c86ba98c63a122e36e21946`; no CI pass is claimed for these documentation commits.
+
+
+## Owner decision — optional musical genre tags (2026-12-06)
+
+The owner confirmed that each canonical `Title` may have optional musical-genre tags and may carry one or more tags simultaneously. Examples include Hard Rock, Classic Rock, Heavy Metal, Krautrock and Progressive Rock. The target recommendation is a controlled, administrator-maintained `Genre` catalog and explicit many-to-many `TitleGenre` association. Tags classify the canonical Title, not its individual Release or TitleFormat editions. The vocabulary may include genres, subgenres and common style labels; it should not be a compile-time enum, arbitrary free text, exclusive classification or mandatory field.
+
+The owner subsequently approved `SongGenre` as an independent optional many-to-many association to the controlled Genre catalog. Song tags do not inherit from Title tags and Title tags are not aggregated from Songs. The owner also approved both OR and AND for multi-Genre filters, with OR as the default. Artist-level tagging, hierarchy, aliases, full taxonomy and automatic classification remain open.
+
+Source lineage was rechecked against legacy Rockpedia `master` at `59385ba709e2c174f0254b5de54997b30b2c2c23`: `src/Rockpedia.Shared.Models/Enums/Genre.cs` (blob `96391dc70fce2d7dd1f233ab8c63ac2b6b8f86f6`) contains Rock, HeavyMetal, Punk, Alternative, Grunge, Progressive, Classic, Hard, Blues, Jazz and Other. The target design refines this coarse enum into a managed catalog. RockCatalog remains a people/calendar/research model without Title/Song genre relationships. The other owner-supplied reference branch heads were live-checked; no relevant genre implementation was identified in RockLib-V1, RockLibNew, RockLibV2 or AI-Gateway. Auth-Gateway memory and live branch were consulted; this does not change any shared identity/OIDC/BFF/session contract, so no Auth-Gateway update is required.
+
+Updated on `foundation/architecture` (documentation only):
+- `docs/architecture/genre-classification.md` — new detailed domain proposal.
+- `docs/architecture/domain-model.md` — Genre concept and Title/Song applicability.
+- `docs/architecture/domain-closure-proposal.md` — records Title as owner-confirmed and Song as open.
+- `docs/architecture/reference-project-assessment.md` — records legacy enum source lineage.
+- `README.md` — links the new domain document.
+
+No application code, EF entity, mapping, migration, API contract, endpoint, UI or intelligent-ingestion component was created. PR #4 remains Draft/open against `master`; no merge or deployment occurred. At task start the branch head was `f94988a3b6586697833eb71df8600b67906c00e6`; workflow #137 (run `47678877616`) had completed successfully on that exact prior SHA. The final documentation SHA and its own CI status must be verified before handoff.
+
+
+## Owner request — Genre-filtered queries and Dashboard Top 10 lists (2026-12-06)
+
+The owner requested catalog queries that can filter by Genre and/or ranking, and three distinct Top 10 lists on the home Dashboard: Artists, Titles and Songs. These are required product/query capabilities. They are composable: a query may filter by Genre without ranking, rank an unfiltered set, or combine selected Genre filters with a ranking metric. Dashboard lists must link to detail and drill-down while preserving selected filters and ranking context.
+
+Genre filter paths:
+- Title: direct through the owner-approved TitleGenre association.
+- Artist: contextual through matching Titles belonging to the Artist; return each Artist once.
+- Song direct classification: through owner-approved SongGenre.
+- Song contextual classification: through TitleFormatSong → Title → TitleGenre; this does not mean the Song itself has that Genre. Keep direct and contextual filter dimensions distinct.
+- Multi-Genre selection supports OR and AND, with OR as the default. The selected mode is preserved through query state, pagination and drill-down; distinct active classification dimensions combine with AND.
+
+Ranking boundaries:
+- Title and Song rankings use the owner-approved canonical Title/Song rating identities and 1–5 scores. The owner has approved arithmetic average of current assigned ratings as the ranking criterion for all three Top 10 lists. Every result must display both AverageScore and the exact VoteCount contributing to that average.
+- Title Top 10: arithmetic mean of current ratings for the canonical Title; VoteCount is its current Title-rating count.
+- Song Top 10: arithmetic mean of current ratings for the canonical Song; VoteCount is its current Song-rating count.
+- Artist Top 10: no direct Artist rating is approved or implied. Calculate a pooled arithmetic mean across all current Title-rating records on that Artist's eligible Titles (not an unweighted mean of per-Title averages). VoteCount is the total Title-rating records included. Unrated Titles contribute neither score nor count; Song ratings do not contribute. With a Genre filter, use only votes on matching Titles for both average and count; without one, use all eligible rated Titles for that Artist.
+- Minimum-vote eligibility, tie-breaking and display precision remain open. Rank using the unrounded arithmetic average; deterministic secondary ordering must be defined later. Never present an Artist aggregate as a direct Artist vote.
+- Server-side PostgreSQL aggregate/read-model queries are required; no full-catalog download to WebAssembly, persisted Top 10 table or ranking cache is recommended initially. Separate Artist/Title/Song Vertical Slices. Drill-down state should preserve Genre selections, OR/AND mode, ranking metric and sort context.
+- Dashboard live refresh continues to follow the previously recorded deferred PostgreSQL trigger/change-capture/SignalR direction.
+
+Rechecked reference repositories and source lineage:
+- Legacy Rockpedia master remains tree 59385ba709e2c174f0254b5de54997b30b2c2c23; Rating.cs blob ac814e597ebab53870dce90ac148b1e6d9797c9c rates Release (not canonical Title/Artist), and Artist.cs blob 742d6192b244279969d3f46bb47c2a3217772c7c has Artist → Titles only. The new ranking semantics deliberately refine the legacy model.
+- RockLib-V1 master tree dc92d1fd03206a682fc482a251f56b7a4822f2df has a legacy Dashboard page but no relevant Genre/rating domain implementation. RockLibNew master cccccbec3e6a325b3dd05259f8e934a5450e81a25, RockLibV2 main 8bb5cbe761bf97774e813548df4014ba49a3115b, AI-Gateway main b501f75a924e857982564e590e13c7a4aad9a9cb, and RockCatalog master d4fbf8b98e532498581caff42cda0a959439a5cd were live-checked; no applicable Genre/Artist ranking implementation was identified.
+- Auth-Gateway foundation/identity-architecture live head 6f85306a3f45b41ae93451595e97f00bec1f1c17 and memory blob 426977ab4b36cfee4f8d40b7c194365bbfb2f9ed were consulted. This product/query work does not alter shared identity/OIDC/BFF/session contracts; no Auth-Gateway update is required.
+
+Updated on foundation/architecture (documentation only):
+- docs/architecture/catalog-search-and-rankings.md — new detailed query, Genre filtering and Top 10 model.
+- docs/architecture/product-workflows.md — composable query/ranking capability and Dashboard Top 10 requirements.
+- docs/architecture/domain-model.md — query/ranking domain boundaries.
+- docs/architecture/genre-classification.md — Genre filter paths and contextual Song behavior.
+- docs/architecture/ratings-and-collection-proposal.md — owner-approved arithmetic-average rankings, mandatory vote counts and derived Artist aggregate.
+- README.md — link to the new document.
+
+No application code, EF entity, migration, endpoint, API contract, ranking persistence/cache or UI was implemented. Intelligent ingestion remains deferred until the conventional CRUD application is operational. PR #4 remains Draft/open against master; no merge/deployment occurred. At task start RockPedia foundation/architecture was db0fa684ea7b32c2c21980269f6acf689b8dc432, PR #4 head matched it, and workflow #139 was still in progress on that exact SHA. Final documentation SHA and CI must be checked before handoff.
+
+
+## Owner clarification — Top 10 rating criterion and vote count (2026-12-06)
+
+The owner confirmed that the Top 10 criterion for Artists, Titles and Songs is the arithmetic average of assigned ratings. Each result in all three Top 10 lists must display the number of votes contributing to the displayed average. The count must match the exact population used in the calculation and must respect active filters. Calculate ordering from the unrounded average; presentation precision is still open.
+
+Artist has no direct rating target. Its Top 10 score is derived as the pooled arithmetic average of current Title-rating records across the Artist's eligible Titles; VoteCount is the total contributing Title votes. Do not average Title averages equally, count unrated Titles, include Song votes or introduce ArtistRating. For Genre-filtered Artist rankings, include only votes on matching Titles in both average and count. Title and Song rankings average their own canonical current ratings independently. Minimum-vote thresholds and tie-break rules remain open.
+
+Updated documentation on `foundation/architecture` only: `docs/architecture/catalog-search-and-rankings.md`, `docs/architecture/ratings-and-collection-proposal.md`, and this memory. No code, schema, endpoint, UI, migration or ranking cache was implemented. Auth-Gateway identity contracts are unaffected.
+
+
+## Source and Evidence domain proposal (2026-12-06)
+
+Continued domain definition on `foundation/architecture`. Rechecked live Auth-Gateway memory/branch, RockPedia branch/PR/CI and relevant source projects before work. Auth-Gateway `foundation/identity-architecture` was at `d64c3d0525a5d95e89d655f1d2da98c59784baee`; latest Auth-Gateway memory blob `32ce8c300967c0091cb583ce075ed181a0af91fe` was consulted. This work changes no shared identity/OIDC/BFF/session contract; no Auth-Gateway update is required.
+
+### Reference findings rechecked
+
+- RockCatalog `master` remains at `d4fbf8b98e532498581caff42cda0a959439a5cd`.
+- `src/RockCatalog.Domain/Entities/Research.cs` blob `9c4cba25929d76f1577efdd08ebdf75cdc7e9afa` confirms ResearchSubject plus ResearchFinding(SubjectId, Kind, JSONB Payload, Status). It is a flexible research record, not a strongly typed FK to a canonical LineUpMember/TitleCredit/SongCredit.
+- RockCatalog research-result snapshots demonstrate recording source references, access dates, claim summaries, contradictory claims and explicit Needs Review outcomes. This is useful governance/evidence prior art, not an adopted canonical schema.
+- RockCatalog's PersonArtistMembership remains an atemporal PersonId/ArtistId pair without dates, role context or source FK; legacy Rockpedia has no structured provenance for historical memberships or musical credits. RockLib-V1 Person likewise has no provenance relationship.
+- No reference repository supplies a complete typed evidence model for RockPedia's formation/date/credit assertions. The proposal therefore preserves RockCatalog's traceability/conflict-handling principle while improving referential integrity.
+
+### Proposed Source/Evidence semantics (not owner-approved schema)
+
+- Separate reusable `Source` (bibliographic/publication/online reference identity) from `Evidence` (a specific claim/observation extracted from that Source).
+- Source may be physical or digital; URL is optional. Record useful metadata such as source type, title, author/publisher, publication date, access date, external identifier, archive reference and precise locator.
+- Evidence stores a concise claim/observation, optional short excerpt or faithful paraphrase, source locator, assessment (supports/contradicts/qualifies/cannot establish), editorial confidence/quality and review metadata. Do not default to retaining full copyrighted source text.
+- Attach Evidence to typed domain assertions, avoiding generic `EntityType + EntityId` polymorphic references. Candidate targets: LineUp, LineUpMember, TitleCredit and SongCredit through FK-backed evidence associations.
+- Evidence aspect must identify the exact fact it supports: formation existence/name/start/end; member participation/start/end/role; Title/Song credit participation/role/detail. A citation for membership does not prove exact joining/leaving dates; attach endpoint evidence separately.
+- Preserve contradictory evidence rather than overwrite it or choose by source count. Canonical values remain distinct from their evidence; conflicts are surfaced for editorial review. Source authority is contextual, not a universal ranking.
+- Recommended provenance minimum: evidence for LineUp existence, official membership and Title/Song credits; endpoint-specific evidence for each populated historical start/end date. Whether unverified facts may be published and the exact mandatory policy remain open.
+- No research agent, queue, proposal store, JSONB canonical finding, crawling or ingestion-specific implementation is introduced. Intelligent ingestion remains deferred until the conventional CRUD application is operational.
+
+### Documentation updated (documentation only)
+
+- `docs/architecture/source-evidence-model.md` — detailed proposal.
+- `docs/architecture/artist-membership-and-credits.md` — provenance attachment points and cross-reference.
+- `docs/architecture/domain-model.md` — Source/Evidence conceptual boundary.
+- `docs/architecture/domain-closure-proposal.md` — owner decisions still required.
+- `docs/architecture/reference-project-assessment.md` — RockCatalog and legacy evidence-model findings.
+- `README.md` — link to the proposal.
+- `PROJECT_MEMORY.md` — this handoff.
+
+No code, entity, EF mapping, migration, endpoint, CRUD screen or ingestion infrastructure was implemented. PR #4 remains Draft/open against `master`; no merge/deployment occurred. The exact final branch head and CI outcome must be verified before handoff.
+
+
+### Verification after community-report design (2026-12-06)
+
+- Branch `foundation/architecture` final verified HEAD at this handoff: `6ab14ca5af2ad45c534d195782878f964e886a83`; PR #4 remains Draft/open against `master`, head matches this SHA.
+- Workflow run `47684796370` was found for this exact SHA and remained `in_progress` at the last check. The .NET build job was restoring the API; the Docker job was building the API image. No passing CI result is claimed.
+- Added `docs/architecture/community-comments-and-catalog-reports.md` as a documentation-only relational design proposal and cross-linked it from product workflows, domain closure, ratings/collection, product concept and this memory.
+- Recommendations only: typed FK targets with CHECK constraints (rather than unconstrained polymorphic IDs), partial unique indexes for one active comment per author/target, distinct comment-report and catalog-information-report records, and FK-backed review history. These are not owner-approved schema choices and do not authorize implementation.
+- Auth-Gateway memory and live branch refs were rechecked; this work changes no identity/OIDC/BFF/session contract. No Auth-Gateway update is required.
+- Reference repositories were rechecked at their live refs; no reference repo was modified.
+- No code, entity, EF mapping, migration, endpoint, API contract, UI, notification or moderation infrastructure was created.
+
+## Consolidated relational model proposal — 2026-12-06
+
+A documentation-only PostgreSQL relational model recommendation was added at `docs/architecture/relational-model-proposal.md` and linked from `docs/architecture/domain-closure-proposal.md`.
+
+The proposal integrates the current owner-approved product/domain decisions across catalog, identity, membership, credits, Title/Format/Release/Track, genres, ratings, collections, public comments, reports, and Source/Evidence. It distinguishes owner-approved behavior from recommended relational structures and unresolved owner decisions. It specifies typed foreign keys, CHECK constraints, partial unique indexes, composite foreign keys for TitleFormat/TitleFormatSong/Release/Track integrity, candidate delete behavior, and query/indexing principles.
+
+Important refinements:
+- TitleFormatSong carries format-level Song membership; Track references both Release and TitleFormatSong through composite foreign keys so a Track cannot point to a Song outside the Release's TitleFormat.
+- TitleFormatSong is unique at Title + Song scope, preventing the same canonical Song from being assigned to two Formats of one Title.
+- Track owns concrete edition order; repeated occurrences of the same TitleFormatSong remain possible.
+- TitleRating and SongRating are separate typed tables; no ArtistRating.
+- CommunityComment uses typed Artist/Title/Song target FKs and author-deletion uniqueness separate from administrator moderation state.
+- CatalogInformationReport and CommentReport remain separate, with typed targets and append-only typed review histories recommended.
+- External identity is keyed by Issuer + Subject, not email; Rockpedia owns local profile and authorization.
+- Source/Evidence retains typed provenance links; no generic target IDs.
+- Recording/live/alternate-performance, intelligent ingestion infrastructure, dashboard event/outbox/trigger/SignalR implementation and physical-copy inventory remain excluded from this schema phase.
+
+The remaining owner decisions include whether Artist can receive work credits; exact CatalogInformationReport target coverage; CollectionEntry uniqueness; catalog retirement/merge semantics; and reusable partial-date scope. SongGenre and multi-Genre OR/AND semantics have since been explicitly approved. These remaining items are recommendations/open questions, not approved schema.
+
+Live reference recheck for this continuation:
+- Legacy Rockpedia: TitleSong SHA `5a71952f3ff5b9ac3fee9976bcbbfae989caa08f`; Release SHA `e208eac1a5ab4405e2f31db42671cbe337c3c4df`; Track SHA `3aab505b88734746bf7816f734832a41ef987ffa`; Rating SHA `ac814e597ebab53870dce90ac148b1e6d9797c9c`.
+- RockCatalog: Person SHA `a6eec2f8292240442d2ac94b518bc58517fdbd0a`; PersonArtistMembership SHA `f0b64dc7fe8e0a8eadf95f805a0979cbf25a1094`.
+- RockLib-V1 Person SHA `3d80ed55a02d3b6a1d93638d660bf6b7676cc49f`.
+These confirm the assessment's distinction between prior implementation and the new target model.
+
+Cross-repository impact: no Auth-Gateway identity/OIDC/BFF/session/token contract is changed. Auth-Gateway memory was consulted on `foundation/identity-architecture`; no Auth-Gateway write is required.
+
+Branch/PR/CI closeout at the time of this update:
+- RockPedia branch: `foundation/architecture`.
+- PR #4 remains Draft/open against `master`; no merge or deployment.
+- Previous exact-SHA workflow passed for `f80c71753b4835921fe783c08947f839bc87afcb` (build and Docker image build only).
+- The new relational proposal and subsequent documentation/memory commits have not yet been validated by CI. Recheck the exact final SHA before claiming validation.
+- No schema, EF entity, mapping, migration, endpoint, API contract or UI was created.
+
+## Relational model proposal — live GitHub closeout update
+
+The relational model proposal is present on this branch. Current head immediately before this memory update: `b6d4f8268bc7cb594a8bc0c70f1979a416481713`. PR #4 is still Draft/open against `master`.
+
+Workflow #47686197048 was observed for that exact SHA and was **in progress** at closeout; no pass is claimed. The preceding exact SHA `f80c71753b4835921fe783c08947f839bc87afcb` had a successful build + Docker image-build workflow. The relational document is documentation-only and does not change compiled code.
+
+No shared Auth-Gateway contract changed. No Auth-Gateway write, merge, deployment, schema or migration was performed.
+
+## Owner decision: one Artist per Title — 2026-12-06
+
+The owner explicitly confirmed: **a Title belongs to only one Artist**.
+
+This closes the multi-Artist Title ownership question. The relational model must use one required `Title.ArtistId` FK to Artist; do not create an ArtistTitle many-to-many association or multiple owning-Artist links in V1. A collaboration/compilation requiring a single catalog owner must be represented by one Artist identity for that Title under the current rule. This does not prevent People from receiving TitleCredit/SongCredit, nor does it alter Person/Artist identity or LineUp membership.
+
+Updated on `foundation/architecture`:
+- `docs/architecture/relational-model-proposal.md`: Artist/Person section and remaining owner decisions.
+- `docs/architecture/domain-closure-proposal.md`: domain closure statement.
+No Auth-Gateway identity/OIDC/BFF/session/token contract changes; no Auth-Gateway update required. No schema, entity, EF mapping or migration was created.
+
+
+## Owner decision: independent Song genre tagging — 2026-12-06
+
+The owner explicitly confirmed that canonical Songs may have optional Genre tags, independently of Title genre tags. Both `TitleGenre` and `SongGenre` are owner-approved V1 domain associations to the shared controlled `Genre` catalog. A Title or Song may have zero, one or multiple Genres.
+
+Domain/query rules:
+- TitleGenre and SongGenre are independent. Never copy Title tags to Songs or infer Title tags by aggregating Song tags.
+- A canonical Song retains one SongGenre classification across all Title, TitleFormat and Release appearances.
+- Song queries distinguish direct SongGenre filtering from contextual filtering through TitleFormatSong → Title → TitleGenre. The two meanings must not be merged into one ambiguous filter.
+- Artist-level Genre tags and Genre hierarchy/aliases remain open. Multi-Genre query semantics are owner-confirmed: support OR and AND, with OR as the default.
+- SongGenre classifies the canonical Song identity, not a distinct recording/performance. Revisit only if a future Recording/version model is approved.
+
+Reference lineage was rechecked: legacy Rockpedia's Genre enum is prior art but too coarse for the controlled catalog; RockCatalog and the RockLib/AI-Gateway references do not supply an applicable Title/Song genre-association model. No reference repository was modified.
+
+Documentation updated on `foundation/architecture`:
+- `docs/architecture/genre-classification.md`
+- `docs/architecture/catalog-search-and-rankings.md`
+- `docs/architecture/relational-model-proposal.md`
+- `docs/architecture/domain-model.md`
+- `docs/architecture/domain-closure-proposal.md`
+- This `PROJECT_MEMORY.md`
+
+This is domain/product approval only. No physical schema, EF entity/mapping, migration, API contract/endpoint, UI, ranking implementation or intelligent-ingestion component was created. No Auth-Gateway identity/OIDC/BFF/session/token contract changes; Auth-Gateway `PROJECT_MEMORY.md` and `foundation/identity-architecture` were consulted, and no Auth-Gateway update is required.
+
+Live closeout before this memory update:
+- RockPedia `foundation/architecture` head: `28b4d40f53b20a3d61d13b72f555159f4f4eec91`.
+- PR #4 remains Draft/open against `master`, with its head matching the branch.
+- No workflow run was returned for this exact SHA at the time of the check. Earlier workflow #173 (run `47687287711`) passed on the prior SHA `dd181a3a1642100cea4a55315160e20fbdd7b4a4`; that result does not validate the newer documentation commits.
+- No merge, deployment, schema or migration occurred.
+
+
+## Owner decision: Genre multi-select query semantics — 2026-12-06
+
+The owner approved both OR and AND semantics for selecting multiple Genres, with OR as the default.
+
+- OR matches a record with at least one selected Genre; AND requires every selected Genre.
+- One selected Genre makes both modes equivalent; no selected Genre applies no Genre predicate.
+- The selected mode is explicit query/navigation state and must survive pagination and drill-down.
+- The mode applies within each classification dimension. Distinct active dimensions combine with AND (for example, direct SongGenre plus contextual TitleGenre), while each dimension has its own OR/AND selection mode.
+- Direct SongGenre and contextual TitleGenre filters remain distinct and must not be merged into one ambiguous Genre filter.
+
+The decision updates docs/architecture/catalog-search-and-rankings.md, docs/architecture/genre-classification.md, docs/architecture/relational-model-proposal.md, docs/architecture/domain-model.md and docs/architecture/domain-closure-proposal.md. This is product/query approval only; no schema, API, UI or implementation is authorized by it.
+
+Reference projects were rechecked live: legacy Rockpedia tree 59385ba709e2c174f0254b5de54997b30b2c2c23 contains the old Genre enum; RockCatalog tree d4fbf8b98e532498581caff42cda0a959439a5cd has search services but no applicable Title/Song Genre classification or OR/AND semantics; RockLib-V1 dc92d1fd03206a682fc482a251f56b7a4822f2df, RockLibNew cccccbec3e6a325b3dd05259f8e934a5450e81a25, and RockLibV2 8bb5cbe761bf97774e813548df4014ba49a3115b contain no relevant Genre classification implementation. Reference repositories were not modified.
+
+No Auth-Gateway contract change is involved. Auth-Gateway PROJECT_MEMORY.md and foundation/identity-architecture were rechecked; no Auth-Gateway update is required.
+
+Branch-local closeout before this memory update:
+- RockPedia branch: foundation/architecture.
+- Prior branch head before this work: bc71f3bf48cf53b9cb3fe5e1d1c60118363abc05.
+- PR #4 remains Draft/open against master; no merge.
+- No workflow run was returned for the prior exact head. The current documentation changes likewise require exact-SHA CI evidence; do not reuse earlier passing workflow results as validation.
+- No schema, migration, API, UI, ranking implementation or ingestion component was created.
+
+
+Final verification for Genre multi-select decision:
+- RockPedia `foundation/architecture` head immediately before this memory closeout: `48d47c64d8020cc851472469b27ebb2b41139f26`.
+- PR #4 remains Draft/open against `master`, and its head matched that SHA.
+- No GitHub workflow run was returned for that exact SHA. Documentation consistency was checked by re-fetching the changed files; CI remains unverified for this head.
+- The domain-closure Genre section title was reconciled to show both Title and Song tagging as confirmed. `docs/architecture/catalog-search-and-rankings.md` status now records OR/AND as approved with OR default.
+
+
+## Owner clarification — configurable ranking thresholds and Top 10 preview (2026-12-06)
+
+The owner approved a configurable minimum-vote policy for all three Top 10 rankings, based on both:
+- Number of registered RockPedia users.
+- Global number of current ratings across canonical Titles and Songs.
+
+Administrators will manage ordered threshold tiers in **Administration → Settings → Rankings**. Each tier has minimum registered users, minimum global current votes and the resulting minimum VoteCount per item; both community thresholds must be met. Exact tier values/defaults remain open. Global votes count current Title and Song Rating records once each, not vote-history events, comments, reports or collection entries. The denominator is the RockPedia-local registered-user population, not all Auth-Gateway identities.
+
+The same Settings page must preview the Artist, Title and Song Top 10 results using unsaved edits. Preview must reuse the same server-side ranking query logic as public rankings, show AverageScore and exact VoteCount, explain effective thresholds and excluded-item counts, compare saved/current versus proposed results (entries, exits and position changes), and never persist until explicit Save Settings. If fewer than ten items qualify, do not relax the threshold to fill the list. Artist VoteCount remains pooled current Title votes after active filters; Song votes are excluded.
+
+Exact tier values and tie-break policy remain open. Documentation-only update on `foundation/architecture`; no Settings entity, schema, migration, API, ranking implementation or UI created. Auth-Gateway identity/OIDC/BFF/session contracts are unchanged; no Auth-Gateway update is required.
+
+
+## Documentation closeout — ranking thresholds and preview (2026-12-06)
+
+Live closeout snapshot before this memory entry: RockPedia `foundation/architecture` at `dd98798f84d138cad6753d9b927c2743b12a2348`; PR #4 remains Draft/open against `master`, with its head matching the branch. No pull-request workflow run was returned for that exact SHA, so CI is unverified. The five ranking/workflow/memory documents were re-fetched after updates and contain the new requirements. Reference repositories were rechecked as part of the task; none was modified. Auth-Gateway `foundation/identity-architecture` and its `PROJECT_MEMORY.md` were consulted; no shared identity/OIDC/BFF/session contract is affected, so no Auth-Gateway write is required.
+
+This work is documentation/product definition only. No application code, Settings entity, database schema/migration, API, ranking query implementation, UI or deployment was created. PR #4 was not merged or retargeted.
+
+
+## Owner clarification — deterministic Top 10 tie-break order (2026-12-06)
+
+The owner approved a common deterministic tie-break sequence for Artist, Title and Song rankings:
+1. Full unrounded arithmetic AverageScore descending.
+2. VoteCount descending for exact average ties (evidence/confidence preference only; does not modify the average).
+3. Canonical display name ascending, case-insensitive.
+4. Stable unique identifier ascending as final deterministic tie-break.
+
+Use exactly the same ordering for public rankings and the unsaved Rankings Settings preview, including comparisons and pagination. PostgreSQL collation/comparison mechanics remain to be selected and verified during query design. The configurable threshold policy and preview are already owner-approved; exact initial tier values remain open. Documentation-only change on `foundation/architecture`; no implementation/schema/API/UI created.
+
+
+## Documentation closeout — approved ranking tie-break (2026-12-06)
+
+Latest verified pre-closeout snapshot: RockPedia `foundation/architecture` HEAD `694b21ca83dfa32cb74f25bb9696f0734db1d4f5`; PR #4 is open, Draft=true, base `master`, head `foundation/architecture` (matching the branch). Exact-SHA pull-request workflow runs returned: 1. CI therefore remains unverified for this SHA. The five ranking/workflow/memory documents were re-fetched after their updates and include the approved tie-break order. Auth-Gateway `foundation/identity-architecture` and its project memory were consulted; no shared identity/OIDC/BFF/session contract changes, so no Auth-Gateway update is required.
+
+The owner-approved ranking order is unrounded AverageScore DESC, VoteCount DESC, case-insensitive canonical display name ASC, then stable unique ID ASC. The earlier owner-approved configurable threshold policy and unsaved Top 10 preview remain as recorded; initial threshold tier values have since been approved. Documentation only: no application code, schema, migration, endpoint, ranking implementation or UI was created. No merge, PR retargeting or deployment occurred.
+
+
+## Owner approval — explanatory guidance for Rankings Settings (2026-12-06)
+
+The owner approved permanent explanatory guidance on **Administration → Settings → Rankings**. The page must explain:
+- The purpose of minimum participation thresholds and the two independent global indicators: RockPedia-local registered users and global current ratings across canonical Titles and Songs.
+- What counts as a current vote (one current Rating record; edits do not add votes) and what is excluded (rating-history events, comments, reports and collection entries).
+- The three values in each ordered tier: minimum registered users, minimum global current votes, and minimum contributing VoteCount per item.
+- Both community thresholds must be met; the highest qualifying tier applies. The page should guide Administrators to configure progressively increasing tiers.
+- Item-specific VoteCount semantics: Title's own current ratings; Song's own current ratings; Artist's pooled current Title-rating records across eligible Titles, excluding Song votes and applying active filters before calculating both average and count.
+- Arithmetic-average ranking, exclusion below the active per-item threshold, and the rule that fewer than ten results are shown rather than lowering the threshold.
+- Preview semantics: same server-side ranking rules as public results; effective tier/threshold, AverageScore, VoteCount, insufficient-vote exclusions, saved-versus-proposed additions/removals/position changes; read-only until explicit Save Settings.
+
+The approved explanatory copy and administrator workflow were added to:
+- `docs/architecture/catalog-search-and-rankings.md`
+- `docs/architecture/product-workflows.md`
+
+This approval concerns the page guidance and workflow explanation only. The initial numerical tier values were subsequently approved by the owner; see the owner decision recorded below. The existing tie-break sequence remains owner-approved. Documentation only: no Settings entity, schema, migration, endpoint, ranking implementation, UI or deployment was created. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; no Auth-Gateway update is required.
+
+Reference repositories were rechecked at live refs during this continuation (RockLib-V1 `dc92d1fd03206a682fc482a251f56b7a4822f2df`, RockLibNew `ccccbec3e6a325b3dd05259f8e934a5450e81a25`, RockLibV2 `8bb5cbe761bf97774e813548df4014ba49a3115b`, legacy Rockpedia `59385ba709e2c174f0254b5de54997b30b2c2c23`, RockCatalog `d4fbf8b98e532498581caff42cda0a959439a5cd`, AI-Gateway `b501f75a924e857982564e590e13c7a4aad9a9cb`). No reference repository was modified. Auth-Gateway `PROJECT_MEMORY.md` and `foundation/identity-architecture` were also consulted; no shared contract impact was found.
+
+
+
+## Owner approval — initial ranking threshold tier values (2026-12-06)
+
+The owner approved the previously proposed initial tier defaults for all three Top 10 rankings:
+
+| Tier | Minimum registered RockPedia users | Minimum global current Title + Song votes | Minimum contributing votes per ranked item |
+|---|---:|---:|---:|
+| 1 — Initial | 0 | 0 | 1 |
+| 2 | 50 | 100 | 2 |
+| 3 | 200 | 500 | 3 |
+| 4 | 500 | 1,500 | 5 |
+| 5 | 1,000 | 5,000 | 10 |
+
+Both community thresholds must be met; the highest qualifying tier applies. The per-item minimum is evaluated against the exact votes contributing to each ranking average: own current Title votes for a Title, own current Song votes for a Song, and pooled current Title votes across eligible Titles for an Artist after active filters. Artist ranking excludes Song votes. If fewer than ten items qualify, show fewer than ten rather than relaxing the threshold.
+
+These are initial configurable defaults, not fixed limits. Administrators may edit the tiers in **Administration → Settings → Rankings**. The explanatory page guidance and unsaved Top 10 preview were separately approved. The preview must use the same server-side logic as public rankings and remains read-only until explicit Save Settings.
+
+Documentation updated on `foundation/architecture`:
+- `docs/architecture/catalog-search-and-rankings.md` — approved values and worked tier-selection example.
+- `docs/architecture/product-workflows.md` — approved defaults reflected in the Administrator workflow.
+- `docs/architecture/domain-closure-proposal.md` — formal owner decision.
+- This `PROJECT_MEMORY.md` — project handoff.
+
+This closes the initial threshold-default decision, but does not authorize implementation. No Settings entity, schema, migration, endpoint, ranking implementation, UI or deployment was created. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; Auth-Gateway memory and architecture branch were consulted, and no Auth-Gateway update is required.
+
+Reference repositories were rechecked live during this continuation: RockLib-V1 `dc92d1fd03206a682fc482a251f56b7a4822f2df`; RockLibNew `ccccbec3e6a325b3dd05259f8e934a5450e81a25`; RockLibV2 `8bb5cbe761bf97774e813548df4014ba49a3115b`; legacy Rockpedia `59385ba709e2c174f0254b5de54997b30b2c2c23`; RockCatalog `d4fbf8b98e532498581caff42cda0a959439a5cd`; AI-Gateway `b501f75a924e857982564e590e13c7a4aad9a9cb`. No reference repository was modified.
+
+
+
+## Owner approval — Line-up and membership temporal semantics (2026-12-06)
+
+The owner approved the temporal model documented in `docs/architecture/artist-membership-and-credits.md` and formalized in `docs/architecture/domain-closure-proposal.md` (PC-04):
+- `LineUp.StartDate/EndDate` describe the known period of one historical formation occurrence.
+- `LineUpMember.StartDate/EndDate` independently describe the known period of one Person's membership in that occurrence. A member may join after formation start or leave before formation end.
+- Each endpoint is independently optional. Missing values mean unknown, not current/open-ended, and must not be inferred from LineUp dates.
+- Official roster changes create a new LineUp occurrence. A later return, even with the same roster, is a new occurrence. A Person occurs at most once per LineUp occurrence.
+- Preserve partial date precision (year, year/month, full date); never invent missing components. Ambiguous chronology is flagged for review.
+
+This is a product/domain decision only. It does not authorize EF entities/mappings, schema, migrations, API or UI. Title–Line-up attribution, initial Role vocabulary/applicability, detailed Person biography and Source/Evidence policy remain open. No shared Auth-Gateway identity/OIDC/BFF/session contract is affected, so no Auth-Gateway change is required.
+
+
+## Owner decision — optional single Line-up per Title and curated studio catalog (2026-12-06)
+
+The owner rejected the proposed many-to-many `TitleLineUp` plus per-Song `TitleLineUpSong` model as unnecessary complexity. The approved domain rule is:
+- A Title may belong to zero or one Line-up; a Line-up may have zero or many Titles.
+- If a Title has a Line-up, it must be a Line-up of the Title's primary Artist.
+- All canonical Songs belonging to that Title contribute to the Line-up Songbook; there is no per-Song Line-up attribution.
+- A Title without a Line-up is valid and remains part of the Artist Songbook.
+- Selecting a Line-up as a creation template is not itself a persisted historical association; an Administrator confirms the optional association.
+- This relationship does not create Person TitleCredits or SongCredits.
+
+The owner also clarified that the intended catalog is a curated studio-work catalog to complete an Artist's studio Songbook meaningfully, not an exhaustive inventory of every commercial title/edition. Album, Single, EP and supported studio TitleTypes remain in scope, but inclusion is selective. Exact compilation/Greatest Hits criteria remain open; do not add them solely for exhaustive release coverage, but consider them if they contribute relevant studio-song coverage otherwise missing.
+
+This supersedes the earlier proposed many-to-many/per-Song Title–Line-up design. Domain semantics only: no persistence schema, EF mapping, migration, endpoint, API or UI was authorized. No shared Auth-Gateway identity/OIDC/BFF/session contract is affected; no Auth-Gateway update is required.
+
+## Owner approval — contextual Role vocabulary (2026-12-06)
+
+The owner approved one reusable Role definition catalog with explicit applicability by context. Initial values:
+
+- LineUpMemberRole: Vocals, Guitar, Bass, Drums, Keyboards, Percussion.
+- TitleCredit: Producer, Co-producer, Arranger, Recording Engineer, Mixing Engineer, Mastering Engineer, Vocals, Guitar, Bass, Drums, Keyboards.
+- SongCredit: Vocals, Backing Vocals, Guitar, Bass, Drums, Keyboards, Percussion, Composer, Lyricist, Arranger.
+
+This is a starter vocabulary, not an exhaustive/closed list. Roles may be reused across contexts only where explicitly allowed; invalid combinations must be rejected (e.g. Producer is not valid for LineUpMemberRole). Roles remain contextual to membership/credit, never permanent Person attributes. Do not create separate Role catalogs per context or a generic rules engine. The exact Role-to-context persistence representation remains a later schema/application design detail.
+
+Reference comparison: RockCatalog PersonRole (master, blob 6c2effd023026aede4809b846fa11dd7076e7809) attaches RoleKey/DisplayName/Instrument/Notes globally to Person. RockPedia deliberately does not copy that scope; its Roles are contextual. RockCatalog membership (master, blob f0b64dc7fe8e0a8eadf95f805a0979cbf25a1094) remains atemporal and does not change the already approved RockPedia LineUp/LineUpMember temporal model.
+
+This is a domain decision only. No EF entities/mappings, schema, seed data, migration, endpoint, API or UI was authorized. No shared Auth-Gateway identity/OIDC/BFF/session contract is affected; no Auth-Gateway update is required.
+
+## Owner approval — Person Songbook eligibility (2026-12-06)
+
+The owner confirmed the Person Songbook rule:
+- Person Songbook includes a canonical Song only when that Person has an explicit `SongCredit` for the Song.
+- `TitleCredit` alone does not imply participation in every Song on that Title.
+- Person Discography remains broader: a Title appears when the Person has either a `TitleCredit` or at least one `SongCredit`.
+
+This distinguishes general participation in a Title from documented song-specific participation. It closes the domain/query semantics only; no schema, EF mappings, migrations, endpoint, query implementation or UI was authorized. No shared Auth-Gateway identity/OIDC/BFF/session contract is affected; no Auth-Gateway update is required.
+
+Reference comparison revalidated: RockCatalog's `PersonRole` (`master`, blob `6c2effd023026aede4809b846fa11dd7076e7809`) is a global Person attribute and does not implement RockPedia's Title/Song credit semantics. Its membership entity (`master`, blob `f0b64dc7fe8e0a8eadf95f805a0979cbf25a1094`) is also simpler and atemporal. Legacy Rockpedia has no TitleCredit/SongCredit model at the inspected master ref; no implementation was copied from it.
+
+
+## Owner decision — optional manual references and future Agent provenance (2026-12-06)
+
+The owner clarified how bibliographic references and Evidence should be populated:
+- Manual catalog CRUD must not require Sources or Evidence. Administrators may create or edit facts first and add references later.
+- References remain optional on Artist, Person, Title and Song records; when present, they are displayed in a dedicated References tab/list.
+- Future intelligent catalog ingestion should research and populate Source and claim-specific Evidence records alongside the proposed factual data.
+- Agent-produced data and references remain a reviewable proposal. Explicit Administrator approval is required before canonical records or their references are promoted; the Agent must not write canonical records directly.
+- The intelligent-ingestion phase remains deferred until the domain, database, UI and conventional CRUD application are complete and operational. This decision does not authorize Agent infrastructure or ingestion implementation now.
+- Keep Source (reusable bibliographic resource) distinct from Evidence (specific claim/observation and its relation to a typed catalog assertion). Entity-level References lists do not replace assertion-specific Evidence.
+
+## Owner decision — tabbed catalog detail pages and linked relationships (2026-12-06)
+
+The owner defined the following detail-page information architecture:
+- Artist: Info; Line-up; People / Roles; Titles (filter/sort); Songbook (filter/sort); References.
+- Person: Info; Artists; Titles (Person Discography); Songbook; References.
+- Title: Info; Songs; optional Line-up; Credits; Releases / Formats; References.
+- Song: Info; Titles where it appears; Credits; References.
+- Info is the primary CRUD form. Shared catalog CRUD remains Administrator-only; other users browse/read.
+- Artist/Person/Title canonical names shown as foreign-key relationships or related records on other pages must link to their own detail pages. Apply consistently across lists, tables, credits, memberships, search results and drill-downs; canonical Song links should follow the same navigation principle.
+- Titles and Songbooks on Artist/Person pages support filtering and sorting, with server-side pagination/querying rather than full-catalog browser loading.
+- Optional relationship tabs may be hidden when inapplicable or shown with a consistent empty state; exact visual treatment remains a UI design detail.
+
+Documentation-only decision recorded in:
+- docs/architecture/source-evidence-model.md
+- docs/architecture/product-workflows.md
+- This PROJECT_MEMORY.md
+
+No EF entities, mappings, schema, migrations, API contracts/endpoints, UI components or intelligent-ingestion infrastructure were created. This does not affect Auth-Gateway identity/OIDC/BFF/session contracts; Auth-Gateway memory was consulted and no update is required.
+
+## Owner decision — role-based visibility of entity detail tabs (2026-12-06)
+
+The owner clarified tab visibility for Artist, Person, Title and Song detail pages:
+- Ordinary users see a relationship/content tab only when it contains information to browse. Empty tabs are hidden from ordinary users; the primary Info tab remains visible.
+- Administrators always see every tab defined for the entity, including empty/optional relationships, because each tab is an entry point to permitted catalog CRUD. Empty administrative tabs provide the relevant create action or empty-state guidance.
+- Applies consistently to Line-ups, People / Roles, Titles, Songbooks, Artists, Songs, Credits, Releases / Formats and References, as applicable to each entity.
+- Hiding an empty tab for ordinary users is presentation-only and does not alter authorization or data semantics.
+
+Documented in `docs/architecture/product-workflows.md` on `foundation/architecture`. This is a product/UI behavior decision only; no UI implementation, route, API contract, schema or persistence change was authorized. It does not affect Auth-Gateway identity/OIDC/BFF/session contracts; Auth-Gateway memory was consulted and no update is required.
+
+
+## Owner decision — expandable entity list previews and full detail navigation (2026-12-06)
+
+For the Artist, Person, Title and Song list views, the owner approved combining inline row expansion with dedicated entity detail pages:
+- An explicit expand/details control reveals a compact, read-only preview of relevant primary Info fields without leaving the list.
+- Selecting the row or canonical entity name opens the dedicated full detail page inside the shared application layout, with the entity's own tabs and role-appropriate actions.
+- Expansion and row navigation must be distinct actions; the expand control must not trigger navigation.
+- The expanded preview is not an editing surface and does not replace the complete Info tab. Administrator catalog CRUD remains on the full detail page; ordinary users see the same preview without admin actions.
+- Search, filters, sorting and pagination remain in the list while a row is expanded. Expansion is presentation-only.
+- Use a MudBlazor table/data-grid expansion pattern where suitable; confirm exact component API and responsive behavior during UI implementation. A modal is not the primary entity-detail surface.
+
+Documented in `docs/architecture/product-workflows.md` on `foundation/architecture`. Product/UI behavior only: no component, route, API, schema, persistence or CRUD implementation was authorized. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; its memory was consulted and no update is required. Reference review: RockLibNew and RockLibV2 layouts/navigation are basic scaffolds rather than reusable patterns; RockCatalog has a separate list/detail example but does not establish this interaction. The owner-approved RockPedia interaction takes precedence.
+
+
+## Owner decision — global expandable-list interaction standard (2026-12-06)
+
+The owner extended the previously approved Artist/Person/Title/Song list behavior into a default interaction standard for **all record lists throughout the RockPedia application**, including top-level catalog lists, related-record lists inside detail tabs, administrative lists and other user-facing record-list views wherever row expansion is meaningful:
+- At most one row may be expanded at a time within each list instance; expanding another collapses the prior row.
+- An explicit expand/details control displays a compact, context-appropriate, read-only summary of the record's primary information. The fields vary by list/record type, while the interaction remains consistent.
+- Selecting the record row or canonical name opens its dedicated detail page when one exists. Lists of records without a dedicated detail page follow their explicitly defined row action instead.
+- Expansion is a separate action and must not trigger row navigation or other row actions.
+- The preview is not an editing surface and does not grant extra permissions. Role-appropriate CRUD remains in the full page or authorized workflow.
+- Expansion is presentation-only and preserves search, filters, sorting, pagination and other list state wherever supported.
+- Expanded content stays compact, does not load the full related catalog, and must work on narrow screens.
+- Use a suitable MudBlazor table/data-grid expansion pattern. Any technically or semantically inapplicable list requires a consistent, documented exception. A modal is not the primary detail surface.
+
+The previous entity-specific section in `docs/architecture/product-workflows.md` has been generalized into `### Global list interaction standard`. This is a product/UI behavior decision only. No component, route, API, schema, persistence or CRUD implementation was authorized. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; both repository memories were consulted and no Auth-Gateway update is required. Reference-project review was refreshed: RockLibNew and RockLibV2 contain layout/navigation and list examples/scaffolds, RockCatalog contains list/detail patterns for its own domain, legacy Rockpedia contains older catalog lists, and AI-Gateway remains an infrastructure reference; none overrides the current owner-approved global interaction standard.
+
+
+## Owner decision — optional Tag Box controls for multi-select filters (2026-12-06)
+
+The owner approved using a Tag Box / multi-select control for selected filter fields where choosing multiple values is meaningful and supported by that field's domain/query semantics. This is an optional filter presentation pattern, not a requirement for every field and not a change to field cardinality or relationships.
+- Selected values appear as removable tags/chips.
+- The user can search available options, select multiple values without the popup closing after each selection, and clear all selections.
+- The control's options and multiplicity must reflect the actual field/query contract; do not make a single-valued attribute appear multi-valued.
+- Filtering remains server-side. Preserve selections, filter mode, sorting and pagination context through navigation and drill-down.
+- Multiple-selection combination semantics are defined per field according to its meaning. Existing Genre semantics remain: OR default, AND as an explicit alternative. Do not generalize Genre's OR/AND behavior to every other field without a separate decision.
+- Prefer a suitable MudBlazor multi-selection/tag presentation and verify exact component/responsive behavior during UI implementation; no custom JavaScript is implied.
+
+Recorded in `docs/architecture/product-workflows.md` on `foundation/architecture`. The existing `docs/architecture/catalog-search-and-rankings.md` already defines Genre multi-select OR/AND semantics. This is a UI/filter behavior decision only: no implementation, API contract, schema, persistence or authorization change was authorized. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; no Auth-Gateway memory update is required. Reference review: RockLibV2 and RockCatalog list examples do not establish this specific multi-select interaction; the owner-approved RockPedia standard takes precedence.
+
+## Owner decision — global search experience (2026-12-06)
+
+The owner approved the global search experience documented in `docs/architecture/product-workflows.md`:
+
+- A compact global search field is available in the application top bar across application pages.
+- Home has a top-level `Search` tab alongside `Home`, `Artist`, `Person`, `Title` and `Song`; these main tabs are above the tabs inside entity detail pages.
+- Submitting a query from the top bar navigates to the Home-level Search tab and shows its results; this is not a modal or separate standalone page.
+- Search covers canonical names for Artist, Person, Title and Song. Artist and Person searches also match their approved aliases and resolve to the existing canonical identity. Alias support is not implied for Title or Song.
+- Results are grouped by Artist, Person, Title and Song, identify each entity type, show a count for each group, and support filtering by entity type.
+- Results follow the global expandable-list standard: explicit compact read-only preview expansion is separate from selecting the canonical record/name to open its dedicated detail page.
+- Use server-side search and pagination. Preserve the query while navigating between results and returning to Search.
+
+This is a product/navigation decision only. It does not authorize a specific search algorithm, database/index design, alias persistence model, API contract, route/component implementation or UI implementation. Existing role-based authorization remains unchanged; search does not grant catalog-edit permissions to ordinary users.
+
+The decision is documented on `foundation/architecture` in `docs/architecture/product-workflows.md`. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; its current `PROJECT_MEMORY.md` was consulted and no Auth-Gateway update is required. Reference-project context was checked against the existing assessment: RockLibNew/RockLibV2 navigation examples are scaffolds rather than a governing global-search pattern; the current owner-approved RockPedia workflow takes precedence. No reference repository was modified.
+
+
+## Owner decision — anonymous access and Auth-Gateway BFF from project start (2026-12-06)
+
+- Visitor is anonymous: no local account/profile/role is created for public browsing. Visitor access is read-only.
+- Authenticated ordinary users and Administrators use Auth-Gateway identity through a RockPedia-owned confidential BFF selected as the initial browser integration; no temporary public Blazor WASM OIDC client or parallel local password system.
+- Blazor WebAssembly receives no OAuth tokens. The BFF retains server-side token custody and establishes the RockPedia browser session. RockPedia maps validated `(iss, sub)` to its local ApplicationUser and owns local roles, permissions and user data.
+- The common MudBlazor application shell is shared. Admin sees applicable catalog CRUD/admin actions; User sees only ordinary-user actions (ratings, comments, personal collection and catalog-information reports); anonymous Visitor sees no write actions.
+- The MudBlazor template's upper-right user-administration icon is the admin-only entry point to user administration; it is distinct from Sign in/Register.
+- RockPedia provides Sign in and Register entry actions through the BFF/Auth-Gateway hosted flow. Public self-registration vs invitation/approval remains open and must be configured per RockPedia OIDC client; a Register entry point does not itself approve public registration.
+- Auth-Gateway's BFF public package/API and some protocol/session details remain Proposed. BFF architecture is selected for RockPedia, but package/API integration, real-browser Blazor, cookies/CSRF, client registration and end-to-end validation remain implementation gates.
+
+Documented on `foundation/architecture` in `docs/architecture/auth-gateway-integration-contract.md`, `docs/architecture/local-user-lifecycle.md` and `docs/architecture/product-workflows.md`. No code, schema, migration, package installation, OIDC client registration, endpoint or UI implementation was authorized. Auth-Gateway project memory was updated with the consumer-side selection; its package/API proposals remain unchanged.
+
+
+## Owner-approved Auth-Gateway / BFF integration decision — 2026-12-06
+
+The owner selected the RockPedia-owned server-side BFF as the required browser authentication architecture from the beginning. This is an accepted RockPedia integration-pattern decision, not merely a recommendation. Blazor WebAssembly must not hold access/refresh/ID tokens or act as a public OIDC client. The RockPedia server/API host is the initial preferred BFF location; final topology and composition remain to be validated.
+
+- Auth-Gateway remains central identity/authentication authority and OIDC issuer.
+- RockPedia owns its local user profile, roles, permissions, business authorization and consumer BFF session.
+- Local identity resolution uses the validated exact `(iss, sub)` pair; email is not an identity key and does not trigger automatic linking.
+- Auth-Gateway-hosted login is the intended credential/provider experience. RockPedia may expose sign-in/registration entry points through its BFF, but does not implement local-password authentication.
+- Anonymous Visitor is not a persisted local user or role. Anonymous browsing is allowed; ratings, comments, personal collections and catalog-correction reports require an authenticated registered user.
+- The MudBlazor upper-right user-administration icon is the entry point for an Administrator-only RockPedia local user-administration area. It does not administer Auth-Gateway accounts or credentials.
+- Same shell for anonymous, registered and administrator users; available navigation/actions are permission-dependent. Catalog CRUD is Administrator-only; ordinary users receive only their permitted community/personal actions.
+
+Recorded in:
+- `docs/architecture/product-workflows.md`
+- `docs/architecture/auth-gateway-integration-contract.md`
+
+Documentation commits on `foundation/architecture`:
+- Product workflows: `63c55847430d0873074bf488e9900367cb5eaa75`
+- Auth-Gateway integration contract: `5748bdef3868fbd0eb730f57ac1e9479d326fb08`
+
+The RockPedia branch head after these documentation commits is `5748bdef3868fbd0eb730f57ac1e9479d326fb08`; PR #4 remains Draft/open against `master`. No workflow run was found for the pre-update head; check CI for the new head separately. No application code, schema, migrations, endpoints, package installation, Auth-Gateway client registration or production rollout was authorized.
+
+Remaining integration gates: validate the proposed `AuthGateway.Bff` public API in a compiled consumer sample; real-browser Blazor and antiforgery/cookie tests; exact OIDC client configuration/scopes/audience; durable BFF session/ticket storage and Data Protection; cookie/CSRF/topology; logout/revocation alignment. Auth-Gateway's public-registration policy for RockPedia remains open; BFF approval does not decide self-registration or local provisioning defaults.
+
+
+## Owner decision — three RockPedia access roles and first Administrator bootstrap (2026-12-06)
+
+The owner confirmed three effective RockPedia access roles:
+
+- `Admin`: authenticated local profile with administrator permissions.
+- `User`: authenticated local profile with ordinary-user permissions.
+- `Visitor`: anonymous, read-only access. Visitors have no persisted local profile or role assignment.
+
+The first RockPedia Administrator is identified only by the configured `Bootstrap:AdminEmail` value in application configuration. During initial provisioning, if no local Administrator exists and the validated Auth-Gateway identity carries that configured email, RockPedia assigns `Admin`; other newly provisioned authenticated profiles receive `User`. Authentication and identity mapping still use the validated exact `(iss, sub)` pair. The email is a bootstrap selector, not an identity key; it must not be used to link or merge existing local accounts. After the first Administrator is established, ordinary sign-ins do not promote users by email. Visitor is never provisioned.
+
+This is a RockPedia-local authorization/bootstrap rule. It does not change Auth-Gateway's generic identity, OIDC, client-access, registration or BFF contracts, so no Auth-Gateway documentation or memory update is required. No application code, schema, migration, endpoint, package installation, OIDC client registration or UI implementation was authorized.
+
+Documented on `foundation/architecture`:
+- `docs/architecture/local-user-lifecycle.md` — commit `dd0e7efa486e40c24e0923ff28b7db27f6af1978`
+- `docs/architecture/product-workflows.md` — commit `cb75a42cdb66b17fe65c4edec6776ca56c737a72`
+
+At the time of this decision, RockPedia PR #4 remained Draft/open against `master`. The latest pre-change CI run checked was successful for commit `8a0ab5f374e88b80d7b6aed329e76fa3dfa8d600`; the new documentation commits require exact-head CI revalidation. No merge or deployment was performed.
+
+
+## Owner decision register synchronization — 2026-12-08
+
+Updated on `foundation/architecture` after consulting this repository's memory, current architecture documents, the open Draft PR #4 and the Auth-Gateway `PROJECT_MEMORY.md` on `foundation/identity-architecture`.
+
+- The working Document of Truth is `docs/architecture/domain-closure-proposal.md`; its new **Owner decision register — consolidated decisions from 2026-12-08** records the approved decisions and explicitly prioritized pending items. `README.md` now points to it and clarifies Admin-only shared catalog CRUD.
+- Recorded approved Person activity periods (multiple, independent of biographical dates), multiple Person DefaultRoles as non-factual templates, shared contextual Role catalog and aliases, Role deactivation/reactivation, Membership and MembershipRole temporal semantics, multiple Memberships, Line-up lifecycle and disambiguation, progressive/incomplete catalog relationships, Track/RecordingVersion interval rules, multi-Title Releases, independent Artist/Title/Recording/Track relationships, and Person/Artist membership-versus-contribution views.
+- Recorded authorization: Visitor is anonymous/read-only; authenticated accounts default to User; Admin is explicitly assigned locally through the existing bootstrap integration. No custom roles. User has no shared-catalog CRUD; only previously approved community/personal capabilities remain writable.
+- Preserved earlier community decisions: ratings, personal collections/private observations, public comments, CommentReports and CatalogInformationReports are separate. Comment moderation is not editorial approval; reports do not directly edit catalog data.
+- Recorded universal change audit and separate access logging, including last-change display, actor identity for agents/processes, compound-operation correlation, rollback/failure distinctions, immutable application history, Admin query/export, IP/User-Agent/Referer/HTTP status and Auth-Gateway flow events, plus access statistics and configurable retention.
+- **Important reconciliation blocker:** this discussion approves Recording/RecordingVersion and ReleaseMedium relationships that conflict with older V1 domain text which deferred Recording and used TitleFormat. The new register marks this as P0 and explicitly prohibits implementation based on the stale statements until all affected docs are reconciled. The Release/Title cardinality also conflicts with earlier one-Title-per-Release recommendations.
+- No Auth-Gateway public identity/OIDC/BFF/session contract changed. The Auth-Gateway memory was consulted; RockPedia's local authorization policy remains RockPedia-owned. No update to Auth-Gateway is required by this domain-only change.
+- Changes are documentation-only on `foundation/architecture`. PR #4 remains Draft/open against `master`; no merge or retarget was performed. No schema, migration, endpoint, contract, UI, agent runtime or production deployment was created.
+- CI evidence has not been re-run for the resulting documentation commit; prior build-only evidence must not be attributed to this new SHA.
+
+## Owner approval — recording-aware catalog semantics (2026-12-08)
+
+The owner approved the semantic distinction:
+- `Song` = canonical musical composition.
+- `Recording` = one specific captured performance of a Song; materially different performances are separate Recordings.
+- `RecordingVersion` = a variant of the same Recording (mix, edit, remaster, etc.), not a new performance.
+
+This approval was consolidated with the previously approved Release/Track decisions:
+- `TitleSong` links Title and Song and stores a required default/initial position, independently of Release.
+- `Release` may contain multiple Titles, including Titles by different Artists, and has no required direct Artist.
+- `ReleaseFormat` is the reusable format catalog; `ReleaseMedium` is a concrete ordered medium in a Release with an optional identifier.
+- The only Release tracklist is `ReleaseMedium → Track`.
+- Track references its ReleaseMedium, source Title and RecordingVersion; it also has explicit Artist association(s).
+- Track.Title must also be associated with the Release containing the ReleaseMedium.
+- Recording.Artist and Track.Artist are independent; neither is inferred from the other.
+- Song composition credits remain on Song and are not copied to Recording or Track, including medleys.
+
+Documentation-only reconciliation was applied to the domain decision register and affected design documents. Exact FK/unique/check constraints, default RecordingVersion persistence and required-versus-optional structural relationships remain P1. No schema, migration, API, UI, agent runtime or Auth-Gateway contract was changed. The old no-Recording V1 wording and TitleFormat/TitleFormatSong tracklist proposal are historical and superseded.
+
+## Owner decision — Person DefaultRoles clarification (2026-12-08)
+
+The P0 Role wording conflict is resolved. Factual Roles remain contextual to MembershipRole and work-credit associations; they are not permanent factual Person attributes. Separately, a Person may have multiple DefaultRoles used only as form templates/suggestions. They prefill candidate values and require user confirmation/change/removal; they are not evidence, do not create relationships automatically and do not dynamically inherit. Exact association/persistence shape remains P1. This preserves the shared Role catalog and its contextual applicability rules.
+
+## Owner decision — catalog lifecycle and community separation (2026-12-08)
+
+P0 conflict #5 is closed at domain-semantics level. Shared catalog records use Admin-managed Draft, Published and Archived states; shared catalog CRUD/publication is Admin-only. User CatalogInformationReports do not edit records or create editorial approval workflows. Comments, ratings, collections/observations and reports are not catalog records. Comment moderation (hide/remove/restore) is distinct from editorial publication and does not modify canonical catalog data. Report review is also separate. Exact catalog transitions, Draft/Archived visibility, Published edit/revision and restore behavior remain P2; exact moderation/report transition details remain open. No User catalog editing/approval workflow is authorized.
+
+
+## Owner approval — exactly one default RecordingVersion (2026-12-08)
+
+The owner approved the invariant that every `Recording` has exactly one `RecordingVersion` designated as its default. Additional non-default versions are allowed. Every `Track` references a specific RecordingVersion; when no distinct variant is identified, it references the default version belonging to that Recording. A Recording with zero or multiple defaults is invalid. The relational representation, uniqueness/FK enforcement and transactional behavior remain P1 design work. This semantic approval does not authorize schema, migrations, API, UI or runtime implementation.
+
+
+## Owner approval — exactly one ReleaseFormat per ReleaseMedium (2026-12-08)
+
+The owner approved that every `ReleaseMedium` references exactly one required `ReleaseFormat`. A Release may contain multiple ReleaseMedium records, including media with different formats. ReleaseFormat remains a reusable/administered catalog. Zero or multiple formats for a ReleaseMedium are invalid. Exact FK/constraint and persistence behavior remain P1 schema-design work; no schema, migration, API, UI or runtime implementation is authorized.
+
+
+## Owner approval — Track position scoped to ReleaseMedium (2026-12-08)
+
+The owner approved that every `Track` has a required position within its owning `ReleaseMedium`. The position is unique within that medium only; positions may repeat across different media, including media in the same Release. Each ReleaseMedium has its own ordered track sequence. This closes the semantic scope/uniqueness decision. The exact position type/representation and whether gaps are allowed remain P1 schema/design details. No schema, migration, API, UI or runtime implementation is authorized.
+
+This documentation-only decision was recorded on `foundation/architecture`. The Auth-Gateway identity/BFF contract is unaffected; its latest `PROJECT_MEMORY.md` was consulted. PR #4 remains Draft/open against `master`; no merge, retarget or implementation was performed.
+
+
+## P0 documentation reconciliation — recording-aware model (2026-12-11)
+
+Documentation-only reconciliation on `foundation/architecture`, closing the P0 documentary contradiction recorded on 2026-12-08 between the approved Recording/RecordingVersion/ReleaseMedium model and the older V1 domain text (no Recording, studio-only, `TitleFormat`/`TitleFormatSong`, Release of a single TitleFormat). No schema, migration, endpoint, contract, UI, agent runtime or Auth-Gateway contract was changed. No merge was performed; PR #4 remains Draft/open against `master`.
+
+Documents reconciled (old V1 passages marked historical/superseded, content retained, not deleted):
+
+- `docs/architecture/domain-closure-proposal.md` — §§3, 4, 6 (DC-06), 12, 13 and 14 marked superseded; section C now records the destination of `TitleFormat`/`TitleFormatSong` (replaced by `ReleaseFormat`/`ReleaseMedium`/`TitleSong`; the two models must not coexist as duplicate abstractions); the register records four open scope questions (below) and confirms P0 items 1–5 remain closed at the semantic level with the implementation gate still conditioned on documentary reconciliation (gate **not** released).
+- `docs/architecture/relational-model-proposal.md` — §1 principles 5 and 8, §2.1, §3.3, §3.5, §6.3, §8.2, §9, §10 item 3 and §11 lineage marked superseded, pointing to the new model; exact relational keys/FKs/constraints for the new model remain P1.
+- `docs/architecture/domain-model.md` — §§2–3 rewritten to the current model (Song → Recording → RecordingVersion; Title → TitleSong → Song; Release → ReleaseMedium → Track, with the old diagram retained as labelled history); §§4, 9–11, 13, 15 and 16 annotated where they conflict with the current model.
+- `docs/architecture/title-format-song-model.md` — marked superseded in full (header banner plus a note in each section), pointing to `ReleaseFormat`/`ReleaseMedium`/`TitleSong` and to the decision register.
+- `docs/architecture/title-release-song-recording.md` — §11 and TR-02 (in §9 and in the §11 register) marked superseded; §12 likewise annotated.
+- `docs/architecture/artist-membership-and-credits.md` — §4 ("studio-only V1") and §5 ("no independent Recording entity in V1") marked superseded; Person Discography path updated to TitleSong.
+- `docs/architecture/genre-classification.md` — the "studio-only model has no Recording entity" statement marked superseded (Song and Recording are now separate identities; SongGenre still classifies the canonical Song); Song Title-context filter path updated to TitleSong → Title → TitleGenre.
+- `docs/architecture/discography-and-songbook.md` — Person Discography, Artist Songbook and Line-up Songbook paths updated from TitleFormatSong to TitleSong; the `(Title, Song)` one-Format-per-Title rule is no longer asserted there (see open question (b)).
+
+Four scope questions remain OPEN (recorded in the owner decision register in `docs/architecture/domain-closure-proposal.md`; no decision was invented for any of them):
+
+(a) Does V1 remain studio-only, or do live recordings and alternate performances become catalogable?
+(b) Does the `(Title, Song)` format-pertinence/uniqueness rule survive in the ReleaseMedium model, and how is it expressed?
+(c) TitleSong default/initial position vs. the earlier "no default sequence" direction — which governs?
+(d) Does a Title continue to have exactly one Artist?
+
+The README needed no change: its "Current catalog domain authority" section already points to the domain decision register and states that older conflicting sections are historical proposals, not implementation instructions.
+
+Reconciliation commits on `foundation/architecture` (documentation only):
+- `f6379ef65f8855822f06a61f24ad1b748a9d0bfb` — domain-closure-proposal reconciliation.
+- `4386517476bee8134eb01c87f167440c7c4a77e7` — relational-model-proposal superseded V1 passages.
+- `1b9cbc1915527aef7aaaac09a96e4c3a5e259933` — domain-model update to the recording-aware model.
+- `1a358270ffd9a8a1285de586109c969629fa6f60` — title-format-song-model superseded in full.
+- `13b7a1f28e970f9196485ee6ccad817e2978b389` — title-release-song-recording §11/TR-02 superseded.
+- `10ee5457a630457ec855bdffc44d602f98536a18` — artist-membership-and-credits no-Recording statements superseded.
+- `719978b086306e03dfb74ae7ce0355a3f8926ed9` — genre-classification studio-only Recording statement superseded.
+- `c49f04f3a401a5c3c5a7e442921df9fae049eb68` — discography-and-songbook query paths to TitleSong.
+
+CI evidence has not been re-run for these documentation commits; prior build-only evidence must not be attributed to the new SHAs. The Auth-Gateway identity/BFF contract is unaffected; its latest `PROJECT_MEMORY.md` (last updated 2026-12-06, on `foundation/identity-architecture`) was consulted.
+
+## Owner decisions on the four open scope questions — 2026-12-11
+
+The owner decided the four scope questions left open by the 2026-12-11 P0 documentation reconciliation, and asked that prior discussion be searched for in other branches first. Recorded in `docs/architecture/domain-closure-proposal.md` ("Open scope questions carried from the 2026-12-06 V1 model", commit 9167725cd5b962955f553ccc73eddf2efa2c6d60). No schema, migration, endpoint, contract, UI, agent runtime or Auth-Gateway contract was changed. No merge was performed; PR #4 remains Draft/open against `master`.
+
+### Branch search — what was found, per question
+
+Searched branches `main`, `master`, `foundation/architecture`, `copilot/complete-implementation-plan`, `copilot/featurescaffold-rockpedia` and `copilot/featurescaffold-rockpedia-again` (READMEs, `docs/architecture/*.md`, `PROJECT_MEMORY.md`, `AGENTS.md`, code search). Code search only indexes the default branch (`master`), so the other branches were checked by direct file reads.
+
+- (a) **Studio-only scope:** found only on `foundation/architecture` — `docs/architecture/domain-closure-proposal.md` §§3, 12 and DC-06 (2026-12-06 V1 boundary: studio-only, no Recording, alternate takes/live/remixes deferred) and this memory (e.g. the 2026-12-06 studio-only V1 entries). Not found on `main`/`master` (the only "studio" hits there are "Supabase Studio", unrelated) or on any `copilot/*` branch. No prior statement distinguished agent data-loading scope from application capability.
+- (b) **Title–Song / ReleaseMedium as template:** no prior statement found anywhere addressing ReleaseMedium inheriting TitleSong data as a template. Closest existing material, on `foundation/architecture`: `docs/architecture/domain-closure-proposal.md` §E ("Catalog templates reuse existing records to prefill relevant forms... Templates never create links automatically, are not evidence, and do not provide dynamic inheritance.") and Line-up as a creation template (§12/§A). Legacy model on `main`/`master` keeps TitleSong Title-wide and Track edition-specific (`TitleSong.cs`: `TitleId`, `SongId`, `TrackNumber`; `Track.cs`: `ReleaseId`, `SongId`, `TrackNumber`).
+- (c) **TitleSong default/initial position:** found. Legacy `main`/`master`: `TitleSong.cs` has a required `int TrackNumber`, and `.github/copilot-instructions.md` describes "Title: Album/EP/Single with default tracklist (TitleSongs)". On `foundation/architecture`, the 2026-12-08 register states TitleSong "stores the required default/initial position". Conflicting old direction: the 2026-12-06 "no default sequence" rule was stated for TitleFormatSong (`domain-closure-proposal.md` §14; this memory: "V1 should not store a default sequence on TitleFormatSong; concrete Release Track rows define order"), not for TitleSong.
+- (d) **Title with exactly one Artist:** found — the definition already existed. `docs/architecture/domain-closure-proposal.md` §12 (2026-12-06 owner-confirmed boundary, `foundation/architecture`): "the owner has confirmed that each Title belongs to exactly one Artist; multi-Artist Title ownership is not supported in V1. A collaboration or compilation that needs a single catalog owner must be represented by one Artist identity for that Title." Also in the §4 table ("Keep one primary Artist per Title in the first release") and in the legacy implementation on `main`/`master` (`Title.cs`: non-nullable `Guid ArtistId` with a single `Artist` navigation). `copilot/complete-implementation-plan` has the same legacy content as `main`; the two `copilot/featurescaffold-*` branches contain only a stub README and no domain discussion.
+
+### Owner decisions (2026-12-11)
+
+- (a) Agent data loading is basically studio-only, but the application must be prepared to register any type of recording (live, alternate takes, remixes, re-recordings, etc.).
+- (b) TitleSong is Title-level membership — Title and Song belong to the Title. A ReleaseMedium may inherit the Title's data as a template (prefill for confirmation; no automatic links, no dynamic inheritance, per the §E template principle). The exact persistence expression of any `(Title, Song)` uniqueness invariant in the ReleaseMedium model remains P1.
+- (c) The default position lives on the Title (TitleSong stores the required default/initial position) and is inherited by the ReleaseMedium. This confirms the 2026-12-08 register statement and supersedes the "no default sequence" direction for TitleSong.
+- (d) A Title has exactly one Artist, confirming the existing 2026-12-06 definition cited above. The 2026-12-08 approvals (multi-Title Releases, Titles by different Artists in one Release) do not change Title-level cardinality.
+
+### Conflicts recorded
+
+- (c): the owner decision resolves the conflict in favour of the 2026-12-08 register statement (default position on TitleSong) over the 2026-12-06 "no default sequence" direction (which concerned TitleFormatSong).
+- (a): the owner decision introduces a new distinction (agent loading scope vs. application capability) that no prior text stated; the old studio-only V1 boundary is superseded as a catalog-scope rule but retained as the agent-loading baseline.
+- No conflict for (d): all sources found agree that a Title has exactly one Artist.
+
+
+## P1 persistence closure — step 2 (2026-12-11)
+
+Documentation-only step 2 of the PR #4 work on `foundation/architecture`, closing the P1 persistence details as far as the existing record allows. No schema, migration, endpoint, contract, UI, agent runtime or Auth-Gateway contract was changed. No merge was performed; PR #4 remains Draft/open against `master`.
+
+### Search scope — owner instruction applied
+
+The owner noted the P1 items might already be decided somewhere, so the search was widened beyond `foundation/architecture` before anything was recorded as a pending proposal: all architecture documents on `foundation/architecture` (including `artist-membership-and-credits.md`, `domain-entity-catalog.md`, `domain-refinement-proposal.md`, `title-format-song-model.md`, `local-user-lifecycle.md`, `product-workflows.md`, `target-architecture.md`, `community-comments-and-catalog-reports.md`, `catalog-search-and-rankings.md`, `intelligent-catalog-ingestion.md`, `reference-project-assessment.md`, `source-evidence-model.md`, `ratings-and-collection-proposal.md`, `discography-and-songbook.md`, `solution-boundaries.md`, `auth-gateway-integration-contract.md`, `genre-classification.md`, `product-concept-assessment.md`, `source-capability-assessment.md`, `vertical-slice-example.md`), the five ADRs in `docs/decisions/`, this memory, `AGENTS.md`, `docs/development/docker-aspire.md`, the legacy code and `.github/copilot-instructions.md` on `master`/`main`, and the `copilot/complete-implementation-plan` branch (same legacy content as `main`; no `docs/` directory, no `PROJECT_MEMORY.md`, no `AGENTS.md`). `main` and `master` have no `docs/` directory. The ADRs contain no P1 persistence decisions (platform/identity/UI/architecture/Aspire only). The only P1-relevant material found outside `foundation/architecture` is the legacy conventions cited under Q2 below.
+
+The owner's instruction for this step was also applied throughout: where sources doubt or contradict each other, the item was recorded as an open question with its conflicting sources instead of being decided. Nothing doubtful or contradictory is recorded as decided.
+
+### What was found decided (with source)
+
+- **Keys/FKs/constraints (item 1):** structural semantics only — plus, since 2026-12-11, the key strategy itself is owner-decided: UUIDv7 primary keys (see "Owner decision — Q2 key strategy UUIDv7" below); the exact constraint table remains a proposal pending approval — Song → Recording → RecordingVersion; Title → TitleSong → Song (required default/initial position); Title has exactly one Artist; Release multi-Title, no required Artist, may temporarily have no Title; ReleaseMedium exactly one required ReleaseFormat; Track → ReleaseMedium + source Title + RecordingVersion + explicit Artist association(s); Track.Title must be associated with the Release of its ReleaseMedium; Recording.Artist and Track.Artist independent; Song credits stay on Song; Track RecordingVersion ranges (Start/End optional, Start < End, fit within duration when known). Sources: owner decisions 2026-12-08 and 2026-12-11 in `docs/architecture/domain-closure-proposal.md` (register) and `docs/architecture/title-release-song-recording.md` §8. Recommended (not owner-approved): typed FKs, no polymorphic `EntityType + EntityId`, RESTRICT/NO ACTION, no cascade-delete of history (`docs/architecture/relational-model-proposal.md` §§2, 8.1).
+- **Default RecordingVersion (item 2):** the invariant is owner-approved (exactly one default per Recording; zero/multiple invalid; Track uses the default when no variant is selected). No relational representation was decided anywhere; the representation is a proposal pending approval (partial unique index on `IsDefault`, no circular FK on Recording).
+- **Track position (item 3):** required and unique within its ReleaseMedium only (owner 2026-12-08); TitleSong default/initial position required and inherited by the ReleaseMedium as a template prefill (owner 2026-12-11 (c)). Type, gaps, TitleSong-position uniqueness and DiscNumber/Side handling are **not** decided (Q3); the only detailed prior design is Release-scoped and conflicts with the 2026-12-08 approval.
+- **(Title, Song) uniqueness (item 4):** the old unique-`(Title, Song)` rule belonged to the replaced `TitleFormatSong` model and does not transfer as-is. Owner decision 2026-12-11 (b): TitleSong is Title-level membership; ReleaseMedium inherits as a template; the exact persistence expression "remains P1". TitleSong-level uniqueness and the bonus-track question are open (Q4, Q5).
+- **Dates, Role aliases, Line-up differentiator (item 5):** temporal semantics owner-approved (separate LineUp/Membership/MembershipRole periods; unknown endpoints mean unknown; incompatible known dates → admin warning, not block). Partial-date triplet representation is recommended in two documents, not owner-approved (Q6). Role-alias semantics owner-approved (aliases preserve alternate nomenclature without duplicating the canonical Role; shared catalog; deactivation/reactivation); semantic scope decided by the owner 2026-12-11 (Q7): translations of a Role name (e.g. "guitar"/"guitarra") are the same Role in different languages — not distinct Roles and not aliases; translations are a separate localization matter; representation for genuine aliases is owner-approved 2026-12-11 (separate `RoleAlias` table); normalization/collision/policy for genuine aliases remain open (Q7). Line-up differentiator behavior owner-approved (system-generated on save, e.g. `Mark II (a)`/`(b)`; Admin may adjust; identity unchanged); persistence/generation rules open (Q8).
+- **Audit and access log (item 6):** decided semantics recorded in `docs/architecture/domain-closure-proposal.md` §G (change-audit coverage/fields/immutability/export; access-log fields/never-log rules/Admin-only/retention-configurable/unique-visitor approximation) plus audit event fields in `docs/architecture/local-user-lifecycle.md` §11 (immutable event ID, UTC timestamp, type/outcome, actor/target IDs, correlation ID, controlled reason; never store tokens/codes/full claims). Serialization, redaction list, retention and integrity are open (Q9); retention defaults, proxy IP resolution, anonymization and metric definitions are open (Q10); proxy resolution is blocked by the undecided HML/PRD topology/reverse proxy (ADR-001).
+
+### What is recorded only as a proposal pending owner approval (not decided)
+
+- Full constraint table for Song, Recording, RecordingVersion, Title, TitleSong, Release, ReleaseTitle (join), ReleaseFormat, ReleaseMedium, Track, TrackArtist and RecordingArtist (`docs/architecture/relational-model-proposal.md` §13.2).
+- Default-version representation: `IsDefault` boolean + partial unique index; no circular FK; transactional creation/change/delete rules (§13.3).
+- Positions: `int` positions, unique per parent, gaps permitted; printed DiscNumber/Side fields deferred (§13.4).
+- `(Title, Song)`: unique `(TitleId, SongId)` on TitleSong; no `(Title, Song)` uniqueness at ReleaseMedium level; Track consistency = Title ∈ Release.Titles; bonus tracks allowed as Track-only rows (§13.5).
+- Dates: partial-date triplets with CHECKs (§I, P1 status update). Line-up differentiator: stored nullable column + partial unique index (§I). (Role aliases: the separate `RoleAlias` table proposal is now owner-approved 2026-12-11 — Q7 representation decided; see below.)
+- Audit: append-only `AuditEvent` table with JSONB before/after, correlation/transaction IDs, SHA-256 hash-chaining; access log: append-only `AccessLog` with decided fields plus raw `ForwardedFor` stored separately from resolved IP (register §G).
+
+### Open questions for the owner (Q1–Q11) — Q2 and Q6 decided 2026-12-11, Q7 semantic scope and representation decided 2026-12-11 (Q2: UUIDv7; `IsDeleted` flag; snake_case, always in English. Q6: string `YYYY-MM-DD` dates with optional month/day plus string `precision` column. Q7 semantic scope: translations of a Role name are the same Role in different languages — not distinct Roles and not aliases; translations are localization. Q7 representation: genuine Role aliases are persisted in a separate `RoleAlias` table — normalization, collision and catalog-specific policy of Q7 remain open); the rest undecided
+
+Full wording with conflicting sources is in `docs/architecture/domain-closure-proposal.md`, section I ("Consolidated open questions for the owner (P1 step 2) — Q1–Q11").
+
+- **Q1:** stale "OPEN" labels for scope questions (a)–(d) in `domain-model.md` and `title-release-song-recording.md` vs the register (decided 2026-12-11) — confirm the register prevails and authorize label cleanup.
+- **Q2 — FULLY DECIDED by the owner 2026-12-11:** primary keys are **UUIDv7**. This replaces the legacy `master` `.github/copilot-instructions.md` convention of Guid PKs with `gen_random_uuid()` (random UUIDv4), which is superseded for the new model. The "Surrogate `Id` (type per Q2)" entries in `docs/architecture/relational-model-proposal.md` §13.2 now resolve to UUIDv7. Soft-delete **applies** to the recording-aware model: the legacy `IsDeleted` flag carries over. Table, column and other database names use **snake_case** and are **always in English** — the legacy snake_case mapping carries over, extended to all database names. Q2 is now fully decided. Recorded in `docs/architecture/domain-closure-proposal.md`, section I (Q2).
+- **Q3:** Track/TitleSong/ReleaseMedium position representation: type, gaps, TitleSong-position uniqueness, DiscNumber/Side/printed numbers?
+- **Q4:** is `TitleSong` unique on `(TitleId, SongId)`? Any `(Title, Song)` invariant at ReleaseMedium/Track level?
+- **Q5:** must a Track's `(Title, Recording → Song)` pair exist in `TitleSong`, or are bonus tracks allowed as Track-only rows?
+- **Q6 — DECIDED by the owner 2026-12-11:** partial dates are stored as a string column in `YYYY-MM-DD` format, where month (`MM`) and day (`DD`) are optional, so a date formats according to the values available; plus an additional string column `precision` indicating `before`, `after`, `circa`, etc. This replaces the pending triplet proposal and the date-plus-precision alternative. Ranges are expressed as period start/end dates in the same format. Still open: the exact chronology warning rules beyond "warning, not block", and the full enumerated set of allowed `precision` values. Recorded in `docs/architecture/domain-closure-proposal.md`, section I (Q6). Display format (owner-approved 2026-12-11, Q6 refinement): dates are displayed textually, e.g. "April, 1969", "before May, 1970", "Circa 1980", "April 1st, 1978". The language varies according to the user's locale; date localization is future work, to be implemented.
+- **Q7 — DECIDED by the owner 2026-12-11 (semantic scope and representation):** translations of a Role name (e.g. "guitar"/"guitarra") are the same Role in different languages — not distinct Roles and not aliases; translations are a separate matter (localization), not aliases. This corrects an earlier incorrect recording (commit `a1eac6e2`, reverted in `16bb5a0f`) that had treated the translated names as distinct Roles. **Owner-approved (2026-12-11, Q7 representation decided):** genuine Role aliases are persisted in a separate `RoleAlias` table (`RoleId` FK → Role, required; `Alias` text, required; optional `Note` for the alias's provenance/kind). Still open (persistence mechanics for genuine aliases): normalization, collision behavior, catalog-specific policy? Note: whether "vocal" vs "lead vocals" are distinct Roles was not addressed by the owner's correction and remains an open nuance.
+- **Q8:** Line-up differentiator — stored column vs derived display? Deterministic generation/adjustment rules?
+- **Q9:** audit — before/after serialization format, sensitive-field redaction list, retention period, integrity/anti-tamper mechanism, operational storage?
+- **Q10:** access log — retention defaults, proxy/trusted-forwarder IP resolution (blocked by undecided HML/PRD topology), anonymization, metric definitions, privacy/legal review?
+- **Q11:** must a Track have at least one Artist, and must a Recording have an Artist (single FK or join)?
+
+### Owner decision — Q2 key strategy UUIDv7 (2026-12-11)
+
+The owner answered the key-strategy part of Q2 on 2026-12-11: primary keys for the recording-aware model are **UUIDv7**. This supersedes the legacy `master` `.github/copilot-instructions.md` convention of Guid PKs generated with `gen_random_uuid()` (random UUIDv4) for the new model. Recorded in `docs/architecture/domain-closure-proposal.md`, section I (Q2), commit `0fd1b591495ede93236cb4f385468c8155e45449`. The implementation gate remains closed (see below).
+
+### Owner decision — Q2 soft-delete `IsDeleted` (2026-12-11)
+
+The owner answered the soft-delete part of Q2 on 2026-12-11: soft-delete **applies** to the recording-aware model, with the legacy `IsDeleted` flag carried over from `master` `.github/copilot-instructions.md` ("Database Identity"). The snake_case table-mapping part of Q2 was answered later the same day (see "Owner decision — Q2 snake_case naming" below); Q2 is now fully decided. Recorded in `docs/architecture/domain-closure-proposal.md`, section I (Q2). The implementation gate remains closed (see below).
+
+### Owner decision — Q2 snake_case naming (2026-12-11)
+
+The owner answered the table-naming part of Q2 on 2026-12-11: table, column and other database names use **snake_case** and are **always in English**. This confirms the legacy snake_case table/column mapping convention in `master` `.github/copilot-instructions.md` ("DbContext Configuration" / "Naming"), which carries over to the new model, extended to all database names. With this, Q2 is fully decided (UUIDv7 primary keys; soft-delete with the `IsDeleted` flag; snake_case names always in English). Recorded in `docs/architecture/domain-closure-proposal.md`, section I (Q2). The implementation gate remains closed (see below).
+
+### Owner decision — Q6 dates as string YYYY-MM-DD plus precision (2026-12-11)
+
+The owner answered Q6 on 2026-12-11: partial dates are stored as a string column in `YYYY-MM-DD` format, where month (`MM`) and day (`DD`) are optional, so a date formats according to the values available; plus an additional string column `precision` indicating `before`, `after`, `circa`, etc. This replaces the pending triplet proposal (`Year`/`Month`/`Day` integer components) and the date-plus-precision alternative. The conflicting triplet recommendations in `docs/architecture/relational-model-proposal.md` §3.2, `docs/architecture/domain-refinement-proposal.md` §5 and the triplet proposal in `docs/architecture/domain-model.md` §4 were annotated as superseded by this decision. Ranges are expressed as period start/end dates in the same format. Still open: the exact chronology warning rules beyond "warning, not block", and the full enumerated set of allowed `precision` values (beyond `before`/`after`/`circa`). Recorded in `docs/architecture/domain-closure-proposal.md`, section I (Q6), commit `b624df176164be954f980add1bce62a441826193`. The implementation gate remains closed (see below). Display format (owner-approved 2026-12-11, Q6 refinement): dates are displayed textually, e.g. "April, 1969", "before May, 1970", "Circa 1980", "April 1st, 1978". The language varies according to the user's locale; date localization is future work, to be implemented.
+
+### Owner decision — Q7 Role aliases: translations are the same Role, localization (2026-12-11)
+
+The owner answered the semantic-scope part of Q7 on 2026-12-11, correcting an earlier misreading: translations of a Role name — e.g. "guitar" (English) / "guitarra" (Portuguese) — are the **same Role in different languages**, not distinct Roles and not aliases; the word and the meaning are obviously the same, only the language differs. Translations are a separate matter — **localization** — to be handled as localization, not as Role aliases. An earlier incorrect recording of this decision (commit `a1eac6e2`, which had treated the translated names as distinct Roles) was reverted in commit `16bb5a0f` before this correct version was recorded. Still open at that point: the persistence mechanics of Q7 for genuine aliases (representation — separate `RoleAlias` table or another shape? — normalization, collision behavior, catalog-specific policy), and the unaddressed nuance of whether "vocal" vs "lead vocals" are distinct Roles. Recorded in `docs/architecture/domain-closure-proposal.md`, section I (Q7), commit `5a6c0024e713838a2b83e495eb73face7e869dea`. The implementation gate remains closed (see below).
+
+### Owner decision — Q7 Role aliases: separate RoleAlias table (2026-12-11)
+
+The owner answered the representation part of Q7 on 2026-12-11: genuine Role aliases are persisted in a **separate `RoleAlias` table** (`RoleId` FK → Role, required; `Alias` text, required; optional `Note` for the alias's provenance/kind) — for genuine aliases only; it does not cover translations, which are localization, not aliases. Still open: normalization rules, collision behavior and catalog-specific alias policy for genuine aliases, and the unaddressed nuance of whether "vocal" vs "lead vocals" are distinct Roles. Recorded in `docs/architecture/domain-closure-proposal.md`, section I (Q7). The implementation gate remains closed (see below).
+
+### Documentation commits on `foundation/architecture` (documentation only)
+
+- Relational model P1 closure, items 1–4 (`docs/architecture/relational-model-proposal.md` §13): `cfadd1e11e91b9da1fd45632dbfadabdf7f92e1a`.
+- Domain-closure P1 status update, items 5–6 and Q1–Q11 register (`docs/architecture/domain-closure-proposal.md`, section I and §G): `1d956d46fa763d146d733956b00ddbab72ad9aca` (items 5 and 6 went in one commit because both are sections of the same register file).
+- This memory update (`PROJECT_MEMORY.md`): `e7fa1fc91646fd95107ae9333ef03c6db1310040`.
+
+CI evidence has not been re-run for these documentation commits; prior build-only evidence must not be attributed to the new SHAs. The Auth-Gateway identity/BFF contract is unaffected.
+
+### Implementation gate — NOT released
+
+The gate remains closed. Blockers: open questions **Q1, Q3–Q5, Q7 (normalization/collision/policy only — semantic scope and representation decided 2026-12-11), Q8–Q11** above (owner answers required; Q2 is fully decided — UUIDv7; `IsDeleted` flag; snake_case, always in English — Q6 is decided — string `YYYY-MM-DD` dates with optional month/day plus a string `precision` column — and the semantic scope and representation of Q7 are decided — translations of a Role name are the same Role in different languages, not distinct Roles and not aliases; translations are localization; genuine Role aliases are persisted in a separate `RoleAlias` table), in particular approval of the proposed constraint table, default-version representation, position representation and `(Title, Song)` treatment — or different owner decisions for Q3–Q5/Q11. P2 items (lifecycle transitions, visibility, revision behavior) also remain open per the register. Do not create or modify schema, migrations, endpoints, contracts, UI, agent runtime or production infrastructure on the basis of this step alone.
+
+
+## Owner acceptance of Q1, Q3, Q4, Q5, Q8, Q9, Q10 proposals; proposals requested for Q6, Q7, Q11 (2026-12-12)
+
+The owner accepted the pending proposals for Q1, Q3, Q4, Q5, Q8, Q9 and Q10 on 2026-12-12. These are owner decisions, recorded in `docs/architecture/domain-closure-proposal.md` (consolidated Q1–Q11 list):
+
+- **Q1:** the owner decision register prevails over the stale "OPEN" labels for scope questions (a)–(d) in `domain-model.md` and `title-release-song-recording.md`; those labels were corrected to point at the register.
+- **Q3:** positions are `int NOT NULL`, unique within their parent (`Track.Position` within `ReleaseMedium`, `TitleSong.DefaultPosition` within `Title`, `ReleaseMedium.Position` within `Release`); gaps permitted; `DiscNumber`/`Side` and printed track-number fields deferred.
+- **Q4:** `TitleSong` unique on `(TitleId, SongId)`; no `(Title, Song)` uniqueness at `ReleaseMedium` level.
+- **Q5:** bonus tracks permitted as Track-only rows, without requiring `TitleSong` membership.
+- **Q8:** Line-up differentiator in a nullable text `Differentiator` column, display as name + differentiator, partial unique index `(ArtistId, Name, Differentiator) WHERE Differentiator IS NOT NULL`. Generation/adjustment rules remain open.
+- **Q9:** append-only `AuditEvent` table, `BeforeJson`/`AfterJson` JSONB, SHA-256 hash-chaining between rows. Redaction list, retention and operational storage remain open.
+- **Q10:** append-only `AccessLog` table, `ForwardedForRaw` stored separately from the resolved IP, no separate aggregate cache. Retention defaults, proxy IP resolution, anonymization, metric definitions and privacy/legal review remain open.
+
+For **Q6, Q7 and Q11** the owner asked for proposals instead of deciding. The proposals below are **pending owner approval — not decisions** (full text in `docs/architecture/domain-closure-proposal.md`, consolidated Q1–Q11 list):
+
+- **Q6 proposal:** closed `precision` set (`exact`/NULL, `circa`, `before`, `after`, `on_or_before`, `on_or_after`); chronology warnings compare partial dates as intervals and warn (never block) only on definite inconsistency, with at most a soft "possible inconsistency" note for ambiguous overlap or `circa` dates.
+- **Q7 proposal:** alias normalization by trim/whitespace-collapse/case- and diacritic-insensitive matching with display text preserved; normalized alias unique per Role, cross-Role collisions allowed but flagged ambiguous, alias equal to another Role's canonical name blocked absent Admin override; aliases catalog-wide, inheriting Role contexts; "vocal" and "lead vocals" as distinct Roles.
+- **Q11 proposal:** Track requires at least one Artist via `TrackArtist` join unique on `(TrackId, ArtistId)` (Draft-only exception before publication); Recording likewise via many-to-many `RecordingArtist` join unique on `(RecordingId, ArtistId)`; the two remain independent, with prefill-template offering only.
+
+The P1 proposals without a Q code (complete constraints table, default RecordingVersion representation, delete/merge/redirect/retire semantics, activity-period/DefaultRoles shapes) were **not** pronounced on in this answer and remain pending. The implementation gate remains closed.
+
+## Owner approval of Q6, Q7 and Q11 proposals (2026-12-12)
+
+The owner approved the Q6, Q7 and Q11 proposals on 2026-12-12. They are now owner decisions, recorded in `docs/architecture/domain-closure-proposal.md` (consolidated Q1–Q11 list), superseding the "pending owner approval" status recorded in the preceding section:
+
+- **Q6:** closed `precision` set (`exact`/NULL, `circa`, `before`, `after`, `on_or_before`, `on_or_after`); chronology warnings compare partial dates as the intervals they may denote and warn (never block) only on definite inconsistency, with at most a soft "possible inconsistency" note for ambiguous overlap or `circa` dates.
+- **Q7:** alias normalization by trim/whitespace-collapse/case- and diacritic-insensitive matching with display text preserved and the normalized form stored for uniqueness/search; normalized alias unique per Role, cross-Role collisions allowed but flagged ambiguous (search returns all matching Roles for the admin to pick), alias equal to another Role's canonical name blocked absent explicit Admin override with a note; aliases catalog-wide and shared, inheriting Role contexts and never creating a new context; "vocal" and "lead vocals" are distinct Roles.
+- **Q11:** Track requires at least one Artist via `TrackArtist` join unique on `(TrackId, ArtistId)`, with optional display ordering position and a Draft-only exception that blocks publication; Recording likewise requires at least one Artist via many-to-many `RecordingArtist` join unique on `(RecordingId, ArtistId)`, with the same Draft-only exception; `RecordingArtist` and `TrackArtist` remain independent, with no automatic inference/copying (prefill-template offering only).
+
+With this approval, Q1–Q11 are decided as recorded in the register. The implementation gate nevertheless remains closed. Remaining blockers: the P1 proposals without a Q code (complete constraints table, default RecordingVersion representation, delete/merge/redirect/retire semantics and transaction boundaries, activity-period/DefaultRoles shapes); Q8 generation/adjustment rules; Q9 redaction/retention/storage; Q10 retention/proxy/anonymization/metrics/legal review; the P2 operational/UX items; and the step-3 domain decisions (Person/membership/credits scope, collection TitleType eligibility, Genre taxonomy and dashboard metrics).
+
+
+## P1 proposals without a Q code — prepared for owner approval (2026-12-12); approved by the owner (2026-12-12)
+
+At the owner's request to proceed with the P1 proposals without a Q code, the four proposals below were prepared and recorded as pending owner approval in `docs/architecture/domain-closure-proposal.md`, with the full constraints table in `docs/architecture/relational-model-proposal.md` §13.2 (revised the same day). **The owner approved all four proposals (P1-A to P1-D) on 2026-12-12**; they are owner decisions, recorded below with their approved content unchanged and marked as approved in the register and in §13.2. The implementation gate nevertheless remains closed until the remaining Q8/Q9/Q10 subpoints, P2 items and step-3 decisions are approved.
+
+- **P1-A — Complete constraints table:** plural snake_case tables, UUIDv7 surrogate `id` on every entity and join, `is_deleted` soft-delete on catalog entities with partial unique indexes `WHERE NOT is_deleted`, pure association rows hard-deleted with audit preserving history, all FKs `RESTRICT`/`NO ACTION` with no cascade-delete; required FKs, uniques and checks per entity as tabulated in §13.2, including composite-FK enforcement that a Track's Title belongs to the Release owning its ReleaseMedium, at-least-one-Artist publication checks (Q11) and position CHECKs `> 0`. Corrections vs. the 2026-12-11 table: UUIDv7 instead of "type per Q2", soft-delete/snake_case incorporated (Q2), Q3/Q4/Q5 positions/uniqueness/bonus tracks as decided, `RecordingArtist` as the Q11 many-to-many join (nullable-single-FK alternative withdrawn), `TrackArtist` display position included.
+- **P1-B — Default RecordingVersion representation:** no circular `DefaultRecordingVersionId` FK; `recording_versions.is_default` boolean with partial unique index `UNIQUE (recording_id) WHERE is_default AND NOT is_deleted` (at most one live default, database-enforced); at-least-one default enforced transactionally (create-with-first-version, atomic default swap, no deleting the default without a replacement in the same transaction).
+- **P1-C — Delete/merge/redirect/retire and transaction boundaries:** no cascade-delete and no physical deletion of referenced catalog/provenance history; delete = soft-delete, physical deletion only for association rows and never-published unreferenced Draft mistakes; `Archived` retires a legitimate record, soft-delete marks erroneous/duplicate, in-use catalog items deactivate/reactivate; merge is an explicit Admin workflow with preview and collision resolution, executed in one transaction that repoints FKs, deduplicates joins, writes audit and soft-deletes merged records with `merged_into_id`/`merged_at`/`merged_by`/`merge_reason`; old IDs redirect to the survivor (chains flattened, cycles rejected); merge is not automatically reversible in V1, plain soft-delete restore is allowed; each Admin command is one transaction including its audit event, with multi-row invariants checked inside it.
+- **P1-D — Person activity periods and DefaultRoles:** `person_activity_periods` with UUIDv7 `id`, required `person_id`, nullable `activity_type_id`, Q6-format partial `start_date`/`end_date` plus precision columns, explicit `is_ongoing` (CHECK: ongoing implies no end date) so "end unknown" stays distinct from "ongoing", optional `note`, overlaps allowed, Q6 chronology warnings; Admin-managed `person_activity_types` catalog seeded with `performing`, `songwriting`, `recording`, `production`, `other`; evidence optional via typed `person_activity_period_evidence` join with a soft no-evidence note (mandatory-evidence question left to step 3); `person_default_roles` association with required `person_id`/`role_id`, optional `display_order`, partial uniques, no context column, deactivated Roles stop being suggested while rows are preserved, and no factual assertion or automatic relationship creation.
+
+## Owner approval of P1 proposals without a Q code (P1-A to P1-D) (2026-12-12)
+
+The owner approved the four P1 proposals without a Q code on 2026-12-12. They are now owner decisions, recorded in `docs/architecture/domain-closure-proposal.md` ("P1 proposals without a Q code — approved by the owner (2026-12-12)") and, for the constraints table and default-version representation, in `docs/architecture/relational-model-proposal.md` §13.2/§13.3, superseding the "pending owner approval" status recorded in the preceding section:
+
+- **P1-A:** complete constraints table for the recording-aware model (§13.2), as summarized above.
+- **P1-B:** default RecordingVersion representation (`is_default` plus partial unique index, transactional at-least-one guarantee), as summarized above.
+- **P1-C:** delete/merge/redirect/retire semantics and transaction boundaries, as summarized above.
+- **P1-D:** Person activity periods and Person DefaultRoles shapes, as summarized above.
+
+With this approval, Q1–Q11 and the P1 proposals without a Q code are decided as recorded in the register. The implementation gate nevertheless remains closed. Remaining blockers: Q8 generation/adjustment rules; Q9 redaction/retention/storage; Q10 retention/proxy/anonymization/metrics/legal review; the P2 operational/UX items; and the step-3 domain decisions (Person/membership/credits scope, collection TitleType eligibility, Genre taxonomy and dashboard metrics).
+
+## Remaining Q8, Q9 and Q10 subpoints — proposals prepared for owner approval (2026-12-12)
+
+At the owner's request, proposals for the remaining Q8, Q9 and Q10 subpoints were prepared and recorded as **pending owner approval — not owner decisions** in `docs/architecture/domain-closure-proposal.md` ("Remaining Q8, Q9 and Q10 subpoints — proposals prepared for owner approval (2026-12-12)"). The already-approved parts of Q8, Q9 and Q10 are not reopened. Summary:
+
+- **Q8 proposal (differentiator generation/adjustment):** homonym group = non-soft-deleted Line-ups of the same Artist with names matching after trim/whitespace-collapse, case- and diacritic-insensitive (Draft/Published/Archived all count). When a second homonym appears, the pre-existing record gets `(a)` if it has no differentiator and the new one the lowest unused generated value (normally `(b)`); sequence `(a)`–`(z)`, then `(aa)`, `(ab)`, …; generated values are never reused, including values held by soft-deleted/merged records. No automatic renumbering or clearing on rename, soft-delete, archive, merge or restore; a record that becomes alone keeps its differentiator. Rename/Artist change keeps the differentiator, reassigning the lowest unused value only on collision or missing differentiator in a homonym group. Merge survivor keeps its own differentiator, merged record keeps its on the tombstone, collisions resolved in the merge/restore preview with Admin confirmation. Admin custom values: trimmed, max 32 characters, unique in group, generated-looking customs are skipped by the generator; clearing to NULL only when alone in the group, otherwise the lowest unused generated value is reassigned on save. Generation is serialized per homonym group with the partial unique index as final guard.
+- **Q9 proposal (audit redaction/retention/integrity/storage):** field classification registry (catalog/internal stored; personal minimized to IDs and changed-field names; sensitive/secret never stored, not even hashed); never-persist list (passwords/hashes, tokens, cookies, session IDs, codes, MFA seeds, API/private keys, connection strings, full claims, security answers) recorded as field name + `changed: true`; private user content audited by metadata only; redaction marker `{"redacted": true, "reason": ...}` instead of NULL; recursive pattern-based scrubbing of nested JSON and URL parameters as defense in depth; unclassified new fields default to redacted; binary/large values by ID + SHA-256 hash + size/media type, long text capped with truncation marker; exports contain only the redacted stored form. Retention: successful catalog/Admin/account-lifecycle events for the life of the catalog, failed/rolled-back attempts 1 year, shortening requires an owner/legal decision. Integrity: monotonic sequence, versioned canonical-JSON payload, `row_hash = SHA-256(previous_hash || canonical_payload)` from a genesis constant, serialized appends, daily verification job, daily checkpoint (last sequence, count, head hash) exported outside the application database, INSERT/SELECT-only database privileges for the application role, purge only of whole expired monthly segments under a separate privileged job with a checkpoint manifest. Storage: same PostgreSQL database, dedicated `audit` schema, `audit_events` table, monthly range partitioning, partitions older than 24 months archivable to immutable object storage as compressed JSONL plus manifest, indexes for per-record history, actor, correlation ID and time scans.
+- **Q10 proposal (access-log retention/proxy/anonymization/metrics/legal):** raw identifiable rows 90 days by default (Admin-configurable 30–180), authentication/security events 180 days, anonymized daily aggregates 5 years; daily retention job audit-logging aggregate removal counts; legal hold suspends deletion. Proxy rule is topology-independent: resolved IP is the TCP peer unless the peer is in the configured trusted-proxy CIDR list (empty by default, filled only from the decided HML/PRD topology — only the production values remain blocked by ADR-001); trusted `X-Forwarded-For` parsed right-to-left stripping trusted hops, first untrusted address wins, headers from untrusted peers stored raw but ignored, one forwarding mechanism at a time, malformed/overlong chains fall back to the peer and are flagged, resolution source and trusted-hop count stored. Anonymization: raw rows deleted at expiry; retained detail truncated (IPv4 /24, IPv6 /48), User-Agent reduced to browser family/major and device class, Referer to origin, resource to route template, timestamps to the day; anonymous visitor counting via daily-salted HMAC visitor key with the salt destroyed after the raw window. Metric definitions: total requests excluding health probes, page views as successful HTML GET/HEAD excluding API/assets/bots, unique visitors as distinct authenticated IDs plus distinct anonymous visitor keys (double-count limitation displayed, period uniques never summed from daily), authenticated users, approximate 30-minute-gap sessions, popular pages by normalized route with deterministic tie-break, daily/weekly trends with previous-period comparison in a configured site timezone (proposed `America/Sao_Paulo`, storage in UTC), bot flagging with Admin toggle, separate authentication metrics. Privacy/legal review required before production full-IP access logging: LGPD lawful basis and purposes, privacy notice and data-subject rights with DPO/contact, processing record and RIPD assessment, processor contracts/data locations once topology is decided, no analytics cookies from logging itself, incident-response/breach/legal-hold/data-subject-request procedures covering access and audit logs; until owner sign-off (with legal advice as needed), production access logging stays disabled or minimized. The proposal is not legal advice.
+
+The implementation gate remains closed. Next decision for the owner: approve, change or reject the Q8, Q9 and Q10 proposals; after that, the P2 operational/UX items and the step-3 domain decisions (Person/membership/credits scope, collection TitleType eligibility, Genre taxonomy and dashboard metrics) still remain.
+
+## Owner approval — remaining Q8, Q9 and Q10 subpoints (2026-12-12)
+
+The owner approved the Q8, Q9 and Q10 remaining-subpoint proposals on 2026-12-12. They are now owner decisions, recorded in `docs/architecture/domain-closure-proposal.md` ("Remaining Q8, Q9 and Q10 subpoints — approved by the owner (2026-12-12)"), superseding the "pending owner approval" status recorded in the preceding section:
+
+- **Q8 (differentiator generation/adjustment):** homonym group, assignment timing, generated sequence `(a)`–`(z)` then `(aa)`, `(ab)`, …, never-reused generated values, no automatic renumbering/clearing, rename/Artist-change, delete/archive/merge/restore handling, Admin custom values and per-group serialized generation, as approved in the register.
+- **Q9 (audit redaction/retention/integrity/storage):** field-classification registry and never-persist list, redaction markers and default-redacted unclassified fields, retention (successful catalog/Admin/account-lifecycle events for the life of the catalog; failed/rolled-back attempts 1 year), SHA-256 hash-chain integrity with monotonic sequence, daily verification and external checkpoints, INSERT/SELECT-only application privileges, and same-PostgreSQL `audit` schema storage with monthly partitioning, as approved in the register.
+- **Q10 (access-log retention/proxy/anonymization/metrics/legal):** raw identifiable rows 90 days by default (Admin-configurable 30–180), authentication/security events 180 days, anonymized daily aggregates 5 years, legal hold; topology-independent trusted-proxy IP resolution rule; anonymization rules; aggregate metric definitions; and the privacy/legal review required before production full-IP access logging, as approved in the register. Only the production trusted-proxy CIDR values remain dependent on the HML/PRD topology being decided — a topology dependency, not a pending owner decision on the rule.
+
+With this approval, Q1–Q11 (including all Q8, Q9 and Q10 subpoints) and the P1 proposals without a Q code are decided as recorded in the register. The implementation gate nevertheless remains closed. Remaining blockers: the P2 operational/UX items and the step-3 domain decisions (Person/membership/credits scope, collection TitleType eligibility, Genre taxonomy and dashboard metrics).
+
+## P2 operational/UX proposals prepared for owner approval — 2026-12-12; approved by the owner (2026-12-12)
+
+**Status: APPROVED BY THE OWNER on 2026-12-12 — owner decisions.** At the owner's request on 2026-12-12, proposals for the P2 operational/UX items were prepared and recorded in the register (`docs/architecture/domain-closure-proposal.md`, section I, “P2 operational and UX items — approved by the owner (2026-12-12)”), and the owner approved them the same day; they are summarized below with their approved content unchanged, and the approval is also recorded in the following section. Nothing here authorizes schema, migrations, endpoints, contracts, UI, agent runtime or production infrastructure by itself, and the implementation gate remains closed until the step-3 domain decisions are approved.
+
+- **P2-13 (transitions):** create always as `Draft` (including agent-loaded records); `Draft` → `Published` with publication validation (structural invariants block, Q6 warnings and unpublished related records warn and need explicit Admin confirmation); `Published` → `Archived`; `Archived` → `Published` with revalidation; no unpublish, no `Draft` → `Archived`, no `Archived` → `Draft`; editing a Published record is an in-place, immediately public correction with optimistic concurrency and full audit, no draft revision copy in V1; state changes are per record and never cascade to related records; soft-delete/merge remain orthogonal (P1-C).
+- **P2-14 (User write permissions):** full Visitor/User/Admin matrix in the register — User writes only own ratings, own collection/observations, own public comments and reports, reads own reports; Admin additionally owns catalog CRUD/lifecycle, moderation, report review, audit/access logs, settings and role assignment; Admin uses User capabilities only as itself, never edits another user's rating/private collection/comment text, no impersonation; ownership violations answer as not-found; suspended accounts keep Visitor-level read and lose writes.
+- **P2-15 (audit/access-log screens):** audit explorer with period/actor/entity/operation/outcome/correlation filters, redacted before/after diff detail, per-record History tab, filter-bound CSV/JSON export (large exports as background jobs, every export audit-logged), integrity/checkpoint status panel; access statistics dashboard with the approved Q10 metrics and filters, raw-log explorer with masked IP/User-Agent revealed per row by audit-logged click, aggregate export allowed and raw export reason-bound and audit-logged; privacy/retention settings screen editable only within approved bounds, audit retention read-only, trusted-proxy CIDRs disabled until HML/PRD topology is decided.
+- **P2-16 (last-modified display):** Admin header shows last-modified and created timestamp/actor with actor-type rendering (human/Admin display name, `Agent: {name}` with execution reference, `Integration: {name}`, `System job: {name}`, “Former user” after anonymization), sourced from the latest successful audit event, compound-operation label linking to History; public pages show only “Last updated {date}” without actor; seed/imported records show “Imported”.
+- **P2-17 (comments/reports detail):** maintains explicitly the dedicated document's initial proposals (2,000/1,000/2,000 character limits, plain text in V1, §8 status models) and completes them: comment fields/formatting (trimmed plain text, line breaks, max 3 auto-linked URLs, edited marker), newest-first ordering with oldest option, page size 20 cursor pagination; author edit/delete with moderated comments keeping the author's slot until Admin restores/releases; moderation states `Visible`/`Hidden`/`Removed` with reason categories; comment-report and catalog-report states/transitions, reason categories, duplicate linking without public counts, target coverage updated to the recording-aware model (`TitleFormat` out; Release/ReleaseMedium/Track/Recording/RecordingVersion in); “My reports” feedback, in-app notifications only, no formal appeal in V1 (new evidence or one reconsideration request); Admin-configurable rate limits (comments 5/hour, 20/day; reports 3/hour, 10/day; new-account caps); retention/account-deletion/privacy rules preserving audit history with anonymization.
+- **P2-18 (Draft/Archived visibility, coordinated with P2-13):** `Published` is the only public state for Visitor/User across pages, search, lists, dashboard, rankings, sitemaps and API, with public-only counts/aggregates; Draft/Archived are Admin-only and answer not-found publicly with no existence leak; unpublished related records are omitted from public pages (Track positions keep honest gaps); new ratings/comments/collection/reports only on Published targets, existing community data preserved but hidden/excluded from aggregates while the target is not Published and restored on republish; merged IDs redirect to the survivor and inherit its visibility.
+
+The owner approved the P2-13 to P2-18 proposals on 2026-12-12 (see the following section). Remaining blockers: the step-3 domain decisions (Person/membership/credits scope, collection TitleType eligibility, Genre taxonomy and dashboard metrics).
+
+## Owner approval — P2 operational/UX items (P2-13 to P2-18) (2026-12-12)
+
+The owner approved the P2-13 to P2-18 proposals on 2026-12-12. They are now owner decisions, recorded in `docs/architecture/domain-closure-proposal.md` ("P2 operational and UX items — approved by the owner (2026-12-12)"), superseding the "pending owner approval" status recorded in the preceding section:
+
+- **P2-13 (transitions):** Draft/Published/Archived transition graph, publication validation, in-place editing of Published records, per-record state changes with no cascading, and soft-delete/merge remaining orthogonal, as approved in the register.
+- **P2-14 (User write permissions):** the full Visitor/User/Admin permission matrix and the additional rules (Admin uses User capabilities only as itself, no impersonation, ownership violations answer as not-found, suspended accounts keep Visitor-level read and lose writes), as approved in the register.
+- **P2-15 (audit/access-log screens):** audit explorer, per-record History tab, filter-bound export, integrity/checkpoint panel, access statistics and raw-log explorer with masked reveal, and the privacy/retention settings screen within approved bounds, as approved in the register.
+- **P2-16 (last-modified display):** Admin header actor-type rendering sourced from the latest successful audit event, public pages showing only "Last updated {date}", and seed/imported records showing "Imported", as approved in the register.
+- **P2-17 (comments/reports detail):** the maintained text limits, plain text in V1 and status models, completed by the approved comment/report fields, ordering, pagination, moderation and report states/transitions, duplicate handling, reporter feedback, rate limits, retention, account-lifecycle and privacy rules, as approved in the register.
+- **P2-18 (Draft/Archived visibility):** `Published` as the only public state, Draft/Archived Admin-only with not-found public responses, unpublished related records omitted publicly, community data following target visibility, and merged IDs redirecting to the survivor, as approved in the register.
+
+With this approval, Q1–Q11 (including all Q8, Q9 and Q10 subpoints), the P1 proposals without a Q code and the P2 operational/UX items (P2-13 to P2-18) are decided as recorded in the register. The implementation gate nevertheless remains closed. Remaining blockers: the step-3 domain decisions (Person/membership/credits scope, collection TitleType eligibility, Genre taxonomy and dashboard metrics). Nothing in this approval authorizes schema, migrations, endpoints, contracts, UI, agent runtime or production infrastructure by itself.
+
+
+## Step-3 domain proposals prepared for owner approval — 2026-12-12; approved by the owner (2026-12-12)
+
+**Status: APPROVED BY THE OWNER on 2026-12-12 — owner decisions.** Prepared at the owner's request on 2026-12-12, approved by the owner the same day, and recorded in full in `docs/architecture/domain-closure-proposal.md` ("Step-3 domain decisions — approved by the owner (2026-12-12)"); summarized below with their approved content unchanged, and the approval is also recorded in the following section. The implementation gate remains not released; see the gate reassessment in the following section. Summary:
+
+- **3.1 Person/membership/credits:** Person fields `birth_name` (required), Q6 partial `birth_date`/`death_date`, `birth_place_text`/`death_place_text` with normalized search key plus ISO country codes, optional `biography_summary` (5,000 chars); no Place entity, no stored `is_living`, no nationality/occupation in V1. `person.artist_id` nullable with partial unique index (one-to-one both ways; earlier proposal maintained), with explicit link/unlink/replace/rename/delete lifecycle and no identity merge by linking. `LineUpMember` remains the only official-membership fact in V1 (earlier proposal maintained); unknown formation uses an undesignated Line-up. `Role` gains canonical name/slug/category/description/display order/is_active plus a `role_contexts` applicability join (`line_up_member`, `title_credit`, `song_credit`, `recording_credit`) and an extended seed vocabulary. Credits carry optional `credited_as`/`credit_detail`/`display_order`, unique per target + Person + Role + normalized detail. No Artist-level Title/Song credit in V1 (collaboration Artist identity; featured performers via `TrackArtist`/`RecordingArtist`); new `RecordingCredit` approved for performance-specific credits, authoritative for that Recording when present, never auto-copied to/from `SongCredit`; `ReleaseCredit`/`TrackCredit` remain not approved/deferred. Provenance: typed `Source`/`Evidence` with aspect, stance, categorical confidence and review status; earlier at-least-one-evidence proposal maintained as a publish warning with internal unverified flag, not a manual-CRUD save blocker; agent-ingested facts require evidence before approval; disputed/rejected evidence retained; public References list, excerpts Admin-only. Person/Artist aliases in typed tables with alias types, optional Q6 validity dates, Q7-style normalization, unique per owner, cross-owner ambiguity flagged, canonical-name collision only with Admin override and note, search ranking canonical > alias > partial, no automatic merge.
+- **3.2 Collection eligibility:** eligibility flags on the administered `TitleType` catalog (`is_collection_eligible`, separate `is_rating_eligible`, new types default ineligible). Seed types album, EP, single, compilation, live album, soundtrack, demo, box set, other; all except `other` collection-eligible at seed, compilation only for curated Titles meeting inclusion policy and the one-Artist rule. Only Published Titles can be added; existing entries preserved/labelled if a Title or type later becomes ineligible. Private `observations`: optional plain text, trimmed, maximum 2,000 characters, empty stored as NULL.
+- **3.3 Genre taxonomy:** flat administered catalog with optional parent, maximum depth two, stable slug, deactivate instead of delete. Seed roots Classic Rock, Hard Rock, Heavy Metal, Progressive Rock, Blues Rock, Folk Rock, Psychedelic Rock, Southern Rock, Glam Rock, Punk Rock, Alternative Rock, Arena Rock, with metal/prog/alternative/punk subgenres (NWOBHM, Thrash, Death, Black, Doom, Power, Progressive Metal, Glam Metal, Grunge, etc.); Classic/Hard/Heavy are overlapping roots expressed by multi-tagging, not hierarchy. Typed `genre_aliases` with Q7-style normalization/collision rules. No direct `ArtistGenre` in V1 (derived from Published Titles); no `RecordingGenre` in V1. Filter control: searchable multi-select chips, OR/AND toggle with OR default, parent selection includes subgenres by default with an explicit toggle, distinct-record counts.
+- **3.4 Dashboard metrics:** beyond the approved Top 10s, Published-only catalog totals (Artists, People, Titles by type, Songs, Releases, Recordings), community totals, rating distribution by score, most-collected Titles above a 5-collector privacy minimum, most-commented records, latest additions, Titles by decade, top Genres by distinct Published Title count; every indicator labelled with its population and drilling down to its filtered set. Filter dimensions Genre (direct and contextual kept distinct), TitleType, Artist, decade/year range, minimum VoteCount and text search, with explicit per-type applicability. Sections expand in place to 25 rows with full-page drill-down; state in the URL. Authenticated users may persist dashboard preferences (resettable); Visitors keep URL/session state only. Top 10 always ranks by the approved arithmetic average; full ranked pages additionally allow sorting by average, VoteCount, name or year. Live refresh never reorders a list mid-interaction.
+
+The owner approved the step-3 proposals (3.1–3.4) on 2026-12-12 (see the following section). Nothing here authorizes schema, migrations, endpoints, contracts, UI, agent runtime or production infrastructure by itself.
+
+## Owner approval — step-3 domain decisions (2026-12-12)
+
+The owner approved the step-3 proposals on 2026-12-12: 3.1 Person/membership/credits scope, 3.2 collection TitleType eligibility, 3.3 Genre taxonomy and 3.4 dashboard metrics, as summarized in the preceding section and recorded in full in `docs/architecture/domain-closure-proposal.md`. With this approval, Q1–Q11 (including all Q8, Q9 and Q10 subpoints), the P1 proposals without a Q code (P1-A to P1-D), the P2 operational/UX items (P2-13 to P2-18) and the step-3 domain decisions are decided as recorded in the register; the domain-decision blockers are cleared.
+
+**Implementation gate — NOT released (reassessed 2026-12-12):** the step-3 domain decisions (3.1 Person/membership/credits, 3.2 collection TitleType eligibility, 3.3 Genre taxonomy, 3.4 dashboard metrics) were **approved by the owner on 2026-12-12** (see above). With this approval, the domain-decision blockers recorded in the register are cleared: P0 contradictions reconciled, Q1–Q11 decided (including all Q8/Q9/Q10 subpoints), the P1 proposals without a Q code (P1-A to P1-D) approved, the P2 operational/UX items (P2-13 to P2-18) approved, and the step-3 decisions approved. This approval does not by itself release implementation: the owner has not explicitly authorized starting schema, migrations, endpoints, contracts, UI, agent runtime or production infrastructure, and separate recorded gates remain: (1) Auth-Gateway integration gates — validate the proposed `AuthGateway.Bff` public API in a compiled consumer sample; real-browser Blazor and antiforgery/cookie tests; exact OIDC client configuration/scopes/audience; durable BFF session/ticket storage and Data Protection; cookie/CSRF/topology; logout/revocation alignment; and the public-registration policy for Rockpedia, which remains open; (2) final local validation of the scaffold — Aspire startup and container health/readiness, browser access to Blazor WebAssembly and same-origin API routing, PostgreSQL runtime readiness/migrations/persistence across container restarts, authentication integration with Auth-Gateway, per-application PostgreSQL least-privilege provisioning in the integrated AppHost, and real user workflows/end-to-end tests; (3) exact-SHA CI evidence for the current head — prior build/image-build evidence must not be attributed to later SHAs, and check runs for the pre-approval head `2c13b5b6` could not be verified through the GitHub connector on 2026-12-12 (403, resource not accessible by integration), so no CI pass is claimed for it or for the commits recording this approval; (4) PR #4 remains Draft/open against `master`, its description and review focus were updated on 2026-12-12 to reflect the decisions now recorded, and no reviews or comments are recorded on it — obtain review and an explicit owner decision to mark it ready and/or merge. Production-only dependencies also remain: joint HML/PRD hosting/domains/reverse-proxy/TLS/registry/CI-CD/deployment decisions across AI-Gateway, Auth-Gateway and Rockpedia; production trusted-proxy CIDR values; and the Q10 privacy/legal review before enabling production access logging with full IP addresses. Do not create or modify schema, migrations, endpoints, contracts, UI, agent runtime or production infrastructure until the owner explicitly releases the implementation gate and the integration/validation gates relevant to the slice in question are satisfied.
+
+## B1 documentary reconciliation pass — 2026-12-12
+
+At the owner's approval, a label/header reconciliation pass was executed on `foundation/architecture` (documentation only; no decision reopened, no code/schema/migration/infra change, PR #4 neither marked ready nor merged). It corrected stale "pending/open/proposal" labels that contradicted the recorded decisions in `AGENTS.md`, `README.md`, `docs/architecture/domain-closure-proposal.md`, `docs/architecture/relational-model-proposal.md`, `docs/architecture/domain-model.md`, `docs/architecture/title-release-song-recording.md` and this file, including the Q1 "OPEN" labels in `domain-model.md` that the register had incorrectly recorded as already corrected. Historical sections were marked as history/superseded and retained, not deleted. The implementation gate remains not released for the reasons in the gate reassessment above.

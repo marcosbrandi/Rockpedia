@@ -1791,3 +1791,33 @@ requires a separate GitHub web-interface edit (the GitHub App lacks the
 `workflows` permission) and is pending. This work is branch-local until the
 PR is reviewed, CI is green on the exact head and the owner approves merge;
 do not describe it as integrated before then.
+
+### Slice-2 PR 2.1 integrated; repository public; PR 2.2 domain (branch-local)
+
+Recorded 2026-12-12. This section supersedes the branch-local status of
+PR 2.1 above: PR #7 (slice-2 structure and test projects, including the
+`dotnet-test` CI job) was merged into `master` (merge commit `a4a1f9a5`)
+after CI run #329 passed `dotnet-build`, `docker-build` and `dotnet-test`.
+The repository was then made public with protections, PR #9 removed the
+`pull_request` paths filter so validation runs on every pull request to
+`master` (merge commit `688cbf91`), and PR #8 added the MIT `LICENSE`
+(merge commit `25b640ba`, the `master` head PR 2.2 is based on).
+
+Branch `feat/slice2-domain` carries PR 2.2, the domain step of slice 2,
+authorized by the owner on 2026-12-12. Scope is `Rockpedia.Domain` plus
+`Rockpedia.Domain.Tests` only: structural entities `Artist`, `LineUp`,
+`Title`, `Song`, `TitleSong` and `TitleType`, the Q9 `AuditEvent` model,
+Q6 `PartialDate`, and the P2-13 Draft/Published/Archived lifecycle with
+soft-delete orthogonal to it. Already-decided rules applied: UUIDv7 ids,
+physical `status` values, Title with exactly one Artist, `TitleSong`
+default position `int > 0` (uniqueness enforced in the persistence step),
+no own lifecycle for `TitleSong`/`TitleType`, undesignated Line-up default
+name from start/end dates, Q8 differentiator shape (group assignment in
+the use-case/persistence steps), Q6 chronology warnings that never block,
+and the TitleType seed list with rating eligibility following collection
+eligibility. No EF Core mapping, schema, migration, endpoint, UI,
+authentication, descriptive fields or merge columns are included; those
+remain in their own later steps. This work is branch-local until the PR
+is reviewed, CI is green on the exact head and the owner approves merge;
+do not describe it as integrated before then. No identity/OIDC contract
+is affected by this slice.

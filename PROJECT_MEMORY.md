@@ -1774,3 +1774,20 @@ slices with the owner's approval and green CI before merge, without depending
 on the owner's local machine; authentication/protected writes, final local
 validation, Auth-Gateway runtime validation and HML/PRD/delivery remain in
 the final phase.
+
+### Slice-2 PR 2.1 — structure and test projects (branch-local, not integrated)
+
+Branch `feat/slice2-structure-tests`, based on `master` after the slice-2
+owner answers were recorded. PR 2.1 adds only the empty, compiling project
+structure for slice 2 — `src/Rockpedia.Domain`, `src/Rockpedia.Application`
+(references Domain) and `src/Rockpedia.Infrastructure` (references
+Application and Domain), plus xUnit test projects
+`tests/Rockpedia.Domain.Tests`, `tests/Rockpedia.Application.Tests` and
+`tests/Rockpedia.Infrastructure.Tests`, each with one trivial smoke test —
+registered in `Rockpedia.slnx`. No entities, no schema/migrations, no
+endpoints, no UI and no behavior change to Api/Web/AppHost. The
+`validate-dev-scaffold` workflow is still build-only; adding a test job
+requires a separate GitHub web-interface edit (the GitHub App lacks the
+`workflows` permission) and is pending. This work is branch-local until the
+PR is reviewed, CI is green on the exact head and the owner approves merge;
+do not describe it as integrated before then.

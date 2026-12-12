@@ -1,6 +1,6 @@
 # Rockpedia
 
-Rockpedia is a rock-music knowledge and release catalog. This repository is undergoing a deliberate architectural redesign; legacy implementation material is retained only as reference and must not be mistaken for the current target.
+Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Rock and Heavy Metal bands — not a new-releases catalog. This repository is undergoing a deliberate architectural redesign; legacy implementation material is retained only as reference and must not be mistaken for the current target.
 
 ## Current architecture
 
@@ -37,7 +37,7 @@ The Aspire AppHost and Dockerfiles are an initial development scaffold. GitHub A
 
 ## Domain decision authority
 
-The working **Document of Truth** for domain decisions is [Domain closure and owner decision register](docs/architecture/domain-closure-proposal.md). It distinguishes owner-approved rules from recommendations and pending decisions. The latest owner decision register takes precedence over older conflicting proposals; unresolved document contradictions are explicitly listed as implementation blockers. Do not treat a Draft PR or a proposed relational model as implementation approval.
+The working **Document of Truth** for domain decisions is [Domain closure and owner decision register](docs/architecture/domain-closure-proposal.md). It records the owner-approved decisions (Q1–Q11, P1-A to P1-D, P2-13 to P2-18 and the step-3 domain decisions, approved 2026-12-11/2026-12-12) and takes precedence over older conflicting proposals, which are retained as marked history. Do not treat a Draft PR or an approved design document as implementation approval: the implementation gate is not released.
 
 The core product rule is **Admin-only shared catalog maintenance**. `User` does not create or edit shared catalog records; authenticated users may use only the previously approved personal/community capabilities (ratings, collections and private observations, public comments, and catalog-information reports). `Visitor` is anonymous and read-only. Comment moderation and report review are separate from catalog publication/approval.
 
@@ -50,10 +50,9 @@ The core product rule is **Admin-only shared catalog maintenance**. `User` does 
 - `src/Rockpedia.Shared.UI`: reusable Razor components.
 - `docs/architecture`: target architecture, domain model and contracts.
 - `docs/architecture/reference-project-assessment.md`: source inventory and assessment of the owner-supplied reference projects.
-- `docs/architecture/source-evidence-model.md`: administrator-curated bibliographic Sources and typed Evidence provenance for catalog assertions; exact persistence design remains open.
-- `docs/architecture/intelligent-catalog-ingestion.md`: future administrator-operated, criteria-driven catalog ingestion; normative criteria are version-controlled Markdown maintained only by Administrators.
-- `docs/architecture/title-format-song-model.md`: format-specific Song membership and the distinction between TitleFormatSong and edition-specific Release Tracks.
-- `docs/architecture/genre-classification.md`: optional, multi-valued controlled Genre tags for Titles; Song tagging remains an open decision.
+- `docs/architecture/source-evidence-model.md`: administrator-curated bibliographic Sources and typed Evidence provenance for catalog assertions; persistence/provenance design owner-approved in step 3 (3.1, 2026-12-12).
+- `docs/architecture/title-format-song-model.md`: historical/superseded TitleFormat model, replaced by ReleaseFormat/ReleaseMedium/TitleSong (owner decision 2026-12-08); retained as history only.
+- `docs/architecture/genre-classification.md`: optional, multi-valued controlled Genre tags for Titles and Songs; taxonomy owner-approved in step 3 (3.3, 2026-12-12).
 - `docs/architecture/catalog-search-and-rankings.md`: composable Genre-filtered catalog queries and Dashboard Top 10 Artist/Title/Song ranking semantics.
 - `docs/architecture/discography-and-songbook.md`: Discography and Songbook query semantics for Artists, People and Line-ups.
 - `docs/architecture/intelligent-catalog-ingestion.md`: owner-approved future direction for criteria-driven intelligent ingestion. Its implementation is explicitly deferred until the domain, database, UI and conventional CRUD application are complete and operational.
@@ -81,4 +80,4 @@ The repository-wide working memory is [`PROJECT_MEMORY.md`](PROJECT_MEMORY.md). 
 
 The current owner-approved recording-aware model and the supersession of older TitleFormat/TitleFormatSong proposals are recorded in [the domain decision register](docs/architecture/domain-closure-proposal.md). Treat older conflicting sections in linked design documents as historical proposals, not implementation instructions.
 
-The shared catalog uses Admin-managed Draft, Published and Archived states. Only Admin maintains shared catalog records. User comments/reports/ratings/collections are separate resources; comment moderation and report review are not editorial approval and never directly edit or publish catalog records. Exact lifecycle transitions and Draft/Archived public visibility remain pending.
+The shared catalog uses Admin-managed Draft, Published and Archived states. Only Admin maintains shared catalog records. User comments/reports/ratings/collections are separate resources; comment moderation and report review are not editorial approval and never directly edit or publish catalog records. Exact lifecycle transitions and Draft/Archived public visibility are owner-approved (P2-13 and P2-18, 2026-12-12); see the domain decision register.

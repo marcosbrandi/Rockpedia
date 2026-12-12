@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-12 (open registration, sequencing and scoped construction release)
+**Last updated:** 2026-12-12 (slice-2 owner answers recorded; PR 2.1 structure started)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -1739,3 +1739,38 @@ post-merge items:
   Development until then. Production infrastructure, deployment and
   production access logging (Q10 privacy/legal sign-off) remain gated as
   recorded above. No recorded domain decision is reopened by this release.
+
+## Slice-2 owner answers — 2026-12-12
+
+Owner answers to the seven open questions of the slice-2 plan (catalog core:
+Artist, Line-up, Title, Song, `TitleSong`, `TitleType`), recorded on
+2026-12-12. No recorded decision is reopened by these answers.
+
+1. **Structural fields only in slice 2.** Descriptive fields (for example
+   Artist biography/description, Title notes/artwork, Song descriptive data)
+   are explicitly deferred to a dedicated next step and must not be
+   forgotten; they enter by their own approved step, not silently.
+2. **Undesignated Line-up name.** When the official line-up is undesignated,
+   the default name is formed from the line-up's start date and end date
+   (start date – end date).
+3. **Audit table in slice 2.** The Q9 append-only `AuditEvent` table enters
+   already in slice 2, so lifecycle transitions are audit-logged from the
+   start (P2-13), instead of being born without audit as recorded debt.
+4. **Merge columns later.** The P1-C merge columns (`merged_into_id`,
+   `merged_at`, `merged_by`, `merge_reason`) are created only when the merge
+   function exists, in the merge/redirect slice — not in slice 2.
+5. **No lifecycle for `TitleSong`/`TitleType`.** Proposal accepted:
+   `TitleSong` is an association and `TitleType` is an administered catalog
+   with `is_active`; neither has its own Draft/Published/Archived lifecycle.
+6. **Rating eligibility seed.** `is_rating_eligible` follows the same seed
+   list as `is_collection_eligible` (step 3.2): album, EP, single,
+   compilation, live album, soundtrack, demo and box set are eligible;
+   `other` is not.
+7. **Physical status column.** The physical lifecycle-state column is named
+   `status` everywhere (values `draft`/`published`/`archived`).
+
+Construction proceeds under the scoped release recorded above: vertical
+slices with the owner's approval and green CI before merge, without depending
+on the owner's local machine; authentication/protected writes, final local
+validation, Auth-Gateway runtime validation and HML/PRD/delivery remain in
+the final phase.

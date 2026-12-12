@@ -1821,3 +1821,42 @@ remain in their own later steps. This work is branch-local until the PR
 is reviewed, CI is green on the exact head and the owner approves merge;
 do not describe it as integrated before then. No identity/OIDC contract
 is affected by this slice.
+
+## Slice 2 PR 2.3 — catalog persistence (branch-local, 2026-12-12)
+
+Owner decision recorded for this step: the new catalog model uses its own
+database named `rockpedia-db` to avoid conflicting with the database the
+owner already has; the legacy Api stays untouched on the existing
+`rockpedia` database. A separate `catalog` schema and renaming the legacy
+database were considered and superseded by this decision the same day.
+
+Branch `feat/slice2-persistence` from `master` (`3adbfc9c`) adds, in
+`Rockpedia.Infrastructure`: `CatalogDbContext` (EF Core + Npgsql 11.0.0)
+with per-entity configurations using explicit snake_case names; tables
+`artists`, `line_ups`, `titles`, `songs`, `title_songs` and `title_types`
+in the default schema of `rockpedia-db`, plus `audit.audit_events` in the
+Q9 `audit` schema; initial migration `20261212180000_InitialCatalogCore`
+with the nine-row `title_types` seed (`other` ineligible for collection
+and rating, the rest eligible for both); migrations history in
+`rockpedia-db`; design-time factory and `AddCatalogPersistence`
+registration; AppHost creates `rockpedia-db` alongside the legacy
+`rockpedia` database and passes its connection string to the Api as
+`rockpedia-db` (not consumed yet). Constraints applied: FKs
+RESTRICT/no cascade, physical `status` check, partial unique indexes
+`WHERE NOT is_deleted`, TitleSong (Title, Song) and (Title,
+default_position) uniqueness with position > 0, Q8 differentiator length
+and partial uniqueness, Q6 partial-date/precision checks, Q9 audit checks
+and history indexes (entity, actor, correlation, BRIN time/sequence).
+No global soft-delete query filter, so Admin restore/merge can see
+soft-deleted records; use cases filter explicitly. `PartialDate` now
+exposes its stored `Value` for owned-type mapping.
+
+Deferred explicitly, not forgotten: optimistic-concurrency token
+(PostgreSQL `xmin` mapping needs no schema change and enters with the
+use-case step), audit writer enforcement (append-only, hash chaining,
+redaction), audit partitioning/restricted privileges, descriptive
+fields, merge columns/function, endpoints, UI and authentication.
+
+This work is branch-local until the PR is reviewed, CI is green on the
+exact head and the owner approves merge; do not describe it as integrated
+before then. No identity/OIDC contract is affected by this slice.

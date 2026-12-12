@@ -4,7 +4,11 @@ var postgres = builder.AddPostgres("postgres")
     .WithImageTag("17.5")
     .WithDataVolume();
 
+// The legacy Api stays on the existing "rockpedia" database; the new
+// catalog model uses its own "rockpedia-db" database so same-named
+// tables never collide (owner decision 2026-12-12).
 var rockpediaDatabase = postgres.AddDatabase("rockpedia");
+var catalogDatabase = postgres.AddDatabase("rockpedia-db");
 
 var api = builder.AddDockerfile(
         "rockpedia-api",
@@ -17,7 +21,9 @@ var api = builder.AddDockerfile(
     // are reachable in this mode; never promote this to HML/PRD.
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
     .WithReference(rockpediaDatabase, "DefaultConnection")
-    .WaitFor(rockpediaDatabase);
+    .WithReference(catalogDatabase, "rockpedia-db")
+    .WaitFor(rockpediaDatabase)
+    .WaitFor(catalogDatabase);
 
 builder.AddDockerfile(
         "rockpedia-web",

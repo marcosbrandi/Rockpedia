@@ -1,0 +1,27 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Rockpedia.Infrastructure.Persistence;
+
+public static class DependencyInjection
+{
+    /// <summary>
+    /// Registers the catalog persistence against the <c>rockpedia-db</c>
+    /// database connection string supplied by the host. Migrations and
+    /// their history table live in that database, separate from the legacy
+    /// Api context on the existing <c>rockpedia</c> database.
+    /// </summary>
+    public static IServiceCollection AddCatalogPersistence(
+        this IServiceCollection services,
+        string connectionString)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+        services.AddDbContext<CatalogDbContext>(options =>
+            options.UseNpgsql(connectionString, npgsql =>
+            {
+                npgsql.MigrationsAssembly(typeof(CatalogDbContext).Assembly.FullName);
+                npgsql.MigrationsHistoryTable("__ef_migrations_history");
+            }));
+        return services;
+    }
+}

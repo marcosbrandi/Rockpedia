@@ -1860,3 +1860,43 @@ fields, merge columns/function, endpoints, UI and authentication.
 This work is branch-local until the PR is reviewed, CI is green on the
 exact head and the owner approves merge; do not describe it as integrated
 before then. No identity/OIDC contract is affected by this slice.
+
+## Slice 2 PR 2.4 — Artist use cases (branch-local, 2026-12-12)
+
+PR 2.3 above was integrated the same day: PR #11 merged with owner
+authorization, merge commit `3f0e9391` on `master`, CI run 49029661160
+green on head `cf378d85`; branch `feat/slice2-persistence` was not
+deleted.
+
+Owner decisions for this step (2026-12-12): Artist first as the reference
+vertical slice, replicated to Line-up, Title, Song, TitleSong and
+TitleType in following PRs after the owner reviews the pattern; and all
+code identifiers in English, always — command, class, variable, object,
+method, file and database names.
+
+Branch `feat/slice2-use-cases` from `master` (`3f0e9391`) adds: Artist
+commands (create as Draft, rename, publish, archive, republish,
+soft-delete, restore) and queries (get by id, search by name with
+deterministic pagination) in `Rockpedia.Application`, following P2-13
+lifecycle and P2-14 visibility (public sees only Published; Admin also
+Draft/Archived; soft-deleted never returned by queries; unpublished
+records are not probeable by id). Writes require an explicit
+`ActorContext` with Admin; there is no hidden system actor, and the
+Auth-Gateway BFF supplies the context in the final phase. Typed results
+(succeeded/not found/validation/conflict/forbidden) replace exceptions
+for expected failures. Reusable infrastructure the other entities
+inherit: Application ports (`IArtistStore`, `ICatalogUnitOfWork`), EF
+implementations in Infrastructure, Q9 audit writer committing in the
+same transaction as each mutation (before/after snapshots, sequence and
+SHA-256 hash chaining serialized by a PostgreSQL advisory transaction
+lock; failed attempts against existing records are audit-logged as
+failed), and optimistic concurrency via the PostgreSQL `xmin` shadow
+mapping on all catalog tables (migration
+`20261212210000_ArtistUseCasesConcurrencyToken`, no schema change).
+Tests: handler tests with fake ports and EF integration tests (audit
+chain order/hash, visibility, failed-attempt logging, xmin mapping).
+
+Outside this PR: the other five entities, endpoints, UI,
+authentication, descriptive fields and merge. This work is branch-local
+until CI is green on the exact head and the owner approves merge. No
+identity/OIDC contract is affected by this slice.

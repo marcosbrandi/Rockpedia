@@ -42,5 +42,22 @@ internal static class CatalogEntityConfiguration
         builder.Property(entity => entity.PublishedAt)
             .HasColumnName("published_at_utc")
             .HasColumnType("timestamp with time zone");
+
+        ConfigureConcurrencyToken(builder);
+    }
+
+    /// <summary>
+    /// PostgreSQL xmin system column as the optimistic-concurrency token
+    /// (slice-2 PR 2.4). Shadow property: no schema change, the column
+    /// already exists on every table.
+    /// </summary>
+    public static void ConfigureConcurrencyToken<TEntity>(EntityTypeBuilder<TEntity> builder)
+        where TEntity : class
+    {
+        builder.Property<uint>("xmin")
+            .HasColumnName("xmin")
+            .HasColumnType("xid")
+            .ValueGeneratedOnAddOrUpdate()
+            .IsConcurrencyToken();
     }
 }

@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Rockpedia.Application.Artists;
+using Rockpedia.Application.Common;
+using Rockpedia.Infrastructure.Catalog;
 
 namespace Rockpedia.Infrastructure.Persistence;
 
@@ -22,6 +25,8 @@ public static class DependencyInjection
                 npgsql.MigrationsAssembly(typeof(CatalogDbContext).Assembly.FullName);
                 npgsql.MigrationsHistoryTable("__ef_migrations_history");
             }));
+        services.AddScoped<IArtistStore, ArtistStore>();
+        services.AddScoped<ICatalogUnitOfWork, CatalogUnitOfWork>();
         return services;
     }
 }

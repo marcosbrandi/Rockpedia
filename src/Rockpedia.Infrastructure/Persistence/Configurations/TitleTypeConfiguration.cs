@@ -12,6 +12,7 @@ internal sealed class TitleTypeConfiguration : IEntityTypeConfiguration<TitleTyp
     public void Configure(EntityTypeBuilder<TitleType> builder)
     {
         builder.ToTable("title_types");
+        CatalogEntityConfiguration.ConfigureConcurrencyToken(builder);
         builder.HasKey(titleType => titleType.Id);
         builder.Property(titleType => titleType.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(titleType => titleType.Code).HasColumnName("code").IsRequired();

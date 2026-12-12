@@ -1,10 +1,10 @@
 # Relational model proposal
 
-**Status:** Consolidated relational recommendation; not an approved physical schema  
+**Status:** Owner-approved relational model (Q1–Q11 and P1-A/P1-B approved 2026-12-11/2026-12-12; see §13); not an implemented physical schema, and the implementation gate is not released  
 **Date:** 2026-12-06  
 **Target branch:** `foundation/architecture`
 
-> **P0 reconciliation note (2026-12-11):** this document still describes the old V1 relational shape in §§1–3, 8–11 (studio-only, no Recording, `TitleFormat`/`TitleFormatSong`, Release of a single TitleFormat). Those passages are **superseded** by the owner decision of 2026-12-08 and are marked as historical below; they are retained as design rationale only. The current approved model is Song → Recording → RecordingVersion (every Recording has exactly one default RecordingVersion), Title → TitleSong → Song, Release (multi-Title, no required Artist) → ReleaseMedium (exactly one required ReleaseFormat) → Track (references its source Title and a RecordingVersion; position unique within its ReleaseMedium). The exact relational keys, FKs and constraints for the new model remain P1 schema-design work. Four scope questions remain OPEN — see the owner decision register in [domain-closure-proposal.md](domain-closure-proposal.md): (a) studio-only vs. live/alternative cataloging; (b) whether the `(Title, Song)` format-pertinence/uniqueness rule survives and how it is expressed; (c) TitleSong default/initial position vs. the earlier "no default sequence" direction; (d) whether a Title continues to have exactly one Artist. Do not implement from the superseded passages.
+> **P0 reconciliation note (2026-12-11):** this document still describes the old V1 relational shape in §§1–3, 8–11 (studio-only, no Recording, `TitleFormat`/`TitleFormatSong`, Release of a single TitleFormat). Those passages are **superseded** by the owner decision of 2026-12-08 and are marked as historical below; they are retained as design rationale only. The current approved model is Song → Recording → RecordingVersion (every Recording has exactly one default RecordingVersion), Title → TitleSong → Song, Release (multi-Title, no required Artist) → ReleaseMedium (exactly one required ReleaseFormat) → Track (references its source Title and a RecordingVersion; position unique within its ReleaseMedium). The exact relational keys, FKs and constraints for the new model are owner-approved in §13 (P1-A/P1-B, 2026-12-12). The four scope questions were decided by the owner on 2026-12-11 — see the owner decision register in [domain-closure-proposal.md](domain-closure-proposal.md): (a) agent data loading basically studio-only, app supports any recording type; (b) TitleSong is Title-level membership, ReleaseMedium inherits as template; (c) default position in Title/TitleSong, inherited by ReleaseMedium; (d) a Title has exactly one Artist. Do not implement from the superseded passages.
 
 This document translates the current Rockpedia product/domain decisions into a PostgreSQL-oriented relational design. It is a design review artifact, not authorization to create EF Core entities, mappings, migrations, endpoints or UI.
 
@@ -16,6 +16,8 @@ The status labels below are deliberate:
 
 ## 1. Design principles
 
+> **B1 reconciliation note (2026-12-12):** §§1–11 below are the 2026-12-06 relational recommendation, retained as design rationale/history. Where they conflict with the owner decisions recorded in §13 and in the register (Q1–Q11, P1-A to P1-D, P2-13 to P2-18, step 3), the later decisions prevail. Stale "Open" labels in §§3–9 were annotated in this pass; the current approved model is §13.
+
 1. Preserve canonical identities: Artist, Person, Title and Song are not duplicated to represent editions, memberships, credits or user activity.
 2. Use typed foreign keys for every relationship. Do not use unconstrained `EntityType + EntityId` references.
 3. Separate shared catalog facts from user-generated content and private user data.
@@ -23,7 +25,7 @@ The status labels below are deliberate:
 5. Model TitleFormat membership separately from concrete Release tracklists. — **Superseded (owner decision 2026-12-08):** this describes the old V1 model (no Recording, studio-only, `TitleFormat`/`TitleFormatSong`, Release of a single TitleFormat). Historical only; the current model is Song → Recording → RecordingVersion, Title → TitleSong → Song, Release → ReleaseMedium → Track, with multi-Title Releases. See [domain-closure-proposal.md](domain-closure-proposal.md).
 6. Keep Ratings, comments, reports, collection entries and bibliographic provenance independent.
 7. Use soft deletion or restricted deletion where historical references, reports, evidence or audit history must survive.
-8. Keep the schema compatible with the studio-only V1 boundary. Do not introduce Recording or alternate-performance entities now. — **Superseded (2026-12-08):** Recording/RecordingVersion are now approved. Whether V1 remains studio-only is OPEN question (a).
+8. Keep the schema compatible with the studio-only V1 boundary. Do not introduce Recording or alternate-performance entities now. — **Superseded (2026-12-08):** Recording/RecordingVersion are now approved. Scope question (a) was decided 2026-12-11: agent loading basically studio-only, app supports any recording type.
 9. Prefer focused read projections for dashboards, rankings and detail pages; do not make generic repositories or generic polymorphic tables part of the schema.
 10. Treat all recommendations as subject to product-owner review before implementation.
 
@@ -38,7 +40,7 @@ The status labels below are deliberate:
 | `Artist` | Band, group, project, duo, trio or solo musical identity | 1:N Titles; 1:N LineUps |
 | `Person` | Human identity and biography | optional 1:1 solo Artist link; 1:N LineUpMembers and credits |
 | `TitleType` | Controlled nature/type of a catalog work (Album, Single, EP, etc.) | 1:N Titles |
-| `Title` | Canonical studio work/catalog identity | N:1 Artist; 1:N TitleFormats; credits; genres | **Superseded (2026-12-08):** Title Artist cardinality is OPEN question (d); TitleFormats are replaced by ReleaseMedium/TitleSong. |
+| `Title` | Canonical studio work/catalog identity | N:1 Artist; 1:N TitleFormats; credits; genres | **Superseded (2026-12-08):** Title has exactly one Artist (scope question (d), decided 2026-12-11); TitleFormats are replaced by ReleaseMedium/TitleSong. |
 | `Song` | Canonical song identity | N:N Titles through TitleFormatSong; credits; optional genres | **Superseded (2026-12-08):** now N:N Titles through TitleSong; Song → Recording → RecordingVersion. |
 | `Format` | Controlled medium (LP, CD, K7, SP, etc.) | 1:N TitleFormats | **Superseded (2026-12-08):** replaced by `ReleaseFormat` (reusable catalog), referenced by `ReleaseMedium`. |
 | `TitleFormat` | Availability/configuration of a Title in one Format | N:1 Title and Format; 1:N TitleFormatSongs and Releases | **Superseded (2026-12-08):** replaced by `ReleaseFormat` + `ReleaseMedium`. |
@@ -94,7 +96,7 @@ Membership and credits are independent. Being a LineUpMember does not automatica
 | `SongCreditEvidence` | Evidence for a SongCredit assertion | N:1 Evidence and SongCredit |
 | `ArtistEvidence` / `PersonEvidence` | Typed evidence for identity/biographical assertions | N:1 Evidence and respective entity; assertion aspects still to be defined |
 
-The typed provenance associations are recommended. Exact mandatory-evidence policy, assertion vocabularies and review lifecycle remain open. Do not create a generic `EvidenceTargetType + EvidenceTargetId` relationship.
+The typed provenance associations are recommended. Mandatory-evidence policy, assertion vocabularies and review lifecycle are owner-approved (step 3, 3.1, 2026-12-12). Do not create a generic `EvidenceTargetType + EvidenceTargetId` relationship.
 
 ## 3. Catalog relational details
 
@@ -114,13 +116,13 @@ The typed provenance associations are recommended. Exact mandatory-evidence poli
 - Person.ArtistId: nullable FK to Artist, with a unique filtered index if the intended relation is one Person per solo Artist.
 
 **Owner-approved**
-- Each Title belongs to exactly one Artist. A Title cannot have multiple owning Artists in V1. — **OPEN question (d), recorded 2026-12-11:** whether a Title continues to have exactly one Artist is not decided by the 2026-12-08 approvals; do not treat this as settled.
+- Each Title belongs to exactly one Artist. A Title cannot have multiple owning Artists in V1. — **Decided (scope question (d), owner decision 2026-12-11):** a Title has exactly one Artist, confirming this rule.
 - A collaboration must therefore be represented through one catalog Artist identity (for example, a collaboration/project Artist) rather than multiple Artist-to-Title ownership links.
 
-**Open**
-- Whether Person needs a separate display/known-as name in addition to BirthName.
-- Alias/stage-name model and multiple solo identities are deferred.
-- Artist and Person deletion/merge/redirect lifecycle needs explicit rules. Prefer restricted deletion and explicit merge/redirect workflows over cascading historical data away.
+**Decided since (step 3, 3.1, and P1-C, 2026-12-12)**
+- Person display identity is the linked Artist's name; Person carries `birth_name` and the step-3 biographical fields, with no separate display-name field.
+- Alias/stage-name model is owner-approved (typed `person_aliases`/`artist_aliases`, Q7-style normalization).
+- Artist and Person deletion/merge/redirect lifecycle is owner-approved (P1-C): restricted deletion and explicit merge/redirect workflows, never cascading historical data away.
 
 ### 3.2 LineUp and membership
 
@@ -161,7 +163,7 @@ This refines RockCatalog's Person date strings and its atemporal Person/Artist M
 - Track is a concrete occurrence of a Song on a Release. Track order belongs to Release, not TitleFormatSong.
 - A Song can occur more than once in one Release through multiple Track rows.
 - A bonus song may belong to one TitleFormat but appear only on selected concrete Releases of that format.
-- V1 covers studio catalog works; live releases, live recordings and alternate performances are deferred. No Recording entity in V1. — **Superseded (2026-12-08):** Recording/RecordingVersion are approved. Whether V1 remains studio-only is OPEN question (a).
+- V1 covers studio catalog works; live releases, live recordings and alternate performances are deferred. No Recording entity in V1. — **Superseded (2026-12-08):** Recording/RecordingVersion are approved. Scope question (a) was decided 2026-12-11: agent loading basically studio-only, app supports any recording type.
 
 **Recommended columns and constraints**
 - Title: `Id`, `ArtistId`, `TitleTypeId`, `Name`, approved partial release/original date fields, timestamps.
@@ -176,19 +178,19 @@ This refines RockCatalog's Person date strings and its atemporal Person/Artist M
 - Track FK `(TitleFormatSongId, TitleFormatId)` → TitleFormatSong `(Id, TitleFormatId)`.
 - Unique `(ReleaseId, DiscNumber, TrackNumber)` for concrete position.
 - Allow multiple Track rows referencing the same TitleFormatSong, because repeated occurrences are valid.
-- DiscNumber defaulting to 1 is recommended to support multi-disc releases; exact display/order conventions remain open.
+- DiscNumber defaulting to 1 is recommended to support multi-disc releases; DiscNumber/Side/printed numbers are deferred by the owner (Q3, 2026-12-12).
 - Do not require every TitleFormatSong to appear in every Release of that format.
 - Updating TitleFormatSong membership must not silently rewrite existing Release Track rows.
 
 **Release identity**
 There is no reliable universal natural key for a Release. Do not impose uniqueness on TitleFormatId alone, nor on TitleFormatId + Format (Format is already inherited). Multiple editions can share a Format. Duplicate detection should be an administrator review/use-case concern using available country, label, catalog number, date and variant evidence.
 
-**Open**
-- Multi-Artist/collaboration ownership of Title.
-- Exact TitleType and Format vocabularies and whether they are seeded lookup tables or admin-maintained lookup records.
-- Full Release metadata, partial-date fields, artwork storage and edition/pressing granularity.
-- Whether TrackNumber can be absent for unnumbered/hidden tracks and how to represent medleys/side labels.
-- Whether TitleFormatSong needs a default sequence (current approved direction: no; concrete Release Track owns order). — **Superseded (2026-12-08)** as to TitleFormatSong (replaced by TitleSong). Whether TitleSong carries a default/initial position is OPEN question (c).
+**Decided since (2026-12-11/2026-12-12)**
+- Multi-Artist/collaboration ownership of Title: exactly one Artist per Title; collaboration is a collaboration Artist identity.
+- TitleType and ReleaseFormat are administered catalogs (step 3, 3.2; P1-A).
+- Partial dates follow Q6 (string `YYYY-MM-DD` plus `precision`).
+- Track position is required `int`, unique within its ReleaseMedium, gaps permitted; DiscNumber/Side deferred (Q3).
+- TitleSong carries the required default/initial position (scope question (c), decided 2026-12-11).
 
 This explicitly preserves the useful legacy distinction between TitleSong membership and Release Track placement, while refining it so the format-specific song membership and concrete edition are both represented.
 
@@ -206,11 +208,11 @@ This explicitly preserves the useful legacy distinction between TitleSong member
 - SongGenre: composite primary/unique key `(SongId, GenreId)`.
 - Do not assign genres automatically from Artist, Release, TitleFormat or another Title. — **Superseded in part (2026-12-08):** `TitleFormat` is replaced; do not assign genres automatically from Artist, Release, ReleaseMedium or another Title.
 - Do not inherit Title genres onto Songs or aggregate Song genres back onto Titles.
-- SongGenre classifies the canonical Song, not a specific recording/performance; revisit if a future Recording/version model requires per-performance genres. — **Superseded in part (2026-12-08):** the Recording/RecordingVersion model is now approved; whether genre classification ever needs a per-Recording target is an open schema-design question, not decided here.
+- SongGenre classifies the canonical Song, not a specific recording/performance; revisit if a future Recording/version model requires per-performance genres. — **Superseded in part (2026-12-08):** the Recording/RecordingVersion model is now approved; there is no `RecordingGenre` in V1 (step 3, 3.3, 2026-12-12).
 
-**Open**
-- Artist-level genre classification is not defined.
-- Genre synonyms, aliases, translations and future hierarchy are open; do not add parent/child taxonomy now without approval.
+**Decided since (step 3, 3.3, 2026-12-12)**
+- No direct Artist-level genre classification in V1; Artist genres are derived from Published Titles.
+- Genre taxonomy, optional parent (maximum depth two), aliases and slug are owner-approved; translations are localization.
 - Genre multi-select query semantics are owner-approved: support OR (any selected Genre) and AND (all selected Genres), with OR as the default. The selected mode is query state, not a persistence-schema concern.
 
 ### 3.5 Credits
@@ -230,11 +232,11 @@ This explicitly preserves the useful legacy distinction between TitleSong member
 - Unique `(TitleId, PersonId, RoleId)` and `(SongId, PersonId, RoleId)` unless a concrete duplicate-credit use case requires more detail.
 - Typed evidence links attach to the exact credit assertion.
 
-**Open**
-- Whether Artist (as distinct from Person) can receive credits.
-- Exact role vocabulary, role categories, instruments, production/technical roles and credited-as conventions.
-- Whether the same Person/Role may have multiple distinct credit lines on one Title or Song.
-- Whether a credit may have multiple sources and how conflicts are adjudicated.
+**Decided since (step 3, 3.1, 2026-12-12)**
+- No Artist-level Title/Song credit in V1; Person credits plus `RecordingCredit`.
+- Role vocabulary, categories, applicability contexts and credited-as/detail conventions are owner-approved.
+- The same Person/Role may hold multiple credit lines only with genuinely different normalized `credit_detail`.
+- Credit provenance/conflict handling follows the approved typed Source/Evidence design.
 
 ## 4. User, identity and authorization
 
@@ -292,7 +294,7 @@ Constraints:
 - Ranking sorts by unrounded average; display rounding only.
 - No ArtistRating table.
 
-Minimum vote threshold, tie-breaks and display precision remain open. Aggregate queries should be server/database-side; persisted ranking caches are not part of this model proposal.
+Minimum-vote tiers, tie-breaks and ranking display are owner-approved (2026-12-06; step 3, 3.4). Aggregate queries should be server/database-side; persisted ranking caches are not part of this model proposal.
 
 ### 5.2 CollectionEntry
 
@@ -320,7 +322,7 @@ Constraints:
 - A comment that has been reported/removed remains referentially available for report and audit history.
 - Maximum length is validated by application and database.
 
-The exact numeric maximum and status enum remain open. The 2,000-character limit previously suggested is only a candidate default, not approved.
+The numeric maximum (2,000 characters) and status model are owner-approved (P2-17, 2026-12-12).
 
 ### 6.2 CommentReport and moderation
 
@@ -328,7 +330,7 @@ CommentReport always references CommunityComment through a real FK. It has repor
 
 Recommended append-only `CommentReportReviewAction` and `CommentModerationAction` records preserve reviewer, action, time and resolution note. Do not cascade-delete reports when a comment is hidden or author-deleted.
 
-Report categories, duplicate policy, active-report uniqueness, lifecycle, reporter status visibility, rate limits and retention remain open. A report must not automatically hide a comment; only an Administrator moderation action changes visibility.
+Report categories, duplicate policy, active-report uniqueness, lifecycle, reporter status visibility, rate limits and retention are owner-approved (P2-17, 2026-12-12). A report must not automatically hide a comment; only an Administrator moderation action changes visibility.
 
 ### 6.3 CatalogInformationReport
 
@@ -340,7 +342,7 @@ A structured Source FK may be added after Source is available to ordinary report
 
 Recommended append-only `CatalogInformationReportReviewAction` history. Report acceptance does not mutate the catalog. The administrator must separately execute and save a normal catalog update before marking the report Corrected.
 
-Report categories, lifecycle, duplicate policy, reporter-visible tracking, notifications, rate limits, retention, and exact field/relationship locator representation remain open.
+Report categories, lifecycle, duplicate policy, reporter-visible tracking, notifications, rate limits, retention, and field/relationship locator representation are owner-approved (P2-17, 2026-12-12).
 
 ## 7. Bibliographic Source and Evidence
 
@@ -379,7 +381,7 @@ Preserve conflicting evidence. Do not overwrite a prior claim or assume one sour
 Recommended default:
 - Use RESTRICT/NO ACTION for catalog records referenced by Titles, Songs, credits, memberships, ratings, comments, reports, Sources or Evidence.
 - Do not cascade-delete historical catalog or provenance data.
-- Use explicit administrator merge/redirect/retire workflows for duplicates and obsolete identities; exact model remains open.
+- Use explicit administrator merge/redirect/retire workflows for duplicates and obsolete identities; exact model is owner-approved (P1-C, 2026-12-12).
 - User deactivation should preserve historical authorship and audit references. Do not cascade-delete ratings/comments/reports by default.
 - Author-requested comment deletion is a logical deletion with retained row for report/audit integrity.
 - Report and review history should be append-only; corrections should add actions rather than overwrite history.
@@ -391,7 +393,7 @@ Recommended default:
 | External identity | Unique `(Issuer, Subject)` |
 | Person solo identity | Unique filtered `Person.ArtistId` where non-null |
 | TitleFormat | Unique `(TitleId, FormatId)` | **Superseded (2026-12-08):** TitleFormat is replaced by ReleaseFormat/ReleaseMedium. |
-| TitleFormatSong | Unique `(TitleId, SongId)` | **Superseded (2026-12-08):** TitleFormatSong is replaced by TitleSong. Whether a `(Title, Song)` uniqueness rule survives in the new model is OPEN question (b). |
+| TitleFormatSong | Unique `(TitleId, SongId)` | **Superseded (2026-12-08):** TitleFormatSong is replaced by TitleSong. The `(Title, Song)` uniqueness was decided as Q4 (2026-12-12): TitleSong unique on `(TitleId, SongId)`. |
 | Track | Unique `(ReleaseId, DiscNumber, TrackNumber)` | **Superseded (2026-12-08):** Track position is required and unique within its owning ReleaseMedium only. |
 | LineUpMemberRole | Unique `(LineUpMemberId, RoleId)` |
 | TitleGenre | Unique/PK `(TitleId, GenreId)` |
@@ -400,7 +402,7 @@ Recommended default:
 | SongRating | Unique `(ApplicationUserId, SongId)`; Score 1–5 |
 | CollectionEntry | Unique `(ApplicationUserId, TitleId)` (recommended) |
 | CommunityComment | Exactly one target; partial unique author/target where AuthorDeletedAt is null |
-| CommentReport | Comment and reporter FKs; active uniqueness still open |
+| CommentReport | Comment and reporter FKs; active uniqueness owner-approved (P2-17, 2026-12-12) |
 | CatalogInformationReport | Exactly one typed target; reporter FK |
 | Partial dates | String `YYYY-MM-DD` with optional month/day + string `precision` (owner decision 2026-12-11, Q6); dependency/ordering rules per the decision register |
 
@@ -412,11 +414,11 @@ Optimistic concurrency is recommended for administrator-edited catalog records a
 
 ## 9. Explicit exclusions from this schema phase
 
-> **Superseded (2026-12-08):** the Recording/live exclusions below are historical. Recording/RecordingVersion are now part of the approved model. Whether live material becomes catalogable (studio-only scope) is OPEN question (a).
+> **Superseded (2026-12-08):** the Recording/live exclusions below are historical. Recording/RecordingVersion are now part of the approved model. Scope question (a) was decided 2026-12-11: agent loading basically studio-only, app supports any recording type.
 
 Do not add:
 - Recording, alternate take, live performance or version tables. — **Superseded (2026-12-08).**
-- Live TitleTypes or live release support to studio-only V1. — **Superseded (2026-12-08)** as to the exclusion; scope question (a) remains OPEN.
+- Live TitleTypes or live release support to studio-only V1. — **Superseded (2026-12-08)** as to the exclusion; scope question (a) was decided 2026-12-11 (agent loading basically studio-only, app supports any recording type).
 - Intelligent-ingestion agent runs, queues, proposals, JSONB research payloads or automatic promotion.
 - Generic EntityType/EntityId relationships for credits, reports, evidence or comments.
 - ArtistRating.
@@ -425,15 +427,17 @@ Do not add:
 - Generic repository/UnitOfWork schema abstractions.
 - Dashboard aggregate cache, outbox, database triggers, LISTEN/NOTIFY or SignalR event tables in this domain closure. Live Dashboard invalidation is a later infrastructure phase; PostgreSQL trigger-based capture remains the owner's preferred future direction.
 
-## 10. Decisions still required before EF Core schema/migrations
+## 10. Decisions formerly required before EF Core schema/migrations — all decided (historical list)
 
-The following are the meaningful remaining owner/product decisions. Other implementation details can be proposed in the detailed EF design once these are closed.
+> **B1 reconciliation note (2026-12-12):** every item below was decided by the owner (2026-12-06 to 2026-12-12) as annotated per item. The list is retained as history; the implementation gate (§12) is nevertheless not released.
 
-1. **Genre multi-select semantics:** choose the default OR/AND behavior for multiple selected Genre filters.
-2. **Credit subjects:** can an Artist receive Title/Song credits, or are credits strictly Person-based in V1?
-3. **Report coverage:** approve the proposed CatalogInformationReport target list (including LineUp, membership, credits, TitleFormat, Release and Track), or narrow it. — **Superseded in part (2026-12-08):** `TitleFormat` is replaced; re-check the list against Recording/RecordingVersion/TitleSong/ReleaseMedium/ReleaseFormat.
-4. **Collection uniqueness:** confirm one CollectionEntry per user/Title.
-5. **Deletion/retirement:** confirm catalog records are retired/merged rather than physically deleted when referenced, and define merge/redirect semantics.
+The following were the meaningful remaining owner/product decisions at the time.
+
+1. **Genre multi-select semantics:** choose the default OR/AND behavior for multiple selected Genre filters. — **Decided (2026-12-06):** OR and AND both supported, OR is the default.
+2. **Credit subjects:** can an Artist receive Title/Song credits, or are credits strictly Person-based in V1? — **Decided (step 3, 3.1, 2026-12-12):** no Artist-level Title/Song credit in V1; Person credits plus `RecordingCredit`; featured performers via TrackArtist/RecordingArtist.
+3. **Report coverage:** approve the proposed CatalogInformationReport target list (including LineUp, membership, credits, TitleFormat, Release and Track), or narrow it. — **Superseded in part (2026-12-08):** `TitleFormat` is replaced; target coverage updated to the recording-aware model and owner-approved in P2-17 (2026-12-12).
+4. **Collection uniqueness:** confirm one CollectionEntry per user/Title. — **Decided (step 3, 3.2, 2026-12-12):** one entry per user per eligible Title.
+5. **Deletion/retirement:** confirm catalog records are retired/merged rather than physically deleted when referenced, and define merge/redirect semantics. — **Decided (P1-C, 2026-12-12).**
 6. **Partial-date scope:** confirm reusable year/month/day partial dates for Person, LineUp, LineUpMember, Title and Release. — **Decided (2026-12-11, Q6):** string `YYYY-MM-DD` with optional month/day plus a string `precision` column (`before`, `after`, `circa`, etc.); the scope (Person, LineUp, LineUpMember, Title, Release) is unchanged.
 
 The following are detailed design defaults that can remain recommendations until implementation review: numeric text limits, report categories/status names, pagination defaults, rate limits, evidence confidence scale, exact indexes beyond required uniqueness/FKs, concurrency token and physical Source field lengths.
@@ -453,12 +457,12 @@ The exact source refs and implementation findings remain recorded in [reference 
 
 ## 12. Implementation gate
 
-This document is not implementation authorization. Before EF Core work:
-1. Resolve the owner decisions in section 10.
-2. Review the proposed relational constraints and composite-FK design.
-3. Produce a physical schema/EF mapping plan, including naming, key strategy, delete behavior and PostgreSQL-specific indexes/checks.
-4. Confirm the schema against all current product workflows and query projections.
-5. Obtain explicit authorization to implement entities, mappings and migrations.
+This document is not implementation authorization. Status of the former preconditions (reconciled 2026-12-12):
+1. ~~Resolve the owner decisions in section 10.~~ Done — all decided (see §10 annotations).
+2. ~~Review the proposed relational constraints and composite-FK design.~~ Done — owner-approved as P1-A (§13.2).
+3. Produce a physical schema/EF mapping plan, including naming, key strategy, delete behavior and PostgreSQL-specific indexes/checks. Naming (snake_case, always in English), key strategy (UUIDv7) and delete behavior (P1-C) are decided; the EF mapping plan itself remains implementation work behind the gate.
+4. Confirm the schema against all current product workflows and query projections. (Implementation-phase work, behind the gate.)
+5. Obtain explicit authorization to implement entities, mappings and migrations. **Still required** — together with the Auth-Gateway, local-validation, exact-SHA CI and PR #4 review/ready gates recorded in the register.
 
 No schema, entity, mapping, migration, endpoint, API contract or UI is created by this proposal.
 
@@ -470,10 +474,10 @@ No schema, entity, mapping, migration, endpoint, API contract or UI is created b
 
 - **Owner-approved:** explicitly decided by the product owner; source cited.
 - **Recommended:** proposed in an existing design document; not owner-approved.
-- **Proposal — pending owner approval:** proposed in this step (2026-12-11) because no prior decision was found. It is **not** decided and must not be implemented until the owner approves it.
-- **Open question (Qn):** no decision found, or the sources conflict. Work on that point stops here; the owner must answer. Full wording is in the consolidated register in [domain-closure-proposal.md](domain-closure-proposal.md) ("P1 status update — persistence closure step 2 (2026-12-11)").
+- **Proposal — pending owner approval:** label used on 2026-12-11 for items with no prior decision. All such proposals in this section were subsequently approved by the owner on 2026-12-12 (Q3/Q4/Q5/Q11, P1-A, P1-B) and are marked as approved where they appear.
+- **Open question (Qn):** label used on 2026-12-11 where no decision was found or sources conflicted. Q1–Q11 were all decided by 2026-12-12; full wording and outcomes are in the consolidated register in [domain-closure-proposal.md](domain-closure-proposal.md).
 
-**Search scope for this closure (2026-12-11):** all architecture documents on `foundation/architecture`, the five ADRs in `docs/decisions/`, `PROJECT_MEMORY.md`, `AGENTS.md`, `docs/development/docker-aspire.md`, the legacy code and `.github/copilot-instructions.md` on `master`/`main`, and the `copilot/complete-implementation-plan` branch (which holds the same legacy content as `main`; it has no `docs/` directory, no `PROJECT_MEMORY.md` and no `AGENTS.md`). `main` and `master` have no `docs/` directory. No P1 persistence decision was found outside `foundation/architecture` except the legacy conventions cited under Q2. Where a prior statement conflicts with a newer owner decision, the newer decision prevails per the register's authority rule — except for the stale labels recorded as **Q1**, which are left for the owner to confirm.
+**Search scope for this closure (2026-12-11):** all architecture documents on `foundation/architecture`, the five ADRs in `docs/decisions/`, `PROJECT_MEMORY.md`, `AGENTS.md`, `docs/development/docker-aspire.md`, the legacy code and `.github/copilot-instructions.md` on `master`/`main`, and the `copilot/complete-implementation-plan` branch (which holds the same legacy content as `main`; it has no `docs/` directory, no `PROJECT_MEMORY.md` and no `AGENTS.md`). `main` and `master` have no `docs/` directory. No P1 persistence decision was found outside `foundation/architecture` except the legacy conventions cited under Q2. Where a prior statement conflicts with a newer owner decision, the newer decision prevails per the register's authority rule — the stale labels recorded as **Q1** were confirmed by the owner on 2026-12-12 (register prevails) and reconciled in the B1 pass.
 
 ### 13.1 Decided structural semantics (owner-approved)
 
@@ -492,7 +496,7 @@ Sources: owner decisions 2026-12-08 and 2026-12-11, recorded in the register in 
 - Track-to-RecordingVersion associations may describe a whole version or a selected time range. Start and End are optional; when both are present, Start must precede End. When the RecordingVersion duration is known, the range must fit within it; when duration is unknown, validate Start < End but do not invent a maximum bound. Ranges from different RecordingVersions may overlap. Track duration remains independent of summing source ranges.
 - Progressive/incomplete catalog knowledge is permitted: Artist may have no Line-up or Title; Title may have no Song or Release; Song may have no Title or Recording; Recording may have no Release or Track; Release may temporarily have no Title; Line-up may have no Membership; Membership may have no Role. This does not remove required structural FKs that define an entity's identity.
 
-**Recommended (not owner-approved):** typed foreign keys for every relationship; no unconstrained `EntityType + EntityId` references; RESTRICT/NO ACTION for catalog records referenced by Titles, Songs, credits, memberships, ratings, comments, reports, Sources or Evidence; no cascade-delete of historical catalog or provenance data; explicit Admin merge/redirect/retire workflows instead of physical deletion (relational-model-proposal §§2, 8.1). Optimistic concurrency is recommended for Admin-edited catalog records; the exact token strategy (PostgreSQL `xmin` versus application-managed version) is an implementation decision, not an owner decision (§8.3).
+**Owner-approved (P1-A/P1-C, 2026-12-12):** typed foreign keys for every relationship; no unconstrained `EntityType + EntityId` references; RESTRICT/NO ACTION for catalog records referenced by Titles, Songs, credits, memberships, ratings, comments, reports, Sources or Evidence; no cascade-delete of historical catalog or provenance data; explicit Admin merge/redirect/retire workflows instead of physical deletion (relational-model-proposal §§2, 8.1). Optimistic concurrency is recommended for Admin-edited catalog records; the exact token strategy (PostgreSQL `xmin` versus application-managed version) is an implementation decision, not an owner decision (§8.3).
 
 ### 13.2 Constraint table — owner-approved 2026-12-12 (P1-A; revised 2026-12-12)
 
@@ -517,7 +521,7 @@ The table below was proposed on 2026-12-11, revised on 2026-12-12 to incorporate
 
 ### 13.3 Exactly one default RecordingVersion per Recording
 
-**Owner-approved invariant (2026-12-08):** every Recording has exactly one RecordingVersion designated as its default. Additional non-default versions are allowed. Every Track references a specific RecordingVersion and uses the default belonging to that Recording when no distinct variant is selected. A Recording with zero or multiple defaults is invalid. Sources: register in [domain-closure-proposal.md](domain-closure-proposal.md) ("Owner decision — mandatory default RecordingVersion (2026-12-08)"), [title-release-song-recording.md](title-release-song-recording.md) ("Owner-approved default RecordingVersion invariant (2026-12-08)"), `AGENTS.md` ("Default RecordingVersion invariant"). All three state that the relational representation, uniqueness/FK enforcement and transactional behavior remain P1 — no representation was decided anywhere in the searched record.
+**Owner-approved invariant (2026-12-08):** every Recording has exactly one RecordingVersion designated as its default. Additional non-default versions are allowed. Every Track references a specific RecordingVersion and uses the default belonging to that Recording when no distinct variant is selected. A Recording with zero or multiple defaults is invalid. Sources: register in [domain-closure-proposal.md](domain-closure-proposal.md) ("Owner decision — mandatory default RecordingVersion (2026-12-08)"), [title-release-song-recording.md](title-release-song-recording.md) ("Owner-approved default RecordingVersion invariant (2026-12-08)"), `AGENTS.md` ("Default RecordingVersion invariant"). All three stated at the time that the relational representation remained P1; the representation was subsequently owner-approved as P1-B (2026-12-12), below.
 
 **Owner-approved 2026-12-12 (P1-B):**
 
@@ -533,7 +537,7 @@ The table below was proposed on 2026-12-11, revised on 2026-12-12 to incorporate
 - Every Track has a required position within its owning ReleaseMedium. The position is unique within that medium only; positions may repeat across different media, including media in the same Release. Each ReleaseMedium has its own ordered track sequence. Sources: register ("Owner approval — Track position is scoped to ReleaseMedium (2026-12-08)"), [title-release-song-recording.md](title-release-song-recording.md) §8, `AGENTS.md` ("Track position within ReleaseMedium").
 - `TitleSong` stores the required default/initial position of its Song in the Title, and that position is inherited by the ReleaseMedium (owner decision 2026-12-11, question (c)). "Inherited" means template prefill for confirmation (register §E template principle; question (b)): it does not create links automatically and does not provide dynamic inheritance. Changing a TitleSong default position must not silently rewrite existing Release Track rows (retained from relational-model-proposal §3.3 and [title-release-song-recording.md](title-release-song-recording.md) §5).
 
-**Q3 decided by the owner 2026-12-12** (positions `int NOT NULL`, unique within parent, gaps permitted, DiscNumber/Side deferred). Historical note: the exact position data type/representation, whether gaps are allowed, whether the TitleSong position is unique within its Title, and how DiscNumber/Side/printed track numbers are handled in the new model are **not decided anywhere**. The only detailed prior design — [title-format-song-model.md](title-format-song-model.md) §5 (2026-12-06 recommendation, superseded model): `Sequence` positive int unique per Release, plus `DiscNumber` (positive, default 1), optional `Side` (A/B) and positive `TrackNumber`, with unique `(ReleaseId, Sequence)` and printed uniqueness `(ReleaseId, DiscNumber[, Side], TrackNumber)` — is **Release-scoped** and conflicts with the 2026-12-08 owner approval (unique within ReleaseMedium only, no Release-wide uniqueness). It must not be reused as decided. The same Release-scoped uniqueness appears in the superseded relational-model-proposal §3.3 (unique `(ReleaseId, DiscNumber, TrackNumber)`, DiscNumber defaulting to 1). Legacy prior art on `master`: `TitleSong.cs` (`TitleId`, `SongId`, required `int TrackNumber`) and `Track.cs` (`ReleaseId`, `SongId`, `TrackNumber`) — `int` position columns at Title and Release level.
+**Q3 decided by the owner 2026-12-12** (positions `int NOT NULL`, unique within parent, gaps permitted, DiscNumber/Side deferred). Historical note: the exact position data type/representation, whether gaps are allowed, whether the TitleSong position is unique within its Title, and how DiscNumber/Side/printed track numbers are handled in the new model were **not decided anywhere at the time**. The only detailed prior design — [title-format-song-model.md](title-format-song-model.md) §5 (2026-12-06 recommendation, superseded model): `Sequence` positive int unique per Release, plus `DiscNumber` (positive, default 1), optional `Side` (A/B) and positive `TrackNumber`, with unique `(ReleaseId, Sequence)` and printed uniqueness `(ReleaseId, DiscNumber[, Side], TrackNumber)` — is **Release-scoped** and conflicts with the 2026-12-08 owner approval (unique within ReleaseMedium only, no Release-wide uniqueness). It must not be reused as decided. The same Release-scoped uniqueness appears in the superseded relational-model-proposal §3.3 (unique `(ReleaseId, DiscNumber, TrackNumber)`, DiscNumber defaulting to 1). Legacy prior art on `master`: `TitleSong.cs` (`TitleId`, `SongId`, required `int TrackNumber`) and `Track.cs` (`ReleaseId`, `SongId`, `TrackNumber`) — `int` position columns at Title and Release level.
 
 **Proposal — accepted by the owner 2026-12-12 (Q3):**
 
@@ -546,9 +550,9 @@ The table below was proposed on 2026-12-11, revised on 2026-12-12 to incorporate
 
 **Decided:** the old owner-defined rule (2026-12-06) was that a Song may belong to only one Format of a given Title, enforced as unique `(Title, Song)` on `TitleFormatSong` ([domain-closure-proposal.md](domain-closure-proposal.md) §14; [title-release-song-recording.md](title-release-song-recording.md) §12; [title-format-song-model.md](title-format-song-model.md) §6). That rule belonged to the replaced `TitleFormat`/`TitleFormatSong` model and does not transfer as-is: formats now live on `ReleaseMedium`, not on Title–Song membership. Owner decision 2026-12-11, question (b): TitleSong is Title-level membership — Title and Song belong to the Title; a ReleaseMedium may inherit the Title's data as a template (prefill for confirmation; no automatic links, no dynamic inheritance, per the §E template principle). The register states explicitly: "The exact persistence expression of any `(Title, Song)` uniqueness invariant in the ReleaseMedium model remains P1."
 
-**Q4 decided by the owner 2026-12-12:** `TitleSong` is unique on `(TitleId, SongId)`. Historical question: is `TitleSong` unique on `(TitleId, SongId)` — i.e. can the same Song appear twice in one Title's default list (for example, a reprise)? Is there any `(Title, Song)` uniqueness invariant at ReleaseMedium or Track level? No source answers this for the new model.
+**Q4 decided by the owner 2026-12-12:** `TitleSong` is unique on `(TitleId, SongId)`. Historical question: is `TitleSong` unique on `(TitleId, SongId)` — i.e. can the same Song appear twice in one Title's default list (for example, a reprise)? Is there any `(Title, Song)` uniqueness invariant at ReleaseMedium or Track level? No source answered this for the new model at the time.
 
-**Q5 decided by the owner 2026-12-12:** bonus tracks are permitted as Track-only rows. Historical question: must a Track's `(Title, Recording → Song)` pair exist as a `TitleSong` row, or may a Track introduce a Song that is not in the Title's default list (edition-exclusive bonus track)? The old model allowed edition-exclusive bonus tracks as Track-only rows while the Song still belonged to the TitleFormat; the new model states only that the Track's Title must be associated with the Release. No source decides the TitleSong-membership requirement for Tracks.
+**Q5 decided by the owner 2026-12-12:** bonus tracks are permitted as Track-only rows. Historical question: must a Track's `(Title, Recording → Song)` pair exist as a `TitleSong` row, or may a Track introduce a Song that is not in the Title's default list (edition-exclusive bonus track)? The old model allowed edition-exclusive bonus tracks as Track-only rows while the Song still belonged to the TitleFormat; the new model states only that the Track's Title must be associated with the Release. No source decided the TitleSong-membership requirement for Tracks at the time.
 
 **Proposal — accepted by the owner 2026-12-12 (Q4/Q5):**
 
@@ -566,4 +570,4 @@ The table below was proposed on 2026-12-11, revised on 2026-12-12 to incorporate
 
 ### 13.7 What still blocks the gate
 
-The implementation gate (§12) is **not** released. Q1–Q11 are decided and the P1 proposals without a Q code (P1-A revised constraint table §13.2, P1-B default-version representation §13.3, P1-C delete/merge/redirect/retire semantics and transaction boundaries, P1-D Person activity-period / DefaultRoles shapes) were **approved by the owner on 2026-12-12** (register in [domain-closure-proposal.md](domain-closure-proposal.md)). The remaining blockers are the Q8 generation/adjustment rules, Q9 redaction/retention/storage, Q10 retention/proxy/anonymization/metrics/legal review, the P2 operational/UX items and the step-3 domain decisions (Person/membership/credits scope, collection TitleType eligibility, Genre taxonomy and dashboard metrics). No EF Core mapping or migration may be written until those remaining details are approved.
+The implementation gate (§12) is **not** released. Q1–Q11 are decided and the P1 proposals without a Q code (P1-A revised constraint table §13.2, P1-B default-version representation §13.3, P1-C delete/merge/redirect/retire semantics and transaction boundaries, P1-D Person activity-period / DefaultRoles shapes) were **approved by the owner on 2026-12-12** (register in [domain-closure-proposal.md](domain-closure-proposal.md)). The Q8/Q9/Q10 subpoints, the P2 operational/UX items and the step-3 domain decisions were all approved by the owner on 2026-12-12, so no domain-decision blockers remain. The gate nevertheless stays closed: the owner has not explicitly authorized implementation, and the Auth-Gateway integration gates, final local scaffold validation, exact-SHA CI evidence and PR #4 review/ready decision remain (see the register's gate reassessment). No EF Core mapping or migration may be written until the owner releases the gate.

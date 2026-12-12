@@ -223,11 +223,6 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                 filter: "NOT is_deleted");
 
             migrationBuilder.CreateIndex(
-                name: "ix_line_ups_artist_id",
-                table: "line_ups",
-                column: "artist_id");
-
-            migrationBuilder.CreateIndex(
                 name: "ux_line_ups_artist_name_differentiator",
                 table: "line_ups",
                 columns: new[] { "artist_id", "name", "differentiator" },

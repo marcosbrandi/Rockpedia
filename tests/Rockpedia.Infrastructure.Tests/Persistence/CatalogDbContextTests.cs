@@ -136,8 +136,16 @@ public sealed class CatalogDbContextTests
             context.GetService<IDesignTimeModel>().Model.GetRelationalModel());
         Assert.Fail(
             "Pending model changes: " +
-            string.Join(", ", operations.Select(operation =>
-                $"{operation.GetType().Name}({operation})")));
+            string.Join(", ", operations.Select(DescribeOperation))));
+
+        static string DescribeOperation(
+            Microsoft.EntityFrameworkCore.Migrations.Operations.MigrationOperation operation)
+        {
+            var details = operation.GetType().GetProperties()
+                .Where(property => property.Name is "Name" or "Table" or "Column" or "NewName")
+                .Select(property => $"{property.Name}={property.GetValue(operation)}");
+            return $"{operation.GetType().Name}({string.Join(" ", details)})";
+        }
     }
 
     private static IEntityType Entity(CatalogDbContext context, Type type) =>

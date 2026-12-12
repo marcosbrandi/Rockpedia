@@ -20,5 +20,9 @@ internal sealed class TitleConfiguration : IEntityTypeConfiguration<Title>
             .WithMany()
             .HasForeignKey(title => title.TitleTypeId)
             .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(title => title.ArtistId)
+            .HasDatabaseName("ix_titles_artist_id");
+        builder.HasIndex(title => title.TitleTypeId)
+            .HasDatabaseName("ix_titles_title_type_id");
     }
 }

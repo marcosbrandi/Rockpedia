@@ -42,6 +42,9 @@ internal sealed class TitleSongConfiguration : IEntityTypeConfiguration<TitleSon
             .HasForeignKey(titleSong => titleSong.SongId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasIndex(titleSong => titleSong.SongId)
+            .HasDatabaseName("ix_title_songs_song_id");
+
         // Q4/Q3: one row per (Title, Song) and one Song per default
         // position within a Title, among live rows.
         builder.HasIndex(titleSong => new { titleSong.TitleId, titleSong.SongId })

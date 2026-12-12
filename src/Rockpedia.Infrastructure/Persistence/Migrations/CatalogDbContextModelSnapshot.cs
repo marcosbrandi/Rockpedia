@@ -185,8 +185,6 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_at_utc");
                     b.HasKey("Id");
-                    b.HasIndex("ArtistId")
-                        .HasDatabaseName("ix_line_ups_artist_id");
                     b.HasIndex("ArtistId", "Name", "Differentiator")
                         .IsUnique()
                         .HasDatabaseName("ux_line_ups_artist_name_differentiator")
@@ -207,6 +205,10 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                                 .HasMaxLength(10)
                                 .HasColumnType("character varying(10)")
                                 .HasColumnName("end_date");
+                            b1.Property<System.Guid>("LineUpId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+                            b1.HasKey("LineUpId");
                             b1.WithOwner()
                                 .HasForeignKey("LineUpId");
                             b1.ToTable("line_ups");
@@ -220,6 +222,10 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                                 .HasMaxLength(10)
                                 .HasColumnType("character varying(10)")
                                 .HasColumnName("start_date");
+                            b1.Property<System.Guid>("LineUpId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+                            b1.HasKey("LineUpId");
                             b1.WithOwner()
                                 .HasForeignKey("LineUpId");
                             b1.ToTable("line_ups");
@@ -443,7 +449,114 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasFilter("NOT is_deleted");
                     b.ToTable("title_types");
                     b.HasData(
-);
+                        new
+                        {
+                            Id = new System.Guid("01900000-0000-7000-8000-000000000001"),
+                            Code = "album",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            IsActive = true,
+                            IsCollectionEligible = true,
+                            IsDeleted = false,
+                            IsRatingEligible = true,
+                            Name = "Album",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            Id = new System.Guid("01900000-0000-7000-8000-000000000002"),
+                            Code = "ep",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            IsActive = true,
+                            IsCollectionEligible = true,
+                            IsDeleted = false,
+                            IsRatingEligible = true,
+                            Name = "EP",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            Id = new System.Guid("01900000-0000-7000-8000-000000000003"),
+                            Code = "single",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            IsActive = true,
+                            IsCollectionEligible = true,
+                            IsDeleted = false,
+                            IsRatingEligible = true,
+                            Name = "Single",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            Id = new System.Guid("01900000-0000-7000-8000-000000000004"),
+                            Code = "compilation",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            IsActive = true,
+                            IsCollectionEligible = true,
+                            IsDeleted = false,
+                            IsRatingEligible = true,
+                            Name = "Compilation",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            Id = new System.Guid("01900000-0000-7000-8000-000000000005"),
+                            Code = "live_album",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            IsActive = true,
+                            IsCollectionEligible = true,
+                            IsDeleted = false,
+                            IsRatingEligible = true,
+                            Name = "Live album",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            Id = new System.Guid("01900000-0000-7000-8000-000000000006"),
+                            Code = "soundtrack",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            IsActive = true,
+                            IsCollectionEligible = true,
+                            IsDeleted = false,
+                            IsRatingEligible = true,
+                            Name = "Soundtrack",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            Id = new System.Guid("01900000-0000-7000-8000-000000000007"),
+                            Code = "demo",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            IsActive = true,
+                            IsCollectionEligible = true,
+                            IsDeleted = false,
+                            IsRatingEligible = true,
+                            Name = "Demo",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            Id = new System.Guid("01900000-0000-7000-8000-000000000008"),
+                            Code = "box_set",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            IsActive = true,
+                            IsCollectionEligible = true,
+                            IsDeleted = false,
+                            IsRatingEligible = true,
+                            Name = "Box set",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            Id = new System.Guid("01900000-0000-7000-8000-000000000009"),
+                            Code = "other",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            IsActive = true,
+                            IsCollectionEligible = false,
+                            IsDeleted = false,
+                            IsRatingEligible = false,
+                            Name = "Other",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        });
                 });
 #pragma warning restore 612, 618
         }

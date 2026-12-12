@@ -1,0 +1,39 @@
+using Microsoft.EntityFrameworkCore;
+using Rockpedia.Domain.Auditing;
+using Rockpedia.Domain.Catalog;
+
+namespace Rockpedia.Infrastructure.Persistence;
+
+/// <summary>
+/// Persistence for the new catalog model. This context targets the
+/// <c>rockpedia-db</c> database (owner decision 2026-12-12); the legacy Api
+/// context stays untouched on the existing <c>rockpedia</c> database, so
+/// same-named legacy tables never collide with these. Catalog tables use
+/// the default schema; audit events live in the <c>audit</c> schema (Q9).
+/// There is deliberately no global soft-delete query filter: Admin
+/// restore/merge workflows must be able to see soft-deleted records, so
+/// use cases filter explicitly.
+/// </summary>
+public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
+    : DbContext(options)
+{
+    public DbSet<Artist> Artists => Set<Artist>();
+
+    public DbSet<LineUp> LineUps => Set<LineUp>();
+
+    public DbSet<Title> Titles => Set<Title>();
+
+    public DbSet<Song> Songs => Set<Song>();
+
+    public DbSet<TitleSong> TitleSongs => Set<TitleSong>();
+
+    public DbSet<TitleType> TitleTypes => Set<TitleType>();
+
+    public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(CatalogDbContext).Assembly);
+    }
+}

@@ -20,21 +20,36 @@ public enum PartialDatePrecision
 /// </summary>
 public sealed record PartialDate
 {
+    private PartialDate()
+    {
+        Value = string.Empty;
+    }
+
     private PartialDate(int year, int? month, int? day, PartialDatePrecision precision)
     {
-        Year = year;
-        Month = month;
-        Day = day;
+        Value = (month, day) switch
+        {
+            (null, _) => year.ToString("D4", CultureInfo.InvariantCulture),
+            (var m, null) => $"{year:D4}-{m:D2}",
+            (var m, var d) => $"{year:D4}-{m:D2}-{d:D2}",
+        };
         Precision = precision;
     }
 
-    public int Year { get; }
+    /// <summary>The stored <c>YYYY[-MM[-DD]]</c> value (Q6).</summary>
+    public string Value { get; private set; }
 
-    public int? Month { get; }
+    public int Year => int.Parse(Value[..4], CultureInfo.InvariantCulture);
 
-    public int? Day { get; }
+    public int? Month => Value.Length >= 7
+        ? int.Parse(Value[5..7], CultureInfo.InvariantCulture)
+        : null;
 
-    public PartialDatePrecision Precision { get; }
+    public int? Day => Value.Length >= 10
+        ? int.Parse(Value[8..10], CultureInfo.InvariantCulture)
+        : null;
+
+    public PartialDatePrecision Precision { get; private set; }
 
     public static PartialDate Create(
         int year,
@@ -119,12 +134,7 @@ public sealed record PartialDate
             _ => throw new DomainException($"Unknown partial date precision '{precision}'."),
         };
 
-    public string ToStorageValue() => (Month, Day) switch
-    {
-        (null, _) => Year.ToString("D4", CultureInfo.InvariantCulture),
-        (var month, null) => $"{Year:D4}-{month:D2}",
-        (var month, var day) => $"{Year:D4}-{month:D2}-{day:D2}",
-    };
+    public string ToStorageValue() => Value;
 
     public string PrecisionStorageValue => Precision switch
     {

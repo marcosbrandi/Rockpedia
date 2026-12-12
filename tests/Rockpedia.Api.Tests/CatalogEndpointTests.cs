@@ -140,4 +140,66 @@ public sealed class CatalogEndpointTests
         Assert.Contains("other", codes);
         Assert.Equal(9, codes.Count);
     }
+    [Fact]
+    public async Task PersonAndRoleEndpoints_DevelopmentWriteThenPublicRead()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var roles = await client.GetFromJsonAsync<JsonElement>("/api/catalog/roles");
+        Assert.Equal(30, roles.GetArrayLength());
+        var leadVocals = roles.EnumerateArray().Single(role =>
+            role.GetProperty("canonicalName").GetString() == "lead vocals");
+        Assert.Contains(
+            "line_up_member",
+            leadVocals.GetProperty("contexts").EnumerateArray()
+                .Select(context => context.GetString()));
+
+        var createResponse = await client.PostAsJsonAsync(
+            "/api/catalog/persons", new { birthName = "John Michael Osbourne" });
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
+        var created = await createResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var personId = created.GetProperty("id").GetGuid();
+        Assert.Equal("draft", created.GetProperty("status").GetString());
+
+        var draftRead = await client.GetAsync($"/api/catalog/persons/{personId}");
+        Assert.Equal(HttpStatusCode.NotFound, draftRead.StatusCode);
+
+        var publishResponse = await client.PostAsync(
+            $"/api/catalog/persons/{personId}/publish", content: null);
+        Assert.Equal(HttpStatusCode.OK, publishResponse.StatusCode);
+
+        var publicRead = await client.GetAsync($"/api/catalog/persons/{personId}");
+        Assert.Equal(HttpStatusCode.OK, publicRead.StatusCode);
+
+        var aliasResponse = await client.PostAsJsonAsync(
+            $"/api/catalog/persons/{personId}/aliases",
+            new { alias = "Ozzy", aliasType = "stage_name" });
+        Assert.Equal(HttpStatusCode.Created, aliasResponse.StatusCode);
+
+        var aliases = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/catalog/persons/{personId}/aliases");
+        Assert.Equal(1, aliases.GetArrayLength());
+        Assert.Equal("Ozzy", aliases[0].GetProperty("alias").GetString());
+
+        var activityTypes = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/person-activity-types");
+        Assert.Equal(5, activityTypes.GetArrayLength());
+    }
+
+    [Fact]
+    public async Task PersonWrite_InProduction_FailsClosedWithNotFound()
+    {
+        await using var factory = new CatalogApiFactory("Production");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var createResponse = await client.PostAsJsonAsync(
+            "/api/catalog/persons", new { birthName = "John Michael Osbourne" });
+        Assert.Equal(HttpStatusCode.NotFound, createResponse.StatusCode);
+
+        var publicRoles = await client.GetAsync("/api/catalog/roles");
+        Assert.Equal(HttpStatusCode.OK, publicRoles.StatusCode);
+    }
 }

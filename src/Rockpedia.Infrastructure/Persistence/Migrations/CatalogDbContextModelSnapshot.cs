@@ -50,6 +50,11 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<System.DateTimeOffset?>("PublishedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
                     b.HasKey("Id");
                     b.ToTable("artists", t =>
                         {
@@ -184,6 +189,11 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<System.DateTimeOffset?>("PublishedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
                     b.HasKey("Id");
                     b.HasIndex("ArtistId", "Name", "Differentiator")
                         .IsUnique()
@@ -274,6 +284,11 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<System.DateTimeOffset?>("PublishedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
                     b.HasKey("Id");
                     b.ToTable("songs", t =>
                         {
@@ -320,6 +335,11 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<System.DateTimeOffset?>("PublishedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
                     b.HasKey("Id");
                     b.HasIndex("ArtistId")
                         .HasDatabaseName("ix_titles_artist_id");
@@ -374,6 +394,11 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
                     b.HasKey("Id");
                     b.HasIndex("SongId")
                         .HasDatabaseName("ix_title_songs_song_id");
@@ -442,6 +467,11 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
                     b.HasKey("Id");
                     b.HasIndex("Code")
                         .IsUnique()

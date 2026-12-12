@@ -13,6 +13,7 @@ internal sealed class TitleSongConfiguration : IEntityTypeConfiguration<TitleSon
                 "ck_title_songs_default_position",
                 "default_position > 0"));
 
+        CatalogEntityConfiguration.ConfigureConcurrencyToken(builder);
         builder.HasKey(titleSong => titleSong.Id);
         builder.Property(titleSong => titleSong.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(titleSong => titleSong.TitleId).HasColumnName("title_id").IsRequired();

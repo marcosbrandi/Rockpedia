@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Rockpedia.Application.Artists;
 using Rockpedia.Application.Common;
 using Rockpedia.Domain.Auditing;

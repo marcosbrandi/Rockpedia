@@ -25,6 +25,14 @@ public sealed class CatalogEndpointTests
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
+            // Environment variables are read by the minimal-hosting builder
+            // before ConfigureAppConfiguration callbacks apply.
+            Environment.SetEnvironmentVariable(
+                "ConnectionStrings__rockpedia",
+                "Host=localhost;Database=rockpedia;Username=test;Password=test");
+            Environment.SetEnvironmentVariable(
+                "ConnectionStrings__rockpedia-db",
+                "Host=localhost;Database=rockpedia-db;Username=test;Password=test");
             builder.UseEnvironment(environment);
             builder.ConfigureAppConfiguration((_, configuration) =>
             {

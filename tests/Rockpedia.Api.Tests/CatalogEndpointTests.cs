@@ -1,0 +1,143 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Rockpedia.Api.Data;
+using Rockpedia.Infrastructure.Persistence;
+
+namespace Rockpedia.Api.Tests;
+
+/// <summary>
+/// Catalog endpoint behavior: public reads only see Published records,
+/// writes work in Development with the development Admin actor, and
+/// writes fail closed with 404 outside Development until Auth-Gateway
+/// authentication lands.
+/// </summary>
+public sealed class CatalogEndpointTests
+{
+    private sealed class CatalogApiFactory(string environment) : WebApplicationFactory<Program>
+    {
+        private readonly string _databaseName = Guid.CreateVersion7().ToString();
+
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            // Environment variables are read by the minimal-hosting builder
+            // before ConfigureAppConfiguration callbacks apply.
+            Environment.SetEnvironmentVariable(
+                "ConnectionStrings__rockpedia",
+                "Host=localhost;Database=rockpedia;Username=test;Password=test");
+            Environment.SetEnvironmentVariable(
+                "ConnectionStrings__rockpedia-db",
+                "Host=localhost;Database=rockpedia-db;Username=test;Password=test");
+            builder.UseEnvironment(environment);
+            builder.ConfigureAppConfiguration((_, configuration) =>
+            {
+                configuration.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["ConnectionStrings:rockpedia"] =
+                        "Host=localhost;Database=rockpedia;Username=test;Password=test",
+                    ["ConnectionStrings:rockpedia-db"] =
+                        "Host=localhost;Database=rockpedia-db;Username=test;Password=test",
+                });
+            });
+            builder.ConfigureServices(services =>
+            {
+                // Both contexts move to the in-memory provider: EF allows a
+                // single database provider per service provider. Removing
+                // only the context and options types is not enough, because
+                // AddDbContext also registers options-configuration
+                // services that still reference the Npgsql provider.
+                var contextDescriptors = services
+                    .Where(descriptor =>
+                        descriptor.ServiceType.FullName is not null &&
+                        (descriptor.ServiceType.FullName.Contains(nameof(CatalogDbContext)) ||
+                         descriptor.ServiceType.FullName.Contains(nameof(RockpediaDbContext))))
+                    .ToList();
+                foreach (var descriptor in contextDescriptors)
+                {
+                    services.Remove(descriptor);
+                }
+
+                services.AddDbContext<CatalogDbContext>(options =>
+                    options.UseInMemoryDatabase(_databaseName));
+                services.AddDbContext<RockpediaDbContext>(options =>
+                    options.UseInMemoryDatabase(_databaseName + "-legacy"));
+            });
+        }
+
+        public async Task EnsureCatalogCreatedAsync()
+        {
+            using var scope = Services.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+            await dbContext.Database.EnsureCreatedAsync();
+        }
+    }
+
+    [Fact]
+    public async Task DevelopmentWrite_ThenPublicRead_SeesOnlyPublished()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var createResponse = await client.PostAsJsonAsync(
+            "/api/catalog/artists", new { name = "Black Sabbath" });
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
+        var created = await createResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var artistId = created.GetProperty("id").GetGuid();
+        Assert.Equal("draft", created.GetProperty("status").GetString());
+
+        var draftRead = await client.GetAsync($"/api/catalog/artists/{artistId}");
+        Assert.Equal(HttpStatusCode.NotFound, draftRead.StatusCode);
+
+        var publishResponse = await client.PostAsync(
+            $"/api/catalog/artists/{artistId}/publish", content: null);
+        Assert.Equal(HttpStatusCode.OK, publishResponse.StatusCode);
+
+        var publicRead = await client.GetAsync($"/api/catalog/artists/{artistId}");
+        Assert.Equal(HttpStatusCode.OK, publicRead.StatusCode);
+        var published = await publicRead.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("published", published.GetProperty("status").GetString());
+
+        var search = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/artists?searchTerm=sabbath&page=1&pageSize=10");
+        Assert.Equal(1, search.GetProperty("totalCount").GetInt32());
+    }
+
+    [Fact]
+    public async Task ProductionWrite_FailsClosedWithNotFound()
+    {
+        await using var factory = new CatalogApiFactory("Production");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var createResponse = await client.PostAsJsonAsync(
+            "/api/catalog/artists", new { name = "Black Sabbath" });
+        Assert.Equal(HttpStatusCode.NotFound, createResponse.StatusCode);
+
+        var publicSearch = await client.GetAsync("/api/catalog/artists");
+        Assert.Equal(HttpStatusCode.OK, publicSearch.StatusCode);
+    }
+
+    [Fact]
+    public async Task TitleTypes_PublicListShowsSeededActiveTypes()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var titleTypes = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/title-types");
+        var codes = titleTypes.EnumerateArray()
+            .Select(titleType => titleType.GetProperty("code").GetString())
+            .ToList();
+        Assert.Contains("album", codes);
+        Assert.Contains("other", codes);
+        Assert.Equal(9, codes.Count);
+    }
+}

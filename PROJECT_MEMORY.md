@@ -1930,3 +1930,40 @@ This closes the slice-2 use cases. Outside: endpoints, UI,
 authentication, descriptive fields and merge. Branch-local until CI is
 green on the exact head and the owner approves merge. No identity/OIDC
 contract is affected.
+
+## Catalog API endpoints (branch-local, 2026-12-12)
+
+The replication above was integrated the same day: PR #13 merged with
+owner authorization, merge commit `27e6800b` on `master`, CI run
+49032391706 green on head `b799f0a9`; branch not deleted. Slice 2 is
+closed.
+
+Owner rules restated and recorded for all new work (2026-12-12): all
+code is written in English without exception — commands, classes,
+variables, objects, methods, files, database names, comments, XML
+docs, error messages and test names; and legacy code must not be
+carried into the new version — new code is written fresh against the
+decided architecture, without reusing, copying or migrating legacy
+Api endpoints, models or patterns. The legacy stays untouched until
+its retirement.
+
+Owner decision for this step (2026-12-12): public reading plus writes
+only in Development. Branch `feat/catalog-api-endpoints` from `master`
+(`27e6800b`) adds fresh Minimal API endpoints under `/api/catalog/...`
+for Artist, LineUp, Title, Song, TitleSong and TitleType, calling the
+slice-2 handlers. Public reads run as a visitor and only see Published
+records (P2-14; active TitleTypes only). Write endpoints use a
+development Admin actor and only work in the Development environment;
+outside Development they fail closed with 404 (existing host trap plus
+an endpoint guard) until Auth-Gateway authentication lands in the
+final phase. Typed use-case results map to HTTP 200/201, 400, 403,
+404 and 409 with ProblemDetails. The Api registers
+`AddCatalogApplication` and `AddCatalogPersistence` only when the
+`rockpedia-db` connection string is present. Endpoint tests
+(`Rockpedia.Api.Tests`, WebApplicationFactory with in-memory catalog
+database) cover Development writes, public visibility, production
+fail-closed writes and the seeded TitleType list.
+
+Outside: UI, real authentication, descriptive fields, legacy removal.
+Branch-local until CI is green on the exact head and the owner
+approves merge. No identity/OIDC contract is affected.

@@ -56,7 +56,7 @@ public sealed class CatalogDbContextTests
 
         // Owned types share the owner's table; their owner relationship is
         // not a catalog foreign key and is excluded here.
-        var foreignKeys = context.Model.GetEntityTypes()
+        var foreignKeys = context.GetService<IDesignTimeModel>().Model.GetEntityTypes()
             .Where(entity => !entity.IsOwned())
             .SelectMany(entity => entity.GetForeignKeys())
             .ToList();
@@ -121,11 +121,27 @@ public sealed class CatalogDbContextTests
     public void Model_has_no_pending_changes_against_snapshot()
     {
         using var context = CreateContext();
-        Assert.False(context.Database.HasPendingModelChanges());
+        if (!context.Database.HasPendingModelChanges())
+        {
+            return;
+        }
+
+        var differ = context.GetService<
+            Microsoft.EntityFrameworkCore.Migrations.IMigrationsModelDiffer>();
+        var snapshot = context.GetService<
+            Microsoft.EntityFrameworkCore.Migrations.IMigrationsAssembly>()
+            .ModelSnapshot!.Model;
+        var operations = differ.GetDifferences(
+            snapshot.GetRelationalModel(),
+            context.GetService<IDesignTimeModel>().Model.GetRelationalModel());
+        Assert.Fail(
+            "Pending model changes: " +
+            string.Join(", ", operations.Select(operation =>
+                $"{operation.GetType().Name}({operation})")));
     }
 
     private static IEntityType Entity(CatalogDbContext context, Type type) =>
-        context.Model.FindEntityType(type)
+        context.GetService<IDesignTimeModel>().Model.FindEntityType(type)
         ?? throw new InvalidOperationException($"Entity {type.Name} is not mapped.");
 
     private static string? TableName(CatalogDbContext context, Type type) =>

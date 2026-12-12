@@ -17,6 +17,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Rockpedia.Application\Rockpedia.Application.csproj" />
+    <ProjectReference Include="..\Rockpedia.Infrastructure\Rockpedia.Infrastructure.csproj" />
     <ProjectReference Include="..\Rockpedia.Shared.Models\Rockpedia.Shared.Models.csproj" />
   </ItemGroup>
 

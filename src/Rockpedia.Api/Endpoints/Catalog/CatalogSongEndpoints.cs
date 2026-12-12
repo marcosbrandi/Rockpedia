@@ -1,0 +1,106 @@
+using Rockpedia.Application.Songs;
+
+namespace Rockpedia.Api.Endpoints.Catalog;
+
+public sealed record CreateSongRequest(string Name);
+public sealed record RenameSongRequest(string Name);
+
+public static class CatalogSongEndpoints
+{
+    public static void MapCatalogSongEndpoints(this WebApplication app)
+    {
+        var group = app.MapGroup("/api/catalog/songs").WithTags("Catalog Songs");
+
+        group.MapGet("/", async (
+            string? searchTerm, int? page, int? pageSize,
+            SongQueryHandlers handlers, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+            CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
+                new SearchSongsQuery(
+                    CatalogEndpointSupport.Visitor(httpContext),
+                    searchTerm, page ?? 1, pageSize ?? 20),
+                cancellationToken)));
+
+        group.MapGet("/{songId:guid}", async (
+            Guid songId, SongQueryHandlers handlers, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+            CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
+                new GetSongQuery(CatalogEndpointSupport.Visitor(httpContext), songId),
+                cancellationToken)));
+
+        group.MapPost("/", async (
+            CreateSongRequest request, SongCommandHandlers handlers,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+            !CatalogEndpointSupport.WritesAllowed(environment)
+                ? Results.NotFound()
+                : CatalogEndpointSupport.ToHttpResult(
+                    await handlers.HandleAsync(
+                        new CreateSongCommand(
+                            CatalogEndpointSupport.DevelopmentAdmin(httpContext), request.Name),
+                        cancellationToken),
+                    successStatusCode: 201));
+
+        group.MapPut("/{songId:guid}", async (
+            Guid songId, RenameSongRequest request, SongCommandHandlers handlers,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+            !CatalogEndpointSupport.WritesAllowed(environment)
+                ? Results.NotFound()
+                : CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
+                    new RenameSongCommand(
+                        CatalogEndpointSupport.DevelopmentAdmin(httpContext),
+                        songId, request.Name),
+                    cancellationToken)));
+
+        group.MapPost("/{songId:guid}/publish", async (
+            Guid songId, SongCommandHandlers handlers, IHostEnvironment environment,
+            HttpContext httpContext, CancellationToken cancellationToken) =>
+            !CatalogEndpointSupport.WritesAllowed(environment)
+                ? Results.NotFound()
+                : CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
+                    new PublishSongCommand(
+                        CatalogEndpointSupport.DevelopmentAdmin(httpContext), songId),
+                    cancellationToken)));
+
+        group.MapPost("/{songId:guid}/archive", async (
+            Guid songId, SongCommandHandlers handlers, IHostEnvironment environment,
+            HttpContext httpContext, CancellationToken cancellationToken) =>
+            !CatalogEndpointSupport.WritesAllowed(environment)
+                ? Results.NotFound()
+                : CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
+                    new ArchiveSongCommand(
+                        CatalogEndpointSupport.DevelopmentAdmin(httpContext), songId),
+                    cancellationToken)));
+
+        group.MapPost("/{songId:guid}/republish", async (
+            Guid songId, SongCommandHandlers handlers, IHostEnvironment environment,
+            HttpContext httpContext, CancellationToken cancellationToken) =>
+            !CatalogEndpointSupport.WritesAllowed(environment)
+                ? Results.NotFound()
+                : CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
+                    new RepublishSongCommand(
+                        CatalogEndpointSupport.DevelopmentAdmin(httpContext), songId),
+                    cancellationToken)));
+
+        group.MapPost("/{songId:guid}/restore", async (
+            Guid songId, SongCommandHandlers handlers, IHostEnvironment environment,
+            HttpContext httpContext, CancellationToken cancellationToken) =>
+            !CatalogEndpointSupport.WritesAllowed(environment)
+                ? Results.NotFound()
+                : CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
+                    new RestoreSongCommand(
+                        CatalogEndpointSupport.DevelopmentAdmin(httpContext), songId),
+                    cancellationToken)));
+
+        group.MapDelete("/{songId:guid}", async (
+            Guid songId, SongCommandHandlers handlers, IHostEnvironment environment,
+            HttpContext httpContext, CancellationToken cancellationToken) =>
+            !CatalogEndpointSupport.WritesAllowed(environment)
+                ? Results.NotFound()
+                : CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
+                    new SoftDeleteSongCommand(
+                        CatalogEndpointSupport.DevelopmentAdmin(httpContext), songId),
+                    cancellationToken)));
+    }
+}

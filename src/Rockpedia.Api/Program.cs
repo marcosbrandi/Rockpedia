@@ -2,6 +2,9 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Rockpedia.Api.Data;
 using Rockpedia.Api.Endpoints;
+using Rockpedia.Api.Endpoints.Catalog;
+using Rockpedia.Application;
+using Rockpedia.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +30,16 @@ var connectionString =
 
 builder.Services.AddDbContext<RockpediaDbContext>(options =>
     options.UseNpgsql(connectionString));
+
+// New catalog (slice 2): application use cases plus persistence on the
+// rockpedia-db database. Registered only when its connection string is
+// present, so hosts without it keep serving the legacy surface alone.
+var catalogConnectionString = builder.Configuration.GetConnectionString("rockpedia-db");
+if (!string.IsNullOrWhiteSpace(catalogConnectionString))
+{
+    builder.Services.AddCatalogApplication();
+    builder.Services.AddCatalogPersistence(catalogConnectionString);
+}
 
 var app = builder.Build();
 
@@ -66,4 +79,17 @@ else
 app.MapHealthEndpoints();
 ApiEndpoints.MapEndpoints(app);
 
+if (!string.IsNullOrWhiteSpace(catalogConnectionString))
+{
+    app.MapCatalogArtistEndpoints();
+    app.MapCatalogLineUpEndpoints();
+    app.MapCatalogTitleEndpoints();
+    app.MapCatalogSongEndpoints();
+    app.MapCatalogTitleTypeEndpoints();
+}
+
 app.Run();
+
+public partial class Program
+{
+}

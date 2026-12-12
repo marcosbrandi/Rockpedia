@@ -14,7 +14,7 @@ RUN dotnet publish src/Rockpedia.Web/Rockpedia.Web.csproj \
     --no-restore \
     --output /app/publish
 
-FROM nginx:stable-alpine AS runtime
+FROM nginx:1.28.0-alpine AS runtime
 COPY src/Rockpedia.Web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/publish/wwwroot/ /usr/share/nginx/html/
 EXPOSE 8080

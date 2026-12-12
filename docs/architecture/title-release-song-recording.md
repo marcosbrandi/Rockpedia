@@ -203,7 +203,7 @@ This is a product recommendation, not yet owner-approved.
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
 | TR-01 | Song means composition or recording? | Composition | Proposed |
-| TR-02 | Is Recording needed in first release? | Defer only if no version-specific tracklists or track-level personnel are in initial scope | **Superseded (2026-12-08):** Recording/RecordingVersion are approved; every Recording has exactly one default RecordingVersion. Whether V1 remains studio-only is OPEN — see open question (a) in the [domain-closure-proposal.md](domain-closure-proposal.md) register. |
+| TR-02 | Is Recording needed in first release? | Defer only if no version-specific tracklists or track-level personnel are in initial scope | **Superseded (2026-12-08):** Recording/RecordingVersion are approved; every Recording has exactly one default RecordingVersion. Whether V1 remains studio-only was decided by the owner 2026-12-11 (agent data loading basically studio-only; the app must support any recording type) — see open question (a) in the [domain-closure-proposal.md](domain-closure-proposal.md) register. |
 | TR-03 | Should Track reference Song or Recording? | Recording if entity exists; otherwise Song | Depends on TR-02 |
 | TR-04 | Rating target Title or Release? | Title | Open |
 | TR-05 | Collection target Title or Release? | Album Title | Open |
@@ -227,7 +227,7 @@ No schema, migration, seed data, application code or production data is changed 
 
 ## 11. Owner-confirmed first-version scope — studio catalog (2026-12-06)
 
-**Superseded (owner decision 2026-12-08).** The studio-only V1 scope, the "no independent Recording entity" rule, the `TitleFormat`/`TitleFormatSong` model and the Release-of-one-TitleFormat rule in this section are historical only. The current approved model is Song → Recording → RecordingVersion, Title → TitleSong → Song, Release (multi-Title) → ReleaseMedium → Track. Retained as history; do not use as the current target. Whether V1 remains studio-only is OPEN — see open question (a) in the [domain-closure-proposal.md](domain-closure-proposal.md) register.
+**Superseded (owner decision 2026-12-08).** The studio-only V1 scope, the "no independent Recording entity" rule, the `TitleFormat`/`TitleFormatSong` model and the Release-of-one-TitleFormat rule in this section are historical only. The current approved model is Song → Recording → RecordingVersion, Title → TitleSong → Song, Release (multi-Title) → ReleaseMedium → Track. Retained as history; do not use as the current target. Whether V1 remains studio-only was decided by the owner 2026-12-11 (agent data loading basically studio-only; the app must support any recording type) — see open question (a) in the [domain-closure-proposal.md](domain-closure-proposal.md) register.
 
 **Status: Accepted by the product owner (2026-12-06; superseded 2026-12-08 as noted above).** This decision superseded the alternative recommendations above for the first version at the time.
 
@@ -261,7 +261,7 @@ Do not model live versions, alternate takes, remixes or materially distinct re-r
 
 ## 12. Format-specific Song membership — owner clarification (2026-12-06)
 
-> **Superseded (owner decision 2026-12-08).** The `TitleFormat`/`TitleFormatSong` model and the "no default sequence" direction in this section are historical only; they are replaced by `TitleSong` + `ReleaseFormat`/`ReleaseMedium` + `ReleaseMedium → Track`. Whether the `(Title, Song)` format-pertinence/uniqueness rule survives is OPEN — see open question (b) in the [domain-closure-proposal.md](domain-closure-proposal.md) register; whether TitleSong carries a default/initial position is OPEN — see open question (c).
+> **Superseded (owner decision 2026-12-08).** The `TitleFormat`/`TitleFormatSong` model and the "no default sequence" direction in this section are historical only; they are replaced by `TitleSong` + `ReleaseFormat`/`ReleaseMedium` + `ReleaseMedium → Track`. The `(Title, Song)` question was decided by the owner 2026-12-11/2026-12-12 (TitleSong unique on `(TitleId, SongId)`; no `(Title, Song)` uniqueness at ReleaseMedium level — Q4) — see open question (b) in the [domain-closure-proposal.md](domain-closure-proposal.md) register; TitleSong carries the required default/initial position (owner decision 2026-12-11) — see open question (c).
 
 The owner clarified an additional V1 catalog rule: **a Song may belong to only one Format of a given Title**. A canonical Song can still appear in multiple Titles (for example, both an Album and a Single), but within one Title its membership is format-specific.
 

@@ -1,10 +1,10 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-12 (B1 documentary reconciliation pass)
+**Last updated:** 2026-12-12 (PR #4 review, CI evidence and merge)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
-> **How to read this file (2026-12-12):** this memory is a chronological record. Earlier dated sections describe the state at their date and are retained as history; where a later section records a newer owner decision, the later section prevails and the earlier statement is superseded even when it is written in the present tense. Current status: Q1–Q11 (including all Q8/Q9/Q10 subpoints), the P1 proposals without a Q code (P1-A to P1-D), the P2 operational/UX items (P2-13 to P2-18) and the step-3 domain decisions are owner-approved (2026-12-11/2026-12-12); the domain-decision blockers are cleared. The implementation gate is nevertheless **not released**: Auth-Gateway integration gates, final local scaffold validation, exact-SHA CI evidence and PR #4 review/ready decision remain (see the gate reassessment at the end of this file). PR #4's description was updated on 2026-12-12 to reflect the recorded decisions; it remains Draft with no reviews or comments recorded.
+> **How to read this file (2026-12-12):** this memory is a chronological record. Earlier dated sections describe the state at their date and are retained as history; where a later section records a newer owner decision, the later section prevails and the earlier statement is superseded even when it is written in the present tense. Current status: Q1–Q11 (including all Q8/Q9/Q10 subpoints), the P1 proposals without a Q code (P1-A to P1-D), the P2 operational/UX items (P2-13 to P2-18) and the step-3 domain decisions are owner-approved (2026-12-11/2026-12-12); the domain-decision blockers are cleared. The implementation gate is nevertheless **not released**: Auth-Gateway integration gates, final local scaffold validation (grouped by the owner into a final phase on the owner's local machine) and the production-only dependencies remain (see the post-merge gate reassessment at the end of this file). Exact-SHA CI evidence (run #323 on `bcd7be01`), the formal comment review and the PR #4 ready/merge decision were closed on 2026-12-12; PR #4 was merged into `master` (merge commit `5f48cfb8`).
 
 ## Owner approval — Artist and Person aliases (2026-12-06)
 
@@ -1649,8 +1649,59 @@ The owner approved the step-3 proposals (3.1–3.4) on 2026-12-12 (see the follo
 
 The owner approved the step-3 proposals on 2026-12-12: 3.1 Person/membership/credits scope, 3.2 collection TitleType eligibility, 3.3 Genre taxonomy and 3.4 dashboard metrics, as summarized in the preceding section and recorded in full in `docs/architecture/domain-closure-proposal.md`. With this approval, Q1–Q11 (including all Q8, Q9 and Q10 subpoints), the P1 proposals without a Q code (P1-A to P1-D), the P2 operational/UX items (P2-13 to P2-18) and the step-3 domain decisions are decided as recorded in the register; the domain-decision blockers are cleared.
 
+> **Post-merge note (2026-12-12):** items (3) exact-SHA CI evidence and (4) PR #4 Draft/review/ready in the reassessment below were resolved later on 2026-12-12 and are superseded by the post-merge reassessment at the end of this file; the text below is retained as history.
+
 **Implementation gate — NOT released (reassessed 2026-12-12):** the step-3 domain decisions (3.1 Person/membership/credits, 3.2 collection TitleType eligibility, 3.3 Genre taxonomy, 3.4 dashboard metrics) were **approved by the owner on 2026-12-12** (see above). With this approval, the domain-decision blockers recorded in the register are cleared: P0 contradictions reconciled, Q1–Q11 decided (including all Q8/Q9/Q10 subpoints), the P1 proposals without a Q code (P1-A to P1-D) approved, the P2 operational/UX items (P2-13 to P2-18) approved, and the step-3 decisions approved. This approval does not by itself release implementation: the owner has not explicitly authorized starting schema, migrations, endpoints, contracts, UI, agent runtime or production infrastructure, and separate recorded gates remain: (1) Auth-Gateway integration gates — validate the proposed `AuthGateway.Bff` public API in a compiled consumer sample; real-browser Blazor and antiforgery/cookie tests; exact OIDC client configuration/scopes/audience; durable BFF session/ticket storage and Data Protection; cookie/CSRF/topology; logout/revocation alignment; and the public-registration policy for Rockpedia, which remains open; (2) final local validation of the scaffold — Aspire startup and container health/readiness, browser access to Blazor WebAssembly and same-origin API routing, PostgreSQL runtime readiness/migrations/persistence across container restarts, authentication integration with Auth-Gateway, per-application PostgreSQL least-privilege provisioning in the integrated AppHost, and real user workflows/end-to-end tests; (3) exact-SHA CI evidence for the current head — prior build/image-build evidence must not be attributed to later SHAs, and check runs for the pre-approval head `2c13b5b6` could not be verified through the GitHub connector on 2026-12-12 (403, resource not accessible by integration), so no CI pass is claimed for it or for the commits recording this approval; (4) PR #4 remains Draft/open against `master`, its description and review focus were updated on 2026-12-12 to reflect the decisions now recorded, and no reviews or comments are recorded on it — obtain review and an explicit owner decision to mark it ready and/or merge. Production-only dependencies also remain: joint HML/PRD hosting/domains/reverse-proxy/TLS/registry/CI-CD/deployment decisions across AI-Gateway, Auth-Gateway and Rockpedia; production trusted-proxy CIDR values; and the Q10 privacy/legal review before enabling production access logging with full IP addresses. Do not create or modify schema, migrations, endpoints, contracts, UI, agent runtime or production infrastructure until the owner explicitly releases the implementation gate and the integration/validation gates relevant to the slice in question are satisfied.
 
 ## B1 documentary reconciliation pass — 2026-12-12
 
 At the owner's approval, a label/header reconciliation pass was executed on `foundation/architecture` (documentation only; no decision reopened, no code/schema/migration/infra change, PR #4 neither marked ready nor merged). It corrected stale "pending/open/proposal" labels that contradicted the recorded decisions in `AGENTS.md`, `README.md`, `docs/architecture/domain-closure-proposal.md`, `docs/architecture/relational-model-proposal.md`, `docs/architecture/domain-model.md`, `docs/architecture/title-release-song-recording.md` and this file, including the Q1 "OPEN" labels in `domain-model.md` that the register had incorrectly recorded as already corrected. Historical sections were marked as history/superseded and retained, not deleted. The implementation gate remains not released for the reasons in the gate reassessment above.
+
+## PR #4 review, CI evidence and merge — 2026-12-12
+
+After the B1 reconciliation pass above, the remaining PR-level conditions were
+closed on 2026-12-12 with the owner's explicit authorization at each step:
+
+- Exact-head CI evidence: `validate-dev-scaffold.yml` already contained
+  `workflow_dispatch`, but GitHub only offers manual dispatch once the workflow
+  file exists on the default branch. Push validation was extended to `master`
+  in commit `bcd7be01` ("ci: validate pushes to master", edited via the GitHub
+  web interface because the GitHub App lacks the `workflows` permission), and
+  run #323 of "Validate Rockpedia development scaffold" passed on that exact
+  head (`dotnet-build` and `docker-build`; build/image evidence only, not
+  runtime validation).
+- Formal review: a comment review was posted on PR #4 recording the review
+  findings, with B1 and exact-head CI marked resolved and the remaining
+  findings/gates listed. No approval was recorded in the owner's name.
+- Ready and merge: the owner explicitly authorized marking PR #4 ready and
+  merging it, accepting that the implementation gate remains closed. PR #4,
+  "Establish Rockpedia architecture foundation", was merged into `master` on
+  2026-12-12 (merge commit `5f48cfb8`); the `foundation/architecture` branch
+  was not deleted.
+
+**Implementation gate — still NOT released (reassessed 2026-12-12, post-merge):**
+the architecture foundation is now on `master`, and the domain-decision
+blockers remain cleared (P0 reconciled; Q1–Q11 including Q8/Q9/Q10 subpoints;
+P1-A to P1-D; P2-13 to P2-18; step 3). The merge does not authorize
+implementation. Remaining gates: (1) Auth-Gateway integration gates — validate
+the proposed `AuthGateway.Bff` public API in a compiled consumer sample;
+real-browser Blazor and antiforgery/cookie tests; exact OIDC client
+configuration/scopes/audience; durable BFF session/ticket storage and Data
+Protection; cookie/CSRF/topology; logout/revocation alignment; public-
+registration policy for Rockpedia still open; (2) final local validation of
+the scaffold — Aspire startup and container health/readiness, browser access
+to Blazor WebAssembly and same-origin API routing, PostgreSQL runtime
+readiness/migrations/persistence across container restarts, authentication
+integration with Auth-Gateway, per-application PostgreSQL least-privilege
+provisioning in the integrated AppHost, real user workflows/end-to-end tests.
+Per the owner's instruction on 2026-12-12, everything requiring the owner's
+local machine is grouped into a final phase, after everything that can be
+done remotely with the owner's approvals. Production-only dependencies also
+remain: joint HML/PRD hosting/domains/reverse-proxy/TLS/registry/CI-CD/
+deployment decisions across AI-Gateway, Auth-Gateway and Rockpedia;
+production trusted-proxy CIDR values; and the Q10 privacy/legal review before
+enabling production access logging with full IP addresses. Do not create or
+modify schema, migrations, endpoints, contracts, UI, agent runtime or
+production infrastructure until the owner explicitly releases the
+implementation gate and the integration/validation gates relevant to the
+slice in question are satisfied.

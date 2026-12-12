@@ -1,10 +1,10 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-12 (PR #4 review, CI evidence and merge)
+**Last updated:** 2026-12-12 (open registration, sequencing and scoped construction release)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
-> **How to read this file (2026-12-12):** this memory is a chronological record. Earlier dated sections describe the state at their date and are retained as history; where a later section records a newer owner decision, the later section prevails and the earlier statement is superseded even when it is written in the present tense. Current status: Q1–Q11 (including all Q8/Q9/Q10 subpoints), the P1 proposals without a Q code (P1-A to P1-D), the P2 operational/UX items (P2-13 to P2-18) and the step-3 domain decisions are owner-approved (2026-12-11/2026-12-12); the domain-decision blockers are cleared. The implementation gate is nevertheless **not released**: Auth-Gateway integration gates, final local scaffold validation (grouped by the owner into a final phase on the owner's local machine) and the production-only dependencies remain (see the post-merge gate reassessment at the end of this file). Exact-SHA CI evidence (run #323 on `bcd7be01`), the formal comment review and the PR #4 ready/merge decision were closed on 2026-12-12; PR #4 was merged into `master` (merge commit `5f48cfb8`).
+> **How to read this file (2026-12-12):** this memory is a chronological record. Earlier dated sections describe the state at their date and are retained as history; where a later section records a newer owner decision, the later section prevails and the earlier statement is superseded even when it is written in the present tense. Current status: Q1–Q11 (including all Q8/Q9/Q10 subpoints), the P1 proposals without a Q code (P1-A to P1-D), the P2 operational/UX items (P2-13 to P2-18) and the step-3 domain decisions are owner-approved (2026-12-11/2026-12-12); the domain-decision blockers are cleared. The implementation gate is **not fully released**, but on 2026-12-12 the owner granted a scoped release for construction in vertical slices (each with the owner's approval and green CI before merge, without depending on the owner's local machine); authentication/protected writes, final local validation, Auth-Gateway runtime validation, HML/PRD/delivery and the production-only dependencies remain grouped into a final phase after app construction (see the last section of this file). Registration is open via Auth-Gateway; enabled upstream providers are an Auth-Gateway usage/configuration decision, not a Rockpedia construction decision. Exact-SHA CI evidence (run #323 on `bcd7be01`), the formal comment review and the PR #4 ready/merge decision were closed on 2026-12-12; PR #4 was merged into `master` (merge commit `5f48cfb8`).
 
 ## Owner approval — Artist and Person aliases (2026-12-06)
 
@@ -1705,3 +1705,37 @@ modify schema, migrations, endpoints, contracts, UI, agent runtime or
 production infrastructure until the owner explicitly releases the
 implementation gate and the integration/validation gates relevant to the
 slice in question are satisfied.
+
+## Open registration, sequencing and scoped construction release — 2026-12-12
+
+Owner decisions recorded on 2026-12-12, after the PR #4 merge and the A1/A2
+post-merge items:
+
+- **Open registration via Auth-Gateway.** Rockpedia registration is open and
+  happens through Auth-Gateway, the central identity platform. Which upstream
+  providers are enabled behind Auth-Gateway is a usage/configuration decision
+  of Auth-Gateway, not a Rockpedia construction decision; it does not change
+  the Rockpedia application. This closes the previously open
+  public-registration policy item. The integration contract is unchanged:
+  Rockpedia is an OIDC consumer with a Rockpedia-owned confidential BFF,
+  local user keyed by validated `iss` + `sub`, Rockpedia-owned local
+  profile/roles/permissions, no parallel local login and no auto-link by
+  email (see `docs/architecture/auth-gateway-integration-contract.md`).
+- **Sequencing.** HML/PRD and delivery decisions (hosting, domains, reverse
+  proxy, TLS, registry, CI/CD, deployment, production trusted-proxy CIDRs)
+  are deferred to a final phase, after app construction; they have no
+  importance at this stage. Everything requiring the owner's local machine —
+  final local scaffold validation, Auth-Gateway runtime validation
+  (compiled `AuthGateway.Bff` consumer sample, real-browser
+  Blazor/antiforgery/cookie tests, OIDC end to end, logout/revocation) and
+  end-to-end tests — is likewise grouped into that final phase.
+- **Scoped construction release.** Construction is authorized to start now,
+  in vertical slices, each with the owner's approval and green CI before
+  merge, without depending on the owner's local machine. This is a scoped
+  release for construction only: the implementation gate is **not** fully
+  released. Authentication and protected writes remain closed until the
+  Auth-Gateway validation in the final phase; anonymous/public reading may
+  be built first, and Admin catalog writes stay fail-closed outside
+  Development until then. Production infrastructure, deployment and
+  production access logging (Q10 privacy/legal sign-off) remain gated as
+  recorded above. No recorded domain decision is reopened by this release.

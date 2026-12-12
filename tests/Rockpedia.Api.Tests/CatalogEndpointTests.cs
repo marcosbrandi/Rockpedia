@@ -48,13 +48,23 @@ public sealed class CatalogEndpointTests
             builder.ConfigureServices(services =>
             {
                 // Both contexts move to the in-memory provider: EF allows a
-                // single database provider per service provider.
-                services.RemoveAll<CatalogDbContext>();
-                services.RemoveAll<DbContextOptions<CatalogDbContext>>();
+                // single database provider per service provider. Removing
+                // only the context and options types is not enough, because
+                // AddDbContext also registers options-configuration
+                // services that still reference the Npgsql provider.
+                var contextDescriptors = services
+                    .Where(descriptor =>
+                        descriptor.ServiceType.FullName is not null &&
+                        (descriptor.ServiceType.FullName.Contains(nameof(CatalogDbContext)) ||
+                         descriptor.ServiceType.FullName.Contains(nameof(RockpediaDbContext))))
+                    .ToList();
+                foreach (var descriptor in contextDescriptors)
+                {
+                    services.Remove(descriptor);
+                }
+
                 services.AddDbContext<CatalogDbContext>(options =>
                     options.UseInMemoryDatabase(_databaseName));
-                services.RemoveAll<RockpediaDbContext>();
-                services.RemoveAll<DbContextOptions<RockpediaDbContext>>();
                 services.AddDbContext<RockpediaDbContext>(options =>
                     options.UseInMemoryDatabase(_databaseName + "-legacy"));
             });

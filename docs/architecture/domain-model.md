@@ -1,6 +1,8 @@
 # Canonical music catalog domain
 
-> **P0 reconciliation note (2026-12-11):** §§2–3 below state the current owner-approved model (2026-12-08). Earlier sections of this document that describe the old V1 model (no Recording, studio-only, `TitleFormat`/`TitleFormatSong`, Release of a single TitleFormat, one primary Artist per Title) are marked as historical/superseded where they conflict; they are retained as history only. The four scope questions were decided by the owner 2026-12-11 — see the owner decision register in [domain-closure-proposal.md](domain-closure-proposal.md) (register prevails, Q1 decided 2026-12-12). [## 2. Core concepts — current model (owner decision 2026-12-08)
+> **P0 reconciliation note (2026-12-11):** §§2–3 below state the current owner-approved model (2026-12-08). Earlier sections of this document that describe the old V1 model (no Recording, studio-only, `TitleFormat`/`TitleFormatSong`, Release of a single TitleFormat, one primary Artist per Title) are marked as historical/superseded where they conflict; they are retained as history only. The four scope questions were decided by the owner 2026-12-11 — see the owner decision register in [domain-closure-proposal.md](domain-closure-proposal.md) (register prevails, Q1 decided 2026-12-12).
+
+## 2. Core concepts — current model (owner decision 2026-12-08)
 
 | Concept | Meaning | Key relationships |
 |---|---|---|
@@ -10,18 +12,18 @@
 | Recording | One specific captured performance of a Song; a materially different performance is a different Recording | Belongs to one Song; a Song may have multiple Recordings; has exactly one default RecordingVersion |
 | RecordingVersion | A variant of the same Recording (mix, edit, remaster); not a new performance | Belongs to one Recording; a Recording may have multiple RecordingVersions, exactly one of them default |
 | Title | Canonical named work; e.g. an album, EP or single as a catalog title | Linked to Songs through TitleSong; associated with Releases (a Release may contain multiple Titles) |
-| TitleSong | Canonical Title–Song association, independent of Release | Joins Title and Song; stores the default/initial Song position for that Title — **decided by the owner 2026-12-11 (scope question (c); register prevails, Q1 decided 2026-12-12):** whether the default/initial position direction or the earlier "no default sequence" direction governs is pending owner confirmation (see [domain-closure-proposal.md](domain-closure-proposal.md)) |
+| TitleSong | Canonical Title–Song association, independent of Release | Joins Title and Song; stores the default/initial Song position for that Title — **decided by the owner 2026-12-11 (scope question (c); register prevails, Q1 decided 2026-12-12):** the default/initial position direction governs; the earlier "no default sequence" direction applied to the replaced TitleFormatSong (see [domain-closure-proposal.md](domain-closure-proposal.md)) |
 | Release | A concrete publication that may contain multiple Titles, including Titles by different Artists | Has no required Artist of its own; contains one or more ReleaseMedia |
 | ReleaseFormat | Reusable/administered format catalog (LP, CD, K7, SP, etc.) | Referenced by ReleaseMedium; separate from TitleType |
 | ReleaseMedium | A concrete, ordered medium within a Release | Belongs to one Release; references exactly one required ReleaseFormat; owns the only Release tracklist |
 | Track | A Song's occurrence and position on a specific ReleaseMedium | Belongs to one ReleaseMedium; references its source Title and a RecordingVersion; has explicit Artist association(s); position required and unique within its ReleaseMedium |
 | TitleRating (conceptual) | A user's 1–5 vote for an eligible Title (Album, Single or EP) | **Owner-approved:** canonical Title; one current vote per `(ApplicationUserId, TitleId)`, independent of Format and Release edition |
 | SongRating (conceptual) | A user's 1–5 vote for a canonical Song | **Owner-approved:** canonical Song; one current vote per `(ApplicationUserId, SongId)`, independent of every Title or Release appearance |
-| UserCollection / CollectionEntry | A user's personal selection of eligible Artist-associated catalog Titles (Album, Single, EP, etc.) | Owner-approved user-scoped CRUD; target is canonical Title, not Release; each entry has optional user-authored Observations/Comments text maintained through Update. One entry per user per eligible Title remains proposed |
+| UserCollection / CollectionEntry | A user's personal selection of eligible Artist-associated catalog Titles (Album, Single, EP, etc.) | Owner-approved user-scoped CRUD; target is canonical Title, not Release; each entry has optional user-authored Observations/Comments text maintained through Update. One entry per user per eligible Title is owner-approved (step 3, 3.2, 2026-12-12) |
 
 | ApplicationUser | Rockpedia-local profile and authorization identity | Maps to a stable subject issued by Auth-Gateway |
 
-**Open questions carried from the V1 model (recorded 2026-12-11, unresolved — see the register in [domain-closure-proposal.md](domain-closure-proposal.md)):** (a) whether V1 remains studio-only or live/alternative recordings become catalogable; (b) whether the `(Title, Song)` format-pertinence/uniqueness rule survives in the ReleaseMedium model and how it is expressed; (c) TitleSong default/initial position vs. the earlier "no default sequence" direction; (d) whether a Title continues to have exactly one Artist — the Title–Artist cardinality is **not** asserted in this table pending the owner's decision.
+**Scope questions carried from the V1 model — decided by the owner 2026-12-11 (see the register in [domain-closure-proposal.md](domain-closure-proposal.md)):** (a) agent data loading is basically studio-only, but the app must support registering any recording type; (b) TitleSong is Title-level membership and ReleaseMedium inherits the Title's data as a template (persistence uniqueness decided as Q4, 2026-12-12); (c) the default position lives in Title/TitleSong and is inherited by ReleaseMedium; (d) a Title has exactly one Artist.
 
 ## 3. Why TitleSong, Recording and Track are different
 
@@ -55,7 +57,7 @@ flowchart TB
 
 ### Historical V1 model — superseded (2026-12-08)
 
-The table and diagram below are the old V1 model, retained as history only. `TitleFormat`/`TitleFormatSong` are replaced by `ReleaseFormat`/`ReleaseMedium`/`TitleSong`; the Release-of-one-TitleFormat rule is replaced by multi-Title Releases with `ReleaseMedium → Track`; the "no Recording in V1 / studio-only" boundary is superseded, subject to open question (a).
+The table and diagram below are the old V1 model, retained as history only. `TitleFormat`/`TitleFormatSong` are replaced by `ReleaseFormat`/`ReleaseMedium`/`TitleSong`; the Release-of-one-TitleFormat rule is replaced by multi-Title Releases with `ReleaseMedium → Track`; the "no Recording in V1 / studio-only" boundary is superseded; scope question (a) was decided 2026-12-11 (agent loading basically studio-only, app supports any recording type).
 
 ```mermaid
 flowchart TB
@@ -80,9 +82,9 @@ flowchart TB
 
 Old V1 concepts (superseded): `Title` had available formats through TitleFormat and Releases through those formats; `TitleFormat` joined Title and Format and owned format-specific Song membership and Releases; `TitleFormatSong` declared that a canonical Song belongs to one TitleFormat (unique for a given parent Title + Song); `Release` was a concrete edition of one TitleFormat; `Track` joined Release and the corresponding TitleFormatSong. `TitleFormatSong` carried no default sequence in V1; ordering belonged to the concrete Release Track list. The `(Title, Song)` uniqueness and default-position questions were decided by the owner 2026-12-11/2026-12-12 — scope questions (b) and (c) and Q4 in the register.
 
-racklist details.
+> **Historical fragment (superseded):** the duplicated old-V1 paragraph and diagram below are retained as history only.
 
-The same Song may belong to only one Format of a given Title, so uniqueness is at the (Title, Song) level. Do not store a default sequence on TitleFormatSong in V1; ordering belongs to the concrete Release Track list. Later edits to TitleFormatSong must never silently rewrite historical Release Tracks. See [Title, Format, Song and Release tracklist model](title-format-song-model.md) for the detailed proposal.
+The same Song may belong to only one Format of a given Title, so uniqueness is at the (Title, Song) level. Do not store a default sequence on TitleFormatSong in V1; ordering belongs to the concrete Release Track list. Later edits to TitleFormatSong must never silently rewrite historical Release Tracks. See [Title, Format, Song and Release tracklist model](title-format-song-model.md) for the historical (superseded) design.
 
 ```mermaid
 flowchart TB
@@ -115,7 +117,7 @@ flowchart TB
 - A person's individual/solo public or stage name is stored once, as `Artist.Name` on the Artist record referenced by optional `Person.ArtistId`; there is no duplicate `Person.ArtistName` field.
 - A solo performer's Person record may point through optional `Person.ArtistId` to a separate Artist record representing that person's individual/solo identity. This is a direct foreign-key relationship, not a generic membership or credit relationship.
 - In the Person create/edit UI, a **“Solo Artist?”** checkbox expresses whether the Person has that linked individual Artist identity. When checked for a Person without one, the form requires an artist/public name, creates the Artist automatically, and assigns its new Id to `Person.ArtistId` in the same transaction as the Person save. The artist name is stored only in `Artist.Name`.
-- A Title has one primary Artist in the current V1 model; explicit multi-Artist collaboration and featured-Artist credits remain to be defined before such catalog data is entered. — **decided by the owner 2026-12-11 (scope question (d); register prevails, Q1 decided 2026-12-12):** whether a Title continues to have exactly one Artist is not decided by the 2026-12-08 approvals; do not treat this as settled.
+- A Title has one primary Artist in the current V1 model; explicit multi-Artist collaboration and featured-Artist credits remain to be defined before such catalog data is entered. — **decided by the owner 2026-12-11 (scope question (d); register prevails, Q1 decided 2026-12-12):** a Title has exactly one Artist, confirming this sentence; multi-Artist collaboration is a collaboration Artist identity and featured performers use TrackArtist/RecordingArtist (step 3, 3.1).
 - Person is part of the product baseline and must be connected to documented involvement in music.
 - A solo artist is still an Artist identity, linked to the Person who performs under that identity; Person and Artist are not mutually exclusive or interchangeable.
 - A band is an Artist identity whose official members are represented through the recommended `LineUpMember → LineUp → Artist` path; `Person.ArtistId` does not represent band membership. A Person may have a solo Artist identity and separately participate in one or more bands. A separate direct ArtistMembership remains an alternative only if a distinct requirement cannot be represented through a Line-up.
@@ -123,7 +125,7 @@ flowchart TB
 - A Title can have multiple Releases.
 - A Release belongs to exactly one TitleFormat. — **Superseded (2026-12-08):** a Release may contain multiple Titles and owns its tracklist only via ReleaseMedium → Track.
 - A Title has available formats through TitleFormat. — **Superseded (2026-12-08):** replaced by Release → ReleaseMedium (each with a required ReleaseFormat).
-- Song membership is scoped to TitleFormat through TitleFormatSong; a Song belongs to at most one Format within a given Title (unique Title + Song), but can be reused in other Titles. — **Superseded (2026-12-08)** as to TitleFormatSong (replaced by TitleSong). Whether the `(Title, Song)` uniqueness rule survives is decided by the owner 2026-12-11 (scope question (b); register prevails, Q1 decided 2026-12-12).
+- Song membership is scoped to TitleFormat through TitleFormatSong; a Song belongs to at most one Format within a given Title (unique Title + Song), but can be reused in other Titles. — **Superseded (2026-12-08)** as to TitleFormatSong (replaced by TitleSong). The `(Title, Song)` uniqueness is decided (Q4, 2026-12-12): TitleSong is unique on `(TitleId, SongId)`, with no `(Title, Song)` uniqueness at ReleaseMedium level.
 - A Release has its own ordered tracklist through Track. — **Superseded in part (2026-12-08):** the only Release tracklist is ReleaseMedium → Track.
 - A Title can have multiple Releases within the same TitleFormat, with edition-specific tracklists. — **Superseded (2026-12-08):** Releases are no longer scoped to a TitleFormat.
 - Ratings and collection entries belong to the local application user, not to Auth-Gateway.
@@ -136,7 +138,7 @@ flowchart TB
 - The checkbox is checked when `Person.ArtistId` is populated and unchecked when it is null.
 - When checked, show a required artist/public-name field. For a new link, use it to create the Artist.
 - Creating the Person, creating the linked Artist and assigning `Person.ArtistId` must be one atomic transaction. A failure must not leave a partially created Person or Artist.
-**Proposed edit safeguards:** when editing an existing linked Person, initialize the checkbox as checked and load the linked `Artist.Name`; saving a name change updates that Artist. If the checkbox is cleared, unlink the Person but do not automatically delete the Artist, because it may be referenced by titles, credits or other catalog records. Deletion should remain a separate, integrity-checked operation.
+**Owner-approved edit safeguards (step 3, 3.1, 2026-12-12):** when editing an existing linked Person, initialize the checkbox as checked and load the linked `Artist.Name`; saving a name change updates that Artist. If the checkbox is cleared, unlink the Person but do not automatically delete the Artist, because it may be referenced by titles, credits or other catalog records. Deletion should remain a separate, integrity-checked operation.
 - The server-side use case must enforce these rules; the checkbox is a UI representation, not the integrity boundary.
 
 ### Product-alignment decisions (must be resolved before implementation)
@@ -146,7 +148,7 @@ flowchart TB
 - **Personal catalog/collection target — owner clarified:** collection entries reference the canonical `Title`, not a concrete `Release`. The collection is not Albums-only: it supports eligible Artist-associated TitleTypes, explicitly including Album, Single and EP. It is a personal catalog/list, not physical-copy inventory. The eligibility of additional/future TitleTypes is a catalog policy.
 - Numeric rating is 1–5. Written reviews are not part of the current product baseline, even though the legacy `Rating` entity has a `Review` field.
 
-### Proposed refinements (require domain review before implementation)
+### Refinements (owner-approved in step 3, 3.1, 2026-12-12; implementation gate not released)
 
 - Replace the current year/month/day triplets with a carefully defined date/precision value or nullable date fields plus explicit precision, rather than allowing invalid combinations such as month 15. — **Decided (2026-12-11, Q6):** the date/precision value is a string column `YYYY-MM-DD` with optional month/day plus a string `precision` column (`before`, `after`, `circa`, etc.).
 - Define other Person metadata and the band-membership association. `BirthName` and optional `Person.ArtistId` are the baseline; the individual artist name comes from the linked `Artist.Name`. Keep this separate from band membership and work-specific credits. Detailed biographies and historical lineup timelines may be phased later.
@@ -195,14 +197,14 @@ The following operations must be considered in a future administrator UI and app
 |---|---|---|
 | Create linked solo Artist | Create Person and individual Artist together; assign Person.ArtistId | Baseline |
 | Associate an existing Artist | Link a Person to an already cataloged individual Artist without creating a duplicate | Future design |
-| Unlink | Clear Person.ArtistId while preserving both records | Proposed safeguard |
+| Unlink | Clear Person.ArtistId while preserving both records | Owner-approved safeguard (step 3, 3.1) |
 | Replace association | Point Person to a different Artist, preserving the old Artist and its catalog references | Future design |
 | Rename Artist | Change the public/catalog name of the same Artist identity | Separate operation; semantics to validate |
-| Delete Artist | Remove an Artist record only after dependency and historical-reference checks | Open lifecycle policy |
+| Delete Artist | Remove an Artist record only after dependency and historical-reference checks | Owner-approved lifecycle policy (P1-C; step 3, 3.1) |
 
 Unlinking, replacing, renaming and deleting are different operations and must not be implemented as interchangeable checkbox side effects. Clearing the checkbox must not cascade-delete the Artist. An Artist may be referenced by Titles, memberships or credits. Replacing a Person's linked Artist must not silently reassign those references.
 
-The exact UI, authorization, validation, audit and dependency rules remain open. This lifecycle is a required future design topic, not a claim that all operations are already implemented or fully specified.
+The Person–Artist link lifecycle is owner-approved (step 3, 3.1, 2026-12-12); this is a design decision, not a claim that the operations are implemented.
 
 ## 9. Minimum conceptual model and relationship boundaries
 
@@ -217,8 +219,8 @@ The following is the current target vocabulary. It describes domain concepts, no
 | TitleLineUp | Explicit association between a catalog Title and a historical LineUp | Recommended many-to-many; enables Line-up Discography; one Title may involve multiple formations |
 | TitleLineUpSong | Associates a TitleLineUp with a TitleFormatSong | Recommended explicit song scope for Line-up Songbook; target must belong to the same Title as TitleLineUp | **Superseded (2026-12-08):** TitleFormatSong is replaced by TitleSong; the path is now TitleLineUpSong → TitleSong → Song (see [discography-and-songbook.md](discography-and-songbook.md)). |
 | ArtistMembership (alternative, not preferred) | Direct Person–Artist membership independent of a formation | Keep only if a real V1 requirement exists that cannot be represented by LineUpMember; never encode band membership in Person.ArtistId |
-| Credit (conceptual) | Specific contribution by a Person or Artist | Separate from membership and solo identity; exact relational design remains open |
-| Title | Canonical catalog item such as album, single or EP | Has one primary Artist in the current V1 proposal; explicit multi-Artist collaboration/featured-Artist relationships remain open | **decided by the owner 2026-12-11 (scope question (d); register prevails, Q1 decided 2026-12-12):** Title Artist cardinality is not decided. |
+| Credit (conceptual) | Specific contribution by a Person or Artist | Separate from membership and solo identity; relational design owner-approved in step 3 (3.1, 2026-12-12) |
+| Title | Canonical catalog item such as album, single or EP | Has exactly one Artist (owner decision 2026-12-11, scope question (d)); collaboration is a collaboration Artist identity, featured performers via TrackArtist/RecordingArtist (step 3, 3.1) |
 | Song | Canonical Song identity for the studio catalog | Reused across Titles; V1 SongCredit attaches to Song and does not distinguish alternate recorded performances | **Superseded in part (2026-12-08):** Song is the canonical composition; Recording/RecordingVersion now distinguish performances/variants. Studio-only scope is decided by the owner 2026-12-11 (scope question (a); register prevails, Q1 decided 2026-12-12). |
 | Format | Reusable physical/media format definition (LP, CD, K7, SP, etc.) | Separate from TitleType; EP is a TitleType, not a Format |
 | TitleFormat | Availability/configuration of a Title in one Format | Joins canonical Title to Format; one Title may have multiple Formats | **Superseded (2026-12-08):** replaced by ReleaseFormat + ReleaseMedium. |
@@ -230,9 +232,9 @@ The following is the current target vocabulary. It describes domain concepts, no
 | CollectionEntry (current source name: UserCollection) | Membership of an eligible Artist-associated Title in a user's personal catalog | Independent of Rating; canonical Title target; Album, Single and EP explicitly eligible |
 | ApplicationUser | Rockpedia-local profile and authorization context | Linked to validated Auth-Gateway issuer/subject; owns ratings and collection entries |
 | Genre | Controlled catalog vocabulary for musical genres, subgenres and style labels | Owner-confirmed optional many-to-many TitleGenre and SongGenre tagging; the two classifications are independent |
-| Source/Evidence (proposed) | Provenance for researched catalog facts | Recommended for biographical, membership and discographical assertions; scope open |
+| Source/Evidence | Provenance for researched catalog facts | Typed Source/Evidence owner-approved in step 3 (3.1, 2026-12-12) |
 
-The recommended Line-up Discography path is TitleLineUp → Title. The recommended Line-up Songbook path is TitleLineUp → TitleLineUpSong → TitleFormatSong → Song. — **Superseded (2026-12-08):** the Songbook path is now TitleLineUpSong → TitleSong → Song. TitleLineUp is many-to-many because one Title may span more than one historical formation. TitleLineUpSong explicitly scopes which Songs on that Title are attributed to each formation; it must reference a TitleFormatSong belonging to the same Title as its parent TitleLineUp. This avoids treating every Song on a multi-Line-up Title as belonging to every associated formation. Neither relationship creates Person credits. This is a proposed relational shape, not an approved schema.
+The recommended Line-up Discography path is TitleLineUp → Title. The recommended Line-up Songbook path is TitleLineUp → TitleLineUpSong → TitleFormatSong → Song. — **Superseded (2026-12-08):** the Songbook path is now TitleLineUpSong → TitleSong → Song. TitleLineUp is many-to-many because one Title may span more than one historical formation. TitleLineUpSong explicitly scopes which Songs on that Title are attributed to each formation; it must reference a TitleFormatSong belonging to the same Title as its parent TitleLineUp. This avoids treating every Song on a multi-Line-up Title as belonging to every associated formation. Neither relationship creates Person credits. This relational shape is owner-approved as design (step 3, 3.1, 2026-12-12); it is not an implemented schema.
 
 The model must not introduce a generic polymorphic EntityType + EntityId foreign-key substitute for Artist/Person credits unless referential integrity is explicitly solved. Prefer explicit foreign keys or a normalized credited-party design with enforceable references.
 
@@ -243,8 +245,8 @@ The model must not introduce a generic polymorphic EntityType + EntityId foreign
 - Person.ArtistId is optional and identifies only that Person's directly linked individual/solo Artist identity. It is not band membership or a work credit.
 - The same Person may have a linked solo Artist identity and participate in multiple bands.
 - Membership and specific credits are separate concepts. A LineUpMember relationship never creates TitleCredit or SongCredit automatically.
-- The proposed temporal model separates a LineUp's overall period from each LineUpMember's individual period. Unknown endpoints remain unknown; partial dates preserve supported precision without invented components.
-- The proposed occurrence model records a new LineUp when the official roster changes; a later return is another historical occurrence rather than rewriting a previous formation. This remains pending owner confirmation.
+- The owner-approved temporal model (Q6 dates; step 3, 3.1) separates a LineUp's overall period from each LineUpMember's individual period. Unknown endpoints remain unknown; partial dates preserve supported precision without invented components.
+- The owner-approved occurrence model records a new LineUp when the official roster changes; a later return is another historical occurrence rather than rewriting a previous formation.
 - Line-up Discography uses the explicit TitleLineUp association. The recommended Line-up Songbook traverses TitleLineUpSong to explicitly attributed TitleFormatSong rows and canonical Songs, not through member Persons. A Title may have multiple associated Line-ups.
 - A Title is not a Release. A Release must belong to exactly one TitleFormat and inherits its Format. — **Superseded (2026-12-08):** a Release may contain multiple Titles; each ReleaseMedium has exactly one required ReleaseFormat.
 - `TitleFormatSong` is an unordered format-level catalog association; `Track` is the ordered occurrence on a concrete Release. Changing catalog membership must not silently rewrite concrete edition tracklists. — **Superseded (2026-12-08):** TitleFormatSong is replaced by TitleSong; Track belongs to a ReleaseMedium.
@@ -253,7 +255,7 @@ The model must not introduce a generic polymorphic EntityType + EntityId foreign
 - Song ratings target canonical Song in the V1 studio catalog; one current vote per `(ApplicationUserId, SongId)` is owner-approved. A Song appearing in multiple Titles, Formats or Releases still has one rating identity. Title and Song ratings are independent. — **Superseded in part (2026-12-08):** the studio-only boundary is superseded, subject to decided by the owner 2026-12-11 (scope question (a); register prevails, Q1 decided 2026-12-12).
 - Collection selection targets canonical Title and is not restricted to Albums; eligible Artist-associated TitleTypes include Album, Single and EP at minimum.
 - Authenticated users have CRUD permissions over their own collection entries only. Collection operations must not grant write access to shared catalog entities; ownership is derived server-side from the validated principal.
-- Each personal CollectionEntry includes an optional user-authored free-text Observations/Comments field. The user maintains it through Update; it is scoped to that user's entry and cannot modify the shared Title or another user's data. Maximum length and other validation constraints remain open.
+- Each personal CollectionEntry includes an optional user-authored free-text Observations/Comments field. The user maintains it through Update; it is scoped to that user's entry and cannot modify the shared Title or another user's data. Maximum length (2,000 characters) and validation are owner-approved (step 3, 3.2, 2026-12-12).
 - Only administrators may create, edit or delete encyclopedia data. A registered user may manage only their own ratings and collection.
 - User identity and ownership are derived server-side from the validated Auth-Gateway subject and local profile, never trusted from a client-supplied UserId.
 - Deleting catalog records must not accidentally delete or orphan user ratings/collection entries or historical credits/memberships.
@@ -280,7 +282,7 @@ That document is a proposed policy and does not approve schema or implementation
 
 ## 13. Owner-confirmed first-version studio catalog scope (2026-12-06)
 
-**Superseded (owner decision 2026-12-08).** The studio-only scope, "no independent Recording entity" and the TitleFormat model in this section are historical only; the current model is stated in §§2–3 above. Whether V1 remains studio-only was decided by the owner 2026-12-11 (agent data loading basically studio-only; the app must support any recording type) — see open question (a) in the [domain-closure-proposal.md](domain-closure-proposal.md) register.
+**Superseded (owner decision 2026-12-08).** The studio-only scope, "no independent Recording entity" and the TitleFormat model in this section are historical only; the current model is stated in §§2–3 above. Whether V1 remains studio-only was decided by the owner 2026-12-11 (agent data loading basically studio-only; the app must support any recording type) — see decided scope question (a) in the [domain-closure-proposal.md](domain-closure-proposal.md) register.
 
 **Accepted by the product owner (2026-12-06; superseded 2026-12-08 as noted above).** This section superseded earlier open/proposed alternatives in this document where they conflict with the approved first-version scope at the time.
 
@@ -298,7 +300,7 @@ This approval does not finalize the complete Role taxonomy, multi-Artist collabo
 
 ## 14. Person, Line-up, Role and credit relationships
 
-The owner-approved V1 semantics and the proposed relational shape are detailed in [Person, Artist Membership, Line-ups, Roles and Credits](artist-membership-and-credits.md).
+The owner-approved semantics and relational shape (step 3, 3.1) are detailed in [Person, Artist Membership, Line-ups, Roles and Credits](artist-membership-and-credits.md).
 
 Key boundaries:
 - Person is a human identity; Artist is a musical identity. Optional Person.ArtistId points only to the Person's individual/solo Artist.
@@ -309,7 +311,7 @@ Key boundaries:
 - V1 SongCredit attaches to canonical Song; it does not distinguish alternate recorded performances. — **Superseded in part (2026-12-08):** Recording/RecordingVersion now distinguish performances/variants; Song composition credits remain on Song.
 - Discography is a query over relationships, not a required persisted entity.
 
-The recommended V1 shape uses LineUpMember as the official membership association, deriving Person–Artist membership through LineUp → Artist; a separate direct ArtistMembership is not recommended unless a distinct requirement cannot be represented by a formation. This remains a proposal pending owner confirmation. TitleLineUp is required for Line-up Discography; many-to-many is recommended. TitleLineUpSong is recommended to scope Songs attributed to each formation for Line-up Songbook. Exact fields, provenance and lifecycle remain open. No schema or migrations are approved by this section.
+The recommended V1 shape uses LineUpMember as the official membership association, deriving Person–Artist membership through LineUp → Artist; a separate direct ArtistMembership is not recommended unless a distinct requirement cannot be represented by a formation. This is owner-approved design (step 3, 3.1, 2026-12-12): LineUpMember is the only official-membership fact in V1. TitleLineUp is required for Line-up Discography and is many-to-many; TitleLineUpSong scopes Songs attributed to each formation for Line-up Songbook. No schema or migrations are implemented by this section; the implementation gate is not released.
 
 
 ## 15. Discography and Songbook queries
@@ -320,7 +322,7 @@ The product includes two complementary read-only catalog views: **Discography** 
 - Person Discography: distinct Titles reached through either TitleCredit or SongCredit → Song → TitleFormatSong → Title. — **Superseded (2026-12-08):** the path is now SongCredit → Song → TitleSong → Title.
 - Line-up Discography: distinct Titles through the explicit TitleLineUp relationship.
 - Artist Songbook: distinct Songs associated with any TitleFormat of the Artist's Titles. — **Superseded (2026-12-08):** distinct Songs associated with any TitleSong of the Artist's Titles.
-- Person Songbook: distinct Songs with an explicit SongCredit for that Person (recommended; pending owner confirmation).
+- Person Songbook: distinct Songs with an explicit SongCredit for that Person (owner-approved, 2026-12-06).
 - Line-up Songbook: distinct Songs explicitly attributed to the Line-up through TitleLineUpSong → TitleFormatSong. — **Superseded (2026-12-08):** through TitleLineUpSong → TitleSong.
 
 TitleCredit does not automatically add every Song on that Title to a Person's Songbook. The Person's Title may appear in Person Discography through TitleCredit, while only explicitly SongCredited Songs appear in Person Songbook. The optional Person.ArtistId link also does not implicitly union an individual's Artist Songbook into their Person Songbook.
@@ -329,11 +331,11 @@ These are read-model capabilities and must be implemented as separate Vertical S
 
 ## 16. Format-specific Song membership
 
-> **Superseded (owner decision 2026-12-08).** This section describes the replaced `TitleFormat`/`TitleFormatSong` model. `TitleSong` is restored as the Title–Song association; the only Release tracklist is `ReleaseMedium → Track`. The `(Title, Song)` question was decided by the owner 2026-12-11/2026-12-12 (TitleSong unique on `(TitleId, SongId)`; no `(Title, Song)` uniqueness at ReleaseMedium level — Q4) — see open question (b) in the [domain-closure-proposal.md](domain-closure-proposal.md) register; TitleSong carries the required default/initial position (owner decision 2026-12-11) — see open question (c).
+> **Superseded (owner decision 2026-12-08).** This section describes the replaced `TitleFormat`/`TitleFormatSong` model. `TitleSong` is restored as the Title–Song association; the only Release tracklist is `ReleaseMedium → Track`. The `(Title, Song)` question was decided by the owner 2026-12-11/2026-12-12 (TitleSong unique on `(TitleId, SongId)`; no `(Title, Song)` uniqueness at ReleaseMedium level — Q4) — see decided scope question (b) in the [domain-closure-proposal.md](domain-closure-proposal.md) register; TitleSong carries the required default/initial position (owner decision 2026-12-11) — see decided scope question (c).
 
 The owner clarified that a Song can belong to only one Format of a given Title. The previous Title-wide `TitleSong` relationship cannot express this rule and is superseded in the target domain model by `TitleFormatSong`.
 
-The proposed shape and its remaining schema questions are documented in [Title, Format, Song and Release tracklist model](title-format-song-model.md).
+The historical shape is documented in [Title, Format, Song and Release tracklist model](title-format-song-model.md) (superseded).
 
 Key consequences:
 - `TitleFormat` is the association between a canonical Title and a reusable Format. — **Superseded (2026-12-08):** replaced by `ReleaseFormat` + `ReleaseMedium`.
@@ -344,7 +346,7 @@ Key consequences:
 - Artist Discography continues to return canonical Titles; it does not multiply rows by format or Release.
 - Person Discography traverses Song → TitleFormatSong → Title and returns distinct Titles. — **Superseded (2026-12-08):** traverses Song → TitleSong → Title.
 
-The owner-defined one-Format-per-Title membership rule is accepted and must be enforced by a unique constraint at Title + Song scope. — **Superseded as a settled rule (2026-12-08); decided by the owner 2026-12-11 (scope question (b); register prevails, Q1 decided 2026-12-12):** whether the `(Title, Song)` uniqueness rule survives in the new model and how it is expressed is pending owner confirmation. The exact composite key/FK mapping and filtered/partial position-index implementation remain to be finalized; the conceptual invariants are documented. TitleFormatSong is a format-level catalog association and does not imply presence on every Release; edition-exclusive bonus Songs have Track rows only on Releases that contain them. No default sequence is recommended for TitleFormatSong in V1. — **Superseded (2026-12-08)** as to TitleFormatSong; whether TitleSong has a default/initial position is decided by the owner 2026-12-11 (scope question (c); register prevails, Q1 decided 2026-12-12). No schema, entity, migration, endpoint or UI is implemented by this documentation update.
+The owner-defined one-Format-per-Title membership rule is accepted and must be enforced by a unique constraint at Title + Song scope. — **Superseded as a settled rule (2026-12-08); decided by the owner 2026-12-11 (scope question (b); register prevails, Q1 decided 2026-12-12):** the `(Title, Song)` uniqueness is decided (Q4, 2026-12-12): TitleSong unique on `(TitleId, SongId)`, no ReleaseMedium-level uniqueness; composite-FK enforcement is owner-approved in P1-A. TitleFormatSong is a format-level catalog association and does not imply presence on every Release; edition-exclusive bonus Songs have Track rows only on Releases that contain them. No default sequence is recommended for TitleFormatSong in V1. — **Superseded (2026-12-08)** as to TitleFormatSong; whether TitleSong has a default/initial position is decided by the owner 2026-12-11 (scope question (c); register prevails, Q1 decided 2026-12-12). No schema, entity, migration, endpoint or UI is implemented by this documentation update.
 
 
 ## 17. Musical genre classification
@@ -368,20 +370,20 @@ The owner requested composable catalog queries that can filter by one or more Ge
 - Artist Genre filters are contextual: an Artist matches when its catalog contains a Title with the selected Genre.
 - Song queries distinguish direct SongGenre classification from contextual filtering through matching Titles containing the canonical Song; these are separate filter meanings.
 - Dashboard Top 10 lists are separate server-side read models for Artist, Title and Song, with drill-down preserving filter and ranking context.
-- Title and Song ranking identities are their approved canonical rating targets; formulas, minimum votes and tie-breaks remain open.
-- Artist Top 10 is required, but its metric remains open. No ArtistRating/direct Artist vote is approved. A derived score from Title ratings is only a candidate pending definition.
+- Title and Song ranking identities are their approved canonical rating targets; formula (arithmetic average), minimum-vote tiers and tie-breaks are owner-approved (2026-12-06; dashboard metrics step 3, 3.4).
+- Artist Top 10 is required; its metric is owner-approved: derived from Title ratings (pooled arithmetic average), with no ArtistRating/direct Artist vote.
 - Multi-Genre query semantics are owner-confirmed: support OR and AND, with OR as the default.
 
 No ranking entity/table, query endpoint, cache, EF mapping, migration or UI is created by this documentation update.
 
 
-## Source and Evidence provenance — proposed domain boundary
+## Source and Evidence provenance — owner-approved domain boundary (step 3, 3.1)
 
 `Source` identifies a reusable publication, archive item or online reference. `Evidence` records a specific claim/observation extracted from a Source and attaches to the exact catalog assertion through typed FK-backed associations. Candidate assertion targets are LineUp, LineUpMember, TitleCredit and SongCredit. Avoid generic polymorphic `EntityType + EntityId` references.
 
-Evidence must distinguish formation existence from formation dates, member participation from each member date endpoint, and credit participation from the credited Role/detail. Contradictory sources remain recorded and are surfaced for editorial review; canonical domain values are not replaced by unreviewed evidence. The detailed field and relationship proposal is in [Source and Evidence model](source-evidence-model.md).
+Evidence must distinguish formation existence from formation dates, member participation from each member date endpoint, and credit participation from the credited Role/detail. Contradictory sources remain recorded and are surfaced for editorial review; canonical domain values are not replaced by unreviewed evidence. The detailed field and relationship design is in [Source and Evidence model](source-evidence-model.md) and the step-3 approval in the register.
 
-This is a recommended provenance design, not an owner-approved schema. Mandatory evidence policy, exact metadata/aspect vocabularies, confidence/review lifecycle and persistence shape remain open. No entities, EF mappings, migrations, endpoints, CRUD screens or research automation are implemented.
+This provenance design is owner-approved (step 3, 3.1, 2026-12-12): typed Source/Evidence, evidence as a publish warning with an internal unverified flag for manual CRUD, and evidence required before approval of agent-ingested facts. It is not an implemented schema. No entities, EF mappings, migrations, endpoints, CRUD screens or research automation are implemented.
 
 ## Authoritative domain correction — approved recording-aware catalog (2026-12-08)
 
@@ -399,13 +401,13 @@ This section supersedes conflicting earlier sections in this file that describe 
 - `Recording.Artist` and `Track.Artist` are independent explicit associations; neither is inferred from the other.
 - Song composition credits stay on Song and are not copied to Recording or Track.
 
-Every Recording must have exactly one default RecordingVersion; each Track references a RecordingVersion explicitly and uses that default when no specific variant is identified. The persistence representation and enforcement constraints for this invariant, along with other exact keys, optional versus required complementary relationships and constraints, remain open schema-design work. No schema or implementation is authorized by this correction.
+Every Recording must have exactly one default RecordingVersion; each Track references a RecordingVersion explicitly and uses that default when no specific variant is identified. The persistence representation and enforcement constraints for this invariant are owner-approved (P1-A/P1-B, 2026-12-12). No schema or implementation is authorized by this correction.
 
 ## Owner-approved Person DefaultRoles clarification (2026-12-08)
 
 The statement that Role is not a global Person attribute applies to factual membership and credit Roles. It does not prohibit the separately approved Person DefaultRoles template association.
 
-A Person may have multiple DefaultRoles used only to prefill relevant forms. They are suggestions, not evidence or factual PersonRole/credit/membership records; users confirm, edit or remove them, and they never create contextual relationships automatically or inherit dynamically. The exact persistence shape remains open.
+A Person may have multiple DefaultRoles used only to prefill relevant forms. They are suggestions, not evidence or factual PersonRole/credit/membership records; users confirm, edit or remove them, and they never create contextual relationships automatically or inherit dynamically. The persistence shape is owner-approved (P1-D, 2026-12-12: `person_default_roles`, no context column).
 
 
 ## Owner-approved default RecordingVersion invariant (2026-12-08)
@@ -420,4 +422,4 @@ Each concrete `ReleaseMedium` must reference exactly one required `ReleaseFormat
 
 ## Owner-approved Track position invariant (2026-12-08)
 
-Every `Track` has a required position within its owning `ReleaseMedium`. Position uniqueness is scoped to that ReleaseMedium only: positions cannot repeat within one medium, but may repeat across different media of the same Release. Each ReleaseMedium therefore owns its independent ordered track sequence. The position's exact representation and whether gaps are allowed remain open schema/design details; no implementation is authorized.
+Every `Track` has a required position within its owning `ReleaseMedium`. Position uniqueness is scoped to that ReleaseMedium only: positions cannot repeat within one medium, but may repeat across different media of the same Release. Each ReleaseMedium therefore owns its independent ordered track sequence. The position representation is decided (Q3, 2026-12-12: `int`, unique within parent, gaps permitted); no implementation is authorized while the gate is closed.

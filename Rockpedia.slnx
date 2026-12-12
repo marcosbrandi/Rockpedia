@@ -4,8 +4,16 @@
     <File Path="Rockpedia — Complete Implementation.md" />
     <Project Path="src/Rockpedia.AppHost/Rockpedia.AppHost.csproj" />
     <Project Path="src/Rockpedia.Api/Rockpedia.Api.csproj" />
+    <Project Path="src/Rockpedia.Application/Rockpedia.Application.csproj" />
+    <Project Path="src/Rockpedia.Domain/Rockpedia.Domain.csproj" />
+    <Project Path="src/Rockpedia.Infrastructure/Rockpedia.Infrastructure.csproj" />
     <Project Path="src/Rockpedia.Shared.Models/Rockpedia.Shared.Models.csproj" />
     <Project Path="src/Rockpedia.Shared.UI/Rockpedia.Shared.UI.csproj" />
     <Project Path="src/Rockpedia.Web/Rockpedia.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Rockpedia.Application.Tests/Rockpedia.Application.Tests.csproj" />
+    <Project Path="tests/Rockpedia.Domain.Tests/Rockpedia.Domain.Tests.csproj" />
+    <Project Path="tests/Rockpedia.Infrastructure.Tests/Rockpedia.Infrastructure.Tests.csproj" />
   </Folder>
 </Solution>

@@ -136,7 +136,7 @@ public sealed class CatalogDbContextTests
             context.GetService<IDesignTimeModel>().Model.GetRelationalModel());
         Assert.Fail(
             "Pending model changes: " +
-            string.Join(", ", operations.Select(DescribeOperation))));
+            string.Join(", ", operations.Select(DescribeOperation)));
 
         static string DescribeOperation(
             Microsoft.EntityFrameworkCore.Migrations.Operations.MigrationOperation operation)

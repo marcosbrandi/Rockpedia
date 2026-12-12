@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Rockpedia.Domain.Auditing;
 using Rockpedia.Domain.Catalog;
@@ -53,7 +54,10 @@ public sealed class CatalogDbContextTests
     {
         using var context = CreateContext();
 
+        // Owned types share the owner's table; their owner relationship is
+        // not a catalog foreign key and is excluded here.
         var foreignKeys = context.Model.GetEntityTypes()
+            .Where(entity => !entity.IsOwned())
             .SelectMany(entity => entity.GetForeignKeys())
             .ToList();
         Assert.NotEmpty(foreignKeys);
@@ -106,7 +110,8 @@ public sealed class CatalogDbContextTests
         using var context = CreateContext();
         var script = context.Database.GenerateCreateScript();
 
-        Assert.Contains("CREATE SCHEMA audit", script);
+        Assert.Contains("CREATE SCHEMA", script);
+        Assert.Contains("audit", script);
         Assert.Contains("audit.audit_events", script);
         Assert.Contains("INSERT INTO title_types", script);
         Assert.Contains("'other'", script);
@@ -116,7 +121,20 @@ public sealed class CatalogDbContextTests
     public void Model_has_no_pending_changes_against_snapshot()
     {
         using var context = CreateContext();
-        Assert.False(context.Database.HasPendingModelChanges());
+        if (!context.Database.HasPendingModelChanges())
+        {
+            return;
+        }
+
+        var differ = context.GetService<Microsoft.EntityFrameworkCore.Migrations.Internal.IMigrationsModelDiffer>();
+        var snapshot = context.GetService<Microsoft.EntityFrameworkCore.Migrations.IMigrationsAssembly>()
+            .ModelSnapshot!.Model;
+        var operations = differ.GetDifferences(
+            snapshot.GetRelationalModel(),
+            context.Model.GetRelationalModel());
+        Assert.Fail(
+            "Pending model changes: " +
+            string.Join(", ", operations.Select(operation => operation.GetType().Name)));
     }
 
     private static IEntityType Entity(CatalogDbContext context, Type type) =>

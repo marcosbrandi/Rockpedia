@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Rockpedia.Api.Data;
 using Rockpedia.Infrastructure.Persistence;
 
 namespace Rockpedia.Api.Tests;
@@ -46,10 +47,16 @@ public sealed class CatalogEndpointTests
             });
             builder.ConfigureServices(services =>
             {
+                // Both contexts move to the in-memory provider: EF allows a
+                // single database provider per service provider.
                 services.RemoveAll<CatalogDbContext>();
                 services.RemoveAll<DbContextOptions<CatalogDbContext>>();
                 services.AddDbContext<CatalogDbContext>(options =>
                     options.UseInMemoryDatabase(_databaseName));
+                services.RemoveAll<RockpediaDbContext>();
+                services.RemoveAll<DbContextOptions<RockpediaDbContext>>();
+                services.AddDbContext<RockpediaDbContext>(options =>
+                    options.UseInMemoryDatabase(_databaseName + "-legacy"));
             });
         }
 

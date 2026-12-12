@@ -121,20 +121,7 @@ public sealed class CatalogDbContextTests
     public void Model_has_no_pending_changes_against_snapshot()
     {
         using var context = CreateContext();
-        if (!context.Database.HasPendingModelChanges())
-        {
-            return;
-        }
-
-        var differ = context.GetService<Microsoft.EntityFrameworkCore.Migrations.Internal.IMigrationsModelDiffer>();
-        var snapshot = context.GetService<Microsoft.EntityFrameworkCore.Migrations.IMigrationsAssembly>()
-            .ModelSnapshot!.Model;
-        var operations = differ.GetDifferences(
-            snapshot.GetRelationalModel(),
-            context.Model.GetRelationalModel());
-        Assert.Fail(
-            "Pending model changes: " +
-            string.Join(", ", operations.Select(operation => operation.GetType().Name)));
+        Assert.False(context.Database.HasPendingModelChanges());
     }
 
     private static IEntityType Entity(CatalogDbContext context, Type type) =>

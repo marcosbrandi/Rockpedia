@@ -688,6 +688,31 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                 columns: new[] { "artist_id", "normalized_alias" },
                 unique: true,
                 filter: "NOT is_deleted");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_line_up_member_roles_role_id",
+                table: "line_up_member_roles",
+                column: "role_id");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_title_credits_role_id",
+                table: "title_credits",
+                column: "role_id");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_song_credits_role_id",
+                table: "song_credits",
+                column: "role_id");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_person_activity_periods_activity_type_id",
+                table: "person_activity_periods",
+                column: "activity_type_id");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_person_default_roles_role_id",
+                table: "person_default_roles",
+                column: "role_id");
         }
 
         /// <inheritdoc />

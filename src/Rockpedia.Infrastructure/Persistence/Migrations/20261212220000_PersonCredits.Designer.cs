@@ -2208,6 +2208,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_line_up_member_roles_member_role")
                         .HasFilter("NOT is_deleted");
+                    b.HasIndex("RoleId");
                     b.ToTable("line_up_member_roles");
                 });
 
@@ -2276,6 +2277,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_title_credits_target_person_role_detail")
                         .HasFilter("NOT is_deleted");
+                    b.HasIndex("RoleId");
                     b.ToTable("title_credits", t =>
                         {
                             t.HasCheckConstraint("ck_title_credits_credited_as_length", "credited_as IS NULL OR char_length(credited_as) <= 200");
@@ -2354,6 +2356,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_song_credits_target_person_role_detail")
                         .HasFilter("NOT is_deleted");
+                    b.HasIndex("RoleId");
                     b.ToTable("song_credits", t =>
                         {
                             t.HasCheckConstraint("ck_song_credits_credited_as_length", "credited_as IS NULL OR char_length(credited_as) <= 200");
@@ -2508,6 +2511,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
                     b.HasIndex("PersonId")
                         .HasDatabaseName("ix_person_activity_periods_person_id");
+                    b.HasIndex("ActivityTypeId");
                     b.ToTable("person_activity_periods", t =>
                         {
                             t.HasCheckConstraint("ck_person_activity_periods_ongoing", "NOT is_ongoing OR end_date IS NULL");
@@ -2599,6 +2603,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_person_default_roles_person_role")
                         .HasFilter("NOT is_deleted");
+                    b.HasIndex("RoleId");
                     b.ToTable("person_default_roles", t =>
                         {
                             t.HasCheckConstraint("ck_person_default_roles_display_order", "display_order IS NULL OR display_order > 0");

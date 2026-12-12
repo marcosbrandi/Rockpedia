@@ -1,3 +1,5 @@
+![Rockpedia](../../assets/rockpedia-logo-final.png)
+
 # Architecture documentation
 
 This directory records the target architecture for the consolidated RockLib/Rockpedia codebase.

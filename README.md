@@ -1,3 +1,5 @@
+![Rockpedia](assets/rockpedia-logo-final.png)
+
 # Rockpedia
 
 Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Rock and Heavy Metal bands — not a new-releases catalog. This repository is undergoing a deliberate architectural redesign; legacy implementation material is retained only as reference and must not be mistaken for the current target.

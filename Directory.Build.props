@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- ADR-001: .NET 11 / C# 15 is the accepted platform. -->
+    <LangVersion>15.0</LangVersion>
+  </PropertyGroup>
+</Project>

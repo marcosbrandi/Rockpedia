@@ -71,3 +71,7 @@ supabase/.branches/
 **/secrets.json
 # .NET Aspire local state and logs
 .aspire/
+
+# Visual Studio user files
+*.user
+*.slnLaunch.user

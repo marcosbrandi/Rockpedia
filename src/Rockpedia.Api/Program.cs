@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Rockpedia.Api.Data;
 using Rockpedia.Api.Endpoints;
@@ -5,6 +6,18 @@ using Rockpedia.Api.Endpoints;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+
+// Forwarded headers (Q10): trust no proxy by default. KnownProxies and
+// KnownNetworks stay empty until the HML/PRD topology defines the
+// trusted-proxy CIDRs, so X-Forwarded-For/Proto from untrusted peers are
+// ignored and Development behavior is unchanged.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownProxies.Clear();
+    options.KnownNetworks.Clear();
+});
 
 var connectionString =
     builder.Configuration.GetConnectionString("rockpedia") ??
@@ -16,6 +29,8 @@ builder.Services.AddDbContext<RockpediaDbContext>(options =>
     options.UseNpgsql(connectionString));
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 if (app.Environment.IsDevelopment())
 {

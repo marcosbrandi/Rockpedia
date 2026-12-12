@@ -1,6 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Rockpedia.Application.Artists;
+using Rockpedia.Application.LineUps;
+using Rockpedia.Application.Songs;
+using Rockpedia.Application.Titles;
+using Rockpedia.Application.TitleSongs;
+using Rockpedia.Application.TitleTypes;
 using Rockpedia.Application.Common;
 using Rockpedia.Infrastructure.Catalog;
 
@@ -26,6 +31,11 @@ public static class DependencyInjection
                 npgsql.MigrationsHistoryTable("__ef_migrations_history");
             }));
         services.AddScoped<IArtistStore, ArtistStore>();
+        services.AddScoped<ILineUpStore, LineUpStore>();
+        services.AddScoped<ITitleStore, TitleStore>();
+        services.AddScoped<ISongStore, SongStore>();
+        services.AddScoped<ITitleSongStore, TitleSongStore>();
+        services.AddScoped<ITitleTypeStore, TitleTypeStore>();
         services.AddScoped<ICatalogUnitOfWork, CatalogUnitOfWork>();
         return services;
     }

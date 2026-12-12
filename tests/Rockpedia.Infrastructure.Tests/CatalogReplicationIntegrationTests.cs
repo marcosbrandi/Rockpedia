@@ -1,0 +1,177 @@
+using Microsoft.EntityFrameworkCore;
+using Rockpedia.Application.Artists;
+using Rockpedia.Application.Common;
+using Rockpedia.Application.LineUps;
+using Rockpedia.Application.Songs;
+using Rockpedia.Application.Titles;
+using Rockpedia.Application.TitleSongs;
+using Rockpedia.Application.TitleTypes;
+using Rockpedia.Infrastructure.Catalog;
+using Rockpedia.Infrastructure.Persistence;
+
+namespace Rockpedia.Infrastructure.Tests;
+
+/// <summary>
+/// Replication of the Artist reference pattern to LineUp, Title, Song,
+/// TitleSong and TitleType against the real EF stores and unit of work.
+/// </summary>
+public sealed class CatalogReplicationIntegrationTests
+{
+    private static readonly ActorContext Admin =
+        ActorContext.Admin("admin-1", Guid.CreateVersion7());
+
+    private static CatalogDbContext CreateContext() => new(
+        new DbContextOptionsBuilder<CatalogDbContext>()
+            .UseInMemoryDatabase(Guid.CreateVersion7().ToString())
+            .Options);
+
+    [Fact]
+    public async Task FullCatalogFlow_PublishesAndListsWithVisibility()
+    {
+        await using var dbContext = CreateContext();
+        await dbContext.Database.EnsureCreatedAsync();
+        var unitOfWork = new CatalogUnitOfWork(dbContext);
+        var artistCommands = new ArtistCommandHandlers(
+            new ArtistStore(dbContext), unitOfWork, TimeProvider.System);
+        var lineUpCommands = new LineUpCommandHandlers(
+            new LineUpStore(dbContext), new ArtistStore(dbContext), unitOfWork, TimeProvider.System);
+        var lineUpQueries = new LineUpQueryHandlers(new LineUpStore(dbContext));
+        var titleCommands = new TitleCommandHandlers(
+            new TitleStore(dbContext), new ArtistStore(dbContext),
+            new TitleTypeStore(dbContext), unitOfWork, TimeProvider.System);
+        var titleQueries = new TitleQueryHandlers(new TitleStore(dbContext));
+        var songCommands = new SongCommandHandlers(
+            new SongStore(dbContext), unitOfWork, TimeProvider.System);
+        var titleSongCommands = new TitleSongCommandHandlers(
+            new TitleSongStore(dbContext), new TitleStore(dbContext),
+            new SongStore(dbContext), unitOfWork, TimeProvider.System);
+        var titleSongQueries = new TitleSongQueryHandlers(
+            new TitleSongStore(dbContext), new TitleStore(dbContext));
+        var titleTypeQueries = new TitleTypeQueryHandlers(new TitleTypeStore(dbContext));
+
+        var artist = await artistCommands.HandleAsync(
+            new CreateArtistCommand(Admin, "Black Sabbath"), CancellationToken.None);
+        Assert.True(artist.IsSuccess);
+        await artistCommands.HandleAsync(
+            new PublishArtistCommand(Admin, artist.Value!.Id), CancellationToken.None);
+
+        var lineUp = await lineUpCommands.HandleAsync(
+            new CreateLineUpCommand(
+                Admin, artist.Value.Id, Name: null,
+                new PartialDateInput("1968"), new PartialDateInput("1979")),
+            CancellationToken.None);
+        Assert.True(lineUp.IsSuccess);
+        Assert.Equal("1968 – 1979", lineUp.Value!.Name);
+        Assert.False(lineUp.Value.HasChronologyWarning);
+
+        var publicLineUpsBefore = await lineUpQueries.HandleAsync(
+            new ListArtistLineUpsQuery(null, artist.Value.Id), CancellationToken.None);
+        Assert.Empty(publicLineUpsBefore.Value!);
+        await lineUpCommands.HandleAsync(
+            new PublishLineUpCommand(Admin, lineUp.Value.Id), CancellationToken.None);
+        var publicLineUpsAfter = await lineUpQueries.HandleAsync(
+            new ListArtistLineUpsQuery(null, artist.Value.Id), CancellationToken.None);
+        Assert.Single(publicLineUpsAfter.Value!);
+
+        var titleTypes = await titleTypeQueries.HandleAsync(
+            new ListTitleTypesQuery(null), CancellationToken.None);
+        var albumType = titleTypes.Value!.Single(type => type.Code == "album");
+        Assert.True(albumType.IsCollectionEligible);
+        Assert.True(albumType.IsRatingEligible);
+        var otherType = titleTypes.Value.Single(type => type.Code == "other");
+        Assert.False(otherType.IsCollectionEligible);
+
+        var title = await titleCommands.HandleAsync(
+            new CreateTitleCommand(Admin, artist.Value.Id, albumType.Id, "Paranoid"),
+            CancellationToken.None);
+        Assert.True(title.IsSuccess);
+        var publishedTitle = await titleCommands.HandleAsync(
+            new PublishTitleCommand(Admin, title.Value!.Id), CancellationToken.None);
+        Assert.True(publishedTitle.IsSuccess);
+
+        var song = await songCommands.HandleAsync(
+            new CreateSongCommand(Admin, "War Pigs"), CancellationToken.None);
+        Assert.True(song.IsSuccess);
+        await songCommands.HandleAsync(
+            new PublishSongCommand(Admin, song.Value!.Id), CancellationToken.None);
+
+        var titleSong = await titleSongCommands.HandleAsync(
+            new AddTitleSongCommand(Admin, title.Value.Id, song.Value.Id, 1),
+            CancellationToken.None);
+        Assert.True(titleSong.IsSuccess);
+
+        var publicTracks = await titleSongQueries.HandleAsync(
+            new ListTitleSongsQuery(null, title.Value.Id), CancellationToken.None);
+        Assert.Single(publicTracks.Value!);
+        Assert.Equal(1, publicTracks.Value![0].DefaultPosition);
+
+        var publicTitles = await titleQueries.HandleAsync(
+            new SearchTitlesQuery(null, "Paranoid", artist.Value.Id, 1, 10),
+            CancellationToken.None);
+        Assert.Equal(1, publicTitles.Value!.TotalCount);
+
+        var auditEvents = await dbContext.AuditEvents.AsNoTracking()
+            .OrderBy(auditEvent => auditEvent.Sequence).ToListAsync();
+        Assert.All(auditEvents, auditEvent => Assert.True(auditEvent.HasValidRowHash()));
+        Assert.Contains(auditEvents, auditEvent => auditEvent.EntityType == "LineUp");
+        Assert.Contains(auditEvents, auditEvent => auditEvent.EntityType == "Title");
+        Assert.Contains(auditEvents, auditEvent => auditEvent.EntityType == "Song");
+        Assert.Contains(auditEvents, auditEvent => auditEvent.EntityType == "TitleSong");
+    }
+
+    [Fact]
+    public async Task PublishTitle_WithUnpublishedArtist_RequiresConfirmation()
+    {
+        await using var dbContext = CreateContext();
+        await dbContext.Database.EnsureCreatedAsync();
+        var unitOfWork = new CatalogUnitOfWork(dbContext);
+        var artistCommands = new ArtistCommandHandlers(
+            new ArtistStore(dbContext), unitOfWork, TimeProvider.System);
+        var titleCommands = new TitleCommandHandlers(
+            new TitleStore(dbContext), new ArtistStore(dbContext),
+            new TitleTypeStore(dbContext), unitOfWork, TimeProvider.System);
+        var titleTypeQueries = new TitleTypeQueryHandlers(new TitleTypeStore(dbContext));
+
+        var artist = await artistCommands.HandleAsync(
+            new CreateArtistCommand(Admin, "Draft Band"), CancellationToken.None);
+        var albumType = (await titleTypeQueries.HandleAsync(
+            new ListTitleTypesQuery(Admin), CancellationToken.None))
+            .Value!.Single(type => type.Code == "album");
+        var title = await titleCommands.HandleAsync(
+            new CreateTitleCommand(Admin, artist.Value!.Id, albumType.Id, "Draft Album"),
+            CancellationToken.None);
+
+        var unconfirmed = await titleCommands.HandleAsync(
+            new PublishTitleCommand(Admin, title.Value!.Id), CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, unconfirmed.Status);
+
+        var confirmed = await titleCommands.HandleAsync(
+            new PublishTitleCommand(Admin, title.Value.Id, ConfirmUnpublishedArtist: true),
+            CancellationToken.None);
+        Assert.True(confirmed.IsSuccess);
+        Assert.Equal("published", confirmed.Value!.Status);
+    }
+
+    [Fact]
+    public async Task LineUpChronologyWarning_DoesNotBlockSaving()
+    {
+        await using var dbContext = CreateContext();
+        await dbContext.Database.EnsureCreatedAsync();
+        var unitOfWork = new CatalogUnitOfWork(dbContext);
+        var artistCommands = new ArtistCommandHandlers(
+            new ArtistStore(dbContext), unitOfWork, TimeProvider.System);
+        var lineUpCommands = new LineUpCommandHandlers(
+            new LineUpStore(dbContext), new ArtistStore(dbContext), unitOfWork, TimeProvider.System);
+
+        var artist = await artistCommands.HandleAsync(
+            new CreateArtistCommand(Admin, "Time Band"), CancellationToken.None);
+        var lineUp = await lineUpCommands.HandleAsync(
+            new CreateLineUpCommand(
+                Admin, artist.Value!.Id, "Reversed",
+                new PartialDateInput("1980"), new PartialDateInput("1970")),
+            CancellationToken.None);
+
+        Assert.True(lineUp.IsSuccess);
+        Assert.True(lineUp.Value!.HasChronologyWarning);
+    }
+}

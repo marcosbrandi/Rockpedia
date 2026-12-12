@@ -1532,3 +1532,24 @@ CI evidence has not been re-run for these documentation commits; prior build-onl
 ### Implementation gate — NOT released
 
 The gate remains closed. Blockers: open questions **Q1, Q3–Q5, Q7 (normalization/collision/policy only — semantic scope and representation decided 2026-12-11), Q8–Q11** above (owner answers required; Q2 is fully decided — UUIDv7; `IsDeleted` flag; snake_case, always in English — Q6 is decided — string `YYYY-MM-DD` dates with optional month/day plus a string `precision` column — and the semantic scope and representation of Q7 are decided — translations of a Role name are the same Role in different languages, not distinct Roles and not aliases; translations are localization; genuine Role aliases are persisted in a separate `RoleAlias` table), in particular approval of the proposed constraint table, default-version representation, position representation and `(Title, Song)` treatment — or different owner decisions for Q3–Q5/Q11. P2 items (lifecycle transitions, visibility, revision behavior) also remain open per the register. Do not create or modify schema, migrations, endpoints, contracts, UI, agent runtime or production infrastructure on the basis of this step alone.
+
+
+## Owner acceptance of Q1, Q3, Q4, Q5, Q8, Q9, Q10 proposals; proposals requested for Q6, Q7, Q11 (2026-12-12)
+
+The owner accepted the pending proposals for Q1, Q3, Q4, Q5, Q8, Q9 and Q10 on 2026-12-12. These are owner decisions, recorded in `docs/architecture/domain-closure-proposal.md` (consolidated Q1–Q11 list):
+
+- **Q1:** the owner decision register prevails over the stale "OPEN" labels for scope questions (a)–(d) in `domain-model.md` and `title-release-song-recording.md`; those labels were corrected to point at the register.
+- **Q3:** positions are `int NOT NULL`, unique within their parent (`Track.Position` within `ReleaseMedium`, `TitleSong.DefaultPosition` within `Title`, `ReleaseMedium.Position` within `Release`); gaps permitted; `DiscNumber`/`Side` and printed track-number fields deferred.
+- **Q4:** `TitleSong` unique on `(TitleId, SongId)`; no `(Title, Song)` uniqueness at `ReleaseMedium` level.
+- **Q5:** bonus tracks permitted as Track-only rows, without requiring `TitleSong` membership.
+- **Q8:** Line-up differentiator in a nullable text `Differentiator` column, display as name + differentiator, partial unique index `(ArtistId, Name, Differentiator) WHERE Differentiator IS NOT NULL`. Generation/adjustment rules remain open.
+- **Q9:** append-only `AuditEvent` table, `BeforeJson`/`AfterJson` JSONB, SHA-256 hash-chaining between rows. Redaction list, retention and operational storage remain open.
+- **Q10:** append-only `AccessLog` table, `ForwardedForRaw` stored separately from the resolved IP, no separate aggregate cache. Retention defaults, proxy IP resolution, anonymization, metric definitions and privacy/legal review remain open.
+
+For **Q6, Q7 and Q11** the owner asked for proposals instead of deciding. The proposals below are **pending owner approval — not decisions** (full text in `docs/architecture/domain-closure-proposal.md`, consolidated Q1–Q11 list):
+
+- **Q6 proposal:** closed `precision` set (`exact`/NULL, `circa`, `before`, `after`, `on_or_before`, `on_or_after`); chronology warnings compare partial dates as intervals and warn (never block) only on definite inconsistency, with at most a soft "possible inconsistency" note for ambiguous overlap or `circa` dates.
+- **Q7 proposal:** alias normalization by trim/whitespace-collapse/case- and diacritic-insensitive matching with display text preserved; normalized alias unique per Role, cross-Role collisions allowed but flagged ambiguous, alias equal to another Role's canonical name blocked absent Admin override; aliases catalog-wide, inheriting Role contexts; "vocal" and "lead vocals" as distinct Roles.
+- **Q11 proposal:** Track requires at least one Artist via `TrackArtist` join unique on `(TrackId, ArtistId)` (Draft-only exception before publication); Recording likewise via many-to-many `RecordingArtist` join unique on `(RecordingId, ArtistId)`; the two remain independent, with prefill-template offering only.
+
+The P1 proposals without a Q code (complete constraints table, default RecordingVersion representation, delete/merge/redirect/retire semantics, activity-period/DefaultRoles shapes) were **not** pronounced on in this answer and remain pending. The implementation gate remains closed.

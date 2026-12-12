@@ -1,11 +1,11 @@
 # Title, Release, Song and Recording — Domain Semantics
 
-**Status:** historical exploration with current owner-approved semantic corrections recorded in section 8; remaining schema/design details are still open.  
+**Status:** historical exploration; the current owner-approved model is recorded in the closing sections and in the owner decision register. Schema/design details were decided as Q1–Q11, P1-A to P1-D, P2-13 to P2-18 and step 3 (2026-12-11/2026-12-12); the implementation gate is not released.  
 **Date:** 2026-12-04
 
-> **Historical-model warning:** Earlier sections preserve superseded alternatives. The current owner-approved recording-aware model is documented in section 8 and in [domain-model.md](domain-model.md) and [domain-closure-proposal.md](domain-closure-proposal.md). Do not treat the old TitleFormat-owned Release/Tracklist model as current.
+> **Historical-model warning:** Earlier sections preserve superseded alternatives. The current owner-approved recording-aware model is documented in the closing sections of this document and in [domain-model.md](domain-model.md) and [domain-closure-proposal.md](domain-closure-proposal.md). Do not treat the old TitleFormat-owned Release/Tracklist model as current.
 
-This document clarifies the catalog identity boundaries among a catalog title, its published editions, a musical composition and a particular recorded performance. It is a conceptual proposal, not an EF Core schema or migration specification.
+This document clarifies the catalog identity boundaries among a catalog title, its published editions, a musical composition and a particular recorded performance. It is a historical conceptual document, not an EF Core schema or migration specification; current decisions live in the owner decision register.
 
 ## 1. Four concepts, four questions
 
@@ -36,7 +36,7 @@ Rules:
 - A Title can have multiple Releases.
 - Different formats or reissues do not automatically create different Titles.
 - A compilation may have a distinct catalog identity even when it contains previously released Songs; compilation artist/credit rules need explicit handling.
-- Title is the recommended identity for public ranking and personal saved collection because the product baseline describes rating/collecting the catalog item, not a specific pressing. This remains unapproved pending owner confirmation.
+- Title is the recommended identity for public ranking and personal saved collection because the product baseline describes rating/collecting the catalog item, not a specific pressing. This is owner-approved: rating and collection target the canonical Title.
 
 ### Release — concrete publication/edition
 
@@ -198,22 +198,22 @@ This is a product recommendation, not yet owner-approved.
 
 **Recommendation:** Alternative C as a safe first vertical slice if initial catalog scope is small and Title/Release/Song credits suffice. Choose B before loading substantial track-level personnel or alternate-version data. Avoid implementing A and then entering detailed version-specific data that cannot be migrated reliably.
 
-## 9. Decisions still requiring owner confirmation
+## 9. Decisions formerly requiring owner confirmation — all decided (historical table; statuses updated 2026-12-12)
 
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
-| TR-01 | Song means composition or recording? | Composition | Proposed |
-| TR-02 | Is Recording needed in first release? | Defer only if no version-specific tracklists or track-level personnel are in initial scope | **Superseded (2026-12-08):** Recording/RecordingVersion are approved; every Recording has exactly one default RecordingVersion. Whether V1 remains studio-only was decided by the owner 2026-12-11 (agent data loading basically studio-only; the app must support any recording type) — see open question (a) in the [domain-closure-proposal.md](domain-closure-proposal.md) register. |
-| TR-03 | Should Track reference Song or Recording? | Recording if entity exists; otherwise Song | Depends on TR-02 |
-| TR-04 | Rating target Title or Release? | Title | Open |
-| TR-05 | Collection target Title or Release? | Album Title | Open |
-| TR-06 | One or multiple primary Artists per Title? | One primary initially; additional credited artists through explicit credits | Open |
-| TR-07 | Are compilation and multi-artist Titles first-release requirements? | Defer or explicitly define before seed data | Open |
-| TR-08 | Release duplicate identity | No unique Title+Format constraint; use scoped evidence/review | Proposed |
+| TR-01 | Song means composition or recording? | Composition | **Decided:** Song is the canonical composition; Recording is a specific performance (2026-12-08) |
+| TR-02 | Is Recording needed in first release? | Defer only if no version-specific tracklists or track-level personnel are in initial scope | **Superseded (2026-12-08):** Recording/RecordingVersion are approved; every Recording has exactly one default RecordingVersion. Whether V1 remains studio-only was decided by the owner 2026-12-11 (agent data loading basically studio-only; the app must support any recording type) — see decided scope question (a) in the [domain-closure-proposal.md](domain-closure-proposal.md) register. |
+| TR-03 | Should Track reference Song or Recording? | Recording if entity exists; otherwise Song | **Decided:** Track references a RecordingVersion (2026-12-08) |
+| TR-04 | Rating target Title or Release? | Title | **Decided:** canonical Title |
+| TR-05 | Collection target Title or Release? | Album Title | **Decided:** canonical Title; eligibility per step 3 (3.2) |
+| TR-06 | One or multiple primary Artists per Title? | One primary initially; additional credited artists through explicit credits | **Decided:** exactly one Artist per Title (2026-12-11); collaboration Artist identity, featured via TrackArtist/RecordingArtist |
+| TR-07 | Are compilation and multi-artist Titles first-release requirements? | Defer or explicitly define before seed data | **Decided (step 3, 3.2):** compilation is a seeded TitleType, collection-eligible only for curated Titles meeting inclusion policy and the one-Artist rule; multi-artist work uses a collaboration Artist identity |
+| TR-08 | Release duplicate identity | No unique Title+Format constraint; use scoped evidence/review | **Decided (P1-A):** no universal natural key; duplicate detection is Admin review using available evidence |
 
-## 10. Implementation gates
+## 10. Implementation gates (historical list — items decided; gate not released)
 
-Before EF Core mappings or migrations:
+The domain items below were decided as Q1–Q11, P1-A to P1-D, P2-13 to P2-18 and step 3 (2026-12-11/2026-12-12). The implementation gate nevertheless remains not released (Auth-Gateway, local scaffold validation, exact-SHA CI and PR #4 review/ready decision remain; see the register). Historical list, before EF Core mappings or migrations:
 1. Confirm Title and Release meaning and whether incomplete release metadata is permitted.
 2. Confirm Song as composition and decide whether Recording enters first-release scope.
 3. Decide Track FK target accordingly.
@@ -223,11 +223,11 @@ Before EF Core mappings or migrations:
 7. Define date precision and duplicate-detection policy for Release.
 8. Define deletion/archive behavior for Titles, Releases, Songs, Recordings, Tracks and historical credits.
 
-No schema, migration, seed data, application code or production data is changed by this proposal.
+No schema, migration, seed data, application code or production data is changed by this document.
 
 ## 11. Owner-confirmed first-version scope — studio catalog (2026-12-06)
 
-**Superseded (owner decision 2026-12-08).** The studio-only V1 scope, the "no independent Recording entity" rule, the `TitleFormat`/`TitleFormatSong` model and the Release-of-one-TitleFormat rule in this section are historical only. The current approved model is Song → Recording → RecordingVersion, Title → TitleSong → Song, Release (multi-Title) → ReleaseMedium → Track. Retained as history; do not use as the current target. Whether V1 remains studio-only was decided by the owner 2026-12-11 (agent data loading basically studio-only; the app must support any recording type) — see open question (a) in the [domain-closure-proposal.md](domain-closure-proposal.md) register.
+**Superseded (owner decision 2026-12-08).** The studio-only V1 scope, the "no independent Recording entity" rule, the `TitleFormat`/`TitleFormatSong` model and the Release-of-one-TitleFormat rule in this section are historical only. The current approved model is Song → Recording → RecordingVersion, Title → TitleSong → Song, Release (multi-Title) → ReleaseMedium → Track. Retained as history; do not use as the current target. Whether V1 remains studio-only was decided by the owner 2026-12-11 (agent data loading basically studio-only; the app must support any recording type) — see decided scope question (a) in the [domain-closure-proposal.md](domain-closure-proposal.md) register.
 
 **Status: Accepted by the product owner (2026-12-06; superseded 2026-12-08 as noted above).** This decision superseded the alternative recommendations above for the first version at the time.
 
@@ -251,17 +251,17 @@ Do not model live versions, alternate takes, remixes or materially distinct re-r
 |---|---|---|---|
 | TR-01 | Song semantics | Canonical Song identity for the studio catalog | Accepted |
 | TR-02 | Recording in V1 | No independent Recording entity; defer to future extension | **Superseded (2026-12-08):** Recording/RecordingVersion are approved. |
-| TR-03 | Track relationship | Track references Song through the Release | Accepted |
-| TR-04 | Rating target | Title vs Release remains unresolved | Open |
+| TR-03 | Track relationship | Track references Song through the Release | **Superseded (2026-12-08):** Track references a RecordingVersion via ReleaseMedium |
+| TR-04 | Rating target | Title vs Release remains unresolved | **Decided:** canonical Title |
 | TR-05 | Collection target | Canonical Title; Album, Single and EP minimum | Accepted |
-| TR-06 | Primary Artist cardinality | One primary Artist initially; collaboration policy remains to be finalized | Proposed |
-| TR-07 | Compilation/multi-Artist Title support | Requires explicit policy | Open |
-| TR-08 | Release duplicate identity | No unique Title+Format assumption; use scoped evidence/review | Proposed |
+| TR-06 | Primary Artist cardinality | One primary Artist initially; collaboration policy remains to be finalized | **Decided:** exactly one Artist per Title (2026-12-11); collaboration Artist identity (step 3, 3.1) |
+| TR-07 | Compilation/multi-Artist Title support | Requires explicit policy | **Decided (step 3, 3.2):** compilation seeded and curated-only; multi-artist via collaboration Artist identity |
+| TR-08 | Release duplicate identity | No unique Title+Format assumption; use scoped evidence/review | **Decided (P1-A):** no universal natural key; Admin-review duplicate detection |
 
 
 ## 12. Format-specific Song membership — owner clarification (2026-12-06)
 
-> **Superseded (owner decision 2026-12-08).** The `TitleFormat`/`TitleFormatSong` model and the "no default sequence" direction in this section are historical only; they are replaced by `TitleSong` + `ReleaseFormat`/`ReleaseMedium` + `ReleaseMedium → Track`. The `(Title, Song)` question was decided by the owner 2026-12-11/2026-12-12 (TitleSong unique on `(TitleId, SongId)`; no `(Title, Song)` uniqueness at ReleaseMedium level — Q4) — see open question (b) in the [domain-closure-proposal.md](domain-closure-proposal.md) register; TitleSong carries the required default/initial position (owner decision 2026-12-11) — see open question (c).
+> **Superseded (owner decision 2026-12-08).** The `TitleFormat`/`TitleFormatSong` model and the "no default sequence" direction in this section are historical only; they are replaced by `TitleSong` + `ReleaseFormat`/`ReleaseMedium` + `ReleaseMedium → Track`. The `(Title, Song)` question was decided by the owner 2026-12-11/2026-12-12 (TitleSong unique on `(TitleId, SongId)`; no `(Title, Song)` uniqueness at ReleaseMedium level — Q4) — see decided scope question (b) in the [domain-closure-proposal.md](domain-closure-proposal.md) register; TitleSong carries the required default/initial position (owner decision 2026-12-11) — see decided scope question (c).
 
 The owner clarified an additional V1 catalog rule: **a Song may belong to only one Format of a given Title**. A canonical Song can still appear in multiple Titles (for example, both an Album and a Single), but within one Title its membership is format-specific.
 
@@ -293,20 +293,20 @@ This section supersedes the older alternatives and the 2026-12-06 studio-only V1
 - Track.Title must also be associated with the Release that owns its ReleaseMedium. Recording.Artist and Track.Artist are independent and are not inferred from each other.
 - Song composition credits remain on Song; they are not copied to Recording or Track, including medleys.
 
-Every Recording must have exactly one default RecordingVersion. A Track always references a specific RecordingVersion and uses that Recording's default when no distinct variant is identified. Exact FK strategy, structural ownership, persistence/constraint enforcement of the mandatory default version, position constraints and optional relationships remain open schema-design details. This domain approval does not authorize implementation.
+Every Recording must have exactly one default RecordingVersion. A Track always references a specific RecordingVersion and uses that Recording's default when no distinct variant is identified. Exact FK strategy, structural ownership, persistence/constraint enforcement of the mandatory default version, position constraints and optional relationships are owner-approved (Q3/Q11, P1-A/P1-B, 2026-12-12). This domain approval does not authorize implementation.
 
 
 ## Owner-approved default RecordingVersion invariant (2026-12-08)
 
-Every `Recording` has exactly one default `RecordingVersion`; additional non-default versions are allowed. A `Track` always references one specific version, using the default belonging to its Recording whenever no distinct variant is selected. A Recording with no default or more than one default is invalid. How the relational model enforces this rule remains open and must be designed without weakening the domain invariant. No schema, mapping or migration is authorized by this decision.
+Every `Recording` has exactly one default `RecordingVersion`; additional non-default versions are allowed. A `Track` always references one specific version, using the default belonging to its Recording whenever no distinct variant is selected. A Recording with no default or more than one default is invalid. How the relational model enforces this rule is owner-approved (P1-B, 2026-12-12: `is_default` flag, partial unique index, transactional at-least-one-default guarantee). No schema, mapping or migration is authorized by this decision.
 
 
 ## Owner-approved ReleaseMedium format rule (2026-12-08)
 
-Every `ReleaseMedium` has exactly one required `ReleaseFormat`. One `Release` may contain multiple `ReleaseMedium` records with different formats. The reusable `ReleaseFormat` catalog is not replaced by per-medium free text. Exact FK/unique constraints and persistence details remain open; this decision does not authorize implementation.
+Every `ReleaseMedium` has exactly one required `ReleaseFormat`. One `Release` may contain multiple `ReleaseMedium` records with different formats. The reusable `ReleaseFormat` catalog is not replaced by per-medium free text. Exact FK/unique constraints and persistence details are owner-approved (P1-A, 2026-12-12); this decision does not authorize implementation.
 
 
-## 8. Current owner-approved ReleaseMedium and Track semantics (2026-12-08)
+## 13. Current owner-approved ReleaseMedium and Track semantics (2026-12-08)
 
 The earlier alternatives in this document are historical where they conflict with the current owner-approved recording-aware model. The current semantic rules are:
 
@@ -319,4 +319,4 @@ The earlier alternatives in this document are historical where they conflict wit
 - Every Recording has exactly one default RecordingVersion; when no distinct version is selected, Track references that default.
 - Recording.Artist and Track.Artist are independent. Song composition credits remain on Song and are not copied to Recording or Track, including medleys.
 
-The position's storage type/representation and whether gaps are allowed remain unresolved. Exact FK, unique/check constraints and persistence strategy remain schema-design work. No schema, migration, API, UI or runtime implementation is authorized by these semantic approvals.
+The position's storage type/representation and gaps are decided (Q3, 2026-12-12: `int`, unique within parent, gaps permitted). Exact FK, unique/check constraints and persistence strategy are owner-approved (P1-A, 2026-12-12). No schema, migration, API, UI or runtime implementation is authorized by these semantic approvals.

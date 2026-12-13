@@ -3714,12 +3714,10 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
                     b.HasKey("Id");
-                    b.HasIndex("RecordingId")
+                    b.HasIndex(new[] { "RecordingId" }, "ux_recording_versions_default")
                         .IsUnique()
-                        .HasDatabaseName("ux_recording_versions_default")
                         .HasFilter("is_default AND NOT is_deleted");
-                    b.HasIndex("RecordingId")
-                        .HasDatabaseName("ix_recording_versions_recording_id");
+                    b.HasIndex(new[] { "RecordingId" }, "ix_recording_versions_recording_id");
                     b.ToTable("recording_versions", t =>
                         {
                             t.HasCheckConstraint("ck_recording_versions_kind", "kind IN ('original', 'mix', 'edit', 'remaster', 'other')");

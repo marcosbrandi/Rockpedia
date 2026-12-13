@@ -12,12 +12,16 @@ using Rockpedia.Domain.Common;
 namespace Rockpedia.Application.Releases;
 
 public sealed record RecordingResult(
-    Guid Id, Guid SongId, string? DisplayName, string Status, bool IsDeleted,
+    Guid Id, Guid SongId, string? DisplayName,
+    PartialDateResult? RecordingDate, string? RecordingLocation,
+    string Status, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
     DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt)
 {
     public static RecordingResult From(Recording recording) => new(
         recording.Id, recording.SongId, recording.DisplayName,
+        PartialDateResult.From(recording.RecordingDate),
+        recording.RecordingLocation,
         recording.Status.ToStorageValue(), recording.IsDeleted,
         recording.CreatedAt, recording.UpdatedAt,
         recording.FirstPublishedAt, recording.PublishedAt);
@@ -48,13 +52,15 @@ public sealed record ReleaseFormatResult(
 
 public sealed record ReleaseResult(
     Guid Id, string? EditionName, PartialDateResult? ReleaseDate,
-    string? CountryCode, string Status, bool IsDeleted,
+    string? CountryCode, string? RecordLabel, string? CatalogNumber,
+    string? Barcode, string Status, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
     DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt)
 {
     public static ReleaseResult From(Release release) => new(
         release.Id, release.EditionName, PartialDateResult.From(release.ReleaseDate),
-        release.CountryCode, release.Status.ToStorageValue(), release.IsDeleted,
+        release.CountryCode, release.RecordLabel, release.CatalogNumber,
+        release.Barcode, release.Status.ToStorageValue(), release.IsDeleted,
         release.CreatedAt, release.UpdatedAt,
         release.FirstPublishedAt, release.PublishedAt);
 }
@@ -83,9 +89,13 @@ public sealed record TrackResult(
 
 public sealed record CreateRecordingCommand(
     ActorContext Actor, Guid SongId, string? DisplayName,
-    IReadOnlyList<Guid>? ArtistIds = null);
+    IReadOnlyList<Guid>? ArtistIds = null,
+    PartialDateInput? RecordingDate = null, string? RecordingLocation = null);
 public sealed record RenameRecordingCommand(
     ActorContext Actor, Guid RecordingId, string? DisplayName);
+public sealed record UpdateRecordingDetailsCommand(
+    ActorContext Actor, Guid RecordingId,
+    PartialDateInput? RecordingDate, string? RecordingLocation);
 public sealed record PublishRecordingCommand(ActorContext Actor, Guid RecordingId);
 public sealed record ArchiveRecordingCommand(ActorContext Actor, Guid RecordingId);
 public sealed record RepublishRecordingCommand(ActorContext Actor, Guid RecordingId);
@@ -140,10 +150,14 @@ public sealed record ListReleaseFormatsQuery(ActorContext? Actor);
 
 public sealed record CreateReleaseCommand(
     ActorContext Actor, string? EditionName, PartialDateInput? ReleaseDate,
-    string? CountryCode, IReadOnlyList<Guid>? TitleIds = null);
+    string? CountryCode, IReadOnlyList<Guid>? TitleIds = null,
+    string? RecordLabel = null, string? CatalogNumber = null,
+    string? Barcode = null);
 public sealed record UpdateReleaseCommand(
     ActorContext Actor, Guid ReleaseId, string? EditionName,
-    PartialDateInput? ReleaseDate, string? CountryCode);
+    PartialDateInput? ReleaseDate, string? CountryCode,
+    string? RecordLabel = null, string? CatalogNumber = null,
+    string? Barcode = null);
 public sealed record PublishReleaseCommand(ActorContext Actor, Guid ReleaseId);
 public sealed record ArchiveReleaseCommand(ActorContext Actor, Guid ReleaseId);
 public sealed record RepublishReleaseCommand(ActorContext Actor, Guid ReleaseId);
@@ -257,6 +271,9 @@ internal static class ReleaseRecordingSnapshot
     {
         id = recording.Id, songId = recording.SongId,
         displayName = recording.DisplayName,
+        recordingDate = recording.RecordingDate?.Value,
+        recordingDatePrecision = recording.RecordingDate?.PrecisionStorageValue,
+        recordingLocation = recording.RecordingLocation,
         status = recording.Status.ToStorageValue(), isDeleted = recording.IsDeleted,
         createdAt = recording.CreatedAt, updatedAt = recording.UpdatedAt,
         firstPublishedAt = recording.FirstPublishedAt,
@@ -301,6 +318,8 @@ internal static class ReleaseRecordingSnapshot
         releaseDate = release.ReleaseDate?.Value,
         releaseDatePrecision = release.ReleaseDate?.PrecisionStorageValue,
         countryCode = release.CountryCode,
+        recordLabel = release.RecordLabel,
+        catalogNumber = release.CatalogNumber, barcode = release.Barcode,
         status = release.Status.ToStorageValue(), isDeleted = release.IsDeleted,
         createdAt = release.CreatedAt, updatedAt = release.UpdatedAt,
         firstPublishedAt = release.FirstPublishedAt, publishedAt = release.PublishedAt,
@@ -388,7 +407,9 @@ public sealed class RecordingCommandHandlers(
         Recording recording;
         try
         {
-            recording = Recording.Create(command.SongId, command.DisplayName, now);
+            recording = Recording.Create(
+                command.SongId, command.DisplayName, now,
+                command.RecordingDate?.ToPartialDate(), command.RecordingLocation);
         }
         catch (DomainException exception)
         {
@@ -416,6 +437,14 @@ public sealed class RecordingCommandHandlers(
         RenameRecordingCommand command, CancellationToken cancellationToken) =>
         ExecuteRecordingAsync(command.Actor, command.RecordingId, "rename",
             (recording, now) => recording.Rename(command.DisplayName, now),
+            cancellationToken);
+
+    public Task<UseCaseResult<RecordingResult>> HandleAsync(
+        UpdateRecordingDetailsCommand command, CancellationToken cancellationToken) =>
+        ExecuteRecordingAsync(command.Actor, command.RecordingId, "update_details",
+            (recording, now) => recording.UpdateDescriptiveFields(
+                command.RecordingDate?.ToPartialDate(),
+                command.RecordingLocation, now),
             cancellationToken);
 
     public async Task<UseCaseResult<RecordingResult>> HandleAsync(
@@ -1218,7 +1247,8 @@ public sealed class ReleaseCommandHandlers(
         {
             release = Release.Create(
                 command.EditionName, command.ReleaseDate?.ToPartialDate(),
-                command.CountryCode, now);
+                command.CountryCode, now,
+                command.RecordLabel, command.CatalogNumber, command.Barcode);
         }
         catch (DomainException exception)
         {
@@ -1244,7 +1274,8 @@ public sealed class ReleaseCommandHandlers(
         ExecuteReleaseAsync(command.Actor, command.ReleaseId, "update",
             (release, now) => release.UpdateDetails(
                 command.EditionName, command.ReleaseDate?.ToPartialDate(),
-                command.CountryCode, now),
+                command.CountryCode, command.RecordLabel, command.CatalogNumber,
+                command.Barcode, now),
             cancellationToken);
 
     public async Task<UseCaseResult<ReleaseResult>> HandleAsync(

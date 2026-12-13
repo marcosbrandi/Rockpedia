@@ -30,7 +30,9 @@ internal sealed class GenreConfiguration : IEntityTypeConfiguration<Genre>
         builder.Property(genre => genre.Slug).HasColumnName("slug").IsRequired();
         builder.Property(genre => genre.ParentGenreId)
             .HasColumnName("parent_genre_id");
-        builder.Property(genre => genre.Description).HasColumnName("description");
+        builder.Property(genre => genre.Description)
+            .HasColumnName("description")
+            .HasMaxLength(Genre.DescriptionMaxLength);
         builder.Property(genre => genre.DisplayOrder)
             .HasColumnName("display_order").IsRequired();
         builder.Property(genre => genre.IsActive)

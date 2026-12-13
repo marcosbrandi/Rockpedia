@@ -22,6 +22,14 @@ else
                     <MudChip T="string" Size="Size.Small">@child.CanonicalName</MudChip>
                 }
             </MudStack>
+            @foreach (var child in _genres.Where(g => g.ParentGenreId == root.Id
+                         && !string.IsNullOrWhiteSpace(g.Description))
+                         .OrderBy(g => g.DisplayOrder))
+            {
+                <MudText Typo="Typo.body2" Class="mt-2">
+                    <strong>@child.CanonicalName</strong> — @child.Description
+                </MudText>
+            }
         </MudPaper>
     }
 }

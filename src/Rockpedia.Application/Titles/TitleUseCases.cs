@@ -10,19 +10,25 @@ namespace Rockpedia.Application.Titles;
 
 public sealed record TitleResult(
     Guid Id, Guid ArtistId, Guid TitleTypeId, string Name,
+    PartialDateResult? OriginalReleaseDate, string? Description,
     string Status, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
     DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt)
 {
     public static TitleResult From(Title title) => new(
         title.Id, title.ArtistId, title.TitleTypeId, title.Name,
+        PartialDateResult.From(title.OriginalReleaseDate), title.Description,
         title.Status.ToStorageValue(), title.IsDeleted,
         title.CreatedAt, title.UpdatedAt, title.FirstPublishedAt, title.PublishedAt);
 }
 
 public sealed record CreateTitleCommand(
-    ActorContext Actor, Guid ArtistId, Guid TitleTypeId, string Name);
+    ActorContext Actor, Guid ArtistId, Guid TitleTypeId, string Name,
+    PartialDateInput? OriginalReleaseDate = null, string? Description = null);
 public sealed record RenameTitleCommand(ActorContext Actor, Guid TitleId, string Name);
+public sealed record UpdateTitleDetailsCommand(
+    ActorContext Actor, Guid TitleId,
+    PartialDateInput? OriginalReleaseDate, string? Description);
 public sealed record ChangeTitleTypeCommand(
     ActorContext Actor, Guid TitleId, Guid TitleTypeId);
 
@@ -66,7 +72,13 @@ internal static class TitleSnapshot
     public static string Serialize(Title title) => JsonSerializer.Serialize(new
     {
         id = title.Id, artistId = title.ArtistId, titleTypeId = title.TitleTypeId,
-        name = title.Name, status = title.Status.ToStorageValue(),
+        name = title.Name,
+        originalReleaseDate = title.OriginalReleaseDate?.Value,
+        originalReleaseDatePrecision =
+            title.OriginalReleaseDate?.PrecisionStorageValue,
+        // Q9 redaction: long text is audited by length only.
+        descriptionLength = title.Description?.Length,
+        status = title.Status.ToStorageValue(),
         isDeleted = title.IsDeleted, createdAt = title.CreatedAt, updatedAt = title.UpdatedAt,
         firstPublishedAt = title.FirstPublishedAt, publishedAt = title.PublishedAt,
     });
@@ -113,7 +125,9 @@ public sealed class TitleCommandHandlers(
         try
         {
             title = Title.Create(
-                command.ArtistId, command.TitleTypeId, command.Name, timeProvider.GetUtcNow());
+                command.ArtistId, command.TitleTypeId, command.Name,
+                timeProvider.GetUtcNow(),
+                command.OriginalReleaseDate?.ToPartialDate(), command.Description);
         }
         catch (DomainException exception)
         {
@@ -131,6 +145,14 @@ public sealed class TitleCommandHandlers(
         RenameTitleCommand command, CancellationToken cancellationToken) =>
         ExecuteAsync(command.Actor, command.TitleId, "rename",
             (title, now) => title.Rename(command.Name, now), cancellationToken);
+
+    public Task<UseCaseResult<TitleResult>> HandleAsync(
+        UpdateTitleDetailsCommand command, CancellationToken cancellationToken) =>
+        ExecuteAsync(command.Actor, command.TitleId, "update_details",
+            (title, now) => title.UpdateDescriptiveFields(
+                command.OriginalReleaseDate?.ToPartialDate(),
+                command.Description, now),
+            cancellationToken);
 
     public async Task<UseCaseResult<TitleResult>> HandleAsync(
         ChangeTitleTypeCommand command, CancellationToken cancellationToken)

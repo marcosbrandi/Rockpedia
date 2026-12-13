@@ -9,7 +9,9 @@ namespace Rockpedia.Domain.Catalog;
 /// <see cref="RecordingVersion"/> rows. Structural fields only in this
 /// slice: an optional display name distinguishes performances of the same
 /// Song. Q11: at least one <see cref="RecordingArtist"/> is required
-/// before publication; a Draft may have none.
+/// before publication; a Draft may have none. Optional recording date
+/// (Q6 partial date) and recording location entered in the
+/// descriptive-fields step (2026-12-12).
 /// </summary>
 public sealed class Recording : CatalogEntity
 {
@@ -30,13 +32,42 @@ public sealed class Recording : CatalogEntity
 
     public string? DisplayName { get; private set; }
 
-    public static Recording Create(Guid songId, string? displayName, DateTimeOffset now) =>
-        new(Guard.RequiredId(songId, "Song id"), displayName, now);
+    public PartialDate? RecordingDate { get; private set; }
+
+    public string? RecordingLocation { get; private set; }
+
+    public static Recording Create(
+        Guid songId,
+        string? displayName,
+        DateTimeOffset now,
+        PartialDate? recordingDate = null,
+        string? recordingLocation = null)
+    {
+        var recording = new Recording(
+            Guard.RequiredId(songId, "Song id"), displayName, now);
+        recording.SetDescriptiveFields(recordingDate, recordingLocation);
+        return recording;
+    }
 
     public void Rename(string? displayName, DateTimeOffset now)
     {
         DisplayName = NormalizeOptional(displayName);
         Touch(now);
+    }
+
+    public void UpdateDescriptiveFields(
+        PartialDate? recordingDate, string? recordingLocation, DateTimeOffset now)
+    {
+        SetDescriptiveFields(recordingDate, recordingLocation);
+        Touch(now);
+    }
+
+    private void SetDescriptiveFields(
+        PartialDate? recordingDate, string? recordingLocation)
+    {
+        RecordingDate = recordingDate;
+        RecordingLocation = DescriptiveText.OptionalShortText(
+            recordingLocation, "Recording location");
     }
 
     internal static string? NormalizeOptional(string? value)
@@ -456,15 +487,18 @@ public sealed class ReleaseFormat
 /// <summary>
 /// A concrete publication/edition. A Release may contain multiple
 /// Titles, including Titles by different Artists, and has no required
-/// direct Artist (2026-12-08). Structural fields only in this slice
-/// (owner answer 2026-12-12): optional edition name, optional Q6 partial
-/// release date and optional ISO country code; label, catalog number and
-/// barcode enter in the descriptive-fields step. There is no universal
+/// direct Artist (2026-12-08). Optional edition name, Q6 partial
+/// release date and ISO country code, plus record label, catalog number
+/// and barcode from the descriptive-fields step (2026-12-12). There is
+/// no universal
 /// natural key for duplicate detection (P1-A).
 /// </summary>
 public sealed class Release : CatalogEntity
 {
     public const int EditionNameMaxLength = 200;
+    public const int RecordLabelMaxLength = 200;
+    public const int CatalogNumberMaxLength = 100;
+    public const int BarcodeMaxLength = 50;
 
     private Release()
     {
@@ -489,23 +523,64 @@ public sealed class Release : CatalogEntity
     /// <summary>Optional ISO 3166-1 alpha-2 country code, uppercase.</summary>
     public string? CountryCode { get; private set; }
 
+    public string? RecordLabel { get; private set; }
+
+    public string? CatalogNumber { get; private set; }
+
+    public string? Barcode { get; private set; }
+
     public static Release Create(
         string? editionName,
         PartialDate? releaseDate,
         string? countryCode,
-        DateTimeOffset now) =>
-        new(editionName, releaseDate, countryCode, now);
+        DateTimeOffset now,
+        string? recordLabel = null,
+        string? catalogNumber = null,
+        string? barcode = null)
+    {
+        var release = new Release(editionName, releaseDate, countryCode, now);
+        release.SetDescriptiveFields(recordLabel, catalogNumber, barcode);
+        return release;
+    }
 
     public void UpdateDetails(
         string? editionName,
         PartialDate? releaseDate,
         string? countryCode,
+        string? recordLabel,
+        string? catalogNumber,
+        string? barcode,
         DateTimeOffset now)
     {
         EditionName = NormalizeEditionName(editionName);
         ReleaseDate = releaseDate;
         CountryCode = NormalizeCountryCode(countryCode);
+        SetDescriptiveFields(recordLabel, catalogNumber, barcode);
         Touch(now);
+    }
+
+    private void SetDescriptiveFields(
+        string? recordLabel, string? catalogNumber, string? barcode)
+    {
+        RecordLabel = DescriptiveText.OptionalShortText(
+            recordLabel, "Release record label", RecordLabelMaxLength);
+        CatalogNumber = DescriptiveText.OptionalShortText(
+            catalogNumber, "Release catalog number", CatalogNumberMaxLength);
+        Barcode = NormalizeBarcode(barcode);
+    }
+
+    private static string? NormalizeBarcode(string? value)
+    {
+        var barcode = DescriptiveText.OptionalShortText(
+            value, "Release barcode", BarcodeMaxLength);
+        if (barcode is not null
+            && barcode.Any(c => !(char.IsAsciiLetterOrDigit(c) || c == '-')))
+        {
+            throw new DomainException(
+                "Release barcode may contain only letters, digits and hyphens.");
+        }
+
+        return barcode;
     }
 
     private static string? NormalizeEditionName(string? value)

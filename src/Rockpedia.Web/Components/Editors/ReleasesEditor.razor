@@ -9,6 +9,11 @@
         <MudTextField @bind-Value="_newEditionName" Label="Edition name (optional)" />
         <MudTextField @bind-Value="_newCountryCode" Label="Country code (optional)" />
     </MudStack>
+    <MudStack Row="true" Spacing="2">
+        <MudTextField @bind-Value="_newRecordLabel" Label="Record label (optional)" />
+        <MudTextField @bind-Value="_newCatalogNumber" Label="Catalog number (optional)" />
+        <MudTextField @bind-Value="_newBarcode" Label="Barcode (optional)" />
+    </MudStack>
     <PartialDateFields @ref="_newReleaseDate" Label="Release date" />
     <EntityPicker Label="Initial title (optional)" SearchUrl="/api/catalog/titles"
                   @bind-Value="_newTitleId" Clearable="true" />
@@ -42,6 +47,9 @@
         <MudStack Row="true" Spacing="2">
             <MudTextField @bind-Value="_editEditionName" Label="Edition name" />
             <MudTextField @bind-Value="_editCountryCode" Label="Country code" />
+            <MudTextField @bind-Value="_editRecordLabel" Label="Record label" />
+            <MudTextField @bind-Value="_editCatalogNumber" Label="Catalog number" />
+            <MudTextField @bind-Value="_editBarcode" Label="Barcode" />
             <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync">Save</MudButton>
             <LifecycleButtons BaseUrl="/api/catalog/releases" Id="_selected.Id"
                               Status="@_selected.Status" IsDeleted="_selected.IsDeleted"
@@ -211,11 +219,17 @@
     private List<ReleaseFormatDto> _formats = [];
     private string _newEditionName = "";
     private string _newCountryCode = "";
+    private string _newRecordLabel = "";
+    private string _newCatalogNumber = "";
+    private string _newBarcode = "";
     private PartialDateFields? _newReleaseDate;
     private Guid? _newTitleId;
     private ReleaseDto? _selected;
     private string _editEditionName = "";
     private string _editCountryCode = "";
+    private string _editRecordLabel = "";
+    private string _editCatalogNumber = "";
+    private string _editBarcode = "";
     private PartialDateFields? _editReleaseDate;
     private List<ReleaseTitleDto> _titles = [];
     private Guid? _addTitleId;
@@ -271,6 +285,9 @@
                 editionName = string.IsNullOrWhiteSpace(_newEditionName) ? null : _newEditionName,
                 releaseDate = _newReleaseDate?.ToRequest(),
                 countryCode = string.IsNullOrWhiteSpace(_newCountryCode) ? null : _newCountryCode,
+                recordLabel = string.IsNullOrWhiteSpace(_newRecordLabel) ? null : _newRecordLabel,
+                catalogNumber = string.IsNullOrWhiteSpace(_newCatalogNumber) ? null : _newCatalogNumber,
+                barcode = string.IsNullOrWhiteSpace(_newBarcode) ? null : _newBarcode,
                 titleIds = _newTitleId is null ? null : new[] { _newTitleId.Value }
             }));
         if (ok && created is not null)
@@ -285,6 +302,9 @@
         _selected = release;
         _editEditionName = release.EditionName ?? "";
         _editCountryCode = release.CountryCode ?? "";
+        _editRecordLabel = release.RecordLabel ?? "";
+        _editCatalogNumber = release.CatalogNumber ?? "";
+        _editBarcode = release.Barcode ?? "";
         _editReleaseDate?.Set(release.ReleaseDate);
         await ReloadSelectedAsync();
     }
@@ -327,7 +347,13 @@
                         ? null : _editEditionName,
                     releaseDate = _editReleaseDate?.ToRequest(),
                     countryCode = string.IsNullOrWhiteSpace(_editCountryCode)
-                        ? null : _editCountryCode
+                        ? null : _editCountryCode,
+                    recordLabel = string.IsNullOrWhiteSpace(_editRecordLabel)
+                        ? null : _editRecordLabel,
+                    catalogNumber = string.IsNullOrWhiteSpace(_editCatalogNumber)
+                        ? null : _editCatalogNumber,
+                    barcode = string.IsNullOrWhiteSpace(_editBarcode)
+                        ? null : _editBarcode
                 }));
         if (ok && updated is not null) _selected = updated;
         await LoadAsync();

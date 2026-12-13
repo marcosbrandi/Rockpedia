@@ -7,17 +7,21 @@ using Rockpedia.Domain.Common;
 namespace Rockpedia.Application.Songs;
 
 public sealed record SongResult(
-    Guid Id, string Name, string Status, bool IsDeleted,
+    Guid Id, string Name, string? Description, string Status, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
     DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt)
 {
     public static SongResult From(Song song) => new(
-        song.Id, song.Name, song.Status.ToStorageValue(), song.IsDeleted,
+        song.Id, song.Name, song.Description,
+        song.Status.ToStorageValue(), song.IsDeleted,
         song.CreatedAt, song.UpdatedAt, song.FirstPublishedAt, song.PublishedAt);
 }
 
-public sealed record CreateSongCommand(ActorContext Actor, string Name);
+public sealed record CreateSongCommand(
+    ActorContext Actor, string Name, string? Description = null);
 public sealed record RenameSongCommand(ActorContext Actor, Guid SongId, string Name);
+public sealed record UpdateSongDetailsCommand(
+    ActorContext Actor, Guid SongId, string? Description);
 public sealed record PublishSongCommand(ActorContext Actor, Guid SongId);
 public sealed record ArchiveSongCommand(ActorContext Actor, Guid SongId);
 public sealed record RepublishSongCommand(ActorContext Actor, Guid SongId);
@@ -51,7 +55,10 @@ internal static class SongSnapshot
 {
     public static string Serialize(Song song) => JsonSerializer.Serialize(new
     {
-        id = song.Id, name = song.Name, status = song.Status.ToStorageValue(),
+        id = song.Id, name = song.Name,
+        // Q9 redaction: long text is audited by length only.
+        descriptionLength = song.Description?.Length,
+        status = song.Status.ToStorageValue(),
         isDeleted = song.IsDeleted, createdAt = song.CreatedAt, updatedAt = song.UpdatedAt,
         firstPublishedAt = song.FirstPublishedAt, publishedAt = song.PublishedAt,
     });
@@ -72,7 +79,7 @@ public sealed class SongCommandHandlers(
         Song song;
         try
         {
-            song = Song.Create(command.Name, timeProvider.GetUtcNow());
+            song = Song.Create(command.Name, timeProvider.GetUtcNow(), command.Description);
         }
         catch (DomainException exception)
         {
@@ -90,6 +97,12 @@ public sealed class SongCommandHandlers(
         RenameSongCommand command, CancellationToken cancellationToken) =>
         ExecuteAsync(command.Actor, command.SongId, "rename",
             (song, now) => song.Rename(command.Name, now), cancellationToken);
+
+    public Task<UseCaseResult<SongResult>> HandleAsync(
+        UpdateSongDetailsCommand command, CancellationToken cancellationToken) =>
+        ExecuteAsync(command.Actor, command.SongId, "update_details",
+            (song, now) => song.UpdateDescriptiveFields(command.Description, now),
+            cancellationToken);
 
     public Task<UseCaseResult<SongResult>> HandleAsync(
         PublishSongCommand command, CancellationToken cancellationToken) =>

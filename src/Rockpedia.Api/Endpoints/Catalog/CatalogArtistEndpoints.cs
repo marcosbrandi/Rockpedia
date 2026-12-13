@@ -2,8 +2,15 @@ using Rockpedia.Application.Artists;
 
 namespace Rockpedia.Api.Endpoints.Catalog;
 
-public sealed record CreateArtistRequest(string Name);
+public sealed record CreateArtistRequest(
+    string Name, string? OriginCountryCode = null, string? OriginCity = null,
+    PartialDateRequest? FormedDate = null, PartialDateRequest? EndedDate = null,
+    string? Biography = null);
 public sealed record RenameArtistRequest(string Name);
+public sealed record UpdateArtistDetailsRequest(
+    string? OriginCountryCode = null, string? OriginCity = null,
+    PartialDateRequest? FormedDate = null, PartialDateRequest? EndedDate = null,
+    string? Biography = null);
 
 public static class CatalogArtistEndpoints
 {
@@ -39,7 +46,10 @@ public static class CatalogArtistEndpoints
                 : CatalogEndpointSupport.ToHttpResult(
                     await handlers.HandleAsync(
                         new CreateArtistCommand(
-                            CatalogEndpointSupport.DevelopmentAdmin(httpContext), request.Name),
+                            CatalogEndpointSupport.DevelopmentAdmin(httpContext), request.Name,
+                            request.OriginCountryCode, request.OriginCity,
+                            request.FormedDate?.ToInput(), request.EndedDate?.ToInput(),
+                            request.Biography),
                         cancellationToken),
                     successStatusCode: 201));
 
@@ -53,6 +63,20 @@ public static class CatalogArtistEndpoints
                     new RenameArtistCommand(
                         CatalogEndpointSupport.DevelopmentAdmin(httpContext),
                         artistId, request.Name),
+                    cancellationToken)));
+
+        group.MapPut("/{artistId:guid}/details", async (
+            Guid artistId, UpdateArtistDetailsRequest request, ArtistCommandHandlers handlers,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+            !CatalogEndpointSupport.WritesAllowed(environment)
+                ? Results.NotFound()
+                : CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
+                    new UpdateArtistDetailsCommand(
+                        CatalogEndpointSupport.DevelopmentAdmin(httpContext),
+                        artistId, request.OriginCountryCode, request.OriginCity,
+                        request.FormedDate?.ToInput(), request.EndedDate?.ToInput(),
+                        request.Biography),
                     cancellationToken)));
 
         group.MapPost("/{artistId:guid}/publish", async (

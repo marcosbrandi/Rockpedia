@@ -29,7 +29,11 @@ public sealed class ArtistCommandHandlers(
         Artist artist;
         try
         {
-            artist = Artist.Create(command.Name, timeProvider.GetUtcNow());
+            artist = Artist.Create(
+                command.Name, timeProvider.GetUtcNow(),
+                command.OriginCountryCode, command.OriginCity,
+                command.FormedDate?.ToPartialDate(),
+                command.EndedDate?.ToPartialDate(), command.Biography);
         }
         catch (DomainException exception)
         {
@@ -48,6 +52,19 @@ public sealed class ArtistCommandHandlers(
             command.ArtistId,
             "rename",
             (artist, now) => artist.Rename(command.Name, now),
+            cancellationToken);
+
+    public Task<UseCaseResult<ArtistResult>> HandleAsync(
+        UpdateArtistDetailsCommand command,
+        CancellationToken cancellationToken) =>
+        ExecuteAsync(
+            command.Actor,
+            command.ArtistId,
+            "update_details",
+            (artist, now) => artist.UpdateDescriptiveFields(
+                command.OriginCountryCode, command.OriginCity,
+                command.FormedDate?.ToPartialDate(),
+                command.EndedDate?.ToPartialDate(), command.Biography, now),
             cancellationToken);
 
     public Task<UseCaseResult<ArtistResult>> HandleAsync(

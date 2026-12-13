@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Rockpedia.Domain.Catalog;
+using Rockpedia.Domain.Common;
 
 namespace Rockpedia.Infrastructure.Persistence.Configurations;
 
@@ -12,6 +13,12 @@ internal sealed class TitleConfiguration : IEntityTypeConfiguration<Title>
         builder.Property(title => title.ArtistId).HasColumnName("artist_id").IsRequired();
         builder.Property(title => title.TitleTypeId).HasColumnName("title_type_id").IsRequired();
         builder.Property(title => title.Name).HasColumnName("name").IsRequired();
+        PartialDateConfiguration.Configure(
+            builder, title => title.OriginalReleaseDate, "titles",
+            "original_release_date");
+        builder.Property(title => title.Description)
+            .HasColumnName("description")
+            .HasMaxLength(DescriptiveText.LongTextMaxLength);
         builder.HasOne<Artist>()
             .WithMany()
             .HasForeignKey(title => title.ArtistId)

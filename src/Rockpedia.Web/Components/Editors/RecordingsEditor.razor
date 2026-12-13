@@ -45,6 +45,13 @@
                               Label="Recording" OnChanged="LoadBySongAsync" />
         </MudStack>
 
+        <MudText Typo="Typo.h6" Class="mt-6">Descriptive fields</MudText>
+        <PartialDateFields @ref="_editRecordingDate" Label="Recorded" />
+        <MudTextField @bind-Value="_editRecordingLocation"
+                      Label="Recording location (optional)" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                   OnClick="SaveDetailsAsync">Save descriptive fields</MudButton>
+
         <MudText Typo="Typo.h6" Class="mt-6">Artists</MudText>
         <MudStack Row="true" Class="flex-wrap">
             @foreach (var artist in _artists)
@@ -114,6 +121,8 @@
     private List<RecordingDto> _items = [];
     private RecordingDto? _selected;
     private string _editDisplayName = "";
+    private string _editRecordingLocation = "";
+    private PartialDateFields? _editRecordingDate;
     private List<RecordingArtistDto> _artists = [];
     private Guid? _addArtistId;
     private int? _addArtistPosition;
@@ -159,6 +168,10 @@
     {
         _selected = recording;
         _editDisplayName = recording.DisplayName ?? "";
+        _editRecordingLocation = recording.RecordingLocation ?? "";
+        StateHasChanged();
+        await Task.Yield();
+        _editRecordingDate?.Set(recording.RecordingDate);
         await ReloadSelectedAsync();
     }
 
@@ -185,6 +198,22 @@
                 {
                     displayName = string.IsNullOrWhiteSpace(_editDisplayName)
                         ? null : _editDisplayName
+                }));
+        if (ok && updated is not null) _selected = updated;
+        await LoadBySongAsync();
+    }
+
+    private async Task SaveDetailsAsync()
+    {
+        if (_selected is null) return;
+        RecordingDto? updated = null;
+        var ok = await Actions.RunAsync("Descriptive fields saved.", async () =>
+            updated = await Api.PutAsync<RecordingDto>(
+                $"/api/catalog/recordings/{_selected.Id}/details", new
+                {
+                    recordingDate = _editRecordingDate?.ToRequest(),
+                    recordingLocation = string.IsNullOrWhiteSpace(_editRecordingLocation)
+                        ? null : _editRecordingLocation
                 }));
         if (ok && updated is not null) _selected = updated;
         await LoadBySongAsync();

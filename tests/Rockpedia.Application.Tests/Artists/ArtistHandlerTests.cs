@@ -207,6 +207,36 @@ public sealed class ArtistHandlerTests
         Assert.Equal(UseCaseStatus.ValidationFailed, result.Status);
     }
 
+    [Fact]
+    public async Task DescriptiveFields_CreateUpdateAndAuditByLengthOnly()
+    {
+        var created = await _commands.HandleAsync(
+            new CreateArtistCommand(
+                Admin, "Black Sabbath",
+                OriginCountryCode: "gb", OriginCity: "Birmingham",
+                FormedDate: new PartialDateInput("1968"),
+                Biography: "A long biography that must not enter the audit log."),
+            CancellationToken.None);
+
+        Assert.True(created.IsSuccess);
+        Assert.Equal("GB", created.Value!.OriginCountryCode);
+        Assert.Equal("1968", created.Value.FormedDate!.Value);
+        var createAudit = Assert.Single(_unitOfWork.Committed);
+        Assert.Contains("biographyLength", createAudit.AfterJson);
+        Assert.DoesNotContain("long biography", createAudit.AfterJson);
+
+        var updated = await _commands.HandleAsync(
+            new UpdateArtistDetailsCommand(
+                Admin, created.Value.Id, null, null,
+                new PartialDateInput("1975"), new PartialDateInput("1968"), null),
+            CancellationToken.None);
+
+        Assert.True(updated.IsSuccess);
+        Assert.True(updated.Value!.HasChronologyWarning);
+        Assert.Null(updated.Value.Biography);
+        Assert.Equal("update_details", _unitOfWork.Committed[1].Operation);
+    }
+
     private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => now;

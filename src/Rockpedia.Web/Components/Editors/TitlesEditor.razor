@@ -59,6 +59,14 @@
                           Label="Title" PublishQuery="@($"confirmUnpublishedArtist={_confirmUnpublishedArtist}")"
                           OnChanged="LoadAsync" />
 
+        <MudText Typo="Typo.h6" Class="mt-6">Descriptive fields</MudText>
+        <PartialDateFields @ref="_editOriginalReleaseDate"
+                           Label="Original release" />
+        <MudTextField @bind-Value="_editDescription" Label="Description (optional)"
+                      Lines="5" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                   OnClick="SaveDetailsAsync">Save descriptive fields</MudButton>
+
         <MudText Typo="Typo.h6" Class="mt-6">Tracklist (default positions)</MudText>
         <MudSimpleTable Dense="true">
             <thead><tr><th>Position</th><th>Song</th><th></th></tr></thead>
@@ -103,6 +111,8 @@
     private string _newName = "";
     private TitleDto? _selected;
     private string _editName = "";
+    private string _editDescription = "";
+    private PartialDateFields? _editOriginalReleaseDate;
     private Guid? _editTitleTypeId;
     private bool _confirmUnpublishedArtist;
     private List<TitleSongDto> _tracklist = [];
@@ -158,6 +168,10 @@
         _selected = title;
         _editName = title.Name;
         _editTitleTypeId = title.TitleTypeId;
+        _editDescription = title.Description ?? "";
+        StateHasChanged();
+        await Task.Yield();
+        _editOriginalReleaseDate?.Set(title.OriginalReleaseDate);
         await ReloadTracklistAsync();
     }
 
@@ -185,6 +199,22 @@
         var ok = await Actions.RunAsync("Title saved.", async () =>
             updated = await Api.PutAsync<TitleDto>(
                 $"/api/catalog/titles/{_selected.Id}", new { name = _editName }));
+        if (ok && updated is not null) _selected = updated;
+        await LoadAsync();
+    }
+
+    private async Task SaveDetailsAsync()
+    {
+        if (_selected is null) return;
+        TitleDto? updated = null;
+        var ok = await Actions.RunAsync("Descriptive fields saved.", async () =>
+            updated = await Api.PutAsync<TitleDto>(
+                $"/api/catalog/titles/{_selected.Id}/details", new
+                {
+                    originalReleaseDate = _editOriginalReleaseDate?.ToRequest(),
+                    description = string.IsNullOrWhiteSpace(_editDescription)
+                        ? null : _editDescription
+                }));
         if (ok && updated is not null) _selected = updated;
         await LoadAsync();
     }

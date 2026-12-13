@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Rockpedia.Domain.Catalog;
+using Rockpedia.Domain.Common;
 
 namespace Rockpedia.Infrastructure.Persistence.Configurations;
 
@@ -9,6 +10,21 @@ internal sealed class ArtistConfiguration : IEntityTypeConfiguration<Artist>
     public void Configure(EntityTypeBuilder<Artist> builder)
     {
         CatalogEntityConfiguration.Configure(builder, "artists");
+        builder.ToTable(table => table.HasCheckConstraint(
+            "ck_artists_origin_country_code",
+            "origin_country_code IS NULL OR origin_country_code ~ '^[A-Z]{2}$'"));
         builder.Property(artist => artist.Name).HasColumnName("name").IsRequired();
+        builder.Property(artist => artist.OriginCountryCode)
+            .HasColumnName("origin_country_code").HasMaxLength(2);
+        builder.Property(artist => artist.OriginCity)
+            .HasColumnName("origin_city")
+            .HasMaxLength(DescriptiveText.ShortTextMaxLength);
+        PartialDateConfiguration.Configure(
+            builder, artist => artist.FormedDate, "artists", "formed_date");
+        PartialDateConfiguration.Configure(
+            builder, artist => artist.EndedDate, "artists", "ended_date");
+        builder.Property(artist => artist.Biography)
+            .HasColumnName("biography")
+            .HasMaxLength(DescriptiveText.LongTextMaxLength);
     }
 }

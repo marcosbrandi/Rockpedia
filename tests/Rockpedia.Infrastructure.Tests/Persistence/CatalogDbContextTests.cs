@@ -247,6 +247,38 @@ public sealed class CatalogDbContextTests
     }
 
     [Fact]
+    public void Descriptive_field_columns_are_mapped()
+    {
+        using var context = CreateContext();
+
+        Assert.Equal(
+            "origin_country_code",
+            ColumnName(context, typeof(Artist), nameof(Artist.OriginCountryCode)));
+        Assert.Equal(
+            "biography",
+            ColumnName(context, typeof(Person), nameof(Person.Biography)));
+        Assert.Equal(
+            "description",
+            ColumnName(context, typeof(Title), nameof(Title.Description)));
+        Assert.Equal(
+            "description",
+            ColumnName(context, typeof(Song), nameof(Song.Description)));
+        Assert.Equal(
+            "record_label",
+            ColumnName(context, typeof(Release), nameof(Release.RecordLabel)));
+        Assert.Equal(
+            "barcode",
+            ColumnName(context, typeof(Release), nameof(Release.Barcode)));
+        Assert.Equal(
+            "recording_location",
+            ColumnName(
+                context, typeof(Recording), nameof(Recording.RecordingLocation)));
+        var genreDescription = Entity(context, typeof(Genre))
+            .FindProperty(nameof(Genre.Description))!;
+        Assert.Equal(Genre.DescriptionMaxLength, genreDescription.GetMaxLength());
+    }
+
+    [Fact]
     public void Model_has_no_pending_changes_against_snapshot()
     {
         using var context = CreateContext();
@@ -280,6 +312,10 @@ public sealed class CatalogDbContextTests
     private static IEntityType Entity(CatalogDbContext context, Type type) =>
         context.GetService<IDesignTimeModel>().Model.FindEntityType(type)
         ?? throw new InvalidOperationException($"Entity {type.Name} is not mapped.");
+
+    private static string? ColumnName(
+        CatalogDbContext context, Type type, string propertyName) =>
+        Entity(context, type).FindProperty(propertyName)?.GetColumnName();
 
     private static string? TableName(CatalogDbContext context, Type type) =>
         Entity(context, type).GetTableName();

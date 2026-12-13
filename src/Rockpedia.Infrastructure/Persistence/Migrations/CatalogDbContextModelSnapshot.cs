@@ -55,11 +55,62 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
+                    b.Property<string>("OriginCountryCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("origin_country_code");
+                    b.Property<string>("OriginCity")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("origin_city");
+                    b.Property<string>("Biography")
+                        .HasMaxLength(5000)
+                        .HasColumnType("character varying(5000)")
+                        .HasColumnName("biography");
                     b.HasKey("Id");
                     b.ToTable("artists", t =>
                         {
                             t.HasCheckConstraint("ck_artists_status", "status IN ('draft', 'published', 'archived')");
+                            t.HasCheckConstraint("ck_artists_origin_country_code", "origin_country_code IS NULL OR origin_country_code ~ '^[A-Z]{2}$'");
+                            t.HasCheckConstraint("ck_artists_formed_date", "(formed_date IS NULL AND formed_date_precision IS NULL) OR (formed_date ~ '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$' AND formed_date_precision IN ('exact', 'circa', 'before', 'after', 'on_or_before', 'on_or_after'))");
+                            t.HasCheckConstraint("ck_artists_ended_date", "(ended_date IS NULL AND ended_date_precision IS NULL) OR (ended_date ~ '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$' AND ended_date_precision IN ('exact', 'circa', 'before', 'after', 'on_or_before', 'on_or_after'))");
                         });
+                    b.OwnsOne("Rockpedia.Domain.Common.PartialDate", "FormedDate", b1 =>
+                        {
+                            b1.Property<string>("Precision")
+                                .HasColumnType("text")
+                                .HasColumnName("formed_date_precision");
+                            b1.Property<string>("Value")
+                                .HasMaxLength(10)
+                                .HasColumnType("character varying(10)")
+                                .HasColumnName("formed_date");
+                            b1.Property<System.Guid>("ArtistId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+                            b1.HasKey("ArtistId");
+                            b1.WithOwner()
+                                .HasForeignKey("ArtistId");
+                            b1.ToTable("artists");
+                        });
+                    b.Navigation("FormedDate");
+                    b.OwnsOne("Rockpedia.Domain.Common.PartialDate", "EndedDate", b1 =>
+                        {
+                            b1.Property<string>("Precision")
+                                .HasColumnType("text")
+                                .HasColumnName("ended_date_precision");
+                            b1.Property<string>("Value")
+                                .HasMaxLength(10)
+                                .HasColumnType("character varying(10)")
+                                .HasColumnName("ended_date");
+                            b1.Property<System.Guid>("ArtistId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+                            b1.HasKey("ArtistId");
+                            b1.WithOwner()
+                                .HasForeignKey("ArtistId");
+                            b1.ToTable("artists");
+                        });
+                    b.Navigation("EndedDate");
                 });
 
             modelBuilder.Entity("Rockpedia.Domain.Auditing.AuditEvent", b =>
@@ -289,6 +340,10 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
+                    b.Property<string>("Description")
+                        .HasMaxLength(5000)
+                        .HasColumnType("character varying(5000)")
+                        .HasColumnName("description");
                     b.HasKey("Id");
                     b.ToTable("songs", t =>
                         {
@@ -340,6 +395,10 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
+                    b.Property<string>("Description")
+                        .HasMaxLength(5000)
+                        .HasColumnType("character varying(5000)")
+                        .HasColumnName("description");
                     b.HasKey("Id");
                     b.HasIndex("ArtistId")
                         .HasDatabaseName("ix_titles_artist_id");
@@ -348,7 +407,26 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.ToTable("titles", t =>
                         {
                             t.HasCheckConstraint("ck_titles_status", "status IN ('draft', 'published', 'archived')");
+                            t.HasCheckConstraint("ck_titles_original_release_date", "(original_release_date IS NULL AND original_release_date_precision IS NULL) OR (original_release_date ~ '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$' AND original_release_date_precision IN ('exact', 'circa', 'before', 'after', 'on_or_before', 'on_or_after'))");
                         });
+                    b.OwnsOne("Rockpedia.Domain.Common.PartialDate", "OriginalReleaseDate", b1 =>
+                        {
+                            b1.Property<string>("Precision")
+                                .HasColumnType("text")
+                                .HasColumnName("original_release_date_precision");
+                            b1.Property<string>("Value")
+                                .HasMaxLength(10)
+                                .HasColumnType("character varying(10)")
+                                .HasColumnName("original_release_date");
+                            b1.Property<System.Guid>("TitleId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+                            b1.HasKey("TitleId");
+                            b1.WithOwner()
+                                .HasForeignKey("TitleId");
+                            b1.ToTable("titles");
+                        });
+                    b.Navigation("OriginalReleaseDate");
                 });
 
             modelBuilder.Entity("Rockpedia.Domain.Catalog.Title", b =>
@@ -626,6 +704,18 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
+                    b.Property<string>("BirthPlace")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("birth_place");
+                    b.Property<string>("DeathPlace")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("death_place");
+                    b.Property<string>("Biography")
+                        .HasMaxLength(5000)
+                        .HasColumnType("character varying(5000)")
+                        .HasColumnName("biography");
                     b.HasKey("Id");
                     b.HasIndex("ArtistId")
                         .IsUnique()
@@ -634,8 +724,46 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.ToTable("persons", t =>
                         {
                             t.HasCheckConstraint("ck_persons_status", "status IN ('draft', 'published', 'archived')");
+                            t.HasCheckConstraint("ck_persons_birth_date", "(birth_date IS NULL AND birth_date_precision IS NULL) OR (birth_date ~ '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$' AND birth_date_precision IN ('exact', 'circa', 'before', 'after', 'on_or_before', 'on_or_after'))");
+                            t.HasCheckConstraint("ck_persons_death_date", "(death_date IS NULL AND death_date_precision IS NULL) OR (death_date ~ '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$' AND death_date_precision IN ('exact', 'circa', 'before', 'after', 'on_or_before', 'on_or_after'))");
                             t.HasCheckConstraint("ck_persons_birth_name_length", "char_length(birth_name) BETWEEN 1 AND 200");
                         });
+                    b.OwnsOne("Rockpedia.Domain.Common.PartialDate", "BirthDate", b1 =>
+                        {
+                            b1.Property<string>("Precision")
+                                .HasColumnType("text")
+                                .HasColumnName("birth_date_precision");
+                            b1.Property<string>("Value")
+                                .HasMaxLength(10)
+                                .HasColumnType("character varying(10)")
+                                .HasColumnName("birth_date");
+                            b1.Property<System.Guid>("PersonId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+                            b1.HasKey("PersonId");
+                            b1.WithOwner()
+                                .HasForeignKey("PersonId");
+                            b1.ToTable("persons");
+                        });
+                    b.Navigation("BirthDate");
+                    b.OwnsOne("Rockpedia.Domain.Common.PartialDate", "DeathDate", b1 =>
+                        {
+                            b1.Property<string>("Precision")
+                                .HasColumnType("text")
+                                .HasColumnName("death_date_precision");
+                            b1.Property<string>("Value")
+                                .HasMaxLength(10)
+                                .HasColumnType("character varying(10)")
+                                .HasColumnName("death_date");
+                            b1.Property<System.Guid>("PersonId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+                            b1.HasKey("PersonId");
+                            b1.WithOwner()
+                                .HasForeignKey("PersonId");
+                            b1.ToTable("persons");
+                        });
+                    b.Navigation("DeathDate");
                 });
 
             modelBuilder.Entity("Rockpedia.Domain.Catalog.Person", b =>
@@ -2842,7 +2970,8 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
                     b.Property<string>("Description")
-                        .HasColumnType("text")
+                        .HasMaxLength(5000)
+                        .HasColumnType("character varying(5000)")
                         .HasColumnName("description");
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("integer")
@@ -3597,14 +3726,37 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
+                    b.Property<string>("RecordingLocation")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("recording_location");
                     b.HasKey("Id");
                     b.HasIndex("SongId")
                         .HasDatabaseName("ix_recordings_song_id");
                     b.ToTable("recordings", t =>
                         {
                             t.HasCheckConstraint("ck_recordings_status", "status IN ('draft', 'published', 'archived')");
+                            t.HasCheckConstraint("ck_recordings_recording_date", "(recording_date IS NULL AND recording_date_precision IS NULL) OR (recording_date ~ '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$' AND recording_date_precision IN ('exact', 'circa', 'before', 'after', 'on_or_before', 'on_or_after'))");
                             t.HasCheckConstraint("ck_recordings_display_name_length", "display_name IS NULL OR char_length(display_name) <= 200");
                         });
+                    b.OwnsOne("Rockpedia.Domain.Common.PartialDate", "RecordingDate", b1 =>
+                        {
+                            b1.Property<string>("Precision")
+                                .HasColumnType("text")
+                                .HasColumnName("recording_date_precision");
+                            b1.Property<string>("Value")
+                                .HasMaxLength(10)
+                                .HasColumnType("character varying(10)")
+                                .HasColumnName("recording_date");
+                            b1.Property<System.Guid>("RecordingId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+                            b1.HasKey("RecordingId");
+                            b1.WithOwner()
+                                .HasForeignKey("RecordingId");
+                            b1.ToTable("recordings");
+                        });
+                    b.Navigation("RecordingDate");
                 });
 
             modelBuilder.Entity("Rockpedia.Domain.Catalog.Recording", b =>
@@ -3972,6 +4124,18 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
+                    b.Property<string>("RecordLabel")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("record_label");
+                    b.Property<string>("CatalogNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("catalog_number");
+                    b.Property<string>("Barcode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("barcode");
                     b.HasKey("Id");
                     b.ToTable("releases", t =>
                         {

@@ -11,6 +11,13 @@ else
     <MudText Typo="Typo.body2" Class="mt-2">
         Song: <MudLink Href="@($"/songs/{_recording.SongId}")">@(_songName ?? "View song")</MudLink>
     </MudText>
+    @if (_recording.RecordingDate is not null
+        || _recording.RecordingLocation is not null)
+    {
+        <MudText Typo="Typo.body2" Class="mt-2">
+            Recorded: @string.Join(", ", new[] { _recording.RecordingDate?.ToString(), _recording.RecordingLocation }.Where(v => v is not null))
+        </MudText>
+    }
     <MudText Typo="Typo.h6" Class="mt-6">Artists</MudText>
     <MudStack Row="true">
         @foreach (var artist in _artists)

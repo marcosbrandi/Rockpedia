@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Rockpedia.Domain.Catalog;
+using Rockpedia.Domain.Common;
 
 namespace Rockpedia.Infrastructure.Persistence.Configurations;
 
@@ -53,6 +54,12 @@ internal sealed class RecordingConfiguration : IEntityTypeConfiguration<Recordin
         builder.Property(recording => recording.DisplayName)
             .HasColumnName("display_name")
             .HasMaxLength(Recording.DisplayNameMaxLength);
+        PartialDateConfiguration.Configure(
+            builder, recording => recording.RecordingDate, "recordings",
+            "recording_date");
+        builder.Property(recording => recording.RecordingLocation)
+            .HasColumnName("recording_location")
+            .HasMaxLength(DescriptiveText.ShortTextMaxLength);
         builder.HasOne<Song>()
             .WithMany()
             .HasForeignKey(recording => recording.SongId)
@@ -247,6 +254,15 @@ internal sealed class ReleaseConfiguration : IEntityTypeConfiguration<Release>
         builder.Property(release => release.CountryCode)
             .HasColumnName("country_code")
             .HasMaxLength(2);
+        builder.Property(release => release.RecordLabel)
+            .HasColumnName("record_label")
+            .HasMaxLength(Release.RecordLabelMaxLength);
+        builder.Property(release => release.CatalogNumber)
+            .HasColumnName("catalog_number")
+            .HasMaxLength(Release.CatalogNumberMaxLength);
+        builder.Property(release => release.Barcode)
+            .HasColumnName("barcode")
+            .HasMaxLength(Release.BarcodeMaxLength);
     }
 }
 

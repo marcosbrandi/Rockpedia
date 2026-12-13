@@ -4,10 +4,11 @@ namespace Rockpedia.Domain.Catalog;
 
 /// <summary>
 /// A human being in the catalog, distinct from an Artist identity.
-/// Structural fields only in this slice (owner answer 2026-12-12): the
-/// required birth name and the optional one-to-one link to an individual
-/// Artist (step 3.1). Descriptive fields (birth/death dates and places,
-/// biography summary) enter in a future step and are not forgotten.
+/// The required birth name and the optional one-to-one link to an
+/// individual Artist (step 3.1), plus the optional descriptive fields
+/// approved on 2026-12-12: birth/death partial dates and places and a
+/// biography. There is no stored is-living flag; it derives from the
+/// absence or presence of a death date.
 /// </summary>
 public sealed class Person : CatalogEntity
 {
@@ -33,11 +34,68 @@ public sealed class Person : CatalogEntity
     /// </summary>
     public Guid? ArtistId { get; private set; }
 
-    public static Person Create(string birthName, Guid? artistId, DateTimeOffset now) =>
-        new(
+    public PartialDate? BirthDate { get; private set; }
+
+    public string? BirthPlace { get; private set; }
+
+    public PartialDate? DeathDate { get; private set; }
+
+    public string? DeathPlace { get; private set; }
+
+    public string? Biography { get; private set; }
+
+    /// <summary>
+    /// True only on a definite inconsistency (Q6): the death date is
+    /// definitely before the birth date. A warning, never a save blocker.
+    /// </summary>
+    public bool HasDefiniteChronologyWarning =>
+        BirthDate is not null && DeathDate is not null
+        && DeathDate.IsDefinitelyBefore(BirthDate);
+
+    public static Person Create(
+        string birthName,
+        Guid? artistId,
+        DateTimeOffset now,
+        PartialDate? birthDate = null,
+        string? birthPlace = null,
+        PartialDate? deathDate = null,
+        string? deathPlace = null,
+        string? biography = null)
+    {
+        var person = new Person(
             RequireBirthName(birthName),
             artistId is null ? null : Guard.RequiredId(artistId.Value, "Artist id"),
             now);
+        person.SetDescriptiveFields(
+            birthDate, birthPlace, deathDate, deathPlace, biography);
+        return person;
+    }
+
+    public void UpdateDescriptiveFields(
+        PartialDate? birthDate,
+        string? birthPlace,
+        PartialDate? deathDate,
+        string? deathPlace,
+        string? biography,
+        DateTimeOffset now)
+    {
+        SetDescriptiveFields(birthDate, birthPlace, deathDate, deathPlace, biography);
+        Touch(now);
+    }
+
+    private void SetDescriptiveFields(
+        PartialDate? birthDate,
+        string? birthPlace,
+        PartialDate? deathDate,
+        string? deathPlace,
+        string? biography)
+    {
+        BirthDate = birthDate;
+        BirthPlace = DescriptiveText.OptionalShortText(birthPlace, "Person birth place");
+        DeathDate = deathDate;
+        DeathPlace = DescriptiveText.OptionalShortText(deathPlace, "Person death place");
+        Biography = DescriptiveText.OptionalLongText(biography, "Person biography");
+    }
 
     public void Rename(string birthName, DateTimeOffset now)
     {

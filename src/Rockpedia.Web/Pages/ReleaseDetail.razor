@@ -11,6 +11,24 @@ else
     <MudText Typo="Typo.body2" Class="mt-2">
         @_release.ReleaseDate @(_release.CountryCode is null ? "" : $"· {_release.CountryCode}")
     </MudText>
+    @if (_release.RecordLabel is not null || _release.CatalogNumber is not null
+        || _release.Barcode is not null)
+    {
+        <MudText Typo="Typo.body2" Class="mt-2">
+            @if (_release.RecordLabel is not null)
+            {
+                <span>Label: @_release.RecordLabel</span>
+            }
+            @if (_release.CatalogNumber is not null)
+            {
+                <span> · Catalog: @_release.CatalogNumber</span>
+            }
+            @if (_release.Barcode is not null)
+            {
+                <span> · Barcode: @_release.Barcode</span>
+            }
+        </MudText>
+    }
     <MudText Typo="Typo.h6" Class="mt-6">Titles</MudText>
     <MudSimpleTable Hover="true">
         <tbody>

@@ -14,6 +14,29 @@ else
             Also known as: @string.Join(", ", _aliases.Select(a => a.Alias))
         </MudText>
     }
+    @if (_artist.OriginCity is not null || _artist.OriginCountryCode is not null
+        || _artist.FormedDate is not null || _artist.EndedDate is not null)
+    {
+        <MudText Typo="Typo.body2" Class="mt-2">
+            @if (_artist.OriginCity is not null || _artist.OriginCountryCode is not null)
+            {
+                <span>Origin: @string.Join(", ", new[] { _artist.OriginCity, _artist.OriginCountryCode }.Where(v => v is not null))</span>
+            }
+            @if (_artist.FormedDate is not null)
+            {
+                <span> · Formed: @_artist.FormedDate</span>
+            }
+            @if (_artist.EndedDate is not null)
+            {
+                <span> · Ended: @_artist.EndedDate</span>
+            }
+        </MudText>
+    }
+    @if (!string.IsNullOrWhiteSpace(_artist.Biography))
+    {
+        <MudText Typo="Typo.h6" Class="mt-6">Biography</MudText>
+        <MudText Typo="Typo.body1" Style="white-space:pre-line">@_artist.Biography</MudText>
+    }
     <MudText Typo="Typo.h6" Class="mt-6">Line-ups</MudText>
     @foreach (var lineUp in _lineUps)
     {

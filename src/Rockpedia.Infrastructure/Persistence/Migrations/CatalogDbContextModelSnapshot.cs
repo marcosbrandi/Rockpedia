@@ -4405,7 +4405,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                 });
             modelBuilder.Entity("Rockpedia.Domain.Community.Comment", b =>
                 {
-                    b.Property<System.Guid>("ArtistId")
+                    b.Property<System.Guid?>("ArtistId")
                         .HasColumnType("uuid")
                         .HasColumnName("artist_id");
                     b.Property<System.Guid>("AuthorUserId")
@@ -4419,7 +4419,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<System.DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
-                    b.Property<System.DateTimeOffset>("EditedAt")
+                    b.Property<System.DateTimeOffset?>("EditedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("edited_at_utc");
                     b.Property<System.Guid>("Id")
@@ -4433,10 +4433,10 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("moderation_state");
-                    b.Property<System.Guid>("SongId")
+                    b.Property<System.Guid?>("SongId")
                         .HasColumnType("uuid")
                         .HasColumnName("song_id");
-                    b.Property<System.Guid>("TitleId")
+                    b.Property<System.Guid?>("TitleId")
                         .HasColumnType("uuid")
                         .HasColumnName("title_id");
                     b.Property<System.DateTimeOffset>("UpdatedAt")

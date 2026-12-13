@@ -1,0 +1,140 @@
+@namespace Rockpedia.Web.Components.Editors
+@inject CatalogApiClient Api
+@inject AdminActions Actions
+
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudText Typo="Typo.h6">New release format</MudText>
+    <MudStack Row="true" Spacing="2">
+        <MudTextField @bind-Value="_newCode" Label="Code" />
+        <MudTextField @bind-Value="_newName" Label="Name" />
+        <MudNumericField T="int" @bind-Value="_newOrder" Label="Display order" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateAsync">Create</MudButton>
+    </MudStack>
+</MudPaper>
+
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+<MudSimpleTable Hover="true">
+    <thead><tr><th>Code</th><th>Name</th><th>Order</th><th>Active</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var format in _items.OrderBy(f => f.DisplayOrder))
+    {
+        <tr>
+            <td>@format.Code</td>
+            <td>@format.Name</td>
+            <td>@format.DisplayOrder</td>
+            <td>@(format.IsActive ? "Yes" : "No")</td>
+            <td><MudButton Size="Size.Small" OnClick="() => Select(format)">Edit</MudButton></td>
+        </tr>
+    }
+    </tbody>
+</MudSimpleTable>
+
+@if (_selected is not null)
+{
+    <MudPaper Class="pa-4 mt-4" Elevation="2">
+        <MudText Typo="Typo.h6">Edit release format</MudText>
+        <MudStack Row="true" Spacing="2">
+            <MudTextField @bind-Value="_editName" Label="Name" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RenameAsync">Rename</MudButton>
+            <MudNumericField T="int" @bind-Value="_editOrder" Label="Display order" />
+            <MudButton Variant="Variant.Outlined" OnClick="SaveOrderAsync">Save order</MudButton>
+        </MudStack>
+        <MudStack Row="true" Spacing="1" Class="mt-2">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="ActivateAsync">Activate</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="DeactivateAsync">Deactivate</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="RestoreAsync">Restore</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error"
+                       OnClick="DeleteAsync">Delete</MudButton>
+        </MudStack>
+    </MudPaper>
+}
+
+@code {
+    private List<ReleaseFormatDto> _items = [];
+    private string _newCode = "";
+    private string _newName = "";
+    private int _newOrder;
+    private ReleaseFormatDto? _selected;
+    private string _editName = "";
+    private int _editOrder;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        try { _items = await Api.GetListAsync<ReleaseFormatDto>("/api/catalog/release-formats"); }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task CreateAsync()
+    {
+        ReleaseFormatDto? created = null;
+        var ok = await Actions.RunAsync("Release format created.", async () =>
+            created = await Api.PostAsync<ReleaseFormatDto>("/api/catalog/release-formats",
+                new { code = _newCode, name = _newName, displayOrder = _newOrder }));
+        if (ok && created is not null)
+        {
+            _newCode = ""; _newName = "";
+            Select(created);
+            await LoadAsync();
+        }
+    }
+
+    private void Select(ReleaseFormatDto format)
+    {
+        _selected = format;
+        _editName = format.Name;
+        _editOrder = format.DisplayOrder;
+    }
+
+    private async Task RenameAsync()
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync("Release format renamed.", () =>
+                Api.PutAsync<ReleaseFormatDto>($"/api/catalog/release-formats/{_selected.Id}",
+                    new { name = _editName })))
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task SaveOrderAsync()
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync("Display order saved.", () =>
+                Api.PutAsync<ReleaseFormatDto>(
+                    $"/api/catalog/release-formats/{_selected.Id}/display-order",
+                    new { displayOrder = _editOrder })))
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task ActivateAsync() => await ActionAsync("activate", "Release format activated.");
+    private async Task DeactivateAsync() => await ActionAsync("deactivate", "Release format deactivated.");
+    private async Task RestoreAsync() => await ActionAsync("restore", "Release format restored.");
+
+    private async Task ActionAsync(string action, string message)
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync(message, () =>
+                Api.PostAsync<object>($"/api/catalog/release-formats/{_selected.Id}/{action}")))
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_selected is null) return;
+        if (!await Actions.ConfirmAsync("Delete release format", "Soft-delete this format?")) return;
+        if (await Actions.RunAsync("Release format deleted.",
+                () => Api.DeleteAsync($"/api/catalog/release-formats/{_selected.Id}")))
+        {
+            await LoadAsync();
+        }
+    }
+}

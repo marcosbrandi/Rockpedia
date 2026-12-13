@@ -8,6 +8,7 @@ else
     <PageTitle>@_artist.Name - Rockpedia</PageTitle>
     <MudText Typo="Typo.h4">@_artist.Name</MudText>
     <StatusChip Status="@_artist.Status" />
+    <div class="mt-4"><PrimaryImage OwnerType="artist" OwnerId="@Id" Alt="@_artist.Name" /></div>
     @if (_aliases.Count > 0)
     {
         <MudText Typo="Typo.body2" Class="mt-2">

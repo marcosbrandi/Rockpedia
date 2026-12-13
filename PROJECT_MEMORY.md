@@ -2436,3 +2436,56 @@ master `f42e2a4`; branch-local, not pushed, no PR/CI yet.
   (0 errors); a console harness exercised the aggregation (PASS).
   The vstest testhost still does not connect in this environment, so
   the new Application/API tests run in CI.
+
+## Primary images implemented locally (2026-12-13, branch feat/images)
+
+Owner decisions 2026-12-13: one primary image per Title (cover),
+Artist (photo) and Person (photo); bytes on disk/volume behind an
+abstraction so object storage can replace it in the final phase
+without changing callers; upload Admin-only in Development, fail
+closed elsewhere; display on the same pages. Gallery is future work.
+Built locally on `feat/images` over master `6681289`; branch-local,
+not pushed, no PR/CI yet. No identity/OIDC contract is affected.
+
+- `catalog_images` metadata table: exactly-one owner FK
+  (title/artist/person, RESTRICT, check constraint), one live primary
+  per owner (partial unique indexes), storage key, content type, size,
+  dimensions when the header carries them, optional credit/source
+  note, uploaded by/at, soft-delete. Migration
+  `20261213113634_CatalogImages` generated with dotnet-ef; snapshot
+  kept in the existing manual style (+128 lines) and verified with
+  `has-pending-model-changes`: no pending changes.
+- `IImageStorage` port in Application; `LocalDiskImageStorage` in
+  Infrastructure. Keys are content-addressed
+  (`{sha256}.{jpg|png|webp}`) and strictly validated before touching
+  the filesystem (no path traversal, no client-chosen names).
+  Configured by `Images:StoragePath`, defaulting to
+  `App_Data/images` under the Api content root (a Compose volume in
+  the final phase). Identical uploads share one blob; replacing or
+  deleting soft-deletes the metadata row and retains the bytes so
+  restore stays possible — blob cleanup is future maintenance.
+- Upload validation by magic bytes only: JPEG/PNG/WebP, declared
+  content type must match the detected one, maximum 10 MB. Dimensions
+  parsed from PNG IHDR, JPEG SOF and WebP VP8X/VP8L/VP8 headers.
+- API `/api/catalog/images/{ownerType}/{ownerId}`: GET bytes public
+  only while the owner is Published (P2-14),
+  `includeUnpublished=true` reads as development Admin in Development
+  and is ignored elsewhere; strong ETag from the content hash with
+  `If-None-Match`/304 and revalidating cache headers (admin reads
+  `private, no-store`); GET `.../metadata`; POST multipart
+  upload/replace, PUT `.../credit`, DELETE — Development-only writes,
+  404 elsewhere. Writes are Admin-only use cases with Q9 audit of
+  metadata only, never the bytes.
+- UI on the same pages: primary image with credit caption (or
+  placeholder) on Title/Artist/Person details, thumbnails in the
+  Title/Artist/Person lists, and a shared image editor
+  (upload/replace/remove + credit field) inside the selected-record
+  panel of the three editors in admin mode. All English; no legacy
+  code carried over.
+- Validation: full solution builds locally with the .NET 11 SDK
+  (0 errors, including Web and the four test projects); a console
+  harness over EF InMemory + real disk storage passed 11/11 (upload,
+  draft hidden from visitor / visible to Admin, published read,
+  byte round-trip, non-image rejection, replace keeping one live
+  image, audit events, delete). New domain/application/storage/API
+  tests run in CI (vstest testhost still does not connect here).

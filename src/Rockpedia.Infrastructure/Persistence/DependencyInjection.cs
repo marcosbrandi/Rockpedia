@@ -5,6 +5,7 @@ using Rockpedia.Application.Community;
 using Rockpedia.Application.Credits;
 using Rockpedia.Application.Dashboard;
 using Rockpedia.Application.Genres;
+using Rockpedia.Application.Images;
 using Rockpedia.Application.LineUps;
 using Rockpedia.Application.Persons;
 using Rockpedia.Application.Releases;
@@ -16,6 +17,7 @@ using Rockpedia.Application.TitleSongs;
 using Rockpedia.Application.TitleTypes;
 using Rockpedia.Application.Common;
 using Rockpedia.Infrastructure.Catalog;
+using Rockpedia.Infrastructure.Storage;
 
 namespace Rockpedia.Infrastructure.Persistence;
 
@@ -29,7 +31,8 @@ public static class DependencyInjection
     /// </summary>
     public static IServiceCollection AddCatalogPersistence(
         this IServiceCollection services,
-        string connectionString)
+        string connectionString,
+        string? imageStoragePath = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
         services.AddDbContext<CatalogDbContext>(options =>
@@ -55,6 +58,14 @@ public static class DependencyInjection
         services.AddScoped<ICommunityStore, CommunityStore>();
         services.AddScoped<ISourceStore, SourceStore>();
         services.AddScoped<IDashboardStore, DashboardStore>();
+        services.AddScoped<IImageStore, ImageStore>();
+        // Image bytes on disk/volume behind IImageStorage (owner decision
+        // 2026-12-13); default under the application data directory.
+        var resolvedImageStoragePath = string.IsNullOrWhiteSpace(imageStoragePath)
+            ? Path.Combine(AppContext.BaseDirectory, "app-data", "images")
+            : imageStoragePath;
+        services.AddSingleton(new ImageStorageOptions(resolvedImageStoragePath));
+        services.AddSingleton<IImageStorage, LocalDiskImageStorage>();
         services.AddScoped<ICatalogUnitOfWork, CatalogUnitOfWork>();
         return services;
     }

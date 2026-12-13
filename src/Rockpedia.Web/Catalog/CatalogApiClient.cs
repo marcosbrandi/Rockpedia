@@ -38,6 +38,40 @@ public sealed class CatalogApiClient(HttpClient http, CatalogPermissions permiss
         return $"{url}{separator}includeUnpublished=true";
     }
 
+
+    /// <summary>GET that returns null on 404 instead of throwing, for
+    /// optional resources such as the primary image metadata.</summary>
+    public async Task<T?> TryGetAsync<T>(string url)
+    {
+        using var response = await http.GetAsync(WithUnpublished(url, true));
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return default;
+        }
+
+        return await ReadAsync<T>(response, isWrite: false);
+    }
+
+    /// <summary>Multipart upload (primary image) with an optional credit
+    /// note form field.</summary>
+    public async Task<T?> UploadImageAsync<T>(
+        string url, byte[] content, string fileName, string contentType,
+        string? creditNote)
+    {
+        using var form = new MultipartFormDataContent();
+        using var fileContent = new ByteArrayContent(content);
+        fileContent.Headers.ContentType =
+            new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
+        form.Add(fileContent, "file", fileName);
+        if (!string.IsNullOrWhiteSpace(creditNote))
+        {
+            form.Add(new StringContent(creditNote), "creditNote");
+        }
+
+        using var response = await http.PostAsync(url, form);
+        return await ReadAsync<T>(response, isWrite: true);
+    }
+
     public async Task<T?> PostAsync<T>(string url, object? body = null)
     {
         using var response = body is null

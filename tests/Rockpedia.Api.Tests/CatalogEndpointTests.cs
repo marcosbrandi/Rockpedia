@@ -33,6 +33,9 @@ public sealed class CatalogEndpointTests
                 "ConnectionStrings__rockpedia",
                 "Host=localhost;Database=rockpedia;Username=test;Password=test");
             Environment.SetEnvironmentVariable(
+                "Images__StoragePath",
+                Path.Combine(Path.GetTempPath(), _databaseName + "-images"));
+            Environment.SetEnvironmentVariable(
                 "ConnectionStrings__rockpedia-db",
                 "Host=localhost;Database=rockpedia-db;Username=test;Password=test");
             builder.UseEnvironment(environment);
@@ -720,5 +723,104 @@ public sealed class CatalogEndpointTests
             1, dashboard.GetProperty("effectiveMinVotes").GetInt32());
         Assert.Equal(
             21, dashboard.GetProperty("ratingDistribution").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Image_DevelopmentUploadThenPublicReadWithETag()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var artistResponse = await client.PostAsJsonAsync(
+            "/api/catalog/artists", new { name = "Black Sabbath" });
+        var artist = await artistResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var artistId = artist.GetProperty("id").GetGuid();
+
+        // 1x1 transparent PNG.
+        var png = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=");
+        using var form = new MultipartFormDataContent();
+        using var fileContent = new ByteArrayContent(png);
+        fileContent.Headers.ContentType =
+            new System.Net.Http.Headers.MediaTypeHeaderValue("image/png");
+        form.Add(fileContent, "file", "photo.png");
+        form.Add(new StringContent("Owner scan"), "creditNote");
+        var upload = await client.PostAsync(
+            $"/api/catalog/images/artist/{artistId}", form);
+        Assert.Equal(HttpStatusCode.Created, upload.StatusCode);
+        var metadata = await upload.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("image/png", metadata.GetProperty("contentType").GetString());
+        Assert.Equal("Owner scan", metadata.GetProperty("creditNote").GetString());
+
+        // Draft owner: public read hides the image, admin read sees it.
+        var draftRead = await client.GetAsync(
+            $"/api/catalog/images/artist/{artistId}");
+        Assert.Equal(HttpStatusCode.NotFound, draftRead.StatusCode);
+        var adminRead = await client.GetAsync(
+            $"/api/catalog/images/artist/{artistId}?includeUnpublished=true");
+        Assert.Equal(HttpStatusCode.OK, adminRead.StatusCode);
+
+        await client.PostAsync(
+            $"/api/catalog/artists/{artistId}/publish", content: null);
+        var publicRead = await client.GetAsync(
+            $"/api/catalog/images/artist/{artistId}");
+        Assert.Equal(HttpStatusCode.OK, publicRead.StatusCode);
+        Assert.Equal(
+            "image/png", publicRead.Content.Headers.ContentType?.MediaType);
+        var etag = publicRead.Headers.ETag?.Tag;
+        Assert.False(string.IsNullOrEmpty(etag));
+        Assert.Equal(png, await publicRead.Content.ReadAsByteArrayAsync());
+
+        using var conditional = new HttpRequestMessage(
+            HttpMethod.Get, $"/api/catalog/images/artist/{artistId}");
+        conditional.Headers.TryAddWithoutValidation("If-None-Match", etag);
+        var notModified = await client.SendAsync(conditional);
+        Assert.Equal(HttpStatusCode.NotModified, notModified.StatusCode);
+
+        var credit = await client.PutAsJsonAsync(
+            $"/api/catalog/images/artist/{artistId}/credit",
+            new { creditNote = "Archive photo" });
+        Assert.Equal(HttpStatusCode.OK, credit.StatusCode);
+
+        var delete = await client.DeleteAsync(
+            $"/api/catalog/images/artist/{artistId}");
+        Assert.Equal(HttpStatusCode.OK, delete.StatusCode);
+        var afterDelete = await client.GetAsync(
+            $"/api/catalog/images/artist/{artistId}");
+        Assert.Equal(HttpStatusCode.NotFound, afterDelete.StatusCode);
+    }
+
+    [Fact]
+    public async Task ImageUpload_RejectsNonImage_AndProductionFailsClosed()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+        var artistId = await factory.SeedDraftArtistAsync("Draft Artist");
+
+        using var form = new MultipartFormDataContent();
+        using var fileContent = new ByteArrayContent("not an image"u8.ToArray());
+        fileContent.Headers.ContentType =
+            new System.Net.Http.Headers.MediaTypeHeaderValue("image/png");
+        form.Add(fileContent, "file", "fake.png");
+        var rejected = await client.PostAsync(
+            $"/api/catalog/images/artist/{artistId}", form);
+        Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+
+        await using var production = new CatalogApiFactory("Production");
+        await production.EnsureCatalogCreatedAsync();
+        var productionClient = production.CreateClient();
+        using var productionForm = new MultipartFormDataContent();
+        using var productionFile = new ByteArrayContent(
+            Convert.FromBase64String(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII="));
+        productionFile.Headers.ContentType =
+            new System.Net.Http.Headers.MediaTypeHeaderValue("image/png");
+        productionForm.Add(productionFile, "file", "photo.png");
+        var closed = await productionClient.PostAsync(
+            $"/api/catalog/images/artist/{Guid.CreateVersion7()}",
+            productionForm);
+        Assert.Equal(HttpStatusCode.NotFound, closed.StatusCode);
     }
 }

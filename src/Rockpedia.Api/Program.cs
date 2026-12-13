@@ -38,7 +38,11 @@ var catalogConnectionString = builder.Configuration.GetConnectionString("rockped
 if (!string.IsNullOrWhiteSpace(catalogConnectionString))
 {
     builder.Services.AddCatalogApplication();
-    builder.Services.AddCatalogPersistence(catalogConnectionString);
+    builder.Services.AddCatalogPersistence(
+        catalogConnectionString,
+        string.IsNullOrWhiteSpace(builder.Configuration["Images:StoragePath"])
+            ? Path.Combine(builder.Environment.ContentRootPath, "App_Data", "images")
+            : builder.Configuration["Images:StoragePath"]);
 }
 
 var app = builder.Build();
@@ -95,6 +99,7 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
     app.MapCommunityEndpoints();
     app.MapCatalogSourceEndpoints();
     app.MapDashboardEndpoints();
+    app.MapCatalogImageEndpoints();
 }
 
 app.Run();

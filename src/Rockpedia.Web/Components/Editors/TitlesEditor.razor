@@ -59,6 +59,9 @@
                           Label="Title" PublishQuery="@($"confirmUnpublishedArtist={_confirmUnpublishedArtist}")"
                           OnChanged="LoadAsync" />
 
+        <PrimaryImageEditor @key="_selected.Id" OwnerType="title"
+                            OwnerId="@_selected.Id" Label="Cover image" />
+
         <MudText Typo="Typo.h6" Class="mt-6">Descriptive fields</MudText>
         <PartialDateFields @ref="_editOriginalReleaseDate"
                            Label="Original release" />

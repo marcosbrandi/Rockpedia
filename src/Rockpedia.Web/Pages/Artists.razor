@@ -12,11 +12,12 @@ else if (_items is null) { <MudProgressCircular Indeterminate="true" /> }
 else
 {
     <MudSimpleTable Hover="true">
-        <thead><tr><th>Name</th><th>Status</th></tr></thead>
+        <thead><tr><th>Photo</th><th>Name</th><th>Status</th></tr></thead>
         <tbody>
         @foreach (var artist in _items)
         {
             <tr>
+                <td><PrimaryImage OwnerType="artist" OwnerId="@artist.Id" Alt="@artist.Name" Thumbnail="true" /></td>
                 <td><MudLink Href="@($"/artists/{artist.Id}")">@artist.Name</MudLink></td>
                 <td><StatusChip Status="@artist.Status" /></td>
             </tr>

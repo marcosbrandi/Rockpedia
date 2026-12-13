@@ -1,26 +1,71 @@
 @page "/"
 @inject CatalogApiClient Api
+@inject NavigationManager Navigation
 
 <PageTitle>Rockpedia</PageTitle>
 <MudText Typo="Typo.h4" GutterBottom="true">Catalog dashboard</MudText>
 <MudText Typo="Typo.body1" Class="mb-4">
-    Published catalog totals. Select a card to drill down into the records.
+    Every indicator covers Published records only. Select a card or row to
+    drill down into the records behind it.
 </MudText>
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudText Typo="Typo.h6" GutterBottom="true">Ranked-list filters</MudText>
+    <MudText Typo="Typo.caption" Class="mb-2">
+        Filters apply to the Top Titles, Top Artists and Top Songs sections.
+        Genre applies to Title tags (Titles/Artists) and direct Song tags
+        (Songs); decade uses the Title original release year.
+    </MudText>
+    <MudGrid>
+        <MudItem xs="12" sm="6" md="3">
+            <MudTextField @bind-Value="_search" Label="Search name" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="Guid?" @bind-Value="_genreId" Label="Genre">
+                <MudSelectItem T="Guid?" Value="@((Guid?)null)">All genres</MudSelectItem>
+                @foreach (var genre in _genres)
+                {
+                    <MudSelectItem T="Guid?" Value="@genre.Id">@genre.CanonicalName</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="Guid?" @bind-Value="_titleTypeId" Label="Title type">
+                <MudSelectItem T="Guid?" Value="@((Guid?)null)">All types</MudSelectItem>
+                @foreach (var type in _titleTypes)
+                {
+                    <MudSelectItem T="Guid?" Value="@type.Id">@type.Name</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="6" sm="3" md="1">
+            <MudNumericField T="int?" @bind-Value="_decade" Label="Decade"
+                             HelperText="e.g. 1970" />
+        </MudItem>
+        <MudItem xs="6" sm="3" md="1">
+            <MudNumericField T="int?" @bind-Value="_minVotes" Label="Min. votes" />
+        </MudItem>
+        <MudItem xs="12" md="1">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                       OnClick="ApplyFiltersAsync">Apply</MudButton>
+        </MudItem>
+    </MudGrid>
+</MudPaper>
 
 @if (_error is not null)
 {
     <MudAlert Severity="Severity.Error">@_error</MudAlert>
 }
-else if (_cards is null)
+else if (_dashboard is null)
 {
     <MudProgressCircular Indeterminate="true" />
 }
 else
 {
-    <MudGrid>
-        @foreach (var card in _cards)
+    <MudGrid Class="mb-4">
+        @foreach (var card in Cards())
         {
-            <MudItem xs="12" sm="6" md="4">
+            <MudItem xs="6" sm="4" md="2">
                 <MudLink Href="@card.Href" Underline="Underline.None">
                     <MudPaper Class="pa-4" Elevation="2">
                         <MudText Typo="Typo.h3">@card.Total</MudText>
@@ -31,25 +76,203 @@ else
             </MudItem>
         }
     </MudGrid>
+
+    <MudGrid>
+        <MudItem xs="12" md="4">
+            <MudPaper Class="pa-4 mb-4" Elevation="1">
+                <MudText Typo="Typo.h6">Titles by type</MudText>
+                <MudText Typo="Typo.caption">Published Titles only</MudText>
+                @foreach (var row in _dashboard.TitlesByType)
+                {
+                    <MudStack Row="true" Justify="Justify.SpaceBetween">
+                        <MudText>@row.Name</MudText>
+                        <MudText><b>@row.Count</b></MudText>
+                    </MudStack>
+                }
+            </MudPaper>
+            <MudPaper Class="pa-4 mb-4" Elevation="1">
+                <MudText Typo="Typo.h6">Community</MudText>
+                <MudText Typo="Typo.caption">
+                    Current ratings and visible comments on Published records
+                </MudText>
+                <MudStack Row="true" Justify="Justify.SpaceBetween">
+                    <MudText>Ratings</MudText>
+                    <MudText><b>@_dashboard.Community.Ratings</b></MudText>
+                </MudStack>
+                <MudStack Row="true" Justify="Justify.SpaceBetween">
+                    <MudText>Visible comments</MudText>
+                    <MudText><b>@_dashboard.Community.VisibleComments</b></MudText>
+                </MudStack>
+                <MudStack Row="true" Justify="Justify.SpaceBetween">
+                    <MudText>Collectors</MudText>
+                    <MudText><b>@_dashboard.Community.Collectors</b></MudText>
+                </MudStack>
+            </MudPaper>
+            <MudPaper Class="pa-4 mb-4" Elevation="1">
+                <MudText Typo="Typo.h6">Rating distribution</MudText>
+                <MudText Typo="Typo.caption">
+                    Current Title ratings, 0 to 10 in half points
+                </MudText>
+                @foreach (var row in _dashboard.RatingDistribution.Where(r => r.Count > 0))
+                {
+                    <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                        <MudText Style="width:3rem">@row.Score.ToString("0.0")</MudText>
+                        <div style="flex:1;background:var(--mud-palette-primary);height:1rem;width:@BarWidth(row.Count, MaxDistribution())%"></div>
+                        <MudText>@row.Count</MudText>
+                    </MudStack>
+                }
+            </MudPaper>
+            <MudPaper Class="pa-4 mb-4" Elevation="1">
+                <MudText Typo="Typo.h6">Titles by decade</MudText>
+                <MudText Typo="Typo.caption">
+                    Published Titles by original release decade;
+                    @_dashboard.TitlesWithUnknownYear with unknown year
+                </MudText>
+                @foreach (var row in _dashboard.TitlesByDecade)
+                {
+                    <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                        <MudText Style="width:3.5rem">@($"{row.Decade}s")</MudText>
+                        <div style="flex:1;background:var(--mud-palette-secondary);height:1rem;width:@BarWidth(row.Count, MaxDecade())%"></div>
+                        <MudText>@row.Count</MudText>
+                    </MudStack>
+                }
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="8">
+            @RankedSection("Top Titles", "topTitles",
+                "Published, rating-eligible Titles by average score; " +
+                $"minimum {_dashboard.EffectiveMinVotes} vote(s)",
+                _dashboard.TopTitles, row => $"/titles/{row.Id}")
+            @RankedSection("Top Artists", "topArtists",
+                "Published Artists; score pooled from their eligible Title ratings",
+                _dashboard.TopArtists, row => $"/artists/{row.Id}")
+            @RankedSection("Top Songs", "topSongs",
+                "Published Songs; score pooled from Titles containing the Song",
+                _dashboard.TopSongs, row => $"/songs/{row.Id}")
+
+            <MudPaper Class="pa-4 mb-4" Elevation="1">
+                <MudText Typo="Typo.h6">Most collected</MudText>
+                <MudText Typo="Typo.caption">
+                    Published Titles in at least 5 private collections
+                </MudText>
+                @if (_dashboard.MostCollected.Count == 0)
+                {
+                    <MudText Typo="Typo.body2">No Title reached 5 collectors yet.</MudText>
+                }
+                @foreach (var row in _dashboard.MostCollected)
+                {
+                    <MudStack Row="true" Justify="Justify.SpaceBetween">
+                        <MudLink Href="@($"/titles/{row.TitleId}")">@row.TitleName</MudLink>
+                        <MudText>@row.CollectorCount collectors</MudText>
+                    </MudStack>
+                }
+            </MudPaper>
+
+            <MudPaper Class="pa-4 mb-4" Elevation="1">
+                <MudText Typo="Typo.h6">Most commented</MudText>
+                <MudText Typo="Typo.caption">
+                    Visible comments on Published Artists, Titles and Songs
+                </MudText>
+                @foreach (var row in _dashboard.MostCommented)
+                {
+                    <MudStack Row="true" Justify="Justify.SpaceBetween">
+                        <MudLink Href="@CommentHref(row)">@row.Name</MudLink>
+                        <MudText>@row.CommentCount comments</MudText>
+                    </MudStack>
+                }
+            </MudPaper>
+
+            <MudPaper Class="pa-4 mb-4" Elevation="1">
+                <MudText Typo="Typo.h6">Latest additions</MudText>
+                <MudText Typo="Typo.caption">Most recently published Titles</MudText>
+                @foreach (var row in _dashboard.LatestAdditions)
+                {
+                    <MudStack Row="true" Justify="Justify.SpaceBetween">
+                        <MudLink Href="@($"/titles/{row.TitleId}")">@row.TitleName</MudLink>
+                        <MudText Typo="Typo.caption">
+                            @row.ArtistName
+                            @(row.PublishedAt is { } at ? $"· {at:yyyy-MM-dd}" : "")
+                        </MudText>
+                    </MudStack>
+                }
+            </MudPaper>
+
+            <MudPaper Class="pa-4 mb-4" Elevation="1">
+                <MudText Typo="Typo.h6">Top genres</MudText>
+                <MudText Typo="Typo.caption">
+                    Distinct Published Titles per genre, subgenres included in parents
+                </MudText>
+                @foreach (var row in _dashboard.TopGenres)
+                {
+                    <MudStack Row="true" Justify="Justify.SpaceBetween">
+                        <MudLink Href="/titles">@row.Name</MudLink>
+                        <MudText>@row.TitleCount titles</MudText>
+                    </MudStack>
+                }
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
 }
 
 @code {
-    private List<(string Label, string Href, int Total)>? _cards;
-    private string? _error;
+    [SupplyParameterFromQuery(Name = "search")] public string? SearchParam { get; set; }
+    [SupplyParameterFromQuery(Name = "genreId")] public Guid? GenreParam { get; set; }
+    [SupplyParameterFromQuery(Name = "titleTypeId")] public Guid? TitleTypeParam { get; set; }
+    [SupplyParameterFromQuery(Name = "decade")] public int? DecadeParam { get; set; }
+    [SupplyParameterFromQuery(Name = "minVotes")] public int? MinVotesParam { get; set; }
+    [SupplyParameterFromQuery(Name = "expanded")] public string? ExpandedParam { get; set; }
 
-    protected override async Task OnInitializedAsync()
+    private DashboardDto? _dashboard;
+    private List<GenreDto> _genres = [];
+    private List<TitleTypeDto> _titleTypes = [];
+    private string? _error;
+    private string _search = "";
+    private Guid? _genreId;
+    private Guid? _titleTypeId;
+    private int? _decade;
+    private int? _minVotes;
+    private HashSet<string> _expanded = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _search = SearchParam ?? "";
+        _genreId = GenreParam;
+        _titleTypeId = TitleTypeParam;
+        _decade = DecadeParam;
+        _minVotes = MinVotesParam;
+        _expanded = (ExpandedParam ?? "")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
     {
         try
         {
-            _cards =
-            [
-                ("Artists", "/artists", await TotalAsync<ArtistDto>("/api/catalog/artists")),
-                ("Titles", "/titles", await TotalAsync<TitleDto>("/api/catalog/titles")),
-                ("Songs", "/songs", await TotalAsync<SongDto>("/api/catalog/songs")),
-                ("People", "/persons", await TotalAsync<PersonDto>("/api/catalog/persons")),
-                ("Releases", "/releases", await TotalAsync<ReleaseDto>("/api/catalog/releases")),
-                ("Genres", "/genres", (await Api.GetListAsync<GenreDto>("/api/catalog/genres", includeUnpublished: false)).Count)
-            ];
+            if (_genres.Count == 0)
+            {
+                _genres = await Api.GetListAsync<GenreDto>(
+                    "/api/catalog/genres", includeUnpublished: false);
+                _titleTypes = await Api.GetListAsync<TitleTypeDto>(
+                    "/api/catalog/title-types", includeUnpublished: false);
+            }
+
+            var limit = _expanded.Count > 0 ? 25 : 10;
+            var query = new List<string> { $"limit={limit}" };
+            if (_genreId is { } genreId) query.Add($"genreIds={genreId}");
+            if (_titleTypeId is { } typeId) query.Add($"titleTypeId={typeId}");
+            if (_decade is { } decade) query.Add($"decade={decade}");
+            if (_minVotes is { } minVotes) query.Add($"minVotes={minVotes}");
+            if (!string.IsNullOrWhiteSpace(_search))
+            {
+                query.Add($"search={Uri.EscapeDataString(_search.Trim())}");
+            }
+
+            _dashboard = await Api.GetAsync<DashboardDto>(
+                $"/api/catalog/dashboard?{string.Join("&", query)}",
+                includeUnpublished: false);
+            _error = null;
         }
         catch (Exception ex)
         {
@@ -57,7 +280,105 @@ else
         }
     }
 
-    private async Task<int> TotalAsync<T>(string url) =>
-        (await Api.GetAsync<PagedResult<T>>(
-            $"{url}?page=1&pageSize=1", includeUnpublished: false))?.TotalCount ?? 0;
+    private void ApplyFiltersAsync() => Navigate();
+
+    private void ToggleExpanded(string section)
+    {
+        if (!_expanded.Remove(section))
+        {
+            _expanded.Add(section);
+        }
+
+        Navigate();
+    }
+
+    private void Navigate()
+    {
+        var query = new List<string>();
+        if (!string.IsNullOrWhiteSpace(_search))
+        {
+            query.Add($"search={Uri.EscapeDataString(_search.Trim())}");
+        }
+
+        if (_genreId is { } genreId) query.Add($"genreId={genreId}");
+        if (_titleTypeId is { } typeId) query.Add($"titleTypeId={typeId}");
+        if (_decade is { } decade) query.Add($"decade={decade}");
+        if (_minVotes is { } minVotes) query.Add($"minVotes={minVotes}");
+        if (_expanded.Count > 0)
+        {
+            query.Add($"expanded={string.Join(",", _expanded)}");
+        }
+
+        Navigation.NavigateTo(query.Count == 0 ? "/" : $"/?{string.Join("&", query)}");
+    }
+
+    private List<(string Label, string Href, int Total)> Cards() =>
+    [
+        ("Artists", "/artists", _dashboard!.Totals.Artists),
+        ("Titles", "/titles", _dashboard.Totals.Titles),
+        ("Songs", "/songs", _dashboard.Totals.Songs),
+        ("People", "/persons", _dashboard.Totals.People),
+        ("Releases", "/releases", _dashboard.Totals.Releases),
+        ("Recordings", "/recordings", _dashboard.Totals.Recordings),
+    ];
+
+    private RenderFragment RankedSection(
+        string title, string section, string population,
+        List<DashboardRankedDto> rows, Func<DashboardRankedDto, string> href) =>
+        @<MudPaper Class="pa-4 mb-4" Elevation="1">
+            <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                <MudText Typo="Typo.h6">@title</MudText>
+                <MudButton Size="Size.Small" OnClick="() => ToggleExpanded(section)">
+                    @(_expanded.Contains(section) ? "Show top 10" : "Expand to 25")
+                </MudButton>
+            </MudStack>
+            <MudText Typo="Typo.caption">@population</MudText>
+            @if (rows.Count == 0)
+            {
+                <MudText Typo="Typo.body2">No rated records match yet.</MudText>
+            }
+            <MudSimpleTable Dense="true" Hover="true">
+                <tbody>
+                @{ var rank = 0; }
+                @foreach (var row in Rows(rows, section))
+                {
+                    rank++;
+                    <tr>
+                        <td>@rank</td>
+                        <td>
+                            <MudLink Href="@href(row)">@row.Name</MudLink>
+                            @if (row.ArtistName is not null)
+                            {
+                                <MudText Typo="Typo.caption">@row.ArtistName</MudText>
+                            }
+                        </td>
+                        <td>@row.AverageScore.ToString("0.00")</td>
+                        <td>@row.VoteCount votes</td>
+                    </tr>
+                }
+                </tbody>
+            </MudSimpleTable>
+        </MudPaper>;
+
+    private IEnumerable<DashboardRankedDto> Rows(
+        List<DashboardRankedDto> rows, string section) =>
+        _expanded.Contains(section) ? rows.Take(25) : rows.Take(10);
+
+    private static string CommentHref(MostCommentedDto row) => row.TargetType switch
+    {
+        "artist" => $"/artists/{row.TargetId}",
+        "song" => $"/songs/{row.TargetId}",
+        _ => $"/titles/{row.TargetId}",
+    };
+
+    private int MaxDistribution() =>
+        _dashboard!.RatingDistribution.Max(r => r.Count);
+
+    private int MaxDecade() =>
+        _dashboard!.TitlesByDecade.Count == 0
+            ? 0
+            : _dashboard.TitlesByDecade.Max(r => r.Count);
+
+    private static int BarWidth(int count, int max) =>
+        max <= 0 ? 0 : Math.Max(2, count * 100 / max);
 }

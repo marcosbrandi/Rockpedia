@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Rockpedia.Application.Artists;
 using Rockpedia.Application.Community;
 using Rockpedia.Application.Credits;
+using Rockpedia.Application.Dashboard;
 using Rockpedia.Application.Genres;
 using Rockpedia.Application.LineUps;
 using Rockpedia.Application.Persons;
@@ -53,6 +54,7 @@ public static class DependencyInjection
         services.AddScoped<IReleaseStore, ReleaseStore>();
         services.AddScoped<ICommunityStore, CommunityStore>();
         services.AddScoped<ISourceStore, SourceStore>();
+        services.AddScoped<IDashboardStore, DashboardStore>();
         services.AddScoped<ICatalogUnitOfWork, CatalogUnitOfWork>();
         return services;
     }

@@ -30,6 +30,13 @@ public sealed class Recording : CatalogEntity
 
     public Guid SongId { get; private set; }
 
+    /// <summary>Record merge repointing.</summary>
+    public void RepointSong(Guid songId, DateTimeOffset now)
+    {
+        SongId = Guard.RequiredId(songId, "Song id");
+        Touch(now);
+    }
+
     public string? DisplayName { get; private set; }
 
     public PartialDate? RecordingDate { get; private set; }
@@ -116,6 +123,13 @@ public sealed class RecordingArtist
     public Guid RecordingId { get; private set; }
 
     public Guid ArtistId { get; private set; }
+
+    /// <summary>Record merge repointing.</summary>
+    public void RepointArtist(Guid artistId, DateTimeOffset now)
+    {
+        ArtistId = Guard.RequiredId(artistId, "Artist id");
+        UpdatedAt = now;
+    }
 
     public int? DisplayPosition { get; private set; }
 
@@ -648,6 +662,13 @@ public sealed class ReleaseTitle
 
     public Guid TitleId { get; private set; }
 
+    /// <summary>Record merge repointing.</summary>
+    public void RepointTitle(Guid titleId, DateTimeOffset now)
+    {
+        TitleId = Guard.RequiredId(titleId, "Title id");
+        UpdatedAt = now;
+    }
+
     public int? DisplayPosition { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
@@ -831,6 +852,13 @@ public sealed class Track
 
     public Guid TitleId { get; private set; }
 
+    /// <summary>Record merge repointing.</summary>
+    public void RepointTitle(Guid titleId, DateTimeOffset now)
+    {
+        TitleId = Guard.RequiredId(titleId, "Title id");
+        UpdatedAt = now;
+    }
+
     public Guid RecordingVersionId { get; private set; }
 
     public int Position { get; private set; }
@@ -916,6 +944,13 @@ public sealed class TrackArtist
     public Guid TrackId { get; private set; }
 
     public Guid ArtistId { get; private set; }
+
+    /// <summary>Record merge repointing.</summary>
+    public void RepointArtist(Guid artistId, DateTimeOffset now)
+    {
+        ArtistId = Guard.RequiredId(artistId, "Artist id");
+        UpdatedAt = now;
+    }
 
     public int? DisplayPosition { get; private set; }
 

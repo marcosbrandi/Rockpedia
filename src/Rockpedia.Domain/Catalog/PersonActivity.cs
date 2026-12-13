@@ -144,6 +144,13 @@ public sealed class PersonActivityPeriod
 
     public Guid PersonId { get; private set; }
 
+    /// <summary>Record merge repointing.</summary>
+    public void RepointPerson(Guid personId, DateTimeOffset now)
+    {
+        PersonId = Guard.RequiredId(personId, "Person id");
+        UpdatedAt = now;
+    }
+
     public Guid? ActivityTypeId { get; private set; }
 
     public PartialDate? StartDate { get; private set; }
@@ -262,6 +269,13 @@ public sealed class PersonDefaultRole
     public Guid Id { get; private set; }
 
     public Guid PersonId { get; private set; }
+
+    /// <summary>Record merge repointing.</summary>
+    public void RepointPerson(Guid personId, DateTimeOffset now)
+    {
+        PersonId = Guard.RequiredId(personId, "Person id");
+        UpdatedAt = now;
+    }
 
     public Guid RoleId { get; private set; }
 

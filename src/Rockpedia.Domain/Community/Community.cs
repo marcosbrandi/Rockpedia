@@ -188,6 +188,13 @@ public sealed class TitleRating
 
     public Guid TitleId { get; private set; }
 
+    /// <summary>Record merge repointing.</summary>
+    public void RepointTitle(Guid titleId, DateTimeOffset now)
+    {
+        TitleId = Guard.RequiredId(titleId, "Title id");
+        UpdatedAt = now;
+    }
+
     public decimal Score { get; private set; }
 
     public bool IsDeleted { get; private set; }
@@ -269,6 +276,13 @@ public sealed class CollectionItem
     public Guid UserId { get; private set; }
 
     public Guid TitleId { get; private set; }
+
+    /// <summary>Record merge repointing.</summary>
+    public void RepointTitle(Guid titleId, DateTimeOffset now)
+    {
+        TitleId = Guard.RequiredId(titleId, "Title id");
+        UpdatedAt = now;
+    }
 
     public CollectionItemStatus Status { get; private set; }
 
@@ -400,6 +414,16 @@ public sealed class Comment
                 : CommentTargetType.Song;
 
     public Guid TargetId => TitleId ?? ArtistId ?? SongId ?? Guid.Empty;
+
+    /// <summary>Record merge repointing; the target kind never changes.</summary>
+    public void RepointTarget(Guid targetId, DateTimeOffset now)
+    {
+        Guard.RequiredId(targetId, "Comment target id");
+        if (TitleId is not null) { TitleId = targetId; }
+        else if (ArtistId is not null) { ArtistId = targetId; }
+        else { SongId = targetId; }
+        UpdatedAt = now;
+    }
 
     public static Comment Create(
         Guid authorUserId,

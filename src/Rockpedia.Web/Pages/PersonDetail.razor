@@ -1,5 +1,6 @@
 @page "/persons/{Id:guid}"
 @inject CatalogApiClient Api
+@inject NavigationManager Navigation
 
 @if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
 else if (_person is null) { <MudProgressCircular Indeterminate="true" /> }
@@ -86,6 +87,12 @@ else
         try
         {
             _person = await Api.GetAsync<PersonDto>($"/api/catalog/persons/{Id}");
+            if (_person?.MergedIntoId is { } survivorId)
+            {
+                // P1-C redirect: this id merged into the survivor.
+                Navigation.NavigateTo($"/persons/{survivorId}", replace: true);
+                return;
+            }
             _aliases = await Api.GetListAsync<AliasDto>($"/api/catalog/persons/{Id}/aliases");
             _periods = await Api.GetListAsync<PersonActivityPeriodDto>(
                 $"/api/catalog/persons/{Id}/activity-periods");

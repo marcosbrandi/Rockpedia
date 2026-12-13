@@ -7,6 +7,7 @@ using Rockpedia.Application.Dashboard;
 using Rockpedia.Application.Genres;
 using Rockpedia.Application.Images;
 using Rockpedia.Application.LineUps;
+using Rockpedia.Application.Merge;
 using Rockpedia.Application.Persons;
 using Rockpedia.Application.Releases;
 using Rockpedia.Application.Roles;
@@ -59,6 +60,7 @@ public static class DependencyInjection
         services.AddScoped<ISourceStore, SourceStore>();
         services.AddScoped<IDashboardStore, DashboardStore>();
         services.AddScoped<IImageStore, ImageStore>();
+        services.AddScoped<IMergeStore, MergeStore>();
         // Image bytes on disk/volume behind IImageStorage (owner decision
         // 2026-12-13); default under the application data directory.
         var resolvedImageStoragePath = string.IsNullOrWhiteSpace(imageStoragePath)

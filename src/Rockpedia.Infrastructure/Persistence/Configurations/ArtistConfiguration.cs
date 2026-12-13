@@ -26,5 +26,17 @@ internal sealed class ArtistConfiguration : IEntityTypeConfiguration<Artist>
         builder.Property(artist => artist.Biography)
             .HasColumnName("biography")
             .HasMaxLength(DescriptiveText.LongTextMaxLength);
+
+        // P1-C record merge: merged_into_id self-FK with redirect.
+        builder.Property(artist => artist.MergedIntoId).HasColumnName("merged_into_id");
+        builder.HasOne<Artist>()
+            .WithMany()
+            .HasForeignKey(artist => artist.MergedIntoId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(artist => artist.MergedIntoId)
+            .HasDatabaseName("ix_artists_merged_into_id");
+        builder.ToTable(table => table.HasCheckConstraint(
+            "ck_artists_merged_into_not_self",
+            "merged_into_id IS NULL OR merged_into_id <> id"));
     }
 }

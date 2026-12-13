@@ -33,6 +33,13 @@ public sealed class LineUp : CatalogEntity
 
     public Guid ArtistId { get; private set; }
 
+    /// <summary>Record merge repointing.</summary>
+    public void RepointArtist(Guid artistId, DateTimeOffset now)
+    {
+        ArtistId = Guard.RequiredId(artistId, "Artist id");
+        Touch(now);
+    }
+
     public string Name { get; private set; } = string.Empty;
 
     /// <summary>Nullable Q8 differentiator; display is name plus differentiator.</summary>

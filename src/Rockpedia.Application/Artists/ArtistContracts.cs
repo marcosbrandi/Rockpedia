@@ -19,7 +19,8 @@ public sealed record ArtistResult(
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
     DateTimeOffset? FirstPublishedAt,
-    DateTimeOffset? PublishedAt)
+    DateTimeOffset? PublishedAt,
+    Guid? MergedIntoId = null)
 {
     public static ArtistResult From(Artist artist) => new(
         artist.Id,
@@ -35,7 +36,8 @@ public sealed record ArtistResult(
         artist.CreatedAt,
         artist.UpdatedAt,
         artist.FirstPublishedAt,
-        artist.PublishedAt);
+        artist.PublishedAt,
+        artist.MergedIntoId);
 }
 
 public sealed record CreateArtistCommand(

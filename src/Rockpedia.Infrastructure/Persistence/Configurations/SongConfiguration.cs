@@ -16,5 +16,17 @@ internal sealed class SongConfiguration : IEntityTypeConfiguration<Song>
         builder.Property(song => song.Description)
             .HasColumnName("description")
             .HasMaxLength(DescriptiveText.LongTextMaxLength);
+
+        // P1-C record merge: merged_into_id self-FK with redirect.
+        builder.Property(song => song.MergedIntoId).HasColumnName("merged_into_id");
+        builder.HasOne<Song>()
+            .WithMany()
+            .HasForeignKey(song => song.MergedIntoId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(song => song.MergedIntoId)
+            .HasDatabaseName("ix_songs_merged_into_id");
+        builder.ToTable(table => table.HasCheckConstraint(
+            "ck_songs_merged_into_not_self",
+            "merged_into_id IS NULL OR merged_into_id <> id"));
     }
 }

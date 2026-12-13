@@ -17,8 +17,36 @@ public sealed class ArtistQueryHandlers(IArtistStore artistStore)
         CancellationToken cancellationToken)
     {
         var artist = await artistStore.FindByIdAsync(
-            query.ArtistId, includeDeleted: false, cancellationToken);
-        if (artist is null ||
+            query.ArtistId, includeDeleted: true, cancellationToken);
+        if (artist is null)
+        {
+            return UseCaseResult<ArtistResult>.NotFound("Artist not found.");
+        }
+
+        if (artist.MergedIntoId is not null)
+        {
+            // P1-C redirect: the payload names the survivor; visibility
+            // inherits the survivor (P2-18).
+            var redirect = await CatalogUseCaseSupport.ResolveMergeRedirectAsync(
+                artist,
+                candidate => candidate.MergedIntoId,
+                id => artistStore.FindByIdAsync(id, includeDeleted: true, cancellationToken),
+                cancellationToken);
+            if (redirect is null || redirect.Value.Survivor.IsDeleted ||
+                (query.Actor?.IsAdmin != true &&
+                 redirect.Value.Survivor.Status != CatalogStatus.Published))
+            {
+                return UseCaseResult<ArtistResult>.NotFound("Artist not found.");
+            }
+
+            return UseCaseResult<ArtistResult>.Success(
+                ArtistResult.From(artist) with
+                {
+                    MergedIntoId = redirect.Value.SurvivorId,
+                });
+        }
+
+        if (artist.IsDeleted ||
             (query.Actor?.IsAdmin != true && artist.Status != CatalogStatus.Published))
         {
             // Same response as a non-existent record: unpublished catalog

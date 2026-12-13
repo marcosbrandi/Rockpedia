@@ -2489,3 +2489,68 @@ not pushed, no PR/CI yet. No identity/OIDC contract is affected.
   byte round-trip, non-image rejection, replace keeping one live
   image, audit events, delete). New domain/application/storage/API
   tests run in CI (vstest testhost still does not connect here).
+
+## Record merge implemented locally (2026-12-13, branch feat/record-merge)
+
+Branch-local work on `feat/record-merge` over master `502dfca` (PR #24
+merge); not pushed, no PR, not merged at the time of writing. P1-C
+record merge, owner scope 2026-12-13: Artist, Person, Title and Song
+only (Release, Recording and Line-up merges remain future work).
+
+- `merged_into_id` nullable self-FK (RESTRICT, indexed, not-self check)
+  on `artists`, `persons`, `titles` and `songs`; migration
+  `20261213115314_RecordMerge` generated with dotnet-ef, snapshot kept
+  in the existing manual style (+56 lines) and verified with
+  `has-pending-model-changes`: no pending changes. The loser is
+  soft-deleted with `merged_into_id` set; a merged record cannot be
+  restored; earlier redirects follow when a survivor itself merges.
+- One planner builds the plan shared by preview and execution, so the
+  preview (per-relation repointed/deduplicated counts, conflicts,
+  blockers) is exactly what executes, in one transaction with one Q9
+  audit event carrying the full summary. Survivor fields never change
+  (no field-level merge in V1); merging is not automatically
+  reversible. The merge workspace loads every referencing table whole
+  (rare Admin operation; filtered loading can replace it later without
+  changing plan logic). FK inventory handled: Artist ← line-ups,
+  titles, person link, artist aliases, recording/track artists,
+  comments, images; Person ← line-up members, title/song/recording
+  credits, activity periods, default roles, person aliases, images;
+  Title ← title songs, title credits, title genres, release titles,
+  tracks, ratings, collection items, comments, images; Song ← title
+  songs, song credits, song genres, recordings, comments. Evidence
+  follows deduplicated members, credits and activity periods.
+- Deterministic conflict rules: duplicate joins keep the survivor-side
+  row (loser-side soft-deleted, pure associations hard-removed);
+  homonymous differentiated line-ups merge members/roles/evidence into
+  the survivor line-up; title-song position collisions append after
+  the survivor positions preserving loser order; the survivor primary
+  image, rating and collection item win; duplicate aliases (including
+  an alias equal to the survivor name) soft-delete; a person link held
+  only by the loser person is removed with the loser (moving it in the
+  same SaveChanges would race the one-to-one partial unique index) and
+  the preview tells the Admin to relink the survivor afterwards. Blockers instead of
+  guessing: both artists linked to live persons, both persons linked
+  to different artists, titles with different owning artist or title
+  type. Name differences and a Published loser merging into an
+  unpublished survivor are preview warnings (redirect visibility
+  inherits the survivor, P2-18).
+- API: `POST /api/catalog/merge/preview` and `.../execute`,
+  Development-only, 404 elsewhere (fail closed). Detail reads of a
+  merged id return the payload with `mergedIntoId` naming the final
+  survivor (chain-resolved), visible only when the survivor is visible
+  to the caller; search already excludes the soft-deleted loser. UI:
+  merge section in the selected-record panel of the four editors in
+  admin mode (survivor is the selected record, duplicate picker,
+  preview table with conflicts/blockers, confirm), and detail pages
+  navigate to the survivor when `mergedIntoId` is present. Same pages
+  for everyone; all English.
+- Validation: full solution builds locally with the .NET 11 SDK
+  (0 errors); a console harness over EF InMemory passed 14/14
+  (title merge blocked by differing artist, artist/title/song/person
+  merges executing through the real store and unit of work, rating /
+  release-title / title-song / credit deduplication, position append,
+  four merge audit events). New application tests (per-entity merge,
+  conflicts, blockers, redirect visibility) and API tests
+  (preview/execute/redirect/search/restore-refusal in Development,
+  Production fail-closed) run in CI; the vstest testhost still does
+  not connect in this environment.

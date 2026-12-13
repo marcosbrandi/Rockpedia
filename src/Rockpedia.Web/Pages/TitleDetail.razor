@@ -1,5 +1,6 @@
 @page "/titles/{Id:guid}"
 @inject CatalogApiClient Api
+@inject NavigationManager Navigation
 
 @if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
 else if (_title is null) { <MudProgressCircular Indeterminate="true" /> }
@@ -81,6 +82,12 @@ else
         try
         {
             _title = await Api.GetAsync<TitleDto>($"/api/catalog/titles/{Id}");
+            if (_title?.MergedIntoId is { } survivorId)
+            {
+                // P1-C redirect: this id merged into the survivor.
+                Navigation.NavigateTo($"/titles/{survivorId}", replace: true);
+                return;
+            }
             _genres = await Api.GetListAsync<TitleGenreDto>($"/api/catalog/titles/{Id}/genres");
             _tracklist = await Api.GetListAsync<TitleSongDto>($"/api/catalog/titles/{Id}/songs");
             _credits = await Api.GetListAsync<CreditDto>($"/api/catalog/titles/{Id}/credits");

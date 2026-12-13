@@ -1,0 +1,364 @@
+@namespace Rockpedia.Web.Components.Editors
+@inject CatalogApiClient Api
+@inject AdminActions Actions
+
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudText Typo="Typo.h6">New person</MudText>
+    <MudTextField @bind-Value="_newBirthName" Label="Birth name" />
+    <EntityPicker Label="Linked solo artist (optional)" SearchUrl="/api/catalog/artists"
+                  @bind-Value="_newArtistId" Clearable="true" />
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateAsync">Create draft</MudButton>
+</MudPaper>
+
+<MudStack Row="true" Spacing="2" Class="mb-4">
+    <MudTextField @bind-Value="_term" Label="Search published people" Immediate="true" />
+    <MudButton Variant="Variant.Outlined" OnClick="LoadAsync">Search</MudButton>
+</MudStack>
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+<MudSimpleTable Hover="true">
+    <thead><tr><th>Birth name</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var person in _items)
+    {
+        <tr>
+            <td>@person.BirthName</td>
+            <td><StatusChip Status="@person.Status" /></td>
+            <td><MudButton Size="Size.Small" OnClick="() => SelectAsync(person)">Edit</MudButton></td>
+        </tr>
+    }
+    </tbody>
+</MudSimpleTable>
+
+@if (_selected is not null)
+{
+    <MudPaper Class="pa-4 mt-4" Elevation="2">
+        <MudText Typo="Typo.h6">Edit person</MudText>
+        <MudStack Row="true" Spacing="2">
+            <MudTextField @bind-Value="_editBirthName" Label="Birth name" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RenameAsync">Save</MudButton>
+            <LifecycleButtons BaseUrl="/api/catalog/persons" Id="_selected.Id"
+                              Status="@_selected.Status" IsDeleted="_selected.IsDeleted"
+                              Label="Person" OnChanged="LoadAsync" />
+        </MudStack>
+
+        <MudText Typo="Typo.h6" Class="mt-6">Linked solo artist</MudText>
+        <MudText Typo="Typo.body2">
+            Currently linked artist id: @(_selected.ArtistId?.ToString() ?? "none")
+        </MudText>
+        <EntityPicker Label="Artist" SearchUrl="/api/catalog/artists" @bind-Value="_linkArtistId" />
+        <MudStack Row="true" Spacing="2">
+            <MudButton Variant="Variant.Outlined" OnClick="LinkAsync">Link</MudButton>
+            <MudButton Variant="Variant.Outlined" OnClick="ReplaceLinkAsync">Replace link</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="UnlinkAsync">Unlink</MudButton>
+        </MudStack>
+
+        <MudText Typo="Typo.h6" Class="mt-6">Aliases</MudText>
+        <MudSimpleTable Dense="true">
+            <tbody>
+            @foreach (var alias in _aliases)
+            {
+                <tr>
+                    <td>@alias.Alias (@alias.AliasType)@(alias.IsAmbiguous ? " — ambiguous" : "")</td>
+                    <td>
+                        <MudButton Size="Size.Small" Color="Color.Error"
+                                   OnClick="() => DeleteAliasAsync(alias)">Delete</MudButton>
+                        <MudButton Size="Size.Small"
+                                   OnClick="() => RestoreAliasAsync(alias)">Restore</MudButton>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+        <MudStack Row="true" Spacing="2">
+            <MudTextField @bind-Value="_aliasText" Label="Alias" />
+            <MudSelect T="string" @bind-Value="_aliasType" Label="Type">
+                @foreach (var type in AliasTypes)
+                {
+                    <MudSelectItem T="string" Value="@type">@type</MudSelectItem>
+                }
+            </MudSelect>
+            <MudTextField @bind-Value="_aliasNote" Label="Note" />
+            <MudCheckBox T="bool" @bind-Value="_aliasOverride" Label="Override canonical collision" />
+            <MudButton Variant="Variant.Outlined" OnClick="AddAliasAsync">Add alias</MudButton>
+        </MudStack>
+        <PartialDateFields @ref="_aliasValidFrom" Label="Alias valid from" />
+        <PartialDateFields @ref="_aliasValidTo" Label="Alias valid to" />
+
+        <MudText Typo="Typo.h6" Class="mt-6">Activity periods</MudText>
+        <MudSimpleTable Dense="true">
+            <thead><tr><th>Type</th><th>Start</th><th>End</th><th>Note</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var period in _periods)
+            {
+                <tr>
+                    <td>@TypeName(period.ActivityTypeId)</td>
+                    <td>@period.StartDate</td>
+                    <td>@(period.IsOngoing ? "Ongoing" : period.EndDate?.ToString())</td>
+                    <td>@period.Note</td>
+                    <td>
+                        <MudButton Size="Size.Small" Color="Color.Error"
+                                   OnClick="() => DeletePeriodAsync(period)">Delete</MudButton>
+                        <MudButton Size="Size.Small"
+                                   OnClick="() => RestorePeriodAsync(period)">Restore</MudButton>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+        <MudSelect T="Guid?" @bind-Value="_periodTypeId" Label="Activity type" Clearable="true">
+            @foreach (var type in _activityTypes)
+            {
+                <MudSelectItem T="Guid?" Value="@type.Id">@type.Name</MudSelectItem>
+            }
+        </MudSelect>
+        <PartialDateFields @ref="_periodStart" Label="Period start" />
+        <PartialDateFields @ref="_periodEnd" Label="Period end" />
+        <MudStack Row="true" Spacing="2">
+            <MudCheckBox T="bool" @bind-Value="_periodOngoing" Label="Ongoing" />
+            <MudTextField @bind-Value="_periodNote" Label="Note" />
+            <MudButton Variant="Variant.Outlined" OnClick="AddPeriodAsync">Add period</MudButton>
+        </MudStack>
+
+        <MudText Typo="Typo.h6" Class="mt-6">Default roles (suggestions only)</MudText>
+        <MudStack Row="true" Class="flex-wrap">
+            @foreach (var role in _defaultRoles)
+            {
+                <MudChip T="string" Size="Size.Small"
+                         OnClose="() => RemoveDefaultRoleAsync(role)">@role.RoleCanonicalName</MudChip>
+            }
+        </MudStack>
+        <MudStack Row="true" Spacing="2">
+            <MudSelect T="Guid?" @bind-Value="_defaultRoleId" Label="Role" Style="min-width:200px">
+                @foreach (var role in _roles)
+                {
+                    <MudSelectItem T="Guid?" Value="@role.Id">@role.CanonicalName</MudSelectItem>
+                }
+            </MudSelect>
+            <MudNumericField T="int?" @bind-Value="_defaultRoleOrder" Label="Display order" />
+            <MudButton Variant="Variant.Outlined" OnClick="AddDefaultRoleAsync">Add default role</MudButton>
+        </MudStack>
+    </MudPaper>
+}
+
+@code {
+    private static readonly string[] AliasTypes =
+        ["stage_name", "pseudonym", "former_name", "spelling_variant", "other"];
+
+    private string _term = "";
+    private string _newBirthName = "";
+    private Guid? _newArtistId;
+    private List<PersonDto> _items = [];
+    private PersonDto? _selected;
+    private string _editBirthName = "";
+    private Guid? _linkArtistId;
+    private List<AliasDto> _aliases = [];
+    private string _aliasText = "";
+    private string _aliasType = "stage_name";
+    private string _aliasNote = "";
+    private bool _aliasOverride;
+    private PartialDateFields? _aliasValidFrom;
+    private PartialDateFields? _aliasValidTo;
+    private List<PersonActivityPeriodDto> _periods = [];
+    private List<PersonActivityTypeDto> _activityTypes = [];
+    private Guid? _periodTypeId;
+    private PartialDateFields? _periodStart;
+    private PartialDateFields? _periodEnd;
+    private bool _periodOngoing;
+    private string _periodNote = "";
+    private List<PersonDefaultRoleDto> _defaultRoles = [];
+    private List<RoleDto> _roles = [];
+    private Guid? _defaultRoleId;
+    private int? _defaultRoleOrder;
+    private string? _error;
+
+    private string TypeName(Guid? typeId) =>
+        _activityTypes.FirstOrDefault(t => t.Id == typeId)?.Name ?? "—";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _activityTypes = await Api.GetListAsync<PersonActivityTypeDto>(
+                "/api/catalog/person-activity-types");
+            _roles = await Api.GetListAsync<RoleDto>("/api/catalog/roles");
+        }
+        catch (Exception ex) { _error = ex.Message; }
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        try
+        {
+            var page = await Api.GetAsync<PagedResult<PersonDto>>(
+                $"/api/catalog/persons?searchTerm={Uri.EscapeDataString(_term)}&page=1&pageSize=50");
+            _items = page?.Items ?? [];
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task CreateAsync()
+    {
+        PersonDto? created = null;
+        var ok = await Actions.RunAsync("Person draft created.", async () =>
+            created = await Api.PostAsync<PersonDto>("/api/catalog/persons",
+                new { birthName = _newBirthName, artistId = _newArtistId }));
+        if (ok && created is not null)
+        {
+            _newBirthName = "";
+            await SelectAsync(created);
+            await LoadAsync();
+        }
+    }
+
+    private async Task SelectAsync(PersonDto person)
+    {
+        _selected = person;
+        _editBirthName = person.BirthName;
+        await ReloadSelectedAsync();
+    }
+
+    private async Task ReloadSelectedAsync()
+    {
+        if (_selected is null) return;
+        try
+        {
+            _aliases = await Api.GetListAsync<AliasDto>(
+                $"/api/catalog/persons/{_selected.Id}/aliases");
+            _periods = await Api.GetListAsync<PersonActivityPeriodDto>(
+                $"/api/catalog/persons/{_selected.Id}/activity-periods");
+            _defaultRoles = await Api.GetListAsync<PersonDefaultRoleDto>(
+                $"/api/catalog/persons/{_selected.Id}/default-roles");
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task RenameAsync()
+    {
+        if (_selected is null) return;
+        PersonDto? updated = null;
+        var ok = await Actions.RunAsync("Person saved.", async () =>
+            updated = await Api.PutAsync<PersonDto>(
+                $"/api/catalog/persons/{_selected.Id}", new { birthName = _editBirthName }));
+        if (ok && updated is not null) _selected = updated;
+        await LoadAsync();
+    }
+
+    private async Task LinkAsync() => await LinkActionAsync("link-artist", "Artist linked.");
+    private async Task ReplaceLinkAsync() =>
+        await LinkActionAsync("replace-artist-link", "Artist link replaced.");
+
+    private async Task LinkActionAsync(string action, string message)
+    {
+        if (_selected is null || _linkArtistId is null) return;
+        PersonDto? updated = null;
+        var ok = await Actions.RunAsync(message, async () =>
+            updated = await Api.PostAsync<PersonDto>(
+                $"/api/catalog/persons/{_selected.Id}/{action}",
+                new { artistId = _linkArtistId.Value }));
+        if (ok && updated is not null) _selected = updated;
+    }
+
+    private async Task UnlinkAsync()
+    {
+        if (_selected is null) return;
+        PersonDto? updated = null;
+        var ok = await Actions.RunAsync("Artist unlinked.", async () =>
+            updated = await Api.PostAsync<PersonDto>(
+                $"/api/catalog/persons/{_selected.Id}/unlink-artist"));
+        if (ok && updated is not null) _selected = updated;
+    }
+
+    private async Task AddAliasAsync()
+    {
+        if (_selected is null) return;
+        var ok = await Actions.RunAsync("Alias added.", () =>
+            Api.PostAsync<AliasDto>($"/api/catalog/persons/{_selected.Id}/aliases", new
+            {
+                alias = _aliasText, aliasType = _aliasType,
+                validFrom = _aliasValidFrom?.ToRequest(),
+                validTo = _aliasValidTo?.ToRequest(),
+                note = string.IsNullOrWhiteSpace(_aliasNote) ? null : _aliasNote,
+                overrideCanonicalCollision = _aliasOverride
+            }));
+        if (ok) { _aliasText = ""; await ReloadSelectedAsync(); }
+    }
+
+    private async Task DeleteAliasAsync(AliasDto alias)
+    {
+        if (await Actions.RunAsync("Alias deleted.",
+                () => Api.DeleteAsync($"/api/catalog/person-aliases/{alias.Id}")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task RestoreAliasAsync(AliasDto alias)
+    {
+        if (await Actions.RunAsync("Alias restored.",
+                () => Api.PostAsync<object>($"/api/catalog/person-aliases/{alias.Id}/restore")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task AddPeriodAsync()
+    {
+        if (_selected is null) return;
+        var ok = await Actions.RunAsync("Activity period added.", () =>
+            Api.PostAsync<PersonActivityPeriodDto>(
+                $"/api/catalog/persons/{_selected.Id}/activity-periods", new
+                {
+                    activityTypeId = _periodTypeId,
+                    startDate = _periodStart?.ToRequest(),
+                    endDate = _periodOngoing ? null : _periodEnd?.ToRequest(),
+                    isOngoing = _periodOngoing,
+                    note = string.IsNullOrWhiteSpace(_periodNote) ? null : _periodNote
+                }));
+        if (ok) await ReloadSelectedAsync();
+    }
+
+    private async Task DeletePeriodAsync(PersonActivityPeriodDto period)
+    {
+        if (await Actions.RunAsync("Activity period deleted.",
+                () => Api.DeleteAsync($"/api/catalog/person-activity-periods/{period.Id}")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task RestorePeriodAsync(PersonActivityPeriodDto period)
+    {
+        if (await Actions.RunAsync("Activity period restored.",
+                () => Api.PostAsync<object>(
+                    $"/api/catalog/person-activity-periods/{period.Id}/restore")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task AddDefaultRoleAsync()
+    {
+        if (_selected is null || _defaultRoleId is null) return;
+        if (await Actions.RunAsync("Default role added.", () =>
+                Api.PostAsync<PersonDefaultRoleDto>(
+                    $"/api/catalog/persons/{_selected.Id}/default-roles",
+                    new { roleId = _defaultRoleId.Value, displayOrder = _defaultRoleOrder })))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task RemoveDefaultRoleAsync(PersonDefaultRoleDto role)
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync("Default role removed.", () =>
+                Api.DeleteAsync(
+                    $"/api/catalog/persons/{_selected.Id}/default-roles/{role.RoleId}")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+}

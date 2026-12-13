@@ -1,0 +1,79 @@
+@page "/titles/{Id:guid}"
+@inject CatalogApiClient Api
+
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+else if (_title is null) { <MudProgressCircular Indeterminate="true" /> }
+else
+{
+    <PageTitle>@_title.Name - Rockpedia</PageTitle>
+    <MudText Typo="Typo.h4">@_title.Name</MudText>
+    <StatusChip Status="@_title.Status" />
+    <MudStack Row="true" Class="mt-2">
+        @foreach (var genre in _genres)
+        {
+            <MudChip T="string" Size="Size.Small">@genre.GenreName</MudChip>
+        }
+    </MudStack>
+    <MudText Typo="Typo.h6" Class="mt-6">Tracklist</MudText>
+    <MudSimpleTable Hover="true">
+        <thead><tr><th>#</th><th>Song</th></tr></thead>
+        <tbody>
+        @foreach (var entry in _tracklist.OrderBy(t => t.DefaultPosition))
+        {
+            <tr>
+                <td>@entry.DefaultPosition</td>
+                <td><MudLink Href="@($"/songs/{entry.SongId}")">@SongName(entry.SongId)</MudLink></td>
+            </tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+    <MudText Typo="Typo.h6" Class="mt-6">Credits</MudText>
+    <MudSimpleTable Hover="true">
+        <thead><tr><th>Person</th><th>Role</th><th>Credited as</th><th>Detail</th></tr></thead>
+        <tbody>
+        @foreach (var credit in _credits)
+        {
+            <tr>
+                <td><MudLink Href="@($"/persons/{credit.PersonId}")">@credit.PersonBirthName</MudLink></td>
+                <td>@credit.RoleCanonicalName</td>
+                <td>@credit.CreditedAs</td>
+                <td>@credit.CreditDetail</td>
+            </tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+}
+
+<AdminModeSection Title="this title, tracklist, credits and genres">
+    <TitlesEditor />
+</AdminModeSection>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    private TitleDto? _title;
+    private List<TitleGenreDto> _genres = [];
+    private List<TitleSongDto> _tracklist = [];
+    private Dictionary<Guid, string> _songNames = [];
+    private List<CreditDto> _credits = [];
+    private string? _error;
+
+    private string SongName(Guid songId) =>
+        _songNames.TryGetValue(songId, out var name) ? name : songId.ToString();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _title = await Api.GetAsync<TitleDto>($"/api/catalog/titles/{Id}");
+            _genres = await Api.GetListAsync<TitleGenreDto>($"/api/catalog/titles/{Id}/genres");
+            _tracklist = await Api.GetListAsync<TitleSongDto>($"/api/catalog/titles/{Id}/songs");
+            _credits = await Api.GetListAsync<CreditDto>($"/api/catalog/titles/{Id}/credits");
+            foreach (var entry in _tracklist)
+            {
+                var song = await Api.GetAsync<SongDto>($"/api/catalog/songs/{entry.SongId}");
+                if (song is not null) _songNames[song.Id] = song.Name;
+            }
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

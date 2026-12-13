@@ -1,0 +1,74 @@
+@page "/releases/{Id:guid}"
+@inject CatalogApiClient Api
+
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+else if (_release is null) { <MudProgressCircular Indeterminate="true" /> }
+else
+{
+    <PageTitle>@(_release.EditionName ?? "Release") - Rockpedia</PageTitle>
+    <MudText Typo="Typo.h4">@(_release.EditionName ?? "Release")</MudText>
+    <StatusChip Status="@_release.Status" />
+    <MudText Typo="Typo.body2" Class="mt-2">
+        @_release.ReleaseDate @(_release.CountryCode is null ? "" : $"· {_release.CountryCode}")
+    </MudText>
+    <MudText Typo="Typo.h6" Class="mt-6">Titles</MudText>
+    <MudSimpleTable Hover="true">
+        <tbody>
+        @foreach (var title in _titles)
+        {
+            <tr><td><MudLink Href="@($"/titles/{title.TitleId}")">@title.TitleName</MudLink></td></tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+    @foreach (var medium in _media.OrderBy(m => m.Position))
+    {
+        <MudText Typo="Typo.h6" Class="mt-6">
+            Medium @medium.Position — @medium.ReleaseFormatCode @medium.Identifier
+        </MudText>
+        <MudSimpleTable Hover="true">
+            <thead><tr><th>#</th><th>Artists</th><th>Recording</th></tr></thead>
+            <tbody>
+            @foreach (var track in TracksOf(medium.Id).OrderBy(t => t.Position))
+            {
+                <tr>
+                    <td>@track.Position</td>
+                    <td>@string.Join(", ", track.Artists.Select(a => a.ArtistName))</td>
+                    <td><MudLink Href="@($"/recordings/{track.RecordingId}")">View recording</MudLink></td>
+                </tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+    }
+}
+
+<AdminModeSection Title="this release, titles, media and tracks">
+    <ReleasesEditor />
+</AdminModeSection>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    private ReleaseDto? _release;
+    private List<ReleaseTitleDto> _titles = [];
+    private List<ReleaseMediumDto> _media = [];
+    private Dictionary<Guid, List<TrackDto>> _tracks = [];
+    private string? _error;
+
+    private List<TrackDto> TracksOf(Guid mediumId) =>
+        _tracks.TryGetValue(mediumId, out var tracks) ? tracks : [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _release = await Api.GetAsync<ReleaseDto>($"/api/catalog/releases/{Id}");
+            _titles = await Api.GetListAsync<ReleaseTitleDto>($"/api/catalog/releases/{Id}/titles");
+            _media = await Api.GetListAsync<ReleaseMediumDto>($"/api/catalog/releases/{Id}/media");
+            foreach (var medium in _media)
+            {
+                _tracks[medium.Id] = await Api.GetListAsync<TrackDto>(
+                    $"/api/catalog/release-media/{medium.Id}/tracks");
+            }
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

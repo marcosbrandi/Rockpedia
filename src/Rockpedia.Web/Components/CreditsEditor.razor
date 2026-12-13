@@ -1,0 +1,135 @@
+@inject CatalogApiClient Api
+@inject AdminActions Actions
+
+<MudText Typo="Typo.h6" Class="mt-6">Credits</MudText>
+<MudSimpleTable Dense="true">
+    <thead><tr><th>Person</th><th>Role</th><th>Credited as</th><th>Detail</th><th>Order</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var credit in _credits)
+    {
+        <tr>
+            <td>@credit.PersonBirthName</td>
+            <td>@credit.RoleCanonicalName</td>
+            <td>@credit.CreditedAs</td>
+            <td>@credit.CreditDetail</td>
+            <td>@credit.DisplayOrder</td>
+            <td>
+                <MudButton Size="Size.Small" OnClick="() => Edit(credit)">Edit</MudButton>
+                <MudButton Size="Size.Small" Color="Color.Error"
+                           OnClick="() => DeleteAsync(credit)">Delete</MudButton>
+                <MudButton Size="Size.Small" OnClick="() => RestoreAsync(credit)">Restore</MudButton>
+            </td>
+        </tr>
+    }
+    </tbody>
+</MudSimpleTable>
+<EntityPicker Label="Person" SearchUrl="/api/catalog/persons" @bind-Value="_personId" />
+<MudStack Row="true" Spacing="2">
+    <MudSelect T="Guid?" @bind-Value="_roleId" Label="Role" Style="min-width:200px">
+        @foreach (var role in _roles)
+        {
+            <MudSelectItem T="Guid?" Value="@role.Id">@role.CanonicalName</MudSelectItem>
+        }
+    </MudSelect>
+    <MudTextField @bind-Value="_creditedAs" Label="Credited as" />
+    <MudTextField @bind-Value="_creditDetail" Label="Credit detail" />
+    <MudNumericField T="int?" @bind-Value="_displayOrder" Label="Display order" />
+</MudStack>
+<MudStack Row="true" Spacing="2" Class="mt-2">
+    <MudButton Variant="Variant.Outlined" OnClick="AddAsync">Add credit</MudButton>
+    @if (_editing is not null)
+    {
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="UpdateAsync">
+            Save credit edit
+        </MudButton>
+    }
+</MudStack>
+
+@code {
+    /// <summary>Collection URL, e.g. /api/catalog/titles/{id}/credits.</summary>
+    [Parameter, EditorRequired] public string CollectionUrl { get; set; } = "";
+    /// <summary>Item base URL, e.g. /api/catalog/title-credits.</summary>
+    [Parameter, EditorRequired] public string ItemBaseUrl { get; set; } = "";
+    [Parameter, EditorRequired] public string RoleContext { get; set; } = "";
+
+    private List<CreditDto> _credits = [];
+    private List<RoleDto> _roles = [];
+    private Guid? _personId;
+    private Guid? _roleId;
+    private string _creditedAs = "";
+    private string _creditDetail = "";
+    private int? _displayOrder;
+    private CreditDto? _editing;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            _roles = await Api.GetListAsync<RoleDto>($"/api/catalog/roles?context={RoleContext}");
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            await Actions.RunAsync("", () => throw ex);
+        }
+    }
+
+    private async Task LoadAsync() =>
+        _credits = await Api.GetListAsync<CreditDto>(CollectionUrl);
+
+    private object Body() => new
+    {
+        creditedAs = string.IsNullOrWhiteSpace(_creditedAs) ? null : _creditedAs,
+        creditDetail = string.IsNullOrWhiteSpace(_creditDetail) ? null : _creditDetail,
+        displayOrder = _displayOrder
+    };
+
+    private async Task AddAsync()
+    {
+        if (_personId is null || _roleId is null) return;
+        var ok = await Actions.RunAsync("Credit added.", () =>
+            Api.PostAsync<CreditDto>(CollectionUrl, new
+            {
+                personId = _personId.Value,
+                roleId = _roleId.Value,
+                creditedAs = string.IsNullOrWhiteSpace(_creditedAs) ? null : _creditedAs,
+                creditDetail = string.IsNullOrWhiteSpace(_creditDetail) ? null : _creditDetail,
+                displayOrder = _displayOrder
+            }));
+        if (ok) await LoadAsync();
+    }
+
+    private void Edit(CreditDto credit)
+    {
+        _editing = credit;
+        _creditedAs = credit.CreditedAs ?? "";
+        _creditDetail = credit.CreditDetail ?? "";
+        _displayOrder = credit.DisplayOrder;
+    }
+
+    private async Task UpdateAsync()
+    {
+        if (_editing is null) return;
+        var ok = await Actions.RunAsync("Credit saved.", () =>
+            Api.PutAsync<CreditDto>($"{ItemBaseUrl}/{_editing.Id}", Body()));
+        if (ok) { _editing = null; await LoadAsync(); }
+    }
+
+    private async Task DeleteAsync(CreditDto credit)
+    {
+        if (await Actions.RunAsync("Credit deleted.",
+                () => Api.DeleteAsync($"{ItemBaseUrl}/{credit.Id}")))
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task RestoreAsync(CreditDto credit)
+    {
+        if (await Actions.RunAsync("Credit restored.",
+                () => Api.PostAsync<object>($"{ItemBaseUrl}/{credit.Id}/restore")))
+        {
+            await LoadAsync();
+        }
+    }
+}

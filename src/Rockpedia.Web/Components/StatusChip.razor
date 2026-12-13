@@ -1,0 +1,12 @@
+<MudChip T="string" Size="Size.Small" Color="@Color">@Status</MudChip>
+
+@code {
+    [Parameter, EditorRequired] public string Status { get; set; } = "";
+    private Color Color => Status switch
+    {
+        "published" => Color.Success,
+        "draft" => Color.Warning,
+        "archived" => Color.Default,
+        _ => Color.Info
+    };
+}

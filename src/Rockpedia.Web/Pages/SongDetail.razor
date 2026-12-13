@@ -1,0 +1,69 @@
+@page "/songs/{Id:guid}"
+@inject CatalogApiClient Api
+
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+else if (_song is null) { <MudProgressCircular Indeterminate="true" /> }
+else
+{
+    <PageTitle>@_song.Name - Rockpedia</PageTitle>
+    <MudText Typo="Typo.h4">@_song.Name</MudText>
+    <StatusChip Status="@_song.Status" />
+    <MudStack Row="true" Class="mt-2">
+        @foreach (var genre in _genres)
+        {
+            <MudChip T="string" Size="Size.Small">@genre.GenreName</MudChip>
+        }
+    </MudStack>
+    <MudText Typo="Typo.h6" Class="mt-6">Credits</MudText>
+    <MudSimpleTable Hover="true">
+        <thead><tr><th>Person</th><th>Role</th><th>Credited as</th><th>Detail</th></tr></thead>
+        <tbody>
+        @foreach (var credit in _credits)
+        {
+            <tr>
+                <td><MudLink Href="@($"/persons/{credit.PersonId}")">@credit.PersonBirthName</MudLink></td>
+                <td>@credit.RoleCanonicalName</td>
+                <td>@credit.CreditedAs</td>
+                <td>@credit.CreditDetail</td>
+            </tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+    <MudText Typo="Typo.h6" Class="mt-6">Recordings</MudText>
+    <MudSimpleTable Hover="true">
+        <tbody>
+        @foreach (var recording in _recordings)
+        {
+            <tr>
+                <td><MudLink Href="@($"/recordings/{recording.Id}")">@(recording.DisplayName ?? "Recording")</MudLink></td>
+                <td><StatusChip Status="@recording.Status" /></td>
+            </tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+}
+
+<AdminModeSection Title="this song, credits and genres">
+    <SongsEditor />
+</AdminModeSection>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    private SongDto? _song;
+    private List<SongGenreDto> _genres = [];
+    private List<CreditDto> _credits = [];
+    private List<RecordingDto> _recordings = [];
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _song = await Api.GetAsync<SongDto>($"/api/catalog/songs/{Id}");
+            _genres = await Api.GetListAsync<SongGenreDto>($"/api/catalog/songs/{Id}/genres");
+            _credits = await Api.GetListAsync<CreditDto>($"/api/catalog/songs/{Id}/credits");
+            _recordings = await Api.GetListAsync<RecordingDto>($"/api/catalog/songs/{Id}/recordings");
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

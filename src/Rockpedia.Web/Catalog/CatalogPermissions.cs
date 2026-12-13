@@ -1,0 +1,34 @@
+using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+
+namespace Rockpedia.Web.Catalog;
+
+/// <summary>
+/// Single source of truth for catalog edit visibility. The same pages and
+/// routes serve Visitor, regular user and Admin; only edit buttons/CRUD
+/// visibility differs (owner correction 2026-12-12). Until Auth-Gateway
+/// authentication lands, admin mode is a Development-only toggle; the
+/// future role check replaces <see cref="CanEditCatalog"/> here and no
+/// page changes.
+/// </summary>
+public sealed class CatalogPermissions(IWebAssemblyHostEnvironment environment)
+{
+    public bool IsDevelopment => environment.IsDevelopment();
+
+    /// <summary>Development-only admin-mode toggle state (in-memory).</summary>
+    public bool AdminMode { get; private set; }
+
+    public bool CanEditCatalog => IsDevelopment && AdminMode;
+
+    public event Action? Changed;
+
+    public void SetAdminMode(bool value)
+    {
+        if (!IsDevelopment || AdminMode == value)
+        {
+            return;
+        }
+
+        AdminMode = value;
+        Changed?.Invoke();
+    }
+}

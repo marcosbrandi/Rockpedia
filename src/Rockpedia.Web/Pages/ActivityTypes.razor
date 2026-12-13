@@ -1,0 +1,34 @@
+@page "/activity-types"
+@inject CatalogApiClient Api
+
+<PageTitle>Activity types - Rockpedia</PageTitle>
+<MudText Typo="Typo.h4" GutterBottom="true">Activity types</MudText>
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+else if (_items is null) { <MudProgressCircular Indeterminate="true" /> }
+else
+{
+    <MudSimpleTable Hover="true">
+        <thead><tr><th>Code</th><th>Name</th><th>Active</th></tr></thead>
+        <tbody>
+        @foreach (var item in _items)
+        {
+            <tr><td>@item.Code</td><td>@item.Name</td><td>@item.IsActive</td></tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+}
+
+<AdminModeSection Title="activity types">
+    <ActivityTypesEditor />
+</AdminModeSection>
+
+@code {
+    private List<PersonActivityTypeDto>? _items;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _items = await Api.GetListAsync<PersonActivityTypeDto>("/api/catalog/person-activity-types"); }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

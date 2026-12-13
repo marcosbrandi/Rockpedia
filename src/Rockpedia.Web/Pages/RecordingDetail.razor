@@ -1,0 +1,84 @@
+@page "/recordings/{Id:guid}"
+@inject CatalogApiClient Api
+
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+else if (_recording is null) { <MudProgressCircular Indeterminate="true" /> }
+else
+{
+    <PageTitle>@(_recording.DisplayName ?? "Recording") - Rockpedia</PageTitle>
+    <MudText Typo="Typo.h4">@(_recording.DisplayName ?? "Recording")</MudText>
+    <StatusChip Status="@_recording.Status" />
+    <MudText Typo="Typo.body2" Class="mt-2">
+        Song: <MudLink Href="@($"/songs/{_recording.SongId}")">@(_songName ?? "View song")</MudLink>
+    </MudText>
+    <MudText Typo="Typo.h6" Class="mt-6">Artists</MudText>
+    <MudStack Row="true">
+        @foreach (var artist in _artists)
+        {
+            <MudChip T="string" Size="Size.Small"
+                     Href="@($"/artists/{artist.ArtistId}")">@artist.ArtistName</MudChip>
+        }
+    </MudStack>
+    <MudText Typo="Typo.h6" Class="mt-6">Versions</MudText>
+    <MudSimpleTable Hover="true">
+        <thead><tr><th>Name</th><th>Kind</th><th>Default</th></tr></thead>
+        <tbody>
+        @foreach (var version in _versions)
+        {
+            <tr>
+                <td>@version.Name</td>
+                <td>@version.Kind</td>
+                <td>@(version.IsDefault ? "Default" : "")</td>
+            </tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+    <MudText Typo="Typo.h6" Class="mt-6">Credits</MudText>
+    <MudSimpleTable Hover="true">
+        <thead><tr><th>Person</th><th>Role</th><th>Credited as</th><th>Detail</th></tr></thead>
+        <tbody>
+        @foreach (var credit in _credits)
+        {
+            <tr>
+                <td><MudLink Href="@($"/persons/{credit.PersonId}")">@credit.PersonBirthName</MudLink></td>
+                <td>@credit.RoleCanonicalName</td>
+                <td>@credit.CreditedAs</td>
+                <td>@credit.CreditDetail</td>
+            </tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+}
+
+<AdminModeSection Title="this recording, artists, versions and credits">
+    <RecordingsEditor />
+</AdminModeSection>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    private RecordingDto? _recording;
+    private string? _songName;
+    private List<RecordingArtistDto> _artists = [];
+    private List<RecordingVersionDto> _versions = [];
+    private List<CreditDto> _credits = [];
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _recording = await Api.GetAsync<RecordingDto>($"/api/catalog/recordings/{Id}");
+            if (_recording is not null)
+            {
+                _songName = (await Api.GetAsync<SongDto>(
+                    $"/api/catalog/songs/{_recording.SongId}"))?.Name;
+            }
+            _artists = await Api.GetListAsync<RecordingArtistDto>(
+                $"/api/catalog/recordings/{Id}/artists");
+            _versions = await Api.GetListAsync<RecordingVersionDto>(
+                $"/api/catalog/recordings/{Id}/versions");
+            _credits = await Api.GetListAsync<CreditDto>($"/api/catalog/recordings/{Id}/credits");
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

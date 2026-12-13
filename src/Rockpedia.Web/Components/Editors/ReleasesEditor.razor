@@ -1,0 +1,520 @@
+@namespace Rockpedia.Web.Components.Editors
+@inject CatalogApiClient Api
+@inject AdminActions Actions
+
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudText Typo="Typo.h6">New release</MudText>
+    <MudStack Row="true" Spacing="2">
+        <MudTextField @bind-Value="_newEditionName" Label="Edition name (optional)" />
+        <MudTextField @bind-Value="_newCountryCode" Label="Country code (optional)" />
+    </MudStack>
+    <PartialDateFields @ref="_newReleaseDate" Label="Release date" />
+    <EntityPicker Label="Initial title (optional)" SearchUrl="/api/catalog/titles"
+                  @bind-Value="_newTitleId" Clearable="true" />
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateAsync">Create draft</MudButton>
+</MudPaper>
+
+<MudStack Row="true" Spacing="2" Class="mb-4">
+    <MudTextField @bind-Value="_term" Label="Search published releases" Immediate="true" />
+    <MudButton Variant="Variant.Outlined" OnClick="LoadAsync">Search</MudButton>
+</MudStack>
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+<MudSimpleTable Hover="true">
+    <thead><tr><th>Edition</th><th>Date</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var release in _items)
+    {
+        <tr>
+            <td>@(release.EditionName ?? "Release")</td>
+            <td>@release.ReleaseDate</td>
+            <td><StatusChip Status="@release.Status" /></td>
+            <td><MudButton Size="Size.Small" OnClick="() => SelectAsync(release)">Edit</MudButton></td>
+        </tr>
+    }
+    </tbody>
+</MudSimpleTable>
+
+@if (_selected is not null)
+{
+    <MudPaper Class="pa-4 mt-4" Elevation="2">
+        <MudText Typo="Typo.h6">Edit release</MudText>
+        <MudStack Row="true" Spacing="2">
+            <MudTextField @bind-Value="_editEditionName" Label="Edition name" />
+            <MudTextField @bind-Value="_editCountryCode" Label="Country code" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync">Save</MudButton>
+            <LifecycleButtons BaseUrl="/api/catalog/releases" Id="_selected.Id"
+                              Status="@_selected.Status" IsDeleted="_selected.IsDeleted"
+                              Label="Release" OnChanged="LoadAsync" />
+        </MudStack>
+        <PartialDateFields @ref="_editReleaseDate" Label="Release date" />
+
+        <MudText Typo="Typo.h6" Class="mt-6">Titles in this release</MudText>
+        <MudStack Row="true" Class="flex-wrap">
+            @foreach (var title in _titles)
+            {
+                <MudChip T="string" Size="Size.Small"
+                         OnClose="() => RemoveTitleAsync(title)">@title.TitleName</MudChip>
+            }
+        </MudStack>
+        <EntityPicker Label="Title" SearchUrl="/api/catalog/titles" @bind-Value="_addTitleId" />
+        <MudStack Row="true" Spacing="2">
+            <MudNumericField T="int?" @bind-Value="_addTitlePosition" Label="Display position" />
+            <MudButton Variant="Variant.Outlined" OnClick="AddTitleAsync">Add title</MudButton>
+        </MudStack>
+
+        <MudText Typo="Typo.h6" Class="mt-6">Media and tracks</MudText>
+        @foreach (var medium in _media.OrderBy(m => m.Position))
+        {
+            <MudPaper Class="pa-3 my-2" Elevation="1">
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                    <MudText Typo="Typo.subtitle1">
+                        Medium @medium.Position — @medium.ReleaseFormatCode @medium.Identifier
+                    </MudText>
+                    <MudButton Size="Size.Small" Color="Color.Error"
+                               OnClick="() => DeleteMediumAsync(medium)">Delete medium</MudButton>
+                    <MudButton Size="Size.Small"
+                               OnClick="() => RestoreMediumAsync(medium)">Restore medium</MudButton>
+                </MudStack>
+                <MudStack Row="true" Spacing="2">
+                    <MudSelect T="Guid?" Value="_mediumFormats[medium.Id]"
+                               ValueChanged="v => _mediumFormats[medium.Id] = v" Label="Format">
+                        @foreach (var format in _formats)
+                        {
+                            <MudSelectItem T="Guid?" Value="@format.Id">@format.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudNumericField T="int" Value="_mediumPositions[medium.Id]"
+                                     ValueChanged="v => _mediumPositions[medium.Id] = v"
+                                     Label="Position" />
+                    <MudTextField T="string" Value="_mediumIdentifiers[medium.Id]"
+                                  ValueChanged="v => _mediumIdentifiers[medium.Id] = v"
+                                  Label="Identifier" />
+                    <MudButton Size="Size.Small" OnClick="() => UpdateMediumAsync(medium)">
+                        Save medium
+                    </MudButton>
+                </MudStack>
+                <MudSimpleTable Dense="true">
+                    <thead><tr><th>#</th><th>Artists</th><th>Recording version</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var track in TracksOf(medium.Id).OrderBy(t => t.Position))
+                    {
+                        <tr>
+                            <td>@track.Position</td>
+                            <td>
+                                @string.Join(", ", track.Artists.Select(a => a.ArtistName))
+                                <MudButton Size="Size.Small"
+                                           OnClick="() => SelectTrack(track)">Artists</MudButton>
+                            </td>
+                            <td>@track.RecordingVersionId</td>
+                            <td>
+                                <MudButton Size="Size.Small" OnClick="() => EditTrack(track)">Edit</MudButton>
+                                <MudButton Size="Size.Small" Color="Color.Error"
+                                           OnClick="() => DeleteTrackAsync(track)">Delete</MudButton>
+                                <MudButton Size="Size.Small"
+                                           OnClick="() => RestoreTrackAsync(track)">Restore</MudButton>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </MudSimpleTable>
+                <MudButton Variant="Variant.Outlined" OnClick="() => StartAddTrack(medium)">
+                    Add track to this medium
+                </MudButton>
+            </MudPaper>
+        }
+        <MudPaper Class="pa-3 my-2" Elevation="1">
+            <MudText Typo="Typo.subtitle1">New medium</MudText>
+            <MudStack Row="true" Spacing="2">
+                <MudSelect T="Guid?" @bind-Value="_newMediumFormatId" Label="Format">
+                    @foreach (var format in _formats)
+                    {
+                        <MudSelectItem T="Guid?" Value="@format.Id">@format.Name</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudNumericField T="int" @bind-Value="_newMediumPosition" Label="Position" />
+                <MudTextField @bind-Value="_newMediumIdentifier" Label="Identifier (optional)" />
+                <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                           OnClick="AddMediumAsync">Add medium</MudButton>
+            </MudStack>
+        </MudPaper>
+
+        @if (_trackMedium is not null || _editingTrack is not null)
+        {
+            <MudPaper Class="pa-3 my-2" Elevation="1">
+                <MudText Typo="Typo.subtitle1">
+                    @(_editingTrack is null ? "New track" : "Edit track")
+                </MudText>
+                <MudSelect T="Guid?" @bind-Value="_trackTitleId" Label="Source title">
+                    @foreach (var title in _titles)
+                    {
+                        <MudSelectItem T="Guid?" Value="@title.TitleId">@title.TitleName</MudSelectItem>
+                    }
+                </MudSelect>
+                <EntityPicker Label="Song (to find recordings)" SearchUrl="/api/catalog/songs"
+                              @bind-Value="_trackSongId" />
+                <MudButton Variant="Variant.Outlined" OnClick="LoadVersionsAsync">
+                    Load recording versions
+                </MudButton>
+                <MudSelect T="Guid?" @bind-Value="_trackVersionId" Label="Recording version">
+                    @foreach (var version in _trackVersions)
+                    {
+                        <MudSelectItem T="Guid?" Value="@version.Id">
+                            @version.Name (@version.Kind)@(version.IsDefault ? " — default" : "")
+                        </MudSelectItem>
+                    }
+                </MudSelect>
+                <MudStack Row="true" Spacing="2">
+                    <MudNumericField T="int" @bind-Value="_trackPosition" Label="Position" />
+                    @if (_editingTrack is null)
+                    {
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                                   OnClick="AddTrackAsync">Add track</MudButton>
+                    }
+                    else
+                    {
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                                   OnClick="UpdateTrackAsync">Save track</MudButton>
+                    }
+                </MudStack>
+            </MudPaper>
+        }
+
+        @if (_selectedTrack is not null)
+        {
+            <MudPaper Class="pa-3 my-2" Elevation="1">
+                <MudText Typo="Typo.subtitle1">Track artists (position @_selectedTrack.Position)</MudText>
+                <MudStack Row="true" Class="flex-wrap">
+                    @foreach (var artist in _selectedTrack.Artists)
+                    {
+                        <MudChip T="string" Size="Size.Small"
+                                 OnClose="() => RemoveTrackArtistAsync(artist)">@artist.ArtistName</MudChip>
+                    }
+                </MudStack>
+                <EntityPicker Label="Artist" SearchUrl="/api/catalog/artists"
+                              @bind-Value="_trackArtistId" />
+                <MudStack Row="true" Spacing="2">
+                    <MudNumericField T="int?" @bind-Value="_trackArtistPosition"
+                                     Label="Display position" />
+                    <MudButton Variant="Variant.Outlined" OnClick="AddTrackArtistAsync">
+                        Add track artist
+                    </MudButton>
+                </MudStack>
+            </MudPaper>
+        }
+    </MudPaper>
+}
+
+@code {
+    private string _term = "";
+    private List<ReleaseDto> _items = [];
+    private List<ReleaseFormatDto> _formats = [];
+    private string _newEditionName = "";
+    private string _newCountryCode = "";
+    private PartialDateFields? _newReleaseDate;
+    private Guid? _newTitleId;
+    private ReleaseDto? _selected;
+    private string _editEditionName = "";
+    private string _editCountryCode = "";
+    private PartialDateFields? _editReleaseDate;
+    private List<ReleaseTitleDto> _titles = [];
+    private Guid? _addTitleId;
+    private int? _addTitlePosition;
+    private List<ReleaseMediumDto> _media = [];
+    private Dictionary<Guid, List<TrackDto>> _tracks = [];
+    private Dictionary<Guid, Guid?> _mediumFormats = [];
+    private Dictionary<Guid, int> _mediumPositions = [];
+    private Dictionary<Guid, string> _mediumIdentifiers = [];
+    private Guid? _newMediumFormatId;
+    private int _newMediumPosition = 1;
+    private string _newMediumIdentifier = "";
+    private ReleaseMediumDto? _trackMedium;
+    private TrackDto? _editingTrack;
+    private Guid? _trackTitleId;
+    private Guid? _trackSongId;
+    private List<RecordingVersionDto> _trackVersions = [];
+    private Guid? _trackVersionId;
+    private int _trackPosition = 1;
+    private TrackDto? _selectedTrack;
+    private Guid? _trackArtistId;
+    private int? _trackArtistPosition;
+    private string? _error;
+
+    private List<TrackDto> TracksOf(Guid mediumId) =>
+        _tracks.TryGetValue(mediumId, out var tracks) ? tracks : [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _formats = await Api.GetListAsync<ReleaseFormatDto>("/api/catalog/release-formats"); }
+        catch (Exception ex) { _error = ex.Message; }
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        try
+        {
+            var page = await Api.GetAsync<PagedResult<ReleaseDto>>(
+                $"/api/catalog/releases?searchTerm={Uri.EscapeDataString(_term)}&page=1&pageSize=50");
+            _items = page?.Items ?? [];
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task CreateAsync()
+    {
+        ReleaseDto? created = null;
+        var ok = await Actions.RunAsync("Release draft created.", async () =>
+            created = await Api.PostAsync<ReleaseDto>("/api/catalog/releases", new
+            {
+                editionName = string.IsNullOrWhiteSpace(_newEditionName) ? null : _newEditionName,
+                releaseDate = _newReleaseDate?.ToRequest(),
+                countryCode = string.IsNullOrWhiteSpace(_newCountryCode) ? null : _newCountryCode,
+                titleIds = _newTitleId is null ? null : new[] { _newTitleId.Value }
+            }));
+        if (ok && created is not null)
+        {
+            await SelectAsync(created);
+            await LoadAsync();
+        }
+    }
+
+    private async Task SelectAsync(ReleaseDto release)
+    {
+        _selected = release;
+        _editEditionName = release.EditionName ?? "";
+        _editCountryCode = release.CountryCode ?? "";
+        _editReleaseDate?.Set(release.ReleaseDate);
+        await ReloadSelectedAsync();
+    }
+
+    private async Task ReloadSelectedAsync()
+    {
+        if (_selected is null) return;
+        try
+        {
+            _titles = await Api.GetListAsync<ReleaseTitleDto>(
+                $"/api/catalog/releases/{_selected.Id}/titles");
+            _media = await Api.GetListAsync<ReleaseMediumDto>(
+                $"/api/catalog/releases/{_selected.Id}/media");
+            foreach (var medium in _media)
+            {
+                _mediumFormats[medium.Id] = medium.ReleaseFormatId;
+                _mediumPositions[medium.Id] = medium.Position;
+                _mediumIdentifiers[medium.Id] = medium.Identifier ?? "";
+                _tracks[medium.Id] = await Api.GetListAsync<TrackDto>(
+                    $"/api/catalog/release-media/{medium.Id}/tracks");
+            }
+            if (_selectedTrack is not null)
+            {
+                _selectedTrack = _tracks.Values.SelectMany(t => t)
+                    .FirstOrDefault(t => t.Id == _selectedTrack.Id);
+            }
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_selected is null) return;
+        ReleaseDto? updated = null;
+        var ok = await Actions.RunAsync("Release saved.", async () =>
+            updated = await Api.PutAsync<ReleaseDto>(
+                $"/api/catalog/releases/{_selected.Id}", new
+                {
+                    editionName = string.IsNullOrWhiteSpace(_editEditionName)
+                        ? null : _editEditionName,
+                    releaseDate = _editReleaseDate?.ToRequest(),
+                    countryCode = string.IsNullOrWhiteSpace(_editCountryCode)
+                        ? null : _editCountryCode
+                }));
+        if (ok && updated is not null) _selected = updated;
+        await LoadAsync();
+    }
+
+    private async Task AddTitleAsync()
+    {
+        if (_selected is null || _addTitleId is null) return;
+        if (await Actions.RunAsync("Title added to release.", () =>
+                Api.PostAsync<ReleaseTitleDto>(
+                    $"/api/catalog/releases/{_selected.Id}/titles", new
+                    {
+                        titleId = _addTitleId.Value,
+                        displayPosition = _addTitlePosition
+                    })))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task RemoveTitleAsync(ReleaseTitleDto title)
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync("Title removed from release.", () =>
+                Api.DeleteAsync($"/api/catalog/releases/{_selected.Id}/titles/{title.TitleId}")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task AddMediumAsync()
+    {
+        if (_selected is null || _newMediumFormatId is null) return;
+        if (await Actions.RunAsync("Medium added.", () =>
+                Api.PostAsync<ReleaseMediumDto>(
+                    $"/api/catalog/releases/{_selected.Id}/media", new
+                    {
+                        releaseFormatId = _newMediumFormatId.Value,
+                        position = _newMediumPosition,
+                        identifier = string.IsNullOrWhiteSpace(_newMediumIdentifier)
+                            ? null : _newMediumIdentifier
+                    })))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task UpdateMediumAsync(ReleaseMediumDto medium)
+    {
+        if (_mediumFormats[medium.Id] is null) return;
+        if (await Actions.RunAsync("Medium saved.", () =>
+                Api.PutAsync<ReleaseMediumDto>($"/api/catalog/release-media/{medium.Id}", new
+                {
+                    releaseFormatId = _mediumFormats[medium.Id]!.Value,
+                    position = _mediumPositions[medium.Id],
+                    identifier = string.IsNullOrWhiteSpace(_mediumIdentifiers[medium.Id])
+                        ? null : _mediumIdentifiers[medium.Id]
+                })))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task DeleteMediumAsync(ReleaseMediumDto medium)
+    {
+        if (await Actions.RunAsync("Medium deleted.",
+                () => Api.DeleteAsync($"/api/catalog/release-media/{medium.Id}")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task RestoreMediumAsync(ReleaseMediumDto medium)
+    {
+        if (await Actions.RunAsync("Medium restored.",
+                () => Api.PostAsync<object>($"/api/catalog/release-media/{medium.Id}/restore")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private void StartAddTrack(ReleaseMediumDto medium)
+    {
+        _trackMedium = medium;
+        _editingTrack = null;
+    }
+
+    private void EditTrack(TrackDto track)
+    {
+        _editingTrack = track;
+        _trackMedium = null;
+        _trackTitleId = track.TitleId;
+        _trackVersionId = track.RecordingVersionId;
+        _trackPosition = track.Position;
+        _trackVersions = [];
+    }
+
+    private void SelectTrack(TrackDto track) => _selectedTrack = track;
+
+    private async Task LoadVersionsAsync()
+    {
+        if (_trackSongId is null) return;
+        try
+        {
+            var recordings = await Api.GetListAsync<RecordingDto>(
+                $"/api/catalog/songs/{_trackSongId}/recordings");
+            _trackVersions = [];
+            foreach (var recording in recordings)
+            {
+                _trackVersions.AddRange(await Api.GetListAsync<RecordingVersionDto>(
+                    $"/api/catalog/recordings/{recording.Id}/versions"));
+            }
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task AddTrackAsync()
+    {
+        if (_trackMedium is null || _trackTitleId is null || _trackVersionId is null) return;
+        if (await Actions.RunAsync("Track added.", () =>
+                Api.PostAsync<TrackDto>(
+                    $"/api/catalog/release-media/{_trackMedium.Id}/tracks", new
+                    {
+                        titleId = _trackTitleId.Value,
+                        recordingVersionId = _trackVersionId.Value,
+                        position = _trackPosition,
+                        artistIds = (Guid[]?)null
+                    })))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task UpdateTrackAsync()
+    {
+        if (_editingTrack is null || _trackTitleId is null || _trackVersionId is null) return;
+        var ok = await Actions.RunAsync("Track saved.", () =>
+            Api.PutAsync<TrackDto>($"/api/catalog/tracks/{_editingTrack.Id}", new
+            {
+                titleId = _trackTitleId.Value,
+                recordingVersionId = _trackVersionId.Value,
+                position = _trackPosition
+            }));
+        if (ok) { _editingTrack = null; await ReloadSelectedAsync(); }
+    }
+
+    private async Task DeleteTrackAsync(TrackDto track)
+    {
+        if (await Actions.RunAsync("Track deleted.",
+                () => Api.DeleteAsync($"/api/catalog/tracks/{track.Id}")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task RestoreTrackAsync(TrackDto track)
+    {
+        if (await Actions.RunAsync("Track restored.",
+                () => Api.PostAsync<object>($"/api/catalog/tracks/{track.Id}/restore")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task AddTrackArtistAsync()
+    {
+        if (_selectedTrack is null || _trackArtistId is null) return;
+        if (await Actions.RunAsync("Track artist added.", () =>
+                Api.PostAsync<TrackArtistDto>(
+                    $"/api/catalog/tracks/{_selectedTrack.Id}/artists", new
+                    {
+                        artistId = _trackArtistId.Value,
+                        displayPosition = _trackArtistPosition
+                    })))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task RemoveTrackArtistAsync(TrackArtistDto artist)
+    {
+        if (_selectedTrack is null) return;
+        if (await Actions.RunAsync("Track artist removed.", () =>
+                Api.DeleteAsync(
+                    $"/api/catalog/tracks/{_selectedTrack.Id}/artists/{artist.ArtistId}")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+}

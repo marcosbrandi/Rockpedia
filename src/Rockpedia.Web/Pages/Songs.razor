@@ -1,0 +1,81 @@
+@page "/songs"
+@inject CatalogApiClient Api
+
+<PageTitle>Songs - Rockpedia</PageTitle>
+<MudText Typo="Typo.h4" GutterBottom="true">Songs</MudText>
+<MudStack Row="true" Spacing="2" Class="mb-2">
+    <MudTextField @bind-Value="_term" Label="Search songs" Immediate="true" />
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadAsync">Search</MudButton>
+</MudStack>
+<MudText Typo="Typo.subtitle2">Filter by genre</MudText>
+<MudStack Row="true" Class="flex-wrap mb-2">
+    @foreach (var genre in _genres)
+    {
+        <MudCheckBox T="bool" Value="_selected.Contains(genre.Id)"
+                     ValueChanged="v => ToggleGenre(genre.Id, v)" Label="@genre.CanonicalName" />
+    }
+</MudStack>
+<MudStack Row="true" Spacing="4" Class="mb-4">
+    <MudCheckBox T="bool" @bind-Value="_matchAll" Label="Match all selected genres (AND)" />
+    <MudCheckBox T="bool" @bind-Value="_includeSubgenres" Label="Include subgenres" />
+</MudStack>
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+else if (_items is null) { <MudProgressCircular Indeterminate="true" /> }
+else
+{
+    <MudSimpleTable Hover="true">
+        <thead><tr><th>Name</th><th>Status</th></tr></thead>
+        <tbody>
+        @foreach (var song in _items)
+        {
+            <tr>
+                <td><MudLink Href="@($"/songs/{song.Id}")">@song.Name</MudLink></td>
+                <td><StatusChip Status="@song.Status" /></td>
+            </tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+    <MudText Typo="Typo.caption">@_total published songs</MudText>
+}
+
+<AdminModeSection Title="songs">
+    <SongsEditor />
+</AdminModeSection>
+
+@code {
+    private string _term = "";
+    private List<GenreDto> _genres = [];
+    private readonly HashSet<Guid> _selected = [];
+    private bool _matchAll;
+    private bool _includeSubgenres = true;
+    private List<SongDto>? _items;
+    private int _total;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _genres = await Api.GetListAsync<GenreDto>("/api/catalog/genres"); }
+        catch (Exception ex) { _error = ex.Message; }
+        await LoadAsync();
+    }
+
+    private void ToggleGenre(Guid id, bool selected)
+    {
+        if (selected) _selected.Add(id); else _selected.Remove(id);
+    }
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        try
+        {
+            var genreQuery = string.Concat(_selected.Select(id => $"&genreIds={id}"));
+            var page = await Api.GetAsync<PagedResult<SongDto>>(
+                $"/api/catalog/songs?searchTerm={Uri.EscapeDataString(_term)}&page=1&pageSize=50" +
+                $"&matchAllGenres={_matchAll}&includeSubgenres={_includeSubgenres}{genreQuery}");
+            _items = page?.Items ?? [];
+            _total = page?.TotalCount ?? 0;
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

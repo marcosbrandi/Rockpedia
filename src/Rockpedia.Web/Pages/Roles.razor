@@ -1,0 +1,34 @@
+@page "/roles"
+@inject CatalogApiClient Api
+
+<PageTitle>Roles - Rockpedia</PageTitle>
+<MudText Typo="Typo.h4" GutterBottom="true">Roles</MudText>
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+else if (_items is null) { <MudProgressCircular Indeterminate="true" /> }
+else
+{
+    <MudSimpleTable Hover="true">
+        <thead><tr><th>Name</th><th>Category</th><th>Active</th></tr></thead>
+        <tbody>
+        @foreach (var item in _items)
+        {
+            <tr><td>@item.CanonicalName</td><td>@item.Category</td><td>@item.IsActive</td></tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+}
+
+<AdminModeSection Title="roles">
+    <RolesEditor />
+</AdminModeSection>
+
+@code {
+    private List<RoleDto>? _items;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _items = await Api.GetListAsync<RoleDto>("/api/catalog/roles"); }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

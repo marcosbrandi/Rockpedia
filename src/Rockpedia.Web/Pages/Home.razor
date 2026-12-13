@@ -1,47 +1,62 @@
-﻿@page "/"
+@page "/"
+@inject CatalogApiClient Api
 
-<PageTitle>Home - Rockpedia</PageTitle>
+<PageTitle>Rockpedia</PageTitle>
+<MudText Typo="Typo.h4" GutterBottom="true">Catalog dashboard</MudText>
+<MudText Typo="Typo.body1" Class="mb-4">
+    Published catalog totals. Select a card to drill down into the records.
+</MudText>
 
-<h1>Welcome to Rockpedia</h1>
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else if (_cards is null)
+{
+    <MudProgressCircular Indeterminate="true" />
+}
+else
+{
+    <MudGrid>
+        @foreach (var card in _cards)
+        {
+            <MudItem xs="12" sm="6" md="4">
+                <MudLink Href="@card.Href" Underline="Underline.None">
+                    <MudPaper Class="pa-4" Elevation="2">
+                        <MudText Typo="Typo.h3">@card.Total</MudText>
+                        <MudText Typo="Typo.subtitle1">@card.Label</MudText>
+                        <MudText Typo="Typo.caption">Published records</MudText>
+                    </MudPaper>
+                </MudLink>
+            </MudItem>
+        }
+    </MudGrid>
+}
 
-<p class="lead">Your comprehensive rock music release catalog.</p>
+@code {
+    private List<(string Label, string Href, int Total)>? _cards;
+    private string? _error;
 
-<div class="row mt-4">
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Browse Releases</h5>
-                <p class="card-text">Explore our collection of rock music releases including albums, EPs, singles, and compilations.</p>
-                <a href="/releases" class="btn btn-primary">View Releases</a>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Public Access</h5>
-                <p class="card-text">All releases are publicly viewable. Sign in to rate releases and manage your personal collection.</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Multiple Formats</h5>
-                <p class="card-text">Track releases across different formats: LP, CD, Digital, Cassette, and Vinyl Singles.</p>
-            </div>
-        </div>
-    </div>
-</div>
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _cards =
+            [
+                ("Artists", "/artists", await TotalAsync<ArtistDto>("/api/catalog/artists")),
+                ("Titles", "/titles", await TotalAsync<TitleDto>("/api/catalog/titles")),
+                ("Songs", "/songs", await TotalAsync<SongDto>("/api/catalog/songs")),
+                ("People", "/persons", await TotalAsync<PersonDto>("/api/catalog/persons")),
+                ("Releases", "/releases", await TotalAsync<ReleaseDto>("/api/catalog/releases")),
+                ("Genres", "/genres", (await Api.GetListAsync<GenreDto>("/api/catalog/genres")).Count)
+            ];
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+    }
 
-<div class="mt-5">
-    <h2>Getting Started</h2>
-    <p>This is a Blazor WebAssembly application using Supabase for backend services. Features include:</p>
-    <ul>
-        <li>Public read access to the catalog</li>
-        <li>Admin-only write access for catalog management</li>
-        <li>User ratings and personal collection management (authenticated users)</li>
-        <li>Image upload with client-side resizing</li>
-        <li>Multiple formats per release</li>
-    </ul>
-</div>
+    private async Task<int> TotalAsync<T>(string url) =>
+        (await Api.GetAsync<PagedResult<T>>($"{url}?page=1&pageSize=1"))?.TotalCount ?? 0;
+}

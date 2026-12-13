@@ -1,0 +1,27 @@
+<MudStack Row="true" Spacing="2">
+    <MudTextField @bind-Value="Value" Label="@($"{Label} (YYYY, YYYY-MM or YYYY-MM-DD)")" />
+    <MudSelect T="string" @bind-Value="Precision" Label="Precision" Style="min-width:160px">
+        <MudSelectItem T="string" Value="@("exact")">Exact</MudSelectItem>
+        <MudSelectItem T="string" Value="@("circa")">Circa</MudSelectItem>
+        <MudSelectItem T="string" Value="@("before")">Before</MudSelectItem>
+        <MudSelectItem T="string" Value="@("after")">After</MudSelectItem>
+        <MudSelectItem T="string" Value="@("on_or_before")">On or before</MudSelectItem>
+        <MudSelectItem T="string" Value="@("on_or_after")">On or after</MudSelectItem>
+    </MudSelect>
+</MudStack>
+
+@code {
+    [Parameter] public string Label { get; set; } = "Date";
+    public string Value { get; set; } = "";
+    public string Precision { get; set; } = "exact";
+
+    public object? ToRequest() => string.IsNullOrWhiteSpace(Value)
+        ? null
+        : new { value = Value.Trim(), precision = Precision };
+
+    public void Set(PartialDateDto? date)
+    {
+        Value = date?.Value ?? "";
+        Precision = date?.Precision ?? "exact";
+    }
+}

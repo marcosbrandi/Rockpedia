@@ -1,0 +1,42 @@
+@page "/genres"
+@inject CatalogApiClient Api
+
+<PageTitle>Genres - Rockpedia</PageTitle>
+<MudText Typo="Typo.h4" GutterBottom="true">Genres</MudText>
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+else if (_genres is null) { <MudProgressCircular Indeterminate="true" /> }
+else
+{
+    @foreach (var root in _genres.Where(g => g.ParentGenreId is null).OrderBy(g => g.DisplayOrder))
+    {
+        <MudPaper Class="pa-4 my-2" Elevation="1">
+            <MudText Typo="Typo.h6">@root.CanonicalName</MudText>
+            @if (!string.IsNullOrWhiteSpace(root.Description))
+            {
+                <MudText Typo="Typo.body2">@root.Description</MudText>
+            }
+            <MudStack Row="true" Class="mt-2 flex-wrap">
+                @foreach (var child in _genres.Where(g => g.ParentGenreId == root.Id)
+                             .OrderBy(g => g.DisplayOrder))
+                {
+                    <MudChip T="string" Size="Size.Small">@child.CanonicalName</MudChip>
+                }
+            </MudStack>
+        </MudPaper>
+    }
+}
+
+<AdminModeSection Title="genres">
+    <GenresEditor />
+</AdminModeSection>
+
+@code {
+    private List<GenreDto>? _genres;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _genres = await Api.GetListAsync<GenreDto>("/api/catalog/genres"); }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

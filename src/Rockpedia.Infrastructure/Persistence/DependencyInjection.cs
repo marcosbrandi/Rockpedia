@@ -8,6 +8,7 @@ using Rockpedia.Application.Credits;
 using Rockpedia.Application.Dashboard;
 using Rockpedia.Application.Genres;
 using Rockpedia.Application.Images;
+using Rockpedia.Application.Ingestion;
 using Rockpedia.Application.LineUps;
 using Rockpedia.Application.Merge;
 using Rockpedia.Application.Persons;
@@ -20,6 +21,7 @@ using Rockpedia.Application.TitleSongs;
 using Rockpedia.Application.TitleTypes;
 using Rockpedia.Application.Common;
 using Rockpedia.Infrastructure.Catalog;
+using Rockpedia.Infrastructure.Ingestion;
 using Rockpedia.Infrastructure.Storage;
 
 namespace Rockpedia.Infrastructure.Persistence;
@@ -35,7 +37,8 @@ public static class DependencyInjection
     public static IServiceCollection AddCatalogPersistence(
         this IServiceCollection services,
         string connectionString,
-        string? imageStoragePath = null)
+        string? imageStoragePath = null,
+        IngestionLlmOptions? ingestionLlmOptions = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
         services.AddDbContext<CatalogDbContext>(options =>
@@ -65,6 +68,17 @@ public static class DependencyInjection
         services.AddScoped<IMergeStore, MergeStore>();
         services.AddScoped<IAuditAccessStore, AuditAccessStore>();
         services.AddScoped<IAgentDefinitionStore, AgentDefinitionStore>();
+        services.AddScoped<IIngestionStore, IngestionStore>();
+        // Robot-button ingestion (2026-12-13): AI-Gateway LLM client and
+        // SSRF-guarded read-only web fetcher. Options come from host
+        // configuration; unconfigured ingestion fails closed.
+        services.AddSingleton(ingestionLlmOptions ?? new IngestionLlmOptions(null, null, null));
+        services.AddHttpClient<IIngestionLlmClient, AiGatewayLlmClient>();
+        services.AddHttpClient<IIngestionWebFetcher, GuardedWebFetcher>()
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                AllowAutoRedirect = false,
+            });
         // Image bytes on disk/volume behind IImageStorage (owner decision
         // 2026-12-13); default under the application data directory.
         var resolvedImageStoragePath = string.IsNullOrWhiteSpace(imageStoragePath)

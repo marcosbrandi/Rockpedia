@@ -36,6 +36,9 @@
         <MudText Typo="Typo.h6">Edit song</MudText>
         <MudStack Row="true" Spacing="2">
             <MudTextField @bind-Value="_editName" Label="Name" />
+            <IngestionDialog AgentKey="song-research" TargetType="song"
+                             TargetId="_selected.Id" TargetName="@_editName"
+                             OnPromoted="LoadAsync" />
             <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RenameAsync">Save</MudButton>
             <LifecycleButtons BaseUrl="/api/catalog/songs" Id="_selected.Id"
                               Status="@_selected.Status" IsDeleted="_selected.IsDeleted"

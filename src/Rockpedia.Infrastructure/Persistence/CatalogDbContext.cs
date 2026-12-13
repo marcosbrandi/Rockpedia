@@ -110,6 +110,13 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
     public DbSet<AgentDefinitionVersion> AgentDefinitionVersions =>
         Set<AgentDefinitionVersion>();
 
+    public DbSet<IngestionRun> IngestionRuns => Set<IngestionRun>();
+
+    public DbSet<IngestionRunEvent> IngestionRunEvents => Set<IngestionRunEvent>();
+
+    public DbSet<IngestionProposalItem> IngestionProposalItems =>
+        Set<IngestionProposalItem>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

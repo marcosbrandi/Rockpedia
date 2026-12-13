@@ -1,0 +1,239 @@
+@inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
+@implements IDisposable
+
+@* Robot-button ingestion (owner design 2026-12-13): a robot icon beside
+   the Name field, enabled only in edit mode after the record exists and
+   admin mode is on. Clicking starts the screen's agent; the popup shows
+   the research progress live, then every found item with a pre-checked
+   checkbox. The administrator unchecks unwanted items and clicks Save
+   (promotes checked items as Draft) or Cancel (promotes nothing).
+   Parameterized by agent/target so every editor reuses the pattern. *@
+<MudTooltip Text="@Tooltip">
+    <MudIconButton Icon="@Icons.Material.Filled.SmartToy" Color="Color.Primary"
+                   Disabled="@(!Enabled)" OnClick="OpenAsync"
+                   aria-label="Run ingestion agent" />
+</MudTooltip>
+
+<MudDialog @bind-Visible="_open" Options="_dialogOptions">
+    <TitleContent>
+        <MudText Typo="Typo.h6">Ingestion agent — @TargetName</MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Class="mb-2">@_error</MudAlert>
+        }
+        @if (_detail is not null)
+        {
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="mb-2">
+                <MudChip T="string" Size="Size.Small">@_detail.Run.AgentKey v@_detail.Run.AgentVersion</MudChip>
+                <MudChip T="string" Size="Size.Small"
+                         Color="@StatusColor(_detail.Run.Status)">@_detail.Run.Status</MudChip>
+                @if (IsRunning)
+                {
+                    <MudProgressCircular Indeterminate="true" Size="Size.Small" />
+                }
+            </MudStack>
+
+            <MudPaper Class="pa-3 mb-3" Elevation="0" Outlined="true"
+                      Style="max-height:180px;overflow-y:auto">
+                @foreach (var runEvent in _detail.Events)
+                {
+                    <MudText Typo="Typo.body2">@runEvent.Message</MudText>
+                }
+            </MudPaper>
+
+            @if (_detail.Run.Error is not null)
+            {
+                <MudAlert Severity="Severity.Error">@_detail.Run.Error</MudAlert>
+            }
+
+            @foreach (var group in _detail.Items.GroupBy(item => item.Kind))
+            {
+                <MudText Typo="Typo.subtitle1" Class="mt-3">@GroupLabel(group.Key)</MudText>
+                @foreach (var item in group)
+                {
+                    <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Start">
+                        <MudCheckBox T="bool" Value="@IsChecked(item)"
+                                     ValueChanged="@(value => SetChecked(item, value))"
+                                     Disabled="@(!CanReview)" />
+                        <div>
+                            <MudText Typo="Typo.body1">@item.Summary</MudText>
+                            <MudText Typo="Typo.caption">
+                                @if (item.Confidence is not null)
+                                {
+                                    <span>confidence: @item.Confidence · </span>
+                                }
+                                @if (item.SourceUrl is not null)
+                                {
+                                    <MudLink Href="@item.SourceUrl" Target="_blank">
+                                        @(item.SourceTitle ?? item.SourceUrl)
+                                    </MudLink>
+                                    @if (item.SourceAccessedDate is not null)
+                                    {
+                                        <span> (accessed @item.SourceAccessedDate)</span>
+                                    }
+                                }
+                            </MudText>
+                            @if (item.DuplicateOfId is not null)
+                            {
+                                <MudAlert Severity="Severity.Warning" Dense="true" Class="my-1">
+                                    Possible duplicate of an existing catalog record —
+                                    Save links to it instead of creating a new one.
+                                </MudAlert>
+                            }
+                            @if (item.Conflict is not null)
+                            {
+                                <MudAlert Severity="Severity.Warning" Dense="true" Class="my-1">
+                                    Conflict: @item.Conflict
+                                </MudAlert>
+                            }
+                            @if (item.Status != "pending")
+                            {
+                                <MudChip T="string" Size="Size.Small">@item.Status</MudChip>
+                            }
+                        </div>
+                    </MudStack>
+                }
+            }
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="CancelAsync" Disabled="@_busy">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                   OnClick="SaveAsync" Disabled="@(!CanReview || _busy)">Save</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter, EditorRequired] public string AgentKey { get; set; } = "";
+    [Parameter, EditorRequired] public string TargetType { get; set; } = "";
+    [Parameter, EditorRequired] public Guid TargetId { get; set; }
+    [Parameter, EditorRequired] public string TargetName { get; set; } = "";
+    [Parameter] public EventCallback OnPromoted { get; set; }
+
+    private static readonly DialogOptions _dialogOptions = new()
+    {
+        MaxWidth = MaxWidth.Medium, FullWidth = true, CloseOnEscapeKey = false,
+    };
+
+    private bool _open;
+    private bool _busy;
+    private string? _error;
+    private IngestionRunDetailDto? _detail;
+    private readonly HashSet<Guid> _checked = [];
+    private CancellationTokenSource? _polling;
+
+    private bool Enabled => Permissions.CanEditCatalog && TargetId != Guid.Empty;
+    private string Tooltip => Enabled
+        ? $"Research with the {AgentKey} agent"
+        : "Available in edit mode with admin mode on, after the record exists";
+    private bool IsRunning => _detail?.Run.Status is "pending" or "running";
+    private bool CanReview => _detail?.Run.Status == "completed";
+
+    private static Color StatusColor(string status) => status switch
+    {
+        "completed" or "promoted" => Color.Success,
+        "failed" => Color.Error,
+        "cancelled" => Color.Default,
+        _ => Color.Info,
+    };
+
+    private static string GroupLabel(string kind) => kind switch
+    {
+        "artist_details" => "Descriptive fields",
+        "person" => "People",
+        "title" => "Titles",
+        "song" => "Songs",
+        "line_up" => "Line-ups",
+        "line_up_member" => "Line-up members",
+        "credit" => "Credits",
+        "evidence" => "Evidence",
+        _ => kind,
+    };
+
+    private bool IsChecked(IngestionProposalItemDto item) => _checked.Contains(item.Id);
+
+    private void SetChecked(IngestionProposalItemDto item, bool value)
+    {
+        if (value) _checked.Add(item.Id);
+        else _checked.Remove(item.Id);
+    }
+
+    private async Task OpenAsync()
+    {
+        _error = null;
+        _detail = null;
+        _checked.Clear();
+        _open = true;
+        _busy = true;
+        try
+        {
+            var run = await Api.PostAsync<IngestionRunDto>("/api/catalog/ingestion/runs", new
+            {
+                agentKey = AgentKey, targetType = TargetType,
+                targetId = TargetId, targetName = TargetName,
+            });
+            if (run is null) throw new CatalogApiException("The run did not start.");
+            await PollAsync(run.Id);
+        }
+        catch (Exception ex) { _error = ex.Message; }
+        finally { _busy = false; }
+    }
+
+    private async Task PollAsync(Guid runId)
+    {
+        _polling?.Cancel();
+        _polling = new CancellationTokenSource();
+        var token = _polling.Token;
+        while (!token.IsCancellationRequested)
+        {
+            _detail = await Api.GetAsync<IngestionRunDetailDto>(
+                $"/api/catalog/ingestion/runs/{runId}", includeUnpublished: false);
+            if (_detail is not null)
+            {
+                // Every found item starts pre-checked (owner design).
+                foreach (var item in _detail.Items.Where(i => i.Status == "pending"))
+                    _checked.Add(item.Id);
+                StateHasChanged();
+                if (!IsRunning) return;
+            }
+            await Task.Delay(1500, token);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_detail is null) return;
+        _busy = true;
+        _error = null;
+        try
+        {
+            _detail = await Api.PostAsync<IngestionRunDetailDto>(
+                $"/api/catalog/ingestion/runs/{_detail.Run.Id}/promote",
+                new { selectedItemIds = _checked.ToList() });
+            _open = false;
+            await OnPromoted.InvokeAsync();
+        }
+        catch (Exception ex) { _error = ex.Message; }
+        finally { _busy = false; }
+    }
+
+    private async Task CancelAsync()
+    {
+        _polling?.Cancel();
+        if (_detail is not null && _detail.Run.Status is "pending" or "running" or "completed")
+        {
+            try
+            {
+                await Api.PostAsync<IngestionRunDetailDto>(
+                    $"/api/catalog/ingestion/runs/{_detail.Run.Id}/cancel");
+            }
+            catch (Exception ex) { _error = ex.Message; return; }
+        }
+        _open = false;
+    }
+
+    public void Dispose() => _polling?.Cancel();
+}

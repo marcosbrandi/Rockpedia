@@ -4,6 +4,7 @@ using Rockpedia.Api.Data;
 using Rockpedia.Api.Endpoints;
 using Rockpedia.Api.Endpoints.Catalog;
 using Rockpedia.Application;
+using Rockpedia.Application.Ingestion;
 using Rockpedia.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -42,7 +43,18 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
         catalogConnectionString,
         string.IsNullOrWhiteSpace(builder.Configuration["Images:StoragePath"])
             ? Path.Combine(builder.Environment.ContentRootPath, "App_Data", "images")
-            : builder.Configuration["Images:StoragePath"]);
+            : builder.Configuration["Images:StoragePath"],
+        // Robot-button ingestion LLM: the owner's AI-Gateway, configured
+        // outside the repository (user secrets / environment). Missing
+        // values fail closed with 503 on the start endpoint.
+        new IngestionLlmOptions(
+            builder.Configuration["Ingestion:LlmBaseUrl"],
+            builder.Configuration["Ingestion:LlmApiKey"],
+            builder.Configuration["Ingestion:LlmModel"]));
+    builder.Services.AddSingleton<Rockpedia.Api.IngestionRunQueue>();
+    builder.Services.AddSingleton<IIngestionRunQueue>(provider =>
+        provider.GetRequiredService<Rockpedia.Api.IngestionRunQueue>());
+    builder.Services.AddHostedService<Rockpedia.Api.IngestionRunWorker>();
 }
 
 var app = builder.Build();
@@ -113,6 +125,7 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
     app.MapCatalogMergeEndpoints();
     app.MapAuditAccessEndpoints();
     app.MapCatalogAgentEndpoints();
+    app.MapCatalogIngestionEndpoints();
 }
 
 app.Run();

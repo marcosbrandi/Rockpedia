@@ -14,4 +14,11 @@
     <ProjectReference Include="..\Rockpedia.Domain\Rockpedia.Domain.csproj" />
   </ItemGroup>
 
+  <!-- Agent definition seeds: repo-versioned Markdown under
+       docs/ingestion/agents, embedded as the version-1 origin. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\docs\ingestion\agents\*.md"
+                      Link="Agents\Seeds\%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

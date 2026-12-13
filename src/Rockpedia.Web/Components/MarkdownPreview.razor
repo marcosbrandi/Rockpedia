@@ -1,0 +1,86 @@
+@namespace Rockpedia.Web.Components
+@using System.Net
+@using System.Text
+@using System.Text.RegularExpressions
+
+@* Safe Markdown preview for agent definitions: the source is HTML-encoded
+   first and only a small set of block/inline constructs is then turned
+   into markup, so definition text can never inject raw HTML. *@
+<div class="markdown-preview">@((MarkupString)Render(Markdown))</div>
+
+@code {
+    [Parameter] public string Markdown { get; set; } = "";
+
+    private static string Render(string markdown)
+    {
+        var html = new StringBuilder();
+        var inList = false;
+        var inCode = false;
+        foreach (var rawLine in markdown.Replace("\r\n", "\n").Split('\n'))
+        {
+            var line = rawLine.TrimEnd();
+            if (line.StartsWith("```"))
+            {
+                if (inList) { html.Append("</ul>"); inList = false; }
+                html.Append(inCode ? "</code></pre>" : "<pre><code>");
+                inCode = !inCode;
+                continue;
+            }
+
+            if (inCode)
+            {
+                html.Append(WebUtility.HtmlEncode(line)).Append('\n');
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(line))
+            {
+                if (inList) { html.Append("</ul>"); inList = false; }
+                continue;
+            }
+
+            var heading = Regex.Match(line, @"^(#{1,4})\s+(.*)$");
+            if (heading.Success)
+            {
+                if (inList) { html.Append("</ul>"); inList = false; }
+                var level = heading.Groups[1].Value.Length + 2;
+                html.Append($"<h{level}>")
+                    .Append(Inline(heading.Groups[2].Value))
+                    .Append($"</h{level}>");
+                continue;
+            }
+
+            var item = Regex.Match(line, @"^\s*[-*]\s+(.*)$");
+            if (item.Success)
+            {
+                if (!inList) { html.Append("<ul>"); inList = true; }
+                html.Append("<li>").Append(Inline(item.Groups[1].Value)).Append("</li>");
+                continue;
+            }
+
+            if (inList) { html.Append("</ul>"); inList = false; }
+            html.Append("<p>").Append(Inline(line.Trim())).Append("</p>");
+        }
+
+        if (inList) { html.Append("</ul>"); }
+        if (inCode) { html.Append("</code></pre>"); }
+        return html.ToString();
+    }
+
+    private static string Inline(string text)
+    {
+        var encoded = WebUtility.HtmlEncode(text);
+        encoded = Regex.Replace(
+            encoded, @"`([^`]+)`", "<code>$1</code>");
+        encoded = Regex.Replace(
+            encoded, @"\*\*([^*]+)\*\*", "<strong>$1</strong>");
+        encoded = Regex.Replace(
+            encoded, @"(?<!\*)\*([^*]+)\*(?!\*)", "<em>$1</em>");
+        // Links only to absolute http/https targets; the URL was encoded
+        // above, so quotes cannot break out of the attribute.
+        encoded = Regex.Replace(
+            encoded, @"\[([^\]]+)\]\((https?://[^)\s]+)\)",
+            "<a href=\"$2\" target=\"_blank\" rel=\"noopener noreferrer\">$1</a>");
+        return encoded;
+    }
+}

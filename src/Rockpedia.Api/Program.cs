@@ -112,6 +112,7 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
     app.MapCatalogImageEndpoints();
     app.MapCatalogMergeEndpoints();
     app.MapAuditAccessEndpoints();
+    app.MapCatalogAgentEndpoints();
 }
 
 app.Run();

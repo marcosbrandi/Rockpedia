@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Rockpedia.Domain.Auditing;
 using Rockpedia.Domain.Catalog;
 using Rockpedia.Domain.Community;
+using Rockpedia.Domain.Ingestion;
 
 namespace Rockpedia.Infrastructure.Persistence;
 
@@ -103,6 +104,11 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
     public DbSet<AccessLogEntry> AccessLogs => Set<AccessLogEntry>();
+
+    public DbSet<AgentDefinition> AgentDefinitions => Set<AgentDefinition>();
+
+    public DbSet<AgentDefinitionVersion> AgentDefinitionVersions =>
+        Set<AgentDefinitionVersion>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

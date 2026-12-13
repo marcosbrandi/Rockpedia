@@ -47,15 +47,17 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
 
 var app = builder.Build();
 
-app.UseForwardedHeaders();
-
 // Q10 access log: records API request metadata (never bodies or
-// credentials). Runs before the fail-closed guard so rejected
-// mutations are logged too; no-ops when the catalog is not registered.
+// credentials). Runs before forwarded-headers processing so the raw
+// X-Forwarded-For is captured uninterpreted, and before the
+// fail-closed guard so rejected mutations are logged too; no-ops
+// when the catalog is not registered.
 if (!string.IsNullOrWhiteSpace(catalogConnectionString))
 {
     app.UseMiddleware<Rockpedia.Api.AccessLoggingMiddleware>();
 }
+
+app.UseForwardedHeaders();
 
 if (app.Environment.IsDevelopment())
 {

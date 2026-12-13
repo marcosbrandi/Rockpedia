@@ -1,0 +1,70 @@
+@namespace Rockpedia.Web.Components
+@inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
+
+@* Per-record audit history (P2-15). Same detail pages for everyone;
+   the section only renders in admin mode (Development). *@
+@if (Permissions.CanEditCatalog)
+{
+    <MudText Typo="Typo.h6" Class="mt-6">History</MudText>
+    @if (_error is not null)
+    {
+        <MudAlert Severity="Severity.Error" Dense="true">@_error</MudAlert>
+    }
+    else if (_items is null)
+    {
+        <MudProgressCircular Indeterminate="true" Size="Size.Small" />
+    }
+    else if (_items.Count == 0)
+    {
+        <MudText Typo="Typo.body2">No audit events recorded for this record yet.</MudText>
+    }
+    else
+    {
+        <MudSimpleTable Dense="true" Hover="true">
+            <thead>
+            <tr><th>#</th><th>When (UTC)</th><th>Actor</th><th>Operation</th><th>Outcome</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var item in _items)
+            {
+                <tr>
+                    <td>@item.Sequence</td>
+                    <td>@item.OccurredAtUtc.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                    <td>@item.ActorId</td>
+                    <td>@item.Operation</td>
+                    <td>@item.Outcome</td>
+                </tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+        <MudLink Href="@($"/audit?entityType={EntityType}&entityId={EntityId}")">
+            Open in audit explorer
+        </MudLink>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public string EntityType { get; set; } = "";
+    [Parameter, EditorRequired] public Guid EntityId { get; set; }
+
+    private List<AuditEventDto>? _items;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Permissions.CanEditCatalog)
+        {
+            return;
+        }
+
+        try
+        {
+            var page = await Api.GetAsync<AuditPageDto>(
+                $"/api/catalog/audit/history/{EntityType}/{EntityId}?page=1&pageSize=25",
+                includeUnpublished: false);
+            _items = page?.Items ?? [];
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

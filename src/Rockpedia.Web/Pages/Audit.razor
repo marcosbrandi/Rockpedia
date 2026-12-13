@@ -1,0 +1,268 @@
+@page "/audit"
+@inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
+@inject NavigationManager Navigation
+
+<PageTitle>Audit - Rockpedia</PageTitle>
+<MudText Typo="Typo.h4" GutterBottom="true">Audit explorer</MudText>
+
+@if (!Permissions.CanEditCatalog)
+{
+    <MudAlert Severity="Severity.Info">
+        The audit trail records every catalog change with actor, before/after
+        values and a tamper-evident hash chain. It is Admin-only: turn on
+        admin mode (Development) to explore it. Visitors and regular users
+        see this explanation and no audit data.
+    </MudAlert>
+}
+else
+{
+    <MudText Typo="Typo.body2" Class="mb-4">
+        Append-only change history (Q9). Exports are audit-logged.
+    </MudText>
+
+    @if (_integrity is not null)
+    {
+        <MudAlert Severity="@(_integrity.IsValid ? Severity.Success : Severity.Error)"
+                  Class="mb-4" Dense="true">
+            Hash chain @(_integrity.IsValid ? "valid" : "BROKEN"):
+            @_integrity.EventCount events
+            @if (_integrity.LastSequence is not null)
+            {
+                <span>· checkpoint #@_integrity.LastSequence
+                    <code>@ShortHash(_integrity.CheckpointHash)</code></span>
+            }
+            @if (_integrity.Problem is not null)
+            {
+                <span>· @_integrity.Problem
+                    (first broken: #@_integrity.FirstBrokenSequence)</span>
+            }
+            · verified @_integrity.VerifiedAtUtc.ToString("yyyy-MM-dd HH:mm:ss") UTC
+        </MudAlert>
+    }
+
+    <MudPaper Class="pa-4 mb-4" Elevation="1">
+        <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="2">
+            <MudTextField @bind-Value="_actorId" Label="Actor" />
+            <MudTextField @bind-Value="_entityType" Label="Entity type" />
+            <MudTextField @bind-Value="_entityId" Label="Entity id" />
+            <MudTextField @bind-Value="_operation" Label="Operation" />
+            <MudSelect T="string" @bind-Value="_outcome" Label="Outcome">
+                <MudSelectItem T="string" Value="@("")">Any</MudSelectItem>
+                <MudSelectItem T="string" Value="@("Succeeded")">Succeeded</MudSelectItem>
+                <MudSelectItem T="string" Value="@("Failed")">Failed</MudSelectItem>
+                <MudSelectItem T="string" Value="@("RolledBack")">Rolled back</MudSelectItem>
+            </MudSelect>
+            <MudTextField @bind-Value="_correlationId" Label="Correlation id" />
+            <MudDatePicker @bind-Date="_from" Label="From" />
+            <MudDatePicker @bind-Date="_to" Label="To" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                       OnClick="SearchAsync">Search</MudButton>
+            <MudButton Variant="Variant.Outlined"
+                       Href="@ExportUrl("csv")" Target="_blank">Export CSV</MudButton>
+            <MudButton Variant="Variant.Outlined"
+                       Href="@ExportUrl("json")" Target="_blank">Export JSON</MudButton>
+        </MudStack>
+    </MudPaper>
+
+    @if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+    else if (_page is null) { <MudProgressCircular Indeterminate="true" /> }
+    else
+    {
+        <MudText Typo="Typo.body2" Class="mb-2">@_page.TotalCount events</MudText>
+        <MudSimpleTable Dense="true" Hover="true">
+            <thead>
+            <tr>
+                <th>#</th><th>When (UTC)</th><th>Actor</th><th>Entity</th>
+                <th>Operation</th><th>Outcome</th><th></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in _page.Items)
+            {
+                <tr>
+                    <td>@item.Sequence</td>
+                    <td>@item.OccurredAtUtc.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                    <td>@item.ActorId</td>
+                    <td>@item.EntityType</td>
+                    <td>@item.Operation</td>
+                    <td>@item.Outcome</td>
+                    <td>
+                        <MudButton Size="Size.Small"
+                                   OnClick="() => ToggleDetailAsync(item.Id)">
+                            @(_detail?.Event.Id == item.Id ? "Hide" : "Diff")
+                        </MudButton>
+                    </td>
+                </tr>
+                @if (_detail?.Event.Id == item.Id)
+                {
+                    <tr>
+                        <td colspan="7">
+                            @if (_detail.Diff.Count == 0)
+                            {
+                                <MudText Typo="Typo.body2">No field payload recorded.</MudText>
+                            }
+                            else
+                            {
+                                <MudSimpleTable Dense="true">
+                                    <thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead>
+                                    <tbody>
+                                    @foreach (var field in _detail.Diff)
+                                    {
+                                        <tr style="@(field.Changed ? "font-weight:600" : "")">
+                                            <td>@field.Field</td>
+                                            <td>@(field.Before ?? "—")</td>
+                                            <td>@(field.After ?? "—")</td>
+                                        </tr>
+                                    }
+                                    </tbody>
+                                </MudSimpleTable>
+                            }
+                            @if (_detail.Event.FailureReason is not null)
+                            {
+                                <MudText Typo="Typo.body2" Class="mt-2">
+                                    Failure: @_detail.Event.FailureReason
+                                </MudText>
+                            }
+                            <MudText Typo="Typo.caption">
+                                Correlation @_detail.Event.CorrelationId ·
+                                hash <code>@ShortHash(_detail.Event.RowHash)</code>
+                            </MudText>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </MudSimpleTable>
+        <MudStack Row="true" Spacing="2" Class="mt-3">
+            <MudButton Disabled="@(_pageNumber <= 1)"
+                       OnClick="() => ChangePageAsync(-1)">Previous</MudButton>
+            <MudText Typo="Typo.body2">Page @_pageNumber</MudText>
+            <MudButton Disabled="@(_page.Items.Count < PageSize)"
+                       OnClick="() => ChangePageAsync(1)">Next</MudButton>
+        </MudStack>
+    }
+}
+
+@code {
+    private const int PageSize = 50;
+
+    [SupplyParameterFromQuery] public string? EntityType { get; set; }
+    [SupplyParameterFromQuery] public string? EntityId { get; set; }
+
+    private string _actorId = "";
+    private string _entityType = "";
+    private string _entityId = "";
+    private string _operation = "";
+    private string _outcome = "";
+    private string _correlationId = "";
+    private DateTime? _from;
+    private DateTime? _to;
+    private int _pageNumber = 1;
+    private AuditPageDto? _page;
+    private AuditEventDetailDto? _detail;
+    private AuditIntegrityDto? _integrity;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Permissions.CanEditCatalog)
+        {
+            return;
+        }
+
+        _entityType = EntityType ?? "";
+        _entityId = EntityId ?? "";
+        try
+        {
+            _integrity = await Api.GetAsync<AuditIntegrityDto>(
+                "/api/catalog/audit/integrity", includeUnpublished: false);
+        }
+        catch (Exception ex) { _error = ex.Message; }
+
+        await SearchAsync();
+    }
+
+    private string FilterQuery()
+    {
+        var parts = new List<string>();
+        void Add(string name, string? value)
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                parts.Add($"{name}={Uri.EscapeDataString(value.Trim())}");
+            }
+        }
+
+        Add("actorId", _actorId);
+        Add("entityType", _entityType);
+        Add("entityId", _entityId);
+        Add("operation", _operation);
+        Add("outcome", _outcome);
+        Add("correlationId", _correlationId);
+        if (_from is { } from)
+        {
+            parts.Add($"from={Uri.EscapeDataString(new DateTimeOffset(from, TimeSpan.Zero).ToString("O"))}");
+        }
+
+        if (_to is { } to)
+        {
+            parts.Add($"to={Uri.EscapeDataString(new DateTimeOffset(to.AddDays(1), TimeSpan.Zero).ToString("O"))}");
+        }
+
+        return string.Join("&", parts);
+    }
+
+    private string ExportUrl(string format)
+    {
+        var filter = FilterQuery();
+        return $"/api/catalog/audit/export?format={format}" +
+               (filter.Length == 0 ? "" : $"&{filter}");
+    }
+
+    private async Task SearchAsync()
+    {
+        _pageNumber = 1;
+        await LoadAsync();
+    }
+
+    private async Task ChangePageAsync(int delta)
+    {
+        _pageNumber += delta;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _error = null;
+            _detail = null;
+            var filter = FilterQuery();
+            _page = await Api.GetAsync<AuditPageDto>(
+                $"/api/catalog/audit/events?page={_pageNumber}&pageSize={PageSize}" +
+                (filter.Length == 0 ? "" : $"&{filter}"),
+                includeUnpublished: false);
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task ToggleDetailAsync(Guid id)
+    {
+        if (_detail?.Event.Id == id)
+        {
+            _detail = null;
+            return;
+        }
+
+        try
+        {
+            _detail = await Api.GetAsync<AuditEventDetailDto>(
+                $"/api/catalog/audit/events/{id}", includeUnpublished: false);
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private static string ShortHash(string? hash) =>
+        hash is null ? "—" : hash.Length <= 12 ? hash : hash[..12] + "…";
+}

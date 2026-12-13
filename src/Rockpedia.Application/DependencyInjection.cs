@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Rockpedia.Application.Artists;
+using Rockpedia.Application.Auditing;
 using Rockpedia.Application.Community;
 using Rockpedia.Application.Dashboard;
 using Rockpedia.Application.Credits;
@@ -60,6 +61,8 @@ public static class DependencyInjection
         services.AddScoped<ImageCommandHandlers>();
         services.AddScoped<ImageQueryHandlers>();
         services.AddScoped<MergeCommandHandlers>();
+        services.AddScoped<AuditQueryHandlers>();
+        services.AddScoped<AccessQueryHandlers>();
         return services;
     }
 }

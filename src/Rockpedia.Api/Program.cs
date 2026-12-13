@@ -49,6 +49,14 @@ var app = builder.Build();
 
 app.UseForwardedHeaders();
 
+// Q10 access log: records API request metadata (never bodies or
+// credentials). Runs before the fail-closed guard so rejected
+// mutations are logged too; no-ops when the catalog is not registered.
+if (!string.IsNullOrWhiteSpace(catalogConnectionString))
+{
+    app.UseMiddleware<Rockpedia.Api.AccessLoggingMiddleware>();
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -101,6 +109,7 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
     app.MapDashboardEndpoints();
     app.MapCatalogImageEndpoints();
     app.MapCatalogMergeEndpoints();
+    app.MapAuditAccessEndpoints();
 }
 
 app.Run();

@@ -899,4 +899,132 @@ public sealed class CatalogEndpointTests
             "/api/catalog/merge/execute", body);
         Assert.Equal(HttpStatusCode.NotFound, execute.StatusCode);
     }
+
+    [Fact]
+    public async Task AuditExplorer_DevelopmentFlow_WithExportAndIntegrity()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("AuditTestAgent/1.0");
+
+        var create = await client.PostAsJsonAsync(
+            "/api/catalog/artists", new { name = "Black Sabbath" });
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        var artistId = (await create.Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("id").GetGuid();
+
+        // Explorer search + per-record history see the create event.
+        var events = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/catalog/audit/events?entityType=Artist&entityId={artistId}");
+        Assert.Equal(1, events.GetProperty("totalCount").GetInt32());
+        var eventId = events.GetProperty("items")[0].GetProperty("id").GetGuid();
+
+        var history = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/catalog/audit/history/Artist/{artistId}");
+        Assert.Equal(1, history.GetProperty("totalCount").GetInt32());
+
+        var detail = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/catalog/audit/events/{eventId}");
+        Assert.Equal(
+            "create",
+            detail.GetProperty("event").GetProperty("operation").GetString());
+        Assert.True(detail.GetProperty("diff").GetArrayLength() > 0);
+
+        var integrity = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/audit/integrity");
+        Assert.True(integrity.GetProperty("isValid").GetBoolean());
+        Assert.True(integrity.GetProperty("eventCount").GetInt64() >= 1);
+
+        // Export is filter-bound and itself audit-logged.
+        var export = await client.GetAsync(
+            "/api/catalog/audit/export?format=csv&entityType=Artist");
+        Assert.Equal(HttpStatusCode.OK, export.StatusCode);
+        var csv = await export.Content.ReadAsStringAsync();
+        Assert.Contains("sequence,occurred_at_utc", csv);
+        Assert.Contains("create", csv);
+
+        var exportEvents = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/audit/events?entityType=AuditExport");
+        Assert.Equal(1, exportEvents.GetProperty("totalCount").GetInt32());
+    }
+
+    [Fact]
+    public async Task AccessLog_DevelopmentFlow_StatisticsMaskingAndReveal()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(
+            "Mozilla/5.0 (X11; Linux x86_64) AuditTestBrowser/2.0");
+        client.DefaultRequestHeaders.Add("X-Forwarded-For", "198.51.100.23");
+
+        var create = await client.PostAsJsonAsync(
+            "/api/catalog/artists", new { name = "Deep Purple" });
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        var read = await client.GetAsync("/api/catalog/artists?page=1&pageSize=10");
+        Assert.Equal(HttpStatusCode.OK, read.StatusCode);
+
+        // The middleware recorded both API requests with route templates.
+        var logs = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/access/logs?pathContains=/api/catalog/artists");
+        Assert.True(logs.GetProperty("totalCount").GetInt32() >= 2);
+        var first = logs.GetProperty("items")[0];
+        Assert.Equal(
+            "/api/catalog/artists",
+            first.GetProperty("pathTemplate").GetString());
+        // User-Agent is masked in the raw explorer.
+        var masked = first.GetProperty("maskedUserAgent").GetString();
+        Assert.NotNull(masked);
+        Assert.DoesNotContain("AuditTestBrowser", masked);
+
+        var statistics = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/access/statistics");
+        Assert.True(statistics.GetProperty("totalRequests").GetInt32() >= 2);
+        Assert.True(statistics.GetProperty("topPaths").GetArrayLength() > 0);
+
+        // Reveal returns the full values and is audit-logged.
+        var logId = first.GetProperty("id").GetGuid();
+        var reveal = await client.PostAsync(
+            $"/api/catalog/access/logs/{logId}/reveal", content: null);
+        Assert.Equal(HttpStatusCode.OK, reveal.StatusCode);
+        var revealed = await reveal.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Contains(
+            "AuditTestBrowser",
+            revealed.GetProperty("userAgent").GetString());
+        Assert.Equal(
+            "198.51.100.23",
+            revealed.GetProperty("forwardedForRaw").GetString());
+
+        var revealEvents = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/audit/events?entityType=AccessLog&operation=reveal");
+        Assert.Equal(1, revealEvents.GetProperty("totalCount").GetInt32());
+    }
+
+    [Fact]
+    public async Task AuditAndAccess_InProduction_FailClosedWithNotFound()
+    {
+        await using var factory = new CatalogApiFactory("Production");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        foreach (var url in new[]
+        {
+            "/api/catalog/audit/events",
+            "/api/catalog/audit/integrity",
+            "/api/catalog/audit/export?format=csv",
+            $"/api/catalog/audit/history/Artist/{Guid.CreateVersion7()}",
+            "/api/catalog/access/statistics",
+            "/api/catalog/access/logs",
+        })
+        {
+            var response = await client.GetAsync(url);
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        var reveal = await client.PostAsync(
+            $"/api/catalog/access/logs/{Guid.CreateVersion7()}/reveal",
+            content: null);
+        Assert.Equal(HttpStatusCode.NotFound, reveal.StatusCode);
+    }
 }

@@ -226,3 +226,51 @@ public sealed record MergeResultDto(
     string EntityType, Guid SurvivorId, string SurvivorName,
     Guid LoserId, string LoserName, List<MergeRelationCountDto> Relations,
     List<string> Conflicts, DateTimeOffset MergedAt);
+
+public sealed record AuditEventDto(
+    Guid Id, long Sequence, DateTimeOffset OccurredAtUtc, string ActorType,
+    string ActorId, Guid CorrelationId, string EntityType, Guid EntityId,
+    string Operation, string Outcome, string? FailureReason,
+    string PreviousHash, string RowHash);
+
+public sealed record AuditDiffFieldDto(
+    string Field, string? Before, string? After, bool Changed);
+
+public sealed record AuditEventDetailDto(
+    AuditEventDto Event, string? BeforeJson, string? AfterJson,
+    List<AuditDiffFieldDto> Diff);
+
+public sealed record AuditPageDto(
+    List<AuditEventDto> Items, int TotalCount, int Page, int PageSize);
+
+public sealed record AuditIntegrityDto(
+    bool IsValid, long EventCount, long? FirstSequence, long? LastSequence,
+    string? CheckpointHash, long? FirstBrokenSequence, string? Problem,
+    DateTimeOffset VerifiedAtUtc);
+
+public sealed record AccessLogDto(
+    Guid Id, DateTimeOffset OccurredAtUtc, string Method, string PathTemplate,
+    int StatusCode, long DurationMilliseconds, string? ActorType,
+    string? ActorId, string? MaskedIp, string? MaskedUserAgent,
+    Guid? CorrelationId);
+
+public sealed record AccessLogPageDto(
+    List<AccessLogDto> Items, int TotalCount, int Page, int PageSize);
+
+public sealed record AccessLogRevealDto(
+    Guid Id, string? ResolvedIp, string? ForwardedForRaw, string? UserAgent,
+    string? Referer);
+
+public sealed record AccessDayDto(DateOnly Day, int Requests, int Errors);
+
+public sealed record AccessPathDto(
+    string PathTemplate, int Requests, int Errors,
+    double AverageDurationMilliseconds);
+
+public sealed record AccessStatusDto(int StatusCode, int Requests);
+
+public sealed record AccessStatisticsDto(
+    DateTimeOffset FromUtc, DateTimeOffset ToUtc, int TotalRequests,
+    int ErrorRequests, int ServerErrorRequests, double ErrorRatePercent,
+    double AverageDurationMilliseconds, List<AccessDayDto> ByDay,
+    List<AccessPathDto> TopPaths, List<AccessStatusDto> ByStatus);

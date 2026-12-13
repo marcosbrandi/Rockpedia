@@ -703,4 +703,22 @@ public sealed class CatalogEndpointTests
         var publicSources = await client.GetAsync("/api/catalog/sources");
         Assert.Equal(HttpStatusCode.OK, publicSources.StatusCode);
     }
+
+    [Fact]
+    public async Task Dashboard_PublicRead_ReturnsPublishedTotalsOnly()
+    {
+        await using var factory = new CatalogApiFactory("Production");
+        await factory.EnsureCatalogCreatedAsync();
+        await factory.SeedDraftArtistAsync("Draft Artist");
+        var client = factory.CreateClient();
+
+        var dashboard = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/dashboard?limit=10");
+        Assert.Equal(
+            0, dashboard.GetProperty("totals").GetProperty("artists").GetInt32());
+        Assert.Equal(
+            1, dashboard.GetProperty("effectiveMinVotes").GetInt32());
+        Assert.Equal(
+            21, dashboard.GetProperty("ratingDistribution").GetArrayLength());
+    }
 }

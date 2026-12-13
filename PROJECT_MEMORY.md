@@ -2391,3 +2391,48 @@ Outside: evidence for other fact kinds (aliases, genres, releases,
 tracks), source merging/deduplication, obligation rules (evidence stays
 optional), reports. Branch-local until CI is green on the exact head
 and the owner approves merge. No identity/OIDC contract is affected.
+
+## Dashboard aggregation implemented locally (2026-12-13, branch feat/dashboard)
+
+Step 3.4 dashboard (owner-approved 2026-12-12; owner authorized
+implementation 2026-12-13) built locally on `feat/dashboard` over
+master `f42e2a4`; branch-local, not pushed, no PR/CI yet.
+
+- Public `GET /api/catalog/dashboard` aggregates Published-only
+  indicators server-side: catalog totals (Artists, People, Titles,
+  Songs, Releases, Recordings), Titles by type, community totals
+  (current ratings, visible comments, distinct collectors), rating
+  distribution over the 0-10 half-point scale, Top Titles/Artists/
+  Songs by arithmetic average with the approved tie-break (average,
+  VoteCount, name, id), most-collected Titles above the 5-collector
+  privacy minimum, most-commented records, latest published Titles,
+  Titles by original-release decade (unknown years counted apart),
+  and top Genres by distinct Published Title count with subgenres
+  included in parents by default.
+- Minimum votes: explicit `minVotes` wins; otherwise the approved
+  2026-12-06 tier table applies from registered-user and global-vote
+  counts. Settings UI/preview for tiers remains future work.
+- Choices where the docs were silent or superseded: ratings are
+  canonical by Title (2026-12-12), so the Song metric pools ratings
+  of Published, rating-eligible Titles containing the Song via
+  TitleSong (one vote per containing Title) and there is no separate
+  Song rating distribution; the genre filter dimension applies to
+  Title tags for Titles/Artists and to direct SongGenre for Songs;
+  decade/year, TitleType and Artist dimensions apply through the
+  pooled Titles for Artists/Songs; search matches the ranked record
+  name. Exact registered-user counts stay out of the public payload.
+- Home page is the dashboard: population-labelled cards/sections,
+  ranked-list filters (search, genre, TitleType, decade, minimum
+  votes) and expanded sections (10 to 25 rows) in the URL query
+  string, drill-down links to lists/details. Aggregation runs in the
+  Application handler over an untracked snapshot from Infrastructure;
+  the snapshot boundary allows database-side GROUP BY later without
+  changing the API. No custom JavaScript.
+- Live refresh via PostgreSQL triggers/SignalR remains the deferred
+  later phase: no triggers, outbox or hubs were created. Persisted
+  dashboard preferences for authenticated users also remain future
+  work (no login yet); Visitors keep URL state.
+- Validation: full solution builds locally with the .NET 11 SDK
+  (0 errors); a console harness exercised the aggregation (PASS).
+  The vstest testhost still does not connect in this environment, so
+  the new Application/API tests run in CI.

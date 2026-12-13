@@ -157,3 +157,47 @@ public sealed record EvidenceDto(Guid Id, Guid SourceId, string SourceTitle,
     string? SourceUrl, bool SourceIsActive, string TargetType, Guid TargetId,
     string? Note, string? Locator, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+
+public sealed record DashboardTotalsDto(int Artists, int People, int Titles,
+    int Songs, int Releases, int Recordings);
+
+public sealed record TitlesByTypeDto(Guid TitleTypeId, string Code, string Name,
+    int Count);
+
+public sealed record CommunityTotalsDto(int Ratings, int VisibleComments,
+    int Collectors);
+
+public sealed record RatingDistributionDto(decimal Score, int Count);
+
+public sealed record DashboardRankedDto(Guid Id, string Name, Guid? ArtistId,
+    string? ArtistName, decimal AverageScore, int VoteCount);
+
+public sealed record MostCollectedDto(Guid TitleId, string TitleName,
+    Guid ArtistId, string ArtistName, int CollectorCount);
+
+public sealed record MostCommentedDto(string TargetType, Guid TargetId,
+    string Name, int CommentCount);
+
+public sealed record LatestAdditionDto(Guid TitleId, string TitleName,
+    Guid ArtistId, string ArtistName, DateTimeOffset? PublishedAt);
+
+public sealed record TitlesByDecadeDto(int Decade, int Count);
+
+public sealed record TopGenreDto(Guid GenreId, string Name, string Slug,
+    Guid? ParentGenreId, int TitleCount);
+
+public sealed record DashboardDto(
+    DashboardTotalsDto Totals,
+    List<TitlesByTypeDto> TitlesByType,
+    CommunityTotalsDto Community,
+    List<RatingDistributionDto> RatingDistribution,
+    List<DashboardRankedDto> TopTitles,
+    List<DashboardRankedDto> TopArtists,
+    List<DashboardRankedDto> TopSongs,
+    List<MostCollectedDto> MostCollected,
+    List<MostCommentedDto> MostCommented,
+    List<LatestAdditionDto> LatestAdditions,
+    List<TitlesByDecadeDto> TitlesByDecade,
+    int TitlesWithUnknownYear,
+    List<TopGenreDto> TopGenres,
+    int EffectiveMinVotes);

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Rockpedia.Application.Images;
 using Rockpedia.Domain.Catalog;
 
@@ -73,7 +74,7 @@ public static class CatalogImageEndpoints
 
         images.MapPost("/{ownerType}/{ownerId:guid}", async (
             string ownerType, Guid ownerId, IFormFile file,
-            string? creditNote, ImageCommandHandlers handlers,
+            [FromForm] string? creditNote, ImageCommandHandlers handlers,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
         {

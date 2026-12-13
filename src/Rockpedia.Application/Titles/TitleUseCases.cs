@@ -13,13 +13,15 @@ public sealed record TitleResult(
     PartialDateResult? OriginalReleaseDate, string? Description,
     string Status, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
-    DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt)
+    DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt,
+    Guid? MergedIntoId = null)
 {
     public static TitleResult From(Title title) => new(
         title.Id, title.ArtistId, title.TitleTypeId, title.Name,
         PartialDateResult.From(title.OriginalReleaseDate), title.Description,
         title.Status.ToStorageValue(), title.IsDeleted,
-        title.CreatedAt, title.UpdatedAt, title.FirstPublishedAt, title.PublishedAt);
+        title.CreatedAt, title.UpdatedAt, title.FirstPublishedAt, title.PublishedAt,
+        title.MergedIntoId);
 }
 
 public sealed record CreateTitleCommand(
@@ -264,8 +266,34 @@ public sealed class TitleQueryHandlers(ITitleStore titleStore, IGenreStore? genr
         GetTitleQuery query, CancellationToken cancellationToken)
     {
         var title = await titleStore.FindByIdAsync(
-            query.TitleId, includeDeleted: false, cancellationToken);
-        if (title is null ||
+            query.TitleId, includeDeleted: true, cancellationToken);
+        if (title is null)
+        {
+            return UseCaseResult<TitleResult>.NotFound("Title not found.");
+        }
+
+        if (title.MergedIntoId is not null)
+        {
+            var redirect = await CatalogUseCaseSupport.ResolveMergeRedirectAsync(
+                title,
+                candidate => candidate.MergedIntoId,
+                id => titleStore.FindByIdAsync(id, includeDeleted: true, cancellationToken),
+                cancellationToken);
+            if (redirect is null || redirect.Value.Survivor.IsDeleted ||
+                (query.Actor?.IsAdmin != true &&
+                 redirect.Value.Survivor.Status != CatalogStatus.Published))
+            {
+                return UseCaseResult<TitleResult>.NotFound("Title not found.");
+            }
+
+            return UseCaseResult<TitleResult>.Success(
+                TitleResult.From(title) with
+                {
+                    MergedIntoId = redirect.Value.SurvivorId,
+                });
+        }
+
+        if (title.IsDeleted ||
             (query.Actor?.IsAdmin != true && title.Status != CatalogStatus.Published))
         {
             return UseCaseResult<TitleResult>.NotFound("Title not found.");

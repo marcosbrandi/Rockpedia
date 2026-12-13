@@ -82,6 +82,18 @@ internal sealed class PersonConfiguration : IEntityTypeConfiguration<Person>
             .IsUnique()
             .HasFilter("artist_id IS NOT NULL AND NOT is_deleted")
             .HasDatabaseName("ux_persons_artist_id");
+
+        // P1-C record merge: merged_into_id self-FK with redirect.
+        builder.Property(person => person.MergedIntoId).HasColumnName("merged_into_id");
+        builder.HasOne<Person>()
+            .WithMany()
+            .HasForeignKey(person => person.MergedIntoId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(person => person.MergedIntoId)
+            .HasDatabaseName("ix_persons_merged_into_id");
+        builder.ToTable(table => table.HasCheckConstraint(
+            "ck_persons_merged_into_not_self",
+            "merged_into_id IS NULL OR merged_into_id <> id"));
     }
 }
 

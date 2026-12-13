@@ -67,10 +67,16 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasMaxLength(5000)
                         .HasColumnType("character varying(5000)")
                         .HasColumnName("biography");
+                    b.Property<System.Guid?>("MergedIntoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("merged_into_id");
                     b.HasKey("Id");
+                    b.HasIndex("MergedIntoId")
+                        .HasDatabaseName("ix_artists_merged_into_id");
                     b.ToTable("artists", t =>
                         {
                             t.HasCheckConstraint("ck_artists_status", "status IN ('draft', 'published', 'archived')");
+                            t.HasCheckConstraint("ck_artists_merged_into_not_self", "merged_into_id IS NULL OR merged_into_id <> id");
                             t.HasCheckConstraint("ck_artists_origin_country_code", "origin_country_code IS NULL OR origin_country_code ~ '^[A-Z]{2}$'");
                             t.HasCheckConstraint("ck_artists_formed_date", "(formed_date IS NULL AND formed_date_precision IS NULL) OR (formed_date ~ '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$' AND formed_date_precision IN ('exact', 'circa', 'before', 'after', 'on_or_before', 'on_or_after'))");
                             t.HasCheckConstraint("ck_artists_ended_date", "(ended_date IS NULL AND ended_date_precision IS NULL) OR (ended_date ~ '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$' AND ended_date_precision IN ('exact', 'circa', 'before', 'after', 'on_or_before', 'on_or_after'))");
@@ -344,10 +350,16 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasMaxLength(5000)
                         .HasColumnType("character varying(5000)")
                         .HasColumnName("description");
+                    b.Property<System.Guid?>("MergedIntoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("merged_into_id");
                     b.HasKey("Id");
+                    b.HasIndex("MergedIntoId")
+                        .HasDatabaseName("ix_songs_merged_into_id");
                     b.ToTable("songs", t =>
                         {
                             t.HasCheckConstraint("ck_songs_status", "status IN ('draft', 'published', 'archived')");
+                            t.HasCheckConstraint("ck_songs_merged_into_not_self", "merged_into_id IS NULL OR merged_into_id <> id");
                         });
                 });
 
@@ -399,7 +411,12 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasMaxLength(5000)
                         .HasColumnType("character varying(5000)")
                         .HasColumnName("description");
+                    b.Property<System.Guid?>("MergedIntoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("merged_into_id");
                     b.HasKey("Id");
+                    b.HasIndex("MergedIntoId")
+                        .HasDatabaseName("ix_titles_merged_into_id");
                     b.HasIndex("ArtistId")
                         .HasDatabaseName("ix_titles_artist_id");
                     b.HasIndex("TitleTypeId")
@@ -407,6 +424,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.ToTable("titles", t =>
                         {
                             t.HasCheckConstraint("ck_titles_status", "status IN ('draft', 'published', 'archived')");
+                            t.HasCheckConstraint("ck_titles_merged_into_not_self", "merged_into_id IS NULL OR merged_into_id <> id");
                             t.HasCheckConstraint("ck_titles_original_release_date", "(original_release_date IS NULL AND original_release_date_precision IS NULL) OR (original_release_date ~ '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$' AND original_release_date_precision IN ('exact', 'circa', 'before', 'after', 'on_or_before', 'on_or_after'))");
                         });
                     b.OwnsOne("Rockpedia.Domain.Common.PartialDate", "OriginalReleaseDate", b1 =>
@@ -716,7 +734,12 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasMaxLength(5000)
                         .HasColumnType("character varying(5000)")
                         .HasColumnName("biography");
+                    b.Property<System.Guid?>("MergedIntoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("merged_into_id");
                     b.HasKey("Id");
+                    b.HasIndex("MergedIntoId")
+                        .HasDatabaseName("ix_persons_merged_into_id");
                     b.HasIndex("ArtistId")
                         .IsUnique()
                         .HasDatabaseName("ux_persons_artist_id")
@@ -724,6 +747,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.ToTable("persons", t =>
                         {
                             t.HasCheckConstraint("ck_persons_status", "status IN ('draft', 'published', 'archived')");
+                            t.HasCheckConstraint("ck_persons_merged_into_not_self", "merged_into_id IS NULL OR merged_into_id <> id");
                             t.HasCheckConstraint("ck_persons_birth_date", "(birth_date IS NULL AND birth_date_precision IS NULL) OR (birth_date ~ '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$' AND birth_date_precision IN ('exact', 'circa', 'before', 'after', 'on_or_before', 'on_or_after'))");
                             t.HasCheckConstraint("ck_persons_death_date", "(death_date IS NULL AND death_date_precision IS NULL) OR (death_date ~ '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$' AND death_date_precision IN ('exact', 'circa', 'before', 'after', 'on_or_before', 'on_or_after'))");
                             t.HasCheckConstraint("ck_persons_birth_name_length", "char_length(birth_name) BETWEEN 1 AND 200");
@@ -4965,6 +4989,38 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.HasOne("Rockpedia.Domain.Catalog.Title", null)
                         .WithMany()
                         .HasForeignKey("TitleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.Artist", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Artist", null)
+                        .WithMany()
+                        .HasForeignKey("MergedIntoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.Person", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Person", null)
+                        .WithMany()
+                        .HasForeignKey("MergedIntoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.Song", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Song", null)
+                        .WithMany()
+                        .HasForeignKey("MergedIntoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.Title", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Title", null)
+                        .WithMany()
+                        .HasForeignKey("MergedIntoId")
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 #pragma warning restore 612, 618

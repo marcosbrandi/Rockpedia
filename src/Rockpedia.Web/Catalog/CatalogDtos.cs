@@ -13,7 +13,8 @@ public sealed record ArtistDto(Guid Id, string Name, string? OriginCountryCode,
     string? OriginCity, PartialDateDto? FormedDate, PartialDateDto? EndedDate,
     string? Biography, bool HasChronologyWarning, string Status, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
-    DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt);
+    DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt,
+    Guid? MergedIntoId = null);
 
 public sealed record LineUpDto(Guid Id, Guid ArtistId, string Name, string? Differentiator,
     string DisplayName, PartialDateDto? StartDate, PartialDateDto? EndDate,
@@ -29,7 +30,8 @@ public sealed record LineUpMemberDto(Guid Id, Guid LineUpId, Guid PersonId, stri
 public sealed record TitleDto(Guid Id, Guid ArtistId, Guid TitleTypeId, string Name,
     PartialDateDto? OriginalReleaseDate, string? Description, string Status,
     bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
-    DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt);
+    DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt,
+    Guid? MergedIntoId = null);
 
 public sealed record TitleSongDto(Guid Id, Guid TitleId, Guid SongId, int DefaultPosition,
     bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
@@ -41,14 +43,16 @@ public sealed record TitleTypeDto(Guid Id, string Code, string Name, bool IsActi
 public sealed record SongDto(Guid Id, string Name, string? Description,
     string Status, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
-    DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt);
+    DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt,
+    Guid? MergedIntoId = null);
 
 public sealed record PersonDto(Guid Id, string BirthName, Guid? ArtistId,
     PartialDateDto? BirthDate, string? BirthPlace, PartialDateDto? DeathDate,
     string? DeathPlace, string? Biography, bool HasChronologyWarning,
     string Status,
     bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
-    DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt);
+    DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt,
+    Guid? MergedIntoId = null);
 
 public sealed record AliasDto(Guid Id, Guid OwnerId, string Alias, string AliasType,
     PartialDateDto? ValidFrom, PartialDateDto? ValidTo, string? Note, int? DisplayOrder,
@@ -207,3 +211,18 @@ public sealed record CatalogImageDto(Guid Id, string OwnerType, Guid OwnerId,
     string? CreditNote, string UploadedBy, DateTimeOffset UploadedAt,
     string ETag, string ContentUrl, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+
+
+public sealed record MergeRelationCountDto(
+    string Relation, int Repointed, int Deduplicated);
+
+public sealed record MergePreviewDto(
+    string EntityType, Guid SurvivorId, string SurvivorName,
+    string SurvivorStatus, Guid LoserId, string LoserName, string LoserStatus,
+    bool CanMerge, List<MergeRelationCountDto> Relations,
+    List<string> Conflicts, List<string> Blockers);
+
+public sealed record MergeResultDto(
+    string EntityType, Guid SurvivorId, string SurvivorName,
+    Guid LoserId, string LoserName, List<MergeRelationCountDto> Relations,
+    List<string> Conflicts, DateTimeOffset MergedAt);

@@ -9,12 +9,14 @@ namespace Rockpedia.Application.Songs;
 public sealed record SongResult(
     Guid Id, string Name, string? Description, string Status, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
-    DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt)
+    DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt,
+    Guid? MergedIntoId = null)
 {
     public static SongResult From(Song song) => new(
         song.Id, song.Name, song.Description,
         song.Status.ToStorageValue(), song.IsDeleted,
-        song.CreatedAt, song.UpdatedAt, song.FirstPublishedAt, song.PublishedAt);
+        song.CreatedAt, song.UpdatedAt, song.FirstPublishedAt, song.PublishedAt,
+        song.MergedIntoId);
 }
 
 public sealed record CreateSongCommand(
@@ -176,8 +178,34 @@ public sealed class SongQueryHandlers(ISongStore songStore, IGenreStore? genreSt
         GetSongQuery query, CancellationToken cancellationToken)
     {
         var song = await songStore.FindByIdAsync(
-            query.SongId, includeDeleted: false, cancellationToken);
-        if (song is null ||
+            query.SongId, includeDeleted: true, cancellationToken);
+        if (song is null)
+        {
+            return UseCaseResult<SongResult>.NotFound("Song not found.");
+        }
+
+        if (song.MergedIntoId is not null)
+        {
+            var redirect = await CatalogUseCaseSupport.ResolveMergeRedirectAsync(
+                song,
+                candidate => candidate.MergedIntoId,
+                id => songStore.FindByIdAsync(id, includeDeleted: true, cancellationToken),
+                cancellationToken);
+            if (redirect is null || redirect.Value.Survivor.IsDeleted ||
+                (query.Actor?.IsAdmin != true &&
+                 redirect.Value.Survivor.Status != CatalogStatus.Published))
+            {
+                return UseCaseResult<SongResult>.NotFound("Song not found.");
+            }
+
+            return UseCaseResult<SongResult>.Success(
+                SongResult.From(song) with
+                {
+                    MergedIntoId = redirect.Value.SurvivorId,
+                });
+        }
+
+        if (song.IsDeleted ||
             (query.Actor?.IsAdmin != true && song.Status != CatalogStatus.Published))
         {
             return UseCaseResult<SongResult>.NotFound("Song not found.");

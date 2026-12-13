@@ -46,6 +46,10 @@
                       Lines="5" />
         <MudButton Variant="Variant.Filled" Color="Color.Primary"
                    OnClick="SaveDetailsAsync">Save descriptive fields</MudButton>
+        <MergeDialog @key="@($"merge-{_selected.Id}")" EntityType="song"
+                     Label="song" SurvivorId="@_selected.Id"
+                     SurvivorName="@_selected.Name"
+                     SearchUrl="/api/catalog/songs" OnMerged="LoadAsync" />
         <CreditsEditor CollectionUrl="@($"/api/catalog/songs/{_selected.Id}/credits")"
                        ItemBaseUrl="/api/catalog/song-credits" RoleContext="song_credit" />
         <GenreAssignmentEditor CollectionUrl="@($"/api/catalog/songs/{_selected.Id}/genres")"

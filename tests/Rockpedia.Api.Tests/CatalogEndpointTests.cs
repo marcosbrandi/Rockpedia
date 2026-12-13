@@ -823,4 +823,80 @@ public sealed class CatalogEndpointTests
             productionForm);
         Assert.Equal(HttpStatusCode.NotFound, closed.StatusCode);
     }
+
+    [Fact]
+    public async Task Merge_PreviewExecuteAndRedirect_InDevelopment()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        async Task<Guid> CreatePublishedArtistAsync(string name)
+        {
+            var create = await client.PostAsJsonAsync(
+                "/api/catalog/artists", new { name });
+            Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+            var id = (await create.Content.ReadFromJsonAsync<JsonElement>())
+                .GetProperty("id").GetGuid();
+            var publish = await client.PostAsync(
+                $"/api/catalog/artists/{id}/publish", content: null);
+            Assert.Equal(HttpStatusCode.OK, publish.StatusCode);
+            return id;
+        }
+
+        var survivorId = await CreatePublishedArtistAsync("The Band");
+        var loserId = await CreatePublishedArtistAsync("The Band (duplicate)");
+
+        var preview = await client.PostAsJsonAsync(
+            "/api/catalog/merge/preview",
+            new { entityType = "artist", survivorId, loserId });
+        Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
+        var previewBody = await preview.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(previewBody.GetProperty("canMerge").GetBoolean());
+
+        var execute = await client.PostAsJsonAsync(
+            "/api/catalog/merge/execute",
+            new { entityType = "artist", survivorId, loserId });
+        Assert.Equal(HttpStatusCode.OK, execute.StatusCode);
+
+        // The old id redirects via mergedIntoId in the detail payload.
+        var redirect = await client.GetAsync($"/api/catalog/artists/{loserId}");
+        Assert.Equal(HttpStatusCode.OK, redirect.StatusCode);
+        var redirectBody = await redirect.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(
+            survivorId, redirectBody.GetProperty("mergedIntoId").GetGuid());
+        Assert.True(redirectBody.GetProperty("isDeleted").GetBoolean());
+
+        // Search no longer lists the merged duplicate.
+        var search = await client.GetAsync(
+            "/api/catalog/artists?searchTerm=The%20Band&page=1&pageSize=20");
+        var searchBody = await search.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(1, searchBody.GetProperty("totalCount").GetInt32());
+
+        // A merged record cannot be restored.
+        var restore = await client.PostAsync(
+            $"/api/catalog/artists/{loserId}/restore", content: null);
+        Assert.NotEqual(HttpStatusCode.OK, restore.StatusCode);
+    }
+
+    [Fact]
+    public async Task Merge_InProduction_FailsClosedWithNotFound()
+    {
+        await using var factory = new CatalogApiFactory("Production");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+        var body = new
+        {
+            entityType = "artist",
+            survivorId = Guid.CreateVersion7(),
+            loserId = Guid.CreateVersion7(),
+        };
+
+        var preview = await client.PostAsJsonAsync(
+            "/api/catalog/merge/preview", body);
+        Assert.Equal(HttpStatusCode.NotFound, preview.StatusCode);
+        var execute = await client.PostAsJsonAsync(
+            "/api/catalog/merge/execute", body);
+        Assert.Equal(HttpStatusCode.NotFound, execute.StatusCode);
+    }
 }

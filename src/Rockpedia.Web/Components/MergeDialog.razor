@@ -1,0 +1,119 @@
+@inject CatalogApiClient Api
+
+@* Record merge (P1-C): the selected record is the survivor; pick the
+   duplicate loser, preview every repoint/deduplication, conflict and
+   blocker, then confirm. Rendered only inside admin-mode editor panels. *@
+<MudText Typo="Typo.h6" Class="mt-6">Merge duplicate @Label into this record</MudText>
+<MudText Typo="Typo.body2">
+    This record (@SurvivorName) is kept unchanged; the duplicate is
+    soft-deleted and its id redirects here. Merging is not automatically
+    reversible.
+</MudText>
+<EntityPicker Label="@($"Duplicate {Label}")" SearchUrl="@SearchUrl"
+              @bind-Value="_loserId" />
+<MudStack Row="true" Spacing="2" Class="mt-2">
+    <MudButton Variant="Variant.Outlined" OnClick="PreviewAsync"
+               Disabled="@(_loserId is null || _loserId == SurvivorId)">
+        Preview merge
+    </MudButton>
+    @if (_preview is not null && _preview.CanMerge)
+    {
+        <MudButton Variant="Variant.Filled" Color="Color.Error"
+                   OnClick="ExecuteAsync">
+            Merge '@_preview.LoserName' into '@_preview.SurvivorName'
+        </MudButton>
+    }
+</MudStack>
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Dense="true" Class="mt-2">@_error</MudAlert>
+}
+@if (_done is not null)
+{
+    <MudAlert Severity="Severity.Success" Dense="true" Class="mt-2">@_done</MudAlert>
+}
+@if (_preview is not null)
+{
+    <MudPaper Class="pa-3 mt-2" Elevation="1">
+        <MudText Typo="Typo.subtitle1">
+            Preview: '@_preview.LoserName' (@_preview.LoserStatus) into
+            '@_preview.SurvivorName' (@_preview.SurvivorStatus)
+        </MudText>
+        <MudSimpleTable Dense="true">
+            <thead><tr><th>Relation</th><th>Repointed</th><th>Deduplicated</th></tr></thead>
+            <tbody>
+            @foreach (var relation in _preview.Relations)
+            {
+                <tr>
+                    <td>@relation.Relation</td>
+                    <td>@relation.Repointed</td>
+                    <td>@relation.Deduplicated</td>
+                </tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+        @foreach (var conflict in _preview.Conflicts)
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-2">
+                @conflict
+            </MudAlert>
+        }
+        @foreach (var blocker in _preview.Blockers)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mt-2">
+                Blocked: @blocker
+            </MudAlert>
+        }
+    </MudPaper>
+}
+
+@code {
+    [Parameter, EditorRequired] public string EntityType { get; set; } = "";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public Guid SurvivorId { get; set; }
+    [Parameter, EditorRequired] public string SurvivorName { get; set; } = "";
+    [Parameter, EditorRequired] public string SearchUrl { get; set; } = "";
+    [Parameter] public EventCallback OnMerged { get; set; }
+
+    private Guid? _loserId;
+    private MergePreviewDto? _preview;
+    private string? _error;
+    private string? _done;
+
+    private object RequestBody() => new
+    {
+        entityType = EntityType,
+        survivorId = SurvivorId,
+        loserId = _loserId!.Value,
+    };
+
+    private async Task PreviewAsync()
+    {
+        _error = null;
+        _done = null;
+        _preview = null;
+        try
+        {
+            _preview = await Api.PostAsync<MergePreviewDto>(
+                "/api/catalog/merge/preview", RequestBody());
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task ExecuteAsync()
+    {
+        _error = null;
+        try
+        {
+            var result = await Api.PostAsync<MergeResultDto>(
+                "/api/catalog/merge/execute", RequestBody());
+            _done = result is null
+                ? "Merge completed."
+                : $"'{result.LoserName}' merged into '{result.SurvivorName}'.";
+            _preview = null;
+            _loserId = null;
+            await OnMerged.InvokeAsync();
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

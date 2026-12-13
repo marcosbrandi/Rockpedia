@@ -42,6 +42,11 @@
                               Label="Person" OnChanged="LoadAsync" />
         </MudStack>
 
+        <MergeDialog @key="@($"merge-{_selected.Id}")" EntityType="person"
+                     Label="person" SurvivorId="@_selected.Id"
+                     SurvivorName="@_selected.BirthName"
+                     SearchUrl="/api/catalog/persons" OnMerged="LoadAsync" />
+
         <PrimaryImageEditor @key="_selected.Id" OwnerType="person"
                             OwnerId="@_selected.Id" Label="Person photo" />
 

@@ -95,8 +95,18 @@ public abstract class CatalogEntity
         UpdatedAt = now;
     }
 
+    /// <summary>True when this record was merged into a survivor (P1-C);
+    /// only Artist, Person, Title and Song can be merged in V1.</summary>
+    public virtual bool IsMerged => false;
+
     public void Restore(DateTimeOffset now)
     {
+        if (IsMerged)
+        {
+            throw new DomainException(
+                "A merged record cannot be restored; the survivor is canonical.");
+        }
+
         if (!IsDeleted)
         {
             throw new DomainException("The record is not soft-deleted.");

@@ -360,6 +360,8 @@ public abstract class GenreAssignmentBase
 
     public DateTimeOffset UpdatedAt { get; private set; }
 
+    protected void Touch(DateTimeOffset now) => UpdatedAt = now;
+
     public void SoftDelete(DateTimeOffset now)
     {
         if (IsDeleted)
@@ -398,6 +400,13 @@ public sealed class TitleGenre : GenreAssignmentBase
 
     public Guid TitleId { get; private set; }
 
+    /// <summary>Record merge repointing.</summary>
+    public void RepointTitle(Guid titleId, DateTimeOffset now)
+    {
+        TitleId = Guard.RequiredId(titleId, "Title id");
+        Touch(now);
+    }
+
     public static TitleGenre Create(Guid titleId, Guid genreId, DateTimeOffset now) =>
         new(Guard.RequiredId(titleId, "Title id"), genreId, now);
 }
@@ -416,6 +425,13 @@ public sealed class SongGenre : GenreAssignmentBase
     }
 
     public Guid SongId { get; private set; }
+
+    /// <summary>Record merge repointing.</summary>
+    public void RepointSong(Guid songId, DateTimeOffset now)
+    {
+        SongId = Guard.RequiredId(songId, "Song id");
+        Touch(now);
+    }
 
     public static SongGenre Create(Guid songId, Guid genreId, DateTimeOffset now) =>
         new(Guard.RequiredId(songId, "Song id"), genreId, now);

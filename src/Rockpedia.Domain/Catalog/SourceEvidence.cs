@@ -337,6 +337,19 @@ public sealed class Evidence
         LineUpMemberId ?? TitleCreditId ?? SongCreditId ??
         RecordingCreditId ?? PersonActivityPeriodId ?? Guid.Empty;
 
+    /// <summary>Record merge: when the cited fact is deduplicated into a
+    /// surviving fact of the same kind, the citation follows it.</summary>
+    public void RepointTarget(Guid targetId, DateTimeOffset now)
+    {
+        Guard.RequiredId(targetId, "Evidence target id");
+        if (LineUpMemberId is not null) { LineUpMemberId = targetId; }
+        else if (TitleCreditId is not null) { TitleCreditId = targetId; }
+        else if (SongCreditId is not null) { SongCreditId = targetId; }
+        else if (RecordingCreditId is not null) { RecordingCreditId = targetId; }
+        else { PersonActivityPeriodId = targetId; }
+        UpdatedAt = now;
+    }
+
     public static Evidence Create(
         Guid sourceId,
         EvidenceTargetType targetType,

@@ -6,6 +6,7 @@ using Rockpedia.Application.Credits;
 using Rockpedia.Application.Genres;
 using Rockpedia.Application.Images;
 using Rockpedia.Application.LineUps;
+using Rockpedia.Application.Merge;
 using Rockpedia.Application.Persons;
 using Rockpedia.Application.Releases;
 using Rockpedia.Application.Roles;
@@ -58,6 +59,7 @@ public static class DependencyInjection
         services.AddScoped<DashboardQueryHandlers>();
         services.AddScoped<ImageCommandHandlers>();
         services.AddScoped<ImageQueryHandlers>();
+        services.AddScoped<MergeCommandHandlers>();
         return services;
     }
 }

@@ -100,6 +100,7 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
     app.MapCatalogSourceEndpoints();
     app.MapDashboardEndpoints();
     app.MapCatalogImageEndpoints();
+    app.MapCatalogMergeEndpoints();
 }
 
 app.Run();

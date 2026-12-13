@@ -45,6 +45,11 @@
         <PrimaryImageEditor @key="_selected.Id" OwnerType="artist"
                             OwnerId="@_selected.Id" Label="Artist photo" />
 
+        <MergeDialog @key="@($"merge-{_selected.Id}")" EntityType="artist"
+                     Label="artist" SurvivorId="@_selected.Id"
+                     SurvivorName="@_selected.Name"
+                     SearchUrl="/api/catalog/artists" OnMerged="LoadAsync" />
+
         <MudText Typo="Typo.h6" Class="mt-6">Descriptive fields</MudText>
         @if (_selected.HasChronologyWarning)
         {

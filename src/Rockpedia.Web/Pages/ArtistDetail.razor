@@ -1,5 +1,6 @@
 @page "/artists/{Id:guid}"
 @inject CatalogApiClient Api
+@inject NavigationManager Navigation
 
 @if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
 else if (_artist is null) { <MudProgressCircular Indeterminate="true" /> }
@@ -93,6 +94,12 @@ else
         try
         {
             _artist = await Api.GetAsync<ArtistDto>($"/api/catalog/artists/{Id}");
+            if (_artist?.MergedIntoId is { } survivorId)
+            {
+                // P1-C redirect: this id merged into the survivor.
+                Navigation.NavigateTo($"/artists/{survivorId}", replace: true);
+                return;
+            }
             _aliases = await Api.GetListAsync<AliasDto>($"/api/catalog/artists/{Id}/aliases");
             _lineUps = await Api.GetListAsync<LineUpDto>($"/api/catalog/artists/{Id}/line-ups");
             foreach (var lineUp in _lineUps)

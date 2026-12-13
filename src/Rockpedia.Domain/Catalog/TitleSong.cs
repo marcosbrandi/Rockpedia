@@ -30,7 +30,21 @@ public sealed class TitleSong
 
     public Guid TitleId { get; private set; }
 
+    /// <summary>Record merge repointing.</summary>
+    public void RepointTitle(Guid titleId, DateTimeOffset now)
+    {
+        TitleId = Guard.RequiredId(titleId, "Title id");
+        UpdatedAt = now;
+    }
+
     public Guid SongId { get; private set; }
+
+    /// <summary>Record merge repointing.</summary>
+    public void RepointSong(Guid songId, DateTimeOffset now)
+    {
+        SongId = Guard.RequiredId(songId, "Song id");
+        UpdatedAt = now;
+    }
 
     /// <summary>Required position, unique within the Title; gaps are permitted (Q3).</summary>
     public int DefaultPosition { get; private set; }

@@ -59,6 +59,11 @@
                           Label="Title" PublishQuery="@($"confirmUnpublishedArtist={_confirmUnpublishedArtist}")"
                           OnChanged="LoadAsync" />
 
+        <MergeDialog @key="@($"merge-{_selected.Id}")" EntityType="title"
+                     Label="title" SurvivorId="@_selected.Id"
+                     SurvivorName="@_selected.Name"
+                     SearchUrl="/api/catalog/titles" OnMerged="LoadAsync" />
+
         <PrimaryImageEditor @key="_selected.Id" OwnerType="title"
                             OwnerId="@_selected.Id" Label="Cover image" />
 

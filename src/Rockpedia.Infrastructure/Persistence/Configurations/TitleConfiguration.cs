@@ -31,5 +31,17 @@ internal sealed class TitleConfiguration : IEntityTypeConfiguration<Title>
             .HasDatabaseName("ix_titles_artist_id");
         builder.HasIndex(title => title.TitleTypeId)
             .HasDatabaseName("ix_titles_title_type_id");
+
+        // P1-C record merge: merged_into_id self-FK with redirect.
+        builder.Property(title => title.MergedIntoId).HasColumnName("merged_into_id");
+        builder.HasOne<Title>()
+            .WithMany()
+            .HasForeignKey(title => title.MergedIntoId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(title => title.MergedIntoId)
+            .HasDatabaseName("ix_titles_merged_into_id");
+        builder.ToTable(table => table.HasCheckConstraint(
+            "ck_titles_merged_into_not_self",
+            "merged_into_id IS NULL OR merged_into_id <> id"));
     }
 }

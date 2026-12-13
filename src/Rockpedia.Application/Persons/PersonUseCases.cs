@@ -12,7 +12,8 @@ public sealed record PersonResult(
     PartialDateResult? DeathDate, string? DeathPlace, string? Biography,
     bool HasChronologyWarning, string Status, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
-    DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt)
+    DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt,
+    Guid? MergedIntoId = null)
 {
     public static PersonResult From(Person person) => new(
         person.Id, person.BirthName, person.ArtistId,
@@ -21,7 +22,7 @@ public sealed record PersonResult(
         person.Biography, person.HasDefiniteChronologyWarning,
         person.Status.ToStorageValue(), person.IsDeleted,
         person.CreatedAt, person.UpdatedAt,
-        person.FirstPublishedAt, person.PublishedAt);
+        person.FirstPublishedAt, person.PublishedAt, person.MergedIntoId);
 }
 
 public sealed record CreatePersonCommand(
@@ -297,8 +298,34 @@ public sealed class PersonQueryHandlers(IPersonStore personStore)
         GetPersonQuery query, CancellationToken cancellationToken)
     {
         var person = await personStore.FindByIdAsync(
-            query.PersonId, includeDeleted: false, cancellationToken);
-        if (person is null ||
+            query.PersonId, includeDeleted: true, cancellationToken);
+        if (person is null)
+        {
+            return UseCaseResult<PersonResult>.NotFound("Person not found.");
+        }
+
+        if (person.MergedIntoId is not null)
+        {
+            var redirect = await CatalogUseCaseSupport.ResolveMergeRedirectAsync(
+                person,
+                candidate => candidate.MergedIntoId,
+                id => personStore.FindByIdAsync(id, includeDeleted: true, cancellationToken),
+                cancellationToken);
+            if (redirect is null || redirect.Value.Survivor.IsDeleted ||
+                (query.Actor?.IsAdmin != true &&
+                 redirect.Value.Survivor.Status != CatalogStatus.Published))
+            {
+                return UseCaseResult<PersonResult>.NotFound("Person not found.");
+            }
+
+            return UseCaseResult<PersonResult>.Success(
+                PersonResult.From(person) with
+                {
+                    MergedIntoId = redirect.Value.SurvivorId,
+                });
+        }
+
+        if (person.IsDeleted ||
             (query.Actor?.IsAdmin != true && person.Status != CatalogStatus.Published))
         {
             return UseCaseResult<PersonResult>.NotFound("Person not found.");

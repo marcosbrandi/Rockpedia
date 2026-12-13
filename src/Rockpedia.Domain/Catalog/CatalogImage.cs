@@ -133,6 +133,16 @@ public sealed class CatalogImage
 
     public Guid OwnerId => TitleId ?? ArtistId ?? PersonId ?? Guid.Empty;
 
+    /// <summary>Record merge repointing; the owner kind never changes.</summary>
+    public void RepointOwner(Guid ownerId, DateTimeOffset now)
+    {
+        Guard.RequiredId(ownerId, "Image owner id");
+        if (TitleId is not null) { TitleId = ownerId; }
+        else if (ArtistId is not null) { ArtistId = ownerId; }
+        else { PersonId = ownerId; }
+        UpdatedAt = now;
+    }
+
     public static CatalogImage Create(
         ImageOwnerType ownerType,
         Guid ownerId,

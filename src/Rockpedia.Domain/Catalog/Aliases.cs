@@ -125,6 +125,8 @@ public abstract class AliasBase
     public bool HasDefiniteChronologyWarning =>
         ValidFrom is not null && ValidTo is not null && ValidTo.IsDefinitelyBefore(ValidFrom);
 
+    protected void Touch(DateTimeOffset now) => UpdatedAt = now;
+
     public void SoftDelete(DateTimeOffset now)
     {
         if (IsDeleted)
@@ -195,6 +197,13 @@ public sealed class PersonAlias : AliasBase
 
     public Guid PersonId { get; private set; }
 
+    /// <summary>Record merge repointing.</summary>
+    public void RepointPerson(Guid personId, DateTimeOffset now)
+    {
+        PersonId = Guard.RequiredId(personId, "Person id");
+        Touch(now);
+    }
+
     /// <summary>Physical alias-type value (step 3.1).</summary>
     public string AliasType { get; private set; } = string.Empty;
 
@@ -241,6 +250,13 @@ public sealed class ArtistAlias : AliasBase
     }
 
     public Guid ArtistId { get; private set; }
+
+    /// <summary>Record merge repointing.</summary>
+    public void RepointArtist(Guid artistId, DateTimeOffset now)
+    {
+        ArtistId = Guard.RequiredId(artistId, "Artist id");
+        Touch(now);
+    }
 
     /// <summary>Physical alias-type value (step 3.1).</summary>
     public string AliasType { get; private set; } = string.Empty;

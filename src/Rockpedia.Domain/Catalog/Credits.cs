@@ -35,7 +35,21 @@ public sealed class LineUpMember
 
     public Guid LineUpId { get; private set; }
 
+    /// <summary>Record merge repointing.</summary>
+    public void RepointLineUp(Guid lineUpId, DateTimeOffset now)
+    {
+        LineUpId = Guard.RequiredId(lineUpId, "Line-up id");
+        UpdatedAt = now;
+    }
+
     public Guid PersonId { get; private set; }
+
+    /// <summary>Record merge repointing.</summary>
+    public void RepointPerson(Guid personId, DateTimeOffset now)
+    {
+        PersonId = Guard.RequiredId(personId, "Person id");
+        UpdatedAt = now;
+    }
 
     public PartialDate? StartDate { get; private set; }
 
@@ -113,6 +127,13 @@ public sealed class LineUpMemberRole
     public Guid Id { get; private set; }
 
     public Guid LineUpMemberId { get; private set; }
+
+    /// <summary>Record merge repointing.</summary>
+    public void RepointMember(Guid lineUpMemberId, DateTimeOffset now)
+    {
+        LineUpMemberId = Guard.RequiredId(lineUpMemberId, "Line-up member id");
+        UpdatedAt = now;
+    }
 
     public Guid RoleId { get; private set; }
 
@@ -193,6 +214,13 @@ public abstract class CreditBase
 
     public Guid PersonId { get; private set; }
 
+    /// <summary>Record merge repointing.</summary>
+    public void RepointPerson(Guid personId, DateTimeOffset now)
+    {
+        PersonId = Guard.RequiredId(personId, "Person id");
+        Touch(now);
+    }
+
     public Guid RoleId { get; private set; }
 
     /// <summary>The name as printed for this credit; not automatically an alias.</summary>
@@ -221,6 +249,8 @@ public abstract class CreditBase
         DisplayOrder = RequireDisplayOrder(displayOrder);
         UpdatedAt = now;
     }
+
+    protected void Touch(DateTimeOffset now) => UpdatedAt = now;
 
     public void SoftDelete(DateTimeOffset now)
     {
@@ -294,6 +324,13 @@ public sealed class TitleCredit : CreditBase
 
     public Guid TitleId { get; private set; }
 
+    /// <summary>Record merge repointing.</summary>
+    public void RepointTitle(Guid titleId, DateTimeOffset now)
+    {
+        TitleId = Guard.RequiredId(titleId, "Title id");
+        Touch(now);
+    }
+
     public static TitleCredit Create(
         Guid titleId,
         Guid personId,
@@ -337,6 +374,13 @@ public sealed class SongCredit : CreditBase
     }
 
     public Guid SongId { get; private set; }
+
+    /// <summary>Record merge repointing.</summary>
+    public void RepointSong(Guid songId, DateTimeOffset now)
+    {
+        SongId = Guard.RequiredId(songId, "Song id");
+        Touch(now);
+    }
 
     public static SongCredit Create(
         Guid songId,

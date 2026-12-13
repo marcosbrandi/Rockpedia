@@ -119,6 +119,71 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Navigation("EndedDate");
                 });
 
+            modelBuilder.Entity("Rockpedia.Domain.Auditing.AccessLogEntry", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<string>("ActorId")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("actor_id");
+                    b.Property<string>("ActorType")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("actor_type");
+                    b.Property<System.Guid?>("CorrelationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("correlation_id");
+                    b.Property<long>("DurationMilliseconds")
+                        .HasColumnType("bigint")
+                        .HasColumnName("duration_milliseconds");
+                    b.Property<string>("ForwardedForRaw")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)")
+                        .HasColumnName("forwarded_for_raw");
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("method");
+                    b.Property<System.DateTimeOffset>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at_utc");
+                    b.Property<string>("PathTemplate")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("path_template");
+                    b.Property<string>("Referer")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)")
+                        .HasColumnName("referer");
+                    b.Property<string>("ResolvedIp")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("resolved_ip");
+                    b.Property<int>("StatusCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("status_code");
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)")
+                        .HasColumnName("user_agent");
+                    b.HasKey("Id");
+                    b.HasIndex("OccurredAtUtc")
+                        .HasDatabaseName("ix_access_logs_occurred_at");
+                    b.HasIndex("PathTemplate", "OccurredAtUtc")
+                        .HasDatabaseName("ix_access_logs_path_time");
+                    b.HasIndex("StatusCode", "OccurredAtUtc")
+                        .HasDatabaseName("ix_access_logs_status_time");
+                    b.ToTable("access_logs", "audit", t =>
+                        {
+                            t.HasCheckConstraint("ck_access_logs_duration", "duration_milliseconds >= 0");
+                            t.HasCheckConstraint("ck_access_logs_status_code", "status_code BETWEEN 100 AND 599");
+                        });
+                });
+
             modelBuilder.Entity("Rockpedia.Domain.Auditing.AuditEvent", b =>
                 {
                     b.Property<System.Guid>("Id")

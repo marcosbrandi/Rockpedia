@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Rockpedia.Application.Artists;
+using Rockpedia.Application.Auditing;
 using Rockpedia.Application.Community;
 using Rockpedia.Application.Credits;
 using Rockpedia.Application.Dashboard;
@@ -61,6 +62,7 @@ public static class DependencyInjection
         services.AddScoped<IDashboardStore, DashboardStore>();
         services.AddScoped<IImageStore, ImageStore>();
         services.AddScoped<IMergeStore, MergeStore>();
+        services.AddScoped<IAuditAccessStore, AuditAccessStore>();
         // Image bytes on disk/volume behind IImageStorage (owner decision
         // 2026-12-13); default under the application data directory.
         var resolvedImageStoragePath = string.IsNullOrWhiteSpace(imageStoragePath)

@@ -2554,3 +2554,64 @@ only (Release, Recording and Line-up merges remain future work).
   (preview/execute/redirect/search/restore-refusal in Development,
   Production fail-closed) run in CI; the vstest testhost still does
   not connect in this environment.
+
+## Audit explorer and access log implemented locally (2026-12-13, branch feat/audit-access-screens, not pushed)
+
+Owner scope 2026-12-13: full audit explorer plus creating the Q10
+AccessLog with its statistics screen; retention, anonymization and
+trusted-proxy resolution stay in the final phase. Branch-local work on
+`feat/audit-access-screens` over master `451d9a9`; not integrated, no
+PR yet.
+
+- Audit explorer (P2-15): Admin-only query use cases over the Q9
+  `audit.audit_events` table with period/actor/actor-type/entity/
+  entity-id/operation/outcome/correlation filters, paging, event
+  detail with field-level redacted before/after diff (secret-looking
+  keys masked again as defense in depth), per-record history, and
+  hash-chain integrity verification (sequence contiguity, previous-hash
+  linkage, row-hash recomputation, checkpoint = last sequence/hash).
+  Filter-bound CSV/JSON export capped at 10,000 rows synchronously
+  (background-job exports remain future work); every export is itself
+  audit-logged as an `AuditExport` event carrying the filter summary.
+- AccessLog created (Q10): append-only `audit.access_logs` (timestamp,
+  method, route-template path, status, duration, nullable actor
+  type/id, resolved IP, raw `X-Forwarded-For` stored separately,
+  User-Agent, Referer, correlation id) with status/duration checks and
+  time/path/status indexes; migration `20261213122900_AccessLog`
+  generated with dotnet-ef, snapshot hand-kept in the existing manual
+  style (+65 lines), `has-pending-model-changes`: no pending changes.
+  Middleware records one row per `/api` request (health/non-API
+  excluded), route template only (identifier segments normalized on
+  unmatched routes), never bodies/credentials/query strings; resolved
+  IP is the TCP peer and the forwarding header is stored uninterpreted
+  until trusted proxies are configured in the final phase; a logging
+  failure never breaks the request. Pre-auth actor is recorded only
+  for Development mutations (development Admin), otherwise anonymous.
+- Access screens data: statistics (totals, error/server-error counts
+  and rate, average duration, by UTC day, top paths, by status;
+  default last 30 days) and raw explorer with masked IP (IPv4 two
+  octets, IPv6 two groups) and truncated User-Agent; per-row reveal
+  returns full IP/forwarding header/User-Agent/Referer and is
+  audit-logged as an `AccessLog` reveal event. Raw export with reason
+  and the privacy/retention settings screen remain future/final-phase
+  work, as do the retention job and anonymization.
+- API: `/api/catalog/audit/*` (events, detail, history, integrity,
+  export) and `/api/catalog/access/*` (statistics, logs, reveal),
+  Development-only with the development Admin actor, 404 elsewhere
+  (fail closed), handlers also enforce Admin. UI: `/audit` and
+  `/access` in the navigation for everyone — visitors see an
+  explanation and no data; content renders only in admin mode
+  (Development), same pages/routes rule. History section added to
+  Artist/Person/Title/Song/Release/Recording detail pages in admin
+  mode, linking into the explorer pre-filtered. All English.
+- Validation: full solution builds locally with the .NET 11 SDK
+  (0 errors, including Web and the four test projects); a console
+  harness over EF InMemory passed 10/10 (history, diff, chain
+  verification, export + its audit event, masking, statistics, reveal
+  + its audit event, visitor forbidden). New application tests (fake
+  store: filters/history, diff masking, chain tamper detection,
+  audit-logged export, masking/reveal, statistics), API tests
+  (Development explorer/export/integrity flow, middleware-recorded
+  access rows with statistics/masking/reveal, Production fail-closed)
+  and the model table assertion run in CI; the vstest testhost still
+  does not connect in this environment.

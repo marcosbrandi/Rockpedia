@@ -78,6 +78,8 @@ public sealed class CatalogDbContextTests
 
         Assert.Equal("audit_events", TableName(context, typeof(AuditEvent)));
         Assert.Equal("audit", Schema(context, typeof(AuditEvent)));
+        Assert.Equal("access_logs", TableName(context, typeof(AccessLogEntry)));
+        Assert.Equal("audit", Schema(context, typeof(AccessLogEntry)));
     }
 
     [Fact]

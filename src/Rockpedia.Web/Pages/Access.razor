@@ -1,0 +1,237 @@
+@page "/access"
+@inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
+
+<PageTitle>Access log - Rockpedia</PageTitle>
+<MudText Typo="Typo.h4" GutterBottom="true">Access log</MudText>
+
+@if (!Permissions.CanEditCatalog)
+{
+    <MudAlert Severity="Severity.Info">
+        Request statistics and the raw access log are Admin-only: turn on
+        admin mode (Development) to see them. Visitors and regular users
+        see this explanation and no access data.
+    </MudAlert>
+}
+else
+{
+    <MudText Typo="Typo.body2" Class="mb-4">
+        API request metadata only — no bodies, credentials or query strings
+        are recorded (Q10). IP addresses and User-Agents are masked;
+        revealing a row is audit-logged.
+    </MudText>
+
+    @if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+    else if (_statistics is null) { <MudProgressCircular Indeterminate="true" /> }
+    else
+    {
+        <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="3" Class="mb-4">
+            <MudPaper Class="pa-4" Elevation="1">
+                <MudText Typo="Typo.h5">@_statistics.TotalRequests</MudText>
+                <MudText Typo="Typo.caption">Requests (last 30 days)</MudText>
+            </MudPaper>
+            <MudPaper Class="pa-4" Elevation="1">
+                <MudText Typo="Typo.h5">@_statistics.ErrorRatePercent%</MudText>
+                <MudText Typo="Typo.caption">
+                    Error rate (@_statistics.ErrorRequests errors,
+                    @_statistics.ServerErrorRequests server)
+                </MudText>
+            </MudPaper>
+            <MudPaper Class="pa-4" Elevation="1">
+                <MudText Typo="Typo.h5">@_statistics.AverageDurationMilliseconds ms</MudText>
+                <MudText Typo="Typo.caption">Average duration</MudText>
+            </MudPaper>
+        </MudStack>
+
+        <MudText Typo="Typo.h6">Requests by day</MudText>
+        <MudSimpleTable Dense="true" Class="mb-4">
+            <thead><tr><th>Day (UTC)</th><th>Requests</th><th>Errors</th></tr></thead>
+            <tbody>
+            @foreach (var day in _statistics.ByDay)
+            {
+                <tr><td>@day.Day</td><td>@day.Requests</td><td>@day.Errors</td></tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+
+        <MudText Typo="Typo.h6">Top paths</MudText>
+        <MudSimpleTable Dense="true" Class="mb-4">
+            <thead><tr><th>Path</th><th>Requests</th><th>Errors</th><th>Avg ms</th></tr></thead>
+            <tbody>
+            @foreach (var path in _statistics.TopPaths)
+            {
+                <tr>
+                    <td><code>@path.PathTemplate</code></td>
+                    <td>@path.Requests</td>
+                    <td>@path.Errors</td>
+                    <td>@path.AverageDurationMilliseconds</td>
+                </tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+
+        <MudText Typo="Typo.h6">By status</MudText>
+        <MudSimpleTable Dense="true" Class="mb-6">
+            <thead><tr><th>Status</th><th>Requests</th></tr></thead>
+            <tbody>
+            @foreach (var status in _statistics.ByStatus)
+            {
+                <tr><td>@status.StatusCode</td><td>@status.Requests</td></tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+    }
+
+    <MudText Typo="Typo.h6">Raw log</MudText>
+    <MudPaper Class="pa-4 mb-4" Elevation="1">
+        <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="2">
+            <MudTextField @bind-Value="_method" Label="Method" />
+            <MudTextField @bind-Value="_pathContains" Label="Path contains" />
+            <MudNumericField T="int?" @bind-Value="_statusCode" Label="Status" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                       OnClick="SearchAsync">Search</MudButton>
+        </MudStack>
+    </MudPaper>
+
+    @if (_page is not null)
+    {
+        <MudText Typo="Typo.body2" Class="mb-2">@_page.TotalCount rows</MudText>
+        <MudSimpleTable Dense="true" Hover="true">
+            <thead>
+            <tr>
+                <th>When (UTC)</th><th>Method</th><th>Path</th><th>Status</th>
+                <th>ms</th><th>Actor</th><th>IP</th><th>User-Agent</th><th></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in _page.Items)
+            {
+                var revealed = _revealed.GetValueOrDefault(item.Id);
+                <tr>
+                    <td>@item.OccurredAtUtc.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                    <td>@item.Method</td>
+                    <td><code>@item.PathTemplate</code></td>
+                    <td>@item.StatusCode</td>
+                    <td>@item.DurationMilliseconds</td>
+                    <td>@(item.ActorId ?? "—")</td>
+                    <td>@(revealed?.ResolvedIp ?? item.MaskedIp ?? "—")</td>
+                    <td>@(revealed?.UserAgent ?? item.MaskedUserAgent ?? "—")</td>
+                    <td>
+                        @if (revealed is null)
+                        {
+                            <MudButton Size="Size.Small"
+                                       OnClick="() => RevealAsync(item.Id)">
+                                Reveal
+                            </MudButton>
+                        }
+                    </td>
+                </tr>
+                @if (revealed?.ForwardedForRaw is not null)
+                {
+                    <tr>
+                        <td colspan="9">
+                            <MudText Typo="Typo.caption">
+                                X-Forwarded-For (raw, untrusted):
+                                @revealed.ForwardedForRaw
+                            </MudText>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </MudSimpleTable>
+        <MudStack Row="true" Spacing="2" Class="mt-3">
+            <MudButton Disabled="@(_pageNumber <= 1)"
+                       OnClick="() => ChangePageAsync(-1)">Previous</MudButton>
+            <MudText Typo="Typo.body2">Page @_pageNumber</MudText>
+            <MudButton Disabled="@(_page.Items.Count < PageSize)"
+                       OnClick="() => ChangePageAsync(1)">Next</MudButton>
+        </MudStack>
+    }
+}
+
+@code {
+    private const int PageSize = 50;
+
+    private AccessStatisticsDto? _statistics;
+    private AccessLogPageDto? _page;
+    private readonly Dictionary<Guid, AccessLogRevealDto> _revealed = [];
+    private string _method = "";
+    private string _pathContains = "";
+    private int? _statusCode;
+    private int _pageNumber = 1;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Permissions.CanEditCatalog)
+        {
+            return;
+        }
+
+        try
+        {
+            _statistics = await Api.GetAsync<AccessStatisticsDto>(
+                "/api/catalog/access/statistics", includeUnpublished: false);
+        }
+        catch (Exception ex) { _error = ex.Message; }
+
+        await LoadAsync();
+    }
+
+    private async Task SearchAsync()
+    {
+        _pageNumber = 1;
+        await LoadAsync();
+    }
+
+    private async Task ChangePageAsync(int delta)
+    {
+        _pageNumber += delta;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            var parts = new List<string>
+            {
+                $"page={_pageNumber}", $"pageSize={PageSize}",
+            };
+            if (!string.IsNullOrWhiteSpace(_method))
+            {
+                parts.Add($"method={Uri.EscapeDataString(_method.Trim())}");
+            }
+
+            if (!string.IsNullOrWhiteSpace(_pathContains))
+            {
+                parts.Add($"pathContains={Uri.EscapeDataString(_pathContains.Trim())}");
+            }
+
+            if (_statusCode is { } status)
+            {
+                parts.Add($"statusCode={status}");
+            }
+
+            _page = await Api.GetAsync<AccessLogPageDto>(
+                $"/api/catalog/access/logs?{string.Join("&", parts)}",
+                includeUnpublished: false);
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task RevealAsync(Guid id)
+    {
+        try
+        {
+            var revealed = await Api.PostAsync<AccessLogRevealDto>(
+                $"/api/catalog/access/logs/{id}/reveal");
+            if (revealed is not null)
+            {
+                _revealed[id] = revealed;
+            }
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

@@ -2194,3 +2194,60 @@ backed by the single `CatalogPermissions` service
 without page changes. With admin mode off, no edit buttons render
 anywhere. All functionality from the `/admin` version is preserved;
 no API change.
+
+## Rating/collection/comments slice — branch `feat/rating-collection-comments` (2026-12-12, branch-local)
+
+Owner answers (2026-12-12): rating is 0 to 10 with half points,
+canonical by Title, eligibility by TitleType
+(`is_rating_eligible`/`is_collection_eligible`); comments on Title,
+Artist and Song pages; private collection by Title with status
+owned/wishlist plus an optional personal note. Regular users comment,
+vote in the ranking and collect; Visitor is read-only; Admin moderates
+comments. Same pages/routes for everyone — only action visibility
+differs (owner correction from the UI slice).
+
+Implemented on `feat/rating-collection-comments` from master `f566fd7`:
+minimal local user (`users`: UUIDv7, nullable issuer + subject pair
+unique among live rows, display name) anchoring user content until
+Auth-Gateway login provides the real local user keyed by validated
+iss + sub; `title_ratings` (user + Title unique among live rows, score
+`numeric(3,1)` with a half-point check constraint in the domain and
+the database), `collection_items` (owned/wishlist, personal note,
+added-at) and `comments` (exactly one of title/artist/song foreign
+keys enforced by domain and check constraint, body, visible/hidden
+moderation state, edited-at). Migration
+`20261213010000_RatingCollectionComments`. Application use cases with
+`ActorContext.LocalUserId`; API under `/api/community/...` (public
+rating summary, ranking with min-votes, visible comments; writes and
+private collection reads Development-only with the development local
+user, failing closed with 404 elsewhere; moderation as the development
+Admin actor). UI on the same pages: Title detail rating panel
+(average/count, rate/remove, collection status + private note),
+shared comments section on Title/Artist/Song details (author
+edit/delete, Admin hide/unhide/delete in admin mode), public
+`/ranking` page and private `/collection` page;
+`CatalogPermissions.CanInteract` gates regular-user actions
+(Development until login), `CanEditCatalog` keeps gating catalog CRUD
+and moderation. All code and UI text in English; no legacy code
+carried over.
+
+Implementation choices where the decided documents leave the shape
+open (not owner decisions): rating/collection/comment removal is a
+soft-delete (rating or collecting again restores the row, preserving
+collection added-at); every community write is Q9-audited, moderation
+included, but comment bodies and personal notes stay out of the audit
+payload (presence/length only, per Q9 redaction); ratings and
+collection require a Published Title of an eligible, active type;
+comments require a Published target; the author still sees their own
+hidden comments marked hidden, everyone else only visible ones, Admin
+can list hidden ones for moderation; ranking covers Published,
+rating-eligible Titles of Published Artists, ordered by average then
+rating count; the development local user is provisioned on demand in
+Development only with a fixed development issuer/subject.
+
+Outside: real authentication and local-user provisioning from
+Auth-Gateway (final phase), reports, comment replies/threads,
+reactions, public collection sharing, descriptive fields,
+Source/Evidence, merge. Branch-local until CI is green on the exact
+head and the owner approves merge. No identity/OIDC contract is
+affected; the local user is keyed by iss + sub as already contracted.

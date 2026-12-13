@@ -1,0 +1,118 @@
+@page "/collection"
+@inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
+@inject ISnackbar Snackbar
+@implements IDisposable
+
+<PageTitle>My collection - Rockpedia</PageTitle>
+<MudText Typo="Typo.h4">My collection</MudText>
+<MudText Typo="Typo.body2" Class="mb-4">
+    Your private collection: titles you own and titles on your wishlist.
+</MudText>
+
+@if (!Permissions.CanInteract)
+{
+    <MudAlert Severity="Severity.Info">
+        Log in to see your collection. (Login arrives with Auth-Gateway;
+        in Development you act as the development user.)
+    </MudAlert>
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else if (_items is null)
+{
+    <MudProgressCircular Indeterminate="true" />
+}
+else if (_items.Count == 0)
+{
+    <MudText Typo="Typo.body2">
+        Your collection is empty. Open a title and add it from there.
+    </MudText>
+}
+else
+{
+    <MudSimpleTable Hover="true">
+        <thead>
+            <tr>
+                <th>Title</th><th>Artist</th><th>Status</th>
+                <th>Personal note</th><th>Added</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in _items)
+        {
+            <tr>
+                <td><MudLink Href="@($"/titles/{item.TitleId}")">@item.TitleName</MudLink></td>
+                <td>
+                    @if (item.ArtistId is not null)
+                    {
+                        <MudLink Href="@($"/artists/{item.ArtistId}")">@item.ArtistName</MudLink>
+                    }
+                </td>
+                <td>
+                    <MudChip T="string" Size="Size.Small"
+                             Color="@(item.Status == "owned" ? Color.Success : Color.Info)">
+                        @item.Status
+                    </MudChip>
+                </td>
+                <td>@item.PersonalNote</td>
+                <td>@item.AddedAt.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                <td>
+                    <MudButton Size="Size.Small" Color="Color.Error"
+                               OnClick="() => RemoveAsync(item.TitleId)">
+                        Remove
+                    </MudButton>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+}
+
+@code {
+    private List<CollectionItemDto>? _items;
+    private string? _error;
+
+    protected override void OnInitialized() => Permissions.Changed += Refresh;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private void Refresh() => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose() => Permissions.Changed -= Refresh;
+
+    private async Task LoadAsync()
+    {
+        if (!Permissions.CanInteract)
+        {
+            return;
+        }
+
+        try
+        {
+            _items = await Api.GetListAsync<CollectionItemDto>("/api/community/collection");
+            _error = null;
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task RemoveAsync(Guid titleId)
+    {
+        try
+        {
+            await Api.DeleteAsync($"/api/community/collection/titles/{titleId}");
+            Snackbar.Add("Removed from your collection.", Severity.Success);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+}

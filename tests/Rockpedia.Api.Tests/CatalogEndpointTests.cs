@@ -368,4 +368,96 @@ public sealed class CatalogEndpointTests
         var publicFormats = await client.GetAsync("/api/catalog/release-formats");
         Assert.Equal(HttpStatusCode.OK, publicFormats.StatusCode);
     }
+
+    [Fact]
+    public async Task Community_DevelopmentUserRatesCollectsAndComments()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var artistResponse = await client.PostAsJsonAsync(
+            "/api/catalog/artists", new { name = "Black Sabbath" });
+        var artist = await artistResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var artistId = artist.GetProperty("id").GetGuid();
+        await client.PostAsync($"/api/catalog/artists/{artistId}/publish", content: null);
+
+        var titleTypes = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/title-types");
+        var album = titleTypes.EnumerateArray().Single(
+            type => type.GetProperty("code").GetString() == "album");
+        var titleResponse = await client.PostAsJsonAsync(
+            "/api/catalog/titles",
+            new
+            {
+                artistId,
+                titleTypeId = album.GetProperty("id").GetGuid(),
+                name = "Paranoid",
+            });
+        var title = await titleResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var titleId = title.GetProperty("id").GetGuid();
+        await client.PostAsync($"/api/catalog/titles/{titleId}/publish", content: null);
+
+        var ratingResponse = await client.PutAsJsonAsync(
+            $"/api/community/titles/{titleId}/rating", new { score = 9.5m });
+        Assert.Equal(HttpStatusCode.OK, ratingResponse.StatusCode);
+
+        var summary = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/community/titles/{titleId}/rating-summary");
+        Assert.Equal(9.5m, summary.GetProperty("averageScore").GetDecimal());
+        Assert.Equal(1, summary.GetProperty("ratingCount").GetInt32());
+        Assert.Equal(9.5m, summary.GetProperty("myScore").GetDecimal());
+
+        var ranking = await client.GetFromJsonAsync<JsonElement>(
+            "/api/community/ranking?minVotes=1");
+        Assert.Equal(1, ranking.GetArrayLength());
+        Assert.Equal("Paranoid", ranking[0].GetProperty("titleName").GetString());
+
+        var collectionResponse = await client.PutAsJsonAsync(
+            $"/api/community/collection/titles/{titleId}",
+            new { status = "owned", personalNote = "UK pressing" });
+        Assert.Equal(HttpStatusCode.OK, collectionResponse.StatusCode);
+
+        var collection = await client.GetFromJsonAsync<JsonElement>(
+            "/api/community/collection");
+        Assert.Equal(1, collection.GetArrayLength());
+        Assert.Equal("owned", collection[0].GetProperty("status").GetString());
+
+        var commentResponse = await client.PostAsJsonAsync(
+            "/api/community/comments",
+            new { targetType = "title", targetId = titleId, body = "Essential." });
+        Assert.Equal(HttpStatusCode.Created, commentResponse.StatusCode);
+        var comment = await commentResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var commentId = comment.GetProperty("id").GetGuid();
+        Assert.True(comment.GetProperty("isMine").GetBoolean());
+
+        var hideResponse = await client.PostAsync(
+            $"/api/community/comments/{commentId}/hide", content: null);
+        Assert.Equal(HttpStatusCode.OK, hideResponse.StatusCode);
+
+        var comments = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/community/comments?targetType=title&targetId={titleId}");
+        // The author still sees their own hidden comment.
+        Assert.Equal(1, comments.GetArrayLength());
+        Assert.Equal("hidden", comments[0].GetProperty("moderationState").GetString());
+    }
+
+    [Fact]
+    public async Task CommunityWrite_InProduction_FailsClosedWithNotFound()
+    {
+        await using var factory = new CatalogApiFactory("Production");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var ratingResponse = await client.PutAsJsonAsync(
+            $"/api/community/titles/{Guid.CreateVersion7()}/rating",
+            new { score = 8m });
+        Assert.Equal(HttpStatusCode.NotFound, ratingResponse.StatusCode);
+
+        var collectionResponse = await client.GetAsync("/api/community/collection");
+        Assert.Equal(HttpStatusCode.NotFound, collectionResponse.StatusCode);
+
+        var ranking = await client.GetAsync("/api/community/ranking");
+        Assert.Equal(HttpStatusCode.OK, ranking.StatusCode);
+    }
 }

@@ -112,3 +112,23 @@ public sealed record TrackArtistDto(Guid Id, Guid TrackId, Guid ArtistId, string
 public sealed record TrackDto(Guid Id, Guid ReleaseMediumId, Guid ReleaseId, Guid TitleId,
     Guid RecordingVersionId, Guid RecordingId, Guid SongId, int Position,
     List<TrackArtistDto> Artists, bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+
+public sealed record TitleRatingSummaryDto(Guid TitleId, decimal? AverageScore,
+    int RatingCount, decimal? MyScore, bool IsRatingEligible,
+    bool IsCollectionEligible);
+
+public sealed record TitleRatingDto(Guid Id, Guid UserId, Guid TitleId, decimal Score,
+    bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+
+public sealed record RankingEntryDto(Guid TitleId, string TitleName, Guid ArtistId,
+    string ArtistName, decimal AverageScore, int RatingCount);
+
+public sealed record CollectionItemDto(Guid Id, Guid UserId, Guid TitleId,
+    string? TitleName, Guid? ArtistId, string? ArtistName, string Status,
+    string? PersonalNote, DateTimeOffset AddedAt, bool IsDeleted,
+    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+
+public sealed record CommentDto(Guid Id, string TargetType, Guid TargetId,
+    Guid AuthorUserId, string AuthorDisplayName, string Body,
+    string ModerationState, bool IsMine, bool IsDeleted,
+    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, DateTimeOffset? EditedAt);

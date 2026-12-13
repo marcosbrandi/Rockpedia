@@ -4270,6 +4270,260 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
+
+            modelBuilder.Entity("Rockpedia.Domain.Community.LocalUser", b =>
+                {
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("display_name");
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<string>("Issuer")
+                        .HasColumnType("text")
+                        .HasColumnName("issuer");
+                    b.Property<string>("Subject")
+                        .HasColumnType("text")
+                        .HasColumnName("subject");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("Issuer", "Subject")
+                        .IsUnique()
+                        .HasDatabaseName("ux_users_issuer_subject")
+                        .HasFilter("NOT is_deleted AND issuer IS NOT NULL");
+                    b.ToTable("users", t =>
+                        {
+                            t.HasCheckConstraint("ck_users_issuer_subject_pair", "(issuer IS NULL) = (subject IS NULL)");
+                        });
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.TitleRating", b =>
+                {
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<decimal>("Score")
+                        .HasColumnType("numeric(3,1)")
+                        .HasPrecision(3, 1)
+                        .HasColumnName("score");
+                    b.Property<System.Guid>("TitleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("title_id");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<System.Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("UserId", "TitleId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_title_ratings_user_title")
+                        .HasFilter("NOT is_deleted");
+                    b.HasIndex("TitleId")
+                        .HasDatabaseName("ix_title_ratings_title_id");
+                    b.ToTable("title_ratings", t =>
+                        {
+                            t.HasCheckConstraint("ck_title_ratings_score", "score >= 0 AND score <= 10 AND score * 2 = floor(score * 2)");
+                        });
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CollectionItem", b =>
+                {
+                    b.Property<System.DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at_utc");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<string>("PersonalNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("personal_note");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+                    b.Property<System.Guid>("TitleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("title_id");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<System.Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("UserId", "TitleId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_collection_items_user_title")
+                        .HasFilter("NOT is_deleted");
+                    b.HasIndex("TitleId")
+                        .HasDatabaseName("ix_collection_items_title_id");
+                    b.ToTable("collection_items", t =>
+                        {
+                            t.HasCheckConstraint("ck_collection_items_status", "status IN ('owned', 'wishlist')");
+                        });
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.Comment", b =>
+                {
+                    b.Property<System.Guid>("ArtistId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("artist_id");
+                    b.Property<System.Guid>("AuthorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_user_id");
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("body");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<System.DateTimeOffset>("EditedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("edited_at_utc");
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<string>("ModerationState")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("moderation_state");
+                    b.Property<System.Guid>("SongId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("song_id");
+                    b.Property<System.Guid>("TitleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("title_id");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("AuthorUserId")
+                        .HasDatabaseName("ix_comments_author_user_id");
+                    b.HasIndex("TitleId")
+                        .HasDatabaseName("ix_comments_title_id");
+                    b.HasIndex("ArtistId")
+                        .HasDatabaseName("ix_comments_artist_id");
+                    b.HasIndex("SongId")
+                        .HasDatabaseName("ix_comments_song_id");
+                    b.ToTable("comments", t =>
+                        {
+                            t.HasCheckConstraint("ck_comments_exactly_one_target", "(CASE WHEN title_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN artist_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN song_id IS NOT NULL THEN 1 ELSE 0 END) = 1");
+                            t.HasCheckConstraint("ck_comments_moderation_state", "moderation_state IN ('visible', 'hidden')");
+                            t.HasCheckConstraint("ck_comments_body_length", "char_length(body) BETWEEN 1 AND 4000");
+                        });
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.TitleRating", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.LocalUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.TitleRating", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Title", null)
+                        .WithMany()
+                        .HasForeignKey("TitleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CollectionItem", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.LocalUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CollectionItem", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Title", null)
+                        .WithMany()
+                        .HasForeignKey("TitleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.Comment", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.LocalUser", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.Comment", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Title", null)
+                        .WithMany()
+                        .HasForeignKey("TitleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.Comment", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Artist", null)
+                        .WithMany()
+                        .HasForeignKey("ArtistId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.Comment", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Song", null)
+                        .WithMany()
+                        .HasForeignKey("SongId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
 #pragma warning restore 612, 618
         }
     }

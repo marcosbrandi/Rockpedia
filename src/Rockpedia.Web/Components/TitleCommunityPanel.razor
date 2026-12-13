@@ -1,0 +1,187 @@
+@namespace Rockpedia.Web.Components
+@inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
+@inject ISnackbar Snackbar
+@implements IDisposable
+
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Class="mt-4">@_error</MudAlert>
+}
+else if (_summary is not null)
+{
+    <MudPaper Class="pa-4 mt-4" Elevation="1">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3" Wrap="Wrap.Wrap">
+            <MudText Typo="Typo.h6">Rating</MudText>
+            @if (_summary.RatingCount > 0)
+            {
+                <MudText Typo="Typo.h5">@_summary.AverageScore?.ToString("0.00")</MudText>
+                <MudText Typo="Typo.body2">
+                    average of @_summary.RatingCount
+                    @(_summary.RatingCount == 1 ? "rating" : "ratings")
+                </MudText>
+            }
+            else
+            {
+                <MudText Typo="Typo.body2">No ratings yet.</MudText>
+            }
+            <MudLink Href="/ranking">Ranking</MudLink>
+        </MudStack>
+
+        @if (!_summary.IsRatingEligible && !_summary.IsCollectionEligible)
+        {
+            <MudText Typo="Typo.body2" Class="mt-2">
+                This title type is not eligible for rating or collection.
+            </MudText>
+        }
+        else if (Permissions.CanInteract)
+        {
+            @if (_summary.IsRatingEligible)
+            {
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2"
+                          Wrap="Wrap.Wrap" Class="mt-3">
+                    <MudText Typo="Typo.body2">Your rating (0–10, half points):</MudText>
+                    <MudNumericField T="decimal" @bind-Value="_score" Min="0" Max="10"
+                                     Step="0.5m" Style="width: 110px" />
+                    <MudButton Size="Size.Small" Variant="Variant.Filled"
+                               Color="Color.Primary" OnClick="RateAsync">Rate</MudButton>
+                    @if (_summary.MyScore is not null)
+                    {
+                        <MudText Typo="Typo.body2">
+                            current: @_summary.MyScore?.ToString("0.0")
+                        </MudText>
+                        <MudButton Size="Size.Small" Color="Color.Error"
+                                   OnClick="RemoveRatingAsync">Remove rating</MudButton>
+                    }
+                </MudStack>
+            }
+            @if (_summary.IsCollectionEligible)
+            {
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2"
+                          Wrap="Wrap.Wrap" Class="mt-3">
+                    <MudText Typo="Typo.body2">My collection:</MudText>
+                    <MudSelect T="string" @bind-Value="_collectionStatus"
+                               Style="width: 150px" Label="Status">
+                        <MudSelectItem T="string" Value="@("owned")">Owned</MudSelectItem>
+                        <MudSelectItem T="string" Value="@("wishlist")">Wishlist</MudSelectItem>
+                    </MudSelect>
+                    <MudTextField T="string" @bind-Value="_personalNote"
+                                  Label="Personal note (private)" Style="width: 260px" />
+                    <MudButton Size="Size.Small" Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               OnClick="SaveCollectionAsync">Save</MudButton>
+                    @if (_collectionItem is not null)
+                    {
+                        <MudButton Size="Size.Small" Color="Color.Error"
+                                   OnClick="RemoveCollectionAsync">
+                            Remove from collection
+                        </MudButton>
+                    }
+                    <MudLink Href="/collection">My collection</MudLink>
+                </MudStack>
+            }
+        }
+        else
+        {
+            <MudText Typo="Typo.body2" Class="mt-2">
+                Log in to rate this title and add it to your collection.
+                (Login arrives with Auth-Gateway; in Development you act as
+                the development user.)
+            </MudText>
+        }
+    </MudPaper>
+}
+
+@code {
+    [Parameter, EditorRequired] public Guid TitleId { get; set; }
+
+    private TitleRatingSummaryDto? _summary;
+    private CollectionItemDto? _collectionItem;
+    private decimal _score = 8m;
+    private string _collectionStatus = "owned";
+    private string? _personalNote;
+    private string? _error;
+
+    protected override void OnInitialized() => Permissions.Changed += Refresh;
+
+    protected override async Task OnParametersSetAsync() => await LoadAsync();
+
+    private void Refresh() => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose() => Permissions.Changed -= Refresh;
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _summary = await Api.GetAsync<TitleRatingSummaryDto>(
+                $"/api/community/titles/{TitleId}/rating-summary");
+            if (_summary?.MyScore is { } myScore)
+            {
+                _score = myScore;
+            }
+
+            _collectionItem = Permissions.CanInteract
+                ? await Api.GetAsync<CollectionItemDto>(
+                    $"/api/community/collection/titles/{TitleId}")
+                : null;
+            if (_collectionItem is not null)
+            {
+                _collectionStatus = _collectionItem.Status;
+                _personalNote = _collectionItem.PersonalNote;
+            }
+
+            _error = null;
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task RateAsync()
+    {
+        await RunAsync(
+            async () => await Api.PutAsync<TitleRatingDto>(
+                $"/api/community/titles/{TitleId}/rating", new { score = _score }),
+            "Rating saved.");
+    }
+
+    private async Task RemoveRatingAsync()
+    {
+        await RunAsync(
+            () => Api.DeleteAsync($"/api/community/titles/{TitleId}/rating"),
+            "Rating removed.");
+    }
+
+    private async Task SaveCollectionAsync()
+    {
+        await RunAsync(
+            async () => await Api.PutAsync<CollectionItemDto>(
+                $"/api/community/collection/titles/{TitleId}",
+                new { status = _collectionStatus, personalNote = _personalNote }),
+            "Collection updated.");
+    }
+
+    private async Task RemoveCollectionAsync()
+    {
+        await RunAsync(
+            () => Api.DeleteAsync($"/api/community/collection/titles/{TitleId}"),
+            "Removed from your collection.");
+    }
+
+    private async Task RunAsync(Func<Task> action, string successMessage)
+    {
+        try
+        {
+            await action();
+            Snackbar.Add(successMessage, Severity.Success);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+}

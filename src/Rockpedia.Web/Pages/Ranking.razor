@@ -1,0 +1,68 @@
+@page "/ranking"
+@inject CatalogApiClient Api
+
+<PageTitle>Ranking - Rockpedia</PageTitle>
+<MudText Typo="Typo.h4">Title ranking</MudText>
+<MudText Typo="Typo.body2" Class="mb-4">
+    Highest average ratings (0–10) among published, rating-eligible titles.
+</MudText>
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-4">
+    <MudNumericField T="int" @bind-Value="_minVotes" Min="1" Max="1000"
+                     Label="Minimum ratings" Style="width: 160px" />
+    <MudButton Variant="Variant.Filled" Color="Color.Primary"
+               OnClick="LoadAsync">Apply</MudButton>
+</MudStack>
+
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else if (_entries is null)
+{
+    <MudProgressCircular Indeterminate="true" />
+}
+else if (_entries.Count == 0)
+{
+    <MudText Typo="Typo.body2">No titles in the ranking yet.</MudText>
+}
+else
+{
+    <MudSimpleTable Hover="true">
+        <thead>
+            <tr><th>#</th><th>Title</th><th>Artist</th><th>Average</th><th>Ratings</th></tr>
+        </thead>
+        <tbody>
+        @for (var i = 0; i < _entries.Count; i++)
+        {
+            var entry = _entries[i];
+            <tr>
+                <td>@(i + 1)</td>
+                <td><MudLink Href="@($"/titles/{entry.TitleId}")">@entry.TitleName</MudLink></td>
+                <td><MudLink Href="@($"/artists/{entry.ArtistId}")">@entry.ArtistName</MudLink></td>
+                <td>@entry.AverageScore.ToString("0.00")</td>
+                <td>@entry.RatingCount</td>
+            </tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+}
+
+@code {
+    private List<RankingEntryDto>? _entries;
+    private int _minVotes = 1;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _entries = await Api.GetListAsync<RankingEntryDto>(
+                $"/api/community/ranking?minVotes={_minVotes}&limit=100");
+            _error = null;
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

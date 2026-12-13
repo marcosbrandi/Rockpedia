@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Rockpedia.Domain.Auditing;
 using Rockpedia.Domain.Common;
+using Rockpedia.Domain.Community;
 
 namespace Rockpedia.Infrastructure.Persistence.Configurations;
 
@@ -82,5 +83,33 @@ internal sealed class AuditOutcomeConverter()
         "failed" => AuditOutcome.Failed,
         "rolled_back" => AuditOutcome.RolledBack,
         _ => throw new DomainException($"Unknown audit outcome '{value}'."),
+    };
+}
+
+/// <summary>Stores collection item status as its physical value.</summary>
+internal sealed class CollectionItemStatusConverter()
+    : ValueConverter<CollectionItemStatus, string>(
+        status => status.ToStorageValue(),
+        value => FromStorage(value))
+{
+    private static CollectionItemStatus FromStorage(string value) => value switch
+    {
+        "owned" => CollectionItemStatus.Owned,
+        "wishlist" => CollectionItemStatus.Wishlist,
+        _ => throw new DomainException($"Unknown collection item status '{value}'."),
+    };
+}
+
+/// <summary>Stores comment moderation state as its physical value.</summary>
+internal sealed class CommentModerationStateConverter()
+    : ValueConverter<CommentModerationState, string>(
+        state => state.ToStorageValue(),
+        value => FromStorage(value))
+{
+    private static CommentModerationState FromStorage(string value) => value switch
+    {
+        "visible" => CommentModerationState.Visible,
+        "hidden" => CommentModerationState.Hidden,
+        _ => throw new DomainException($"Unknown comment moderation state '{value}'."),
     };
 }

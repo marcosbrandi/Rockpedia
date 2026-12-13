@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Rockpedia.Application.Artists;
+using Rockpedia.Application.Community;
 using Rockpedia.Application.Credits;
 using Rockpedia.Application.Genres;
 using Rockpedia.Application.LineUps;
@@ -47,6 +48,8 @@ public static class DependencyInjection
         services.AddScoped<RecordingQueryHandlers>();
         services.AddScoped<ReleaseCommandHandlers>();
         services.AddScoped<ReleaseQueryHandlers>();
+        services.AddScoped<CommunityCommandHandlers>();
+        services.AddScoped<CommunityQueryHandlers>();
         return services;
     }
 }

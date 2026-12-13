@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Rockpedia.Application.Artists;
+using Rockpedia.Application.Community;
 using Rockpedia.Application.Credits;
 using Rockpedia.Application.Genres;
 using Rockpedia.Application.LineUps;
@@ -49,6 +50,7 @@ public static class DependencyInjection
         services.AddScoped<IGenreStore, GenreStore>();
         services.AddScoped<IRecordingStore, RecordingStore>();
         services.AddScoped<IReleaseStore, ReleaseStore>();
+        services.AddScoped<ICommunityStore, CommunityStore>();
         services.AddScoped<ICatalogUnitOfWork, CatalogUnitOfWork>();
         return services;
     }

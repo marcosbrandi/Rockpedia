@@ -19,6 +19,11 @@ public sealed class CatalogPermissions(IWebAssemblyHostEnvironment environment)
 
     public bool CanEditCatalog => IsDevelopment && AdminMode;
 
+    /// <summary>Regular-user actions (rate, collect, comment) on the same
+    /// pages. Until Auth-Gateway login, the Development environment acts
+    /// as the development local user; afterwards this becomes "logged in".</summary>
+    public bool CanInteract => IsDevelopment;
+
     public event Action? Changed;
 
     public void SetAdminMode(bool value)

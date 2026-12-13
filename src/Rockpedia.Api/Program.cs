@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Rockpedia.Api.Data;
 using Rockpedia.Api.Endpoints;
 using Rockpedia.Api.Endpoints.Catalog;
 using Rockpedia.Application;
+using Rockpedia.Application.Dashboard;
 using Rockpedia.Application.Ingestion;
 using Rockpedia.Infrastructure.Persistence;
 
@@ -51,6 +53,23 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
             builder.Configuration["Ingestion:LlmBaseUrl"],
             builder.Configuration["Ingestion:LlmApiKey"],
             builder.Configuration["Ingestion:LlmModel"]));
+    // Live dashboard: SignalR hub fed by the catalog unit of work
+    // through IDashboardChangeNotifier. Registered after
+    // AddCatalogApplication so this broadcaster wins over the default
+    // no-op notifier. No CORS policy is needed: the Web client is
+    // same-origin and its nginx reverse-proxies /hubs/ to this Api,
+    // exactly like /api/. The broadcast payload is only a UTC
+    // timestamp; clients refetch the public dashboard aggregation.
+    builder.Services.AddSignalR();
+    builder.Services.AddSingleton<Rockpedia.Api.DashboardChangeBroadcaster>(provider =>
+        new Rockpedia.Api.DashboardChangeBroadcaster(cancellationToken =>
+            provider.GetRequiredService<IHubContext<Rockpedia.Api.DashboardHub>>()
+                .Clients.All.SendAsync(
+                    Rockpedia.Api.DashboardChangeBroadcaster.ChangedEventName,
+                    provider.GetRequiredService<TimeProvider>().GetUtcNow(),
+                    cancellationToken)));
+    builder.Services.AddSingleton<IDashboardChangeNotifier>(provider =>
+        provider.GetRequiredService<Rockpedia.Api.DashboardChangeBroadcaster>());
     builder.Services.AddSingleton<Rockpedia.Api.IngestionRunQueue>();
     builder.Services.AddSingleton<IIngestionRunQueue>(provider =>
         provider.GetRequiredService<Rockpedia.Api.IngestionRunQueue>());
@@ -126,6 +145,10 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
     app.MapAuditAccessEndpoints();
     app.MapCatalogAgentEndpoints();
     app.MapCatalogIngestionEndpoints();
+    // Anonymous, read-only live-dashboard hub (no client-callable
+    // methods). Outside /api, so the access log and the production
+    // fail-closed mutation guard do not apply to negotiate/transport.
+    app.MapHub<Rockpedia.Api.DashboardHub>("/hubs/dashboard");
 }
 
 app.Run();

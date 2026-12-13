@@ -9,8 +9,9 @@ namespace Rockpedia.Application.Dashboard;
 /// Dashboard aggregation (step 3.4, owner-approved 2026-12-12). Every
 /// indicator is computed over Published, non-deleted records only
 /// (P2-18), so Draft/Archived existence cannot be inferred from totals.
-/// Live refresh via PostgreSQL triggers/SignalR is a later phase and is
-/// deliberately not implemented here.
+/// Live refresh is layered on top without changing these queries: a
+/// successful catalog commit signals IDashboardChangeNotifier and the
+/// dashboard client refetches this same aggregation.
 /// </summary>
 public sealed record GetDashboardQuery(
     IReadOnlyList<Guid>? GenreIds = null,

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Rockpedia.Application.Agents;
 using Rockpedia.Application.Artists;
 using Rockpedia.Application.Auditing;
@@ -27,6 +28,10 @@ public static class DependencyInjection
     public static IServiceCollection AddCatalogApplication(this IServiceCollection services)
     {
         services.AddSingleton(TimeProvider.System);
+        // Live dashboard: no-op unless the host (Api) registers its
+        // SignalR-backed notifier, which then wins as the later
+        // registration for single-service resolution.
+        services.TryAddSingleton<IDashboardChangeNotifier, NullDashboardChangeNotifier>();
         services.AddScoped<ArtistCommandHandlers>();
         services.AddScoped<ArtistQueryHandlers>();
         services.AddScoped<LineUpCommandHandlers>();

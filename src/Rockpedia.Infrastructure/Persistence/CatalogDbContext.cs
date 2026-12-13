@@ -94,6 +94,10 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<Comment> Comments => Set<Comment>();
 
+    public DbSet<Source> Sources => Set<Source>();
+
+    public DbSet<Evidence> Evidence => Set<Evidence>();
+
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

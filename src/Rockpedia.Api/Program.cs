@@ -93,6 +93,7 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
     app.MapCatalogGenreEndpoints();
     app.MapCatalogReleaseRecordingEndpoints();
     app.MapCommunityEndpoints();
+    app.MapCatalogSourceEndpoints();
 }
 
 app.Run();

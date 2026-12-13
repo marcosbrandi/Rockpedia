@@ -8,6 +8,7 @@ using Rockpedia.Application.LineUps;
 using Rockpedia.Application.Persons;
 using Rockpedia.Application.Releases;
 using Rockpedia.Application.Roles;
+using Rockpedia.Application.Sources;
 using Rockpedia.Application.Songs;
 using Rockpedia.Application.Titles;
 using Rockpedia.Application.TitleSongs;
@@ -51,6 +52,7 @@ public static class DependencyInjection
         services.AddScoped<IRecordingStore, RecordingStore>();
         services.AddScoped<IReleaseStore, ReleaseStore>();
         services.AddScoped<ICommunityStore, CommunityStore>();
+        services.AddScoped<ISourceStore, SourceStore>();
         services.AddScoped<ICatalogUnitOfWork, CatalogUnitOfWork>();
         return services;
     }

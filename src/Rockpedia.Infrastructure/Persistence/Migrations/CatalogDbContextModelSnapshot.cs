@@ -4688,6 +4688,157 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasForeignKey("SongId")
                         .OnDelete(DeleteBehavior.Restrict);
                 });
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.Source", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<string>("AuthorOrPublisher")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("author_or_publisher");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("title");
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("type");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<string>("Url")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("url");
+                    b.Property<int?>("Year")
+                        .HasColumnType("integer")
+                        .HasColumnName("year");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("Title")
+                        .HasDatabaseName("ix_sources_title");
+                    b.ToTable("sources", t =>
+                        {
+                            t.HasCheckConstraint("ck_sources_title_length", "char_length(title) BETWEEN 1 AND 500");
+                            t.HasCheckConstraint("ck_sources_type", "type IN ('book', 'website', 'liner_notes', 'interview', 'other')");
+                            t.HasCheckConstraint("ck_sources_year", "year IS NULL OR year BETWEEN 1000 AND 2100");
+                        });
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.Evidence", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<System.Guid?>("LineUpMemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("line_up_member_id");
+                    b.Property<string>("Locator")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("locator");
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("note");
+                    b.Property<System.Guid?>("PersonActivityPeriodId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("person_activity_period_id");
+                    b.Property<System.Guid?>("RecordingCreditId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recording_credit_id");
+                    b.Property<System.Guid?>("SongCreditId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("song_credit_id");
+                    b.Property<System.Guid>("SourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_id");
+                    b.Property<System.Guid?>("TitleCreditId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("title_credit_id");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("LineUpMemberId")
+                        .HasDatabaseName("ix_evidence_line_up_member_id");
+                    b.HasIndex("PersonActivityPeriodId")
+                        .HasDatabaseName("ix_evidence_person_activity_period_id");
+                    b.HasIndex("RecordingCreditId")
+                        .HasDatabaseName("ix_evidence_recording_credit_id");
+                    b.HasIndex("SongCreditId")
+                        .HasDatabaseName("ix_evidence_song_credit_id");
+                    b.HasIndex("SourceId")
+                        .HasDatabaseName("ix_evidence_source_id");
+                    b.HasIndex("TitleCreditId")
+                        .HasDatabaseName("ix_evidence_title_credit_id");
+                    b.ToTable("evidence", t =>
+                        {
+                            t.HasCheckConstraint("ck_evidence_exactly_one_target", "(CASE WHEN line_up_member_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN title_credit_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN song_credit_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN recording_credit_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN person_activity_period_id IS NOT NULL THEN 1 ELSE 0 END) = 1");
+                            t.HasCheckConstraint("ck_evidence_locator_length", "locator IS NULL OR char_length(locator) BETWEEN 1 AND 200");
+                            t.HasCheckConstraint("ck_evidence_note_length", "note IS NULL OR char_length(note) BETWEEN 1 AND 1000");
+                        });
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.Evidence", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.LineUpMember", null)
+                        .WithMany()
+                        .HasForeignKey("LineUpMemberId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                    b.HasOne("Rockpedia.Domain.Catalog.PersonActivityPeriod", null)
+                        .WithMany()
+                        .HasForeignKey("PersonActivityPeriodId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                    b.HasOne("Rockpedia.Domain.Catalog.RecordingCredit", null)
+                        .WithMany()
+                        .HasForeignKey("RecordingCreditId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                    b.HasOne("Rockpedia.Domain.Catalog.SongCredit", null)
+                        .WithMany()
+                        .HasForeignKey("SongCreditId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                    b.HasOne("Rockpedia.Domain.Catalog.Source", null)
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                    b.HasOne("Rockpedia.Domain.Catalog.TitleCredit", null)
+                        .WithMany()
+                        .HasForeignKey("TitleCreditId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
 #pragma warning restore 612, 618
         }
     }

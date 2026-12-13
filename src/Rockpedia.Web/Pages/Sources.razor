@@ -1,0 +1,61 @@
+@page "/sources"
+@inject CatalogApiClient Api
+
+<PageTitle>Sources - Rockpedia</PageTitle>
+<MudText Typo="Typo.h4" GutterBottom="true">Sources</MudText>
+<MudText Typo="Typo.body2" Class="mb-4">
+    Bibliographic sources cited as evidence for memberships, credits and
+    activity periods across the catalog.
+</MudText>
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+else if (_items is null) { <MudProgressCircular Indeterminate="true" /> }
+else
+{
+    <MudSimpleTable Hover="true">
+        <thead><tr><th>Title</th><th>Type</th><th>Author / publisher</th><th>Year</th></tr></thead>
+        <tbody>
+        @foreach (var item in _items)
+        {
+            <tr>
+                <td>
+                    @if (item.Url is not null)
+                    {
+                        <MudLink Href="@item.Url" Target="_blank">@item.Title</MudLink>
+                    }
+                    else
+                    {
+                        @item.Title
+                    }
+                </td>
+                <td>@TypeLabel(item.Type)</td>
+                <td>@item.AuthorOrPublisher</td>
+                <td>@item.Year</td>
+            </tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+}
+
+<AdminModeSection Title="sources">
+    <SourcesEditor />
+</AdminModeSection>
+
+@code {
+    private List<SourceDto>? _items;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _items = await Api.GetListAsync<SourceDto>("/api/catalog/sources"); }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private static string TypeLabel(string type) => type switch
+    {
+        "book" => "Book",
+        "website" => "Website",
+        "liner_notes" => "Liner notes",
+        "interview" => "Interview",
+        _ => "Other"
+    };
+}

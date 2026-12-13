@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Rockpedia.Application.Artists;
 using Rockpedia.Application.Common;
+using Rockpedia.Application.Genres;
 using Rockpedia.Application.TitleTypes;
 using Rockpedia.Domain.Catalog;
 using Rockpedia.Domain.Common;
@@ -36,8 +37,16 @@ public sealed record RepublishTitleCommand(ActorContext Actor, Guid TitleId);
 public sealed record SoftDeleteTitleCommand(ActorContext Actor, Guid TitleId);
 public sealed record RestoreTitleCommand(ActorContext Actor, Guid TitleId);
 public sealed record GetTitleQuery(ActorContext? Actor, Guid TitleId);
+/// <summary>
+/// Title search; genre filtering is direct through TitleGenre (step 3.3):
+/// multiple genres match OR by default, AND when MatchAllGenres is set,
+/// and a selected parent includes its subgenres unless IncludeSubgenres
+/// is turned off.
+/// </summary>
 public sealed record SearchTitlesQuery(
-    ActorContext? Actor, string? SearchTerm, Guid? ArtistId, int Page, int PageSize);
+    ActorContext? Actor, string? SearchTerm, Guid? ArtistId, int Page, int PageSize,
+    IReadOnlyList<Guid>? GenreIds = null, bool MatchAllGenres = false,
+    bool IncludeSubgenres = true);
 public sealed record SearchTitlesResult(
     IReadOnlyList<TitleResult> Items, int Page, int PageSize, int TotalCount);
 
@@ -47,7 +56,9 @@ public interface ITitleStore
     void Add(Title title);
     Task<(IReadOnlyList<Title> Items, int TotalCount)> SearchAsync(
         string? searchTerm, Guid? artistId, bool includeUnpublished,
-        int page, int pageSize, CancellationToken cancellationToken);
+        int page, int pageSize, CancellationToken cancellationToken,
+        IReadOnlyList<IReadOnlyList<Guid>>? genreGroups = null,
+        bool matchAllGenres = false);
 }
 
 internal static class TitleSnapshot
@@ -225,7 +236,7 @@ public sealed class TitleCommandHandlers(
     }
 }
 
-public sealed class TitleQueryHandlers(ITitleStore titleStore)
+public sealed class TitleQueryHandlers(ITitleStore titleStore, IGenreStore? genreStore = null)
 {
     public async Task<UseCaseResult<TitleResult>> HandleAsync(
         GetTitleQuery query, CancellationToken cancellationToken)
@@ -250,11 +261,14 @@ public sealed class TitleQueryHandlers(ITitleStore titleStore)
                 "Page must be at least 1 and page size between 1 and 100.");
         }
 
+        var genreGroups = await GenreFilterExpansion.ExpandAsync(
+            genreStore, query.GenreIds, query.IncludeSubgenres, cancellationToken);
         var (items, totalCount) = await titleStore.SearchAsync(
             string.IsNullOrWhiteSpace(query.SearchTerm) ? null : query.SearchTerm.Trim(),
             query.ArtistId,
             includeUnpublished: query.Actor?.IsAdmin == true,
-            query.Page, query.PageSize, cancellationToken);
+            query.Page, query.PageSize, cancellationToken,
+            genreGroups, query.MatchAllGenres);
         return UseCaseResult<SearchTitlesResult>.Success(new SearchTitlesResult(
             items.Select(TitleResult.From).ToList(), query.Page, query.PageSize, totalCount));
     }

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Rockpedia.Application.Common;
+using Rockpedia.Application.Genres;
 using Rockpedia.Domain.Catalog;
 using Rockpedia.Domain.Common;
 
@@ -23,7 +24,15 @@ public sealed record RepublishSongCommand(ActorContext Actor, Guid SongId);
 public sealed record SoftDeleteSongCommand(ActorContext Actor, Guid SongId);
 public sealed record RestoreSongCommand(ActorContext Actor, Guid SongId);
 public sealed record GetSongQuery(ActorContext? Actor, Guid SongId);
-public sealed record SearchSongsQuery(ActorContext? Actor, string? SearchTerm, int Page, int PageSize);
+/// <summary>
+/// Song search; genre filtering is the direct SongGenre classification
+/// (step 3.3), never the Title-context classification: OR by default,
+/// AND when MatchAllGenres is set, parent includes subgenres by default.
+/// </summary>
+public sealed record SearchSongsQuery(
+    ActorContext? Actor, string? SearchTerm, int Page, int PageSize,
+    IReadOnlyList<Guid>? GenreIds = null, bool MatchAllGenres = false,
+    bool IncludeSubgenres = true);
 public sealed record SearchSongsResult(
     IReadOnlyList<SongResult> Items, int Page, int PageSize, int TotalCount);
 
@@ -33,7 +42,9 @@ public interface ISongStore
     void Add(Song song);
     Task<(IReadOnlyList<Song> Items, int TotalCount)> SearchAsync(
         string? searchTerm, bool includeUnpublished, int page, int pageSize,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        IReadOnlyList<IReadOnlyList<Guid>>? genreGroups = null,
+        bool matchAllGenres = false);
 }
 
 internal static class SongSnapshot
@@ -146,7 +157,7 @@ public sealed class SongCommandHandlers(
     }
 }
 
-public sealed class SongQueryHandlers(ISongStore songStore)
+public sealed class SongQueryHandlers(ISongStore songStore, IGenreStore? genreStore = null)
 {
     public async Task<UseCaseResult<SongResult>> HandleAsync(
         GetSongQuery query, CancellationToken cancellationToken)
@@ -171,10 +182,13 @@ public sealed class SongQueryHandlers(ISongStore songStore)
                 "Page must be at least 1 and page size between 1 and 100.");
         }
 
+        var genreGroups = await GenreFilterExpansion.ExpandAsync(
+            genreStore, query.GenreIds, query.IncludeSubgenres, cancellationToken);
         var (items, totalCount) = await songStore.SearchAsync(
             string.IsNullOrWhiteSpace(query.SearchTerm) ? null : query.SearchTerm.Trim(),
             includeUnpublished: query.Actor?.IsAdmin == true,
-            query.Page, query.PageSize, cancellationToken);
+            query.Page, query.PageSize, cancellationToken,
+            genreGroups, query.MatchAllGenres);
         return UseCaseResult<SearchSongsResult>.Success(new SearchSongsResult(
             items.Select(SongResult.From).ToList(), query.Page, query.PageSize, totalCount));
     }

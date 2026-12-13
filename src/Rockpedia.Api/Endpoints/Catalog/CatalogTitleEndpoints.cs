@@ -17,12 +17,14 @@ public static class CatalogTitleEndpoints
 
         group.MapGet("/", async (
             string? searchTerm, Guid? artistId, int? page, int? pageSize,
+            Guid[]? genreIds, bool? matchAllGenres, bool? includeSubgenres,
             TitleQueryHandlers handlers, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new SearchTitlesQuery(
                     CatalogEndpointSupport.Visitor(httpContext),
-                    searchTerm, artistId, page ?? 1, pageSize ?? 20),
+                    searchTerm, artistId, page ?? 1, pageSize ?? 20,
+                    genreIds, matchAllGenres ?? false, includeSubgenres ?? true),
                 cancellationToken)));
 
         group.MapGet("/{titleId:guid}", async (

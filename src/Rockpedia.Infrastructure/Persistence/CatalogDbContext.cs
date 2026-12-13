@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Rockpedia.Domain.Auditing;
 using Rockpedia.Domain.Catalog;
+using Rockpedia.Domain.Community;
 
 namespace Rockpedia.Infrastructure.Persistence;
 
@@ -84,6 +85,14 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
     public DbSet<Track> Tracks => Set<Track>();
 
     public DbSet<TrackArtist> TrackArtists => Set<TrackArtist>();
+
+    public DbSet<LocalUser> Users => Set<LocalUser>();
+
+    public DbSet<TitleRating> TitleRatings => Set<TitleRating>();
+
+    public DbSet<CollectionItem> CollectionItems => Set<CollectionItem>();
+
+    public DbSet<Comment> Comments => Set<Comment>();
 
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 

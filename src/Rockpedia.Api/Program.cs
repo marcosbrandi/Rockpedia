@@ -64,7 +64,8 @@ else
 
         var isUserDataEndpoint =
             path.StartsWithSegments("/api/ratings") ||
-            path.StartsWithSegments("/api/usercollection");
+            path.StartsWithSegments("/api/usercollection") ||
+            path.StartsWithSegments("/api/community/collection");
 
         if ((isMutation && path.StartsWithSegments("/api")) || isUserDataEndpoint)
         {
@@ -91,6 +92,7 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
     app.MapCatalogCreditEndpoints();
     app.MapCatalogGenreEndpoints();
     app.MapCatalogReleaseRecordingEndpoints();
+    app.MapCommunityEndpoints();
 }
 
 app.Run();

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Rockpedia.Domain.Auditing;
 using Rockpedia.Domain.Catalog;
+using Rockpedia.Domain.Community;
 using Rockpedia.Infrastructure.Persistence;
 
 namespace Rockpedia.Infrastructure.Tests.Persistence;
@@ -65,6 +66,10 @@ public sealed class CatalogDbContextTests
         Assert.Equal("release_media", TableName(context, typeof(ReleaseMedium)));
         Assert.Equal("tracks", TableName(context, typeof(Track)));
         Assert.Equal("track_artists", TableName(context, typeof(TrackArtist)));
+        Assert.Equal("users", TableName(context, typeof(LocalUser)));
+        Assert.Equal("title_ratings", TableName(context, typeof(TitleRating)));
+        Assert.Equal("collection_items", TableName(context, typeof(CollectionItem)));
+        Assert.Equal("comments", TableName(context, typeof(Comment)));
         Assert.Null(Schema(context, typeof(Artist)));
 
         Assert.Equal("audit_events", TableName(context, typeof(AuditEvent)));

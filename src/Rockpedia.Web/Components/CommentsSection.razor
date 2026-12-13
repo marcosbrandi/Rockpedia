@@ -1,0 +1,199 @@
+@namespace Rockpedia.Web.Components
+@inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
+@inject ISnackbar Snackbar
+@implements IDisposable
+
+<MudText Typo="Typo.h6" Class="mt-6">Comments</MudText>
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else if (_comments is null)
+{
+    <MudProgressCircular Indeterminate="true" Size="Size.Small" />
+}
+else
+{
+    @if (_comments.Count == 0)
+    {
+        <MudText Typo="Typo.body2">No comments yet.</MudText>
+    }
+    @foreach (var comment in _comments)
+    {
+        <MudPaper Class="pa-3 my-2" Elevation="1">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <MudText Typo="Typo.subtitle2">@comment.AuthorDisplayName</MudText>
+                <MudText Typo="Typo.caption">
+                    @comment.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                    @if (comment.EditedAt is not null)
+                    {
+                        <span>(edited)</span>
+                    }
+                </MudText>
+                @if (comment.ModerationState == "hidden")
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Warning">hidden</MudChip>
+                }
+            </MudStack>
+            @if (_editingId == comment.Id)
+            {
+                <MudTextField T="string" @bind-Value="_editBody" Lines="3"
+                              Label="Comment" Class="mt-2" />
+                <MudStack Row="true" Spacing="2" Class="mt-2">
+                    <MudButton Size="Size.Small" Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               OnClick="() => SaveEditAsync(comment.Id)">Save</MudButton>
+                    <MudButton Size="Size.Small" OnClick="CancelEdit">Cancel</MudButton>
+                </MudStack>
+            }
+            else
+            {
+                <MudText Typo="Typo.body2" Class="mt-1">@comment.Body</MudText>
+                <MudStack Row="true" Spacing="1" Class="mt-1">
+                    @if (Permissions.CanInteract && comment.IsMine)
+                    {
+                        <MudButton Size="Size.Small"
+                                   OnClick="() => StartEdit(comment)">Edit</MudButton>
+                        <MudButton Size="Size.Small" Color="Color.Error"
+                                   OnClick="() => DeleteAsync(comment, asAdmin: false)">
+                            Delete
+                        </MudButton>
+                    }
+                    @if (Permissions.CanEditCatalog)
+                    {
+                        @if (comment.ModerationState == "visible")
+                        {
+                            <MudButton Size="Size.Small" Color="Color.Warning"
+                                       OnClick="() => ModerateAsync(comment.Id, hide: true)">
+                                Hide
+                            </MudButton>
+                        }
+                        else
+                        {
+                            <MudButton Size="Size.Small" Color="Color.Success"
+                                       OnClick="() => ModerateAsync(comment.Id, hide: false)">
+                                Unhide
+                            </MudButton>
+                        }
+                        @if (!comment.IsMine)
+                        {
+                            <MudButton Size="Size.Small" Color="Color.Error"
+                                       OnClick="() => DeleteAsync(comment, asAdmin: true)">
+                                Delete (moderation)
+                            </MudButton>
+                        }
+                    }
+                </MudStack>
+            }
+        </MudPaper>
+    }
+    @if (Permissions.CanInteract)
+    {
+        <MudTextField T="string" @bind-Value="_newBody" Lines="3"
+                      Label="Add a comment" Class="mt-4" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-2"
+                   Disabled="@string.IsNullOrWhiteSpace(_newBody)"
+                   OnClick="AddAsync">Post comment</MudButton>
+    }
+    else
+    {
+        <MudText Typo="Typo.body2" Class="mt-4">
+            Log in to comment. (Login arrives with Auth-Gateway; in
+            Development you comment as the development user.)
+        </MudText>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public string TargetType { get; set; } = "";
+    [Parameter, EditorRequired] public Guid TargetId { get; set; }
+
+    private List<CommentDto>? _comments;
+    private string? _error;
+    private string _newBody = "";
+    private Guid? _editingId;
+    private string _editBody = "";
+
+    protected override void OnInitialized() => Permissions.Changed += Refresh;
+
+    protected override async Task OnParametersSetAsync() => await LoadAsync();
+
+    private void Refresh() => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose() => Permissions.Changed -= Refresh;
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            var includeHidden = Permissions.CanEditCatalog ? "&includeHidden=true" : "";
+            _comments = await Api.GetListAsync<CommentDto>(
+                $"/api/community/comments?targetType={TargetType}&targetId={TargetId}{includeHidden}");
+            _error = null;
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task AddAsync()
+    {
+        await RunAsync(async () =>
+        {
+            await Api.PostAsync<CommentDto>("/api/community/comments",
+                new { targetType = TargetType, targetId = TargetId, body = _newBody });
+            _newBody = "";
+        }, "Comment posted.");
+    }
+
+    private void StartEdit(CommentDto comment)
+    {
+        _editingId = comment.Id;
+        _editBody = comment.Body;
+    }
+
+    private void CancelEdit() => _editingId = null;
+
+    private async Task SaveEditAsync(Guid commentId)
+    {
+        await RunAsync(async () =>
+        {
+            await Api.PutAsync<CommentDto>(
+                $"/api/community/comments/{commentId}", new { body = _editBody });
+            _editingId = null;
+        }, "Comment updated.");
+    }
+
+    private async Task DeleteAsync(CommentDto comment, bool asAdmin)
+    {
+        await RunAsync(
+            () => Api.DeleteAsync(
+                $"/api/community/comments/{comment.Id}{(asAdmin ? "?asAdmin=true" : "")}"),
+            "Comment deleted.");
+    }
+
+    private async Task ModerateAsync(Guid commentId, bool hide)
+    {
+        await RunAsync(
+            async () => await Api.PostAsync<CommentDto>(
+                $"/api/community/comments/{commentId}/{(hide ? "hide" : "unhide")}"),
+            hide ? "Comment hidden." : "Comment visible again.");
+    }
+
+    private async Task RunAsync(Func<Task> action, string successMessage)
+    {
+        try
+        {
+            await action();
+            Snackbar.Add(successMessage, Severity.Success);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+}

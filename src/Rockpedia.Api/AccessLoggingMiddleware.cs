@@ -26,6 +26,9 @@ public sealed partial class AccessLoggingMiddleware(
             return;
         }
 
+        // Capture before downstream forwarded-headers processing
+        // consumes the raw header.
+        var forwardedForRaw = Header(context, "X-Forwarded-For");
         var stopwatch = Stopwatch.StartNew();
         await next(context);
         stopwatch.Stop();
@@ -57,7 +60,7 @@ public sealed partial class AccessLoggingMiddleware(
                     actorType: developmentAdmin ? "admin" : null,
                     actorId: developmentAdmin ? "development-admin" : null,
                     resolvedIp: context.Connection.RemoteIpAddress?.ToString(),
-                    forwardedForRaw: Header(context, "X-Forwarded-For"),
+                    forwardedForRaw: forwardedForRaw,
                     userAgent: Header(context, "User-Agent"),
                     referer: Header(context, "Referer"),
                     correlationId: CorrelationId(context)),

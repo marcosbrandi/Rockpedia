@@ -13,19 +13,21 @@ public static class CatalogArtistEndpoints
 
         group.MapGet("/", async (
             string? searchTerm, int? page, int? pageSize,
-            ArtistQueryHandlers handlers, HttpContext httpContext,
+            ArtistQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new SearchArtistsQuery(
-                    CatalogEndpointSupport.Visitor(httpContext),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished),
                     searchTerm, page ?? 1, pageSize ?? 20),
                 cancellationToken)));
 
         group.MapGet("/{artistId:guid}", async (
-            Guid artistId, ArtistQueryHandlers handlers, HttpContext httpContext,
+            Guid artistId, ArtistQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new GetArtistQuery(CatalogEndpointSupport.Visitor(httpContext), artistId),
+                new GetArtistQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), artistId),
                 cancellationToken)));
 
         group.MapPost("/", async (

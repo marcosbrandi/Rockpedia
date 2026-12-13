@@ -19,21 +19,23 @@ public static class CatalogLineUpEndpoints
     public static void MapCatalogLineUpEndpoints(this WebApplication app)
     {
         app.MapGet("/api/catalog/artists/{artistId:guid}/line-ups", async (
-            Guid artistId, LineUpQueryHandlers handlers, HttpContext httpContext,
+            Guid artistId, LineUpQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new ListArtistLineUpsQuery(
-                    CatalogEndpointSupport.Visitor(httpContext), artistId),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), artistId),
                 cancellationToken)))
             .WithTags("Catalog Line-Ups");
 
         var group = app.MapGroup("/api/catalog/line-ups").WithTags("Catalog Line-Ups");
 
         group.MapGet("/{lineUpId:guid}", async (
-            Guid lineUpId, LineUpQueryHandlers handlers, HttpContext httpContext,
+            Guid lineUpId, LineUpQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new GetLineUpQuery(CatalogEndpointSupport.Visitor(httpContext), lineUpId),
+                new GetLineUpQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), lineUpId),
                 cancellationToken)));
 
         group.MapPost("/", async (

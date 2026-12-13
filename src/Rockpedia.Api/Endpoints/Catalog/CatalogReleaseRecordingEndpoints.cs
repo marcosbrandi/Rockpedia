@@ -72,10 +72,11 @@ public static class CatalogReleaseRecordingEndpoints
         group.MapGet("/{recordingId:guid}", async (
             Guid recordingId,
             RecordingQueryHandlers handlers,
-            HttpContext httpContext,
+            bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new GetRecordingQuery(CatalogEndpointSupport.Visitor(httpContext), recordingId),
+                new GetRecordingQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), recordingId),
                 cancellationToken)));
 
         group.MapPut("/{recordingId:guid}", async (
@@ -160,10 +161,11 @@ public static class CatalogReleaseRecordingEndpoints
         group.MapGet("/{recordingId:guid}/artists", async (
             Guid recordingId,
             RecordingQueryHandlers handlers,
-            HttpContext httpContext,
+            bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new ListRecordingArtistsQuery(CatalogEndpointSupport.Visitor(httpContext), recordingId),
+                new ListRecordingArtistsQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), recordingId),
                 cancellationToken)));
 
         group.MapPost("/{recordingId:guid}/artists", async (
@@ -198,10 +200,11 @@ public static class CatalogReleaseRecordingEndpoints
         group.MapGet("/{recordingId:guid}/versions", async (
             Guid recordingId,
             RecordingQueryHandlers handlers,
-            HttpContext httpContext,
+            bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new ListRecordingVersionsQuery(CatalogEndpointSupport.Visitor(httpContext), recordingId),
+                new ListRecordingVersionsQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), recordingId),
                 cancellationToken)));
 
         group.MapPost("/{recordingId:guid}/versions", async (
@@ -222,10 +225,11 @@ public static class CatalogReleaseRecordingEndpoints
         group.MapGet("/{recordingId:guid}/credits", async (
             Guid recordingId,
             RecordingQueryHandlers handlers,
-            HttpContext httpContext,
+            bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new ListRecordingCreditsQuery(CatalogEndpointSupport.Visitor(httpContext), recordingId),
+                new ListRecordingCreditsQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), recordingId),
                 cancellationToken)));
 
         group.MapPost("/{recordingId:guid}/credits", async (
@@ -248,10 +252,11 @@ public static class CatalogReleaseRecordingEndpoints
         group.MapGet("/{songId:guid}/recordings", async (
             Guid songId,
             RecordingQueryHandlers handlers,
-            HttpContext httpContext,
+            bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new ListRecordingsBySongQuery(CatalogEndpointSupport.Visitor(httpContext), songId),
+                new ListRecordingsBySongQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), songId),
                 cancellationToken)));
 
         group = app.MapGroup("/api/catalog/recording-versions").WithTags("Catalog Recordings");
@@ -355,10 +360,11 @@ public static class CatalogReleaseRecordingEndpoints
 
         group.MapGet("/", async (
             ReleaseQueryHandlers handlers,
-            HttpContext httpContext,
+            bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new ListReleaseFormatsQuery(CatalogEndpointSupport.Visitor(httpContext)),
+                new ListReleaseFormatsQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished)),
                 cancellationToken)));
 
         group.MapPost("/", async (
@@ -459,11 +465,12 @@ public static class CatalogReleaseRecordingEndpoints
 
         group.MapGet("/", async (
             string? searchTerm, int? page, int? pageSize,
-            ReleaseQueryHandlers handlers, HttpContext httpContext,
+            ReleaseQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new SearchReleasesQuery(
-                    CatalogEndpointSupport.Visitor(httpContext), searchTerm, page ?? 1, pageSize ?? 20),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), searchTerm, page ?? 1, pageSize ?? 20),
                 cancellationToken)));
 
         group.MapPost("/", async (
@@ -483,10 +490,11 @@ public static class CatalogReleaseRecordingEndpoints
         group.MapGet("/{releaseId:guid}", async (
             Guid releaseId,
             ReleaseQueryHandlers handlers,
-            HttpContext httpContext,
+            bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new GetReleaseQuery(CatalogEndpointSupport.Visitor(httpContext), releaseId),
+                new GetReleaseQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), releaseId),
                 cancellationToken)));
 
         group.MapPut("/{releaseId:guid}", async (
@@ -571,10 +579,11 @@ public static class CatalogReleaseRecordingEndpoints
         group.MapGet("/{releaseId:guid}/titles", async (
             Guid releaseId,
             ReleaseQueryHandlers handlers,
-            HttpContext httpContext,
+            bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new ListReleaseTitlesQuery(CatalogEndpointSupport.Visitor(httpContext), releaseId),
+                new ListReleaseTitlesQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), releaseId),
                 cancellationToken)));
 
         group.MapPost("/{releaseId:guid}/titles", async (
@@ -609,10 +618,11 @@ public static class CatalogReleaseRecordingEndpoints
         group.MapGet("/{releaseId:guid}/media", async (
             Guid releaseId,
             ReleaseQueryHandlers handlers,
-            HttpContext httpContext,
+            bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new ListReleaseMediaQuery(CatalogEndpointSupport.Visitor(httpContext), releaseId),
+                new ListReleaseMediaQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), releaseId),
                 cancellationToken)));
 
         group.MapPost("/{releaseId:guid}/media", async (
@@ -675,10 +685,11 @@ public static class CatalogReleaseRecordingEndpoints
         group.MapGet("/{mediumId:guid}/tracks", async (
             Guid mediumId,
             ReleaseQueryHandlers handlers,
-            HttpContext httpContext,
+            bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new ListTracksQuery(CatalogEndpointSupport.Visitor(httpContext), mediumId),
+                new ListTracksQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), mediumId),
                 cancellationToken)));
 
         group.MapPost("/{mediumId:guid}/tracks", async (

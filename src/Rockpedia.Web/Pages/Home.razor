@@ -48,7 +48,7 @@ else
                 ("Songs", "/songs", await TotalAsync<SongDto>("/api/catalog/songs")),
                 ("People", "/persons", await TotalAsync<PersonDto>("/api/catalog/persons")),
                 ("Releases", "/releases", await TotalAsync<ReleaseDto>("/api/catalog/releases")),
-                ("Genres", "/genres", (await Api.GetListAsync<GenreDto>("/api/catalog/genres")).Count)
+                ("Genres", "/genres", (await Api.GetListAsync<GenreDto>("/api/catalog/genres", includeUnpublished: false)).Count)
             ];
         }
         catch (Exception ex)
@@ -58,5 +58,6 @@ else
     }
 
     private async Task<int> TotalAsync<T>(string url) =>
-        (await Api.GetAsync<PagedResult<T>>($"{url}?page=1&pageSize=1"))?.TotalCount ?? 0;
+        (await Api.GetAsync<PagedResult<T>>(
+            $"{url}?page=1&pageSize=1", includeUnpublished: false))?.TotalCount ?? 0;
 }

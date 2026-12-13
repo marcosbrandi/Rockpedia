@@ -17,6 +17,7 @@ else
         {
             <MudChip T="string" Size="Size.Small"
                      Href="@($"/artists/{artist.ArtistId}")">@artist.ArtistName</MudChip>
+            @if (artist.ArtistStatus is not null and not "published") { <StatusChip Status="@artist.ArtistStatus" /> }
         }
     </MudStack>
     <MudText Typo="Typo.h6" Class="mt-6">Versions</MudText>
@@ -40,7 +41,7 @@ else
         @foreach (var credit in _credits)
         {
             <tr>
-                <td><MudLink Href="@($"/persons/{credit.PersonId}")">@credit.PersonBirthName</MudLink></td>
+                <td><MudLink Href="@($"/persons/{credit.PersonId}")">@credit.PersonBirthName</MudLink> @if (credit.PersonStatus is not null and not "published") { <StatusChip Status="@credit.PersonStatus" /> }</td>
                 <td>@credit.RoleCanonicalName</td>
                 <td>@credit.CreditedAs</td>
                 <td>@credit.CreditDetail</td>

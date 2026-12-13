@@ -2251,3 +2251,46 @@ reactions, public collection sharing, descriptive fields,
 Source/Evidence, merge. Branch-local until CI is green on the exact
 head and the owner approves merge. No identity/OIDC contract is
 affected; the local user is keyed by iss + sub as already contracted.
+
+## Administrative reads slice — branch `feat/admin-reads` (2026-12-12, branch-local)
+
+Owner choice (2026-12-12): fix the visitor-scoped-read limitation from
+the UI slice — admin lists/editors could not see Draft/Archived
+records, and a newly created Draft stayed only in the editor panel.
+
+Implemented on `feat/admin-reads` from master `562b090`: every catalog
+GET search/detail/related-list endpoint (39 routes: artists, line-ups,
+titles, title songs, songs, persons, aliases, activity periods/default
+roles, credits/members, genres and assignments, roles, title types,
+person activity types, recordings/artists/versions/credits, release
+formats, releases/titles/media/tracks) accepts
+`includeUnpublished=true`. The parameter is honored only in
+Development, where the read runs as the development Admin actor;
+outside Development it is ignored and reads stay visitor-scoped
+(Published only, P2-14), so unpublished records never leak and Draft
+detail still 404s. The Application query handlers already took an
+actor/visibility scope (Admin sees Draft/Published/Archived, never
+soft-deleted; Visitor/User Published only, including unpublished
+Persons in member/credit lists for Admin), so no handler change was
+needed. Related-list DTOs gained the related record's status
+(`personStatus` on members/credits, `artistStatus` on
+recording/track artists, `titleStatus` on release titles,
+`recordingStatus` on tracks) for status badges; main entity DTOs
+already carried `status`.
+
+UI: `CatalogApiClient` automatically appends `includeUnpublished=true`
+to catalog GETs while admin mode is on, so editors, lists and detail
+pages see Draft/Archived records on the same pages/routes; with admin
+mode off reads are unchanged visitor reads. Toggling admin mode
+reloads the page data (layout body keyed by admin mode). Dashboard
+totals opt out and stay Published-only. Unpublished related records
+(member/credit Person, recording Artist, release Title, track
+Recording, artist Titles) show a status chip. Tests: application
+visibility (archived hidden from User, visible to Admin; soft-deleted
+hidden even from Admin) and API (Development sees Draft detail/search
+with the parameter; Production ignores it and Draft stays hidden).
+
+Outside: real Admin role from Auth-Gateway (final phase; the
+Development gate is replaced by the role check then). Branch-local
+until CI is green on the exact head and the owner approves merge. No
+identity/OIDC contract is affected.

@@ -151,6 +151,54 @@ public sealed class ArtistHandlerTests
     }
 
     [Fact]
+    public async Task Get_Archived_IsHiddenFromUserButVisibleToAdmin()
+    {
+        var created = await _commands.HandleAsync(
+            new CreateArtistCommand(Admin, "Judas Priest"), CancellationToken.None);
+        var artistId = created.Value!.Id;
+        await _commands.HandleAsync(
+            new PublishArtistCommand(Admin, artistId), CancellationToken.None);
+        await _commands.HandleAsync(
+            new ArchiveArtistCommand(Admin, artistId), CancellationToken.None);
+
+        var user = ActorContext.User(
+            Guid.CreateVersion7(), "user-1", Guid.CreateVersion7());
+        var userView = await _queries.HandleAsync(
+            new GetArtistQuery(user, artistId), CancellationToken.None);
+        var adminView = await _queries.HandleAsync(
+            new GetArtistQuery(Admin, artistId), CancellationToken.None);
+        var adminSearch = await _queries.HandleAsync(
+            new SearchArtistsQuery(Admin, "Priest", 1, 10), CancellationToken.None);
+        var userSearch = await _queries.HandleAsync(
+            new SearchArtistsQuery(user, "Priest", 1, 10), CancellationToken.None);
+
+        Assert.Equal(UseCaseStatus.NotFound, userView.Status);
+        Assert.True(adminView.IsSuccess);
+        Assert.Equal("archived", adminView.Value!.Status);
+        Assert.Equal(1, adminSearch.Value!.TotalCount);
+        Assert.Equal(0, userSearch.Value!.TotalCount);
+    }
+
+    [Fact]
+    public async Task Get_SoftDeleted_IsHiddenEvenFromAdmin()
+    {
+        var created = await _commands.HandleAsync(
+            new CreateArtistCommand(Admin, "Motorhead"), CancellationToken.None);
+        await _commands.HandleAsync(
+            new SoftDeleteArtistCommand(Admin, created.Value!.Id),
+            CancellationToken.None);
+
+        var adminView = await _queries.HandleAsync(
+            new GetArtistQuery(Admin, created.Value.Id), CancellationToken.None);
+        var adminSearch = await _queries.HandleAsync(
+            new SearchArtistsQuery(Admin, "Motorhead", 1, 10),
+            CancellationToken.None);
+
+        Assert.Equal(UseCaseStatus.NotFound, adminView.Status);
+        Assert.Equal(0, adminSearch.Value!.TotalCount);
+    }
+
+    [Fact]
     public async Task Search_WithInvalidPage_FailsValidation()
     {
         var result = await _queries.HandleAsync(

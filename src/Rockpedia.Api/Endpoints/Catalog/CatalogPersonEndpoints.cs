@@ -32,19 +32,21 @@ public static class CatalogPersonEndpoints
 
         group.MapGet("/", async (
             string? searchTerm, int? page, int? pageSize,
-            PersonQueryHandlers handlers, HttpContext httpContext,
+            PersonQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new SearchPersonsQuery(
-                    CatalogEndpointSupport.Visitor(httpContext),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished),
                     searchTerm, page ?? 1, pageSize ?? 20),
                 cancellationToken)));
 
         group.MapGet("/{personId:guid}", async (
-            Guid personId, PersonQueryHandlers handlers, HttpContext httpContext,
+            Guid personId, PersonQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new GetPersonQuery(CatalogEndpointSupport.Visitor(httpContext), personId),
+                new GetPersonQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), personId),
                 cancellationToken)));
 
         group.MapPost("/", async (
@@ -134,11 +136,12 @@ public static class CatalogPersonEndpoints
 
         // Aliases
         group.MapGet("/{personId:guid}/aliases", async (
-            Guid personId, AliasQueryHandlers handlers, HttpContext httpContext,
+            Guid personId, AliasQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new ListPersonAliasesQuery(
-                    CatalogEndpointSupport.Visitor(httpContext), personId),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), personId),
                 cancellationToken)));
 
         group.MapPost("/{personId:guid}/aliases", async (
@@ -159,11 +162,12 @@ public static class CatalogPersonEndpoints
                     successStatusCode: 201));
 
         app.MapGet("/api/catalog/artists/{artistId:guid}/aliases", async (
-            Guid artistId, AliasQueryHandlers handlers, HttpContext httpContext,
+            Guid artistId, AliasQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new ListArtistAliasesQuery(
-                    CatalogEndpointSupport.Visitor(httpContext), artistId),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), artistId),
                 cancellationToken)))
             .WithTags("Catalog Artists");
 
@@ -234,10 +238,11 @@ public static class CatalogPersonEndpoints
         // Activity periods and default roles
         group.MapGet("/{personId:guid}/activity-periods", async (
             Guid personId, PersonActivityQueryHandlers handlers,
-            HttpContext httpContext, CancellationToken cancellationToken) =>
+            bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext, CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new ListPersonActivityPeriodsQuery(
-                    CatalogEndpointSupport.Visitor(httpContext), personId),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), personId),
                 cancellationToken)));
 
         group.MapPost("/{personId:guid}/activity-periods", async (
@@ -294,10 +299,11 @@ public static class CatalogPersonEndpoints
 
         group.MapGet("/{personId:guid}/default-roles", async (
             Guid personId, PersonActivityQueryHandlers handlers,
-            HttpContext httpContext, CancellationToken cancellationToken) =>
+            bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext, CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new ListPersonDefaultRolesQuery(
-                    CatalogEndpointSupport.Visitor(httpContext), personId),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), personId),
                 cancellationToken)));
 
         group.MapPost("/{personId:guid}/default-roles", async (
@@ -330,11 +336,12 @@ public static class CatalogPersonEndpoints
         var types = app.MapGroup("/api/catalog/person-activity-types")
             .WithTags("Catalog Persons");
         types.MapGet("/", async (
-            PersonActivityQueryHandlers handlers, HttpContext httpContext,
+            PersonActivityQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new ListPersonActivityTypesQuery(
-                    CatalogEndpointSupport.Visitor(httpContext)),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished)),
                 cancellationToken)));
         types.MapPost("/", async (
             CreatePersonActivityTypeRequest request,

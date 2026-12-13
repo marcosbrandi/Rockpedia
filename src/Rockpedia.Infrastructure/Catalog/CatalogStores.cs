@@ -49,7 +49,9 @@ public sealed class TitleStore(CatalogDbContext dbContext) : ITitleStore
 
     public async Task<(IReadOnlyList<Title> Items, int TotalCount)> SearchAsync(
         string? searchTerm, Guid? artistId, bool includeUnpublished,
-        int page, int pageSize, CancellationToken cancellationToken)
+        int page, int pageSize, CancellationToken cancellationToken,
+        IReadOnlyList<IReadOnlyList<Guid>>? genreGroups = null,
+        bool matchAllGenres = false)
     {
         var query = dbContext.Titles.AsNoTracking().Where(title => !title.IsDeleted);
         if (!includeUnpublished)
@@ -66,6 +68,32 @@ public sealed class TitleStore(CatalogDbContext dbContext) : ITitleStore
         {
             var term = searchTerm.Trim().ToLower();
             query = query.Where(title => title.Name.ToLower().Contains(term));
+        }
+
+        // Direct TitleGenre filter (step 3.3): OR matches any selected
+        // group, AND requires every group; groups already include
+        // subgenres when the caller asked for them.
+        if (genreGroups is { Count: > 0 })
+        {
+            if (matchAllGenres)
+            {
+                foreach (var group in genreGroups)
+                {
+                    var genreIds = group.ToList();
+                    query = query.Where(title => dbContext.TitleGenres.Any(
+                        titleGenre => titleGenre.TitleId == title.Id &&
+                                      !titleGenre.IsDeleted &&
+                                      genreIds.Contains(titleGenre.GenreId)));
+                }
+            }
+            else
+            {
+                var genreIds = genreGroups.SelectMany(group => group).Distinct().ToList();
+                query = query.Where(title => dbContext.TitleGenres.Any(
+                    titleGenre => titleGenre.TitleId == title.Id &&
+                                  !titleGenre.IsDeleted &&
+                                  genreIds.Contains(titleGenre.GenreId)));
+            }
         }
 
         var totalCount = await query.CountAsync(cancellationToken);
@@ -91,7 +119,9 @@ public sealed class SongStore(CatalogDbContext dbContext) : ISongStore
 
     public async Task<(IReadOnlyList<Song> Items, int TotalCount)> SearchAsync(
         string? searchTerm, bool includeUnpublished, int page, int pageSize,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        IReadOnlyList<IReadOnlyList<Guid>>? genreGroups = null,
+        bool matchAllGenres = false)
     {
         var query = dbContext.Songs.AsNoTracking().Where(song => !song.IsDeleted);
         if (!includeUnpublished)
@@ -103,6 +133,30 @@ public sealed class SongStore(CatalogDbContext dbContext) : ISongStore
         {
             var term = searchTerm.Trim().ToLower();
             query = query.Where(song => song.Name.ToLower().Contains(term));
+        }
+
+        // Direct SongGenre filter (step 3.3), independent of Title genres.
+        if (genreGroups is { Count: > 0 })
+        {
+            if (matchAllGenres)
+            {
+                foreach (var group in genreGroups)
+                {
+                    var genreIds = group.ToList();
+                    query = query.Where(song => dbContext.SongGenres.Any(
+                        songGenre => songGenre.SongId == song.Id &&
+                                     !songGenre.IsDeleted &&
+                                     genreIds.Contains(songGenre.GenreId)));
+                }
+            }
+            else
+            {
+                var genreIds = genreGroups.SelectMany(group => group).Distinct().ToList();
+                query = query.Where(song => dbContext.SongGenres.Any(
+                    songGenre => songGenre.SongId == song.Id &&
+                                 !songGenre.IsDeleted &&
+                                 genreIds.Contains(songGenre.GenreId)));
+            }
         }
 
         var totalCount = await query.CountAsync(cancellationToken);

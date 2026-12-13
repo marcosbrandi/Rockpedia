@@ -48,6 +48,10 @@ public sealed class CatalogDbContextTests
             "person_default_roles", TableName(context, typeof(PersonDefaultRole)));
         Assert.Equal("person_aliases", TableName(context, typeof(PersonAlias)));
         Assert.Equal("artist_aliases", TableName(context, typeof(ArtistAlias)));
+        Assert.Equal("genres", TableName(context, typeof(Genre)));
+        Assert.Equal("genre_aliases", TableName(context, typeof(GenreAlias)));
+        Assert.Equal("title_genres", TableName(context, typeof(TitleGenre)));
+        Assert.Equal("song_genres", TableName(context, typeof(SongGenre)));
         Assert.Null(Schema(context, typeof(Artist)));
 
         Assert.Equal("audit_events", TableName(context, typeof(AuditEvent)));
@@ -166,6 +170,23 @@ public sealed class CatalogDbContextTests
     }
 
     [Fact]
+    public void Genre_seed_has_twelve_roots_and_named_subgenres()
+    {
+        using var context = CreateContext();
+        var seed = Entity(context, typeof(Genre)).GetSeedData().ToList();
+
+        Assert.Equal(36, seed.Count);
+        Assert.Equal(12, seed.Count(row => row["ParentGenreId"] is null));
+        var heavyMetal = Assert.Single(
+            seed, row => (string)row["CanonicalName"]! == "Heavy Metal");
+        var doomMetal = Assert.Single(
+            seed, row => (string)row["CanonicalName"]! == "Doom Metal");
+        Assert.Equal(heavyMetal["Id"], doomMetal["ParentGenreId"]);
+        Assert.Contains(seed, row => (string)row["Slug"]! == "nwobhm");
+        Assert.All(seed, row => Assert.True((bool)row["IsActive"]!));
+    }
+
+    [Fact]
     public void Create_script_contains_audit_schema_and_seed()
     {
         using var context = CreateContext();
@@ -178,6 +199,8 @@ public sealed class CatalogDbContextTests
         Assert.Contains("INSERT INTO roles", script);
         Assert.Contains("lead vocals", script);
         Assert.Contains("INSERT INTO person_activity_types", script);
+        Assert.Contains("INSERT INTO genres", script);
+        Assert.Contains("Heavy Metal", script);
         Assert.Contains("'other'", script);
     }
 

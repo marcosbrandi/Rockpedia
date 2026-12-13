@@ -189,6 +189,49 @@ public sealed class CatalogEndpointTests
     }
 
     [Fact]
+    public async Task GenreEndpoints_SeededListAndDevelopmentTagging()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var genres = await client.GetFromJsonAsync<JsonElement>("/api/catalog/genres");
+        Assert.Equal(36, genres.GetArrayLength());
+        var heavyMetal = genres.EnumerateArray().Single(genre =>
+            genre.GetProperty("canonicalName").GetString() == "Heavy Metal");
+        var doomMetal = genres.EnumerateArray().Single(genre =>
+            genre.GetProperty("canonicalName").GetString() == "Doom Metal");
+        Assert.Equal(
+            heavyMetal.GetProperty("id").GetGuid(),
+            doomMetal.GetProperty("parentGenreId").GetGuid());
+
+        var aliasResponse = await client.PostAsJsonAsync(
+            $"/api/catalog/genres/{doomMetal.GetProperty("id").GetGuid()}/aliases",
+            new { alias = "Doom", aliasType = "synonym" });
+        Assert.Equal(HttpStatusCode.Created, aliasResponse.StatusCode);
+
+        var createResponse = await client.PostAsJsonAsync(
+            "/api/catalog/genres",
+            new { canonicalName = "Funeral Doom", parentGenreId = doomMetal.GetProperty("id").GetGuid() });
+        Assert.Equal(HttpStatusCode.BadRequest, createResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task GenreWrite_InProduction_FailsClosedWithNotFound()
+    {
+        await using var factory = new CatalogApiFactory("Production");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var createResponse = await client.PostAsJsonAsync(
+            "/api/catalog/genres", new { canonicalName = "Doom Metal" });
+        Assert.Equal(HttpStatusCode.NotFound, createResponse.StatusCode);
+
+        var publicGenres = await client.GetAsync("/api/catalog/genres");
+        Assert.Equal(HttpStatusCode.OK, publicGenres.StatusCode);
+    }
+
+    [Fact]
     public async Task PersonWrite_InProduction_FailsClosedWithNotFound()
     {
         await using var factory = new CatalogApiFactory("Production");

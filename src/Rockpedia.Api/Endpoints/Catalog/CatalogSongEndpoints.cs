@@ -13,12 +13,14 @@ public static class CatalogSongEndpoints
 
         group.MapGet("/", async (
             string? searchTerm, int? page, int? pageSize,
+            Guid[]? genreIds, bool? matchAllGenres, bool? includeSubgenres,
             SongQueryHandlers handlers, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new SearchSongsQuery(
                     CatalogEndpointSupport.Visitor(httpContext),
-                    searchTerm, page ?? 1, pageSize ?? 20),
+                    searchTerm, page ?? 1, pageSize ?? 20,
+                    genreIds, matchAllGenres ?? false, includeSubgenres ?? true),
                 cancellationToken)));
 
         group.MapGet("/{songId:guid}", async (

@@ -2027,3 +2027,51 @@ Outside: Source/Evidence, descriptive fields, RecordingCredit,
 Genre, rating/collection, UI, real authentication, merge. Branch-
 local until CI is green on the exact head and the owner approves
 merge. No identity/OIDC contract is affected.
+
+## Genre slice implemented on branch — 2026-12-12
+
+At the owner's request on 2026-12-12 (choosing Genre as the next slice
+after the Person/credits merge, PR #15, merge commit `7cd34f7a`), the
+Genre slice (step 3.3) was implemented end to end on branch
+`feat/genre`: Domain (`Genre` administered catalog with canonical name,
+Q7-normalized name, stable slug, optional `parent_genre_id` with
+maximum depth two, display order, `is_active` deactivate/reactivate,
+soft-delete; typed `GenreAlias`; independent `TitleGenre`/`SongGenre`
+associations — no `ArtistGenre`, no `RecordingGenre`), persistence
+(tables `genres`, `genre_aliases`, `title_genres`, `song_genres`,
+partial unique indexes `WHERE NOT is_deleted`, RESTRICT foreign keys,
+xmin concurrency, migration `20261212230000_Genre` with fixed-UUIDv7
+seeds: the 12 approved roots plus the 24 named metal/progressive/
+alternative/punk subgenres, 36 rows), Application use cases
+(Admin-only writes, public reads of active genres only, typed results,
+Q9 audit, depth/cycle validation, alias collision rules with Admin
+override plus note, inactive genres not assignable), genre filtering
+on Title search (direct `TitleGenre`) and Song search (direct
+`SongGenre` only, never Title-context): multiple genres OR by default,
+AND on request, selected parent includes subgenres by default with a
+toggle to exclude; and Api endpoints under `/api/catalog/genres`
+(+ aliases), `/api/catalog/titles/{id}/genres`,
+`/api/catalog/songs/{id}/genres`, `/api/catalog/title-genres`,
+`/api/catalog/song-genres` and `/api/catalog/genre-aliases` (public
+reads, Development-only writes failing closed with 404 elsewhere;
+search endpoints accept `genreIds`, `matchAllGenres` and
+`includeSubgenres`). All code in English; no legacy code carried over.
+
+Implementation choices where the decided documents leave the shape
+open (not owner decisions): genre alias types are `synonym`,
+`abbreviation`, `expanded_form`, `former_name`, `other`; association
+rows are soft-deleted like `title_songs` with uniqueness among live
+rows, and re-adding a soft-deleted assignment restores it; a genre
+with live subgenres cannot be soft-deleted or become a subgenre
+itself (deactivate or reparent first); public Title/Song genre lists
+omit inactive genres and require the target to be Published; explicit
+genre-id filtering still matches inactive genres' existing assignments
+(the filter is by identity, assignment is what inactivity blocks);
+seed display order follows the step-3.3 listing order (roots first,
+then subgenres grouped by parent).
+
+Outside: the UI filter control (chips), dashboard metrics/counts,
+Artist-level genre derivation endpoints, RecordingGenre, rating/
+collection, real authentication, merge. Branch-local until CI is
+green on the exact head and the owner approves merge. No
+identity/OIDC contract is affected.

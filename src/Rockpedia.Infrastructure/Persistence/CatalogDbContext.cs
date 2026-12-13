@@ -57,6 +57,14 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<ArtistAlias> ArtistAliases => Set<ArtistAlias>();
 
+    public DbSet<Genre> Genres => Set<Genre>();
+
+    public DbSet<GenreAlias> GenreAliases => Set<GenreAlias>();
+
+    public DbSet<TitleGenre> TitleGenres => Set<TitleGenre>();
+
+    public DbSet<SongGenre> SongGenres => Set<SongGenre>();
+
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

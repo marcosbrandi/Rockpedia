@@ -89,6 +89,7 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
     app.MapCatalogPersonEndpoints();
     app.MapCatalogRoleEndpoints();
     app.MapCatalogCreditEndpoints();
+    app.MapCatalogGenreEndpoints();
 }
 
 app.Run();

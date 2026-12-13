@@ -2829,6 +2829,736 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.Genre", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<string>("CanonicalName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("canonical_name");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<string>("Description")
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("display_order");
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<string>("NormalizedCanonicalName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("normalized_canonical_name");
+                    b.Property<System.Guid?>("ParentGenreId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("parent_genre_id");
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("slug");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("NormalizedCanonicalName")
+                        .IsUnique()
+                        .HasDatabaseName("ux_genres_normalized_canonical_name")
+                        .HasFilter("NOT is_deleted");
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ux_genres_slug")
+                        .HasFilter("NOT is_deleted");
+                    b.HasIndex("ParentGenreId");
+                    b.ToTable("genres", t =>
+                        {
+                            t.HasCheckConstraint("ck_genres_display_order", "display_order >= 0");
+                        });
+                    b.HasData(
+                        new
+                        {
+                            CanonicalName = "Classic Rock",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 1,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000001"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "classic rock",
+                            ParentGenreId = (System.Guid?)null,
+                            Slug = "classic-rock",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Hard Rock",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 2,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000002"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "hard rock",
+                            ParentGenreId = (System.Guid?)null,
+                            Slug = "hard-rock",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Heavy Metal",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 3,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000003"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "heavy metal",
+                            ParentGenreId = (System.Guid?)null,
+                            Slug = "heavy-metal",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Progressive Rock",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 4,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000004"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "progressive rock",
+                            ParentGenreId = (System.Guid?)null,
+                            Slug = "progressive-rock",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Blues Rock",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 5,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000005"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "blues rock",
+                            ParentGenreId = (System.Guid?)null,
+                            Slug = "blues-rock",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Folk Rock",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 6,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000006"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "folk rock",
+                            ParentGenreId = (System.Guid?)null,
+                            Slug = "folk-rock",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Psychedelic Rock",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 7,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000007"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "psychedelic rock",
+                            ParentGenreId = (System.Guid?)null,
+                            Slug = "psychedelic-rock",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Southern Rock",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 8,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000008"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "southern rock",
+                            ParentGenreId = (System.Guid?)null,
+                            Slug = "southern-rock",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Glam Rock",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 9,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000009"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "glam rock",
+                            ParentGenreId = (System.Guid?)null,
+                            Slug = "glam-rock",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Punk Rock",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 10,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000010"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "punk rock",
+                            ParentGenreId = (System.Guid?)null,
+                            Slug = "punk-rock",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Alternative Rock",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 11,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000011"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "alternative rock",
+                            ParentGenreId = (System.Guid?)null,
+                            Slug = "alternative-rock",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Arena Rock",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 12,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000012"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "arena rock",
+                            ParentGenreId = (System.Guid?)null,
+                            Slug = "arena-rock",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "NWOBHM",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 13,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000013"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "nwobhm",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000003"),
+                            Slug = "nwobhm",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Thrash Metal",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 14,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000014"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "thrash metal",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000003"),
+                            Slug = "thrash-metal",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Speed Metal",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 15,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000015"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "speed metal",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000003"),
+                            Slug = "speed-metal",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Death Metal",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 16,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000016"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "death metal",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000003"),
+                            Slug = "death-metal",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Black Metal",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 17,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000017"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "black metal",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000003"),
+                            Slug = "black-metal",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Doom Metal",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 18,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000018"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "doom metal",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000003"),
+                            Slug = "doom-metal",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Power Metal",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 19,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000019"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "power metal",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000003"),
+                            Slug = "power-metal",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Progressive Metal",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 20,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000020"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "progressive metal",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000003"),
+                            Slug = "progressive-metal",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Symphonic Metal",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 21,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000021"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "symphonic metal",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000003"),
+                            Slug = "symphonic-metal",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Folk Metal",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 22,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000022"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "folk metal",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000003"),
+                            Slug = "folk-metal",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Groove Metal",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 23,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000023"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "groove metal",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000003"),
+                            Slug = "groove-metal",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Metalcore",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 24,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000024"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "metalcore",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000003"),
+                            Slug = "metalcore",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Nu Metal",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 25,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000025"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "nu metal",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000003"),
+                            Slug = "nu-metal",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Glam Metal",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 26,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000026"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "glam metal",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000003"),
+                            Slug = "glam-metal",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Symphonic Prog",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 27,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000027"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "symphonic prog",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000004"),
+                            Slug = "symphonic-prog",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Krautrock",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 28,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000028"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "krautrock",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000004"),
+                            Slug = "krautrock",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Canterbury Scene",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 29,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000029"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "canterbury scene",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000004"),
+                            Slug = "canterbury-scene",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Zeuhl",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 30,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000030"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "zeuhl",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000004"),
+                            Slug = "zeuhl",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Grunge",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 31,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000031"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "grunge",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000011"),
+                            Slug = "grunge",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Britpop",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 32,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000032"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "britpop",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000011"),
+                            Slug = "britpop",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Indie Rock",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 33,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000033"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "indie rock",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000011"),
+                            Slug = "indie-rock",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Hardcore Punk",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 34,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000034"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "hardcore punk",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000010"),
+                            Slug = "hardcore-punk",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "Post-Punk",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 35,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000035"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "post-punk",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000010"),
+                            Slug = "post-punk",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            CanonicalName = "New Wave",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            Description = (string?)null,
+                            DisplayOrder = 36,
+                            Id = new System.Guid("01940000-0000-7000-8000-000000000036"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            NormalizedCanonicalName = "new wave",
+                            ParentGenreId = new System.Guid("01940000-0000-7000-8000-000000000010"),
+                            Slug = "new-wave",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        });
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.GenreAlias", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<string>("Alias")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("alias");
+                    b.Property<string>("AliasType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("alias_type");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<System.Guid>("GenreId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("genre_id");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<string>("NormalizedAlias")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("normalized_alias");
+                    b.Property<string>("Note")
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("GenreId", "NormalizedAlias")
+                        .IsUnique()
+                        .HasDatabaseName("ux_genre_aliases_genre_normalized_alias")
+                        .HasFilter("NOT is_deleted");
+                    b.HasIndex("NormalizedAlias")
+                        .HasDatabaseName("ix_genre_aliases_normalized_alias");
+                    b.ToTable("genre_aliases", t =>
+                        {
+                            t.HasCheckConstraint("ck_genre_aliases_alias_type", "alias_type IN ('synonym', 'abbreviation', 'expanded_form', 'former_name', 'other')");
+                        });
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.TitleGenre", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<System.Guid>("GenreId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("genre_id");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<System.Guid>("TitleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("title_id");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("TitleId", "GenreId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_title_genres_title_genre")
+                        .HasFilter("NOT is_deleted");
+                    b.HasIndex("GenreId");
+                    b.ToTable("title_genres");
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.SongGenre", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<System.Guid>("GenreId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("genre_id");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<System.Guid>("SongId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("song_id");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("SongId", "GenreId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_song_genres_song_genre")
+                        .HasFilter("NOT is_deleted");
+                    b.HasIndex("GenreId");
+                    b.ToTable("song_genres");
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.Genre", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Genre", null)
+                        .WithMany()
+                        .HasForeignKey("ParentGenreId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.GenreAlias", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Genre", null)
+                        .WithMany()
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.TitleGenre", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Genre", null)
+                        .WithMany()
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.TitleGenre", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Title", null)
+                        .WithMany()
+                        .HasForeignKey("TitleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.SongGenre", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Genre", null)
+                        .WithMany()
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.SongGenre", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Song", null)
+                        .WithMany()
+                        .HasForeignKey("SongId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
 #pragma warning restore 612, 618
         }
     }

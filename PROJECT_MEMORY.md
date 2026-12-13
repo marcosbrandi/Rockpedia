@@ -2337,3 +2337,57 @@ Outside: images/covers (storage decision pending), external links,
 Source/Evidence, merge. Branch-local until CI is green on the exact
 head and the owner approves merge. No identity/OIDC contract is
 affected.
+
+## Source/Evidence slice — branch `feat/source-evidence` (2026-12-13, branch-local)
+
+Owner-approved design (2026-12-13): Source is an administered catalog
+(title, type book/website/liner_notes/interview/other, optional
+author/publisher, optional year, optional URL; active/deactivate like
+the other administered catalogs, no lifecycle). Evidence links a Source
+to one catalog fact — line-up membership, Title credit, Song credit,
+Recording credit, or person activity period — with an optional note and
+an optional locator inside the source (page/track/timestamp). Evidence
+is optional everywhere; no fact is blocked for lack of a source. Same
+pages/routes for everyone: evidence shows beside the fact on
+Artist/Title/Song/Recording/Person details, Admin adds/removes it in
+admin mode, and `/sources` is a public read page with CRUD in admin
+mode.
+
+Implemented on `feat/source-evidence` from master `05b07e2`: domain
+`Source`/`Evidence` (exactly-one-target foreign keys enforced in the
+domain and by the `ck_evidence_exactly_one_target` check constraint,
+same shape as Comment; soft-delete/restore; URL must be absolute
+http/https; year 1000–2100), EF configurations and migration
+`20261213040358_SourceEvidence` (tables `sources` and `evidence`,
+RESTRICT foreign keys to the five fact tables, xmin concurrency;
+snapshot/designer kept in the existing hand-maintained style and
+verified with `dotnet-ef migrations has-pending-model-changes`: no
+pending changes). Application use cases in `Application/Sources`:
+Admin-only writes with Q9 audit (evidence note audited by length only),
+public reads of active sources, and evidence reads that require the
+fact's parent record to be Published for non-Admin actors (P2-14), so
+evidence never leaks Draft/Archived facts; deactivated sources hide
+their evidence from public reads and reject new evidence until
+reactivated. API under `/api/catalog/sources` (list/detail/evidence
+reads public, `includeUnpublished=true` honored only in Development;
+create/update/activate/deactivate/restore/delete Development-only,
+fail-closed 404 elsewhere) and `/api/catalog/evidence` (list by
+`targetType`+`targetId` public; add/update/restore/delete
+Development-only). UI: public `/sources` page plus `SourcesEditor` in
+admin mode (including the evidence citing the selected source), nav
+entry, and a shared `EvidenceSection` component in a Sources column on
+the Artist member, Title/Song/Recording credit and Person activity
+period tables — citations render for everyone, add/delete controls only
+in admin mode. All code and UI text in English; no legacy code carried
+over.
+
+Implementation choices where the design leaves the shape open (not
+owner decisions): author/publisher is one optional field; evidence
+removal is a soft-delete with restore; the same source may cite the
+same fact more than once (different locators); evidence results carry
+the source citation denormalized for rendering.
+
+Outside: evidence for other fact kinds (aliases, genres, releases,
+tracks), source merging/deduplication, obligation rules (evidence stays
+optional), reports. Branch-local until CI is green on the exact head
+and the owner approves merge. No identity/OIDC contract is affected.

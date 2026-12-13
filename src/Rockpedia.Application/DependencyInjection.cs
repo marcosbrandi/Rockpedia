@@ -7,6 +7,7 @@ using Rockpedia.Application.LineUps;
 using Rockpedia.Application.Persons;
 using Rockpedia.Application.Releases;
 using Rockpedia.Application.Roles;
+using Rockpedia.Application.Sources;
 using Rockpedia.Application.Songs;
 using Rockpedia.Application.Titles;
 using Rockpedia.Application.TitleSongs;
@@ -50,6 +51,8 @@ public static class DependencyInjection
         services.AddScoped<ReleaseQueryHandlers>();
         services.AddScoped<CommunityCommandHandlers>();
         services.AddScoped<CommunityQueryHandlers>();
+        services.AddScoped<SourceCommandHandlers>();
+        services.AddScoped<SourceQueryHandlers>();
         return services;
     }
 }

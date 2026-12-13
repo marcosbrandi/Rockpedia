@@ -1,0 +1,148 @@
+@namespace Rockpedia.Web.Components
+@inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
+@inject AdminActions Actions
+
+@if (_items.Count > 0 || Permissions.CanEditCatalog)
+{
+    <MudStack Spacing="1">
+        @foreach (var item in _items)
+        {
+            <MudText Typo="Typo.caption">
+                @if (item.SourceUrl is not null)
+                {
+                    <MudLink Href="@item.SourceUrl" Target="_blank">@item.SourceTitle</MudLink>
+                }
+                else
+                {
+                    <span>@item.SourceTitle</span>
+                }
+                <span> (@TypeLabel(item.SourceType)@AuthorYear(item))</span>
+                @if (item.Locator is not null)
+                {
+                    <span> — @item.Locator</span>
+                }
+                @if (!item.SourceIsActive)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Warning">inactive source</MudChip>
+                }
+                @if (Permissions.CanEditCatalog)
+                {
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small"
+                                   OnClick="() => DeleteAsync(item)" />
+                }
+            </MudText>
+            @if (item.Note is not null)
+            {
+                <MudText Typo="Typo.caption" Class="ml-4">@item.Note</MudText>
+            }
+        }
+        @if (Permissions.CanEditCatalog)
+        {
+            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                <MudSelect T="Guid?" @bind-Value="_sourceId" Label="Source" Dense="true">
+                    @foreach (var source in _sources)
+                    {
+                        <MudSelectItem T="Guid?" Value="@source.Id">@source.Title</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudTextField @bind-Value="_locator" Label="Locator (page, track…)" />
+                <MudTextField @bind-Value="_note" Label="Note" />
+                <MudButton Size="Size.Small" Variant="Variant.Outlined"
+                           OnClick="AddAsync">Add evidence</MudButton>
+            </MudStack>
+        }
+        @if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true">@_error</MudAlert>
+        }
+    </MudStack>
+}
+
+@code {
+    /// <summary>Evidence target kind: line_up_member, title_credit,
+    /// song_credit, recording_credit or person_activity_period.</summary>
+    [Parameter] public string TargetType { get; set; } = "";
+    [Parameter] public Guid TargetId { get; set; }
+
+    private List<EvidenceDto> _items = [];
+    private List<SourceDto> _sources = [];
+    private Guid? _sourceId;
+    private string _locator = "";
+    private string _note = "";
+    private string? _error;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        try
+        {
+            _items = await Api.GetListAsync<EvidenceDto>(
+                $"/api/catalog/evidence?targetType={TargetType}&targetId={TargetId}");
+            if (Permissions.CanEditCatalog)
+            {
+                _sources = (await Api.GetListAsync<SourceDto>("/api/catalog/sources"))
+                    .Where(s => s.IsActive).ToList();
+            }
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task AddAsync()
+    {
+        if (_sourceId is null)
+        {
+            _error = "Choose a source first (create one on the Sources page).";
+            return;
+        }
+
+        if (await Actions.RunAsync("Evidence added.", () =>
+                Api.PostAsync<EvidenceDto>("/api/catalog/evidence", new
+                {
+                    sourceId = _sourceId.Value,
+                    targetType = TargetType,
+                    targetId = TargetId,
+                    note = string.IsNullOrWhiteSpace(_note) ? null : _note,
+                    locator = string.IsNullOrWhiteSpace(_locator) ? null : _locator
+                })))
+        {
+            _locator = "";
+            _note = "";
+            await LoadAsync();
+        }
+    }
+
+    private async Task DeleteAsync(EvidenceDto item)
+    {
+        if (!await Actions.ConfirmAsync("Delete evidence",
+                "Remove this evidence link? It can be restored later."))
+        {
+            return;
+        }
+
+        if (await Actions.RunAsync("Evidence deleted.",
+                () => Api.DeleteAsync($"/api/catalog/evidence/{item.Id}")))
+        {
+            await LoadAsync();
+        }
+    }
+
+    private static string TypeLabel(string type) => type switch
+    {
+        "book" => "Book",
+        "website" => "Website",
+        "liner_notes" => "Liner notes",
+        "interview" => "Interview",
+        _ => "Other"
+    };
+
+    private static string AuthorYear(EvidenceDto item)
+    {
+        var parts = new[] { item.SourceAuthorOrPublisher, item.SourceYear?.ToString() }
+            .Where(p => p is not null);
+        var text = string.Join(", ", parts);
+        return text.Length == 0 ? "" : $", {text}";
+    }
+}

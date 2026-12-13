@@ -70,6 +70,8 @@ public sealed class CatalogDbContextTests
         Assert.Equal("title_ratings", TableName(context, typeof(TitleRating)));
         Assert.Equal("collection_items", TableName(context, typeof(CollectionItem)));
         Assert.Equal("comments", TableName(context, typeof(Comment)));
+        Assert.Equal("sources", TableName(context, typeof(Source)));
+        Assert.Equal("evidence", TableName(context, typeof(Evidence)));
         Assert.Null(Schema(context, typeof(Artist)));
 
         Assert.Equal("audit_events", TableName(context, typeof(AuditEvent)));

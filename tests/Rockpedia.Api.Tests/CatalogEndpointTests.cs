@@ -589,4 +589,118 @@ public sealed class CatalogEndpointTests
             "&includeUnpublished=true");
         Assert.Equal(0, search.GetProperty("totalCount").GetInt32());
     }
+
+    [Fact]
+    public async Task SourceAndEvidence_DevelopmentWriteThenPublicRead()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var sourceResponse = await client.PostAsJsonAsync(
+            "/api/catalog/sources",
+            new
+            {
+                title = "Paranoid liner notes",
+                type = "liner_notes",
+                authorOrPublisher = "Warner Bros.",
+                year = 1970,
+                url = (string?)null,
+            });
+        Assert.Equal(HttpStatusCode.Created, sourceResponse.StatusCode);
+        var source = await sourceResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var sourceId = source.GetProperty("id").GetGuid();
+
+        var publicSources = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/sources");
+        Assert.Equal(1, publicSources.GetArrayLength());
+
+        // Published title with a producer credit to cite evidence for.
+        var artistResponse = await client.PostAsJsonAsync(
+            "/api/catalog/artists", new { name = "Black Sabbath" });
+        var artistId = (await artistResponse.Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("id").GetGuid();
+        await client.PostAsync($"/api/catalog/artists/{artistId}/publish", content: null);
+        var titleTypes = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/title-types");
+        var albumId = titleTypes.EnumerateArray()
+            .Single(type => type.GetProperty("code").GetString() == "album")
+            .GetProperty("id").GetGuid();
+        var titleResponse = await client.PostAsJsonAsync(
+            "/api/catalog/titles",
+            new { artistId, titleTypeId = albumId, name = "Paranoid" });
+        var titleId = (await titleResponse.Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("id").GetGuid();
+        await client.PostAsync($"/api/catalog/titles/{titleId}/publish", content: null);
+        var personResponse = await client.PostAsJsonAsync(
+            "/api/catalog/persons", new { birthName = "Rodger Bain" });
+        var personId = (await personResponse.Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("id").GetGuid();
+        await client.PostAsync($"/api/catalog/persons/{personId}/publish", content: null);
+        var roles = await client.GetFromJsonAsync<JsonElement>("/api/catalog/roles");
+        var producerId = roles.EnumerateArray()
+            .Single(role => role.GetProperty("canonicalName").GetString() == "producer")
+            .GetProperty("id").GetGuid();
+        var creditResponse = await client.PostAsJsonAsync(
+            $"/api/catalog/titles/{titleId}/credits",
+            new { personId, roleId = producerId });
+        Assert.Equal(HttpStatusCode.Created, creditResponse.StatusCode);
+        var creditId = (await creditResponse.Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("id").GetGuid();
+
+        var evidenceResponse = await client.PostAsJsonAsync(
+            "/api/catalog/evidence",
+            new
+            {
+                sourceId,
+                targetType = "title_credit",
+                targetId = creditId,
+                note = "Producer credited on the back cover.",
+                locator = "back cover",
+            });
+        Assert.Equal(HttpStatusCode.Created, evidenceResponse.StatusCode);
+
+        var publicEvidence = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/catalog/evidence?targetType=title_credit&targetId={creditId}");
+        Assert.Equal(1, publicEvidence.GetArrayLength());
+        Assert.Equal(
+            "Paranoid liner notes",
+            publicEvidence[0].GetProperty("sourceTitle").GetString());
+        Assert.Equal(
+            "back cover", publicEvidence[0].GetProperty("locator").GetString());
+
+        var bySource = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/catalog/sources/{sourceId}/evidence");
+        Assert.Equal(1, bySource.GetArrayLength());
+
+        var unknownTarget = await client.GetAsync(
+            $"/api/catalog/evidence?targetType=title_credit&targetId={Guid.CreateVersion7()}");
+        Assert.Equal(HttpStatusCode.NotFound, unknownTarget.StatusCode);
+    }
+
+    [Fact]
+    public async Task SourceWrite_InProduction_FailsClosedWithNotFound()
+    {
+        await using var factory = new CatalogApiFactory("Production");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var createResponse = await client.PostAsJsonAsync(
+            "/api/catalog/sources",
+            new { title = "Some book", type = "book" });
+        Assert.Equal(HttpStatusCode.NotFound, createResponse.StatusCode);
+
+        var evidenceResponse = await client.PostAsJsonAsync(
+            "/api/catalog/evidence",
+            new
+            {
+                sourceId = Guid.CreateVersion7(),
+                targetType = "title_credit",
+                targetId = Guid.CreateVersion7(),
+            });
+        Assert.Equal(HttpStatusCode.NotFound, evidenceResponse.StatusCode);
+
+        var publicSources = await client.GetAsync("/api/catalog/sources");
+        Assert.Equal(HttpStatusCode.OK, publicSources.StatusCode);
+    }
 }

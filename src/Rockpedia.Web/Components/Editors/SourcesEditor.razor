@@ -1,0 +1,218 @@
+@namespace Rockpedia.Web.Components.Editors
+@inject CatalogApiClient Api
+@inject AdminActions Actions
+
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudText Typo="Typo.h6">New source</MudText>
+    <MudStack Row="true" Spacing="2">
+        <MudTextField @bind-Value="_newTitle" Label="Title" />
+        <MudSelect T="string" @bind-Value="_newType" Label="Type">
+            @foreach (var type in Types)
+            {
+                <MudSelectItem T="string" Value="@type.Value">@type.Label</MudSelectItem>
+            }
+        </MudSelect>
+        <MudTextField @bind-Value="_newAuthorOrPublisher" Label="Author / publisher" />
+        <MudNumericField T="int?" @bind-Value="_newYear" Label="Year" />
+        <MudTextField @bind-Value="_newUrl" Label="URL" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateAsync">Create</MudButton>
+    </MudStack>
+</MudPaper>
+
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+<MudSimpleTable Hover="true">
+    <thead>
+        <tr><th>Title</th><th>Type</th><th>Author / publisher</th><th>Year</th><th>Active</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var source in _items)
+    {
+        <tr>
+            <td>@source.Title</td>
+            <td>@TypeLabel(source.Type)</td>
+            <td>@source.AuthorOrPublisher</td>
+            <td>@source.Year</td>
+            <td>@(source.IsActive ? "Yes" : "No")</td>
+            <td><MudButton Size="Size.Small" OnClick="() => Select(source)">Edit</MudButton></td>
+        </tr>
+    }
+    </tbody>
+</MudSimpleTable>
+
+@if (_selected is not null)
+{
+    <MudPaper Class="pa-4 mt-4" Elevation="2">
+        <MudText Typo="Typo.h6">Edit source</MudText>
+        <MudStack Row="true" Spacing="2">
+            <MudTextField @bind-Value="_editTitle" Label="Title" />
+            <MudSelect T="string" @bind-Value="_editType" Label="Type">
+                @foreach (var type in Types)
+                {
+                    <MudSelectItem T="string" Value="@type.Value">@type.Label</MudSelectItem>
+                }
+            </MudSelect>
+            <MudTextField @bind-Value="_editAuthorOrPublisher" Label="Author / publisher" />
+            <MudNumericField T="int?" @bind-Value="_editYear" Label="Year" />
+            <MudTextField @bind-Value="_editUrl" Label="URL" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync">Save</MudButton>
+        </MudStack>
+        <MudStack Row="true" Spacing="1" Class="mt-2">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="ActivateAsync">Activate</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="DeactivateAsync">Deactivate</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="RestoreAsync">Restore</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error"
+                       OnClick="DeleteAsync">Delete</MudButton>
+        </MudStack>
+        <MudText Typo="Typo.h6" Class="mt-4">Evidence citing this source</MudText>
+        @if (_evidence.Count == 0)
+        {
+            <MudText Typo="Typo.body2">No evidence cites this source yet.</MudText>
+        }
+        else
+        {
+            <MudSimpleTable Dense="true">
+                <thead><tr><th>Fact</th><th>Locator</th><th>Note</th></tr></thead>
+                <tbody>
+                @foreach (var item in _evidence)
+                {
+                    <tr>
+                        <td>@TargetLabel(item.TargetType)</td>
+                        <td>@item.Locator</td>
+                        <td>@item.Note</td>
+                    </tr>
+                }
+                </tbody>
+            </MudSimpleTable>
+        }
+    </MudPaper>
+}
+
+@code {
+    private static readonly (string Value, string Label)[] Types =
+    [
+        ("book", "Book"), ("website", "Website"), ("liner_notes", "Liner notes"),
+        ("interview", "Interview"), ("other", "Other")
+    ];
+
+    private List<SourceDto> _items = [];
+    private List<EvidenceDto> _evidence = [];
+    private string _newTitle = "";
+    private string _newType = "book";
+    private string _newAuthorOrPublisher = "";
+    private int? _newYear;
+    private string _newUrl = "";
+    private SourceDto? _selected;
+    private string _editTitle = "";
+    private string _editType = "book";
+    private string _editAuthorOrPublisher = "";
+    private int? _editYear;
+    private string _editUrl = "";
+    private string? _error;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        try { _items = await Api.GetListAsync<SourceDto>("/api/catalog/sources"); }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task CreateAsync()
+    {
+        SourceDto? created = null;
+        var ok = await Actions.RunAsync("Source created.", async () =>
+            created = await Api.PostAsync<SourceDto>("/api/catalog/sources", new
+            {
+                title = _newTitle,
+                type = _newType,
+                authorOrPublisher = NullIfBlank(_newAuthorOrPublisher),
+                year = _newYear,
+                url = NullIfBlank(_newUrl)
+            }));
+        if (ok && created is not null)
+        {
+            _newTitle = ""; _newAuthorOrPublisher = ""; _newYear = null; _newUrl = "";
+            await LoadAsync();
+            await SelectAsync(created);
+        }
+    }
+
+    private void Select(SourceDto source) => _ = SelectAsync(source);
+
+    private async Task SelectAsync(SourceDto source)
+    {
+        _selected = source;
+        _editTitle = source.Title;
+        _editType = source.Type;
+        _editAuthorOrPublisher = source.AuthorOrPublisher ?? "";
+        _editYear = source.Year;
+        _editUrl = source.Url ?? "";
+        try
+        {
+            _evidence = await Api.GetListAsync<EvidenceDto>(
+                $"/api/catalog/sources/{source.Id}/evidence");
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync("Source saved.", () =>
+                Api.PutAsync<SourceDto>($"/api/catalog/sources/{_selected.Id}", new
+                {
+                    title = _editTitle,
+                    type = _editType,
+                    authorOrPublisher = NullIfBlank(_editAuthorOrPublisher),
+                    year = _editYear,
+                    url = NullIfBlank(_editUrl)
+                })))
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task ActivateAsync() => await ActionAsync("activate", "Source activated.");
+    private async Task DeactivateAsync() => await ActionAsync("deactivate", "Source deactivated.");
+    private async Task RestoreAsync() => await ActionAsync("restore", "Source restored.");
+
+    private async Task ActionAsync(string action, string message)
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync(message, () =>
+                Api.PostAsync<object>($"/api/catalog/sources/{_selected.Id}/{action}")))
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_selected is null) return;
+        if (!await Actions.ConfirmAsync("Delete source", "Soft-delete this source?")) return;
+        if (await Actions.RunAsync("Source deleted.",
+                () => Api.DeleteAsync($"/api/catalog/sources/{_selected.Id}")))
+        {
+            _selected = null;
+            await LoadAsync();
+        }
+    }
+
+    private static string? NullIfBlank(string value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static string TypeLabel(string type) =>
+        Types.FirstOrDefault(t => t.Value == type).Label ?? type;
+
+    private static string TargetLabel(string targetType) => targetType switch
+    {
+        "line_up_member" => "Line-up membership",
+        "title_credit" => "Title credit",
+        "song_credit" => "Song credit",
+        "recording_credit" => "Recording credit",
+        "person_activity_period" => "Activity period",
+        _ => targetType
+    };
+}

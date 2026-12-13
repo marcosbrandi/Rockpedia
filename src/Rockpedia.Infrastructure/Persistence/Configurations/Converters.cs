@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Rockpedia.Domain.Auditing;
+using Rockpedia.Domain.Catalog;
 using Rockpedia.Domain.Common;
 using Rockpedia.Domain.Community;
 
@@ -113,3 +114,9 @@ internal sealed class CommentModerationStateConverter()
         _ => throw new DomainException($"Unknown comment moderation state '{value}'."),
     };
 }
+
+/// <summary>Stores source type as its physical value.</summary>
+internal sealed class SourceTypeConverter()
+    : ValueConverter<SourceType, string>(
+        type => type.ToStorageValue(),
+        value => SourceTypeExtensions.ParseSourceType(value));

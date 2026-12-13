@@ -120,12 +120,10 @@ internal sealed class RecordingVersionConfiguration
             .OnDelete(DeleteBehavior.Restrict);
         // P1-B: at most one live default per Recording, database-enforced;
         // at least one is guaranteed transactionally by the use cases.
-        builder.HasIndex(version => version.RecordingId)
+        builder.HasIndex(version => version.RecordingId, "ux_recording_versions_default")
             .IsUnique()
-            .HasFilter("is_default AND NOT is_deleted")
-            .HasDatabaseName("ux_recording_versions_default");
-        builder.HasIndex(version => version.RecordingId)
-            .HasDatabaseName("ix_recording_versions_recording_id");
+            .HasFilter("is_default AND NOT is_deleted");
+        builder.HasIndex(version => version.RecordingId, "ix_recording_versions_recording_id");
     }
 }
 

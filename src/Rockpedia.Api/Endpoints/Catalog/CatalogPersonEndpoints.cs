@@ -2,8 +2,16 @@ using Rockpedia.Application.Persons;
 
 namespace Rockpedia.Api.Endpoints.Catalog;
 
-public sealed record CreatePersonRequest(string BirthName, Guid? ArtistId = null);
+public sealed record CreatePersonRequest(
+    string BirthName, Guid? ArtistId = null,
+    PartialDateRequest? BirthDate = null, string? BirthPlace = null,
+    PartialDateRequest? DeathDate = null, string? DeathPlace = null,
+    string? Biography = null);
 public sealed record RenamePersonRequest(string BirthName);
+public sealed record UpdatePersonDetailsRequest(
+    PartialDateRequest? BirthDate = null, string? BirthPlace = null,
+    PartialDateRequest? DeathDate = null, string? DeathPlace = null,
+    string? Biography = null);
 public sealed record LinkPersonArtistRequest(Guid ArtistId);
 public sealed record AddPersonAliasRequest(
     string Alias, string AliasType, PartialDateRequest? ValidFrom = null,
@@ -59,7 +67,10 @@ public static class CatalogPersonEndpoints
                     await handlers.HandleAsync(
                         new CreatePersonCommand(
                             CatalogEndpointSupport.DevelopmentAdmin(httpContext),
-                            request.BirthName, request.ArtistId),
+                            request.BirthName, request.ArtistId,
+                            request.BirthDate?.ToInput(), request.BirthPlace,
+                            request.DeathDate?.ToInput(), request.DeathPlace,
+                            request.Biography),
                         cancellationToken),
                     successStatusCode: 201));
 
@@ -73,6 +84,20 @@ public static class CatalogPersonEndpoints
                     new RenamePersonCommand(
                         CatalogEndpointSupport.DevelopmentAdmin(httpContext),
                         personId, request.BirthName),
+                    cancellationToken)));
+
+        group.MapPut("/{personId:guid}/details", async (
+            Guid personId, UpdatePersonDetailsRequest request, PersonCommandHandlers handlers,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+            !CatalogEndpointSupport.WritesAllowed(environment)
+                ? Results.NotFound()
+                : CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
+                    new UpdatePersonDetailsCommand(
+                        CatalogEndpointSupport.DevelopmentAdmin(httpContext),
+                        personId, request.BirthDate?.ToInput(), request.BirthPlace,
+                        request.DeathDate?.ToInput(), request.DeathPlace,
+                        request.Biography),
                     cancellationToken)));
 
         group.MapPost("/{personId:guid}/link-artist", async (

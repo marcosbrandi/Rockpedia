@@ -41,6 +41,11 @@
                               Status="@_selected.Status" IsDeleted="_selected.IsDeleted"
                               Label="Song" OnChanged="LoadAsync" />
         </MudStack>
+        <MudText Typo="Typo.h6" Class="mt-6">Descriptive fields</MudText>
+        <MudTextField @bind-Value="_editDescription" Label="Description (optional)"
+                      Lines="5" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                   OnClick="SaveDetailsAsync">Save descriptive fields</MudButton>
         <CreditsEditor CollectionUrl="@($"/api/catalog/songs/{_selected.Id}/credits")"
                        ItemBaseUrl="/api/catalog/song-credits" RoleContext="song_credit" />
         <GenreAssignmentEditor CollectionUrl="@($"/api/catalog/songs/{_selected.Id}/genres")"
@@ -54,6 +59,7 @@
     private List<SongDto> _items = [];
     private SongDto? _selected;
     private string _editName = "";
+    private string _editDescription = "";
     private string? _error;
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
@@ -87,6 +93,22 @@
     {
         _selected = song;
         _editName = song.Name;
+        _editDescription = song.Description ?? "";
+    }
+
+    private async Task SaveDetailsAsync()
+    {
+        if (_selected is null) return;
+        SongDto? updated = null;
+        var ok = await Actions.RunAsync("Descriptive fields saved.", async () =>
+            updated = await Api.PutAsync<SongDto>(
+                $"/api/catalog/songs/{_selected.Id}/details", new
+                {
+                    description = string.IsNullOrWhiteSpace(_editDescription)
+                        ? null : _editDescription
+                }));
+        if (ok && updated is not null) _selected = updated;
+        await LoadAsync();
     }
 
     private async Task RenameAsync()

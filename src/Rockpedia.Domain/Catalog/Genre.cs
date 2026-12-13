@@ -50,6 +50,8 @@ public sealed record GenreSeed(string CanonicalName, string? ParentCanonicalName
 /// </summary>
 public sealed class Genre
 {
+    public const int DescriptionMaxLength = DescriptiveText.LongTextMaxLength;
+
     private Genre()
     {
     }
@@ -155,7 +157,7 @@ public sealed class Genre
             parentGenreId is null
                 ? null
                 : Guard.RequiredId(parentGenreId.Value, "Parent genre id"),
-            string.IsNullOrWhiteSpace(description) ? null : description.Trim(),
+            DescriptiveText.OptionalLongText(description, "Genre description"),
             RequireDisplayOrder(displayOrder),
             now);
     }
@@ -174,7 +176,8 @@ public sealed class Genre
 
     public void UpdateDetails(string? description, int displayOrder, DateTimeOffset now)
     {
-        Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        Description = DescriptiveText.OptionalLongText(
+            description, "Genre description");
         DisplayOrder = RequireDisplayOrder(displayOrder);
         UpdatedAt = now;
     }

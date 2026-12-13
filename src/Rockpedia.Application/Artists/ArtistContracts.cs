@@ -8,6 +8,12 @@ namespace Rockpedia.Application.Artists;
 public sealed record ArtistResult(
     Guid Id,
     string Name,
+    string? OriginCountryCode,
+    string? OriginCity,
+    PartialDateResult? FormedDate,
+    PartialDateResult? EndedDate,
+    string? Biography,
+    bool HasChronologyWarning,
     string Status,
     bool IsDeleted,
     DateTimeOffset CreatedAt,
@@ -18,6 +24,12 @@ public sealed record ArtistResult(
     public static ArtistResult From(Artist artist) => new(
         artist.Id,
         artist.Name,
+        artist.OriginCountryCode,
+        artist.OriginCity,
+        PartialDateResult.From(artist.FormedDate),
+        PartialDateResult.From(artist.EndedDate),
+        artist.Biography,
+        artist.HasDefiniteChronologyWarning,
         artist.Status.ToStorageValue(),
         artist.IsDeleted,
         artist.CreatedAt,
@@ -26,9 +38,19 @@ public sealed record ArtistResult(
         artist.PublishedAt);
 }
 
-public sealed record CreateArtistCommand(ActorContext Actor, string Name);
+public sealed record CreateArtistCommand(
+    ActorContext Actor, string Name,
+    string? OriginCountryCode = null, string? OriginCity = null,
+    PartialDateInput? FormedDate = null, PartialDateInput? EndedDate = null,
+    string? Biography = null);
 
 public sealed record RenameArtistCommand(ActorContext Actor, Guid ArtistId, string Name);
+
+public sealed record UpdateArtistDetailsCommand(
+    ActorContext Actor, Guid ArtistId,
+    string? OriginCountryCode, string? OriginCity,
+    PartialDateInput? FormedDate, PartialDateInput? EndedDate,
+    string? Biography);
 
 public sealed record PublishArtistCommand(ActorContext Actor, Guid ArtistId);
 
@@ -62,6 +84,14 @@ internal static class ArtistSnapshot
     {
         id = artist.Id,
         name = artist.Name,
+        originCountryCode = artist.OriginCountryCode,
+        originCity = artist.OriginCity,
+        formedDate = artist.FormedDate?.Value,
+        formedDatePrecision = artist.FormedDate?.PrecisionStorageValue,
+        endedDate = artist.EndedDate?.Value,
+        endedDatePrecision = artist.EndedDate?.PrecisionStorageValue,
+        // Q9 redaction: long text is audited by length only.
+        biographyLength = artist.Biography?.Length,
         status = artist.Status.ToStorageValue(),
         isDeleted = artist.IsDeleted,
         createdAt = artist.CreatedAt,

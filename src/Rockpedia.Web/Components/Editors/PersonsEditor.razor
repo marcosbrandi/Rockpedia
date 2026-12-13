@@ -42,6 +42,22 @@
                               Label="Person" OnChanged="LoadAsync" />
         </MudStack>
 
+        <MudText Typo="Typo.h6" Class="mt-6">Descriptive fields</MudText>
+        @if (_selected.HasChronologyWarning)
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2">
+                Chronology warning: the death date is definitely before the birth date.
+            </MudAlert>
+        }
+        <PartialDateFields @ref="_editBirthDate" Label="Birth" />
+        <MudTextField @bind-Value="_editBirthPlace" Label="Birth place (optional)" />
+        <PartialDateFields @ref="_editDeathDate" Label="Death" />
+        <MudTextField @bind-Value="_editDeathPlace" Label="Death place (optional)" />
+        <MudTextField @bind-Value="_editBiography" Label="Biography (optional)"
+                      Lines="5" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                   OnClick="SaveDetailsAsync">Save descriptive fields</MudButton>
+
         <MudText Typo="Typo.h6" Class="mt-6">Linked solo artist</MudText>
         <MudText Typo="Typo.body2">
             Currently linked artist id: @(_selected.ArtistId?.ToString() ?? "none")
@@ -151,6 +167,11 @@
     private List<PersonDto> _items = [];
     private PersonDto? _selected;
     private string _editBirthName = "";
+    private string _editBirthPlace = "";
+    private string _editDeathPlace = "";
+    private string _editBiography = "";
+    private PartialDateFields? _editBirthDate;
+    private PartialDateFields? _editDeathDate;
     private Guid? _linkArtistId;
     private List<AliasDto> _aliases = [];
     private string _aliasText = "";
@@ -217,6 +238,13 @@
     {
         _selected = person;
         _editBirthName = person.BirthName;
+        _editBirthPlace = person.BirthPlace ?? "";
+        _editDeathPlace = person.DeathPlace ?? "";
+        _editBiography = person.Biography ?? "";
+        StateHasChanged();
+        await Task.Yield();
+        _editBirthDate?.Set(person.BirthDate);
+        _editDeathDate?.Set(person.DeathDate);
         await ReloadSelectedAsync();
     }
 
@@ -233,6 +261,27 @@
                 $"/api/catalog/persons/{_selected.Id}/default-roles");
         }
         catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task SaveDetailsAsync()
+    {
+        if (_selected is null) return;
+        PersonDto? updated = null;
+        var ok = await Actions.RunAsync("Descriptive fields saved.", async () =>
+            updated = await Api.PutAsync<PersonDto>(
+                $"/api/catalog/persons/{_selected.Id}/details", new
+                {
+                    birthDate = _editBirthDate?.ToRequest(),
+                    birthPlace = string.IsNullOrWhiteSpace(_editBirthPlace)
+                        ? null : _editBirthPlace,
+                    deathDate = _editDeathDate?.ToRequest(),
+                    deathPlace = string.IsNullOrWhiteSpace(_editDeathPlace)
+                        ? null : _editDeathPlace,
+                    biography = string.IsNullOrWhiteSpace(_editBiography)
+                        ? null : _editBiography
+                }));
+        if (ok && updated is not null) _selected = updated;
+        await LoadAsync();
     }
 
     private async Task RenameAsync()

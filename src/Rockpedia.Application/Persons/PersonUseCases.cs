@@ -7,20 +7,33 @@ using Rockpedia.Domain.Common;
 namespace Rockpedia.Application.Persons;
 
 public sealed record PersonResult(
-    Guid Id, string BirthName, Guid? ArtistId, string Status, bool IsDeleted,
+    Guid Id, string BirthName, Guid? ArtistId,
+    PartialDateResult? BirthDate, string? BirthPlace,
+    PartialDateResult? DeathDate, string? DeathPlace, string? Biography,
+    bool HasChronologyWarning, string Status, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
     DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt)
 {
     public static PersonResult From(Person person) => new(
         person.Id, person.BirthName, person.ArtistId,
+        PartialDateResult.From(person.BirthDate), person.BirthPlace,
+        PartialDateResult.From(person.DeathDate), person.DeathPlace,
+        person.Biography, person.HasDefiniteChronologyWarning,
         person.Status.ToStorageValue(), person.IsDeleted,
         person.CreatedAt, person.UpdatedAt,
         person.FirstPublishedAt, person.PublishedAt);
 }
 
 public sealed record CreatePersonCommand(
-    ActorContext Actor, string BirthName, Guid? ArtistId = null);
+    ActorContext Actor, string BirthName, Guid? ArtistId = null,
+    PartialDateInput? BirthDate = null, string? BirthPlace = null,
+    PartialDateInput? DeathDate = null, string? DeathPlace = null,
+    string? Biography = null);
 public sealed record RenamePersonCommand(ActorContext Actor, Guid PersonId, string BirthName);
+public sealed record UpdatePersonDetailsCommand(
+    ActorContext Actor, Guid PersonId,
+    PartialDateInput? BirthDate, string? BirthPlace,
+    PartialDateInput? DeathDate, string? DeathPlace, string? Biography);
 public sealed record LinkPersonArtistCommand(ActorContext Actor, Guid PersonId, Guid ArtistId);
 public sealed record UnlinkPersonArtistCommand(ActorContext Actor, Guid PersonId);
 public sealed record ReplacePersonArtistLinkCommand(
@@ -58,6 +71,14 @@ internal static class PersonSnapshot
     public static string Serialize(Person person) => JsonSerializer.Serialize(new
     {
         id = person.Id, birthName = person.BirthName, artistId = person.ArtistId,
+        birthDate = person.BirthDate?.Value,
+        birthDatePrecision = person.BirthDate?.PrecisionStorageValue,
+        birthPlace = person.BirthPlace,
+        deathDate = person.DeathDate?.Value,
+        deathDatePrecision = person.DeathDate?.PrecisionStorageValue,
+        deathPlace = person.DeathPlace,
+        // Q9 redaction: long text is audited by length only.
+        biographyLength = person.Biography?.Length,
         status = person.Status.ToStorageValue(), isDeleted = person.IsDeleted,
         createdAt = person.CreatedAt, updatedAt = person.UpdatedAt,
         firstPublishedAt = person.FirstPublishedAt, publishedAt = person.PublishedAt,
@@ -65,8 +86,8 @@ internal static class PersonSnapshot
 }
 
 /// <summary>
-/// Person write use cases. Structural only in this slice (owner answer
-/// 2026-12-12); descriptive fields enter in a future step. The Artist link
+/// Person write use cases, including the descriptive fields approved on
+/// 2026-12-12. The Artist link
 /// is one-to-one among live rows and never merges identities (step 3.1).
 /// </summary>
 public sealed class PersonCommandHandlers(
@@ -98,7 +119,10 @@ public sealed class PersonCommandHandlers(
         try
         {
             person = Person.Create(
-                command.BirthName, command.ArtistId, timeProvider.GetUtcNow());
+                command.BirthName, command.ArtistId, timeProvider.GetUtcNow(),
+                command.BirthDate?.ToPartialDate(), command.BirthPlace,
+                command.DeathDate?.ToPartialDate(), command.DeathPlace,
+                command.Biography);
         }
         catch (DomainException exception)
         {
@@ -116,6 +140,15 @@ public sealed class PersonCommandHandlers(
         RenamePersonCommand command, CancellationToken cancellationToken) =>
         ExecuteAsync(command.Actor, command.PersonId, "rename",
             (person, now) => person.Rename(command.BirthName, now), cancellationToken);
+
+    public Task<UseCaseResult<PersonResult>> HandleAsync(
+        UpdatePersonDetailsCommand command, CancellationToken cancellationToken) =>
+        ExecuteAsync(command.Actor, command.PersonId, "update_details",
+            (person, now) => person.UpdateDescriptiveFields(
+                command.BirthDate?.ToPartialDate(), command.BirthPlace,
+                command.DeathDate?.ToPartialDate(), command.DeathPlace,
+                command.Biography, now),
+            cancellationToken);
 
     public Task<UseCaseResult<PersonResult>> HandleAsync(
         LinkPersonArtistCommand command, CancellationToken cancellationToken) =>

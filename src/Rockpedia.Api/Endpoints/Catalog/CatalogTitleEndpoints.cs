@@ -3,8 +3,12 @@ using Rockpedia.Application.TitleSongs;
 
 namespace Rockpedia.Api.Endpoints.Catalog;
 
-public sealed record CreateTitleRequest(Guid ArtistId, Guid TitleTypeId, string Name);
+public sealed record CreateTitleRequest(
+    Guid ArtistId, Guid TitleTypeId, string Name,
+    PartialDateRequest? OriginalReleaseDate = null, string? Description = null);
 public sealed record RenameTitleRequest(string Name);
+public sealed record UpdateTitleDetailsRequest(
+    PartialDateRequest? OriginalReleaseDate = null, string? Description = null);
 public sealed record ChangeTitleTypeRequest(Guid TitleTypeId);
 public sealed record AddTitleSongRequest(Guid TitleId, Guid SongId, int DefaultPosition);
 public sealed record ChangeTitleSongPositionRequest(int DefaultPosition);
@@ -54,7 +58,8 @@ public static class CatalogTitleEndpoints
                     await handlers.HandleAsync(
                         new CreateTitleCommand(
                             CatalogEndpointSupport.DevelopmentAdmin(httpContext),
-                            request.ArtistId, request.TitleTypeId, request.Name),
+                            request.ArtistId, request.TitleTypeId, request.Name,
+                            request.OriginalReleaseDate?.ToInput(), request.Description),
                         cancellationToken),
                     successStatusCode: 201));
 
@@ -68,6 +73,19 @@ public static class CatalogTitleEndpoints
                     new RenameTitleCommand(
                         CatalogEndpointSupport.DevelopmentAdmin(httpContext),
                         titleId, request.Name),
+                    cancellationToken)));
+
+        group.MapPut("/{titleId:guid}/details", async (
+            Guid titleId, UpdateTitleDetailsRequest request, TitleCommandHandlers handlers,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+            !CatalogEndpointSupport.WritesAllowed(environment)
+                ? Results.NotFound()
+                : CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
+                    new UpdateTitleDetailsCommand(
+                        CatalogEndpointSupport.DevelopmentAdmin(httpContext),
+                        titleId, request.OriginalReleaseDate?.ToInput(),
+                        request.Description),
                     cancellationToken)));
 
         group.MapPut("/{titleId:guid}/title-type", async (

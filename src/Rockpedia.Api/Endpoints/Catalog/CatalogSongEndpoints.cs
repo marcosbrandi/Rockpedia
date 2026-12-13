@@ -2,8 +2,9 @@ using Rockpedia.Application.Songs;
 
 namespace Rockpedia.Api.Endpoints.Catalog;
 
-public sealed record CreateSongRequest(string Name);
+public sealed record CreateSongRequest(string Name, string? Description = null);
 public sealed record RenameSongRequest(string Name);
+public sealed record UpdateSongDetailsRequest(string? Description = null);
 
 public static class CatalogSongEndpoints
 {
@@ -41,7 +42,8 @@ public static class CatalogSongEndpoints
                 : CatalogEndpointSupport.ToHttpResult(
                     await handlers.HandleAsync(
                         new CreateSongCommand(
-                            CatalogEndpointSupport.DevelopmentAdmin(httpContext), request.Name),
+                            CatalogEndpointSupport.DevelopmentAdmin(httpContext), request.Name,
+                            request.Description),
                         cancellationToken),
                     successStatusCode: 201));
 
@@ -55,6 +57,18 @@ public static class CatalogSongEndpoints
                     new RenameSongCommand(
                         CatalogEndpointSupport.DevelopmentAdmin(httpContext),
                         songId, request.Name),
+                    cancellationToken)));
+
+        group.MapPut("/{songId:guid}/details", async (
+            Guid songId, UpdateSongDetailsRequest request, SongCommandHandlers handlers,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+            !CatalogEndpointSupport.WritesAllowed(environment)
+                ? Results.NotFound()
+                : CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
+                    new UpdateSongDetailsCommand(
+                        CatalogEndpointSupport.DevelopmentAdmin(httpContext),
+                        songId, request.Description),
                     cancellationToken)));
 
         group.MapPost("/{songId:guid}/publish", async (

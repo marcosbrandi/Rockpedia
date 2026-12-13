@@ -4,8 +4,11 @@ using Rockpedia.Application.Releases;
 namespace Rockpedia.Api.Endpoints.Catalog;
 
 public sealed record CreateRecordingRequest(
-    Guid SongId, string? DisplayName = null, Guid[]? ArtistIds = null);
+    Guid SongId, string? DisplayName = null, Guid[]? ArtistIds = null,
+    PartialDateRequest? RecordingDate = null, string? RecordingLocation = null);
 public sealed record RenameRecordingRequest(string? DisplayName = null);
+public sealed record UpdateRecordingDetailsRequest(
+    PartialDateRequest? RecordingDate = null, string? RecordingLocation = null);
 public sealed record AddRecordingArtistRequest(
     Guid ArtistId, int? DisplayPosition = null);
 public sealed record AddRecordingVersionRequest(
@@ -23,10 +26,13 @@ public sealed record RenameReleaseFormatRequest(string Name);
 public sealed record SetReleaseFormatDisplayOrderRequest(int DisplayOrder);
 public sealed record CreateReleaseRequest(
     string? EditionName = null, PartialDateInput? ReleaseDate = null,
-    string? CountryCode = null, Guid[]? TitleIds = null);
+    string? CountryCode = null, Guid[]? TitleIds = null,
+    string? RecordLabel = null, string? CatalogNumber = null,
+    string? Barcode = null);
 public sealed record UpdateReleaseRequest(
     string? EditionName = null, PartialDateInput? ReleaseDate = null,
-    string? CountryCode = null);
+    string? CountryCode = null, string? RecordLabel = null,
+    string? CatalogNumber = null, string? Barcode = null);
 public sealed record AddReleaseTitleRequest(
     Guid TitleId, int? DisplayPosition = null);
 public sealed record AddReleaseMediumRequest(
@@ -65,7 +71,8 @@ public static class CatalogReleaseRecordingEndpoints
                     await handlers.HandleAsync(
                         new CreateRecordingCommand(
                             CatalogEndpointSupport.DevelopmentAdmin(httpContext), request.SongId, request.DisplayName,
-                            request.ArtistIds),
+                            request.ArtistIds, request.RecordingDate?.ToInput(),
+                            request.RecordingLocation),
                         cancellationToken),
                     successStatusCode: 201));
 
@@ -91,6 +98,23 @@ public static class CatalogReleaseRecordingEndpoints
                 : CatalogEndpointSupport.ToHttpResult(
                     await handlers.HandleAsync(
                         new RenameRecordingCommand(CatalogEndpointSupport.DevelopmentAdmin(httpContext), recordingId, request.DisplayName),
+                        cancellationToken)));
+
+        group.MapPut("/{recordingId:guid}/details", async (
+            Guid recordingId,
+            UpdateRecordingDetailsRequest request,
+            RecordingCommandHandlers handlers,
+            IHostEnvironment environment,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+            !CatalogEndpointSupport.WritesAllowed(environment)
+                ? Results.NotFound()
+                : CatalogEndpointSupport.ToHttpResult(
+                    await handlers.HandleAsync(
+                        new UpdateRecordingDetailsCommand(
+                            CatalogEndpointSupport.DevelopmentAdmin(httpContext),
+                            recordingId, request.RecordingDate?.ToInput(),
+                            request.RecordingLocation),
                         cancellationToken)));
 
         group.MapPost("/{recordingId:guid}/publish", async (
@@ -483,7 +507,7 @@ public static class CatalogReleaseRecordingEndpoints
                 ? Results.NotFound()
                 : CatalogEndpointSupport.ToHttpResult(
                     await handlers.HandleAsync(
-                        new CreateReleaseCommand(CatalogEndpointSupport.DevelopmentAdmin(httpContext), request.EditionName, request.ReleaseDate, request.CountryCode, request.TitleIds),
+                        new CreateReleaseCommand(CatalogEndpointSupport.DevelopmentAdmin(httpContext), request.EditionName, request.ReleaseDate, request.CountryCode, request.TitleIds, request.RecordLabel, request.CatalogNumber, request.Barcode),
                         cancellationToken),
                     successStatusCode: 201));
 
@@ -508,7 +532,7 @@ public static class CatalogReleaseRecordingEndpoints
                 ? Results.NotFound()
                 : CatalogEndpointSupport.ToHttpResult(
                     await handlers.HandleAsync(
-                        new UpdateReleaseCommand(CatalogEndpointSupport.DevelopmentAdmin(httpContext), releaseId, request.EditionName, request.ReleaseDate, request.CountryCode),
+                        new UpdateReleaseCommand(CatalogEndpointSupport.DevelopmentAdmin(httpContext), releaseId, request.EditionName, request.ReleaseDate, request.CountryCode, request.RecordLabel, request.CatalogNumber, request.Barcode),
                         cancellationToken)));
 
         group.MapPost("/{releaseId:guid}/publish", async (

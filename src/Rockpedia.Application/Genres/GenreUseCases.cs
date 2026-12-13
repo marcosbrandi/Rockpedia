@@ -151,7 +151,9 @@ internal static class GenreSnapshot
     public static string Serialize(Genre genre) => JsonSerializer.Serialize(new
     {
         id = genre.Id, canonicalName = genre.CanonicalName, slug = genre.Slug,
-        parentGenreId = genre.ParentGenreId, description = genre.Description,
+        parentGenreId = genre.ParentGenreId,
+        // Q9 redaction: long text is audited by length only.
+        descriptionLength = genre.Description?.Length,
         displayOrder = genre.DisplayOrder, isActive = genre.IsActive,
         isDeleted = genre.IsDeleted,
         createdAt = genre.CreatedAt, updatedAt = genre.UpdatedAt,

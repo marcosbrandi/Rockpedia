@@ -42,6 +42,25 @@
                               Label="Artist" OnChanged="LoadAsync" />
         </MudStack>
 
+        <MudText Typo="Typo.h6" Class="mt-6">Descriptive fields</MudText>
+        @if (_selected.HasChronologyWarning)
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2">
+                Chronology warning: the ended date is definitely before the formed date.
+            </MudAlert>
+        }
+        <MudStack Row="true" Spacing="2">
+            <MudTextField @bind-Value="_editOriginCountryCode"
+                          Label="Origin country code (ISO, optional)" />
+            <MudTextField @bind-Value="_editOriginCity" Label="Origin city (optional)" />
+        </MudStack>
+        <PartialDateFields @ref="_editFormedDate" Label="Formed" />
+        <PartialDateFields @ref="_editEndedDate" Label="Ended" />
+        <MudTextField @bind-Value="_editBiography" Label="Biography (optional)"
+                      Lines="5" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                   OnClick="SaveDetailsAsync">Save descriptive fields</MudButton>
+
         <MudText Typo="Typo.h6" Class="mt-6">Aliases</MudText>
         <MudSimpleTable Dense="true">
             <tbody>
@@ -155,6 +174,11 @@
     private List<ArtistDto> _items = [];
     private ArtistDto? _selected;
     private string _editName = "";
+    private string _editOriginCountryCode = "";
+    private string _editOriginCity = "";
+    private string _editBiography = "";
+    private PartialDateFields? _editFormedDate;
+    private PartialDateFields? _editEndedDate;
     private List<AliasDto> _aliases = [];
     private string _aliasText = "";
     private string _aliasType = "former_name";
@@ -220,6 +244,13 @@
     {
         _selected = artist;
         _editName = artist.Name;
+        _editOriginCountryCode = artist.OriginCountryCode ?? "";
+        _editOriginCity = artist.OriginCity ?? "";
+        _editBiography = artist.Biography ?? "";
+        StateHasChanged();
+        await Task.Yield();
+        _editFormedDate?.Set(artist.FormedDate);
+        _editEndedDate?.Set(artist.EndedDate);
         await ReloadSelectedAsync();
     }
 
@@ -250,6 +281,27 @@
         var ok = await Actions.RunAsync("Artist saved.", async () =>
             updated = await Api.PutAsync<ArtistDto>(
                 $"/api/catalog/artists/{_selected.Id}", new { name = _editName }));
+        if (ok && updated is not null) _selected = updated;
+        await LoadAsync();
+    }
+
+    private async Task SaveDetailsAsync()
+    {
+        if (_selected is null) return;
+        ArtistDto? updated = null;
+        var ok = await Actions.RunAsync("Descriptive fields saved.", async () =>
+            updated = await Api.PutAsync<ArtistDto>(
+                $"/api/catalog/artists/{_selected.Id}/details", new
+                {
+                    originCountryCode = string.IsNullOrWhiteSpace(_editOriginCountryCode)
+                        ? null : _editOriginCountryCode,
+                    originCity = string.IsNullOrWhiteSpace(_editOriginCity)
+                        ? null : _editOriginCity,
+                    formedDate = _editFormedDate?.ToRequest(),
+                    endedDate = _editEndedDate?.ToRequest(),
+                    biography = string.IsNullOrWhiteSpace(_editBiography)
+                        ? null : _editBiography
+                }));
         if (ok && updated is not null) _selected = updated;
         await LoadAsync();
     }

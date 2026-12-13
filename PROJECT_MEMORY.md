@@ -2294,3 +2294,46 @@ Outside: real Admin role from Auth-Gateway (final phase; the
 Development gate is replaced by the role check then). Branch-local
 until CI is green on the exact head and the owner approves merge. No
 identity/OIDC contract is affected.
+
+## Descriptive fields slice — branch `feat/descriptive-fields` (2026-12-12, branch-local)
+
+Owner-approved set (2026-12-12), all optional; images/covers and
+external links stay out. Artist: origin country code (ISO 3166-1
+alpha-2, consistent with Release country code), origin city, formed
+and ended Q6 partial dates, biography. Person: birth/death Q6 partial
+dates and places, biography (no stored is-living flag). Title:
+original release date (Q6, distinct from Release edition dates) and
+description. Song: description. Release: record label, catalog
+number, barcode (letters/digits/hyphens). Recording: recording date
+(Q6) and recording location. Genre: description already existed
+end-to-end; it is now capped at 5,000 characters like the other long
+texts (biography/description maximum 5,000; short text 200; catalog
+number 100; barcode 50).
+
+Implemented on `feat/descriptive-fields` from master `7c43944`: domain
+properties with shared `DescriptiveText` validation (blank becomes
+null, short text whitespace-collapsed, long text trimmed keeping
+paragraphs), definite-chronology warnings on Artist (ended before
+formed) and Person (death before birth) that warn and never block
+(Q6), EF configurations with partial-date check constraints and
+migration `20261213020000_DescriptiveFields` (new nullable columns on
+artists/persons/titles/songs/recordings/releases; genres.description
+becomes varchar(5000)). Application results/commands carry the fields
+(create commands accept them; new `Update*DetailsCommand` for Artist,
+Person, Title, Song and Recording; Release create/update extended);
+Q9 audit snapshots include the new fields with biography/description
+audited by length only (Genre snapshot aligned). API: create requests
+accept the fields and `PUT /api/catalog/{artists,persons,titles,songs,
+recordings}/{id}/details` updates them (Development-only writes,
+fail-closed 404 elsewhere, as before). UI on the same pages: editors
+gain a descriptive-fields section in the edit panel (Release also in
+the create form; other entities are created as drafts first, then
+filled in), chronology warnings shown in the Artist/Person editors,
+and detail pages display the fields only when present (Genre subgenre
+descriptions now listed too). All code and UI text in English; no
+legacy code carried over.
+
+Outside: images/covers (storage decision pending), external links,
+Source/Evidence, merge. Branch-local until CI is green on the exact
+head and the owner approves merge. No identity/OIDC contract is
+affected.

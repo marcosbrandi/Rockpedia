@@ -9,7 +9,9 @@ public sealed record PartialDateDto(string Value, string Precision)
 
 public sealed record PagedResult<T>(List<T> Items, int Page, int PageSize, int TotalCount);
 
-public sealed record ArtistDto(Guid Id, string Name, string Status, bool IsDeleted,
+public sealed record ArtistDto(Guid Id, string Name, string? OriginCountryCode,
+    string? OriginCity, PartialDateDto? FormedDate, PartialDateDto? EndedDate,
+    string? Biography, bool HasChronologyWarning, string Status, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
     DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt);
 
@@ -24,7 +26,8 @@ public sealed record LineUpMemberDto(Guid Id, Guid LineUpId, Guid PersonId, stri
     List<Guid> RoleIds, bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
     string? PersonStatus = null);
 
-public sealed record TitleDto(Guid Id, Guid ArtistId, Guid TitleTypeId, string Name, string Status,
+public sealed record TitleDto(Guid Id, Guid ArtistId, Guid TitleTypeId, string Name,
+    PartialDateDto? OriginalReleaseDate, string? Description, string Status,
     bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
     DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt);
 
@@ -35,11 +38,15 @@ public sealed record TitleTypeDto(Guid Id, string Code, string Name, bool IsActi
     bool IsCollectionEligible, bool IsRatingEligible, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
 
-public sealed record SongDto(Guid Id, string Name, string Status, bool IsDeleted,
+public sealed record SongDto(Guid Id, string Name, string? Description,
+    string Status, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
     DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt);
 
-public sealed record PersonDto(Guid Id, string BirthName, Guid? ArtistId, string Status,
+public sealed record PersonDto(Guid Id, string BirthName, Guid? ArtistId,
+    PartialDateDto? BirthDate, string? BirthPlace, PartialDateDto? DeathDate,
+    string? DeathPlace, string? Biography, bool HasChronologyWarning,
+    string Status,
     bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
     DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt);
 
@@ -84,7 +91,8 @@ public sealed record TitleGenreDto(Guid Id, Guid TitleId, Guid GenreId, string G
 public sealed record SongGenreDto(Guid Id, Guid SongId, Guid GenreId, string GenreName,
     string GenreSlug, bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
 
-public sealed record RecordingDto(Guid Id, Guid SongId, string? DisplayName, string Status,
+public sealed record RecordingDto(Guid Id, Guid SongId, string? DisplayName,
+    PartialDateDto? RecordingDate, string? RecordingLocation, string Status,
     bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
     DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt);
 
@@ -99,7 +107,8 @@ public sealed record ReleaseFormatDto(Guid Id, string Code, string Name, int Dis
     bool IsActive, bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
 
 public sealed record ReleaseDto(Guid Id, string? EditionName, PartialDateDto? ReleaseDate,
-    string? CountryCode, string Status, bool IsDeleted, DateTimeOffset CreatedAt,
+    string? CountryCode, string? RecordLabel, string? CatalogNumber,
+    string? Barcode, string Status, bool IsDeleted, DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt, DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt);
 
 public sealed record ReleaseTitleDto(Guid Id, Guid ReleaseId, Guid TitleId, string TitleName,

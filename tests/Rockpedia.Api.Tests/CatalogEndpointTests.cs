@@ -121,6 +121,74 @@ public sealed class CatalogEndpointTests
     }
 
     [Fact]
+    public async Task DescriptiveFields_DevelopmentWriteThenPublicRead()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var artistResponse = await client.PostAsJsonAsync(
+            "/api/catalog/artists",
+            new
+            {
+                name = "Black Sabbath",
+                originCountryCode = "gb",
+                originCity = "Birmingham",
+                formedDate = new { value = "1968" },
+                biography = "Formed in Birmingham in 1968.",
+            });
+        Assert.Equal(HttpStatusCode.Created, artistResponse.StatusCode);
+        var artist = await artistResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var artistId = artist.GetProperty("id").GetGuid();
+        Assert.Equal("GB", artist.GetProperty("originCountryCode").GetString());
+        Assert.Equal(
+            "1968", artist.GetProperty("formedDate").GetProperty("value").GetString());
+        await client.PostAsync($"/api/catalog/artists/{artistId}/publish", content: null);
+
+        var detailsResponse = await client.PutAsJsonAsync(
+            $"/api/catalog/artists/{artistId}/details",
+            new
+            {
+                originCountryCode = "GB",
+                originCity = "Birmingham",
+                formedDate = new { value = "1975" },
+                endedDate = new { value = "1968" },
+                biography = (string?)null,
+            });
+        Assert.Equal(HttpStatusCode.OK, detailsResponse.StatusCode);
+        var updated = await detailsResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(updated.GetProperty("hasChronologyWarning").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, updated.GetProperty("biography").ValueKind);
+
+        var personResponse = await client.PostAsJsonAsync(
+            "/api/catalog/persons",
+            new
+            {
+                birthName = "John Michael Osbourne",
+                birthDate = new { value = "1948-12-03" },
+                birthPlace = "Birmingham",
+            });
+        Assert.Equal(HttpStatusCode.Created, personResponse.StatusCode);
+        var person = await personResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Birmingham", person.GetProperty("birthPlace").GetString());
+
+        var releaseResponse = await client.PostAsJsonAsync(
+            "/api/catalog/releases",
+            new
+            {
+                editionName = "Original UK pressing",
+                recordLabel = "Vertigo",
+                catalogNumber = "VO 6",
+                barcode = "042282633625",
+            });
+        Assert.Equal(HttpStatusCode.Created, releaseResponse.StatusCode);
+        var release = await releaseResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Vertigo", release.GetProperty("recordLabel").GetString());
+        Assert.Equal("VO 6", release.GetProperty("catalogNumber").GetString());
+        Assert.Equal("042282633625", release.GetProperty("barcode").GetString());
+    }
+
+    [Fact]
     public async Task ProductionWrite_FailsClosedWithNotFound()
     {
         await using var factory = new CatalogApiFactory("Production");

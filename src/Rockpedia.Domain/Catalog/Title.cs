@@ -27,12 +27,45 @@ public sealed class Title : CatalogEntity
 
     public string Name { get; private set; } = string.Empty;
 
-    public static Title Create(Guid artistId, Guid titleTypeId, string name, DateTimeOffset now) =>
-        new(
+    /// <summary>
+    /// Optional original release date of the work (Q6 partial date),
+    /// distinct from any concrete Release edition date.
+    /// </summary>
+    public PartialDate? OriginalReleaseDate { get; private set; }
+
+    public string? Description { get; private set; }
+
+    public static Title Create(
+        Guid artistId,
+        Guid titleTypeId,
+        string name,
+        DateTimeOffset now,
+        PartialDate? originalReleaseDate = null,
+        string? description = null)
+    {
+        var title = new Title(
             Guard.RequiredId(artistId, "Artist id"),
             Guard.RequiredId(titleTypeId, "Title type id"),
             Guard.RequiredText(name, "Title name"),
             now);
+        title.SetDescriptiveFields(originalReleaseDate, description);
+        return title;
+    }
+
+    public void UpdateDescriptiveFields(
+        PartialDate? originalReleaseDate, string? description, DateTimeOffset now)
+    {
+        SetDescriptiveFields(originalReleaseDate, description);
+        Touch(now);
+    }
+
+    private void SetDescriptiveFields(
+        PartialDate? originalReleaseDate, string? description)
+    {
+        OriginalReleaseDate = originalReleaseDate;
+        Description = DescriptiveText.OptionalLongText(
+            description, "Title description");
+    }
 
     public void Rename(string name, DateTimeOffset now)
     {

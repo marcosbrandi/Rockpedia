@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Rockpedia.Domain.Catalog;
+using Rockpedia.Domain.Common;
 
 namespace Rockpedia.Infrastructure.Persistence.Configurations;
 
@@ -59,6 +60,19 @@ internal sealed class PersonConfiguration : IEntityTypeConfiguration<Person>
             .HasMaxLength(Person.BirthNameMaxLength)
             .IsRequired();
         builder.Property(person => person.ArtistId).HasColumnName("artist_id");
+        PartialDateConfiguration.Configure(
+            builder, person => person.BirthDate, "persons", "birth_date");
+        builder.Property(person => person.BirthPlace)
+            .HasColumnName("birth_place")
+            .HasMaxLength(DescriptiveText.ShortTextMaxLength);
+        PartialDateConfiguration.Configure(
+            builder, person => person.DeathDate, "persons", "death_date");
+        builder.Property(person => person.DeathPlace)
+            .HasColumnName("death_place")
+            .HasMaxLength(DescriptiveText.ShortTextMaxLength);
+        builder.Property(person => person.Biography)
+            .HasColumnName("biography")
+            .HasMaxLength(DescriptiveText.LongTextMaxLength);
         builder.HasOne<Artist>()
             .WithMany()
             .HasForeignKey(person => person.ArtistId)

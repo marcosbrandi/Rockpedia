@@ -76,7 +76,8 @@ public sealed partial class AccessLoggingMiddleware(
         var template = endpoint?.RoutePattern.RawText;
         if (!string.IsNullOrWhiteSpace(template))
         {
-            return template.StartsWith('/') ? template : "/" + template;
+            var normalized = template.StartsWith('/') ? template : "/" + template;
+            return normalized.Length > 1 ? normalized.TrimEnd('/') : normalized;
         }
 
         // Unmatched route: normalize identifier-looking segments so raw

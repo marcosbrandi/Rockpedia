@@ -210,7 +210,8 @@ public sealed record CatalogImageDto(Guid Id, string OwnerType, Guid OwnerId,
     string ContentType, long SizeBytes, int? Width, int? Height,
     string? CreditNote, string UploadedBy, DateTimeOffset UploadedAt,
     string ETag, string ContentUrl, bool IsDeleted,
-    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    int Position, string? Caption, bool IsPrimary);
 
 
 public sealed record MergeRelationCountDto(

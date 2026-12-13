@@ -11,15 +11,18 @@ public sealed record CatalogImageResult(
     long SizeBytes, int? Width, int? Height, string? CreditNote,
     string UploadedBy, DateTimeOffset UploadedAt, string ETag,
     string ContentUrl, bool IsDeleted,
-    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt)
+    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    int Position, string? Caption, bool IsPrimary)
 {
     public static CatalogImageResult From(CatalogImage image) => new(
         image.Id, image.OwnerType.ToStorageValue(), image.OwnerId,
         image.ContentType, image.SizeBytes, image.Width, image.Height,
         image.CreditNote, image.UploadedBy, image.UploadedAt,
         ImageSnapshot.ETag(image),
-        $"/api/catalog/images/{image.OwnerType.ToStorageValue()}/{image.OwnerId}",
-        image.IsDeleted, image.CreatedAt, image.UpdatedAt);
+        $"/api/catalog/images/{image.OwnerType.ToStorageValue()}/" +
+        $"{image.OwnerId}/gallery/{image.Id}/content",
+        image.IsDeleted, image.CreatedAt, image.UpdatedAt,
+        image.Position, image.Caption, image.IsPrimary);
 }
 
 /// <summary>Image bytes plus the metadata the HTTP layer needs for
@@ -36,12 +39,41 @@ public sealed record DeletePrimaryImageCommand(
     ActorContext Actor, string OwnerType, Guid OwnerId);
 public sealed record GetPrimaryImageQuery(
     ActorContext? Actor, string OwnerType, Guid OwnerId);
+public sealed record AddGalleryImageCommand(
+    ActorContext Actor, string OwnerType, Guid OwnerId, byte[] Content,
+    string? DeclaredContentType, string? Caption, string? CreditNote);
+public sealed record UpdateGalleryImageCommand(
+    ActorContext Actor, string OwnerType, Guid OwnerId, Guid ImageId,
+    string? Caption, string? CreditNote);
+public sealed record ReorderGalleryCommand(
+    ActorContext Actor, string OwnerType, Guid OwnerId,
+    IReadOnlyList<Guid> OrderedImageIds);
+public sealed record SetPrimaryImageCommand(
+    ActorContext Actor, string OwnerType, Guid OwnerId, Guid ImageId);
+public sealed record DeleteGalleryImageCommand(
+    ActorContext Actor, string OwnerType, Guid OwnerId, Guid ImageId);
+public sealed record ListGalleryQuery(
+    ActorContext? Actor, string OwnerType, Guid OwnerId);
+public sealed record GetGalleryImageContentQuery(
+    ActorContext? Actor, string OwnerType, Guid OwnerId, Guid ImageId);
 
 public interface IImageStore
 {
+    /// <summary>The live primary image of the owner, if any.</summary>
     Task<CatalogImage?> FindLiveByOwnerAsync(
         ImageOwnerType ownerType, Guid ownerId,
         CancellationToken cancellationToken);
+
+    /// <summary>All live gallery images of the owner, ordered by
+    /// position (upload time as stable tie-break).</summary>
+    Task<IReadOnlyList<CatalogImage>> ListLiveByOwnerAsync(
+        ImageOwnerType ownerType, Guid ownerId,
+        CancellationToken cancellationToken);
+
+    Task<CatalogImage?> FindLiveByIdAsync(
+        ImageOwnerType ownerType, Guid ownerId, Guid imageId,
+        CancellationToken cancellationToken);
+
     void AddImage(CatalogImage image);
 
     /// <summary>True when the owner record exists and is not soft-deleted.
@@ -89,17 +121,33 @@ internal static class ImageSnapshot
         width = image.Width,
         height = image.Height,
         creditNoteLength = image.CreditNote?.Length,
+        position = image.Position,
+        captionLength = image.Caption?.Length,
+        isPrimary = image.IsPrimary,
         uploadedBy = image.UploadedBy,
         uploadedAt = image.UploadedAt,
         isDeleted = image.IsDeleted,
         createdAt = image.CreatedAt,
         updatedAt = image.UpdatedAt,
     });
+
+    public static string SerializeGallery(IReadOnlyList<CatalogImage> images) =>
+        JsonSerializer.Serialize(new
+        {
+            images = images.Select(image => new
+            {
+                id = image.Id,
+                position = image.Position,
+                isPrimary = image.IsPrimary,
+            }),
+        });
 }
 
 /// <summary>
-/// Primary image administration (owner-approved design, 2026-12-13):
-/// one image per Title/Artist/Person, Admin-only writes with Q9 audit
+/// Gallery image administration (owner-approved designs, 2026-12-13):
+/// several ordered images per Title/Artist/Person, exactly one live
+/// primary (cover/photo) in a non-empty gallery, Admin-only writes
+/// with Q9 audit
 /// of metadata only (never the bytes). Replacing soft-deletes the
 /// previous metadata row; stored bytes are retained so a soft-deleted
 /// image can be restored and identical uploads share one blob — blob
@@ -172,6 +220,10 @@ public sealed class ImageCommandHandlers(
             SHA256.HashData(command.Content));
         var storageKey = $"{hash}.{inspected.FileExtension}";
 
+        var gallery = await imageStore.ListLiveByOwnerAsync(
+            ownerType, command.OwnerId, cancellationToken);
+        var previousPrimary = gallery.FirstOrDefault(
+            existing => existing.IsPrimary);
         CatalogImage image;
         var now = timeProvider.GetUtcNow();
         try
@@ -179,7 +231,13 @@ public sealed class ImageCommandHandlers(
             image = CatalogImage.Create(
                 ownerType, command.OwnerId, storageKey, inspected.ContentType,
                 command.Content.Length, inspected.Width, inspected.Height,
-                command.CreditNote, command.Actor.ActorId, now);
+                command.CreditNote, command.Actor.ActorId, now,
+                position: previousPrimary?.Position ??
+                    (gallery.Count == 0
+                        ? 1
+                        : gallery.Max(existing => existing.Position) + 1),
+                caption: previousPrimary?.Caption,
+                isPrimary: true);
         }
         catch (DomainException exception)
         {
@@ -191,8 +249,7 @@ public sealed class ImageCommandHandlers(
         // Content-addressed keys make a retry after a failed commit safe.
         await imageStorage.SaveAsync(storageKey, command.Content, cancellationToken);
 
-        var previous = await imageStore.FindLiveByOwnerAsync(
-            ownerType, command.OwnerId, cancellationToken);
+        var previous = previousPrimary;
         var beforeJson = previous is null
             ? null
             : ImageSnapshot.Serialize(previous);
@@ -207,18 +264,303 @@ public sealed class ImageCommandHandlers(
     }
 
     public async Task<UseCaseResult<CatalogImageResult>> HandleAsync(
+        AddGalleryImageCommand command, CancellationToken cancellationToken)
+    {
+        if (!command.Actor.IsAdmin)
+        {
+            return UseCaseResult<CatalogImageResult>.Forbidden(
+                "Only an Admin can manage catalog images.");
+        }
+
+        ImageOwnerType ownerType;
+        try
+        {
+            ownerType = ImageOwnerTypeExtensions.ParseImageOwnerType(
+                command.OwnerType);
+        }
+        catch (DomainException exception)
+        {
+            return UseCaseResult<CatalogImageResult>.ValidationFailed(
+                exception.Message);
+        }
+
+        if (command.Content.Length == 0)
+        {
+            return UseCaseResult<CatalogImageResult>.ValidationFailed(
+                "Image content is empty.");
+        }
+
+        if (command.Content.Length > CatalogImage.MaxSizeBytes)
+        {
+            return UseCaseResult<CatalogImageResult>.ValidationFailed(
+                $"Image must be at most " +
+                $"{CatalogImage.MaxSizeBytes / (1024 * 1024)} MB.");
+        }
+
+        var inspected = ImageContentInspector.Inspect(command.Content);
+        if (inspected is null)
+        {
+            return UseCaseResult<CatalogImageResult>.ValidationFailed(
+                "Only JPEG, PNG and WebP images are accepted.");
+        }
+
+        var declared = command.DeclaredContentType?.Trim().ToLowerInvariant();
+        if (!string.IsNullOrEmpty(declared) &&
+            declared != "application/octet-stream" &&
+            declared != inspected.ContentType)
+        {
+            return UseCaseResult<CatalogImageResult>.ValidationFailed(
+                "Declared content type does not match the image content.");
+        }
+
+        if (!await imageStore.OwnerIsVisibleAsync(
+                ownerType, command.OwnerId, isAdmin: true, cancellationToken))
+        {
+            return UseCaseResult<CatalogImageResult>.NotFound(
+                "Image owner not found.");
+        }
+
+        var hash = Convert.ToHexStringLower(
+            SHA256.HashData(command.Content));
+        var storageKey = $"{hash}.{inspected.FileExtension}";
+        var gallery = await imageStore.ListLiveByOwnerAsync(
+            ownerType, command.OwnerId, cancellationToken);
+        var now = timeProvider.GetUtcNow();
+        CatalogImage image;
+        try
+        {
+            image = CatalogImage.Create(
+                ownerType, command.OwnerId, storageKey, inspected.ContentType,
+                command.Content.Length, inspected.Width, inspected.Height,
+                command.CreditNote, command.Actor.ActorId, now,
+                position: gallery.Count == 0
+                    ? 1
+                    : gallery.Max(existing => existing.Position) + 1,
+                caption: command.Caption,
+                isPrimary: gallery.Count == 0);
+        }
+        catch (DomainException exception)
+        {
+            return UseCaseResult<CatalogImageResult>.ValidationFailed(
+                exception.Message);
+        }
+
+        await imageStorage.SaveAsync(
+            storageKey, command.Content, cancellationToken);
+        imageStore.AddImage(image);
+
+        return await CatalogUseCaseSupport.CommitAsync(
+            unitOfWork, command.Actor, now, nameof(CatalogImage), image.Id,
+            "gallery_add", null, ImageSnapshot.Serialize(image),
+            () => CatalogImageResult.From(image), cancellationToken);
+    }
+
+    public async Task<UseCaseResult<CatalogImageResult>> HandleAsync(
+        UpdateGalleryImageCommand command, CancellationToken cancellationToken) =>
+        await ExecuteOnImageAsync(
+            command.Actor, command.OwnerType, command.OwnerId,
+            command.ImageId, "gallery_update",
+            (image, _, now) => image.UpdateCaptionAndCredit(
+                command.Caption, command.CreditNote, now),
+            cancellationToken);
+
+    public async Task<UseCaseResult<CatalogImageResult>> HandleAsync(
+        SetPrimaryImageCommand command, CancellationToken cancellationToken) =>
+        await ExecuteOnImageAsync(
+            command.Actor, command.OwnerType, command.OwnerId,
+            command.ImageId, "gallery_set_primary",
+            (image, gallery, now) =>
+            {
+                foreach (var other in gallery.Where(
+                             existing => existing.Id != image.Id &&
+                                         existing.IsPrimary))
+                {
+                    other.ClearPrimary(now);
+                }
+
+                image.MarkPrimary(now);
+            },
+            cancellationToken);
+
+    public async Task<UseCaseResult<CatalogImageResult>> HandleAsync(
+        DeleteGalleryImageCommand command, CancellationToken cancellationToken) =>
+        await ExecuteOnImageAsync(
+            command.Actor, command.OwnerType, command.OwnerId,
+            command.ImageId, "gallery_remove",
+            (image, gallery, now) =>
+            {
+                var wasPrimary = image.IsPrimary;
+                image.SoftDelete(now);
+                if (wasPrimary)
+                {
+                    gallery.FirstOrDefault(
+                            existing => existing.Id != image.Id)
+                        ?.MarkPrimary(now);
+                }
+            },
+            cancellationToken);
+
+    public async Task<UseCaseResult<IReadOnlyList<CatalogImageResult>>> HandleAsync(
+        ReorderGalleryCommand command, CancellationToken cancellationToken)
+    {
+        if (!command.Actor.IsAdmin)
+        {
+            return UseCaseResult<IReadOnlyList<CatalogImageResult>>.Forbidden(
+                "Only an Admin can manage catalog images.");
+        }
+
+        ImageOwnerType ownerType;
+        try
+        {
+            ownerType = ImageOwnerTypeExtensions.ParseImageOwnerType(
+                command.OwnerType);
+        }
+        catch (DomainException exception)
+        {
+            return UseCaseResult<IReadOnlyList<CatalogImageResult>>
+                .ValidationFailed(exception.Message);
+        }
+
+        var gallery = await imageStore.ListLiveByOwnerAsync(
+            ownerType, command.OwnerId, cancellationToken);
+        var liveIds = gallery.Select(image => image.Id).ToHashSet();
+        if (command.OrderedImageIds.Count != gallery.Count ||
+            command.OrderedImageIds.Distinct().Count() != gallery.Count ||
+            command.OrderedImageIds.Any(id => !liveIds.Contains(id)))
+        {
+            return UseCaseResult<IReadOnlyList<CatalogImageResult>>
+                .ValidationFailed(
+                    "The new order must list every live gallery image " +
+                    "exactly once.");
+        }
+
+        var beforeJson = ImageSnapshot.SerializeGallery(gallery);
+        var now = timeProvider.GetUtcNow();
+        var byId = gallery.ToDictionary(image => image.Id);
+        for (var index = 0; index < command.OrderedImageIds.Count; index++)
+        {
+            byId[command.OrderedImageIds[index]].SetPosition(index + 1, now);
+        }
+
+        var reordered = command.OrderedImageIds
+            .Select(id => byId[id])
+            .ToList();
+        return await CatalogUseCaseSupport.CommitAsync(
+            unitOfWork, command.Actor, now, nameof(CatalogImage),
+            command.OwnerId, "gallery_reorder", beforeJson,
+            ImageSnapshot.SerializeGallery(reordered),
+            () => (IReadOnlyList<CatalogImageResult>)reordered
+                .Select(CatalogImageResult.From).ToList(),
+            cancellationToken);
+    }
+
+    private async Task<UseCaseResult<CatalogImageResult>> ExecuteOnImageAsync(
+        ActorContext actor, string ownerTypeValue, Guid ownerId,
+        Guid imageId, string operation,
+        Action<CatalogImage, IReadOnlyList<CatalogImage>, DateTimeOffset> mutate,
+        CancellationToken cancellationToken)
+    {
+        ImageOwnerType ownerType;
+        try
+        {
+            ownerType = ImageOwnerTypeExtensions.ParseImageOwnerType(
+                ownerTypeValue);
+        }
+        catch (DomainException exception)
+        {
+            return UseCaseResult<CatalogImageResult>.ValidationFailed(
+                exception.Message);
+        }
+
+        if (!actor.IsAdmin)
+        {
+            return UseCaseResult<CatalogImageResult>.Forbidden(
+                "Only an Admin can manage catalog images.");
+        }
+
+        var gallery = await imageStore.ListLiveByOwnerAsync(
+            ownerType, ownerId, cancellationToken);
+        var image = gallery.FirstOrDefault(
+            existing => existing.Id == imageId);
+        if (image is null)
+        {
+            await CatalogUseCaseSupport.RecordFailureAsync(
+                unitOfWork, actor, timeProvider.GetUtcNow(),
+                nameof(CatalogImage), imageId, operation,
+                "Image not found.", cancellationToken);
+            return UseCaseResult<CatalogImageResult>.NotFound(
+                "Image not found.");
+        }
+
+        var beforeJson = ImageSnapshot.Serialize(image);
+        var now = timeProvider.GetUtcNow();
+        try
+        {
+            mutate(image, gallery, now);
+        }
+        catch (DomainException exception)
+        {
+            await CatalogUseCaseSupport.RecordFailureAsync(
+                unitOfWork, actor, now, nameof(CatalogImage), image.Id,
+                operation, exception.Message, cancellationToken);
+            return UseCaseResult<CatalogImageResult>.ValidationFailed(
+                exception.Message);
+        }
+
+        return await CatalogUseCaseSupport.CommitAsync(
+            unitOfWork, actor, now, nameof(CatalogImage), image.Id, operation,
+            beforeJson, ImageSnapshot.Serialize(image),
+            () => CatalogImageResult.From(image), cancellationToken);
+    }
+
+    public async Task<UseCaseResult<CatalogImageResult>> HandleAsync(
         UpdateImageCreditCommand command, CancellationToken cancellationToken) =>
         await ExecuteAsync(command.Actor, command.OwnerType, command.OwnerId,
             "update_credit",
             (image, now) => image.UpdateCreditNote(command.CreditNote, now),
             cancellationToken);
 
+    /// <summary>Removes the primary image; the first remaining gallery
+    /// image by position becomes the new primary.</summary>
     public async Task<UseCaseResult<CatalogImageResult>> HandleAsync(
-        DeletePrimaryImageCommand command, CancellationToken cancellationToken) =>
-        await ExecuteAsync(command.Actor, command.OwnerType, command.OwnerId,
-            "soft_delete",
-            (image, now) => image.SoftDelete(now),
+        DeletePrimaryImageCommand command, CancellationToken cancellationToken)
+    {
+        if (!command.Actor.IsAdmin)
+        {
+            return UseCaseResult<CatalogImageResult>.Forbidden(
+                "Only an Admin can manage catalog images.");
+        }
+
+        ImageOwnerType ownerType;
+        try
+        {
+            ownerType = ImageOwnerTypeExtensions.ParseImageOwnerType(
+                command.OwnerType);
+        }
+        catch (DomainException exception)
+        {
+            return UseCaseResult<CatalogImageResult>.ValidationFailed(
+                exception.Message);
+        }
+
+        var primary = await imageStore.FindLiveByOwnerAsync(
+            ownerType, command.OwnerId, cancellationToken);
+        if (primary is null)
+        {
+            await CatalogUseCaseSupport.RecordFailureAsync(
+                unitOfWork, command.Actor, timeProvider.GetUtcNow(),
+                nameof(CatalogImage), command.OwnerId, "gallery_remove",
+                "Image not found.", cancellationToken);
+            return UseCaseResult<CatalogImageResult>.NotFound(
+                "Image not found.");
+        }
+
+        return await HandleAsync(
+            new DeleteGalleryImageCommand(
+                command.Actor, command.OwnerType, command.OwnerId,
+                primary.Id),
             cancellationToken);
+    }
 
     private async Task<UseCaseResult<CatalogImageResult>> ExecuteAsync(
         ActorContext actor, string ownerTypeValue, Guid ownerId,
@@ -308,6 +650,71 @@ public sealed class ImageQueryHandlers(
             : UseCaseResult<CatalogImageContent>.Success(
                 new CatalogImageContent(
                     CatalogImageResult.From(image), content));
+    }
+
+    /// <summary>Gallery list; for non-Admin readers visible only while
+    /// the owner is Published (P2-14). An invisible owner answers an
+    /// empty list rather than leaking existence through images.</summary>
+    public async Task<UseCaseResult<IReadOnlyList<CatalogImageResult>>> HandleAsync(
+        ListGalleryQuery query, CancellationToken cancellationToken)
+    {
+        if (!TryParseOwnerType(query.OwnerType, out var ownerType) ||
+            !await imageStore.OwnerIsVisibleAsync(
+                ownerType, query.OwnerId,
+                query.Actor?.IsAdmin == true, cancellationToken))
+        {
+            return UseCaseResult<IReadOnlyList<CatalogImageResult>>.Success([]);
+        }
+
+        var gallery = await imageStore.ListLiveByOwnerAsync(
+            ownerType, query.OwnerId, cancellationToken);
+        return UseCaseResult<IReadOnlyList<CatalogImageResult>>.Success(
+            gallery.Select(CatalogImageResult.From).ToList());
+    }
+
+    public async Task<UseCaseResult<CatalogImageContent>> HandleContentAsync(
+        GetGalleryImageContentQuery query, CancellationToken cancellationToken)
+    {
+        if (!TryParseOwnerType(query.OwnerType, out var ownerType) ||
+            !await imageStore.OwnerIsVisibleAsync(
+                ownerType, query.OwnerId,
+                query.Actor?.IsAdmin == true, cancellationToken))
+        {
+            return UseCaseResult<CatalogImageContent>.NotFound(
+                "Image not found.");
+        }
+
+        var image = await imageStore.FindLiveByIdAsync(
+            ownerType, query.OwnerId, query.ImageId, cancellationToken);
+        if (image is null)
+        {
+            return UseCaseResult<CatalogImageContent>.NotFound(
+                "Image not found.");
+        }
+
+        var content = await imageStorage.OpenReadAsync(
+            image.StorageKey, cancellationToken);
+        return content is null
+            ? UseCaseResult<CatalogImageContent>.NotFound(
+                "Image content not found.")
+            : UseCaseResult<CatalogImageContent>.Success(
+                new CatalogImageContent(
+                    CatalogImageResult.From(image), content));
+    }
+
+    private static bool TryParseOwnerType(
+        string value, out ImageOwnerType ownerType)
+    {
+        try
+        {
+            ownerType = ImageOwnerTypeExtensions.ParseImageOwnerType(value);
+            return true;
+        }
+        catch (DomainException)
+        {
+            ownerType = default;
+            return false;
+        }
     }
 
     private async Task<CatalogImage?> FindVisibleImageAsync(

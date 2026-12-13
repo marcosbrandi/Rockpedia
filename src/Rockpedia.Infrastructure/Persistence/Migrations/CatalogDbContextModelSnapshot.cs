@@ -4934,6 +4934,11 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("Caption")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("caption");
+
                     b.Property<System.Guid?>("ArtistId")
                         .HasColumnType("uuid")
                         .HasColumnName("artist_id");
@@ -4963,9 +4968,17 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
 
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_primary");
+
                     b.Property<System.Guid?>("PersonId")
                         .HasColumnType("uuid")
                         .HasColumnName("person_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
 
                     b.Property<long>("SizeBytes")
                         .HasColumnType("bigint")
@@ -5010,11 +5023,19 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.HasIndex("ArtistId")
                         .IsUnique()
                         .HasDatabaseName("ux_catalog_images_artist_live")
-                        .HasFilter("NOT is_deleted AND artist_id IS NOT NULL");
+                        .HasFilter("NOT is_deleted AND is_primary AND artist_id IS NOT NULL");
 
                     b.HasIndex("PersonId")
                         .IsUnique()
                         .HasDatabaseName("ux_catalog_images_person_live")
+                        .HasFilter("NOT is_deleted AND is_primary AND person_id IS NOT NULL");
+
+                    b.HasIndex("ArtistId", "Position")
+                        .HasDatabaseName("ix_catalog_images_artist_position")
+                        .HasFilter("NOT is_deleted AND artist_id IS NOT NULL");
+
+                    b.HasIndex("PersonId", "Position")
+                        .HasDatabaseName("ix_catalog_images_person_position")
                         .HasFilter("NOT is_deleted AND person_id IS NOT NULL");
 
                     b.HasIndex("StorageKey")
@@ -5023,10 +5044,16 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.HasIndex("TitleId")
                         .IsUnique()
                         .HasDatabaseName("ux_catalog_images_title_live")
+                        .HasFilter("NOT is_deleted AND is_primary AND title_id IS NOT NULL");
+
+                    b.HasIndex("TitleId", "Position")
+                        .HasDatabaseName("ix_catalog_images_title_position")
                         .HasFilter("NOT is_deleted AND title_id IS NOT NULL");
 
                     b.ToTable("catalog_images", t =>
                         {
+                            t.HasCheckConstraint("ck_catalog_images_caption_length", "caption IS NULL OR char_length(caption) BETWEEN 1 AND 500");
+
                             t.HasCheckConstraint("ck_catalog_images_content_type", "content_type IN ('image/jpeg', 'image/png', 'image/webp')");
 
                             t.HasCheckConstraint("ck_catalog_images_credit_note_length", "credit_note IS NULL OR char_length(credit_note) BETWEEN 1 AND 500");
@@ -5034,6 +5061,8 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_catalog_images_dimensions", "(width IS NULL OR width > 0) AND (height IS NULL OR height > 0)");
 
                             t.HasCheckConstraint("ck_catalog_images_exactly_one_owner", "(CASE WHEN title_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN artist_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN person_id IS NOT NULL THEN 1 ELSE 0 END) = 1");
+
+                            t.HasCheckConstraint("ck_catalog_images_position", "position > 0");
 
                             t.HasCheckConstraint("ck_catalog_images_size_bytes", "size_bytes BETWEEN 1 AND 10485760");
                         });

@@ -2819,3 +2819,60 @@ database migration.
   (WebSocket upgrade through the proxy) and multi-instance Api
   deployments (no SignalR backplane; single-instance assumption, same
   as the rest of the current hosting shape).
+
+## Image gallery implemented locally (2026-12-13, branch feat/image-gallery)
+
+Owner-accepted design (2026-12-13): gallery beyond the primary image
+for Title/Artist/Person; multiple images per record with
+Admin-defined order, optional caption and credit per image; the
+primary remains the cover/photo; the others form a grid on the
+detail page and click enlarges (lightbox); upload/reorder/remove in
+admin mode only; visitors see the gallery only for Published
+records; same disk storage and JPEG/PNG/WebP 10 MB magic-bytes
+validation as the primary-image slice. Branch-local work on top of
+master `34052f2` (PR #29 merged); not pushed, no PR yet at writing.
+
+- Domain/persistence: `catalog_images` extended with `position`
+  (int > 0, gaps allowed), `caption` (optional, max 500) and
+  `is_primary`. Migration `20261213165812_ImageGallery` generated
+  with dotnet-ef, defaults hand-set data-preserving (existing rows
+  were the single primary, backfilled primary at position 1);
+  snapshot hand-kept in the existing manual style;
+  `has-pending-model-changes`: no pending changes. The partial
+  unique indexes now keep one live *primary* per owner; non-unique
+  `(owner, position)` partial indexes serve gallery order. Exactly
+  one live primary whenever the gallery is non-empty: first upload
+  becomes primary, removing the primary promotes the first remaining
+  image by position, replacing the primary keeps its position/caption
+  and leaves the rest of the gallery untouched.
+- Use cases/API: add gallery image (appended at max position + 1),
+  update caption/credit, reorder (must list every live image exactly
+  once, positions reassigned 1..n), set primary, remove; public
+  gallery list and per-image content only while the owner is
+  Published for non-Admin readers (invisible owner answers an empty
+  list / 404). Writes Development/Admin only, 404 elsewhere; Q9 audit
+  metadata-only (`gallery_add`, `gallery_update`, `gallery_reorder`,
+  `gallery_set_primary`, `gallery_remove`). Image result now carries
+  position/caption/isPrimary and a per-image content URL
+  (`/gallery/{imageId}/content`); the legacy primary endpoints keep
+  working unchanged.
+- Merge interplay (consistent with PR #25 survivor-wins): the
+  survivor keeps its primary; live loser images are appended after
+  the survivor gallery in their own order with the primary flag
+  cleared, conflict note in the preview; when the survivor has no
+  live image the loser gallery moves over unchanged, primary
+  included; soft-deleted loser images repoint as history.
+- UI: `ImageGallery` grid + lightbox (previous/next) on the
+  Artist/Title/Person detail pages (shown when more than one image);
+  the image editor in the three editors is now a gallery manager —
+  multi-file upload in selection order, per-image caption/credit
+  edit, move up/down, set primary, remove with confirmation, primary
+  chip. All English.
+- Tests: application gallery flow (add/reorder/set-primary/update/
+  remove-promotes, visitor forbidden, unpublished hidden), API
+  gallery flow in Development plus Production fail-closed, merge
+  expectation updated to appended gallery. Full solution builds
+  locally (0 errors); console harness over EF InMemory with the real
+  store/unit-of-work passed 12/12. New tests run in CI; the vstest
+  testhost still does not connect in this environment, and the
+  gallery/lightbox runtime was not exercised in a browser.

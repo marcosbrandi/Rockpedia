@@ -12,21 +12,45 @@ public sealed class ImageStore(CatalogDbContext dbContext) : IImageStore
         ImageOwnerType ownerType, Guid ownerId,
         CancellationToken cancellationToken)
     {
-        var query = dbContext.CatalogImages
-            .Where(image => !image.IsDeleted);
-        query = ownerType switch
+        var gallery = await ListLiveByOwnerAsync(
+            ownerType, ownerId, cancellationToken);
+        return gallery.FirstOrDefault(image => image.IsPrimary) ??
+               gallery.FirstOrDefault();
+    }
+
+    public async Task<IReadOnlyList<CatalogImage>> ListLiveByOwnerAsync(
+        ImageOwnerType ownerType, Guid ownerId,
+        CancellationToken cancellationToken)
+    {
+        var query = OwnerQuery(ownerType, ownerId)
+            .Where(image => !image.IsDeleted)
+            .OrderBy(image => image.Position)
+            .ThenBy(image => image.UploadedAt)
+            .ThenBy(image => image.Id);
+        return await query.ToListAsync(cancellationToken);
+    }
+
+    public async Task<CatalogImage?> FindLiveByIdAsync(
+        ImageOwnerType ownerType, Guid ownerId, Guid imageId,
+        CancellationToken cancellationToken) =>
+        await OwnerQuery(ownerType, ownerId)
+            .FirstOrDefaultAsync(
+                image => image.Id == imageId && !image.IsDeleted,
+                cancellationToken);
+
+    private IQueryable<CatalogImage> OwnerQuery(
+        ImageOwnerType ownerType, Guid ownerId) =>
+        ownerType switch
         {
-            ImageOwnerType.Title =>
-                query.Where(image => image.TitleId == ownerId),
-            ImageOwnerType.Artist =>
-                query.Where(image => image.ArtistId == ownerId),
-            ImageOwnerType.Person =>
-                query.Where(image => image.PersonId == ownerId),
+            ImageOwnerType.Title => dbContext.CatalogImages
+                .Where(image => image.TitleId == ownerId),
+            ImageOwnerType.Artist => dbContext.CatalogImages
+                .Where(image => image.ArtistId == ownerId),
+            ImageOwnerType.Person => dbContext.CatalogImages
+                .Where(image => image.PersonId == ownerId),
             _ => throw new DomainException(
                 $"Unknown image owner type '{ownerType}'."),
         };
-        return await query.FirstOrDefaultAsync(cancellationToken);
-    }
 
     public void AddImage(CatalogImage image) =>
         dbContext.CatalogImages.Add(image);

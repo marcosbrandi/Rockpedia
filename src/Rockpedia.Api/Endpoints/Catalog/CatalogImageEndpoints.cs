@@ -5,6 +5,9 @@ using Rockpedia.Domain.Catalog;
 namespace Rockpedia.Api.Endpoints.Catalog;
 
 public sealed record UpdateImageCreditRequest(string? CreditNote);
+public sealed record UpdateGalleryImageRequest(
+    string? Caption, string? CreditNote);
+public sealed record ReorderGalleryRequest(IReadOnlyList<Guid>? ImageIds);
 
 /// <summary>
 /// Primary image endpoints (owner-approved design, 2026-12-13): one
@@ -126,5 +129,148 @@ public static class CatalogImageEndpoints
                         CatalogEndpointSupport.DevelopmentAdmin(httpContext),
                         ownerType, ownerId),
                     cancellationToken)));
+        images.MapGet("/{ownerType}/{ownerId:guid}/gallery", async (
+            string ownerType, Guid ownerId, ImageQueryHandlers handlers,
+            bool? includeUnpublished, IHostEnvironment environment,
+            HttpContext httpContext, CancellationToken cancellationToken) =>
+            CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
+                new ListGalleryQuery(
+                    CatalogEndpointSupport.ReadActor(
+                        httpContext, environment, includeUnpublished),
+                    ownerType, ownerId),
+                cancellationToken)));
+
+        images.MapGet(
+            "/{ownerType}/{ownerId:guid}/gallery/{imageId:guid}/content",
+            async (
+                string ownerType, Guid ownerId, Guid imageId,
+                ImageQueryHandlers handlers, bool? includeUnpublished,
+                IHostEnvironment environment, HttpContext httpContext,
+                CancellationToken cancellationToken) =>
+            {
+                var actor = CatalogEndpointSupport.ReadActor(
+                    httpContext, environment, includeUnpublished);
+                var content = await handlers.HandleContentAsync(
+                    new GetGalleryImageContentQuery(
+                        actor, ownerType, ownerId, imageId),
+                    cancellationToken);
+                if (!content.IsSuccess)
+                {
+                    return CatalogEndpointSupport.ToHttpResult(content);
+                }
+
+                var metadata = content.Value!.Metadata;
+                httpContext.Response.Headers.ETag = metadata.ETag;
+                httpContext.Response.Headers.CacheControl = actor.IsAdmin
+                    ? "private, no-store"
+                    : "public, max-age=3600, must-revalidate";
+                if (httpContext.Request.Headers.IfNoneMatch
+                        .Any(value => value == metadata.ETag))
+                {
+                    await content.Value.Content.DisposeAsync();
+                    return Results.StatusCode(
+                        StatusCodes.Status304NotModified);
+                }
+
+                return Results.Stream(
+                    content.Value.Content, metadata.ContentType,
+                    enableRangeProcessing: false);
+            });
+
+        images.MapPost("/{ownerType}/{ownerId:guid}/gallery", async (
+            string ownerType, Guid ownerId, IFormFile file,
+            [FromForm] string? caption, [FromForm] string? creditNote,
+            ImageCommandHandlers handlers, IHostEnvironment environment,
+            HttpContext httpContext, CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+            {
+                return Results.NotFound();
+            }
+
+            if (file.Length > CatalogImage.MaxSizeBytes)
+            {
+                return Results.Problem(
+                    detail: $"Image must be at most " +
+                            $"{CatalogImage.MaxSizeBytes / (1024 * 1024)} MB.",
+                    statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            using var buffer = new MemoryStream();
+            await file.CopyToAsync(buffer, cancellationToken);
+            return CatalogEndpointSupport.ToHttpResult(
+                await handlers.HandleAsync(
+                    new AddGalleryImageCommand(
+                        CatalogEndpointSupport.DevelopmentAdmin(httpContext),
+                        ownerType, ownerId, buffer.ToArray(),
+                        file.ContentType, caption, creditNote),
+                    cancellationToken),
+                successStatusCode: 201);
+        }).DisableAntiforgery();
+
+        images.MapPut(
+            "/{ownerType}/{ownerId:guid}/gallery/{imageId:guid}", async (
+                string ownerType, Guid ownerId, Guid imageId,
+                UpdateGalleryImageRequest request,
+                ImageCommandHandlers handlers, IHostEnvironment environment,
+                HttpContext httpContext,
+                CancellationToken cancellationToken) =>
+                !CatalogEndpointSupport.WritesAllowed(environment)
+                    ? Results.NotFound()
+                    : CatalogEndpointSupport.ToHttpResult(
+                        await handlers.HandleAsync(
+                            new UpdateGalleryImageCommand(
+                                CatalogEndpointSupport.DevelopmentAdmin(
+                                    httpContext),
+                                ownerType, ownerId, imageId, request.Caption,
+                                request.CreditNote),
+                            cancellationToken)));
+
+        images.MapPut("/{ownerType}/{ownerId:guid}/gallery/order", async (
+            string ownerType, Guid ownerId,
+            ReorderGalleryRequest request, ImageCommandHandlers handlers,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+            !CatalogEndpointSupport.WritesAllowed(environment)
+                ? Results.NotFound()
+                : CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
+                    new ReorderGalleryCommand(
+                        CatalogEndpointSupport.DevelopmentAdmin(httpContext),
+                        ownerType, ownerId, request.ImageIds ?? []),
+                    cancellationToken)));
+
+        images.MapPost(
+            "/{ownerType}/{ownerId:guid}/gallery/{imageId:guid}/primary",
+            async (
+                string ownerType, Guid ownerId, Guid imageId,
+                ImageCommandHandlers handlers, IHostEnvironment environment,
+                HttpContext httpContext,
+                CancellationToken cancellationToken) =>
+                !CatalogEndpointSupport.WritesAllowed(environment)
+                    ? Results.NotFound()
+                    : CatalogEndpointSupport.ToHttpResult(
+                        await handlers.HandleAsync(
+                            new SetPrimaryImageCommand(
+                                CatalogEndpointSupport.DevelopmentAdmin(
+                                    httpContext),
+                                ownerType, ownerId, imageId),
+                            cancellationToken)));
+
+        images.MapDelete(
+            "/{ownerType}/{ownerId:guid}/gallery/{imageId:guid}", async (
+                string ownerType, Guid ownerId, Guid imageId,
+                ImageCommandHandlers handlers, IHostEnvironment environment,
+                HttpContext httpContext,
+                CancellationToken cancellationToken) =>
+                !CatalogEndpointSupport.WritesAllowed(environment)
+                    ? Results.NotFound()
+                    : CatalogEndpointSupport.ToHttpResult(
+                        await handlers.HandleAsync(
+                            new DeleteGalleryImageCommand(
+                                CatalogEndpointSupport.DevelopmentAdmin(
+                                    httpContext),
+                                ownerType, ownerId, imageId),
+                            cancellationToken)));
+
     }
 }

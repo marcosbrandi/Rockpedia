@@ -154,7 +154,10 @@ public sealed class MergeHandlerTests
             join => Assert.Equal(survivor.Id, join.ArtistId));
         Assert.Single(Workspace.TrackArtists);
         Assert.Equal(survivor.Id, Workspace.Comments[0].ArtistId);
-        Assert.Single(Workspace.CatalogImages, image => !image.IsDeleted);
+        Assert.Equal(2, Workspace.CatalogImages.Count(
+            image => !image.IsDeleted && image.ArtistId == survivor.Id));
+        Assert.Single(Workspace.CatalogImages,
+            image => !image.IsDeleted && image.IsPrimary);
         Assert.Single(Workspace.ArtistAliases, alias => !alias.IsDeleted);
         Assert.Contains(_unitOfWork.Committed,
             entry => entry.EntityType == "Artist" &&

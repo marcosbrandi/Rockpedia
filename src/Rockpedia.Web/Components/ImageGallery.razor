@@ -1,0 +1,128 @@
+@inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
+
+@if (_images.Count > 1)
+{
+    <MudText Typo="Typo.h6" Class="mt-6">Gallery</MudText>
+    <div class="d-flex flex-wrap gap-3 mt-2">
+        @foreach (var image in _images)
+        {
+            <figure class="ma-0" style="width:160px">
+                <img src="@ImageUrl(image)"
+                     alt="@(image.Caption ?? Alt)"
+                     style="width:160px;height:160px;object-fit:cover;border-radius:4px;cursor:pointer"
+                     @onclick="() => OpenLightbox(image)" />
+                @if (!string.IsNullOrWhiteSpace(image.Caption))
+                {
+                    <figcaption>
+                        <MudText Typo="Typo.caption">@image.Caption</MudText>
+                    </figcaption>
+                }
+                @if (!string.IsNullOrWhiteSpace(image.CreditNote))
+                {
+                    <figcaption>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            @image.CreditNote
+                        </MudText>
+                    </figcaption>
+                }
+            </figure>
+        }
+    </div>
+}
+
+<MudDialog @bind-Visible="_lightboxOpen" Options="_dialogOptions">
+    <DialogContent>
+        @if (_selected is not null)
+        {
+            <figure class="ma-0">
+                <img src="@ImageUrl(_selected)"
+                     alt="@(_selected.Caption ?? Alt)"
+                     style="max-width:100%;max-height:75vh;object-fit:contain" />
+                @if (!string.IsNullOrWhiteSpace(_selected.Caption))
+                {
+                    <figcaption>
+                        <MudText Typo="Typo.body2">@_selected.Caption</MudText>
+                    </figcaption>
+                }
+                @if (!string.IsNullOrWhiteSpace(_selected.CreditNote))
+                {
+                    <figcaption>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            @_selected.CreditNote
+                        </MudText>
+                    </figcaption>
+                }
+            </figure>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Previous" Disabled="@(_images.Count < 2)">
+            Previous
+        </MudButton>
+        <MudButton OnClick="Next" Disabled="@(_images.Count < 2)">
+            Next
+        </MudButton>
+        <MudButton Color="Color.Primary"
+                   OnClick="() => _lightboxOpen = false">Close</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter, EditorRequired] public string OwnerType { get; set; } = "";
+    [Parameter, EditorRequired] public Guid OwnerId { get; set; }
+    [Parameter] public string Alt { get; set; } = "";
+
+    private readonly DialogOptions _dialogOptions = new()
+    {
+        MaxWidth = MaxWidth.Large,
+        FullWidth = true,
+        CloseButton = true,
+    };
+
+    private List<CatalogImageDto> _images = [];
+    private CatalogImageDto? _selected;
+    private bool _lightboxOpen;
+
+    private string ImageUrl(CatalogImageDto image)
+    {
+        var url = $"{image.ContentUrl}?v={image.Id}";
+        return Permissions.CanEditCatalog
+            ? $"{url}&includeUnpublished=true"
+            : url;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            _images = await Api.GetListAsync<CatalogImageDto>(
+                $"/api/catalog/images/{OwnerType}/{OwnerId}/gallery");
+        }
+        catch
+        {
+            _images = [];
+        }
+    }
+
+    private void OpenLightbox(CatalogImageDto image)
+    {
+        _selected = image;
+        _lightboxOpen = true;
+    }
+
+    private void Previous() => Move(-1);
+
+    private void Next() => Move(1);
+
+    private void Move(int delta)
+    {
+        if (_selected is null || _images.Count == 0)
+        {
+            return;
+        }
+
+        var index = _images.FindIndex(image => image.Id == _selected.Id);
+        _selected = _images[(index + delta + _images.Count) % _images.Count];
+    }
+}

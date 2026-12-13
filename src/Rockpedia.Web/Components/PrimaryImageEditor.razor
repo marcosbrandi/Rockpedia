@@ -1,0 +1,117 @@
+@inject CatalogApiClient Api
+@inject AdminActions Actions
+
+<MudText Typo="Typo.h6" Class="mt-6">@Label</MudText>
+<PrimaryImage @key="_refreshKey" OwnerType="@OwnerType" OwnerId="@OwnerId"
+              Alt="@Label" />
+<MudStack Row="true" Spacing="2" Class="mt-2" AlignItems="AlignItems.Center">
+    <MudFileUpload T="IBrowserFile" Accept=".jpg,.jpeg,.png,.webp"
+                   FilesChanged="UploadAsync">
+        <CustomContent Context="fileUpload">
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Upload"
+                       OnClick="@(() => fileUpload.OpenFilePickerAsync())">
+                @(_image is null ? "Upload image" : "Replace image")
+            </MudButton>
+        </CustomContent>
+    </MudFileUpload>
+    @if (_image is not null)
+    {
+        <MudButton Variant="Variant.Outlined" Color="Color.Error"
+                   OnClick="RemoveAsync">Remove image</MudButton>
+    }
+</MudStack>
+<MudText Typo="Typo.caption">
+    JPEG, PNG or WebP, up to 10 MB.
+</MudText>
+<MudStack Row="true" Spacing="2" Class="mt-2">
+    <MudTextField @bind-Value="_creditNote" Label="Credit / source note (optional)" />
+    @if (_image is not null)
+    {
+        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                   OnClick="SaveCreditAsync">Save credit</MudButton>
+    }
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public string OwnerType { get; set; } = "";
+    [Parameter, EditorRequired] public Guid OwnerId { get; set; }
+    [Parameter] public string Label { get; set; } = "Primary image";
+
+    private const long MaxSizeBytes = 10L * 1024 * 1024;
+    private CatalogImageDto? _image;
+    private string _creditNote = "";
+    private Guid _refreshKey = Guid.NewGuid();
+
+    private string BaseUrl => $"/api/catalog/images/{OwnerType}/{OwnerId}";
+
+    protected override async Task OnParametersSetAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _image = await Api.TryGetAsync<CatalogImageDto>($"{BaseUrl}/metadata");
+            _creditNote = _image?.CreditNote ?? "";
+        }
+        catch
+        {
+            _image = null;
+        }
+    }
+
+    private async Task UploadAsync(IBrowserFile? file)
+    {
+        if (file is null)
+        {
+            return;
+        }
+
+        var ok = await Actions.RunAsync("Image uploaded.", async () =>
+        {
+            await using var stream = file.OpenReadStream(MaxSizeBytes);
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer);
+            _image = await Api.UploadImageAsync<CatalogImageDto>(
+                BaseUrl, buffer.ToArray(), file.Name,
+                string.IsNullOrWhiteSpace(file.ContentType)
+                    ? "application/octet-stream"
+                    : file.ContentType,
+                _creditNote);
+        });
+        if (ok)
+        {
+            _refreshKey = Guid.NewGuid();
+            await LoadAsync();
+        }
+    }
+
+    private async Task SaveCreditAsync()
+    {
+        var ok = await Actions.RunAsync("Image credit saved.", async () =>
+            _image = await Api.PutAsync<CatalogImageDto>(
+                $"{BaseUrl}/credit", new { creditNote = _creditNote }));
+        if (ok)
+        {
+            _refreshKey = Guid.NewGuid();
+        }
+    }
+
+    private async Task RemoveAsync()
+    {
+        if (!await Actions.ConfirmAsync(
+                "Remove image", "Remove the primary image? It is soft-deleted."))
+        {
+            return;
+        }
+
+        var ok = await Actions.RunAsync(
+            "Image removed.", () => Api.DeleteAsync(BaseUrl));
+        if (ok)
+        {
+            _image = null;
+            _creditNote = "";
+            _refreshKey = Guid.NewGuid();
+        }
+    }
+}

@@ -4839,6 +4839,134 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasForeignKey("TitleCreditId")
                         .OnDelete(DeleteBehavior.Restrict);
                 });
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.CatalogImage", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<System.Guid?>("ArtistId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("artist_id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("content_type");
+
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("CreditNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("credit_note");
+
+                    b.Property<int?>("Height")
+                        .HasColumnType("integer")
+                        .HasColumnName("height");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<System.Guid?>("PersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("person_id");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("storage_key");
+
+                    b.Property<System.Guid?>("TitleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("title_id");
+
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<System.DateTimeOffset>("UploadedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("uploaded_at_utc");
+
+                    b.Property<string>("UploadedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("uploaded_by");
+
+                    b.Property<int?>("Width")
+                        .HasColumnType("integer")
+                        .HasColumnName("width");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArtistId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_catalog_images_artist_live")
+                        .HasFilter("NOT is_deleted AND artist_id IS NOT NULL");
+
+                    b.HasIndex("PersonId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_catalog_images_person_live")
+                        .HasFilter("NOT is_deleted AND person_id IS NOT NULL");
+
+                    b.HasIndex("StorageKey")
+                        .HasDatabaseName("ix_catalog_images_storage_key");
+
+                    b.HasIndex("TitleId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_catalog_images_title_live")
+                        .HasFilter("NOT is_deleted AND title_id IS NOT NULL");
+
+                    b.ToTable("catalog_images", t =>
+                        {
+                            t.HasCheckConstraint("ck_catalog_images_content_type", "content_type IN ('image/jpeg', 'image/png', 'image/webp')");
+
+                            t.HasCheckConstraint("ck_catalog_images_credit_note_length", "credit_note IS NULL OR char_length(credit_note) BETWEEN 1 AND 500");
+
+                            t.HasCheckConstraint("ck_catalog_images_dimensions", "(width IS NULL OR width > 0) AND (height IS NULL OR height > 0)");
+
+                            t.HasCheckConstraint("ck_catalog_images_exactly_one_owner", "(CASE WHEN title_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN artist_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN person_id IS NOT NULL THEN 1 ELSE 0 END) = 1");
+
+                            t.HasCheckConstraint("ck_catalog_images_size_bytes", "size_bytes BETWEEN 1 AND 10485760");
+                        });
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.CatalogImage", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Artist", null)
+                        .WithMany()
+                        .HasForeignKey("ArtistId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rockpedia.Domain.Catalog.Person", null)
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rockpedia.Domain.Catalog.Title", null)
+                        .WithMany()
+                        .HasForeignKey("TitleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
 #pragma warning restore 612, 618
         }
     }

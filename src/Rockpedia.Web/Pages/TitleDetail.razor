@@ -8,6 +8,7 @@ else
     <PageTitle>@_title.Name - Rockpedia</PageTitle>
     <MudText Typo="Typo.h4">@_title.Name</MudText>
     <StatusChip Status="@_title.Status" />
+    <div class="mt-4"><PrimaryImage OwnerType="title" OwnerId="@Id" Alt="@_title.Name" /></div>
     <MudStack Row="true" Class="mt-2">
         @foreach (var genre in _genres)
         {

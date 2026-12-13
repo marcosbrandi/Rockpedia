@@ -98,6 +98,8 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<Evidence> Evidence => Set<Evidence>();
 
+    public DbSet<CatalogImage> CatalogImages => Set<CatalogImage>();
+
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

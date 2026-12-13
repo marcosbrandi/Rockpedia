@@ -1,0 +1,65 @@
+@inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
+
+@if (_image is not null)
+{
+    <figure class="ma-0">
+        <img src="@ImageUrl" alt="@Alt"
+             style="max-width:@(Thumbnail ? "48px" : "320px");max-height:@(Thumbnail ? "48px" : "320px");object-fit:cover;border-radius:4px" />
+        @if (!Thumbnail && !string.IsNullOrWhiteSpace(_image.CreditNote))
+        {
+            <figcaption>
+                <MudText Typo="Typo.caption">@_image.CreditNote</MudText>
+            </figcaption>
+        }
+    </figure>
+}
+else if (_loaded)
+{
+    <MudPaper Class="d-flex align-center justify-center" Elevation="0"
+              Style="@($"width:{(Thumbnail ? "48px" : "320px")};height:{(Thumbnail ? "48px" : "200px")};background:var(--mud-palette-background-gray)")">
+        <MudIcon Icon="@Icons.Material.Filled.Image" Size="@(Thumbnail ? Size.Small : Size.Large)"
+                 Color="Color.Secondary" />
+    </MudPaper>
+    @if (!Thumbnail)
+    {
+        <MudText Typo="Typo.caption" Color="Color.Secondary">No image yet.</MudText>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public string OwnerType { get; set; } = "";
+    [Parameter, EditorRequired] public Guid OwnerId { get; set; }
+    [Parameter] public string Alt { get; set; } = "";
+    [Parameter] public bool Thumbnail { get; set; }
+
+    private CatalogImageDto? _image;
+    private bool _loaded;
+
+    private string ImageUrl
+    {
+        get
+        {
+            var url = $"{_image!.ContentUrl}?v={_image.Id}";
+            return Permissions.CanEditCatalog
+                ? $"{url}&includeUnpublished=true"
+                : url;
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _loaded = false;
+        try
+        {
+            _image = await Api.TryGetAsync<CatalogImageDto>(
+                $"/api/catalog/images/{OwnerType}/{OwnerId}/metadata");
+        }
+        catch
+        {
+            _image = null;
+        }
+
+        _loaded = true;
+    }
+}

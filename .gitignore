@@ -75,3 +75,7 @@ supabase/.branches/
 # Visual Studio user files
 *.user
 *.slnLaunch.user
+
+# Uploaded catalog images (disk/volume storage)
+App_Data/
+app-data/

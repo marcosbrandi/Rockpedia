@@ -1,0 +1,128 @@
+@page "/admin/activity-types"
+@inject CatalogApiClient Api
+@inject AdminActions Actions
+
+<AdminHeader Title="Administer activity types" />
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudText Typo="Typo.h6">New activity type</MudText>
+    <MudStack Row="true" Spacing="2">
+        <MudTextField @bind-Value="_newCode" Label="Code" />
+        <MudTextField @bind-Value="_newName" Label="Name" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateAsync">Create</MudButton>
+    </MudStack>
+</MudPaper>
+
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+<MudSimpleTable Hover="true">
+    <thead><tr><th>Code</th><th>Name</th><th>Active</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var type in _items)
+    {
+        <tr>
+            <td>@type.Code</td>
+            <td>@type.Name</td>
+            <td>@(type.IsActive ? "Yes" : "No")</td>
+            <td><MudButton Size="Size.Small" OnClick="() => Select(type)">Edit</MudButton></td>
+        </tr>
+    }
+    </tbody>
+</MudSimpleTable>
+
+@if (_selected is not null)
+{
+    <MudPaper Class="pa-4 mt-4" Elevation="2">
+        <MudText Typo="Typo.h6">Edit activity type</MudText>
+        <MudStack Row="true" Spacing="2">
+            <MudTextField @bind-Value="_editName" Label="Name" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RenameAsync">Rename</MudButton>
+        </MudStack>
+        <MudStack Row="true" Spacing="1" Class="mt-2">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="ActivateAsync">Activate</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="DeactivateAsync">Deactivate</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="RestoreAsync">Restore</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error"
+                       OnClick="DeleteAsync">Delete</MudButton>
+        </MudStack>
+    </MudPaper>
+}
+
+@code {
+    private List<PersonActivityTypeDto> _items = [];
+    private string _newCode = "";
+    private string _newName = "";
+    private PersonActivityTypeDto? _selected;
+    private string _editName = "";
+    private string? _error;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        try
+        {
+            _items = await Api.GetListAsync<PersonActivityTypeDto>(
+                "/api/catalog/person-activity-types");
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task CreateAsync()
+    {
+        PersonActivityTypeDto? created = null;
+        var ok = await Actions.RunAsync("Activity type created.", async () =>
+            created = await Api.PostAsync<PersonActivityTypeDto>(
+                "/api/catalog/person-activity-types", new { code = _newCode, name = _newName }));
+        if (ok && created is not null)
+        {
+            _newCode = ""; _newName = "";
+            Select(created);
+            await LoadAsync();
+        }
+    }
+
+    private void Select(PersonActivityTypeDto type)
+    {
+        _selected = type;
+        _editName = type.Name;
+    }
+
+    private async Task RenameAsync()
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync("Activity type renamed.", () =>
+                Api.PutAsync<PersonActivityTypeDto>(
+                    $"/api/catalog/person-activity-types/{_selected.Id}",
+                    new { name = _editName })))
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task ActivateAsync() => await ActionAsync("activate", "Activity type activated.");
+    private async Task DeactivateAsync() => await ActionAsync("deactivate", "Activity type deactivated.");
+    private async Task RestoreAsync() => await ActionAsync("restore", "Activity type restored.");
+
+    private async Task ActionAsync(string action, string message)
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync(message, () =>
+                Api.PostAsync<object>(
+                    $"/api/catalog/person-activity-types/{_selected.Id}/{action}")))
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_selected is null) return;
+        if (!await Actions.ConfirmAsync("Delete activity type", "Soft-delete this type?")) return;
+        if (await Actions.RunAsync("Activity type deleted.",
+                () => Api.DeleteAsync($"/api/catalog/person-activity-types/{_selected.Id}")))
+        {
+            await LoadAsync();
+        }
+    }
+}

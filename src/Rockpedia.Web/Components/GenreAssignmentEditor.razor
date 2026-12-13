@@ -1,0 +1,80 @@
+@inject CatalogApiClient Api
+@inject AdminActions Actions
+
+<MudText Typo="Typo.h6" Class="mt-6">Genres</MudText>
+<MudStack Row="true" Class="flex-wrap">
+    @foreach (var assignment in _assignments)
+    {
+        <MudChip T="string" Size="Size.Small" OnClose="() => DeleteAsync(assignment)">
+            @assignment.Name
+        </MudChip>
+        <MudButton Size="Size.Small" OnClick="() => RestoreAsync(assignment)">Restore</MudButton>
+    }
+</MudStack>
+<MudStack Row="true" Spacing="2">
+    <MudSelect T="Guid?" @bind-Value="_genreId" Label="Genre" Style="min-width:220px">
+        @foreach (var genre in _genres)
+        {
+            <MudSelectItem T="Guid?" Value="@genre.Id">@genre.CanonicalName</MudSelectItem>
+        }
+    </MudSelect>
+    <MudButton Variant="Variant.Outlined" OnClick="AddAsync">Assign genre</MudButton>
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public string CollectionUrl { get; set; } = "";
+    [Parameter, EditorRequired] public string ItemBaseUrl { get; set; } = "";
+
+    private List<(Guid Id, string Name)> _assignments = [];
+    private List<GenreDto> _genres = [];
+    private Guid? _genreId;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            _genres = await Api.GetListAsync<GenreDto>("/api/catalog/genres");
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            await Actions.RunAsync("", () => throw ex);
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        var items = await Api.GetListAsync<AssignmentDto>(CollectionUrl);
+        _assignments = items.Select(i => (i.Id, i.GenreName)).ToList();
+    }
+
+    private async Task AddAsync()
+    {
+        if (_genreId is null) return;
+        if (await Actions.RunAsync("Genre assigned.", () =>
+                Api.PostAsync<object>(CollectionUrl, new { genreId = _genreId.Value })))
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task DeleteAsync((Guid Id, string Name) assignment)
+    {
+        if (await Actions.RunAsync("Genre assignment deleted.",
+                () => Api.DeleteAsync($"{ItemBaseUrl}/{assignment.Id}")))
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task RestoreAsync((Guid Id, string Name) assignment)
+    {
+        if (await Actions.RunAsync("Genre assignment restored.",
+                () => Api.PostAsync<object>($"{ItemBaseUrl}/{assignment.Id}/restore")))
+        {
+            await LoadAsync();
+        }
+    }
+
+    private sealed record AssignmentDto(Guid Id, Guid GenreId, string GenreName);
+}

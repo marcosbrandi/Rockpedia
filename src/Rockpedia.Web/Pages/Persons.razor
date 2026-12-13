@@ -1,0 +1,49 @@
+@page "/persons"
+@inject CatalogApiClient Api
+
+<PageTitle>People - Rockpedia</PageTitle>
+<MudText Typo="Typo.h4" GutterBottom="true">People</MudText>
+<MudStack Row="true" Spacing="2" Class="mb-4">
+    <MudTextField @bind-Value="_term" Label="Search people" Immediate="true" />
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadAsync">Search</MudButton>
+</MudStack>
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+else if (_items is null) { <MudProgressCircular Indeterminate="true" /> }
+else
+{
+    <MudSimpleTable Hover="true">
+        <thead><tr><th>Birth name</th><th>Status</th></tr></thead>
+        <tbody>
+        @foreach (var person in _items)
+        {
+            <tr>
+                <td><MudLink Href="@($"/persons/{person.Id}")">@person.BirthName</MudLink></td>
+                <td><StatusChip Status="@person.Status" /></td>
+            </tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+    <MudText Typo="Typo.caption">@_total published people</MudText>
+}
+
+@code {
+    private string _term = "";
+    private List<PersonDto>? _items;
+    private int _total;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        try
+        {
+            var page = await Api.GetAsync<PagedResult<PersonDto>>(
+                $"/api/catalog/persons?searchTerm={Uri.EscapeDataString(_term)}&page=1&pageSize=50");
+            _items = page?.Items ?? [];
+            _total = page?.TotalCount ?? 0;
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

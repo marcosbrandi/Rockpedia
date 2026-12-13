@@ -1,16 +1,53 @@
-﻿@inherits LayoutComponentBase
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+@inherits LayoutComponentBase
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
+<MudThemeProvider Theme="_theme" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
 
-        <article class="content px-4">
+<MudLayout>
+    <MudAppBar Elevation="1">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit"
+                       Edge="Edge.Start" OnClick="() => _drawerOpen = !_drawerOpen" />
+        <MudLink Href="/" Color="Color.Inherit" Underline="Underline.None">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <MudImage Src="logo.png" Alt="Rockpedia" Height="36" />
+                <MudText Typo="Typo.h6">Rockpedia</MudText>
+            </MudStack>
+        </MudLink>
+        <MudSpacer />
+        <MudText Typo="Typo.body2">The rock encyclopedia</MudText>
+    </MudAppBar>
+    <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
+        <MudNavMenu>
+            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard">Dashboard</MudNavLink>
+            <MudNavLink Href="/artists" Icon="@Icons.Material.Filled.Groups">Artists</MudNavLink>
+            <MudNavLink Href="/titles" Icon="@Icons.Material.Filled.Album">Titles</MudNavLink>
+            <MudNavLink Href="/songs" Icon="@Icons.Material.Filled.MusicNote">Songs</MudNavLink>
+            <MudNavLink Href="/persons" Icon="@Icons.Material.Filled.Person">People</MudNavLink>
+            <MudNavLink Href="/genres" Icon="@Icons.Material.Filled.Category">Genres</MudNavLink>
+            <MudNavLink Href="/releases" Icon="@Icons.Material.Filled.LibraryMusic">Releases</MudNavLink>
+            <MudDivider Class="my-2" />
+            <MudNavLink Href="/admin" Icon="@Icons.Material.Filled.AdminPanelSettings">Administration (Development)</MudNavLink>
+        </MudNavMenu>
+    </MudDrawer>
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.Large" Class="py-6">
             @Body
-        </article>
-    </main>
-</div>
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private bool _drawerOpen = true;
+
+    private readonly MudTheme _theme = new()
+    {
+        PaletteLight = new PaletteLight
+        {
+            Primary = "#263238",
+            Secondary = "#8D6E63",
+            AppbarBackground = "#263238"
+        }
+    };
+}

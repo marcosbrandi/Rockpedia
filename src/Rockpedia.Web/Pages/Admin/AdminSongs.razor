@@ -1,0 +1,103 @@
+@page "/admin/songs"
+@inject CatalogApiClient Api
+@inject AdminActions Actions
+
+<AdminHeader Title="Administer songs" />
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudText Typo="Typo.h6">New song</MudText>
+    <MudStack Row="true" Spacing="2">
+        <MudTextField @bind-Value="_newName" Label="Name" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateAsync">Create draft</MudButton>
+    </MudStack>
+</MudPaper>
+
+<MudStack Row="true" Spacing="2" Class="mb-4">
+    <MudTextField @bind-Value="_term" Label="Search published songs" Immediate="true" />
+    <MudButton Variant="Variant.Outlined" OnClick="LoadAsync">Search</MudButton>
+</MudStack>
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+<MudSimpleTable Hover="true">
+    <thead><tr><th>Name</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var song in _items)
+    {
+        <tr>
+            <td>@song.Name</td>
+            <td><StatusChip Status="@song.Status" /></td>
+            <td><MudButton Size="Size.Small" OnClick="() => Select(song)">Edit</MudButton></td>
+        </tr>
+    }
+    </tbody>
+</MudSimpleTable>
+
+@if (_selected is not null)
+{
+    <MudPaper Class="pa-4 mt-4" Elevation="2">
+        <MudText Typo="Typo.h6">Edit song</MudText>
+        <MudStack Row="true" Spacing="2">
+            <MudTextField @bind-Value="_editName" Label="Name" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RenameAsync">Save</MudButton>
+            <LifecycleButtons BaseUrl="/api/catalog/songs" Id="_selected.Id"
+                              Status="@_selected.Status" IsDeleted="_selected.IsDeleted"
+                              Label="Song" OnChanged="LoadAsync" />
+        </MudStack>
+        <CreditsEditor CollectionUrl="@($"/api/catalog/songs/{_selected.Id}/credits")"
+                       ItemBaseUrl="/api/catalog/song-credits" RoleContext="song_credit" />
+        <GenreAssignmentEditor CollectionUrl="@($"/api/catalog/songs/{_selected.Id}/genres")"
+                               ItemBaseUrl="/api/catalog/song-genres" />
+    </MudPaper>
+}
+
+@code {
+    private string _term = "";
+    private string _newName = "";
+    private List<SongDto> _items = [];
+    private SongDto? _selected;
+    private string _editName = "";
+    private string? _error;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        try
+        {
+            var page = await Api.GetAsync<PagedResult<SongDto>>(
+                $"/api/catalog/songs?searchTerm={Uri.EscapeDataString(_term)}&page=1&pageSize=50");
+            _items = page?.Items ?? [];
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task CreateAsync()
+    {
+        SongDto? created = null;
+        var ok = await Actions.RunAsync("Song draft created.", async () =>
+            created = await Api.PostAsync<SongDto>("/api/catalog/songs", new { name = _newName }));
+        if (ok && created is not null)
+        {
+            _newName = "";
+            Select(created);
+            await LoadAsync();
+        }
+    }
+
+    private void Select(SongDto song)
+    {
+        _selected = song;
+        _editName = song.Name;
+    }
+
+    private async Task RenameAsync()
+    {
+        if (_selected is null) return;
+        SongDto? updated = null;
+        var ok = await Actions.RunAsync("Song saved.", async () =>
+            updated = await Api.PutAsync<SongDto>(
+                $"/api/catalog/songs/{_selected.Id}", new { name = _editName }));
+        if (ok && updated is not null) _selected = updated;
+        await LoadAsync();
+    }
+}

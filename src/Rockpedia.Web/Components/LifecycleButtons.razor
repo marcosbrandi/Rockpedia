@@ -1,0 +1,57 @@
+@inject AdminActions Actions
+
+<MudStack Row="true" Spacing="1">
+    @if (Status == "draft")
+    {
+        <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Success"
+                   OnClick="() => RunAsync(PublishAction)">Publish</MudButton>
+    }
+    @if (Status == "published")
+    {
+        <MudButton Size="Size.Small" Variant="Variant.Outlined"
+                   OnClick="() => RunAsync(ArchiveAction)">Archive</MudButton>
+    }
+    @if (Status == "archived")
+    {
+        <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Success"
+                   OnClick="() => RunAsync(RepublishAction)">Republish</MudButton>
+    }
+    @if (IsDeleted)
+    {
+        <MudButton Size="Size.Small" Variant="Variant.Outlined"
+                   OnClick="() => RunAsync(RestoreAction)">Restore</MudButton>
+    }
+    else
+    {
+        <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error"
+                   OnClick="() => RunAsync(DeleteAction)">Delete</MudButton>
+    }
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public string BaseUrl { get; set; } = "";
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+    [Parameter] public string Status { get; set; } = "";
+    [Parameter] public bool IsDeleted { get; set; }
+    [Parameter] public string Label { get; set; } = "Record";
+    [Parameter] public string? PublishQuery { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private const string PublishAction = "publish";
+    private const string ArchiveAction = "archive";
+    private const string RepublishAction = "republish";
+    private const string RestoreAction = "restore";
+    private const string DeleteAction = "delete";
+
+    private async Task RunAsync(string action)
+    {
+        var url = action == PublishAction && PublishQuery is not null
+            ? $"{BaseUrl}/{Id}/{action}?{PublishQuery}"
+            : null;
+        var ok = url is null
+            ? await Actions.LifecycleAsync(BaseUrl, Id, action, Label)
+            : await Actions.RunAsync($"{Label} published.",
+                () => Actions.Api.PostAsync<object>(url));
+        if (ok) await OnChanged.InvokeAsync();
+    }
+}

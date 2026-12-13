@@ -1,0 +1,377 @@
+@page "/admin/artists"
+@inject CatalogApiClient Api
+@inject AdminActions Actions
+
+<AdminHeader Title="Administer artists" />
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudText Typo="Typo.h6">New artist</MudText>
+    <MudStack Row="true" Spacing="2">
+        <MudTextField @bind-Value="_newName" Label="Name" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateAsync">Create draft</MudButton>
+    </MudStack>
+</MudPaper>
+
+<MudStack Row="true" Spacing="2" Class="mb-4">
+    <MudTextField @bind-Value="_term" Label="Search published artists" Immediate="true" />
+    <MudButton Variant="Variant.Outlined" OnClick="LoadAsync">Search</MudButton>
+</MudStack>
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+<MudSimpleTable Hover="true">
+    <thead><tr><th>Name</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var artist in _items)
+    {
+        <tr>
+            <td>@artist.Name</td>
+            <td><StatusChip Status="@artist.Status" /></td>
+            <td><MudButton Size="Size.Small" OnClick="() => SelectAsync(artist)">Edit</MudButton></td>
+        </tr>
+    }
+    </tbody>
+</MudSimpleTable>
+
+@if (_selected is not null)
+{
+    <MudPaper Class="pa-4 mt-4" Elevation="2">
+        <MudText Typo="Typo.h6">Edit artist</MudText>
+        <MudStack Row="true" Spacing="2">
+            <MudTextField @bind-Value="_editName" Label="Name" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RenameAsync">Save</MudButton>
+            <LifecycleButtons BaseUrl="/api/catalog/artists" Id="_selected.Id"
+                              Status="@_selected.Status" IsDeleted="_selected.IsDeleted"
+                              Label="Artist" OnChanged="LoadAsync" />
+        </MudStack>
+
+        <MudText Typo="Typo.h6" Class="mt-6">Aliases</MudText>
+        <MudSimpleTable Dense="true">
+            <tbody>
+            @foreach (var alias in _aliases)
+            {
+                <tr>
+                    <td>@alias.Alias (@alias.AliasType)@(alias.IsAmbiguous ? " — ambiguous" : "")</td>
+                    <td>
+                        <MudButton Size="Size.Small" Color="Color.Error"
+                                   OnClick="() => DeleteAliasAsync(alias)">Delete</MudButton>
+                        <MudButton Size="Size.Small"
+                                   OnClick="() => RestoreAliasAsync(alias)">Restore</MudButton>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+        <MudStack Row="true" Spacing="2">
+            <MudTextField @bind-Value="_aliasText" Label="Alias" />
+            <MudSelect T="string" @bind-Value="_aliasType" Label="Type">
+                @foreach (var type in AliasTypes)
+                {
+                    <MudSelectItem T="string" Value="@type">@type</MudSelectItem>
+                }
+            </MudSelect>
+            <MudTextField @bind-Value="_aliasNote" Label="Note" />
+            <MudCheckBox T="bool" @bind-Value="_aliasOverride" Label="Override canonical collision" />
+            <MudButton Variant="Variant.Outlined" OnClick="AddAliasAsync">Add alias</MudButton>
+        </MudStack>
+
+        <MudText Typo="Typo.h6" Class="mt-6">Line-ups</MudText>
+        @foreach (var lineUp in _lineUps)
+        {
+            <MudPaper Class="pa-3 my-2" Elevation="1">
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                    <MudText Typo="Typo.subtitle1">@lineUp.DisplayName</MudText>
+                    <StatusChip Status="@lineUp.Status" />
+                    <LifecycleButtons BaseUrl="/api/catalog/line-ups" Id="lineUp.Id"
+                                      Status="@lineUp.Status" IsDeleted="lineUp.IsDeleted"
+                                      Label="Line-up" OnChanged="ReloadSelectedAsync" />
+                </MudStack>
+                <MudStack Row="true" Spacing="2">
+                    <MudTextField @bind-Value="_lineUpNames[lineUp.Id]" Label="Name" />
+                    <MudButton Size="Size.Small" OnClick="() => RenameLineUpAsync(lineUp)">Rename</MudButton>
+                    <MudTextField @bind-Value="_lineUpDifferentiators[lineUp.Id]" Label="Differentiator" />
+                    <MudButton Size="Size.Small" OnClick="() => SetDifferentiatorAsync(lineUp)">Set differentiator</MudButton>
+                </MudStack>
+                <MudSimpleTable Dense="true">
+                    <thead><tr><th>Member</th><th>Period</th><th>Roles</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var member in MembersOf(lineUp.Id))
+                    {
+                        <tr>
+                            <td>@member.PersonBirthName</td>
+                            <td>@member.StartDate – @member.EndDate</td>
+                            <td>@string.Join(", ", member.RoleIds.Select(RoleName))</td>
+                            <td>
+                                <MudButton Size="Size.Small" Color="Color.Error"
+                                           OnClick="() => DeleteMemberAsync(member)">Delete</MudButton>
+                                <MudButton Size="Size.Small"
+                                           OnClick="() => RestoreMemberAsync(member)">Restore</MudButton>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </MudSimpleTable>
+                <EntityPicker Label="Person" SearchUrl="/api/catalog/persons"
+                              @bind-Value="_memberPersonId" />
+                <MudStack Row="true" Spacing="2">
+                    <PartialDateFields @ref="_memberStart" Label="Member start" />
+                    <PartialDateFields @ref="_memberEnd" Label="Member end" />
+                    <MudButton Variant="Variant.Outlined"
+                               OnClick="() => AddMemberAsync(lineUp)">Add member</MudButton>
+                </MudStack>
+                <MudStack Row="true" Spacing="2">
+                    <MudSelect T="Guid?" @bind-Value="_memberRoleMemberId" Label="Member">
+                        @foreach (var member in MembersOf(lineUp.Id))
+                        {
+                            <MudSelectItem T="Guid?" Value="@member.Id">@member.PersonBirthName</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudSelect T="Guid?" @bind-Value="_memberRoleId" Label="Role">
+                        @foreach (var role in _roles)
+                        {
+                            <MudSelectItem T="Guid?" Value="@role.Id">@role.CanonicalName</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudButton Variant="Variant.Outlined" OnClick="AddMemberRoleAsync">Add role</MudButton>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error"
+                               OnClick="RemoveMemberRoleAsync">Remove role</MudButton>
+                </MudStack>
+            </MudPaper>
+        }
+        <MudPaper Class="pa-3 my-2" Elevation="1">
+            <MudText Typo="Typo.subtitle1">New line-up</MudText>
+            <MudTextField @bind-Value="_newLineUpName" Label="Name (empty for undesignated)" />
+            <PartialDateFields @ref="_lineUpStart" Label="Start" />
+            <PartialDateFields @ref="_lineUpEnd" Label="End" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                       OnClick="CreateLineUpAsync">Create line-up draft</MudButton>
+        </MudPaper>
+    </MudPaper>
+}
+
+@code {
+    private static readonly string[] AliasTypes =
+        ["former_name", "abbreviation", "spelling_variant", "alternate_billing", "other"];
+
+    private string _term = "";
+    private string _newName = "";
+    private List<ArtistDto> _items = [];
+    private ArtistDto? _selected;
+    private string _editName = "";
+    private List<AliasDto> _aliases = [];
+    private string _aliasText = "";
+    private string _aliasType = "former_name";
+    private string _aliasNote = "";
+    private bool _aliasOverride;
+    private List<LineUpDto> _lineUps = [];
+    private Dictionary<Guid, List<LineUpMemberDto>> _members = [];
+    private Dictionary<Guid, string> _lineUpNames = [];
+    private Dictionary<Guid, string> _lineUpDifferentiators = [];
+    private List<RoleDto> _roles = [];
+    private Guid? _memberPersonId;
+    private Guid? _memberRoleMemberId;
+    private Guid? _memberRoleId;
+    private string _newLineUpName = "";
+    private PartialDateFields? _memberStart;
+    private PartialDateFields? _memberEnd;
+    private PartialDateFields? _lineUpStart;
+    private PartialDateFields? _lineUpEnd;
+    private string? _error;
+
+    private List<LineUpMemberDto> MembersOf(Guid lineUpId) =>
+        _members.TryGetValue(lineUpId, out var members) ? members : [];
+
+    private string RoleName(Guid roleId) =>
+        _roles.FirstOrDefault(r => r.Id == roleId)?.CanonicalName ?? roleId.ToString();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _roles = await Api.GetListAsync<RoleDto>("/api/catalog/roles?context=line_up_member");
+        }
+        catch (Exception ex) { _error = ex.Message; }
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        try
+        {
+            var page = await Api.GetAsync<PagedResult<ArtistDto>>(
+                $"/api/catalog/artists?searchTerm={Uri.EscapeDataString(_term)}&page=1&pageSize=50");
+            _items = page?.Items ?? [];
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task CreateAsync()
+    {
+        ArtistDto? created = null;
+        var ok = await Actions.RunAsync("Artist draft created.", async () =>
+            created = await Api.PostAsync<ArtistDto>("/api/catalog/artists", new { name = _newName }));
+        if (ok && created is not null)
+        {
+            _newName = "";
+            await SelectAsync(created);
+            await LoadAsync();
+        }
+    }
+
+    private async Task SelectAsync(ArtistDto artist)
+    {
+        _selected = artist;
+        _editName = artist.Name;
+        await ReloadSelectedAsync();
+    }
+
+    private async Task ReloadSelectedAsync()
+    {
+        if (_selected is null) return;
+        try
+        {
+            _aliases = await Api.GetListAsync<AliasDto>(
+                $"/api/catalog/artists/{_selected.Id}/aliases");
+            _lineUps = await Api.GetListAsync<LineUpDto>(
+                $"/api/catalog/artists/{_selected.Id}/line-ups");
+            foreach (var lineUp in _lineUps)
+            {
+                _lineUpNames[lineUp.Id] = lineUp.Name;
+                _lineUpDifferentiators[lineUp.Id] = lineUp.Differentiator ?? "";
+                _members[lineUp.Id] = await Api.GetListAsync<LineUpMemberDto>(
+                    $"/api/catalog/line-ups/{lineUp.Id}/members");
+            }
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task RenameAsync()
+    {
+        if (_selected is null) return;
+        ArtistDto? updated = null;
+        var ok = await Actions.RunAsync("Artist saved.", async () =>
+            updated = await Api.PutAsync<ArtistDto>(
+                $"/api/catalog/artists/{_selected.Id}", new { name = _editName }));
+        if (ok && updated is not null) _selected = updated;
+        await LoadAsync();
+    }
+
+    private async Task AddAliasAsync()
+    {
+        if (_selected is null) return;
+        var ok = await Actions.RunAsync("Alias added.", () =>
+            Api.PostAsync<AliasDto>($"/api/catalog/artists/{_selected.Id}/aliases", new
+            {
+                alias = _aliasText, aliasType = _aliasType,
+                note = string.IsNullOrWhiteSpace(_aliasNote) ? null : _aliasNote,
+                overrideCanonicalCollision = _aliasOverride
+            }));
+        if (ok) { _aliasText = ""; await ReloadSelectedAsync(); }
+    }
+
+    private async Task DeleteAliasAsync(AliasDto alias)
+    {
+        if (await Actions.RunAsync("Alias deleted.",
+                () => Api.DeleteAsync($"/api/catalog/artist-aliases/{alias.Id}")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task RestoreAliasAsync(AliasDto alias)
+    {
+        if (await Actions.RunAsync("Alias restored.",
+                () => Api.PostAsync<object>($"/api/catalog/artist-aliases/{alias.Id}/restore")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task CreateLineUpAsync()
+    {
+        if (_selected is null) return;
+        var ok = await Actions.RunAsync("Line-up draft created.", () =>
+            Api.PostAsync<LineUpDto>("/api/catalog/line-ups", new
+            {
+                artistId = _selected.Id,
+                name = string.IsNullOrWhiteSpace(_newLineUpName) ? null : _newLineUpName,
+                startDate = _lineUpStart?.ToRequest(),
+                endDate = _lineUpEnd?.ToRequest()
+            }));
+        if (ok) { _newLineUpName = ""; await ReloadSelectedAsync(); }
+    }
+
+    private async Task RenameLineUpAsync(LineUpDto lineUp)
+    {
+        if (await Actions.RunAsync("Line-up renamed.", () =>
+                Api.PutAsync<LineUpDto>($"/api/catalog/line-ups/{lineUp.Id}",
+                    new { name = _lineUpNames[lineUp.Id] })))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task SetDifferentiatorAsync(LineUpDto lineUp)
+    {
+        var value = _lineUpDifferentiators[lineUp.Id];
+        if (await Actions.RunAsync("Differentiator saved.", () =>
+                Api.PutAsync<LineUpDto>($"/api/catalog/line-ups/{lineUp.Id}/differentiator",
+                    new { differentiator = string.IsNullOrWhiteSpace(value) ? null : value })))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task AddMemberAsync(LineUpDto lineUp)
+    {
+        if (_memberPersonId is null) return;
+        var ok = await Actions.RunAsync("Member added.", () =>
+            Api.PostAsync<LineUpMemberDto>($"/api/catalog/line-ups/{lineUp.Id}/members", new
+            {
+                personId = _memberPersonId.Value,
+                startDate = _memberStart?.ToRequest(),
+                endDate = _memberEnd?.ToRequest()
+            }));
+        if (ok) await ReloadSelectedAsync();
+    }
+
+    private async Task DeleteMemberAsync(LineUpMemberDto member)
+    {
+        if (await Actions.RunAsync("Member deleted.",
+                () => Api.DeleteAsync($"/api/catalog/line-up-members/{member.Id}")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task RestoreMemberAsync(LineUpMemberDto member)
+    {
+        if (await Actions.RunAsync("Member restored.",
+                () => Api.PostAsync<object>($"/api/catalog/line-up-members/{member.Id}/restore")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task AddMemberRoleAsync()
+    {
+        if (_memberRoleMemberId is null || _memberRoleId is null) return;
+        if (await Actions.RunAsync("Member role added.", () =>
+                Api.PostAsync<object>(
+                    $"/api/catalog/line-up-members/{_memberRoleMemberId}/roles",
+                    new { roleId = _memberRoleId.Value })))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task RemoveMemberRoleAsync()
+    {
+        if (_memberRoleMemberId is null || _memberRoleId is null) return;
+        if (await Actions.RunAsync("Member role removed.", () =>
+                Api.DeleteAsync(
+                    $"/api/catalog/line-up-members/{_memberRoleMemberId}/roles/{_memberRoleId}")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+}

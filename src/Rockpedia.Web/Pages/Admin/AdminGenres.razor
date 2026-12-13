@@ -1,0 +1,268 @@
+@page "/admin/genres"
+@inject CatalogApiClient Api
+@inject AdminActions Actions
+
+<AdminHeader Title="Administer genres" />
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudText Typo="Typo.h6">New genre</MudText>
+    <MudStack Row="true" Spacing="2">
+        <MudTextField @bind-Value="_newName" Label="Canonical name" />
+        <MudSelect T="Guid?" @bind-Value="_newParentId" Label="Parent genre" Clearable="true">
+            @foreach (var genre in Roots)
+            {
+                <MudSelectItem T="Guid?" Value="@genre.Id">@genre.CanonicalName</MudSelectItem>
+            }
+        </MudSelect>
+        <MudTextField @bind-Value="_newDescription" Label="Description" />
+        <MudNumericField T="int" @bind-Value="_newOrder" Label="Display order" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateAsync">Create genre</MudButton>
+    </MudStack>
+</MudPaper>
+
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+<MudSimpleTable Hover="true">
+    <thead><tr><th>Name</th><th>Parent</th><th>Active</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var genre in _items.OrderBy(g => g.DisplayOrder))
+    {
+        <tr>
+            <td>@genre.CanonicalName</td>
+            <td>@ParentName(genre.ParentGenreId)</td>
+            <td>@(genre.IsActive ? "Yes" : "No")</td>
+            <td><MudButton Size="Size.Small" OnClick="() => SelectAsync(genre)">Edit</MudButton></td>
+        </tr>
+    }
+    </tbody>
+</MudSimpleTable>
+
+@if (_selected is not null)
+{
+    <MudPaper Class="pa-4 mt-4" Elevation="2">
+        <MudText Typo="Typo.h6">Edit genre</MudText>
+        <MudStack Row="true" Spacing="2">
+            <MudTextField @bind-Value="_editName" Label="Canonical name" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RenameAsync">Rename</MudButton>
+            <MudTextField @bind-Value="_editDescription" Label="Description" />
+            <MudNumericField T="int" @bind-Value="_editOrder" Label="Display order" />
+            <MudButton Variant="Variant.Outlined" OnClick="SaveDetailsAsync">Save details</MudButton>
+        </MudStack>
+        <MudStack Row="true" Spacing="2" Class="mt-2">
+            <MudSelect T="Guid?" @bind-Value="_editParentId" Label="Parent genre" Clearable="true">
+                @foreach (var genre in Roots.Where(g => g.Id != _selected.Id))
+                {
+                    <MudSelectItem T="Guid?" Value="@genre.Id">@genre.CanonicalName</MudSelectItem>
+                }
+            </MudSelect>
+            <MudButton Variant="Variant.Outlined" OnClick="SetParentAsync">Set parent</MudButton>
+        </MudStack>
+        <MudStack Row="true" Spacing="1" Class="mt-2">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="ActivateAsync">Activate</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="DeactivateAsync">Deactivate</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="RestoreAsync">Restore</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error"
+                       OnClick="DeleteAsync">Delete</MudButton>
+        </MudStack>
+
+        <MudText Typo="Typo.h6" Class="mt-6">Aliases</MudText>
+        <MudSimpleTable Dense="true">
+            <tbody>
+            @foreach (var alias in _aliases)
+            {
+                <tr>
+                    <td>@alias.Alias (@alias.AliasType)@(alias.IsAmbiguous ? " — ambiguous" : "")</td>
+                    <td>
+                        <MudButton Size="Size.Small" Color="Color.Error"
+                                   OnClick="() => DeleteAliasAsync(alias)">Delete</MudButton>
+                        <MudButton Size="Size.Small"
+                                   OnClick="() => RestoreAliasAsync(alias)">Restore</MudButton>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+        <MudStack Row="true" Spacing="2">
+            <MudTextField @bind-Value="_aliasText" Label="Alias" />
+            <MudSelect T="string" @bind-Value="_aliasType" Label="Type">
+                @foreach (var type in AliasTypes)
+                {
+                    <MudSelectItem T="string" Value="@type">@type</MudSelectItem>
+                }
+            </MudSelect>
+            <MudTextField @bind-Value="_aliasNote" Label="Note" />
+            <MudCheckBox T="bool" @bind-Value="_aliasOverride" Label="Override canonical collision" />
+            <MudButton Variant="Variant.Outlined" OnClick="AddAliasAsync">Add alias</MudButton>
+        </MudStack>
+    </MudPaper>
+}
+
+@code {
+    private static readonly string[] AliasTypes =
+        ["synonym", "abbreviation", "expanded_form", "former_name", "other"];
+
+    private List<GenreDto> _items = [];
+    private string _newName = "";
+    private Guid? _newParentId;
+    private string _newDescription = "";
+    private int _newOrder;
+    private GenreDto? _selected;
+    private string _editName = "";
+    private string _editDescription = "";
+    private int _editOrder;
+    private Guid? _editParentId;
+    private List<GenreAliasDto> _aliases = [];
+    private string _aliasText = "";
+    private string _aliasType = "synonym";
+    private string _aliasNote = "";
+    private bool _aliasOverride;
+    private string? _error;
+
+    private IEnumerable<GenreDto> Roots => _items.Where(g => g.ParentGenreId is null);
+
+    private string ParentName(Guid? parentId) =>
+        _items.FirstOrDefault(g => g.Id == parentId)?.CanonicalName ?? "—";
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        try { _items = await Api.GetListAsync<GenreDto>("/api/catalog/genres"); }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task CreateAsync()
+    {
+        GenreDto? created = null;
+        var ok = await Actions.RunAsync("Genre created.", async () =>
+            created = await Api.PostAsync<GenreDto>("/api/catalog/genres", new
+            {
+                canonicalName = _newName,
+                parentGenreId = _newParentId,
+                description = string.IsNullOrWhiteSpace(_newDescription) ? null : _newDescription,
+                displayOrder = _newOrder
+            }));
+        if (ok && created is not null)
+        {
+            _newName = "";
+            await LoadAsync();
+            await SelectAsync(created);
+        }
+    }
+
+    private async Task SelectAsync(GenreDto genre)
+    {
+        _selected = genre;
+        _editName = genre.CanonicalName;
+        _editDescription = genre.Description ?? "";
+        _editOrder = genre.DisplayOrder;
+        _editParentId = genre.ParentGenreId;
+        try
+        {
+            _aliases = await Api.GetListAsync<GenreAliasDto>(
+                $"/api/catalog/genres/{genre.Id}/aliases");
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task RefreshSelectedAsync()
+    {
+        if (_selected is null) return;
+        await LoadAsync();
+        var genre = _items.FirstOrDefault(g => g.Id == _selected.Id) ?? _selected;
+        await SelectAsync(genre);
+    }
+
+    private async Task RenameAsync()
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync("Genre renamed.", () =>
+                Api.PutAsync<GenreDto>($"/api/catalog/genres/{_selected.Id}",
+                    new { canonicalName = _editName })))
+        {
+            await RefreshSelectedAsync();
+        }
+    }
+
+    private async Task SaveDetailsAsync()
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync("Genre details saved.", () =>
+                Api.PutAsync<GenreDto>($"/api/catalog/genres/{_selected.Id}/details", new
+                {
+                    description = string.IsNullOrWhiteSpace(_editDescription)
+                        ? null : _editDescription,
+                    displayOrder = _editOrder
+                })))
+        {
+            await RefreshSelectedAsync();
+        }
+    }
+
+    private async Task SetParentAsync()
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync("Parent genre saved.", () =>
+                Api.PutAsync<GenreDto>($"/api/catalog/genres/{_selected.Id}/parent",
+                    new { parentGenreId = _editParentId })))
+        {
+            await RefreshSelectedAsync();
+        }
+    }
+
+    private async Task ActivateAsync() => await ActionAsync("activate", "Genre activated.");
+    private async Task DeactivateAsync() => await ActionAsync("deactivate", "Genre deactivated.");
+    private async Task RestoreAsync() => await ActionAsync("restore", "Genre restored.");
+
+    private async Task ActionAsync(string action, string message)
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync(message, () =>
+                Api.PostAsync<object>($"/api/catalog/genres/{_selected.Id}/{action}")))
+        {
+            await RefreshSelectedAsync();
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_selected is null) return;
+        if (!await Actions.ConfirmAsync("Delete genre", "Soft-delete this genre?")) return;
+        if (await Actions.RunAsync("Genre deleted.",
+                () => Api.DeleteAsync($"/api/catalog/genres/{_selected.Id}")))
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task AddAliasAsync()
+    {
+        if (_selected is null) return;
+        var ok = await Actions.RunAsync("Alias added.", () =>
+            Api.PostAsync<GenreAliasDto>($"/api/catalog/genres/{_selected.Id}/aliases", new
+            {
+                alias = _aliasText, aliasType = _aliasType,
+                note = string.IsNullOrWhiteSpace(_aliasNote) ? null : _aliasNote,
+                overrideCanonicalCollision = _aliasOverride
+            }));
+        if (ok) { _aliasText = ""; await RefreshSelectedAsync(); }
+    }
+
+    private async Task DeleteAliasAsync(GenreAliasDto alias)
+    {
+        if (await Actions.RunAsync("Alias deleted.",
+                () => Api.DeleteAsync($"/api/catalog/genre-aliases/{alias.Id}")))
+        {
+            await RefreshSelectedAsync();
+        }
+    }
+
+    private async Task RestoreAliasAsync(GenreAliasDto alias)
+    {
+        if (await Actions.RunAsync("Alias restored.",
+                () => Api.PostAsync<object>($"/api/catalog/genre-aliases/{alias.Id}/restore")))
+        {
+            await RefreshSelectedAsync();
+        }
+    }
+}

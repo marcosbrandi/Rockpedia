@@ -1,0 +1,78 @@
+@page "/artists/{Id:guid}"
+@inject CatalogApiClient Api
+
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+else if (_artist is null) { <MudProgressCircular Indeterminate="true" /> }
+else
+{
+    <PageTitle>@_artist.Name - Rockpedia</PageTitle>
+    <MudText Typo="Typo.h4">@_artist.Name</MudText>
+    <StatusChip Status="@_artist.Status" />
+    @if (_aliases.Count > 0)
+    {
+        <MudText Typo="Typo.body2" Class="mt-2">
+            Also known as: @string.Join(", ", _aliases.Select(a => a.Alias))
+        </MudText>
+    }
+    <MudText Typo="Typo.h6" Class="mt-6">Line-ups</MudText>
+    @foreach (var lineUp in _lineUps)
+    {
+        <MudPaper Class="pa-4 my-2" Elevation="1">
+            <MudText Typo="Typo.subtitle1">@lineUp.DisplayName</MudText>
+            <MudText Typo="Typo.caption">@lineUp.StartDate – @lineUp.EndDate</MudText>
+            <MudSimpleTable Dense="true">
+                <thead><tr><th>Member</th><th>Period</th></tr></thead>
+                <tbody>
+                @foreach (var member in MembersOf(lineUp.Id))
+                {
+                    <tr>
+                        <td><MudLink Href="@($"/persons/{member.PersonId}")">@member.PersonBirthName</MudLink></td>
+                        <td>@member.StartDate – @member.EndDate</td>
+                    </tr>
+                }
+                </tbody>
+            </MudSimpleTable>
+        </MudPaper>
+    }
+    <MudText Typo="Typo.h6" Class="mt-6">Titles</MudText>
+    <MudSimpleTable Hover="true">
+        <tbody>
+        @foreach (var title in _titles)
+        {
+            <tr><td><MudLink Href="@($"/titles/{title.Id}")">@title.Name</MudLink></td></tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    private ArtistDto? _artist;
+    private List<AliasDto> _aliases = [];
+    private List<LineUpDto> _lineUps = [];
+    private Dictionary<Guid, List<LineUpMemberDto>> _members = [];
+    private List<TitleDto> _titles = [];
+    private string? _error;
+
+    private List<LineUpMemberDto> MembersOf(Guid lineUpId) =>
+        _members.TryGetValue(lineUpId, out var members) ? members : [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _artist = await Api.GetAsync<ArtistDto>($"/api/catalog/artists/{Id}");
+            _aliases = await Api.GetListAsync<AliasDto>($"/api/catalog/artists/{Id}/aliases");
+            _lineUps = await Api.GetListAsync<LineUpDto>($"/api/catalog/artists/{Id}/line-ups");
+            foreach (var lineUp in _lineUps)
+            {
+                _members[lineUp.Id] = await Api.GetListAsync<LineUpMemberDto>(
+                    $"/api/catalog/line-ups/{lineUp.Id}/members");
+            }
+            var titles = await Api.GetAsync<PagedResult<TitleDto>>(
+                $"/api/catalog/titles?artistId={Id}&page=1&pageSize=100");
+            _titles = titles?.Items ?? [];
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

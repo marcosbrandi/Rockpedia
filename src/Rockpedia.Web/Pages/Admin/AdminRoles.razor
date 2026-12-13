@@ -1,0 +1,302 @@
+@page "/admin/roles"
+@inject CatalogApiClient Api
+@inject AdminActions Actions
+
+<AdminHeader Title="Administer roles" />
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudText Typo="Typo.h6">New role</MudText>
+    <MudStack Row="true" Spacing="2">
+        <MudTextField @bind-Value="_newName" Label="Canonical name" />
+        <MudSelect T="string" @bind-Value="_newCategory" Label="Category">
+            @foreach (var category in Categories)
+            {
+                <MudSelectItem T="string" Value="@category">@category</MudSelectItem>
+            }
+        </MudSelect>
+        <MudTextField @bind-Value="_newDescription" Label="Description" />
+        <MudNumericField T="int" @bind-Value="_newOrder" Label="Display order" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateAsync">Create role</MudButton>
+    </MudStack>
+</MudPaper>
+
+<MudStack Row="true" Spacing="2" Class="mb-4">
+    <MudSelect T="string" @bind-Value="_contextFilter" Label="Context filter" Clearable="true">
+        @foreach (var context in Contexts)
+        {
+            <MudSelectItem T="string" Value="@context">@context</MudSelectItem>
+        }
+    </MudSelect>
+    <MudButton Variant="Variant.Outlined" OnClick="LoadAsync">Load roles</MudButton>
+</MudStack>
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+<MudSimpleTable Hover="true">
+    <thead><tr><th>Name</th><th>Category</th><th>Contexts</th><th>Active</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var role in _items)
+    {
+        <tr>
+            <td>@role.CanonicalName</td>
+            <td>@role.Category</td>
+            <td>@string.Join(", ", role.Contexts)</td>
+            <td>@(role.IsActive ? "Yes" : "No")</td>
+            <td><MudButton Size="Size.Small" OnClick="() => SelectAsync(role)">Edit</MudButton></td>
+        </tr>
+    }
+    </tbody>
+</MudSimpleTable>
+
+@if (_selected is not null)
+{
+    <MudPaper Class="pa-4 mt-4" Elevation="2">
+        <MudText Typo="Typo.h6">Edit role</MudText>
+        <MudStack Row="true" Spacing="2">
+            <MudTextField @bind-Value="_editName" Label="Canonical name" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RenameAsync">Rename</MudButton>
+            <MudSelect T="string" @bind-Value="_editCategory" Label="Category">
+                @foreach (var category in Categories)
+                {
+                    <MudSelectItem T="string" Value="@category">@category</MudSelectItem>
+                }
+            </MudSelect>
+            <MudTextField @bind-Value="_editDescription" Label="Description" />
+            <MudNumericField T="int" @bind-Value="_editOrder" Label="Display order" />
+            <MudButton Variant="Variant.Outlined" OnClick="SaveDetailsAsync">Save details</MudButton>
+        </MudStack>
+        <MudStack Row="true" Spacing="1" Class="mt-2">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="ActivateAsync">Activate</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="DeactivateAsync">Deactivate</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="RestoreAsync">Restore</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error"
+                       OnClick="DeleteAsync">Delete</MudButton>
+        </MudStack>
+
+        <MudText Typo="Typo.h6" Class="mt-6">Contexts</MudText>
+        <MudStack Row="true" Class="flex-wrap">
+            @foreach (var context in _selected.Contexts)
+            {
+                <MudChip T="string" Size="Size.Small"
+                         OnClose="() => RemoveContextAsync(context)">@context</MudChip>
+            }
+        </MudStack>
+        <MudStack Row="true" Spacing="2">
+            <MudSelect T="string" @bind-Value="_newContext" Label="Context">
+                @foreach (var context in Contexts)
+                {
+                    <MudSelectItem T="string" Value="@context">@context</MudSelectItem>
+                }
+            </MudSelect>
+            <MudButton Variant="Variant.Outlined" OnClick="AddContextAsync">Add context</MudButton>
+        </MudStack>
+
+        <MudText Typo="Typo.h6" Class="mt-6">Aliases</MudText>
+        <MudSimpleTable Dense="true">
+            <tbody>
+            @foreach (var alias in _aliases)
+            {
+                <tr>
+                    <td>@alias.Alias@(alias.IsAmbiguous ? " — ambiguous" : "")</td>
+                    <td>
+                        <MudButton Size="Size.Small" Color="Color.Error"
+                                   OnClick="() => DeleteAliasAsync(alias)">Delete</MudButton>
+                        <MudButton Size="Size.Small"
+                                   OnClick="() => RestoreAliasAsync(alias)">Restore</MudButton>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+        <MudStack Row="true" Spacing="2">
+            <MudTextField @bind-Value="_aliasText" Label="Alias" />
+            <MudTextField @bind-Value="_aliasNote" Label="Note" />
+            <MudCheckBox T="bool" @bind-Value="_aliasOverride" Label="Override canonical collision" />
+            <MudButton Variant="Variant.Outlined" OnClick="AddAliasAsync">Add alias</MudButton>
+        </MudStack>
+    </MudPaper>
+}
+
+@code {
+    private static readonly string[] Contexts =
+        ["line_up_member", "title_credit", "song_credit", "recording_credit"];
+    private static readonly string[] Categories =
+        ["performance", "composition", "production", "technical", "other"];
+
+    private List<RoleDto> _items = [];
+    private string? _contextFilter;
+    private string _newName = "";
+    private string _newCategory = "performance";
+    private string _newDescription = "";
+    private int _newOrder;
+    private RoleDto? _selected;
+    private string _editName = "";
+    private string _editCategory = "performance";
+    private string _editDescription = "";
+    private int _editOrder;
+    private string _newContext = "line_up_member";
+    private List<RoleAliasDto> _aliases = [];
+    private string _aliasText = "";
+    private string _aliasNote = "";
+    private bool _aliasOverride;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        try
+        {
+            var url = _contextFilter is null
+                ? "/api/catalog/roles"
+                : $"/api/catalog/roles?context={_contextFilter}";
+            _items = await Api.GetListAsync<RoleDto>(url);
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task CreateAsync()
+    {
+        RoleDto? created = null;
+        var ok = await Actions.RunAsync("Role created.", async () =>
+            created = await Api.PostAsync<RoleDto>("/api/catalog/roles", new
+            {
+                canonicalName = _newName,
+                category = _newCategory,
+                description = string.IsNullOrWhiteSpace(_newDescription) ? null : _newDescription,
+                displayOrder = _newOrder
+            }));
+        if (ok && created is not null)
+        {
+            _newName = "";
+            await SelectAsync(created);
+            await LoadAsync();
+        }
+    }
+
+    private async Task SelectAsync(RoleDto role)
+    {
+        _selected = role;
+        _editName = role.CanonicalName;
+        _editCategory = role.Category;
+        _editDescription = role.Description ?? "";
+        _editOrder = role.DisplayOrder;
+        try
+        {
+            _aliases = await Api.GetListAsync<RoleAliasDto>(
+                $"/api/catalog/roles/{role.Id}/aliases");
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task RefreshSelectedAsync()
+    {
+        if (_selected is null) return;
+        var role = await Api.GetAsync<RoleDto>($"/api/catalog/roles/{_selected.Id}");
+        if (role is not null) await SelectAsync(role);
+        await LoadAsync();
+    }
+
+    private async Task RenameAsync()
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync("Role renamed.", () =>
+                Api.PutAsync<RoleDto>($"/api/catalog/roles/{_selected.Id}",
+                    new { canonicalName = _editName })))
+        {
+            await RefreshSelectedAsync();
+        }
+    }
+
+    private async Task SaveDetailsAsync()
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync("Role details saved.", () =>
+                Api.PutAsync<RoleDto>($"/api/catalog/roles/{_selected.Id}/details", new
+                {
+                    category = _editCategory,
+                    description = string.IsNullOrWhiteSpace(_editDescription)
+                        ? null : _editDescription,
+                    displayOrder = _editOrder
+                })))
+        {
+            await RefreshSelectedAsync();
+        }
+    }
+
+    private async Task ActivateAsync() => await ActionAsync("activate", "Role activated.");
+    private async Task DeactivateAsync() => await ActionAsync("deactivate", "Role deactivated.");
+    private async Task RestoreAsync() => await ActionAsync("restore", "Role restored.");
+
+    private async Task ActionAsync(string action, string message)
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync(message, () =>
+                Api.PostAsync<object>($"/api/catalog/roles/{_selected.Id}/{action}")))
+        {
+            await RefreshSelectedAsync();
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_selected is null) return;
+        if (!await Actions.ConfirmAsync("Delete role", "Soft-delete this role?")) return;
+        if (await Actions.RunAsync("Role deleted.",
+                () => Api.DeleteAsync($"/api/catalog/roles/{_selected.Id}")))
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task AddContextAsync()
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync("Context added.", () =>
+                Api.PostAsync<object>($"/api/catalog/roles/{_selected.Id}/contexts",
+                    new { context = _newContext })))
+        {
+            await RefreshSelectedAsync();
+        }
+    }
+
+    private async Task RemoveContextAsync(string context)
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync("Context removed.", () =>
+                Api.DeleteAsync($"/api/catalog/roles/{_selected.Id}/contexts/{context}")))
+        {
+            await RefreshSelectedAsync();
+        }
+    }
+
+    private async Task AddAliasAsync()
+    {
+        if (_selected is null) return;
+        var ok = await Actions.RunAsync("Alias added.", () =>
+            Api.PostAsync<RoleAliasDto>($"/api/catalog/roles/{_selected.Id}/aliases", new
+            {
+                alias = _aliasText,
+                note = string.IsNullOrWhiteSpace(_aliasNote) ? null : _aliasNote,
+                overrideCanonicalCollision = _aliasOverride
+            }));
+        if (ok) { _aliasText = ""; await RefreshSelectedAsync(); }
+    }
+
+    private async Task DeleteAliasAsync(RoleAliasDto alias)
+    {
+        if (await Actions.RunAsync("Alias deleted.",
+                () => Api.DeleteAsync($"/api/catalog/role-aliases/{alias.Id}")))
+        {
+            await RefreshSelectedAsync();
+        }
+    }
+
+    private async Task RestoreAliasAsync(RoleAliasDto alias)
+    {
+        if (await Actions.RunAsync("Alias restored.",
+                () => Api.PostAsync<object>($"/api/catalog/role-aliases/{alias.Id}/restore")))
+        {
+            await RefreshSelectedAsync();
+        }
+    }
+}

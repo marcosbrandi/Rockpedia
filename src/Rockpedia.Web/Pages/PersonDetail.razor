@@ -1,0 +1,75 @@
+@page "/persons/{Id:guid}"
+@inject CatalogApiClient Api
+
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+else if (_person is null) { <MudProgressCircular Indeterminate="true" /> }
+else
+{
+    <PageTitle>@_person.BirthName - Rockpedia</PageTitle>
+    <MudText Typo="Typo.h4">@_person.BirthName</MudText>
+    <StatusChip Status="@_person.Status" />
+    @if (_person.ArtistId is not null)
+    {
+        <MudText Typo="Typo.body2" Class="mt-2">
+            Solo artist: <MudLink Href="@($"/artists/{_person.ArtistId}")">view artist</MudLink>
+        </MudText>
+    }
+    @if (_aliases.Count > 0)
+    {
+        <MudText Typo="Typo.body2" Class="mt-2">
+            Also known as: @string.Join(", ", _aliases.Select(a => a.Alias))
+        </MudText>
+    }
+    <MudText Typo="Typo.h6" Class="mt-6">Activity periods</MudText>
+    <MudSimpleTable Hover="true">
+        <thead><tr><th>Type</th><th>Start</th><th>End</th><th>Note</th></tr></thead>
+        <tbody>
+        @foreach (var period in _periods)
+        {
+            <tr>
+                <td>@TypeName(period.ActivityTypeId)</td>
+                <td>@period.StartDate</td>
+                <td>@(period.IsOngoing ? "Ongoing" : period.EndDate?.ToString())</td>
+                <td>@period.Note</td>
+            </tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+    <MudText Typo="Typo.h6" Class="mt-6">Default roles</MudText>
+    <MudStack Row="true">
+        @foreach (var role in _defaultRoles)
+        {
+            <MudChip T="string" Size="Size.Small">@role.RoleCanonicalName</MudChip>
+        }
+    </MudStack>
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    private PersonDto? _person;
+    private List<AliasDto> _aliases = [];
+    private List<PersonActivityPeriodDto> _periods = [];
+    private List<PersonDefaultRoleDto> _defaultRoles = [];
+    private Dictionary<Guid, string> _typeNames = [];
+    private string? _error;
+
+    private string TypeName(Guid? typeId) =>
+        typeId is not null && _typeNames.TryGetValue(typeId.Value, out var name) ? name : "—";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _person = await Api.GetAsync<PersonDto>($"/api/catalog/persons/{Id}");
+            _aliases = await Api.GetListAsync<AliasDto>($"/api/catalog/persons/{Id}/aliases");
+            _periods = await Api.GetListAsync<PersonActivityPeriodDto>(
+                $"/api/catalog/persons/{Id}/activity-periods");
+            _defaultRoles = await Api.GetListAsync<PersonDefaultRoleDto>(
+                $"/api/catalog/persons/{Id}/default-roles");
+            var types = await Api.GetListAsync<PersonActivityTypeDto>(
+                "/api/catalog/person-activity-types");
+            _typeNames = types.ToDictionary(t => t.Id, t => t.Name);
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

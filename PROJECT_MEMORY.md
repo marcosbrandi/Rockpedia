@@ -2133,3 +2133,44 @@ Source/Evidence, ReleaseCredit/TrackCredit (not approved), rating/
 collection, UI, real authentication, merge. Branch-local until CI is
 green on the exact head and the owner approves merge. No
 identity/OIDC contract is affected.
+
+## Catalog UI slice — branch `feat/catalog-ui` (2026-12-12, branch-local)
+
+Owner answers (2026-12-12): everything in English, code and UI text;
+localization to other languages is a future branch; administration is
+complete CRUD for all catalog entities in this slice.
+
+Implemented on `feat/catalog-ui` from master `e22c437e`: MudBlazor
+9.15.0 (net11.0 target verified in the package), theme/providers,
+drawer navigation, approved logo in the app bar; typed
+`CatalogApiClient` over the same-origin `/api/catalog/...` endpoints
+with ProblemDetails surfacing and a clear message when writes are
+rejected with 404 outside Development. Public pages: dashboard home
+(Published totals from server-side search counts with drill-down;
+purpose-built dashboard aggregation remains future work per
+AGENTS.md), Artists/Artist detail (line-ups, members, aliases,
+titles), Titles with genre filter (OR/AND, include subgenres) and
+detail (tracklist, credits, genres), Songs with genre filter and
+detail (credits, genres, recordings), People/detail (activity,
+default roles, aliases, linked artist), Genres tree, Releases/detail
+(titles, media, tracks), Recording detail (artists, versions,
+credits). Admin pages under `/admin` (labeled Development-only) with
+full CRUD: artists (+aliases, line-ups, members, member roles),
+titles (+tracklist positions, credits, genres, unpublished-artist
+publish confirmation), songs (+credits, genres), people
+(+link/replace/unlink artist, aliases, activity periods, default
+roles), roles (+contexts, aliases), title types (+eligibility),
+genres (+parent, aliases), release formats, activity types,
+releases (+titles, media, tracks, track artists), recordings
+(+artists, versions with set-default, credits). Lifecycle actions
+publish/archive/republish/restore/delete with delete confirmation.
+
+Implementation choices (not owner decisions): legacy Shared.UI pages
+removed, not reused; new UI lives in Rockpedia.Web; admin lists show
+published records because catalog reads are visitor-scoped, and a
+newly created draft stays in the editor panel for publishing; no
+bUnit test project (none existed for Web). Outside: authentication
+UI (Auth-Gateway final phase), localization, dashboard aggregation
+read models, rating/collection. Branch-local until CI is green on
+the exact head and the owner approves merge. No identity/OIDC
+contract is affected.

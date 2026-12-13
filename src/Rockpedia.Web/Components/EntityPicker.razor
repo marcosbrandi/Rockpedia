@@ -1,0 +1,65 @@
+@inject CatalogApiClient Api
+
+<MudStack Row="true" AlignItems="AlignItems.End" Spacing="2">
+    <MudTextField @bind-Value="_term" Label="@($"{Label} search")" Immediate="true"
+                  OnKeyDown="OnKeyDown" />
+    <MudButton Variant="Variant.Outlined" OnClick="LoadAsync">Search</MudButton>
+    <MudSelect T="Guid?" Value="Value" ValueChanged="OnValueChanged" Label="@Label"
+               Clearable="@Clearable" Style="min-width:220px">
+        @foreach (var option in _options)
+        {
+            <MudSelectItem T="Guid?" Value="@option.Id">@option.Name</MudSelectItem>
+        }
+    </MudSelect>
+</MudStack>
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Dense="true">@_error</MudAlert>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string SearchUrl { get; set; } = "";
+    [Parameter] public Guid? Value { get; set; }
+    [Parameter] public EventCallback<Guid?> ValueChanged { get; set; }
+    [Parameter] public bool Clearable { get; set; }
+
+    private string _term = "";
+    private string? _error;
+    private List<(Guid Id, string Name)> _options = [];
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task OnKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter") await LoadAsync();
+    }
+
+    private async Task OnValueChanged(Guid? value)
+    {
+        Value = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        try
+        {
+            var separator = SearchUrl.Contains('?') ? "&" : "?";
+            var url = $"{SearchUrl}{separator}searchTerm={Uri.EscapeDataString(_term)}&page=1&pageSize=50";
+            var page = await Api.GetAsync<PagedResult<NamedDto>>(url);
+            _options = page?.Items.Select(i => (i.Id, i.DisplayName)).ToList() ?? [];
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+    }
+
+    private sealed record NamedDto(Guid Id, string? Name, string? BirthName,
+        string? CanonicalName, string? EditionName)
+    {
+        public string DisplayName => Name ?? BirthName ?? CanonicalName ?? EditionName ?? Id.ToString();
+    }
+}

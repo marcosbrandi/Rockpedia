@@ -1,0 +1,279 @@
+@page "/admin/recordings"
+@inject CatalogApiClient Api
+@inject AdminActions Actions
+
+<AdminHeader Title="Administer recordings" />
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudText Typo="Typo.h6">New recording</MudText>
+    <EntityPicker Label="Song" SearchUrl="/api/catalog/songs" @bind-Value="_newSongId" />
+    <EntityPicker Label="Artist" SearchUrl="/api/catalog/artists" @bind-Value="_newArtistId" />
+    <MudStack Row="true" Spacing="2">
+        <MudTextField @bind-Value="_newDisplayName" Label="Display name (optional)" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateAsync">Create draft</MudButton>
+    </MudStack>
+</MudPaper>
+
+<MudText Typo="Typo.body2" Class="mb-2">
+    Find recordings through a song:
+</MudText>
+<EntityPicker Label="Song" SearchUrl="/api/catalog/songs" @bind-Value="_searchSongId" />
+<MudButton Variant="Variant.Outlined" OnClick="LoadBySongAsync">Load recordings</MudButton>
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+<MudSimpleTable Hover="true">
+    <thead><tr><th>Display name</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var recording in _items)
+    {
+        <tr>
+            <td>@(recording.DisplayName ?? "Recording")</td>
+            <td><StatusChip Status="@recording.Status" /></td>
+            <td><MudButton Size="Size.Small" OnClick="() => SelectAsync(recording)">Edit</MudButton></td>
+        </tr>
+    }
+    </tbody>
+</MudSimpleTable>
+
+@if (_selected is not null)
+{
+    <MudPaper Class="pa-4 mt-4" Elevation="2">
+        <MudText Typo="Typo.h6">Edit recording</MudText>
+        <MudStack Row="true" Spacing="2">
+            <MudTextField @bind-Value="_editDisplayName" Label="Display name" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RenameAsync">Save</MudButton>
+            <LifecycleButtons BaseUrl="/api/catalog/recordings" Id="_selected.Id"
+                              Status="@_selected.Status" IsDeleted="_selected.IsDeleted"
+                              Label="Recording" OnChanged="LoadBySongAsync" />
+        </MudStack>
+
+        <MudText Typo="Typo.h6" Class="mt-6">Artists</MudText>
+        <MudStack Row="true" Class="flex-wrap">
+            @foreach (var artist in _artists)
+            {
+                <MudChip T="string" Size="Size.Small"
+                         OnClose="() => RemoveArtistAsync(artist)">@artist.ArtistName</MudChip>
+            }
+        </MudStack>
+        <EntityPicker Label="Artist" SearchUrl="/api/catalog/artists" @bind-Value="_addArtistId" />
+        <MudStack Row="true" Spacing="2">
+            <MudNumericField T="int?" @bind-Value="_addArtistPosition" Label="Display position" />
+            <MudButton Variant="Variant.Outlined" OnClick="AddArtistAsync">Add artist</MudButton>
+        </MudStack>
+
+        <MudText Typo="Typo.h6" Class="mt-6">Versions</MudText>
+        <MudSimpleTable Dense="true">
+            <thead><tr><th>Name</th><th>Kind</th><th>Default</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var version in _versions)
+            {
+                <tr>
+                    <td>@version.Name</td>
+                    <td>@version.Kind</td>
+                    <td>@(version.IsDefault ? "Default" : "")</td>
+                    <td>
+                        <MudButton Size="Size.Small" OnClick="() => EditVersion(version)">Edit</MudButton>
+                        <MudButton Size="Size.Small" OnClick="() => SetDefaultAsync(version)">Set default</MudButton>
+                        <MudButton Size="Size.Small" Color="Color.Error"
+                                   OnClick="() => DeleteVersionAsync(version)">Delete</MudButton>
+                        <MudButton Size="Size.Small"
+                                   OnClick="() => RestoreVersionAsync(version)">Restore</MudButton>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+        <MudStack Row="true" Spacing="2">
+            <MudTextField @bind-Value="_versionName" Label="Version name" />
+            <MudSelect T="string" @bind-Value="_versionKind" Label="Kind">
+                @foreach (var kind in VersionKinds)
+                {
+                    <MudSelectItem T="string" Value="@kind">@kind</MudSelectItem>
+                }
+            </MudSelect>
+            <MudCheckBox T="bool" @bind-Value="_versionMakeDefault" Label="Make default" />
+            <MudButton Variant="Variant.Outlined" OnClick="AddVersionAsync">Add version</MudButton>
+            @if (_editingVersion is not null)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                           OnClick="UpdateVersionAsync">Save version edit</MudButton>
+            }
+        </MudStack>
+
+        <CreditsEditor CollectionUrl="@($"/api/catalog/recordings/{_selected.Id}/credits")"
+                       ItemBaseUrl="/api/catalog/recording-credits" RoleContext="recording_credit" />
+    </MudPaper>
+}
+
+@code {
+    private static readonly string[] VersionKinds =
+        ["original", "mix", "edit", "remaster", "other"];
+
+    private Guid? _newSongId;
+    private Guid? _newArtistId;
+    private string _newDisplayName = "";
+    private Guid? _searchSongId;
+    private List<RecordingDto> _items = [];
+    private RecordingDto? _selected;
+    private string _editDisplayName = "";
+    private List<RecordingArtistDto> _artists = [];
+    private Guid? _addArtistId;
+    private int? _addArtistPosition;
+    private List<RecordingVersionDto> _versions = [];
+    private string _versionName = "";
+    private string _versionKind = "original";
+    private bool _versionMakeDefault;
+    private RecordingVersionDto? _editingVersion;
+    private string? _error;
+
+    private async Task LoadBySongAsync()
+    {
+        _error = null;
+        if (_searchSongId is null) return;
+        try
+        {
+            _items = await Api.GetListAsync<RecordingDto>(
+                $"/api/catalog/songs/{_searchSongId}/recordings");
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task CreateAsync()
+    {
+        if (_newSongId is null) return;
+        RecordingDto? created = null;
+        var ok = await Actions.RunAsync("Recording draft created.", async () =>
+            created = await Api.PostAsync<RecordingDto>("/api/catalog/recordings", new
+            {
+                songId = _newSongId.Value,
+                displayName = string.IsNullOrWhiteSpace(_newDisplayName) ? null : _newDisplayName,
+                artistIds = _newArtistId is null ? null : new[] { _newArtistId.Value }
+            }));
+        if (ok && created is not null)
+        {
+            _searchSongId = _newSongId;
+            await SelectAsync(created);
+            await LoadBySongAsync();
+        }
+    }
+
+    private async Task SelectAsync(RecordingDto recording)
+    {
+        _selected = recording;
+        _editDisplayName = recording.DisplayName ?? "";
+        await ReloadSelectedAsync();
+    }
+
+    private async Task ReloadSelectedAsync()
+    {
+        if (_selected is null) return;
+        try
+        {
+            _artists = await Api.GetListAsync<RecordingArtistDto>(
+                $"/api/catalog/recordings/{_selected.Id}/artists");
+            _versions = await Api.GetListAsync<RecordingVersionDto>(
+                $"/api/catalog/recordings/{_selected.Id}/versions");
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task RenameAsync()
+    {
+        if (_selected is null) return;
+        RecordingDto? updated = null;
+        var ok = await Actions.RunAsync("Recording saved.", async () =>
+            updated = await Api.PutAsync<RecordingDto>(
+                $"/api/catalog/recordings/{_selected.Id}", new
+                {
+                    displayName = string.IsNullOrWhiteSpace(_editDisplayName)
+                        ? null : _editDisplayName
+                }));
+        if (ok && updated is not null) _selected = updated;
+        await LoadBySongAsync();
+    }
+
+    private async Task AddArtistAsync()
+    {
+        if (_selected is null || _addArtistId is null) return;
+        if (await Actions.RunAsync("Artist added.", () =>
+                Api.PostAsync<RecordingArtistDto>(
+                    $"/api/catalog/recordings/{_selected.Id}/artists", new
+                    {
+                        artistId = _addArtistId.Value,
+                        displayPosition = _addArtistPosition
+                    })))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task RemoveArtistAsync(RecordingArtistDto artist)
+    {
+        if (_selected is null) return;
+        if (await Actions.RunAsync("Artist removed.", () =>
+                Api.DeleteAsync(
+                    $"/api/catalog/recordings/{_selected.Id}/artists/{artist.ArtistId}")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task AddVersionAsync()
+    {
+        if (_selected is null) return;
+        var ok = await Actions.RunAsync("Version added.", () =>
+            Api.PostAsync<RecordingVersionDto>(
+                $"/api/catalog/recordings/{_selected.Id}/versions", new
+                {
+                    name = _versionName,
+                    kind = _versionKind,
+                    makeDefault = _versionMakeDefault
+                }));
+        if (ok) { _versionName = ""; await ReloadSelectedAsync(); }
+    }
+
+    private void EditVersion(RecordingVersionDto version)
+    {
+        _editingVersion = version;
+        _versionName = version.Name;
+        _versionKind = version.Kind;
+    }
+
+    private async Task UpdateVersionAsync()
+    {
+        if (_editingVersion is null) return;
+        var ok = await Actions.RunAsync("Version saved.", () =>
+            Api.PutAsync<RecordingVersionDto>(
+                $"/api/catalog/recording-versions/{_editingVersion.Id}",
+                new { name = _versionName, kind = _versionKind }));
+        if (ok) { _editingVersion = null; await ReloadSelectedAsync(); }
+    }
+
+    private async Task SetDefaultAsync(RecordingVersionDto version)
+    {
+        if (await Actions.RunAsync("Default version set.", () =>
+                Api.PostAsync<object>(
+                    $"/api/catalog/recording-versions/{version.Id}/set-default")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task DeleteVersionAsync(RecordingVersionDto version)
+    {
+        if (await Actions.RunAsync("Version deleted.",
+                () => Api.DeleteAsync($"/api/catalog/recording-versions/{version.Id}")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+
+    private async Task RestoreVersionAsync(RecordingVersionDto version)
+    {
+        if (await Actions.RunAsync("Version restored.",
+                () => Api.PostAsync<object>(
+                    $"/api/catalog/recording-versions/{version.Id}/restore")))
+        {
+            await ReloadSelectedAsync();
+        }
+    }
+}

@@ -792,6 +792,84 @@ public sealed class CatalogEndpointTests
     }
 
     [Fact]
+    public async Task Gallery_AddListReorderPrimaryAndRemove_InDevelopment()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+        var artistId = await factory.SeedDraftArtistAsync("Gallery Artist");
+        var png = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=");
+
+        async Task<JsonElement> AddImageAsync(string caption)
+        {
+            using var form = new MultipartFormDataContent();
+            using var fileContent = new ByteArrayContent(png);
+            fileContent.Headers.ContentType =
+                new System.Net.Http.Headers.MediaTypeHeaderValue("image/png");
+            form.Add(fileContent, "file", "photo.png");
+            form.Add(new StringContent(caption), "caption");
+            var response = await client.PostAsync(
+                $"/api/catalog/images/artist/{artistId}/gallery", form);
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            return await response.Content.ReadFromJsonAsync<JsonElement>();
+        }
+
+        var first = await AddImageAsync("First");
+        Assert.True(first.GetProperty("isPrimary").GetBoolean());
+        var second = await AddImageAsync("Second");
+        Assert.False(second.GetProperty("isPrimary").GetBoolean());
+        var firstId = first.GetProperty("id").GetGuid();
+        var secondId = second.GetProperty("id").GetGuid();
+
+        // Draft owner: visitor gallery is empty, admin sees both.
+        var hidden = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/catalog/images/artist/{artistId}/gallery");
+        Assert.Equal(0, hidden.GetArrayLength());
+        var adminList = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/catalog/images/artist/{artistId}/gallery" +
+            "?includeUnpublished=true");
+        Assert.Equal(2, adminList.GetArrayLength());
+
+        var reorder = await client.PutAsJsonAsync(
+            $"/api/catalog/images/artist/{artistId}/gallery/order",
+            new { imageIds = new[] { secondId, firstId } });
+        Assert.Equal(HttpStatusCode.OK, reorder.StatusCode);
+
+        var setPrimary = await client.PostAsync(
+            $"/api/catalog/images/artist/{artistId}/gallery/{secondId}/primary",
+            content: null);
+        Assert.Equal(HttpStatusCode.OK, setPrimary.StatusCode);
+
+        await client.PostAsync(
+            $"/api/catalog/artists/{artistId}/publish", content: null);
+        var publicList = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/catalog/images/artist/{artistId}/gallery");
+        Assert.Equal(2, publicList.GetArrayLength());
+        Assert.Equal(
+            secondId, publicList[0].GetProperty("id").GetGuid());
+        var content = await client.GetAsync(
+            $"/api/catalog/images/artist/{artistId}/gallery/{firstId}/content");
+        Assert.Equal(HttpStatusCode.OK, content.StatusCode);
+        Assert.Equal(png, await content.Content.ReadAsByteArrayAsync());
+
+        var remove = await client.DeleteAsync(
+            $"/api/catalog/images/artist/{artistId}/gallery/{secondId}");
+        Assert.Equal(HttpStatusCode.OK, remove.StatusCode);
+        var afterRemove = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/catalog/images/artist/{artistId}/gallery");
+        Assert.Equal(1, afterRemove.GetArrayLength());
+        Assert.True(afterRemove[0].GetProperty("isPrimary").GetBoolean());
+
+        await using var production = new CatalogApiFactory("Production");
+        await production.EnsureCatalogCreatedAsync();
+        var productionClient = production.CreateClient();
+        var closed = await productionClient.DeleteAsync(
+            $"/api/catalog/images/artist/{artistId}/gallery/{firstId}");
+        Assert.Equal(HttpStatusCode.NotFound, closed.StatusCode);
+    }
+
+    [Fact]
     public async Task ImageUpload_RejectsNonImage_AndProductionFailsClosed()
     {
         await using var factory = new CatalogApiFactory("Development");

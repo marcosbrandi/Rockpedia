@@ -175,25 +175,52 @@ internal sealed class MergePlanner(MergeWorkspace workspace)
         }
     }
 
+    /// <summary>Gallery merge (owner design 2026-12-13, survivor-wins
+    /// as in PR #25): the survivor keeps its primary image; live loser
+    /// images are appended after the survivor gallery in their own
+    /// order with the primary flag cleared. When the survivor has no
+    /// live image, the loser gallery moves over unchanged, primary
+    /// included. Soft-deleted loser images are repointed as history.</summary>
     private void PlanImage(
         Func<CatalogImage, Guid?> ownerOf, Guid survivorId, Guid loserId)
     {
-        var survivorHasImage = workspace.CatalogImages.Any(image =>
-            !image.IsDeleted && ownerOf(image) == survivorId);
-        foreach (var image in workspace.CatalogImages.Where(
-                     image => ownerOf(image) == loserId))
+        var survivorLive = workspace.CatalogImages
+            .Where(image => !image.IsDeleted && ownerOf(image) == survivorId)
+            .ToList();
+        var loserImages = workspace.CatalogImages
+            .Where(image => ownerOf(image) == loserId)
+            .OrderBy(image => image.Position)
+            .ThenBy(image => image.UploadedAt)
+            .ToList();
+        var loserLive = loserImages.Where(image => !image.IsDeleted).ToList();
+        if (survivorLive.Count > 0 && loserLive.Count > 0)
+        {
+            _conflicts.Add(
+                "Both records have a primary image; the survivor primary " +
+                "image is kept and the loser gallery is appended after " +
+                "the survivor gallery.");
+        }
+
+        var nextPosition = survivorLive.Count == 0
+            ? 0
+            : survivorLive.Max(image => image.Position);
+        foreach (var image in loserImages)
         {
             var captured = image;
-            if (!image.IsDeleted && survivorHasImage)
+            if (!image.IsDeleted && survivorLive.Count > 0)
             {
-                _conflicts.Add(
-                    "Both records have a primary image; the survivor image " +
-                    "is kept and the loser image is soft-deleted.");
-                Deduplicate("catalog_images", now => captured.SoftDelete(now));
+                var position = ++nextPosition;
+                Repoint("catalog_images", now =>
+                {
+                    captured.ClearPrimary(now);
+                    captured.SetPosition(position, now);
+                    captured.RepointOwner(survivorId, now);
+                });
             }
             else
             {
-                Repoint("catalog_images", now => captured.RepointOwner(survivorId, now));
+                Repoint("catalog_images",
+                    now => captured.RepointOwner(survivorId, now));
             }
         }
     }

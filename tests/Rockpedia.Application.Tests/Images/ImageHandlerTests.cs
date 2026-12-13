@@ -136,6 +136,107 @@ public sealed class ImageHandlerTests
     }
 
     [Fact]
+    public async Task Gallery_AddReorderSetPrimaryUpdateAndRemove()
+    {
+        var first = await _commands.HandleAsync(
+            new AddGalleryImageCommand(
+                _admin, "title", _titleId, PngBytes, "image/png",
+                "Front cover", "Owner scan"),
+            CancellationToken.None);
+        Assert.True(first.IsSuccess);
+        Assert.True(first.Value!.IsPrimary);
+        Assert.Equal(1, first.Value.Position);
+        Assert.Equal("Front cover", first.Value.Caption);
+
+        var second = await _commands.HandleAsync(
+            new AddGalleryImageCommand(
+                _admin, "title", _titleId, PngBytes, "image/png",
+                "Back cover", null),
+            CancellationToken.None);
+        Assert.True(second.IsSuccess);
+        Assert.False(second.Value!.IsPrimary);
+        Assert.Equal(2, second.Value.Position);
+
+        var forbidden = await _commands.HandleAsync(
+            new AddGalleryImageCommand(
+                _visitor, "title", _titleId, PngBytes, "image/png",
+                null, null),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.Forbidden, forbidden.Status);
+
+        var reordered = await _commands.HandleAsync(
+            new ReorderGalleryCommand(
+                _admin, "title", _titleId,
+                [second.Value.Id, first.Value.Id]),
+            CancellationToken.None);
+        Assert.True(reordered.IsSuccess);
+        Assert.Equal(second.Value.Id, reordered.Value![0].Id);
+        Assert.Equal(1, reordered.Value[0].Position);
+
+        var incompleteOrder = await _commands.HandleAsync(
+            new ReorderGalleryCommand(
+                _admin, "title", _titleId, [first.Value.Id]),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, incompleteOrder.Status);
+
+        var updated = await _commands.HandleAsync(
+            new UpdateGalleryImageCommand(
+                _admin, "title", _titleId, second.Value.Id,
+                "Back cover (gatefold)", "Archive"),
+            CancellationToken.None);
+        Assert.Equal("Back cover (gatefold)", updated.Value!.Caption);
+        Assert.Equal("Archive", updated.Value.CreditNote);
+
+        var promoted = await _commands.HandleAsync(
+            new SetPrimaryImageCommand(
+                _admin, "title", _titleId, second.Value.Id),
+            CancellationToken.None);
+        Assert.True(promoted.Value!.IsPrimary);
+        var primary = await _queries.HandleAsync(
+            new GetPrimaryImageQuery(_visitor, "title", _titleId),
+            CancellationToken.None);
+        Assert.Equal(second.Value.Id, primary.Value!.Id);
+
+        // Removing the primary promotes the first remaining image.
+        var removed = await _commands.HandleAsync(
+            new DeleteGalleryImageCommand(
+                _admin, "title", _titleId, second.Value.Id),
+            CancellationToken.None);
+        Assert.True(removed.IsSuccess);
+        var afterRemove = await _queries.HandleAsync(
+            new ListGalleryQuery(_visitor, "title", _titleId),
+            CancellationToken.None);
+        Assert.Single(afterRemove.Value!);
+        Assert.Equal(first.Value.Id, afterRemove.Value![0].Id);
+        Assert.True(afterRemove.Value[0].IsPrimary);
+        Assert.Contains(_unitOfWork.Committed,
+            entry => entry.Operation == "gallery_add");
+        Assert.Contains(_unitOfWork.Committed,
+            entry => entry.Operation == "gallery_reorder");
+    }
+
+    [Fact]
+    public async Task Gallery_ListHiddenWhileOwnerUnpublished()
+    {
+        await _commands.HandleAsync(
+            new AddGalleryImageCommand(
+                _admin, "title", _titleId, PngBytes, "image/png",
+                null, null),
+            CancellationToken.None);
+
+        _store.VisibleOwners.Remove((ImageOwnerType.Title, _titleId));
+        _store.AdminOnlyOwners.Add((ImageOwnerType.Title, _titleId));
+        var hidden = await _queries.HandleAsync(
+            new ListGalleryQuery(_visitor, "title", _titleId),
+            CancellationToken.None);
+        Assert.Empty(hidden.Value!);
+        var adminList = await _queries.HandleAsync(
+            new ListGalleryQuery(_admin, "title", _titleId),
+            CancellationToken.None);
+        Assert.Single(adminList.Value!);
+    }
+
+    [Fact]
     public void Inspector_DetectsJpegAndWebpDimensions()
     {
         // Minimal JPEG: SOI, APP0, SOF0 with height 480 width 640.
@@ -183,8 +284,31 @@ public sealed class ImageHandlerTests
         public Task<CatalogImage?> FindLiveByOwnerAsync(
             ImageOwnerType ownerType, Guid ownerId,
             CancellationToken cancellationToken) =>
+            Task.FromResult(Images
+                .Where(image => !image.IsDeleted &&
+                                image.OwnerType == ownerType &&
+                                image.OwnerId == ownerId)
+                .OrderByDescending(image => image.IsPrimary)
+                .ThenBy(image => image.Position)
+                .FirstOrDefault());
+
+        public Task<IReadOnlyList<CatalogImage>> ListLiveByOwnerAsync(
+            ImageOwnerType ownerType, Guid ownerId,
+            CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<CatalogImage>>(Images
+                .Where(image => !image.IsDeleted &&
+                                image.OwnerType == ownerType &&
+                                image.OwnerId == ownerId)
+                .OrderBy(image => image.Position)
+                .ThenBy(image => image.UploadedAt)
+                .ToList());
+
+        public Task<CatalogImage?> FindLiveByIdAsync(
+            ImageOwnerType ownerType, Guid ownerId, Guid imageId,
+            CancellationToken cancellationToken) =>
             Task.FromResult(Images.FirstOrDefault(image =>
-                !image.IsDeleted && image.OwnerType == ownerType &&
+                !image.IsDeleted && image.Id == imageId &&
+                image.OwnerType == ownerType &&
                 image.OwnerId == ownerId));
 
         public void AddImage(CatalogImage image) => Images.Add(image);

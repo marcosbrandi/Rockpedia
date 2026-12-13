@@ -5,12 +5,13 @@ using Rockpedia.Domain.Catalog;
 namespace Rockpedia.Infrastructure.Persistence.Configurations;
 
 /// <summary>
-/// Primary image metadata persistence (owner-approved design,
+/// Gallery image metadata persistence (owner-approved designs,
 /// 2026-12-13). Same physical conventions as the catalog (P1-A):
 /// UUIDv7 keys, snake_case English names, soft-delete, RESTRICT foreign
 /// keys, xmin concurrency. Exactly one owner foreign key (check
-/// constraint) and one live primary image per owner (partial unique
-/// indexes). Image bytes are not stored in the database.
+/// constraint), one live primary image per owner (partial unique
+/// indexes) and an Admin-defined gallery position per image. Image
+/// bytes are not stored in the database.
 /// </summary>
 internal sealed class CatalogImageConfiguration
     : IEntityTypeConfiguration<CatalogImage>
@@ -39,6 +40,12 @@ internal sealed class CatalogImageConfiguration
                 "ck_catalog_images_credit_note_length",
                 "credit_note IS NULL OR char_length(credit_note) " +
                 $"BETWEEN 1 AND {CatalogImage.CreditNoteMaxLength}");
+            table.HasCheckConstraint(
+                "ck_catalog_images_caption_length",
+                "caption IS NULL OR char_length(caption) " +
+                $"BETWEEN 1 AND {CatalogImage.CaptionMaxLength}");
+            table.HasCheckConstraint(
+                "ck_catalog_images_position", "position > 0");
         });
         builder.Property(image => image.TitleId).HasColumnName("title_id");
         builder.Property(image => image.ArtistId).HasColumnName("artist_id");
@@ -58,6 +65,13 @@ internal sealed class CatalogImageConfiguration
         builder.Property(image => image.CreditNote)
             .HasColumnName("credit_note")
             .HasMaxLength(CatalogImage.CreditNoteMaxLength);
+        builder.Property(image => image.Position)
+            .HasColumnName("position").IsRequired();
+        builder.Property(image => image.Caption)
+            .HasColumnName("caption")
+            .HasMaxLength(CatalogImage.CaptionMaxLength);
+        builder.Property(image => image.IsPrimary)
+            .HasColumnName("is_primary").IsRequired();
         builder.Property(image => image.UploadedBy)
             .HasColumnName("uploaded_by")
             .HasMaxLength(CatalogImage.UploadedByMaxLength)
@@ -84,14 +98,23 @@ internal sealed class CatalogImageConfiguration
         builder.HasIndex(image => image.TitleId)
             .IsUnique()
             .HasDatabaseName("ux_catalog_images_title_live")
-            .HasFilter("NOT is_deleted AND title_id IS NOT NULL");
+            .HasFilter("NOT is_deleted AND is_primary AND title_id IS NOT NULL");
         builder.HasIndex(image => image.ArtistId)
             .IsUnique()
             .HasDatabaseName("ux_catalog_images_artist_live")
-            .HasFilter("NOT is_deleted AND artist_id IS NOT NULL");
+            .HasFilter("NOT is_deleted AND is_primary AND artist_id IS NOT NULL");
         builder.HasIndex(image => image.PersonId)
             .IsUnique()
             .HasDatabaseName("ux_catalog_images_person_live")
+            .HasFilter("NOT is_deleted AND is_primary AND person_id IS NOT NULL");
+        builder.HasIndex(image => new { image.TitleId, image.Position })
+            .HasDatabaseName("ix_catalog_images_title_position")
+            .HasFilter("NOT is_deleted AND title_id IS NOT NULL");
+        builder.HasIndex(image => new { image.ArtistId, image.Position })
+            .HasDatabaseName("ix_catalog_images_artist_position")
+            .HasFilter("NOT is_deleted AND artist_id IS NOT NULL");
+        builder.HasIndex(image => new { image.PersonId, image.Position })
+            .HasDatabaseName("ix_catalog_images_person_position")
             .HasFilter("NOT is_deleted AND person_id IS NOT NULL");
         builder.HasIndex(image => image.StorageKey)
             .HasDatabaseName("ix_catalog_images_storage_key");

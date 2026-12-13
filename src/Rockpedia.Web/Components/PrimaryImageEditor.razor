@@ -1,36 +1,90 @@
 @inject CatalogApiClient Api
 @inject AdminActions Actions
+@inject CatalogPermissions Permissions
 
 <MudText Typo="Typo.h6" Class="mt-6">@Label</MudText>
 <PrimaryImage @key="_refreshKey" OwnerType="@OwnerType" OwnerId="@OwnerId"
               Alt="@Label" />
-<MudStack Row="true" Spacing="2" Class="mt-2" AlignItems="AlignItems.Center">
-    <MudFileUpload T="IBrowserFile" Accept=".jpg,.jpeg,.png,.webp"
+
+<MudText Typo="Typo.subtitle1" Class="mt-6">Gallery</MudText>
+@if (_images.Count == 0)
+{
+    <MudText Typo="Typo.caption" Color="Color.Secondary">
+        No gallery images yet. The first uploaded image becomes the
+        primary image.
+    </MudText>
+}
+else
+{
+    <div class="d-flex flex-wrap gap-3 mt-2">
+        @for (var index = 0; index < _images.Count; index++)
+        {
+            var image = _images[index];
+            var position = index;
+            <MudPaper Class="pa-2" Style="width:220px">
+                <img src="@ImageUrl(image)" alt="@(image.Caption ?? Label)"
+                     style="width:100%;height:140px;object-fit:cover;border-radius:4px" />
+                @if (image.IsPrimary)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Primary"
+                             Class="mt-1">Primary</MudChip>
+                }
+                <MudTextField T="string" Value="@CaptionOf(image)"
+                              ValueChanged="@(value => SetCaption(image, value))"
+                              Label="Caption (optional)" />
+                <MudTextField T="string" Value="@CreditOf(image)"
+                              ValueChanged="@(value => SetCredit(image, value))"
+                              Label="Credit / source note (optional)" />
+                <MudStack Row="true" Spacing="1" Class="mt-1">
+                    <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward"
+                                   Size="Size.Small" title="Move up"
+                                   Disabled="@(position == 0)"
+                                   OnClick="() => MoveAsync(position, -1)" />
+                    <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward"
+                                   Size="Size.Small" title="Move down"
+                                   Disabled="@(position == _images.Count - 1)"
+                                   OnClick="() => MoveAsync(position, 1)" />
+                    @if (!image.IsPrimary)
+                    {
+                        <MudButton Size="Size.Small" Variant="Variant.Text"
+                                   OnClick="() => SetPrimaryAsync(image)">
+                            Set primary
+                        </MudButton>
+                    }
+                </MudStack>
+                <MudStack Row="true" Spacing="1">
+                    <MudButton Size="Size.Small" Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               OnClick="() => SaveDetailsAsync(image)">
+                        Save
+                    </MudButton>
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined"
+                               Color="Color.Error"
+                               OnClick="() => RemoveAsync(image)">
+                        Remove
+                    </MudButton>
+                </MudStack>
+            </MudPaper>
+        }
+    </div>
+}
+
+<MudStack Row="true" Spacing="2" Class="mt-3" AlignItems="AlignItems.Center">
+    <MudFileUpload T="IReadOnlyList<IBrowserFile>"
+                   Accept=".jpg,.jpeg,.png,.webp"
                    FilesChanged="UploadAsync">
         <CustomContent Context="fileUpload">
             <MudButton Variant="Variant.Outlined" Color="Color.Primary"
                        StartIcon="@Icons.Material.Filled.Upload"
                        OnClick="@(() => fileUpload.OpenFilePickerAsync())">
-                @(_image is null ? "Upload image" : "Replace image")
+                Add images
             </MudButton>
         </CustomContent>
     </MudFileUpload>
-    @if (_image is not null)
-    {
-        <MudButton Variant="Variant.Outlined" Color="Color.Error"
-                   OnClick="RemoveAsync">Remove image</MudButton>
-    }
-</MudStack>
-<MudText Typo="Typo.caption">
-    JPEG, PNG or WebP, up to 10 MB.
-</MudText>
-<MudStack Row="true" Spacing="2" Class="mt-2">
-    <MudTextField @bind-Value="_creditNote" Label="Credit / source note (optional)" />
-    @if (_image is not null)
-    {
-        <MudButton Variant="Variant.Filled" Color="Color.Primary"
-                   OnClick="SaveCreditAsync">Save credit</MudButton>
-    }
+    <MudText Typo="Typo.caption">
+        JPEG, PNG or WebP, up to 10 MB each. Several files at once are
+        added in selection order.
+    </MudText>
 </MudStack>
 
 @code {
@@ -39,11 +93,37 @@
     [Parameter] public string Label { get; set; } = "Primary image";
 
     private const long MaxSizeBytes = 10L * 1024 * 1024;
-    private CatalogImageDto? _image;
-    private string _creditNote = "";
+    private List<CatalogImageDto> _images = [];
+    private readonly Dictionary<Guid, string> _captions = [];
+    private readonly Dictionary<Guid, string> _credits = [];
     private Guid _refreshKey = Guid.NewGuid();
 
     private string BaseUrl => $"/api/catalog/images/{OwnerType}/{OwnerId}";
+    private string GalleryUrl => $"{BaseUrl}/gallery";
+
+    private string ImageUrl(CatalogImageDto image)
+    {
+        var url = $"{image.ContentUrl}?v={image.Id}";
+        return Permissions.CanEditCatalog
+            ? $"{url}&includeUnpublished=true"
+            : url;
+    }
+
+    private string CaptionOf(CatalogImageDto image) =>
+        _captions.TryGetValue(image.Id, out var caption)
+            ? caption
+            : image.Caption ?? "";
+
+    private string CreditOf(CatalogImageDto image) =>
+        _credits.TryGetValue(image.Id, out var credit)
+            ? credit
+            : image.CreditNote ?? "";
+
+    private void SetCaption(CatalogImageDto image, string value) =>
+        _captions[image.Id] = value;
+
+    private void SetCredit(CatalogImageDto image, string value) =>
+        _credits[image.Id] = value;
 
     protected override async Task OnParametersSetAsync() => await LoadAsync();
 
@@ -51,67 +131,105 @@
     {
         try
         {
-            _image = await Api.TryGetAsync<CatalogImageDto>($"{BaseUrl}/metadata");
-            _creditNote = _image?.CreditNote ?? "";
+            _images = await Api.GetListAsync<CatalogImageDto>(GalleryUrl);
         }
         catch
         {
-            _image = null;
+            _images = [];
         }
+
+        _captions.Clear();
+        _credits.Clear();
+        _refreshKey = Guid.NewGuid();
     }
 
-    private async Task UploadAsync(IBrowserFile? file)
+    private async Task UploadAsync(IReadOnlyList<IBrowserFile>? files)
     {
-        if (file is null)
+        if (files is null || files.Count == 0)
         {
             return;
         }
 
-        var ok = await Actions.RunAsync("Image uploaded.", async () =>
+        var ok = await Actions.RunAsync("Images added.", async () =>
         {
-            await using var stream = file.OpenReadStream(MaxSizeBytes);
-            using var buffer = new MemoryStream();
-            await stream.CopyToAsync(buffer);
-            _image = await Api.UploadImageAsync<CatalogImageDto>(
-                BaseUrl, buffer.ToArray(), file.Name,
-                string.IsNullOrWhiteSpace(file.ContentType)
-                    ? "application/octet-stream"
-                    : file.ContentType,
-                _creditNote);
+            foreach (var file in files)
+            {
+                await using var stream = file.OpenReadStream(MaxSizeBytes);
+                using var buffer = new MemoryStream();
+                await stream.CopyToAsync(buffer);
+                await Api.UploadImageAsync<CatalogImageDto>(
+                    GalleryUrl, buffer.ToArray(), file.Name,
+                    string.IsNullOrWhiteSpace(file.ContentType)
+                        ? "application/octet-stream"
+                        : file.ContentType,
+                    creditNote: null);
+            }
         });
         if (ok)
         {
-            _refreshKey = Guid.NewGuid();
             await LoadAsync();
         }
     }
 
-    private async Task SaveCreditAsync()
+    private async Task SaveDetailsAsync(CatalogImageDto image)
     {
-        var ok = await Actions.RunAsync("Image credit saved.", async () =>
-            _image = await Api.PutAsync<CatalogImageDto>(
-                $"{BaseUrl}/credit", new { creditNote = _creditNote }));
+        var ok = await Actions.RunAsync("Image details saved.", async () =>
+            await Api.PutAsync<CatalogImageDto>(
+                $"{GalleryUrl}/{image.Id}",
+                new
+                {
+                    caption = CaptionOf(image),
+                    creditNote = CreditOf(image),
+                }));
         if (ok)
         {
-            _refreshKey = Guid.NewGuid();
+            await LoadAsync();
         }
     }
 
-    private async Task RemoveAsync()
+    private async Task MoveAsync(int index, int delta)
+    {
+        var ordered = _images.Select(image => image.Id).ToList();
+        (ordered[index], ordered[index + delta]) =
+            (ordered[index + delta], ordered[index]);
+        var ok = await Actions.RunAsync("Gallery order saved.", async () =>
+            await Api.PutAsync<List<CatalogImageDto>>(
+                $"{GalleryUrl}/order", new { imageIds = ordered }));
+        if (ok)
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task SetPrimaryAsync(CatalogImageDto image)
+    {
+        var ok = await Actions.RunAsync("Primary image updated.", async () =>
+            await Api.PostAsync<CatalogImageDto>(
+                $"{GalleryUrl}/{image.Id}/primary"));
+        if (ok)
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task RemoveAsync(CatalogImageDto image)
     {
         if (!await Actions.ConfirmAsync(
-                "Remove image", "Remove the primary image? It is soft-deleted."))
+                "Remove image",
+                image.IsPrimary
+                    ? "Remove the primary image? It is soft-deleted and " +
+                      "the next gallery image becomes primary."
+                    : "Remove this gallery image? It is soft-deleted."))
         {
             return;
         }
 
         var ok = await Actions.RunAsync(
-            "Image removed.", () => Api.DeleteAsync(BaseUrl));
+            "Image removed.",
+            () => Api.DeleteAsync($"{GalleryUrl}/{image.Id}"));
         if (ok)
         {
-            _image = null;
-            _creditNote = "";
-            _refreshKey = Guid.NewGuid();
+            await LoadAsync();
         }
     }
 }

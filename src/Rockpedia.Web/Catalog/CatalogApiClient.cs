@@ -56,7 +56,7 @@ public sealed class CatalogApiClient(HttpClient http, CatalogPermissions permiss
     /// note form field.</summary>
     public async Task<T?> UploadImageAsync<T>(
         string url, byte[] content, string fileName, string contentType,
-        string? creditNote)
+        string? creditNote, string? caption = null)
     {
         using var form = new MultipartFormDataContent();
         using var fileContent = new ByteArrayContent(content);
@@ -66,6 +66,11 @@ public sealed class CatalogApiClient(HttpClient http, CatalogPermissions permiss
         if (!string.IsNullOrWhiteSpace(creditNote))
         {
             form.Add(new StringContent(creditNote), "creditNote");
+        }
+
+        if (!string.IsNullOrWhiteSpace(caption))
+        {
+            form.Add(new StringContent(caption), "caption");
         }
 
         using var response = await http.PostAsync(url, form);

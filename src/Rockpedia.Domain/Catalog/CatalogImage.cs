@@ -36,21 +36,24 @@ public static class ImageOwnerTypeExtensions
 }
 
 /// <summary>
-/// Metadata for the single primary image of a Title, Artist or Person
-/// (owner-approved design, 2026-12-13). The image bytes live behind the
-/// storage abstraction (disk/volume now, object storage in the final
-/// phase); this row only carries the storage key and descriptive
-/// metadata. Exactly one owner foreign key is set, enforced in the
-/// domain and by a database check constraint, and a partial unique
-/// index keeps one live primary image per owner. Removal is a
-/// soft-delete; replacing an image soft-deletes the previous row.
-/// A gallery of several images per record is future work.
+/// Metadata for one gallery image of a Title, Artist or Person
+/// (owner-approved designs, 2026-12-13: primary image, then gallery).
+/// The image bytes live behind the storage abstraction (disk/volume
+/// now, object storage in the final phase); this row only carries the
+/// storage key and descriptive metadata. Exactly one owner foreign
+/// key is set, enforced in the domain and by a database check
+/// constraint. Images carry an Admin-defined position (gaps allowed)
+/// and an optional caption; exactly one live image per owner is the
+/// primary (cover/photo), kept by a partial unique index. Removal is
+/// a soft-delete; replacing the primary soft-deletes the previous
+/// primary row and leaves the rest of the gallery untouched.
 /// </summary>
 public sealed class CatalogImage
 {
     /// <summary>Maximum accepted upload size: 10 MB.</summary>
     public const long MaxSizeBytes = 10L * 1024 * 1024;
     public const int CreditNoteMaxLength = 500;
+    public const int CaptionMaxLength = 500;
     public const int UploadedByMaxLength = 200;
     public const int StorageKeyMaxLength = 200;
 
@@ -73,7 +76,10 @@ public sealed class CatalogImage
         int? height,
         string? creditNote,
         string uploadedBy,
-        DateTimeOffset uploadedAt)
+        DateTimeOffset uploadedAt,
+        int position,
+        string? caption,
+        bool isPrimary)
     {
         Id = Guid.CreateVersion7();
         TitleId = titleId;
@@ -85,6 +91,9 @@ public sealed class CatalogImage
         Width = width;
         Height = height;
         CreditNote = creditNote;
+        Position = position;
+        Caption = caption;
+        IsPrimary = isPrimary;
         UploadedBy = uploadedBy;
         UploadedAt = uploadedAt;
         CreatedAt = uploadedAt;
@@ -113,6 +122,15 @@ public sealed class CatalogImage
 
     /// <summary>Optional credit/source note shown with the image.</summary>
     public string? CreditNote { get; private set; }
+
+    /// <summary>Admin-defined gallery order; positive, gaps allowed.</summary>
+    public int Position { get; private set; }
+
+    /// <summary>Optional caption shown under the gallery image.</summary>
+    public string? Caption { get; private set; }
+
+    /// <summary>True for the cover/photo shown outside the gallery.</summary>
+    public bool IsPrimary { get; private set; }
 
     public string UploadedBy { get; private set; } = string.Empty;
 
@@ -153,7 +171,10 @@ public sealed class CatalogImage
         int? height,
         string? creditNote,
         string uploadedBy,
-        DateTimeOffset now)
+        DateTimeOffset now,
+        int position = 1,
+        string? caption = null,
+        bool isPrimary = true)
     {
         Guard.RequiredId(ownerId, "Image owner id");
         return new CatalogImage(
@@ -168,7 +189,11 @@ public sealed class CatalogImage
             DescriptiveText.OptionalShortText(
                 creditNote, "Credit note", CreditNoteMaxLength),
             NormalizeUploadedBy(uploadedBy),
-            now);
+            now,
+            ValidatePosition(position),
+            DescriptiveText.OptionalShortText(
+                caption, "Caption", CaptionMaxLength),
+            isPrimary);
     }
 
     public void UpdateCreditNote(string? creditNote, DateTimeOffset now)
@@ -178,6 +203,42 @@ public sealed class CatalogImage
             creditNote, "Credit note", CreditNoteMaxLength);
         UpdatedAt = now;
     }
+
+    public void UpdateCaptionAndCredit(
+        string? caption, string? creditNote, DateTimeOffset now)
+    {
+        EnsureNotDeleted(nameof(UpdateCaptionAndCredit));
+        Caption = DescriptiveText.OptionalShortText(
+            caption, "Caption", CaptionMaxLength);
+        CreditNote = DescriptiveText.OptionalShortText(
+            creditNote, "Credit note", CreditNoteMaxLength);
+        UpdatedAt = now;
+    }
+
+    public void SetPosition(int position, DateTimeOffset now)
+    {
+        EnsureNotDeleted(nameof(SetPosition));
+        Position = ValidatePosition(position);
+        UpdatedAt = now;
+    }
+
+    public void MarkPrimary(DateTimeOffset now)
+    {
+        EnsureNotDeleted(nameof(MarkPrimary));
+        IsPrimary = true;
+        UpdatedAt = now;
+    }
+
+    public void ClearPrimary(DateTimeOffset now)
+    {
+        IsPrimary = false;
+        UpdatedAt = now;
+    }
+
+    private static int ValidatePosition(int position) =>
+        position > 0
+            ? position
+            : throw new DomainException("Image position must be positive.");
 
     public void SoftDelete(DateTimeOffset now)
     {

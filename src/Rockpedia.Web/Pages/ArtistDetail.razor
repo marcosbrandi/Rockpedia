@@ -10,6 +10,7 @@ else
     <MudText Typo="Typo.h4">@_artist.Name</MudText>
     <StatusChip Status="@_artist.Status" />
     <div class="mt-4"><PrimaryImage OwnerType="artist" OwnerId="@Id" Alt="@_artist.Name" /></div>
+    <ImageGallery OwnerType="artist" OwnerId="@Id" Alt="@_artist.Name" />
     @if (_aliases.Count > 0)
     {
         <MudText Typo="Typo.body2" Class="mt-2">

@@ -245,4 +245,127 @@ public sealed class CatalogEndpointTests
         var publicRoles = await client.GetAsync("/api/catalog/roles");
         Assert.Equal(HttpStatusCode.OK, publicRoles.StatusCode);
     }
+
+    [Fact]
+    public async Task ReleaseRecordingEndpoints_DevelopmentWriteThenPublicRead()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var formats = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/release-formats");
+        Assert.Equal(6, formats.GetArrayLength());
+        Assert.Contains(
+            formats.EnumerateArray(),
+            format => format.GetProperty("code").GetString() == "lp");
+
+        var artistResponse = await client.PostAsJsonAsync(
+            "/api/catalog/artists", new { name = "Black Sabbath" });
+        var artist = await artistResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var artistId = artist.GetProperty("id").GetGuid();
+        await client.PostAsync($"/api/catalog/artists/{artistId}/publish", content: null);
+
+        var songResponse = await client.PostAsJsonAsync(
+            "/api/catalog/songs", new { name = "War Pigs" });
+        var song = await songResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var songId = song.GetProperty("id").GetGuid();
+        await client.PostAsync($"/api/catalog/songs/{songId}/publish", content: null);
+
+        // Recording created with its default version; publish needs an artist.
+        var recordingResponse = await client.PostAsJsonAsync(
+            "/api/catalog/recordings", new { songId });
+        Assert.Equal(HttpStatusCode.Created, recordingResponse.StatusCode);
+        var recording = await recordingResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var recordingId = recording.GetProperty("id").GetGuid();
+        var blockedPublish = await client.PostAsync(
+            $"/api/catalog/recordings/{recordingId}/publish", content: null);
+        Assert.Equal(HttpStatusCode.BadRequest, blockedPublish.StatusCode);
+
+        var artistAdd = await client.PostAsJsonAsync(
+            $"/api/catalog/recordings/{recordingId}/artists", new { artistId });
+        Assert.Equal(HttpStatusCode.Created, artistAdd.StatusCode);
+        var publish = await client.PostAsync(
+            $"/api/catalog/recordings/{recordingId}/publish", content: null);
+        Assert.Equal(HttpStatusCode.OK, publish.StatusCode);
+
+        var versions = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/catalog/recordings/{recordingId}/versions");
+        Assert.Equal(1, versions.GetArrayLength());
+        Assert.True(versions[0].GetProperty("isDefault").GetBoolean());
+
+        var titleTypes = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/title-types");
+        var album = titleTypes.EnumerateArray().Single(
+            type => type.GetProperty("code").GetString() == "album");
+        var titleResponse = await client.PostAsJsonAsync(
+            "/api/catalog/titles",
+            new
+            {
+                artistId,
+                titleTypeId = album.GetProperty("id").GetGuid(),
+                name = "Paranoid",
+            });
+        var title = await titleResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var titleId = title.GetProperty("id").GetGuid();
+        await client.PostAsync($"/api/catalog/titles/{titleId}/publish", content: null);
+
+        var releaseResponse = await client.PostAsJsonAsync(
+            "/api/catalog/releases",
+            new
+            {
+                editionName = "Original UK pressing",
+                releaseDate = new { value = "1970" },
+                countryCode = "gb",
+                titleIds = new[] { titleId },
+            });
+        Assert.Equal(HttpStatusCode.Created, releaseResponse.StatusCode);
+        var release = await releaseResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var releaseId = release.GetProperty("id").GetGuid();
+        Assert.Equal("GB", release.GetProperty("countryCode").GetString());
+
+        var lp = formats.EnumerateArray().Single(
+            format => format.GetProperty("code").GetString() == "lp");
+        var mediumResponse = await client.PostAsJsonAsync(
+            $"/api/catalog/releases/{releaseId}/media",
+            new { releaseFormatId = lp.GetProperty("id").GetGuid(), position = 1 });
+        Assert.Equal(HttpStatusCode.Created, mediumResponse.StatusCode);
+        var medium = await mediumResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var mediumId = medium.GetProperty("id").GetGuid();
+
+        var trackResponse = await client.PostAsJsonAsync(
+            $"/api/catalog/release-media/{mediumId}/tracks",
+            new
+            {
+                titleId,
+                recordingVersionId = versions[0].GetProperty("id").GetGuid(),
+                position = 1,
+                artistIds = new[] { artistId },
+            });
+        Assert.Equal(HttpStatusCode.Created, trackResponse.StatusCode);
+
+        var releasePublish = await client.PostAsync(
+            $"/api/catalog/releases/{releaseId}/publish", content: null);
+        Assert.Equal(HttpStatusCode.OK, releasePublish.StatusCode);
+
+        var tracks = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/catalog/release-media/{mediumId}/tracks");
+        Assert.Equal(1, tracks.GetArrayLength());
+        Assert.Equal(1, tracks[0].GetProperty("artists").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task ReleaseWrite_InProduction_FailsClosedWithNotFound()
+    {
+        await using var factory = new CatalogApiFactory("Production");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var createResponse = await client.PostAsJsonAsync(
+            "/api/catalog/releases", new { editionName = "Original UK pressing" });
+        Assert.Equal(HttpStatusCode.NotFound, createResponse.StatusCode);
+
+        var publicFormats = await client.GetAsync("/api/catalog/release-formats");
+        Assert.Equal(HttpStatusCode.OK, publicFormats.StatusCode);
+    }
 }

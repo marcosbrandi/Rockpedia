@@ -52,6 +52,19 @@ public sealed class CatalogDbContextTests
         Assert.Equal("genre_aliases", TableName(context, typeof(GenreAlias)));
         Assert.Equal("title_genres", TableName(context, typeof(TitleGenre)));
         Assert.Equal("song_genres", TableName(context, typeof(SongGenre)));
+        Assert.Equal("recordings", TableName(context, typeof(Recording)));
+        Assert.Equal(
+            "recording_artists", TableName(context, typeof(RecordingArtist)));
+        Assert.Equal(
+            "recording_versions", TableName(context, typeof(RecordingVersion)));
+        Assert.Equal(
+            "recording_credits", TableName(context, typeof(RecordingCredit)));
+        Assert.Equal("release_formats", TableName(context, typeof(ReleaseFormat)));
+        Assert.Equal("releases", TableName(context, typeof(Release)));
+        Assert.Equal("release_titles", TableName(context, typeof(ReleaseTitle)));
+        Assert.Equal("release_media", TableName(context, typeof(ReleaseMedium)));
+        Assert.Equal("tracks", TableName(context, typeof(Track)));
+        Assert.Equal("track_artists", TableName(context, typeof(TrackArtist)));
         Assert.Null(Schema(context, typeof(Artist)));
 
         Assert.Equal("audit_events", TableName(context, typeof(AuditEvent)));
@@ -119,6 +132,17 @@ public sealed class CatalogDbContextTests
             "NOT is_deleted",
             Index(context, typeof(PersonAlias),
                 "ux_person_aliases_person_normalized_alias").GetFilter());
+        Assert.Equal(
+            "is_default AND NOT is_deleted",
+            Index(context, typeof(RecordingVersion),
+                "ux_recording_versions_default").GetFilter());
+        Assert.Equal(
+            "NOT is_deleted",
+            Index(context, typeof(Track), "ux_tracks_medium_position").GetFilter());
+        Assert.Equal(
+            "NOT is_deleted",
+            Index(context, typeof(ReleaseMedium),
+                "ux_release_media_release_position").GetFilter());
     }
 
     [Fact]
@@ -187,6 +211,18 @@ public sealed class CatalogDbContextTests
     }
 
     [Fact]
+    public void Release_format_seed_has_six_rows()
+    {
+        using var context = CreateContext();
+        var seed = Entity(context, typeof(ReleaseFormat)).GetSeedData().ToList();
+
+        Assert.Equal(6, seed.Count);
+        Assert.Contains(seed, row => (string)row["Code"]! == "lp");
+        Assert.Contains(seed, row => (string)row["Code"]! == "cassette");
+        Assert.All(seed, row => Assert.True((bool)row["IsActive"]!));
+    }
+
+    [Fact]
     public void Create_script_contains_audit_schema_and_seed()
     {
         using var context = CreateContext();
@@ -200,6 +236,7 @@ public sealed class CatalogDbContextTests
         Assert.Contains("lead vocals", script);
         Assert.Contains("INSERT INTO person_activity_types", script);
         Assert.Contains("INSERT INTO genres", script);
+        Assert.Contains("INSERT INTO release_formats", script);
         Assert.Contains("Heavy Metal", script);
         Assert.Contains("'other'", script);
     }

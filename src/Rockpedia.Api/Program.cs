@@ -90,6 +90,7 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
     app.MapCatalogRoleEndpoints();
     app.MapCatalogCreditEndpoints();
     app.MapCatalogGenreEndpoints();
+    app.MapCatalogReleaseRecordingEndpoints();
 }
 
 app.Run();

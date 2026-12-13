@@ -290,3 +290,20 @@ public sealed record AgentDefinitionVersionSummaryDto(
 public sealed record AgentDefinitionDetailDto(
     AgentDefinitionDto Definition, AgentDefinitionVersionDto Current,
     List<AgentDefinitionVersionSummaryDto> History);
+
+// Robot-button ingestion (owner design 2026-12-13).
+public sealed record IngestionRunDto(Guid Id, string AgentKey, int AgentVersion,
+    string TargetType, Guid TargetId, string TargetName, string Status,
+    string Actor, string? Error, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    DateTimeOffset? StartedAt, DateTimeOffset? CompletedAt);
+
+public sealed record IngestionRunEventDto(Guid Id, int Sequence, string Message,
+    DateTimeOffset CreatedAt);
+
+public sealed record IngestionProposalItemDto(Guid Id, string ClientRef, string Kind,
+    string Summary, System.Text.Json.JsonElement Payload, string? SourceTitle,
+    string? SourceUrl, DateOnly? SourceAccessedDate, string? Confidence,
+    Guid? DuplicateOfId, string? Conflict, string Status, Guid? PromotedEntityId);
+
+public sealed record IngestionRunDetailDto(IngestionRunDto Run,
+    List<IngestionRunEventDto> Events, List<IngestionProposalItemDto> Items);

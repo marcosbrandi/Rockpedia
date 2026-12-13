@@ -36,6 +36,9 @@
         <MudText Typo="Typo.h6">Edit person</MudText>
         <MudStack Row="true" Spacing="2">
             <MudTextField @bind-Value="_editBirthName" Label="Birth name" />
+            <IngestionDialog AgentKey="person-research" TargetType="person"
+                             TargetId="_selected.Id" TargetName="@_editBirthName"
+                             OnPromoted="LoadAsync" />
             <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RenameAsync">Save</MudButton>
             <LifecycleButtons BaseUrl="/api/catalog/persons" Id="_selected.Id"
                               Status="@_selected.Status" IsDeleted="_selected.IsDeleted"

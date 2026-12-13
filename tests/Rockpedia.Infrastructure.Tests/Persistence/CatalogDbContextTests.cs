@@ -86,6 +86,14 @@ public sealed class CatalogDbContextTests
         Assert.Equal(
             "agent_definition_versions",
             TableName(context, typeof(AgentDefinitionVersion)));
+        Assert.Equal(
+            "ingestion_runs", TableName(context, typeof(IngestionRun)));
+        Assert.Equal(
+            "ingestion_run_events",
+            TableName(context, typeof(IngestionRunEvent)));
+        Assert.Equal(
+            "ingestion_proposal_items",
+            TableName(context, typeof(IngestionProposalItem)));
     }
 
     [Fact]

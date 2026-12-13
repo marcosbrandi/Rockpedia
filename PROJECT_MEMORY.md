@@ -2669,3 +2669,82 @@ not integrated, no PR yet. No agent execution in this slice.
   history/deactivate, Production fail-closed) and the model table
   assertions run in CI; the vstest testhost still does not connect in
   this environment.
+
+## Robot-button ingestion implemented locally (2026-12-13, branch feat/ingestion-robot)
+
+Owner design 2026-12-13: robot-icon button beside the Name field, enabled
+only in edit mode after the record exists; the popup shows the agent
+research progress, every found item has a pre-checked checkbox, the
+administrator unchecks unwanted items and clicks Save or Cancel; the
+pattern repeats per screen/agent. LLM via the owner's AI-Gateway
+(OpenAI-compatible), credential outside the repo, fail closed without
+configuration. Branch-local work over master `ff7f567` (Agents tab
+merged, PR #27); not pushed, no PR yet.
+
+- Persistence: `ingestion_runs` (agent key + definition version used,
+  target type/id/name, status pending/running/completed/failed/
+  promoted/cancelled, actor, error, timestamps), `ingestion_run_events`
+  (ordered progress log) and `ingestion_proposal_items` (kind
+  artist_details/person/title/song/line_up/line_up_member/credit/
+  evidence, summary, validated JSONB payload, source title/URL/accessed
+  date, confidence, duplicate-of id, conflict, status
+  pending/promoted/rejected, promoted entity id). Migration
+  `20261213144100_IngestionRuns` via dotnet-ef; snapshot hand-kept in the
+  existing manual style (+241 lines), `has-pending-model-changes`: no
+  pending changes.
+- Execution: background queue/worker in the Api host (one run at a time,
+  like the RockCatalog POC); the recorded agent definition version
+  Markdown is the system prompt plus a mandatory machine output
+  contract. Read-only tools only — `catalog_search` (dedupe/link) and
+  `fetch_url` (http/https only, DNS SSRF guard against
+  private/loopback/link-local, redirects revalidated, 15s timeout,
+  512 KB cap, HTML reduced to text); there is no write tool and the
+  agent never writes the catalog. No external search provider is
+  configured, so research reads sources the agent names via fetch_url.
+  Structured output is validated server-side (known kinds, required
+  payload fields, Q6 partial dates, every item needs a source with an
+  http/https URL, max 200 items); invalid output fails the run with the
+  reason. Exact normalized-name matches are marked duplicate-of.
+  Progress events are persisted for popup polling. Cancel during
+  research discards the proposal.
+- API: `POST /api/catalog/ingestion/runs` (202, enqueues),
+  `GET /api/catalog/ingestion/runs/{id}` (run + events + items),
+  `POST .../promote` (selected item ids), `POST .../cancel`.
+  Development-only Admin, 404 elsewhere; without
+  `Ingestion:LlmBaseUrl`/`Ingestion:LlmApiKey`/`Ingestion:LlmModel`
+  the start endpoint answers 503 naming the keys. Configuration comes
+  from user secrets/environment (e.g. `Ingestion__LlmApiKey`); no
+  credential in the repo.
+- Promotion (Save): one transaction, one Q9 audit entry linking run,
+  agent version, promoted items and source URLs. Dependency order
+  details → person → line-up → title → song → member → credit →
+  evidence; checked items only, unchecked become rejected. New records
+  are Draft; descriptive-fields items update the existing target with
+  non-null fields only (never blanking data) for artist/person/title/
+  song targets. Duplicates are linked, never recreated; retrying Save
+  with already-promoted items is idempotent. Member/credit promotion
+  creates or reuses the Source by URL and writes Evidence for the fact;
+  explicit evidence items must reference a selected member/credit item.
+  Roles and title types must already exist (clear validation error
+  otherwise). Promotion writes through the domain factories in the same
+  unit of work rather than invoking each CRUD handler, so the whole
+  Save stays atomic.
+- UI: `IngestionDialog` component parameterized by agent/target, wired
+  beside Name in the Artist, Person, Title and Song editors (all four
+  agents run; promotion mapping covers the generic item kinds above).
+  Robot button disabled with an explanatory tooltip unless admin mode
+  is on and the record exists; popup polls progress every 1.5s, groups
+  items by kind with pre-checked checkboxes, source links, confidence,
+  duplicate/conflict warnings, Save/Cancel. All English.
+- Validation: full solution builds locally with the .NET 11 SDK
+  (0 errors); console harness over EF InMemory with a fake LLM passed
+  13/13 (start, tool call, completion, items, no catalog write before
+  Save, selective promotion, Draft person, line-up/member/role,
+  Source/Evidence, rejected title not created, details updated, audit,
+  idempotent retry). New application tests (validator, fail-closed
+  config, tool-call execution + duplicate marking, invalid proposal,
+  selective promotion/idempotency, cancel), API tests (503
+  unconfigured in Development, 404 in Production) and model table
+  assertions run in CI; the vstest testhost still does not connect in
+  this environment. Real AI-Gateway execution and popup runtime are
+  not yet exercised — they need the owner's gateway configuration.

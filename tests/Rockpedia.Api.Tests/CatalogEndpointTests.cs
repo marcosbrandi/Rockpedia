@@ -1116,4 +1116,52 @@ public sealed class CatalogEndpointTests
             });
         Assert.Equal(HttpStatusCode.NotFound, save.StatusCode);
     }
+
+    [Fact]
+    public async Task Ingestion_UnconfiguredLlm_DevelopmentReturns503()
+    {
+        Environment.SetEnvironmentVariable("Ingestion__LlmBaseUrl", null);
+        Environment.SetEnvironmentVariable("Ingestion__LlmApiKey", null);
+        Environment.SetEnvironmentVariable("Ingestion__LlmModel", null);
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var response = await client.PostAsJsonAsync(
+            "/api/catalog/ingestion/runs",
+            new
+            {
+                agentKey = "artist-research",
+                targetType = "artist",
+                targetId = Guid.CreateVersion7(),
+                targetName = "Rush",
+            });
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Contains(
+            "Ingestion:LlmBaseUrl", problem.GetProperty("detail").GetString());
+    }
+
+    [Fact]
+    public async Task Ingestion_InProduction_FailClosedWithNotFound()
+    {
+        await using var factory = new CatalogApiFactory("Production");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+        var runId = Guid.CreateVersion7();
+
+        var start = await client.PostAsJsonAsync(
+            "/api/catalog/ingestion/runs",
+            new
+            {
+                agentKey = "artist-research",
+                targetType = "artist",
+                targetId = Guid.CreateVersion7(),
+                targetName = "Rush",
+            });
+        Assert.Equal(HttpStatusCode.NotFound, start.StatusCode);
+
+        var get = await client.GetAsync($"/api/catalog/ingestion/runs/{runId}");
+        Assert.Equal(HttpStatusCode.NotFound, get.StatusCode);
+    }
 }

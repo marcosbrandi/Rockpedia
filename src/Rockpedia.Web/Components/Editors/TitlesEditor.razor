@@ -43,6 +43,9 @@
         <MudText Typo="Typo.h6">Edit title</MudText>
         <MudStack Row="true" Spacing="2">
             <MudTextField @bind-Value="_editName" Label="Name" />
+            <IngestionDialog AgentKey="title-research" TargetType="title"
+                             TargetId="_selected.Id" TargetName="@_editName"
+                             OnPromoted="LoadAsync" />
             <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RenameAsync">Save</MudButton>
             <MudSelect T="Guid?" @bind-Value="_editTitleTypeId" Label="Title type" Style="min-width:200px">
                 @foreach (var type in _titleTypes)

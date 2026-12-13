@@ -1,4 +1,6 @@
 @inherits LayoutComponentBase
+@inject CatalogPermissions Permissions
+@implements IDisposable
 
 <MudThemeProvider Theme="_theme" />
 <MudPopoverProvider />
@@ -16,6 +18,12 @@
             </MudStack>
         </MudLink>
         <MudSpacer />
+        @if (Permissions.IsDevelopment)
+        {
+            <MudSwitch T="bool" Value="Permissions.AdminMode"
+                       ValueChanged="Permissions.SetAdminMode"
+                       Color="Color.Warning" Label="Admin mode" />
+        }
         <MudText Typo="Typo.body2">The rock encyclopedia</MudText>
     </MudAppBar>
     <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
@@ -27,8 +35,12 @@
             <MudNavLink Href="/persons" Icon="@Icons.Material.Filled.Person">People</MudNavLink>
             <MudNavLink Href="/genres" Icon="@Icons.Material.Filled.Category">Genres</MudNavLink>
             <MudNavLink Href="/releases" Icon="@Icons.Material.Filled.LibraryMusic">Releases</MudNavLink>
+            <MudNavLink Href="/recordings" Icon="@Icons.Material.Filled.Mic">Recordings</MudNavLink>
             <MudDivider Class="my-2" />
-            <MudNavLink Href="/admin" Icon="@Icons.Material.Filled.AdminPanelSettings">Administration (Development)</MudNavLink>
+            <MudNavLink Href="/roles" Icon="@Icons.Material.Filled.Badge">Roles</MudNavLink>
+            <MudNavLink Href="/title-types" Icon="@Icons.Material.Filled.Style">Title types</MudNavLink>
+            <MudNavLink Href="/release-formats" Icon="@Icons.Material.Filled.DiscFull">Release formats</MudNavLink>
+            <MudNavLink Href="/activity-types" Icon="@Icons.Material.Filled.Timeline">Activity types</MudNavLink>
         </MudNavMenu>
     </MudDrawer>
     <MudMainContent>
@@ -40,6 +52,12 @@
 
 @code {
     private bool _drawerOpen = true;
+
+    protected override void OnInitialized() => Permissions.Changed += Refresh;
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Permissions.Changed -= Refresh;
 
     private readonly MudTheme _theme = new()
     {

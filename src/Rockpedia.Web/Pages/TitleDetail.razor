@@ -44,6 +44,10 @@ else
     </MudSimpleTable>
 }
 
+<AdminModeSection Title="this title, tracklist, credits and genres">
+    <TitlesEditor />
+</AdminModeSection>
+
 @code {
     [Parameter] public Guid Id { get; set; }
     private TitleDto? _title;

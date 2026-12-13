@@ -1,0 +1,34 @@
+@page "/title-types"
+@inject CatalogApiClient Api
+
+<PageTitle>Title types - Rockpedia</PageTitle>
+<MudText Typo="Typo.h4" GutterBottom="true">Title types</MudText>
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+else if (_items is null) { <MudProgressCircular Indeterminate="true" /> }
+else
+{
+    <MudSimpleTable Hover="true">
+        <thead><tr><th>Code</th><th>Name</th><th>Active</th></tr></thead>
+        <tbody>
+        @foreach (var item in _items)
+        {
+            <tr><td>@item.Code</td><td>@item.Name</td><td>@item.IsActive</td></tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+}
+
+<AdminModeSection Title="title types">
+    <TitleTypesEditor />
+</AdminModeSection>
+
+@code {
+    private List<TitleTypeDto>? _items;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _items = await Api.GetListAsync<TitleTypeDto>("/api/catalog/title-types"); }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

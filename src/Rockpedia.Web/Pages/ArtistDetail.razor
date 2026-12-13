@@ -45,6 +45,10 @@ else
     </MudSimpleTable>
 }
 
+<AdminModeSection Title="this artist, line-ups and members">
+    <ArtistsEditor />
+</AdminModeSection>
+
 @code {
     [Parameter] public Guid Id { get; set; }
     private ArtistDto? _artist;

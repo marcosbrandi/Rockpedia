@@ -1,0 +1,24 @@
+@inject CatalogPermissions Permissions
+@implements IDisposable
+
+@if (Permissions.CanEditCatalog)
+{
+    <MudDivider Class="my-6" />
+    <MudText Typo="Typo.h5" GutterBottom="true">Edit — @Title</MudText>
+    <MudAlert Severity="Severity.Warning" Class="mb-4" Dense="true">
+        Admin mode (Development only). Lists show published records; a record
+        you create appears in the editor panel so you can publish it.
+    </MudAlert>
+    @ChildContent
+}
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    protected override void OnInitialized() => Permissions.Changed += Refresh;
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Permissions.Changed -= Refresh;
+}

@@ -44,6 +44,10 @@ else
     </MudStack>
 }
 
+<AdminModeSection Title="this person, link, aliases, activity and default roles">
+    <PersonsEditor />
+</AdminModeSection>
+
 @code {
     [Parameter] public Guid Id { get; set; }
     private PersonDto? _person;

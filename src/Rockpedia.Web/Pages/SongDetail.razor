@@ -43,6 +43,10 @@ else
     </MudSimpleTable>
 }
 
+<AdminModeSection Title="this song, credits and genres">
+    <SongsEditor />
+</AdminModeSection>
+
 @code {
     [Parameter] public Guid Id { get; set; }
     private SongDto? _song;

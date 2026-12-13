@@ -50,6 +50,10 @@ else
     </MudSimpleTable>
 }
 
+<AdminModeSection Title="this recording, artists, versions and credits">
+    <RecordingsEditor />
+</AdminModeSection>
+
 @code {
     [Parameter] public Guid Id { get; set; }
     private RecordingDto? _recording;

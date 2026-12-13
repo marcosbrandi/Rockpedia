@@ -38,6 +38,10 @@ else
     <MudText Typo="Typo.caption">@_total published titles</MudText>
 }
 
+<AdminModeSection Title="titles">
+    <TitlesEditor />
+</AdminModeSection>
+
 @code {
     private string _term = "";
     private List<GenreDto> _genres = [];

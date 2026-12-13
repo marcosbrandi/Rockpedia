@@ -26,6 +26,10 @@ else
     <MudText Typo="Typo.caption">@_total published people</MudText>
 }
 
+<AdminModeSection Title="people">
+    <PersonsEditor />
+</AdminModeSection>
+
 @code {
     private string _term = "";
     private List<PersonDto>? _items;

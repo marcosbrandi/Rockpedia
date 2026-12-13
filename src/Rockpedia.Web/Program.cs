@@ -20,5 +20,6 @@ builder.Services.AddScoped(_ => new HttpClient
 builder.Services.AddMudServices();
 builder.Services.AddScoped<CatalogApiClient>();
 builder.Services.AddScoped<AdminActions>();
+builder.Services.AddScoped<CatalogPermissions>();
 
 await builder.Build().RunAsync();

@@ -2174,3 +2174,23 @@ UI (Auth-Gateway final phase), localization, dashboard aggregation
 read models, rating/collection. Branch-local until CI is green on
 the exact head and the owner approves merge. No identity/OIDC
 contract is affected.
+
+### Owner correction — one interface, edit visibility only (2026-12-12)
+
+Before merge, the owner corrected the UI shape: Admin, regular user
+and Visitor use the SAME pages, routes and endpoints; the only
+difference is what is editable/shown — edit buttons and CRUD
+visibility. There is no separate `/admin` area. The branch was
+refactored accordingly before merge: the former admin pages became
+editor components (`Components/Editors/*Editor.razor`) embedded in
+the corresponding public list/detail pages inside an
+`AdminModeSection`; administered catalogs gained regular read pages
+(`/roles`, `/title-types`, `/release-formats`, `/activity-types`,
+plus `/recordings`) shown in navigation for everyone, with CRUD only
+in admin mode. Until Auth-Gateway authentication, admin mode is a
+toggle in the app bar visible only in the Development environment,
+backed by the single `CatalogPermissions` service
+(`CanEditCatalog`); the future role check replaces the toggle there
+without page changes. With admin mode off, no edit buttons render
+anywhere. All functionality from the `/admin` version is preserved;
+no API change.

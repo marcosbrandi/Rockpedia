@@ -2615,3 +2615,57 @@ PR yet.
   access rows with statistics/masking/reveal, Production fail-closed)
   and the model table assertion run in CI; the vstest testhost still
   does not connect in this environment.
+
+## Agents tab implemented locally (2026-12-13, branch feat/agents-tab, not pushed)
+
+Owner design 2026-12-13: an Agents tab for administrators listing the
+ingestion agents and opening each Markdown definition for editing, so
+criteria/definitions can be refined before the robot-button execution
+slice. Branch-local work on `feat/agents-tab` over master `3c579e9`;
+not integrated, no PR yet. No agent execution in this slice.
+
+- Seed definitions in `docs/ingestion/agents/*.md`, adapted from the
+  RockCatalog POC criteria (official member + officially released
+  studio recording, evidence with source/access date, conflicts
+  reported, never invent, research is not approval):
+  `artist-research`, `person-research`, `title-research`,
+  `song-research`, each with explicit criteria and a structured-output
+  contract. The files are embedded into the Application assembly as
+  the version-1 origin.
+- Persistence: `agent_definitions` (unique key slug, name, target
+  artist/person/title/song, is_active, current_version) and immutable
+  `agent_definition_versions` (version number unique per definition,
+  Markdown content, SHA-256 content hash, created by/at, optional
+  change note); migration `20261213130801_AgentDefinitions` generated
+  with dotnet-ef, snapshot hand-kept in the existing manual style
+  (+138 lines), `has-pending-model-changes`: no pending changes.
+  Seeding is idempotent at first Admin access: missing definitions are
+  created at version 1 from the embedded files; refined definitions
+  are never overwritten. The database copy is the editable one;
+  syncing refinements back to the repo is a final-phase decision.
+- Use cases Admin-only: list, detail (current Markdown + history
+  summaries), single-version read, save new version with optimistic
+  concurrency on the expected version (stale editor conflicts,
+  unchanged Markdown is rejected), activate/deactivate. Q9 audit on
+  save/activate/deactivate with content length/hash only, never the
+  Markdown body. Executions will record the definition version used.
+- API: `/api/catalog/agents` (list, detail, version, PUT save,
+  activate/deactivate), Development-only with the development Admin
+  actor, 404 elsewhere (fail closed), handlers also enforce Admin.
+- UI: `/agents` in the navigation for everyone — visitors see an
+  explanation and no data; content renders only in admin mode
+  (Development), same pages/routes rule. List shows name/key/target/
+  version/status; opening an agent shows the Markdown editor with a
+  safe rendered preview (HTML-encoded first, small construct set, no
+  raw HTML injection), change note, save-as-next-version, discard,
+  activate/deactivate, and version history with read-only view of old
+  versions and load-into-editor restore. All English.
+- Validation: full solution builds locally with the .NET 11 SDK
+  (0 errors, including Web and the four test projects); a console
+  harness over EF InMemory passed 10/10 (seed + idempotence, detail,
+  visitor forbidden, save v2, stale conflict, unchanged rejected,
+  v1 preserved, deactivate, audit hash-only). New application tests
+  (fake store), API tests (Development list/open/save/conflict/
+  history/deactivate, Production fail-closed) and the model table
+  assertions run in CI; the vstest testhost still does not connect in
+  this environment.

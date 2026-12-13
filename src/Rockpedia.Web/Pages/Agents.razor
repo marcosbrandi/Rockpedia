@@ -1,0 +1,316 @@
+@page "/agents"
+@inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
+@inject ISnackbar Snackbar
+
+<PageTitle>Agents - Rockpedia</PageTitle>
+<MudText Typo="Typo.h4" GutterBottom="true">Agents</MudText>
+
+@if (!Permissions.CanEditCatalog)
+{
+    <MudAlert Severity="Severity.Info">
+        Ingestion agents research catalog data and prepare proposals for
+        administrator review; they never write to the catalog directly.
+        Their definitions and criteria are Admin-only: turn on admin mode
+        (Development) to list the agents and refine their Markdown
+        definitions. Visitors and regular users see this explanation and
+        no agent data.
+    </MudAlert>
+}
+else
+{
+    <MudText Typo="Typo.body2" Class="mb-4">
+        Each agent definition is Markdown: criteria plus prompt. Saving a
+        refinement creates a new version; history is kept and executions
+        record the version they used.
+    </MudText>
+
+    @if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+    else if (_agents is null) { <MudProgressCircular Indeterminate="true" /> }
+    else
+    {
+        <MudSimpleTable Dense="true" Hover="true" Class="mb-4">
+            <thead>
+            <tr>
+                <th>Agent</th><th>Key</th><th>Target</th><th>Version</th>
+                <th>Status</th><th></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var agent in _agents)
+            {
+                <tr>
+                    <td>@agent.Name</td>
+                    <td><code>@agent.Key</code></td>
+                    <td>@agent.Target</td>
+                    <td>v@agent.CurrentVersion</td>
+                    <td>@(agent.IsActive ? "active" : "inactive")</td>
+                    <td>
+                        <MudButton Size="Size.Small"
+                                   OnClick="() => OpenAsync(agent.Key)">
+                            @(_detail?.Definition.Key == agent.Key ? "Close" : "Open")
+                        </MudButton>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+
+        @if (_detail is not null)
+        {
+            <MudPaper Class="pa-4 mb-4" Elevation="1">
+                <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="2"
+                          AlignItems="AlignItems.Center">
+                    <MudText Typo="Typo.h6">
+                        @_detail.Definition.Name
+                        <span>v@_detail.Current.VersionNumber</span>
+                    </MudText>
+                    <MudChip T="string" Size="Size.Small">
+                        @(_detail.Definition.IsActive ? "active" : "inactive")
+                    </MudChip>
+                    <MudText Typo="Typo.caption">
+                        hash <code>@ShortHash(_detail.Current.ContentHash)</code>
+                        · saved by @_detail.Current.CreatedBy
+                        · @_detail.Current.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC
+                    </MudText>
+                    <MudSpacer />
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined"
+                               OnClick="ToggleActiveAsync">
+                        @(_detail.Definition.IsActive ? "Deactivate" : "Activate")
+                    </MudButton>
+                </MudStack>
+
+                @if (_viewingVersion is not null)
+                {
+                    <MudAlert Severity="Severity.Warning" Dense="true" Class="my-3">
+                        Viewing version @_viewingVersion.VersionNumber
+                        (read-only). The editor below still holds version
+                        @_detail.Current.VersionNumber.
+                        <MudButton Size="Size.Small"
+                                   OnClick="() => _viewingVersion = null">
+                            Back to current
+                        </MudButton>
+                        <MudButton Size="Size.Small"
+                                   OnClick="RestoreViewedVersion">
+                            Load into editor
+                        </MudButton>
+                    </MudAlert>
+                    <MarkdownPreview Markdown="@_viewingVersion.MarkdownContent" />
+                }
+                else
+                {
+                    <MudGrid Class="mt-2">
+                        <MudItem xs="12" md="6">
+                            <MudText Typo="Typo.subtitle2">Markdown</MudText>
+                            <MudTextField T="string" @bind-Value="_markdown"
+                                          Lines="28" Variant="Variant.Outlined"
+                                          Style="font-family:monospace" />
+                        </MudItem>
+                        <MudItem xs="12" md="6">
+                            <MudText Typo="Typo.subtitle2">Preview</MudText>
+                            <MudPaper Class="pa-3" Elevation="0" Outlined="true"
+                                      Style="max-height:560px;overflow:auto">
+                                <MarkdownPreview Markdown="@_markdown" />
+                            </MudPaper>
+                        </MudItem>
+                    </MudGrid>
+                    <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="2" Class="mt-3">
+                        <MudTextField T="string" @bind-Value="_changeNote"
+                                      Label="Change note (optional)"
+                                      Style="min-width:320px" />
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                                   Disabled="@(!IsDirty || _saving)"
+                                   OnClick="SaveAsync">
+                            Save as version @(_detail.Current.VersionNumber + 1)
+                        </MudButton>
+                        <MudButton Variant="Variant.Outlined"
+                                   Disabled="@(!IsDirty || _saving)"
+                                   OnClick="ResetEditor">
+                            Discard changes
+                        </MudButton>
+                    </MudStack>
+                }
+
+                <MudText Typo="Typo.subtitle2" Class="mt-5 mb-2">
+                    Version history
+                </MudText>
+                <MudSimpleTable Dense="true" Hover="true">
+                    <thead>
+                    <tr>
+                        <th>Version</th><th>Saved (UTC)</th><th>By</th>
+                        <th>Change note</th><th>Hash</th><th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var version in _detail.History)
+                    {
+                        <tr>
+                            <td>v@version.VersionNumber</td>
+                            <td>@version.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@version.CreatedBy</td>
+                            <td>@(version.ChangeNote ?? "—")</td>
+                            <td><code>@ShortHash(version.ContentHash)</code></td>
+                            <td>
+                                @if (version.VersionNumber != _detail.Current.VersionNumber)
+                                {
+                                    <MudButton Size="Size.Small"
+                                               OnClick="() => ViewVersionAsync(version.VersionNumber)">
+                                        View
+                                    </MudButton>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </MudSimpleTable>
+            </MudPaper>
+        }
+    }
+}
+
+@code {
+    private List<AgentDefinitionDto>? _agents;
+    private AgentDefinitionDetailDto? _detail;
+    private AgentDefinitionVersionDto? _viewingVersion;
+    private string _markdown = "";
+    private string _changeNote = "";
+    private string? _error;
+    private bool _saving;
+
+    private bool IsDirty =>
+        _detail is not null &&
+        !string.Equals(
+            _markdown.Trim(), _detail.Current.MarkdownContent.Trim(),
+            StringComparison.Ordinal);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Permissions.CanEditCatalog)
+        {
+            return;
+        }
+
+        await LoadAgentsAsync();
+    }
+
+    private async Task LoadAgentsAsync()
+    {
+        try
+        {
+            _error = null;
+            _agents = await Api.GetListAsync<AgentDefinitionDto>(
+                "/api/catalog/agents", includeUnpublished: false);
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task OpenAsync(string key)
+    {
+        if (_detail?.Definition.Key == key)
+        {
+            _detail = null;
+            _viewingVersion = null;
+            return;
+        }
+
+        try
+        {
+            _error = null;
+            _detail = await Api.GetAsync<AgentDefinitionDetailDto>(
+                $"/api/catalog/agents/{key}", includeUnpublished: false);
+            ResetEditor();
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private void ResetEditor()
+    {
+        _markdown = _detail?.Current.MarkdownContent ?? "";
+        _changeNote = "";
+        _viewingVersion = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_detail is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _saving = true;
+            _error = null;
+            _detail = await Api.PutAsync<AgentDefinitionDetailDto>(
+                $"/api/catalog/agents/{_detail.Definition.Key}",
+                new
+                {
+                    expectedVersion = _detail.Current.VersionNumber,
+                    markdownContent = _markdown,
+                    changeNote = string.IsNullOrWhiteSpace(_changeNote)
+                        ? null
+                        : _changeNote.Trim(),
+                });
+            ResetEditor();
+            await LoadAgentsAsync();
+            Snackbar.Add(
+                $"Saved as version {_detail!.Current.VersionNumber}.",
+                Severity.Success);
+        }
+        catch (Exception ex) { _error = ex.Message; }
+        finally { _saving = false; }
+    }
+
+    private async Task ToggleActiveAsync()
+    {
+        if (_detail is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _error = null;
+            var action = _detail.Definition.IsActive ? "deactivate" : "activate";
+            await Api.PostAsync<AgentDefinitionDto>(
+                $"/api/catalog/agents/{_detail.Definition.Key}/{action}");
+            await LoadAgentsAsync();
+            var key = _detail.Definition.Key;
+            _detail = null;
+            await OpenAsync(key);
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task ViewVersionAsync(int versionNumber)
+    {
+        if (_detail is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _error = null;
+            _viewingVersion = await Api.GetAsync<AgentDefinitionVersionDto>(
+                $"/api/catalog/agents/{_detail.Definition.Key}/versions/{versionNumber}",
+                includeUnpublished: false);
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private void RestoreViewedVersion()
+    {
+        if (_viewingVersion is null)
+        {
+            return;
+        }
+
+        _markdown = _viewingVersion.MarkdownContent;
+        _changeNote = $"Restored from version {_viewingVersion.VersionNumber}.";
+        _viewingVersion = null;
+    }
+
+    private static string ShortHash(string? hash) =>
+        hash is null ? "—" : hash.Length <= 12 ? hash : hash[..12] + "…";
+}

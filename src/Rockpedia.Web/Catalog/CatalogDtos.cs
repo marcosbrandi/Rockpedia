@@ -274,3 +274,19 @@ public sealed record AccessStatisticsDto(
     int ErrorRequests, int ServerErrorRequests, double ErrorRatePercent,
     double AverageDurationMilliseconds, List<AccessDayDto> ByDay,
     List<AccessPathDto> TopPaths, List<AccessStatusDto> ByStatus);
+
+public sealed record AgentDefinitionDto(
+    Guid Id, string Key, string Name, string Target, bool IsActive,
+    int CurrentVersion, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+
+public sealed record AgentDefinitionVersionDto(
+    Guid Id, int VersionNumber, string MarkdownContent, string ContentHash,
+    string CreatedBy, string? ChangeNote, DateTimeOffset CreatedAt);
+
+public sealed record AgentDefinitionVersionSummaryDto(
+    Guid Id, int VersionNumber, string ContentHash, int ContentLength,
+    string CreatedBy, string? ChangeNote, DateTimeOffset CreatedAt);
+
+public sealed record AgentDefinitionDetailDto(
+    AgentDefinitionDto Definition, AgentDefinitionVersionDto Current,
+    List<AgentDefinitionVersionSummaryDto> History);

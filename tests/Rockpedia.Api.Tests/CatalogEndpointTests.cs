@@ -1027,4 +1027,93 @@ public sealed class CatalogEndpointTests
             content: null);
         Assert.Equal(HttpStatusCode.NotFound, reveal.StatusCode);
     }
+
+    [Fact]
+    public async Task Agents_DevelopmentFlow_ListOpenSaveVersionAndDeactivate()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var agents = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/agents");
+        Assert.Equal(4, agents.GetArrayLength());
+        Assert.Contains(agents.EnumerateArray(), agent =>
+            agent.GetProperty("key").GetString() == "artist-research" &&
+            agent.GetProperty("currentVersion").GetInt32() == 1);
+
+        var detail = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/agents/artist-research");
+        var markdown = detail.GetProperty("current")
+            .GetProperty("markdownContent").GetString();
+        Assert.Contains("official member", markdown);
+
+        var refined = markdown + "\n\n## Refinement\n\nPrefer liner notes.\n";
+        var save = await client.PutAsJsonAsync(
+            "/api/catalog/agents/artist-research",
+            new
+            {
+                expectedVersion = 1,
+                markdownContent = refined,
+                changeNote = "Prefer liner notes.",
+            });
+        Assert.Equal(HttpStatusCode.OK, save.StatusCode);
+        var saved = await save.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(2, saved.GetProperty("current")
+            .GetProperty("versionNumber").GetInt32());
+        Assert.Equal(2, saved.GetProperty("history").GetArrayLength());
+
+        // Stale editor conflicts instead of overwriting the refinement.
+        var stale = await client.PutAsJsonAsync(
+            "/api/catalog/agents/artist-research",
+            new
+            {
+                expectedVersion = 1,
+                markdownContent = refined + "More.\n",
+                changeNote = (string?)null,
+            });
+        Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+
+        var versionOne = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/agents/artist-research/versions/1");
+        Assert.DoesNotContain(
+            "Prefer liner notes",
+            versionOne.GetProperty("markdownContent").GetString());
+
+        var deactivate = await client.PostAsync(
+            "/api/catalog/agents/artist-research/deactivate", content: null);
+        Assert.Equal(HttpStatusCode.OK, deactivate.StatusCode);
+        var deactivated = await deactivate.Content
+            .ReadFromJsonAsync<JsonElement>();
+        Assert.False(deactivated.GetProperty("isActive").GetBoolean());
+    }
+
+    [Fact]
+    public async Task Agents_InProduction_FailClosedWithNotFound()
+    {
+        await using var factory = new CatalogApiFactory("Production");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        foreach (var url in new[]
+        {
+            "/api/catalog/agents",
+            "/api/catalog/agents/artist-research",
+            "/api/catalog/agents/artist-research/versions/1",
+        })
+        {
+            var response = await client.GetAsync(url);
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        var save = await client.PutAsJsonAsync(
+            "/api/catalog/agents/artist-research",
+            new
+            {
+                expectedVersion = 1,
+                markdownContent = "# Refined",
+                changeNote = (string?)null,
+            });
+        Assert.Equal(HttpStatusCode.NotFound, save.StatusCode);
+    }
 }

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using Rockpedia.Domain.Auditing;
 using Rockpedia.Domain.Catalog;
 using Rockpedia.Domain.Community;
+using Rockpedia.Domain.Ingestion;
 using Rockpedia.Infrastructure.Persistence;
 
 namespace Rockpedia.Infrastructure.Tests.Persistence;
@@ -80,6 +81,11 @@ public sealed class CatalogDbContextTests
         Assert.Equal("audit", Schema(context, typeof(AuditEvent)));
         Assert.Equal("access_logs", TableName(context, typeof(AccessLogEntry)));
         Assert.Equal("audit", Schema(context, typeof(AccessLogEntry)));
+        Assert.Equal(
+            "agent_definitions", TableName(context, typeof(AgentDefinition)));
+        Assert.Equal(
+            "agent_definition_versions",
+            TableName(context, typeof(AgentDefinitionVersion)));
     }
 
     [Fact]

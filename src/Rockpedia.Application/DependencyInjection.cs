@@ -4,6 +4,7 @@ using Rockpedia.Application.Credits;
 using Rockpedia.Application.Genres;
 using Rockpedia.Application.LineUps;
 using Rockpedia.Application.Persons;
+using Rockpedia.Application.Releases;
 using Rockpedia.Application.Roles;
 using Rockpedia.Application.Songs;
 using Rockpedia.Application.Titles;
@@ -42,6 +43,10 @@ public static class DependencyInjection
         services.AddScoped<AliasQueryHandlers>();
         services.AddScoped<GenreCommandHandlers>();
         services.AddScoped<GenreQueryHandlers>();
+        services.AddScoped<RecordingCommandHandlers>();
+        services.AddScoped<RecordingQueryHandlers>();
+        services.AddScoped<ReleaseCommandHandlers>();
+        services.AddScoped<ReleaseQueryHandlers>();
         return services;
     }
 }

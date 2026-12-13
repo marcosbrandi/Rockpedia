@@ -2075,3 +2075,61 @@ Artist-level genre derivation endpoints, RecordingGenre, rating/
 collection, real authentication, merge. Branch-local until CI is
 green on the exact head and the owner approves merge. No
 identity/OIDC contract is affected.
+
+## Release/Recording slice implemented on branch — 2026-12-12
+
+Owner answers for this slice (2026-12-12): `RecordingCredit` is
+included now that Recording exists; Release carries only an optional
+edition name, an optional Q6 partial release date and an optional ISO
+country code, with label, catalog number and barcode deferred to the
+descriptive-fields step. Implemented on `feat/release-recording`
+(branch-local, not integrated): Recording (one Song, optional display
+name, lifecycle), RecordingArtist and TrackArtist joins (Q11),
+RecordingVersion with exactly one default (P1-B), RecordingCredit in
+the `recording_credit` role context, Release (multi-Title, no required
+Artist), ReleaseTitle, ReleaseFormat administered catalog seeded with
+the formats named in the documents (LP, CD, cassette/K7, SP) plus
+digital and other (6 rows, fixed UUIDv7 ids), ReleaseMedium (ordered,
+exactly one format, optional identifier) and Track (position unique
+within its medium, source Title plus specific RecordingVersion, bonus
+tracks as Track-only rows per Q5). Persistence: tables `recordings`,
+`recording_artists`, `recording_versions`, `recording_credits`,
+`release_formats`, `releases`, `release_titles`, `release_media`,
+`tracks`, `track_artists`; partial unique indexes, RESTRICT foreign
+keys, composite foreign keys so a Track's Title belongs to the Release
+owning its medium (P1-A, redundant `tracks.release_id`), xmin
+concurrency, migration `20261213000000_ReleaseRecording`. Application
+use cases (Admin-only writes, public reads Published-only with
+unpublished related records omitted, typed results, Q9 audit) and Api
+endpoints under `/api/catalog/recordings` (+ artists, versions,
+credits), `/api/catalog/songs/{id}/recordings`,
+`/api/catalog/recording-versions`, `/api/catalog/recording-credits`,
+`/api/catalog/release-formats`, `/api/catalog/releases` (+ titles,
+media), `/api/catalog/release-media` (+ tracks) and
+`/api/catalog/tracks` (+ artists); writes Development-only, failing
+closed with 404 elsewhere. All code in English; no legacy code
+carried over.
+
+Implementation choices where the decided documents leave the shape
+open (not owner decisions): pure association rows
+(`recording_artists`, `release_titles`, `track_artists`) follow P1-A
+literally — no `is_deleted`, hard-deleted on removal, audit preserves
+history — unlike the soft-deleted association rows of earlier slices;
+creating a Recording creates its default `Original` version in the
+same transaction; the default version cannot be soft-deleted (set
+another default first, which swaps atomically); version kinds are
+`original`, `mix`, `edit`, `remaster`, `other`; Recording publication
+and republication require at least one Artist, and the last Artist of
+a Published Recording cannot be removed; Release publication and
+republication require at least one Title and at least one Artist on
+every live Track, zero Titles/media remain allowed in Draft, and the
+last Artist of a Track in a Published Release cannot be removed;
+removing a ReleaseTitle is blocked while Tracks reference that Title;
+public tracklists omit tracks whose Title or Recording is
+unpublished; Release search matches the edition name only.
+
+Outside: label/catalog number/barcode and other descriptive fields,
+Source/Evidence, ReleaseCredit/TrackCredit (not approved), rating/
+collection, UI, real authentication, merge. Branch-local until CI is
+green on the exact head and the owner approves merge. No
+identity/OIDC contract is affected.

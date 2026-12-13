@@ -3559,6 +3559,719 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.Recording", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<System.Guid>("SongId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("song_id");
+                    b.Property<string>("DisplayName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("display_name");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<System.DateTimeOffset?>("FirstPublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_published_at_utc");
+                    b.Property<System.DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("SongId")
+                        .HasDatabaseName("ix_recordings_song_id");
+                    b.ToTable("recordings", t =>
+                        {
+                            t.HasCheckConstraint("ck_recordings_status", "status IN ('draft', 'published', 'archived')");
+                            t.HasCheckConstraint("ck_recordings_display_name_length", "display_name IS NULL OR char_length(display_name) <= 200");
+                        });
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.Recording", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Song", null)
+                        .WithMany()
+                        .HasForeignKey("SongId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.RecordingArtist", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<System.Guid>("ArtistId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("artist_id");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<int?>("DisplayPosition")
+                        .HasColumnType("integer")
+                        .HasColumnName("display_position");
+                    b.Property<System.Guid>("RecordingId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("recording_id");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("RecordingId", "ArtistId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_recording_artists_recording_artist");
+                    b.HasIndex("ArtistId")
+                        .HasDatabaseName("ix_recording_artists_artist_id");
+                    b.ToTable("recording_artists", t =>
+                        {
+                            t.HasCheckConstraint("ck_recording_artists_display_position", "display_position IS NULL OR display_position > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.RecordingArtist", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Recording", null)
+                        .WithMany()
+                        .HasForeignKey("RecordingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.RecordingArtist", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Artist", null)
+                        .WithMany()
+                        .HasForeignKey("ArtistId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.RecordingVersion", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_default");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+                    b.Property<System.Guid>("RecordingId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("recording_id");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("RecordingId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_recording_versions_default")
+                        .HasFilter("is_default AND NOT is_deleted");
+                    b.HasIndex("RecordingId")
+                        .HasDatabaseName("ix_recording_versions_recording_id");
+                    b.ToTable("recording_versions", t =>
+                        {
+                            t.HasCheckConstraint("ck_recording_versions_kind", "kind IN ('original', 'mix', 'edit', 'remaster', 'other')");
+                        });
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.RecordingVersion", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Recording", null)
+                        .WithMany()
+                        .HasForeignKey("RecordingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.RecordingCredit", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<string>("CreditDetail")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("credit_detail");
+                    b.Property<string>("CreditedAs")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("credited_as");
+                    b.Property<int?>("DisplayOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("display_order");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<string>("NormalizedCreditDetail")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("normalized_credit_detail");
+                    b.Property<System.Guid>("PersonId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("person_id");
+                    b.Property<System.Guid>("RecordingId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("recording_id");
+                    b.Property<System.Guid>("RoleId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("role_id");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("RecordingId", "PersonId", "RoleId", "NormalizedCreditDetail")
+                        .IsUnique()
+                        .HasDatabaseName("ux_recording_credits_target_person_role_detail")
+                        .HasFilter("NOT is_deleted");
+                    b.HasIndex("PersonId")
+                        .HasDatabaseName("ix_recording_credits_person_id");
+                    b.HasIndex("RoleId")
+                        .HasDatabaseName("ix_recording_credits_role_id");
+                    b.ToTable("recording_credits", t =>
+                        {
+                            t.HasCheckConstraint("ck_recording_credits_credited_as_length", "credited_as IS NULL OR char_length(credited_as) <= 200");
+                            t.HasCheckConstraint("ck_recording_credits_credit_detail_length", "credit_detail IS NULL OR char_length(credit_detail) <= 500");
+                            t.HasCheckConstraint("ck_recording_credits_display_order", "display_order IS NULL OR display_order > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.RecordingCredit", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Recording", null)
+                        .WithMany()
+                        .HasForeignKey("RecordingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.RecordingCredit", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Person", null)
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.RecordingCredit", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Role", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.ReleaseFormat", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("display_order");
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ux_release_formats_code")
+                        .HasFilter("NOT is_deleted");
+                    b.ToTable("release_formats", t =>
+                        {
+                            t.HasCheckConstraint("ck_release_formats_display_order", "display_order >= 0");
+                        });
+                    b.HasData(
+                        new
+                        {
+                            Code = "lp",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            DisplayOrder = 1,
+                            Id = new System.Guid("01950000-0000-7000-8000-000000000001"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            Name = "LP",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            Code = "cd",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            DisplayOrder = 2,
+                            Id = new System.Guid("01950000-0000-7000-8000-000000000002"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            Name = "CD",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            Code = "cassette",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            DisplayOrder = 3,
+                            Id = new System.Guid("01950000-0000-7000-8000-000000000003"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            Name = "Cassette",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            Code = "sp",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            DisplayOrder = 4,
+                            Id = new System.Guid("01950000-0000-7000-8000-000000000004"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            Name = "SP",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            Code = "digital",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            DisplayOrder = 5,
+                            Id = new System.Guid("01950000-0000-7000-8000-000000000005"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            Name = "Digital",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        },
+                        new
+                        {
+                            Code = "other",
+                            CreatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero),
+                            DisplayOrder = 6,
+                            Id = new System.Guid("01950000-0000-7000-8000-000000000006"),
+                            IsActive = true,
+                            IsDeleted = false,
+                            Name = "Other",
+                            UpdatedAt = new System.DateTimeOffset(2026, 12, 12, 0, 0, 0, 0, System.TimeSpan.Zero)
+                        });
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.Release", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<string>("EditionName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("edition_name");
+                    b.Property<string>("CountryCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("country_code");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<System.DateTimeOffset?>("FirstPublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_published_at_utc");
+                    b.Property<System.DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.ToTable("releases", t =>
+                        {
+                            t.HasCheckConstraint("ck_releases_status", "status IN ('draft', 'published', 'archived')");
+                            t.HasCheckConstraint("ck_releases_edition_name_length", "edition_name IS NULL OR char_length(edition_name) <= 200");
+                            t.HasCheckConstraint("ck_releases_country_code", "country_code IS NULL OR country_code ~ '^[A-Z]{2}$'");
+                            t.HasCheckConstraint("ck_releases_release_date", "(release_date IS NULL AND release_date_precision IS NULL) OR (release_date ~ '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$' AND release_date_precision IN ('exact', 'circa', 'before', 'after', 'on_or_before', 'on_or_after'))");
+                        });
+                    b.OwnsOne("Rockpedia.Domain.Common.PartialDate", "ReleaseDate", b1 =>
+                        {
+                            b1.Property<string>("Precision")
+                                .HasColumnType("text")
+                                .HasColumnName("release_date_precision");
+                            b1.Property<string>("Value")
+                                .HasMaxLength(10)
+                                .HasColumnType("character varying(10)")
+                                .HasColumnName("release_date");
+                            b1.Property<System.Guid>("ReleaseId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+                            b1.HasKey("ReleaseId");
+                            b1.WithOwner()
+                                .HasForeignKey("ReleaseId");
+                            b1.ToTable("releases");
+                        });
+                    b.Navigation("ReleaseDate");
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.ReleaseTitle", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<int?>("DisplayPosition")
+                        .HasColumnType("integer")
+                        .HasColumnName("display_position");
+                    b.Property<System.Guid>("ReleaseId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("release_id");
+                    b.Property<System.Guid>("TitleId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("title_id");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasAlternateKey("ReleaseId", "TitleId");
+                    b.HasIndex("ReleaseId", "TitleId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_release_titles_release_title");
+                    b.HasIndex("TitleId")
+                        .HasDatabaseName("ix_release_titles_title_id");
+                    b.ToTable("release_titles", t =>
+                        {
+                            t.HasCheckConstraint("ck_release_titles_display_position", "display_position IS NULL OR display_position > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.ReleaseTitle", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Release", null)
+                        .WithMany()
+                        .HasForeignKey("ReleaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.ReleaseTitle", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Title", null)
+                        .WithMany()
+                        .HasForeignKey("TitleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.ReleaseMedium", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<string>("Identifier")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("identifier");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+                    b.Property<System.Guid>("ReleaseFormatId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("release_format_id");
+                    b.Property<System.Guid>("ReleaseId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("release_id");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasAlternateKey("Id", "ReleaseId");
+                    b.HasIndex("ReleaseId", "Position")
+                        .IsUnique()
+                        .HasDatabaseName("ux_release_media_release_position")
+                        .HasFilter("NOT is_deleted");
+                    b.HasIndex("Id", "ReleaseId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_release_media_id_release");
+                    b.HasIndex("ReleaseFormatId")
+                        .HasDatabaseName("ix_release_media_release_format_id");
+                    b.ToTable("release_media", t =>
+                        {
+                            t.HasCheckConstraint("ck_release_media_position", "position > 0");
+                            t.HasCheckConstraint("ck_release_media_identifier_length", "identifier IS NULL OR char_length(identifier) <= 100");
+                        });
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.ReleaseMedium", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Release", null)
+                        .WithMany()
+                        .HasForeignKey("ReleaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.ReleaseMedium", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.ReleaseFormat", null)
+                        .WithMany()
+                        .HasForeignKey("ReleaseFormatId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.Track", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+                    b.Property<System.Guid>("RecordingVersionId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("recording_version_id");
+                    b.Property<System.Guid>("ReleaseId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("release_id");
+                    b.Property<System.Guid>("ReleaseMediumId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("release_medium_id");
+                    b.Property<System.Guid>("TitleId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("title_id");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("ReleaseMediumId", "Position")
+                        .IsUnique()
+                        .HasDatabaseName("ux_tracks_medium_position")
+                        .HasFilter("NOT is_deleted");
+                    b.HasIndex("ReleaseMediumId", "ReleaseId")
+                        .HasDatabaseName("ix_tracks_medium_release");
+                    b.HasIndex("ReleaseId", "TitleId")
+                        .HasDatabaseName("ix_tracks_release_title");
+                    b.HasIndex("RecordingVersionId")
+                        .HasDatabaseName("ix_tracks_recording_version_id");
+                    b.ToTable("tracks", t =>
+                        {
+                            t.HasCheckConstraint("ck_tracks_position", "position > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.Track", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.ReleaseMedium", null)
+                        .WithMany()
+                        .HasForeignKey("ReleaseMediumId", "ReleaseId")
+                        .HasPrincipalKey("Id", "ReleaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.Track", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.ReleaseTitle", null)
+                        .WithMany()
+                        .HasForeignKey("ReleaseId", "TitleId")
+                        .HasPrincipalKey("ReleaseId", "TitleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.Track", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.RecordingVersion", null)
+                        .WithMany()
+                        .HasForeignKey("RecordingVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.TrackArtist", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<System.Guid>("ArtistId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("artist_id");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<int?>("DisplayPosition")
+                        .HasColumnType("integer")
+                        .HasColumnName("display_position");
+                    b.Property<System.Guid>("TrackId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("track_id");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("TrackId", "ArtistId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_track_artists_track_artist");
+                    b.HasIndex("ArtistId")
+                        .HasDatabaseName("ix_track_artists_artist_id");
+                    b.ToTable("track_artists", t =>
+                        {
+                            t.HasCheckConstraint("ck_track_artists_display_position", "display_position IS NULL OR display_position > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.TrackArtist", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Track", null)
+                        .WithMany()
+                        .HasForeignKey("TrackId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.TrackArtist", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Artist", null)
+                        .WithMany()
+                        .HasForeignKey("ArtistId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
 #pragma warning restore 612, 618
         }
     }

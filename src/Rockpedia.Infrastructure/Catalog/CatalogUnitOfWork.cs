@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Rockpedia.Application.Common;
+using Rockpedia.Application.Dashboard;
 using Rockpedia.Domain.Auditing;
 using Rockpedia.Infrastructure.Persistence;
 
@@ -11,10 +12,24 @@ namespace Rockpedia.Infrastructure.Catalog;
 /// On PostgreSQL an advisory transaction lock serializes audit writers so
 /// sequence allocation and hash chaining cannot fork; optimistic
 /// concurrency (xmin) and uniqueness failures become typed conflicts.
+/// This is the central write path for catalog, community and
+/// ingestion-promotion writes, so it is also the live-dashboard hook:
+/// after a successful commit whose audit outcome is
+/// <see cref="AuditOutcome.Succeeded"/> it signals
+/// <see cref="IDashboardChangeNotifier"/>. Failed attempts (which also
+/// commit through here via <see cref="RecordFailedAttemptAsync"/>) and
+/// rolled-back outcomes never notify, and a notification failure never
+/// fails the write. The notifier is optional so existing constructions
+/// and hosts without live updates keep working unchanged.
 /// </summary>
-public sealed class CatalogUnitOfWork(CatalogDbContext dbContext) : ICatalogUnitOfWork
+public sealed class CatalogUnitOfWork(
+    CatalogDbContext dbContext,
+    IDashboardChangeNotifier? dashboardChangeNotifier = null) : ICatalogUnitOfWork
 {
     private const long AuditChainLockKey = 727_272_727;
+
+    private readonly IDashboardChangeNotifier _dashboardChangeNotifier =
+        dashboardChangeNotifier ?? NullDashboardChangeNotifier.Instance;
 
     public async Task CommitAsync(AuditEntry auditEntry, CancellationToken cancellationToken)
     {
@@ -48,6 +63,19 @@ public sealed class CatalogUnitOfWork(CatalogDbContext dbContext) : ICatalogUnit
         {
             throw new CatalogConflictException(
                 "The operation conflicts with an existing record (uniqueness constraint).");
+        }
+
+        if (auditEntry.Outcome == AuditOutcome.Succeeded)
+        {
+            try
+            {
+                _dashboardChangeNotifier.NotifyDashboardChanged();
+            }
+            catch (Exception)
+            {
+                // Live-dashboard notification is best-effort only; the
+                // write already committed and must not fail because of it.
+            }
         }
     }
 

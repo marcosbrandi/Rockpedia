@@ -2748,3 +2748,74 @@ merged, PR #27); not pushed, no PR yet.
   assertions run in CI; the vstest testhost still does not connect in
   this environment. Real AI-Gateway execution and popup runtime are
   not yet exercised — they need the owner's gateway configuration.
+
+## Live dashboard implemented locally (2026-12-13, branch feat/live-dashboard)
+
+Branch-local work over master `58ad1bb` (ingestion robot merged,
+PR #28); not pushed, no PR yet. The home dashboard now refreshes
+itself when committed catalog data changes, with no polling and no
+database migration.
+
+- Hook/coverage: `CatalogUnitOfWork.CommitAsync` is the central write
+  path for catalog, community and ingestion-promotion writes (all
+  commit there with a Q9 `AuditEntry`), so after a successful commit
+  whose audit outcome is `Succeeded` it signals the new Application
+  abstraction `IDashboardChangeNotifier.NotifyDashboardChanged()`
+  (fire-and-forget, no payload). `RecordFailedAttemptAsync` also
+  commits through the same method with outcome `Failed` and never
+  notifies; `RolledBack` never notifies; a throwing notifier never
+  fails the write (try/catch). The notifier is an optional constructor
+  parameter defaulting to `NullDashboardChangeNotifier`, and
+  `AddCatalogApplication` registers that no-op via `TryAddSingleton`,
+  so Application/tests/hosts without the Api are unchanged.
+- Bypass (documented, unchanged): the legacy surface
+  (`ApiEndpoints`, `DataSeeder`, legacy `rockpedia` database) does not
+  go through the catalog unit of work and does not notify — legacy
+  stays untouched per the owner rule, and the dashboard reads only the
+  catalog database. Internal non-dashboard writes also bypass by
+  design: access-log appends (`AuditAccessStore`), agent-definition
+  seeding (`AgentDefinitionStore`) and ingestion run/event progress
+  (`IngestionStore.SaveAsync`); ingestion *promotion* writes do notify
+  because promotion commits through the unit of work.
+- Api: anonymous, read-only SignalR hub `DashboardHub` at
+  `/hubs/dashboard` (no client-callable methods, so nothing can be
+  mutated through it), mapped only when the catalog is registered.
+  `DashboardChangeBroadcaster` (singleton, registered after
+  `AddCatalogApplication` so it wins over the no-op) debounces bursts
+  into one `DashboardChanged` broadcast after ~2s of quiet; the
+  payload is only a UTC timestamp, never catalog/community/audit data,
+  and clients refetch the existing public Published-only dashboard
+  aggregation. No CORS policy exists or was added: the Web client is
+  same-origin and its nginx now reverse-proxies `/hubs/` (with
+  WebSocket upgrade headers) to the Api exactly like `/api/`. The hub
+  path sits outside `/api`, so the Q10 access log and the production
+  fail-closed mutation guard do not apply to negotiate/transport.
+- Web: `Microsoft.AspNetCore.SignalR.Client` 11.0.0; `Home.razor`
+  connects to `hubs/dashboard` on the existing Api-client base address
+  (same origin), `WithAutomaticReconnect`, disposes on navigation,
+  and on `DashboardChanged` refetches after a ~1s client debounce
+  using the applied URL-filter snapshot, so typed-but-unapplied filter
+  edits and the URL state are preserved. Discreet green-dot "Live"
+  indicator plus "Updated just now" after a live refresh; connection
+  or refresh failure is silent (no error UI, previous aggregation
+  stays on screen). All English.
+- Tests: `CatalogUnitOfWorkNotifierTests` (Infrastructure.Tests:
+  succeeded notifies once, failed attempt and rolled-back do not,
+  throwing notifier never fails the write, no-notifier construction
+  still commits) and `DashboardLiveTests` (Api.Tests: burst coalescing
+  into one broadcast then a second broadcast for a later change,
+  throwing broadcast swallowed, anonymous negotiate answers 200 with
+  connection id and transports). They run in CI; the vstest testhost
+  still does not connect in this environment.
+- Validation: full solution builds locally with the .NET 11 SDK
+  (0 errors; pre-existing ASP0022 route warnings only, none from this
+  slice); console harness over EF InMemory passed 11/11 (debounce
+  coalescing, throwing broadcast, succeeded/failed/rolled-back hook,
+  throwing notifier, no-notifier, 5 commits coalescing into 1
+  broadcast); the Api was run locally with dummy connection strings
+  and anonymous `POST /hubs/dashboard/negotiate?negotiateVersion=1`
+  answered 200 with WebSockets/SSE/LongPolling transports. Not yet
+  exercised: a real browser session against the docker/nginx stack
+  (WebSocket upgrade through the proxy) and multi-instance Api
+  deployments (no SignalR backplane; single-instance assumption, same
+  as the rest of the current hosting shape).

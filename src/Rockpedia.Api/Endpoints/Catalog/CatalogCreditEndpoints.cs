@@ -22,11 +22,12 @@ public static class CatalogCreditEndpoints
     {
         // Line-up members
         app.MapGet("/api/catalog/line-ups/{lineUpId:guid}/members", async (
-            Guid lineUpId, CreditQueryHandlers handlers, HttpContext httpContext,
+            Guid lineUpId, CreditQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new ListLineUpMembersQuery(
-                    CatalogEndpointSupport.Visitor(httpContext), lineUpId),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), lineUpId),
                 cancellationToken)))
             .WithTags("Catalog Line-Ups");
 
@@ -106,11 +107,12 @@ public static class CatalogCreditEndpoints
 
         // Title credits
         app.MapGet("/api/catalog/titles/{titleId:guid}/credits", async (
-            Guid titleId, CreditQueryHandlers handlers, HttpContext httpContext,
+            Guid titleId, CreditQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new ListTitleCreditsQuery(
-                    CatalogEndpointSupport.Visitor(httpContext), titleId),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), titleId),
                 cancellationToken)))
             .WithTags("Catalog Titles");
 
@@ -167,11 +169,12 @@ public static class CatalogCreditEndpoints
 
         // Song credits
         app.MapGet("/api/catalog/songs/{songId:guid}/credits", async (
-            Guid songId, CreditQueryHandlers handlers, HttpContext httpContext,
+            Guid songId, CreditQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new ListSongCreditsQuery(
-                    CatalogEndpointSupport.Visitor(httpContext), songId),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), songId),
                 cancellationToken)))
             .WithTags("Catalog Songs");
 

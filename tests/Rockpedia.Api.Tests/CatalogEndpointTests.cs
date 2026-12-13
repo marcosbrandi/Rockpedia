@@ -8,6 +8,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Rockpedia.Api.Data;
+using Rockpedia.Domain.Catalog;
 using Rockpedia.Infrastructure.Persistence;
 
 namespace Rockpedia.Api.Tests;
@@ -75,6 +76,16 @@ public sealed class CatalogEndpointTests
             using var scope = Services.CreateScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
             await dbContext.Database.EnsureCreatedAsync();
+        }
+
+        public async Task<Guid> SeedDraftArtistAsync(string name)
+        {
+            using var scope = Services.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+            var artist = Artist.Create(name, DateTimeOffset.UtcNow);
+            dbContext.Artists.Add(artist);
+            await dbContext.SaveChangesAsync();
+            return artist.Id;
         }
     }
 
@@ -459,5 +470,55 @@ public sealed class CatalogEndpointTests
 
         var ranking = await client.GetAsync("/api/community/ranking");
         Assert.Equal(HttpStatusCode.OK, ranking.StatusCode);
+    }
+
+    [Fact]
+    public async Task IncludeUnpublished_InDevelopment_SeesDraftDetailAndSearch()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var createResponse = await client.PostAsJsonAsync(
+            "/api/catalog/artists", new { name = "Draft Band" });
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
+        var created = await createResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var artistId = created.GetProperty("id").GetGuid();
+
+        var visitorRead = await client.GetAsync($"/api/catalog/artists/{artistId}");
+        Assert.Equal(HttpStatusCode.NotFound, visitorRead.StatusCode);
+
+        var adminRead = await client.GetAsync(
+            $"/api/catalog/artists/{artistId}?includeUnpublished=true");
+        Assert.Equal(HttpStatusCode.OK, adminRead.StatusCode);
+        var draft = await adminRead.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("draft", draft.GetProperty("status").GetString());
+
+        var visitorSearch = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/artists?searchTerm=Draft&page=1&pageSize=10");
+        Assert.Equal(0, visitorSearch.GetProperty("totalCount").GetInt32());
+
+        var adminSearch = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/artists?searchTerm=Draft&page=1&pageSize=10" +
+            "&includeUnpublished=true");
+        Assert.Equal(1, adminSearch.GetProperty("totalCount").GetInt32());
+    }
+
+    [Fact]
+    public async Task IncludeUnpublished_InProduction_IsIgnoredAndDraftStaysHidden()
+    {
+        await using var factory = new CatalogApiFactory("Production");
+        await factory.EnsureCatalogCreatedAsync();
+        var artistId = await factory.SeedDraftArtistAsync("Hidden Draft Band");
+        var client = factory.CreateClient();
+
+        var detail = await client.GetAsync(
+            $"/api/catalog/artists/{artistId}?includeUnpublished=true");
+        Assert.Equal(HttpStatusCode.NotFound, detail.StatusCode);
+
+        var search = await client.GetFromJsonAsync<JsonElement>(
+            "/api/catalog/artists?searchTerm=Hidden&page=1&pageSize=10" +
+            "&includeUnpublished=true");
+        Assert.Equal(0, search.GetProperty("totalCount").GetInt32());
     }
 }

@@ -18,27 +18,30 @@ public static class CatalogTitleEndpoints
         group.MapGet("/", async (
             string? searchTerm, Guid? artistId, int? page, int? pageSize,
             Guid[]? genreIds, bool? matchAllGenres, bool? includeSubgenres,
-            TitleQueryHandlers handlers, HttpContext httpContext,
+            TitleQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new SearchTitlesQuery(
-                    CatalogEndpointSupport.Visitor(httpContext),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished),
                     searchTerm, artistId, page ?? 1, pageSize ?? 20,
                     genreIds, matchAllGenres ?? false, includeSubgenres ?? true),
                 cancellationToken)));
 
         group.MapGet("/{titleId:guid}", async (
-            Guid titleId, TitleQueryHandlers handlers, HttpContext httpContext,
+            Guid titleId, TitleQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new GetTitleQuery(CatalogEndpointSupport.Visitor(httpContext), titleId),
+                new GetTitleQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), titleId),
                 cancellationToken)));
 
         group.MapGet("/{titleId:guid}/songs", async (
-            Guid titleId, TitleSongQueryHandlers handlers, HttpContext httpContext,
+            Guid titleId, TitleSongQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new ListTitleSongsQuery(CatalogEndpointSupport.Visitor(httpContext), titleId),
+                new ListTitleSongsQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), titleId),
                 cancellationToken)));
 
         group.MapPost("/", async (

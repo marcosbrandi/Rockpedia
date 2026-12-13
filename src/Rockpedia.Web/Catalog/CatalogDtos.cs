@@ -21,7 +21,8 @@ public sealed record LineUpDto(Guid Id, Guid ArtistId, string Name, string? Diff
 
 public sealed record LineUpMemberDto(Guid Id, Guid LineUpId, Guid PersonId, string PersonBirthName,
     PartialDateDto? StartDate, PartialDateDto? EndDate, bool HasChronologyWarning,
-    List<Guid> RoleIds, bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    List<Guid> RoleIds, bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    string? PersonStatus = null);
 
 public sealed record TitleDto(Guid Id, Guid ArtistId, Guid TitleTypeId, string Name, string Status,
     bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
@@ -67,7 +68,8 @@ public sealed record RoleAliasDto(Guid Id, Guid RoleId, string Alias, string? No
 
 public sealed record CreditDto(Guid Id, Guid TargetId, Guid PersonId, string PersonBirthName,
     Guid RoleId, string RoleCanonicalName, string? CreditedAs, string? CreditDetail,
-    int? DisplayOrder, bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    int? DisplayOrder, bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    string? PersonStatus = null);
 
 public sealed record GenreDto(Guid Id, string CanonicalName, string Slug, Guid? ParentGenreId,
     string? Description, int DisplayOrder, bool IsActive, bool IsDeleted,
@@ -87,7 +89,8 @@ public sealed record RecordingDto(Guid Id, Guid SongId, string? DisplayName, str
     DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt);
 
 public sealed record RecordingArtistDto(Guid Id, Guid RecordingId, Guid ArtistId, string ArtistName,
-    int? DisplayPosition, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    int? DisplayPosition, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    string? ArtistStatus = null);
 
 public sealed record RecordingVersionDto(Guid Id, Guid RecordingId, string Name, string Kind,
     bool IsDefault, bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
@@ -100,18 +103,21 @@ public sealed record ReleaseDto(Guid Id, string? EditionName, PartialDateDto? Re
     DateTimeOffset UpdatedAt, DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt);
 
 public sealed record ReleaseTitleDto(Guid Id, Guid ReleaseId, Guid TitleId, string TitleName,
-    int? DisplayPosition, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    int? DisplayPosition, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    string? TitleStatus = null);
 
 public sealed record ReleaseMediumDto(Guid Id, Guid ReleaseId, Guid ReleaseFormatId,
     string ReleaseFormatCode, int Position, string? Identifier, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
 
 public sealed record TrackArtistDto(Guid Id, Guid TrackId, Guid ArtistId, string ArtistName,
-    int? DisplayPosition, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    int? DisplayPosition, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    string? ArtistStatus = null);
 
 public sealed record TrackDto(Guid Id, Guid ReleaseMediumId, Guid ReleaseId, Guid TitleId,
     Guid RecordingVersionId, Guid RecordingId, Guid SongId, int Position,
-    List<TrackArtistDto> Artists, bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    List<TrackArtistDto> Artists, bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    string? RecordingStatus = null);
 
 public sealed record TitleRatingSummaryDto(Guid TitleId, decimal? AverageScore,
     int RatingCount, decimal? MyScore, bool IsRatingEligible,

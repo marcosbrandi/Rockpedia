@@ -14,20 +14,22 @@ public static class CatalogSongEndpoints
         group.MapGet("/", async (
             string? searchTerm, int? page, int? pageSize,
             Guid[]? genreIds, bool? matchAllGenres, bool? includeSubgenres,
-            SongQueryHandlers handlers, HttpContext httpContext,
+            SongQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new SearchSongsQuery(
-                    CatalogEndpointSupport.Visitor(httpContext),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished),
                     searchTerm, page ?? 1, pageSize ?? 20,
                     genreIds, matchAllGenres ?? false, includeSubgenres ?? true),
                 cancellationToken)));
 
         group.MapGet("/{songId:guid}", async (
-            Guid songId, SongQueryHandlers handlers, HttpContext httpContext,
+            Guid songId, SongQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new GetSongQuery(CatalogEndpointSupport.Visitor(httpContext), songId),
+                new GetSongQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), songId),
                 cancellationToken)));
 
         group.MapPost("/", async (

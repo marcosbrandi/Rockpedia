@@ -47,7 +47,12 @@
     </MudDrawer>
     <MudMainContent>
         <MudContainer MaxWidth="MaxWidth.Large" Class="py-6">
-            @Body
+            @* Keyed by admin mode so toggling it reloads the page data:
+               admin-mode reads include Draft/Archived records, visitor
+               reads only Published, on the same pages/routes. *@
+            <div @key="Permissions.AdminMode">
+                @Body
+            </div>
         </MudContainer>
     </MudMainContent>
 </MudLayout>

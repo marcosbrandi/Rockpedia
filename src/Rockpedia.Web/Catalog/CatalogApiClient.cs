@@ -5,19 +5,38 @@ using System.Text.Json;
 namespace Rockpedia.Web.Catalog;
 
 /// <summary>Typed client for the catalog API. Writes fail closed with 404
-/// outside Development; that case gets a clear message.</summary>
-public sealed class CatalogApiClient(HttpClient http)
+/// outside Development; that case gets a clear message. Catalog reads
+/// automatically ask for unpublished records while admin mode is on
+/// (<c>includeUnpublished=true</c>, honored by the API only in
+/// Development), so editors and detail pages see Draft/Archived records
+/// on the same pages; with admin mode off reads stay visitor-scoped.</summary>
+public sealed class CatalogApiClient(HttpClient http, CatalogPermissions permissions)
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    public async Task<T?> GetAsync<T>(string url)
+    public async Task<T?> GetAsync<T>(string url, bool includeUnpublished = true)
     {
-        using var response = await http.GetAsync(url);
+        using var response = await http.GetAsync(
+            WithUnpublished(url, includeUnpublished));
         return await ReadAsync<T>(response, isWrite: false);
     }
 
-    public async Task<List<T>> GetListAsync<T>(string url) =>
-        await GetAsync<List<T>>(url) ?? [];
+    public async Task<List<T>> GetListAsync<T>(
+        string url, bool includeUnpublished = true) =>
+        await GetAsync<List<T>>(url, includeUnpublished) ?? [];
+
+    private string WithUnpublished(string url, bool includeUnpublished)
+    {
+        if (!includeUnpublished || !permissions.CanEditCatalog ||
+            !url.StartsWith("/api/catalog/", StringComparison.Ordinal) ||
+            url.Contains("includeUnpublished", StringComparison.Ordinal))
+        {
+            return url;
+        }
+
+        var separator = url.Contains('?') ? '&' : '?';
+        return $"{url}{separator}includeUnpublished=true";
+    }
 
     public async Task<T?> PostAsync<T>(string url, object? body = null)
     {

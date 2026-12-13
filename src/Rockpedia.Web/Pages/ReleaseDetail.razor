@@ -16,7 +16,7 @@ else
         <tbody>
         @foreach (var title in _titles)
         {
-            <tr><td><MudLink Href="@($"/titles/{title.TitleId}")">@title.TitleName</MudLink></td></tr>
+            <tr><td><MudLink Href="@($"/titles/{title.TitleId}")">@title.TitleName</MudLink> @if (title.TitleStatus is not null and not "published") { <StatusChip Status="@title.TitleStatus" /> }</td></tr>
         }
         </tbody>
     </MudSimpleTable>
@@ -33,7 +33,7 @@ else
                 <tr>
                     <td>@track.Position</td>
                     <td>@string.Join(", ", track.Artists.Select(a => a.ArtistName))</td>
-                    <td><MudLink Href="@($"/recordings/{track.RecordingId}")">View recording</MudLink></td>
+                    <td><MudLink Href="@($"/recordings/{track.RecordingId}")">View recording</MudLink> @if (track.RecordingStatus is not null and not "published") { <StatusChip Status="@track.RecordingStatus" /> }</td>
                 </tr>
             }
             </tbody>

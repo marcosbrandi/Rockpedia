@@ -34,7 +34,7 @@ else
         @foreach (var credit in _credits)
         {
             <tr>
-                <td><MudLink Href="@($"/persons/{credit.PersonId}")">@credit.PersonBirthName</MudLink></td>
+                <td><MudLink Href="@($"/persons/{credit.PersonId}")">@credit.PersonBirthName</MudLink> @if (credit.PersonStatus is not null and not "published") { <StatusChip Status="@credit.PersonStatus" /> }</td>
                 <td>@credit.RoleCanonicalName</td>
                 <td>@credit.CreditedAs</td>
                 <td>@credit.CreditDetail</td>

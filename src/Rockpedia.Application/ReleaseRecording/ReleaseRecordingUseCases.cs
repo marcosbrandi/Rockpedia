@@ -25,7 +25,8 @@ public sealed record RecordingResult(
 
 public sealed record RecordingArtistResult(
     Guid Id, Guid RecordingId, Guid ArtistId, string ArtistName,
-    int? DisplayPosition, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    int? DisplayPosition, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    string? ArtistStatus = null);
 
 public sealed record RecordingVersionResult(
     Guid Id, Guid RecordingId, string Name, string Kind, bool IsDefault,
@@ -60,7 +61,8 @@ public sealed record ReleaseResult(
 
 public sealed record ReleaseTitleResult(
     Guid Id, Guid ReleaseId, Guid TitleId, string TitleName,
-    int? DisplayPosition, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    int? DisplayPosition, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    string? TitleStatus = null);
 
 public sealed record ReleaseMediumResult(
     Guid Id, Guid ReleaseId, Guid ReleaseFormatId, string ReleaseFormatCode,
@@ -69,13 +71,15 @@ public sealed record ReleaseMediumResult(
 
 public sealed record TrackArtistResult(
     Guid Id, Guid TrackId, Guid ArtistId, string ArtistName,
-    int? DisplayPosition, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    int? DisplayPosition, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    string? ArtistStatus = null);
 
 public sealed record TrackResult(
     Guid Id, Guid ReleaseMediumId, Guid ReleaseId, Guid TitleId,
     Guid RecordingVersionId, Guid RecordingId, Guid SongId, int Position,
     IReadOnlyList<TrackArtistResult> Artists, bool IsDeleted,
-    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    string? RecordingStatus = null);
 
 public sealed record CreateRecordingCommand(
     ActorContext Actor, Guid SongId, string? DisplayName,
@@ -809,7 +813,8 @@ public sealed class RecordingCommandHandlers(
         RecordingArtist recordingArtist, Artist? artist) => new(
         recordingArtist.Id, recordingArtist.RecordingId, recordingArtist.ArtistId,
         artist?.Name ?? string.Empty, recordingArtist.DisplayPosition,
-        recordingArtist.CreatedAt, recordingArtist.UpdatedAt);
+        recordingArtist.CreatedAt, recordingArtist.UpdatedAt,
+        artist?.Status.ToStorageValue());
 
     private async Task ClearCurrentDefaultAsync(
         Guid recordingId, DateTimeOffset now, CancellationToken cancellationToken)
@@ -1746,7 +1751,8 @@ public sealed class ReleaseCommandHandlers(
 
     internal static ReleaseTitleResult ToResult(ReleaseTitle title, Title? target) =>
         new(title.Id, title.ReleaseId, title.TitleId, target?.Name ?? string.Empty,
-            title.DisplayPosition, title.CreatedAt, title.UpdatedAt);
+            title.DisplayPosition, title.CreatedAt, title.UpdatedAt,
+            target?.Status.ToStorageValue());
 
     internal static ReleaseMediumResult ToResult(
         ReleaseMedium medium, ReleaseFormat? format) => new(
@@ -1756,14 +1762,16 @@ public sealed class ReleaseCommandHandlers(
 
     internal static TrackArtistResult ToResult(TrackArtist artist, Artist? target) =>
         new(artist.Id, artist.TrackId, artist.ArtistId, target?.Name ?? string.Empty,
-            artist.DisplayPosition, artist.CreatedAt, artist.UpdatedAt);
+            artist.DisplayPosition, artist.CreatedAt, artist.UpdatedAt,
+            target?.Status.ToStorageValue());
 
     internal static TrackResult ToResult(
         Track track, RecordingVersion version, Recording recording,
         IReadOnlyList<TrackArtistResult> artists) => new(
         track.Id, track.ReleaseMediumId, track.ReleaseId, track.TitleId,
         track.RecordingVersionId, recording.Id, recording.SongId, track.Position,
-        artists, track.IsDeleted, track.CreatedAt, track.UpdatedAt);
+        artists, track.IsDeleted, track.CreatedAt, track.UpdatedAt,
+        recording.Status.ToStorageValue());
 
     private async Task<UseCaseResult<ReleaseResult>?> ValidatePublishableAsync(
         ActorContext actor, Guid releaseId, CancellationToken cancellationToken)

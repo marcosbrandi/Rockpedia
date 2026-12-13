@@ -14,13 +14,15 @@ public sealed record LineUpMemberResult(
     Guid Id, Guid LineUpId, Guid PersonId, string PersonBirthName,
     PartialDateResult? StartDate, PartialDateResult? EndDate,
     bool HasChronologyWarning, IReadOnlyList<Guid> RoleIds, bool IsDeleted,
-    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    string? PersonStatus = null);
 
 public sealed record CreditResult(
     Guid Id, Guid TargetId, Guid PersonId, string PersonBirthName,
     Guid RoleId, string RoleCanonicalName,
     string? CreditedAs, string? CreditDetail, int? DisplayOrder, bool IsDeleted,
-    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    string? PersonStatus = null);
 
 public sealed record AddLineUpMemberCommand(
     ActorContext Actor, Guid LineUpId, Guid PersonId,
@@ -458,14 +460,16 @@ public sealed class CreditCommandHandlers(
         member.Id, member.LineUpId, member.PersonId, person?.BirthName ?? string.Empty,
         PartialDateResult.From(member.StartDate), PartialDateResult.From(member.EndDate),
         member.HasDefiniteChronologyWarning, roleIds, member.IsDeleted,
-        member.CreatedAt, member.UpdatedAt);
+        member.CreatedAt, member.UpdatedAt,
+        person?.Status.ToStorageValue());
 
     internal static CreditResult ToCreditResult(
         CreditBase credit, Guid targetId, Person? person, Role? role) => new(
         credit.Id, targetId, credit.PersonId, person?.BirthName ?? string.Empty,
         credit.RoleId, role?.CanonicalName ?? string.Empty,
         credit.CreditedAs, credit.CreditDetail, credit.DisplayOrder, credit.IsDeleted,
-        credit.CreatedAt, credit.UpdatedAt);
+        credit.CreatedAt, credit.UpdatedAt,
+        person?.Status.ToStorageValue());
 
     private static UseCaseResult<T> Forbidden<T>() =>
         UseCaseResult<T>.Forbidden("Only an Admin can change catalog records.");

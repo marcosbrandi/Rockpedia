@@ -88,7 +88,7 @@
                     <MudNumericField T="int" Value="_mediumPositions[medium.Id]"
                                      ValueChanged="v => _mediumPositions[medium.Id] = v"
                                      Label="Position" />
-                    <MudTextField Value="_mediumIdentifiers[medium.Id]"
+                    <MudTextField T="string" Value="_mediumIdentifiers[medium.Id]"
                                   ValueChanged="v => _mediumIdentifiers[medium.Id] = v"
                                   Label="Identifier" />
                     <MudButton Size="Size.Small" OnClick="() => UpdateMediumAsync(medium)">

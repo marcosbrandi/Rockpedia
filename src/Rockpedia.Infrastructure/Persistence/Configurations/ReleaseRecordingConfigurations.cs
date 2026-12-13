@@ -351,12 +351,12 @@ internal sealed class TrackConfiguration : IEntityTypeConfiguration<Track>
         builder.HasOne<ReleaseMedium>()
             .WithMany()
             .HasForeignKey(track => new { track.ReleaseMediumId, track.ReleaseId })
-            .HasPrincipalKey<ReleaseMedium>(medium => new { medium.Id, medium.ReleaseId })
+            .HasPrincipalKey(medium => new { medium.Id, medium.ReleaseId })
             .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<ReleaseTitle>()
             .WithMany()
             .HasForeignKey(track => new { track.ReleaseId, track.TitleId })
-            .HasPrincipalKey<ReleaseTitle>(title => new { title.ReleaseId, title.TitleId })
+            .HasPrincipalKey(title => new { title.ReleaseId, title.TitleId })
             .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<RecordingVersion>()
             .WithMany()

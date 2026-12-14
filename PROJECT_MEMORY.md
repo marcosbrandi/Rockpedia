@@ -2942,14 +2942,14 @@ or that branch-only work is integrated.
   branch. PR #3 was merged against that historical branch.
 - Open PR #31, base `master`, head
   `docs/sentinel-monitoring-integration` at
-  `7c24608844cb5a2efc3d40eaf21b20cf8d77e8f2`.
+  `52ca1c2adf8affdf9efe80bf5459df03a0ba9c42`.
   It updates `PROJECT_MEMORY.md` and `README.md`: the memory records only
   the future Sentinel integration, while the README now reflects the scoped
   construction gate and the Title/Release-only integration direction.
 - PR #31 commit `ec375c66c05431d0143a367bd87ff89a8bcd6318` completed
   GitHub Actions run #431 (`Validate Rockpedia development scaffold`) with
   conclusion `success`. The subsequent README update is commit
-  `7c24608844cb5a2efc3d40eaf21b20cf8d77e8f2`; no workflow run was returned
+  `52ca1c2adf8affdf9efe80bf5459df03a0ba9c42`; no workflow run was returned
   for that exact SHA at the time of this refresh. Neither result is a merge.
 - PRs #1 and #2 are closed without merge. PR #3 is merged to historical
   `main`. PRs #4–#30 are merged to `master`. PR #31 remains open.
@@ -2968,7 +2968,7 @@ The following branch names and head SHAs were returned by GitHub:
 | `copilot/featurescaffold-rockpedia` | `38203bfd6f77fe803346ac9aa83865c86eb85714` |
 | `copilot/featurescaffold-rockpedia-again` | `fa12253096028f8f8f5f7c22c842b9ec024158ef` |
 | `docs/add-mit-license` | `1f4369674f318b6c1c554ddbf56f4a3c7aa07e26` |
-| `docs/sentinel-monitoring-integration` | `8a7b2acf0311e4d8ca844e4642facb2b3ed3cc19` |
+| `docs/sentinel-monitoring-integration` | `52ca1c2adf8affdf9efe80bf5459df03a0ba9c42` |
 | `feat/admin-reads` | `e170d6695e9e8fa44f108ea328d47e6c27b65761` |
 | `feat/agents-tab` | `3631a412efee0b5e571958c285a7ae223ffe3234` |
 | `feat/audit-access-screens` | `7141946975bacba6493732709530eb186d224948` |
@@ -3029,9 +3029,10 @@ its latest commits, PR relationship and exact-SHA checks.
 
 - RockPedia PR #31 remains open and unmerged according to the latest
   available repository workflow context. Its branch head is
-  `7c24608844cb5a2efc3d40eaf21b20cf8d77e8f2`; run #431 passed on the preceding
+  `52ca1c2adf8affdf9efe80bf5459df03a0ba9c42`; run #431 passed on the preceding
   documentation commit `ec375c66c05431d0143a367bd87ff89a8bcd6318`, while no
-  workflow run was returned for the README-update SHA at this refresh.
+  workflow run was returned for the README-update or subsequent memory-update
+  SHA at this refresh.
   Recheck the PR state and exact-head CI before any merge decision.
 - The Sentinel relationship recorded in this repository is a future product
   integration decision only. Sentinel implementation, branches, PRs, CI,

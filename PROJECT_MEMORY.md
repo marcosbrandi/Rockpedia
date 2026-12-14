@@ -2876,3 +2876,25 @@ master `34052f2` (PR #29 merged); not pushed, no PR yet at writing.
   store/unit-of-work passed 12/12. New tests run in CI; the vstest
   testhost still does not connect in this environment, and the
   gallery/lightbox runtime was not exercised in a browser.
+
+
+## Future Sentinel feature — monitoring Titles and Releases (owner decision, 2026-12-14)
+
+Sentinel is planned to become a future feature of Rockpedia. Sentinel is
+currently developed in its own repository; this is the intended product
+integration direction, not a decision to merge the repositories now.
+
+The monitoring scope is exclusive and precise: Rockpedia may request
+marketplace monitoring only for a catalog `Title` or a `Release`.
+There must be no direct monitoring target for `Artist`, `Person` or
+`Song`. Any relevance of those entities to a marketplace search is
+indirect, through the selected Title or Release.
+
+The future integration must let Rockpedia create/manage the corresponding
+Sentinel monitoring request against a Title or Release identity and consume
+the resulting Listings/alerts. Sentinel remains the owner of its monitoring
+domain and marketplace data; Rockpedia remains the owner of its catalog and
+catalog identifiers. The cross-system contract, identifier mapping,
+lifecycle synchronization, UI placement, API scopes, rate limits and
+webhooks remain to be designed. Do not assume these details are already
+decided or implemented.

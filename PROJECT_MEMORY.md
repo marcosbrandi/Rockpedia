@@ -2996,29 +2996,9 @@ corresponding PRs are already merged. Their continued existence does not
 make them active development targets. Before using any one of them, inspect
 its latest commits, PR relationship and exact-SHA checks.
 
-### Cross-project state verified during this audit
+### Auth-Gateway state verified during this audit
 
-**Sentinel** (`marcosbrandi/Sentinel`):
-- Six branches were returned: `master`,
-  `foundation/architecture`, `docs/domain-decisions`,
-  `docs/defaults`, `feat/domain-persistence` and
-  `docs/rockpedia-title-release-integration`.
-- Sentinel `master` head:
-  `3b154546b55dfb7200d09a99c09e2bf5d9f54ebc`.
-- PR #4, `feat/domain-persistence`, remains open at
-  `f783251f415272fe925140ae9099d5531dd4b046`.
-- PR #5, `docs/rockpedia-title-release-integration`, remains open at
-  `ad02bf57df0e06ec7b70bc3d5954ac63c153389b`.
-- PRs #1–#3 were reported merged. PRs #4 and #5 were reported open.
-- PR #4 code-only head `8021f0bf724c174ca0c35ad1a51a8d8e76eec2ce` had a
-  successful workflow run #15. Its latest head after memory-only review-note
-  commits is `f783251f415272fe925140ae9099d5531dd4b046`; GitHub Actions run
-  #19 completed successfully on that exact head.
-- Sentinel `PROJECT_MEMORY.md` on `master` does not yet contain the
-  Title-or-Release integration amendment; PR #5's branch does. Do not
-  claim the integration decision is merged into Sentinel `master`.
-
-**Auth-Gateway** (`marcosbrandi/Auth-Gateway`):
+ (`marcosbrandi/Auth-Gateway`):
 - Its `master` memory was consulted at blob
   `e96a70babed5c227987ed72cb9769a7866d461de`.
 - Preserve the consumer boundary already recorded there: RockPedia owns
@@ -3030,76 +3010,23 @@ its latest commits, PR relationship and exact-SHA checks.
   published. Existing POC evidence and closed Gate B do not authorize
   production readiness, package publication or production deployment.
 
-### Sentinel integration decision — authoritative scope
+### RockPedia repository follow-up
 
-The owner-approved future integration is recorded in this branch and in
-Sentinel PR #5's branch memory, but neither documentation PR is merged as
-of this snapshot.
-
-- Sentinel is intended to become a future RockPedia feature, while its
-  current repository and development remain independent. This is not an
-  instruction to merge repositories now.
-- Direct monitoring targets are exclusively RockPedia catalog
-  `Title` and `Release`. Do not add direct monitoring for `Artist`,
-  `Person` or `Song`.
-- RockPedia owns catalog records and catalog identifiers. Sentinel owns
-  monitoring requests, marketplace data, Listings and alert behavior.
-- Identifier representation, lifecycle synchronization, UI placement,
-  API scopes, rate limits and webhooks remain undecided and require
-  explicit design/owner approval.
-- Sentinel's existing independent collector workflow remains valid until
-  the future integration is designed and implemented.
-
-### Next repository synchronization gates
-
-1. Review and decide Sentinel PR #4 (domain/persistence) and PR #5
-   (RockPedia integration); do not infer merge from a non-null
-   `merge_commit_sha` while the PR state is open.
-2. Review and decide RockPedia PR #31; do not merge it automatically.
-3. After authorized merges, refresh this memory from live GitHub and
-   reconcile the branch inventory, PR states, default-branch SHA and
-   exact-SHA CI evidence.
-4. Update the Sentinel memory on its owning branch when the shared
-   integration status changes; keep Auth-Gateway's memory aligned only
-   when its own contract or implementation is affected.
-5. Continue the mandatory memory-maintenance policy above: update
-   `PROJECT_MEMORY.md` with every material project change in the same
+1. Review and decide RockPedia PR #31; do not merge it automatically.
+2. After authorized merges, refresh the RockPedia branch inventory, PR states,
+   default-branch SHA and exact-SHA CI evidence.
+3. Continue the mandatory memory-maintenance policy above: update
+   `PROJECT_MEMORY.md` with every material RockPedia project change in the same
    branch/change set, preserving the distinction between planned,
    in-progress, implemented, validated and merged.
 
 
-### Sentinel slice 1 review finding (2026-12-14)
-
-Review of Sentinel PR #4 identified a currency correctness blocker in
-`Search.IsPriceDrop`: the absolute amount threshold is evaluated without
-checking the listing currency against `ThresholdCurrency`. The listing
-currency is available in `Listing.ApplyObservedPrice` but is not passed
-into the threshold calculation. A listing in another currency can therefore
-trigger the monetary threshold incorrectly. The percentage threshold may
-remain currency-independent; amount comparison must be currency-matched,
-with behavior for missing/changed currencies defined and tested.
-
-This is an unresolved review finding, not a code fix or approval. PR #4
-remains open and must not be merged until corrected and validated on its
-exact updated head. The linked GitHub identity is the PR author, so GitHub
-rejected a formal REQUEST_CHANGES review.
-
-
 ### Live-state refresh after documentation commits (2026-12-14)
 
-- RockPedia PR #31 remains open and unmerged. Its current head is
-  `8a7b2acf0311e4d8ca844e4642facb2b3ed3cc19`; GitHub Actions run #429
-  completed successfully on that exact SHA. The PR changes only
-  `PROJECT_MEMORY.md`.
-- Sentinel PR #4 remains open and unmerged at
-  `f783251f415272fe925140ae9099d5531dd4b046`; run #19 passed on that exact
-  SHA. The currency-comparison issue documented above remains unresolved.
-- Sentinel PR #5 remains open and unmerged at
-  `ad02bf57df0e06ec7b70bc3d5954ac63c153389b`. The memory was refreshed to
-  correct stale repository/PR status and record the currency blocker. Its
-  GitHub Actions run #20 was still in progress at this refresh; do not infer
-  success until a completed result is checked for this exact SHA.
-- Sentinel `master` remains at `3b154546b55dfb7200d09a99c09e2bf5d9f54ebc`;
-  neither PR #4 nor #5 has been merged. The RockPedia integration decision
-  therefore remains branch/PR documentation on both repositories, not an
-  implemented or merged integration.
+- RockPedia PR #31 remains open and unmerged. Its latest head at this
+  memory update is recorded by the PR itself; refresh the live PR and exact-SHA
+  workflow status before any merge decision.
+- The Sentinel relationship recorded in this repository is a future product
+  integration decision only. Sentinel implementation, branches, PRs, CI,
+  internal domain rules and project status are documented and maintained in
+  the Sentinel repository, not duplicated here.

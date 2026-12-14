@@ -3043,3 +3043,10 @@ its latest commits, PR relationship and exact-SHA checks.
   integration decision only. Sentinel implementation, branches, PRs, CI,
   internal domain rules and project status are documented and maintained in
   the Sentinel repository, not duplicated here.
+
+
+### Documentation-memory reconciliation PR #34 — 2026-12-14
+
+- PR #34 (`docs/reconcile-pr33-merge-status`) is open and unmerged, based on master commit `9553aa991784a706c5d1030fb59e80b2248a8bd2`, with head `88b809b8706a449511d11ac91507b42daf6b9697`.
+- It corrects the stale PR #33 status in this file and records the verified squash merge commit and exact-head CI #439. It changes only `PROJECT_MEMORY.md`; no application code is changed.
+- Exact-head CI for PR #34 had not started/appeared at the time of this update. Do not merge until the exact head is validated and separately authorized.

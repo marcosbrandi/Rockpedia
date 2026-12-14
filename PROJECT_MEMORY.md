@@ -2942,11 +2942,11 @@ or that branch-only work is integrated.
   branch. PR #3 was merged against that historical branch.
 - Open PR #31, base `master`, head
   `docs/sentinel-monitoring-integration` at
-  `1c75455c0f6dd3f123698ec3442432c6317611a4`.
+  `4fe5c10b80d34158c58a5c087436732d1c0ae75d`.
   It changes only this memory and records the future Sentinel integration.
-- PR #31 has no reported status checks on its exact head at this audit;
-  GitHub commit status returned `pending` with zero status contexts.
-  Do not describe it as CI-validated or merged.
+- PR #31 exact head `4fe5c10b80d34158c58a5c087436732d1c0ae75d` completed
+  GitHub Actions run #428 (`Validate Rockpedia development scaffold`) with
+  conclusion `success`. This is a successful workflow run, not a merge.
 - PRs #1 and #2 are closed without merge. PR #3 is merged to historical
   `main`. PRs #4–#30 are merged to `master`. PR #31 remains open.
 - The PR search returned 31 PRs in total. The branch listing returned
@@ -2964,7 +2964,7 @@ The following branch names and head SHAs were returned by GitHub:
 | `copilot/featurescaffold-rockpedia` | `38203bfd6f77fe803346ac9aa83865c86eb85714` |
 | `copilot/featurescaffold-rockpedia-again` | `fa12253096028f8f8f5f7c22c842b9ec024158ef` |
 | `docs/add-mit-license` | `1f4369674f318b6c1c554ddbf56f4a3c7aa07e26` |
-| `docs/sentinel-monitoring-integration` | `1c75455c0f6dd3f123698ec3442432c6317611a4` |
+| `docs/sentinel-monitoring-integration` | `4fe5c10b80d34158c58a5c087436732d1c0ae75d` |
 | `feat/admin-reads` | `e170d6695e9e8fa44f108ea328d47e6c27b65761` |
 | `feat/agents-tab` | `3631a412efee0b5e571958c285a7ae223ffe3234` |
 | `feat/audit-access-screens` | `7141946975bacba6493732709530eb186d224948` |
@@ -3010,8 +3010,10 @@ its latest commits, PR relationship and exact-SHA checks.
 - PR #5, `docs/rockpedia-title-release-integration`, remains open at
   `39a2fc8cc65932ce12b954f398da7da6704d7fa1`.
 - PRs #1–#3 were reported merged. PRs #4 and #5 were reported open.
-- PR #4 exact-head commit status returned `pending` with zero status
-  contexts; no CI pass is established by that response.
+- PR #4 code-only head `8021f0bf724c174ca0c35ad1a51a8d8e76eec2ce` had a
+  successful workflow run #15. Its latest head after memory-only review-note
+  commits is `f783251f415272fe925140ae9099d5531dd4b046`; no workflow run was
+  returned for that latest exact head at this audit.
 - Sentinel `PROJECT_MEMORY.md` on `master` does not yet contain the
   Title-or-Release integration amendment; PR #5's branch does. Do not
   claim the integration decision is merged into Sentinel `master`.
@@ -3064,3 +3066,20 @@ of this snapshot.
    `PROJECT_MEMORY.md` with every material project change in the same
    branch/change set, preserving the distinction between planned,
    in-progress, implemented, validated and merged.
+
+
+### Sentinel slice 1 review finding (2026-12-14)
+
+Review of Sentinel PR #4 identified a currency correctness blocker in
+`Search.IsPriceDrop`: the absolute amount threshold is evaluated without
+checking the listing currency against `ThresholdCurrency`. The listing
+currency is available in `Listing.ApplyObservedPrice` but is not passed
+into the threshold calculation. A listing in another currency can therefore
+trigger the monetary threshold incorrectly. The percentage threshold may
+remain currency-independent; amount comparison must be currency-matched,
+with behavior for missing/changed currencies defined and tested.
+
+This is an unresolved review finding, not a code fix or approval. PR #4
+remains open and must not be merged until corrected and validated on its
+exact updated head. The linked GitHub identity is the PR author, so GitHub
+rejected a formal REQUEST_CHANGES review.

@@ -2898,3 +2898,30 @@ catalog identifiers. The cross-system contract, identifier mapping,
 lifecycle synchronization, UI placement, API scopes, rate limits and
 webhooks remain to be designed. Do not assume these details are already
 decided or implemented.
+
+
+## Persistent memory maintenance policy (owner instruction, 2026-12-14)
+
+Keep `PROJECT_MEMORY.md` current as the repository-wide source of truth.
+For every project change handled in this repository workflow, update the
+memory in the same change set/PR whenever the change affects decisions,
+requirements, architecture, domain behavior, implementation status,
+branches/PRs, validation evidence, or known blockers.
+
+Maintenance rules:
+- Record owner-approved decisions as authoritative; clearly label proposals,
+  assumptions and unresolved questions as such.
+- Distinguish planned, in-progress, implemented, validated and merged work.
+- Record the relevant branch/PR and exact validation status when applicable;
+  never imply that a change is merged or verified before evidence supports it.
+- Preserve useful history, but make the latest state and superseding decisions
+  easy to identify. Correct stale statements when they could mislead.
+- Update the memory alongside the code/docs change, not as a later optional
+  cleanup. For changes that do not alter project knowledge or status, no
+  artificial memory entry is required.
+- When work spans related repositories, update each repository's own memory
+  with its side of the decision and the cross-repository contract.
+
+This is an ongoing working rule for future project work. It does not create
+an autonomous background watcher; updates are made as project changes are
+performed through the available repository workflow.

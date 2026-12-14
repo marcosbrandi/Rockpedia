@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-12 (slice-2 owner answers recorded; PR 2.1 structure started)
+**Last updated:** 2026-12-14 (README aligned with current construction gate and future Sentinel integration; PR #31 exact-SHA status refreshed)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -2876,3 +2876,164 @@ master `34052f2` (PR #29 merged); not pushed, no PR yet at writing.
   store/unit-of-work passed 12/12. New tests run in CI; the vstest
   testhost still does not connect in this environment, and the
   gallery/lightbox runtime was not exercised in a browser.
+
+
+## Future Sentinel feature — monitoring Titles and Releases (owner decision, 2026-12-14)
+
+Sentinel is planned to become a future feature of Rockpedia. Sentinel is
+currently developed in its own repository; this is the intended product
+integration direction, not a decision to merge the repositories now.
+
+The monitoring scope is exclusive and precise: Rockpedia may request
+marketplace monitoring only for a catalog `Title` or a `Release`.
+There must be no direct monitoring target for `Artist`, `Person` or
+`Song`. Any relevance of those entities to a marketplace search is
+indirect, through the selected Title or Release.
+
+The future integration must let Rockpedia create/manage the corresponding
+Sentinel monitoring request against a Title or Release identity and consume
+the resulting Listings/alerts. Sentinel remains the owner of its monitoring
+domain and marketplace data; Rockpedia remains the owner of its catalog and
+catalog identifiers. The cross-system contract, identifier mapping,
+lifecycle synchronization, UI placement, API scopes, rate limits and
+webhooks remain to be designed. Do not assume these details are already
+decided or implemented.
+
+
+## Persistent memory maintenance policy (owner instruction, 2026-12-14)
+
+Keep `PROJECT_MEMORY.md` current as the repository-wide source of truth.
+For every project change handled in this repository workflow, update the
+memory in the same change set/PR whenever the change affects decisions,
+requirements, architecture, domain behavior, implementation status,
+branches/PRs, validation evidence, or known blockers.
+
+Maintenance rules:
+- Record owner-approved decisions as authoritative; clearly label proposals,
+  assumptions and unresolved questions as such.
+- Distinguish planned, in-progress, implemented, validated and merged work.
+- Record the relevant branch/PR and exact validation status when applicable;
+  never imply that a change is merged or verified before evidence supports it.
+- Preserve useful history, but make the latest state and superseding decisions
+  easy to identify. Correct stale statements when they could mislead.
+- Update the memory alongside the code/docs change, not as a later optional
+  cleanup. For changes that do not alter project knowledge or status, no
+  artificial memory entry is required.
+- When work spans related repositories, update each repository's own memory
+  with its side of the decision and the cross-repository contract.
+
+This is an ongoing working rule for future project work. It does not create
+an autonomous background watcher; updates are made as project changes are
+performed through the available repository workflow.
+
+
+## Repository-wide GitHub audit snapshot (2026-12-14)
+
+This snapshot was verified against live GitHub refs on 2026-12-14.
+It is a repository-wide inventory, not a claim that every branch is active
+or that branch-only work is integrated.
+
+### Default branch and current open work
+
+- Default branch: protected `master`, head
+  `548585922d9a4c8eefeaa1561d5e7526da70d73a`.
+- Historical `main` still exists at
+  `42315469b2ddc22ed5e4bd1da4bbad1bd81ebf9e`; it is not the default
+  branch. PR #3 was merged against that historical branch.
+- Open PR #31, base `master`, head
+  `docs/sentinel-monitoring-integration` (see the live branch ref for its
+  current SHA; this memory is updated in the same branch).
+  It updates `PROJECT_MEMORY.md` and `README.md`: the memory records only
+  the future Sentinel integration, while the README now reflects the scoped
+  construction gate and the Title/Release-only integration direction.
+- PR #31 commit `ec375c66c05431d0143a367bd87ff89a8bcd6318` completed
+  GitHub Actions run #431 (`Validate Rockpedia development scaffold`) with
+  conclusion `success`. The subsequent README update is commit
+  `52ca1c2adf8affdf9efe80bf5459df03a0ba9c42`; no workflow run was returned
+  for that exact SHA at the time of this refresh. Neither result is a merge.
+- PRs #1 and #2 are closed without merge. PR #3 is merged to historical
+  `main`. PRs #4–#30 are merged to `master`. PR #31 remains open.
+- The PR search returned 31 PRs in total. The branch listing returned
+  32 branches.
+
+### Complete RockPedia branch inventory
+
+The following branch names and head SHAs were returned by GitHub:
+
+| Branch | Head SHA |
+|---|---|
+| `chore/scaffold-cleanup` | `1cad7e94986ab8bd118c48b544f4ac9da2f5b8d6` |
+| `ci/pr-checks-always` | `03d16c9fb7a5794c3ba3a508fdb217858ff654bc` |
+| `copilot/complete-implementation-plan` | `59385ba709e2c174f0254b5de54997b30b2c2c23` |
+| `copilot/featurescaffold-rockpedia` | `38203bfd6f77fe803346ac9aa83865c86eb85714` |
+| `copilot/featurescaffold-rockpedia-again` | `fa12253096028f8f8f5f7c22c842b9ec024158ef` |
+| `docs/add-mit-license` | `1f4369674f318b6c1c554ddbf56f4a3c7aa07e26` |
+| `docs/sentinel-monitoring-integration` | live PR branch; see current ref |
+| `feat/admin-reads` | `e170d6695e9e8fa44f108ea328d47e6c27b65761` |
+| `feat/agents-tab` | `3631a412efee0b5e571958c285a7ae223ffe3234` |
+| `feat/audit-access-screens` | `7141946975bacba6493732709530eb186d224948` |
+| `feat/catalog-api-endpoints` | `9d22a14be3ac3c7acfdde341c4205b07c1cbe1d7` |
+| `feat/catalog-ui` | `cf57873b3c709492f55fd9079426c6b6e5c7ef5b` |
+| `feat/dashboard` | `deb6c0807bac7ad4df47c3ae4587911419a831af` |
+| `feat/descriptive-fields` | `f68205f1260a5af54489ff653b8acbe41ffb51fb` |
+| `feat/genre` | `ba786a8167fba64834ea515f9f2abe0db1394531` |
+| `feat/image-gallery` | `54dd6b65b2a0b173c2d05e6bf91ec627d2646ae9` |
+| `feat/images` | `5d8d7389c1b089a98f705463cc24bfc0223fd819` |
+| `feat/ingestion-robot` | `a84f978ef1befbce84d1e104968213c9d81494a5` |
+| `feat/live-dashboard` | `efe812ab0774f417b4e19d0a22d3aad877d79057` |
+| `feat/person-credits` | `b5788e445cebfadaebccd322fbd9ca318bfa0aea` |
+| `feat/rating-collection-comments` | `80559b28ed497d77827421a08613353b57070b2a` |
+| `feat/record-merge` | `c50b33fa03e7827a68b61d2244961bb2b8832cb3` |
+| `feat/release-recording` | `5fab8f25feac346672d8481f044d67112dc37bd7` |
+| `feat/slice2-domain` | `dd99c37f744a807bfa0b26d502601b4205dbcaff` |
+| `feat/slice2-persistence` | `cf378d855e5fc24db577ef6f7daeab5e1193837c` |
+| `feat/slice2-structure-tests` | `e0e6724c2018ff4d2d36c4f1e6aa7570f251c1b8` |
+| `feat/slice2-use-cases` | `c315b86f54936dfbd79a68c43bae75c97953bd5a` |
+| `feat/slice2-use-cases-replication` | `b799f0a9205211ab884a5b307af721d9a4ab239d` |
+| `feat/source-evidence` | `1544697d276ecdd0d6a5e5cd644771202a77f59b` |
+| `foundation/architecture` | `bcd7be01c92e48b492f71853de2e147db17a9160` |
+| `main` | `42315469b2ddc22ed5e4bd1da4bbad1bd81ebf9e` |
+| `master` | `548585922d9a4c8eefeaa1561d5e7526da70d73a` |
+
+Most feature branches above are historical implementation branches whose
+corresponding PRs are already merged. Their continued existence does not
+make them active development targets. Before using any one of them, inspect
+its latest commits, PR relationship and exact-SHA checks.
+
+### Auth-Gateway state verified during this audit
+
+ (`marcosbrandi/Auth-Gateway`):
+- Its `master` memory was consulted at blob
+  `e96a70babed5c227987ed72cb9769a7866d461de`.
+- Preserve the consumer boundary already recorded there: RockPedia owns
+  its confidential BFF, local profile, roles, permissions and browser
+  session; Auth-Gateway owns central OIDC identity, issuer sessions,
+  grants, refresh and central revocation. RockPedia maps validated
+  `(iss, sub)`, never email, to its local user.
+- Auth-Gateway's BFF package/public API remains Proposed, not frozen or
+  published. Existing POC evidence and closed Gate B do not authorize
+  production readiness, package publication or production deployment.
+
+### RockPedia repository follow-up
+
+1. Review and decide RockPedia PR #31; do not merge it automatically.
+2. After authorized merges, refresh the RockPedia branch inventory, PR states,
+   default-branch SHA and exact-SHA CI evidence.
+3. Continue the mandatory memory-maintenance policy above: update
+   `PROJECT_MEMORY.md` with every material RockPedia project change in the same
+   branch/change set, preserving the distinction between planned,
+   in-progress, implemented, validated and merged.
+
+
+### Live-state refresh after documentation commits (2026-12-14)
+
+- RockPedia PR #31 remains open and unmerged according to the latest
+  available repository workflow context. Its current branch head is available from the live PR ref; run #431 passed on the preceding
+  documentation commit `ec375c66c05431d0143a367bd87ff89a8bcd6318`, while no
+  workflow run was returned for the README-update or subsequent memory-update
+  SHA at this refresh.
+  Recheck the PR state and exact-head CI before any merge decision.
+- The Sentinel relationship recorded in this repository is a future product
+  integration decision only. Sentinel implementation, branches, PRs, CI,
+  internal domain rules and project status are documented and maintained in
+  the Sentinel repository, not duplicated here.

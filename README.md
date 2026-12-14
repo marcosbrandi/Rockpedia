@@ -39,9 +39,11 @@ The Aspire AppHost and Dockerfiles are an initial development scaffold. Local de
 
 ## Domain decision authority
 
-The working **Document of Truth** for domain decisions is [Domain closure and owner decision register](docs/architecture/domain-closure-proposal.md). It records the owner-approved decisions (Q1–Q11, P1-A to P1-D, P2-13 to P2-18 and the step-3 domain decisions, approved 2026-12-11/2026-12-12) and takes precedence over older conflicting proposals, which are retained as marked history. Do not treat a Draft PR or an approved design document as implementation approval: the implementation gate is not released.
+The working **Document of Truth** for domain decisions is [Domain closure and owner decision register](docs/architecture/domain-closure-proposal.md). It records the owner-approved decisions (Q1–Q11, P1-A to P1-D, P2-13 to P2-18 and the step-3 domain decisions, approved 2026-12-11/2026-12-12) and takes precedence over older conflicting proposals, which are retained as marked history.
 
 The core product rule is **Admin-only shared catalog maintenance**. `User` does not create or edit shared catalog records; authenticated users may use only the previously approved personal/community capabilities (ratings, collections and private observations, public comments, and catalog-information reports). `Visitor` is anonymous and read-only. Comment moderation and report review are separate from catalog publication/approval.
+
+The implementation gate is partially released: construction may proceed in owner-approved vertical slices, with green CI required before each merge and without depending on the owner's local machine. Authentication/protected writes, final local validation, Auth-Gateway runtime validation, HML/PRD and delivery remain grouped into the final phase after application construction. See [`PROJECT_MEMORY.md`](PROJECT_MEMORY.md) for the detailed gates and current status.
 
 ## Repository structure
 
@@ -69,6 +71,10 @@ The core product rule is **Admin-only shared catalog maintenance**. `User` does 
 - Each application owns its database, schema and migrations, even when development infrastructure shares one PostgreSQL server.
 - Do not apply migrations to production automatically.
 - Do not infer production hosting decisions from local Docker/Aspire configuration.
+
+### Future Sentinel integration
+
+Sentinel is planned as a future Rockpedia feature while remaining an independently developed project for now. The planned monitoring targets are exclusively catalog `Title` and `Release`; there will be no direct monitoring target for `Artist`, `Person` or `Song`. Rockpedia remains the owner of catalog records and identifiers, while Sentinel owns its monitoring domain and marketplace data. The technical contract, identifier mapping, lifecycle synchronization, UI, API scopes, rate limits and webhooks remain to be designed. No technical integration is implemented or implied by this decision.
 
 ## Legacy material
 

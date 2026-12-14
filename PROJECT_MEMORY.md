@@ -2949,7 +2949,7 @@ or that branch-only work is integrated.
   GitHub Actions run #431 (`Validate Rockpedia development scaffold`) with
   conclusion `success`. The subsequent README update is commit
   `52ca1c2adf8affdf9efe80bf5459df03a0ba9c42`; no workflow run was returned
-  for that exact SHA at the time of this refresh. Neither result is a merge.
+  for that exact SHA at the time of this refresh. These CI observations are validation evidence only; PR #31's merge status is recorded separately above.
 - PRs #1 and #2 are closed without merge. PR #3 is merged to historical
   `main`. PRs #4–#31 are merged to `master`.
 - The PR search returned 31 PRs in total. The branch listing returned
@@ -3032,6 +3032,11 @@ its latest commits, PR relationship and exact-SHA checks.
   `7112d10ace51cc404e5f31ba345c9cc614047164` passed GitHub Actions run
   #435 (`Validate Rockpedia development scaffold`): docker-build,
   dotnet-build and dotnet-test all succeeded.
+- PR #33 (`docs: record PR #31 merge status`) remains open against `master`;
+  its exact head `066c43b58db51c7f07505e941fb4a522dc059714` passed workflow
+  #437 (`Validate Rockpedia development scaffold`) on 2026-12-14. The
+  `docker-build`, `dotnet-build` and `dotnet-test` jobs all succeeded. This
+  validates the PR head; it does not mean the PR has been merged.
 - The Sentinel relationship recorded in this repository is a future product
   integration decision only. Sentinel implementation, branches, PRs, CI,
   internal domain rules and project status are documented and maintained in

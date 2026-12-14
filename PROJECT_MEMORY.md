@@ -3053,3 +3053,10 @@ its latest commits, PR relationship and exact-SHA checks.
 - For RockPedia's confidential client, the candidate requires `sid` in Back-Channel Logout; subject-only Logout Tokens are not supported. If `sub` is also present, it must match the subject bound to the local session. The candidate also requires `typ=logout+jwt`, `iat` within five minutes (30-second skew), an empty logout event object, no nonce, `jti`, issuer/client/sid scoping and atomic replay-marker + session-revocation persistence.
 - These candidate compatibility requirements are recorded in `docs/architecture/auth-gateway-integration-contract.md`; the general OIDC protocol fallback remains documented for other explicitly configured clients.
 - Live Auth-Gateway PR #26 head `3a5af90e6f3e1cf4571b471f460558814d5959be` passed workflow #92. PR #26 remains open/unmerged and the package is unpublished. Treat CI success as validation of that exact candidate head, not owner acceptance or production readiness.
+
+
+### PR #32 reconciliation — 2026-12-14
+
+- Original PR #32 was based on the pre-PR-31/PR-33 master snapshot and diverged from current master. Its two documentation changes were reapplied on current master in replacement PR #35 (`docs/auth-gateway-bff-contract-sync-rebased-2026-12-14`).
+- PR #35 is documentation-only and changes `PROJECT_MEMORY.md` plus `docs/architecture/auth-gateway-integration-contract.md`. Its base is current master `9553aa991784a706c5d1030fb59e80b2248a8bd2`; its exact head must pass CI before merge. No BFF implementation, package installation, client registration or production change is authorized by this documentation update.
+- Original PR #32 is superseded by PR #35; its branch is retained for history. Do not merge PR #32.

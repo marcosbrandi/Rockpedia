@@ -3044,3 +3044,12 @@ its latest commits, PR relationship and exact-SHA checks.
   integration decision only. Sentinel implementation, branches, PRs, CI,
   internal domain rules and project status are documented and maintained in
   the Sentinel repository, not duplicated here.
+
+
+## Auth-Gateway BFF package compatibility update — 2026-12-14
+
+- Auth-Gateway's reusable consumer BFF package remains a candidate in [PR #26](https://github.com/marcosbrandi/Auth-Gateway/pull/26), open and unmerged; no package publication or RockPedia adoption is authorized yet.
+- The current candidate requires both consumer hooks `ILocalIdentityProvisioner` and `IAccountLinkingService` at startup. The linking hook must return an expiry strictly later than now and no more than ten minutes ahead; the BFF rejects expired/overlong transactions and never extends consumer expiry.
+- For RockPedia's confidential client, the candidate requires `sid` in Back-Channel Logout; subject-only Logout Tokens are not supported. If `sub` is also present, it must match the subject bound to the local session. The candidate also requires `typ=logout+jwt`, `iat` within five minutes (30-second skew), an empty logout event object, no nonce, `jti`, issuer/client/sid scoping and atomic replay-marker + session-revocation persistence.
+- These candidate compatibility requirements are recorded in `docs/architecture/auth-gateway-integration-contract.md`; the general OIDC protocol fallback remains documented for other explicitly configured clients.
+- Live Auth-Gateway PR #26 head `3a5af90e6f3e1cf4571b471f460558814d5959be` passed workflow #92. PR #26 remains open/unmerged and the package is unpublished. Treat CI success as validation of that exact candidate head, not owner acceptance or production readiness.

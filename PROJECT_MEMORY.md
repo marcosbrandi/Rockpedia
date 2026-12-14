@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-14 (README aligned with current construction gate and future Sentinel integration; PR #31 exact-SHA status refreshed)
+**Last updated:** 2026-12-14 (PR #31 merged; repository status and validation evidence refreshed)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -2936,23 +2936,22 @@ or that branch-only work is integrated.
 ### Default branch and current open work
 
 - Default branch: protected `master`, head
-  `548585922d9a4c8eefeaa1561d5e7526da70d73a`.
+  `fd62443eb2bd00e8207f50630a278b549f222f2a` (PR #31 squash-merged).
 - Historical `main` still exists at
   `42315469b2ddc22ed5e4bd1da4bbad1bd81ebf9e`; it is not the default
   branch. PR #3 was merged against that historical branch.
-- Open PR #31, base `master`, head
-  `docs/sentinel-monitoring-integration` (see the live branch ref for its
-  current SHA; this memory is updated in the same branch).
-  It updates `PROJECT_MEMORY.md` and `README.md`: the memory records only
-  the future Sentinel integration, while the README now reflects the scoped
-  construction gate and the Title/Release-only integration direction.
+- PR #31 (`Record future Sentinel monitoring feature`) was squash-merged
+  into `master` on 2026-12-14 as commit
+  `fd62443eb2bd00e8207f50630a278b549f222f2a`. It updated only
+  `PROJECT_MEMORY.md` and `README.md`; no application code or domain
+  implementation was included.
 - PR #31 commit `ec375c66c05431d0143a367bd87ff89a8bcd6318` completed
   GitHub Actions run #431 (`Validate Rockpedia development scaffold`) with
   conclusion `success`. The subsequent README update is commit
   `52ca1c2adf8affdf9efe80bf5459df03a0ba9c42`; no workflow run was returned
   for that exact SHA at the time of this refresh. Neither result is a merge.
 - PRs #1 and #2 are closed without merge. PR #3 is merged to historical
-  `main`. PRs #4–#30 are merged to `master`. PR #31 remains open.
+  `main`. PRs #4–#31 are merged to `master`.
 - The PR search returned 31 PRs in total. The branch listing returned
   32 branches.
 
@@ -3016,9 +3015,10 @@ its latest commits, PR relationship and exact-SHA checks.
 
 ### RockPedia repository follow-up
 
-1. Review and decide RockPedia PR #31; do not merge it automatically.
-2. After authorized merges, refresh the RockPedia branch inventory, PR states,
-   default-branch SHA and exact-SHA CI evidence.
+1. PR #31 has been reviewed, authorized and merged; its documentation-only
+   changes are now part of `master`.
+2. Refresh the RockPedia branch inventory, PR states, default-branch SHA and
+   exact-SHA CI evidence after subsequent merges.
 3. Continue the mandatory memory-maintenance policy above: update
    `PROJECT_MEMORY.md` with every material RockPedia project change in the same
    branch/change set, preserving the distinction between planned,
@@ -3027,12 +3027,11 @@ its latest commits, PR relationship and exact-SHA checks.
 
 ### Live-state refresh after documentation commits (2026-12-14)
 
-- RockPedia PR #31 remains open and unmerged according to the latest
-  available repository workflow context. Its current branch head is available from the live PR ref; run #431 passed on the preceding
-  documentation commit `ec375c66c05431d0143a367bd87ff89a8bcd6318`, while no
-  workflow run was returned for the README-update or subsequent memory-update
-  SHA at this refresh.
-  Recheck the PR state and exact-head CI before any merge decision.
+- RockPedia PR #31 was squash-merged on 2026-12-14 as
+  `fd62443eb2bd00e8207f50630a278b549f222f2a`, after the exact PR head
+  `7112d10ace51cc404e5f31ba345c9cc614047164` passed GitHub Actions run
+  #435 (`Validate Rockpedia development scaffold`): docker-build,
+  dotnet-build and dotnet-test all succeeded.
 - The Sentinel relationship recorded in this repository is a future product
   integration decision only. Sentinel implementation, branches, PRs, CI,
   internal domain rules and project status are documented and maintained in

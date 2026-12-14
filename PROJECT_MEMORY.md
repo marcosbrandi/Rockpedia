@@ -3032,15 +3032,21 @@ its latest commits, PR relationship and exact-SHA checks.
   `7112d10ace51cc404e5f31ba345c9cc614047164` passed GitHub Actions run
   #435 (`Validate Rockpedia development scaffold`): docker-build,
   dotnet-build and dotnet-test all succeeded.
-- PR #33 (`docs: record PR #31 merge status`) remains open against `master`.
-  Its preceding head `066c43b58db51c7f07505e941fb4a522dc059714` passed workflow
-  #437 (`Validate Rockpedia development scaffold`) on 2026-12-14; the
-  `docker-build`, `dotnet-build` and `dotnet-test` jobs all succeeded. A
-  subsequent memory-only correction moved the branch head to
-  `a3d1b6d2efa6d00b1c03c9632a7043d26072c5cc`; no `pull_request` or `push`
-  workflow run had appeared for that latest SHA at the time of this refresh.
-  Recheck exact-head CI before any merge decision; PR #33 is not merged.
+- PR #33 (`docs: record PR #31 merge status`) was squash-merged into
+  `master` on 2026-12-14 as
+  `9553aa991784a706c5d1030fb59e80b2248a8bd2`. Its final head
+  `ad8c14536c3efdccc24eda5e229a5cc05959729a` passed workflow #439
+  (`Validate Rockpedia development scaffold`): `docker-build`,
+  `dotnet-build` and `dotnet-test` all succeeded. The PR changed only
+  `PROJECT_MEMORY.md`; it records the earlier PR #31 merge.
 - The Sentinel relationship recorded in this repository is a future product
   integration decision only. Sentinel implementation, branches, PRs, CI,
   internal domain rules and project status are documented and maintained in
   the Sentinel repository, not duplicated here.
+
+
+### Documentation-memory reconciliation PR #34 — 2026-12-14
+
+- PR #34 (`docs/reconcile-pr33-merge-status`) is open and unmerged, based on master commit `9553aa991784a706c5d1030fb59e80b2248a8bd2`, with head `88b809b8706a449511d11ac91507b42daf6b9697`.
+- It corrects the stale PR #33 status in this file and records the verified squash merge commit and exact-head CI #439. It changes only `PROJECT_MEMORY.md`; no application code is changed.
+- Exact-head CI for PR #34 had not started/appeared at the time of this update. Do not merge until the exact head is validated and separately authorized.

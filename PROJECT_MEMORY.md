@@ -2944,8 +2944,8 @@ or that branch-only work is integrated.
   `docs/sentinel-monitoring-integration` at
   `4fe5c10b80d34158c58a5c087436732d1c0ae75d`.
   It changes only this memory and records the future Sentinel integration.
-- PR #31 exact head `4fe5c10b80d34158c58a5c087436732d1c0ae75d` completed
-  GitHub Actions run #428 (`Validate Rockpedia development scaffold`) with
+- PR #31 exact head `8a7b2acf0311e4d8ca844e4642facb2b3ed3cc19` completed
+  GitHub Actions run #429 (`Validate Rockpedia development scaffold`) with
   conclusion `success`. This is a successful workflow run, not a merge.
 - PRs #1 and #2 are closed without merge. PR #3 is merged to historical
   `main`. PRs #4–#30 are merged to `master`. PR #31 remains open.
@@ -2964,7 +2964,7 @@ The following branch names and head SHAs were returned by GitHub:
 | `copilot/featurescaffold-rockpedia` | `38203bfd6f77fe803346ac9aa83865c86eb85714` |
 | `copilot/featurescaffold-rockpedia-again` | `fa12253096028f8f8f5f7c22c842b9ec024158ef` |
 | `docs/add-mit-license` | `1f4369674f318b6c1c554ddbf56f4a3c7aa07e26` |
-| `docs/sentinel-monitoring-integration` | `4fe5c10b80d34158c58a5c087436732d1c0ae75d` |
+| `docs/sentinel-monitoring-integration` | `8a7b2acf0311e4d8ca844e4642facb2b3ed3cc19` |
 | `feat/admin-reads` | `e170d6695e9e8fa44f108ea328d47e6c27b65761` |
 | `feat/agents-tab` | `3631a412efee0b5e571958c285a7ae223ffe3234` |
 | `feat/audit-access-screens` | `7141946975bacba6493732709530eb186d224948` |
@@ -3006,14 +3006,14 @@ its latest commits, PR relationship and exact-SHA checks.
 - Sentinel `master` head:
   `3b154546b55dfb7200d09a99c09e2bf5d9f54ebc`.
 - PR #4, `feat/domain-persistence`, remains open at
-  `8021f0bf724c174ca0c35ad1a51a8d8e76eec2ce`.
+  `f783251f415272fe925140ae9099d5531dd4b046`.
 - PR #5, `docs/rockpedia-title-release-integration`, remains open at
-  `39a2fc8cc65932ce12b954f398da7da6704d7fa1`.
+  `ad02bf57df0e06ec7b70bc3d5954ac63c153389b`.
 - PRs #1–#3 were reported merged. PRs #4 and #5 were reported open.
 - PR #4 code-only head `8021f0bf724c174ca0c35ad1a51a8d8e76eec2ce` had a
   successful workflow run #15. Its latest head after memory-only review-note
-  commits is `f783251f415272fe925140ae9099d5531dd4b046`; no workflow run was
-  returned for that latest exact head at this audit.
+  commits is `f783251f415272fe925140ae9099d5531dd4b046`; GitHub Actions run
+  #19 completed successfully on that exact head.
 - Sentinel `PROJECT_MEMORY.md` on `master` does not yet contain the
   Title-or-Release integration amendment; PR #5's branch does. Do not
   claim the integration decision is merged into Sentinel `master`.
@@ -3083,3 +3083,23 @@ This is an unresolved review finding, not a code fix or approval. PR #4
 remains open and must not be merged until corrected and validated on its
 exact updated head. The linked GitHub identity is the PR author, so GitHub
 rejected a formal REQUEST_CHANGES review.
+
+
+### Live-state refresh after documentation commits (2026-12-14)
+
+- RockPedia PR #31 remains open and unmerged. Its current head is
+  `8a7b2acf0311e4d8ca844e4642facb2b3ed3cc19`; GitHub Actions run #429
+  completed successfully on that exact SHA. The PR changes only
+  `PROJECT_MEMORY.md`.
+- Sentinel PR #4 remains open and unmerged at
+  `f783251f415272fe925140ae9099d5531dd4b046`; run #19 passed on that exact
+  SHA. The currency-comparison issue documented above remains unresolved.
+- Sentinel PR #5 remains open and unmerged at
+  `ad02bf57df0e06ec7b70bc3d5954ac63c153389b`. The memory was refreshed to
+  correct stale repository/PR status and record the currency blocker. Its
+  GitHub Actions run #20 was still in progress at this refresh; do not infer
+  success until a completed result is checked for this exact SHA.
+- Sentinel `master` remains at `3b154546b55dfb7200d09a99c09e2bf5d9f54ebc`;
+  neither PR #4 nor #5 has been merged. The RockPedia integration decision
+  therefore remains branch/PR documentation on both repositories, not an
+  implemented or merged integration.

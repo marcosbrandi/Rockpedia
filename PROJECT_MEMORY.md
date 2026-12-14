@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-12 (slice-2 owner answers recorded; PR 2.1 structure started)
+**Last updated:** 2026-12-14 (repository-wide branch/PR audit; Sentinel integration decision and memory-maintenance policy recorded)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -2925,3 +2925,142 @@ Maintenance rules:
 This is an ongoing working rule for future project work. It does not create
 an autonomous background watcher; updates are made as project changes are
 performed through the available repository workflow.
+
+
+## Repository-wide GitHub audit snapshot (2026-12-14)
+
+This snapshot was verified against live GitHub refs on 2026-12-14.
+It is a repository-wide inventory, not a claim that every branch is active
+or that branch-only work is integrated.
+
+### Default branch and current open work
+
+- Default branch: protected `master`, head
+  `548585922d9a4c8eefeaa1561d5e7526da70d73a`.
+- Historical `main` still exists at
+  `42315469b2ddc22ed5e4bd1da4bbad1bd81ebf9e`; it is not the default
+  branch. PR #3 was merged against that historical branch.
+- Open PR #31, base `master`, head
+  `docs/sentinel-monitoring-integration` at
+  `1c75455c0f6dd3f123698ec3442432c6317611a4`.
+  It changes only this memory and records the future Sentinel integration.
+- PR #31 has no reported status checks on its exact head at this audit;
+  GitHub commit status returned `pending` with zero status contexts.
+  Do not describe it as CI-validated or merged.
+- PRs #1 and #2 are closed without merge. PR #3 is merged to historical
+  `main`. PRs #4–#30 are merged to `master`. PR #31 remains open.
+- The PR search returned 31 PRs in total. The branch listing returned
+  32 branches.
+
+### Complete RockPedia branch inventory
+
+The following branch names and head SHAs were returned by GitHub:
+
+| Branch | Head SHA |
+|---|---|
+| `chore/scaffold-cleanup` | `1cad7e94986ab8bd118c48b544f4ac9da2f5b8d6` |
+| `ci/pr-checks-always` | `03d16c9fb7a5794c3ba3a508fdb217858ff654bc` |
+| `copilot/complete-implementation-plan` | `59385ba709e2c174f0254b5de54997b30b2c2c23` |
+| `copilot/featurescaffold-rockpedia` | `38203bfd6f77fe803346ac9aa83865c86eb85714` |
+| `copilot/featurescaffold-rockpedia-again` | `fa12253096028f8f8f5f7c22c842b9ec024158ef` |
+| `docs/add-mit-license` | `1f4369674f318b6c1c554ddbf56f4a3c7aa07e26` |
+| `docs/sentinel-monitoring-integration` | `1c75455c0f6dd3f123698ec3442432c6317611a4` |
+| `feat/admin-reads` | `e170d6695e9e8fa44f108ea328d47e6c27b65761` |
+| `feat/agents-tab` | `3631a412efee0b5e571958c285a7ae223ffe3234` |
+| `feat/audit-access-screens` | `7141946975bacba6493732709530eb186d224948` |
+| `feat/catalog-api-endpoints` | `9d22a14be3ac3c7acfdde341c4205b07c1cbe1d7` |
+| `feat/catalog-ui` | `cf57873b3c709492f55fd9079426c6b6e5c7ef5b` |
+| `feat/dashboard` | `deb6c0807bac7ad4df47c3ae4587911419a831af` |
+| `feat/descriptive-fields` | `f68205f1260a5af54489ff653b8acbe41ffb51fb` |
+| `feat/genre` | `ba786a8167fba64834ea515f9f2abe0db1394531` |
+| `feat/image-gallery` | `54dd6b65b2a0b173c2d05e6bf91ec627d2646ae9` |
+| `feat/images` | `5d8d7389c1b089a98f705463cc24bfc0223fd819` |
+| `feat/ingestion-robot` | `a84f978ef1befbce84d1e104968213c9d81494a5` |
+| `feat/live-dashboard` | `efe812ab0774f417b4e19d0a22d3aad877d79057` |
+| `feat/person-credits` | `b5788e445cebfadaebccd322fbd9ca318bfa0aea` |
+| `feat/rating-collection-comments` | `80559b28ed497d77827421a08613353b57070b2a` |
+| `feat/record-merge` | `c50b33fa03e7827a68b61d2244961bb2b8832cb3` |
+| `feat/release-recording` | `5fab8f25feac346672d8481f044d67112dc37bd7` |
+| `feat/slice2-domain` | `dd99c37f744a807bfa0b26d502601b4205dbcaff` |
+| `feat/slice2-persistence` | `cf378d855e5fc24db577ef6f7daeab5e1193837c` |
+| `feat/slice2-structure-tests` | `e0e6724c2018ff4d2d36c4f1e6aa7570f251c1b8` |
+| `feat/slice2-use-cases` | `c315b86f54936dfbd79a68c43bae75c97953bd5a` |
+| `feat/slice2-use-cases-replication` | `b799f0a9205211ab884a5b307af721d9a4ab239d` |
+| `feat/source-evidence` | `1544697d276ecdd0d6a5e5cd644771202a77f59b` |
+| `foundation/architecture` | `bcd7be01c92e48b492f71853de2e147db17a9160` |
+| `main` | `42315469b2ddc22ed5e4bd1da4bbad1bd81ebf9e` |
+| `master` | `548585922d9a4c8eefeaa1561d5e7526da70d73a` |
+
+Most feature branches above are historical implementation branches whose
+corresponding PRs are already merged. Their continued existence does not
+make them active development targets. Before using any one of them, inspect
+its latest commits, PR relationship and exact-SHA checks.
+
+### Cross-project state verified during this audit
+
+**Sentinel** (`marcosbrandi/Sentinel`):
+- Six branches were returned: `master`,
+  `foundation/architecture`, `docs/domain-decisions`,
+  `docs/defaults`, `feat/domain-persistence` and
+  `docs/rockpedia-title-release-integration`.
+- Sentinel `master` head:
+  `3b154546b55dfb7200d09a99c09e2bf5d9f54ebc`.
+- PR #4, `feat/domain-persistence`, remains open at
+  `8021f0bf724c174ca0c35ad1a51a8d8e76eec2ce`.
+- PR #5, `docs/rockpedia-title-release-integration`, remains open at
+  `39a2fc8cc65932ce12b954f398da7da6704d7fa1`.
+- PRs #1–#3 were reported merged. PRs #4 and #5 were reported open.
+- PR #4 exact-head commit status returned `pending` with zero status
+  contexts; no CI pass is established by that response.
+- Sentinel `PROJECT_MEMORY.md` on `master` does not yet contain the
+  Title-or-Release integration amendment; PR #5's branch does. Do not
+  claim the integration decision is merged into Sentinel `master`.
+
+**Auth-Gateway** (`marcosbrandi/Auth-Gateway`):
+- Its `master` memory was consulted at blob
+  `e96a70babed5c227987ed72cb9769a7866d461de`.
+- Preserve the consumer boundary already recorded there: RockPedia owns
+  its confidential BFF, local profile, roles, permissions and browser
+  session; Auth-Gateway owns central OIDC identity, issuer sessions,
+  grants, refresh and central revocation. RockPedia maps validated
+  `(iss, sub)`, never email, to its local user.
+- Auth-Gateway's BFF package/public API remains Proposed, not frozen or
+  published. Existing POC evidence and closed Gate B do not authorize
+  production readiness, package publication or production deployment.
+
+### Sentinel integration decision — authoritative scope
+
+The owner-approved future integration is recorded in this branch and in
+Sentinel PR #5's branch memory, but neither documentation PR is merged as
+of this snapshot.
+
+- Sentinel is intended to become a future RockPedia feature, while its
+  current repository and development remain independent. This is not an
+  instruction to merge repositories now.
+- Direct monitoring targets are exclusively RockPedia catalog
+  `Title` and `Release`. Do not add direct monitoring for `Artist`,
+  `Person` or `Song`.
+- RockPedia owns catalog records and catalog identifiers. Sentinel owns
+  monitoring requests, marketplace data, Listings and alert behavior.
+- Identifier representation, lifecycle synchronization, UI placement,
+  API scopes, rate limits and webhooks remain undecided and require
+  explicit design/owner approval.
+- Sentinel's existing independent collector workflow remains valid until
+  the future integration is designed and implemented.
+
+### Next repository synchronization gates
+
+1. Review and decide Sentinel PR #4 (domain/persistence) and PR #5
+   (RockPedia integration); do not infer merge from a non-null
+   `merge_commit_sha` while the PR state is open.
+2. Review and decide RockPedia PR #31; do not merge it automatically.
+3. After authorized merges, refresh this memory from live GitHub and
+   reconcile the branch inventory, PR states, default-branch SHA and
+   exact-SHA CI evidence.
+4. Update the Sentinel memory on its owning branch when the shared
+   integration status changes; keep Auth-Gateway's memory aligned only
+   when its own contract or implementation is affected.
+5. Continue the mandatory memory-maintenance policy above: update
+   `PROJECT_MEMORY.md` with every material project change in the same
+   branch/change set, preserving the distinction between planned,
+   in-progress, implemented, validated and merged.

@@ -3047,13 +3047,11 @@ its latest commits, PR relationship and exact-SHA checks.
 
 ### Documentation-memory reconciliation PR #34 — 2026-12-14
 
-- PR #34 (`docs/reconcile-pr33-merge-status`) is open and unmerged, based on master commit `9553aa991784a706c5d1030fb59e80b2248a8bd2`, with head `88b809b8706a449511d11ac91507b42daf6b9697`.
-- It corrects the stale PR #33 status in this file and records the verified squash merge commit and exact-head CI #439. It changes only `PROJECT_MEMORY.md`; no application code is changed.
-- Exact-head CI for PR #34 had not started/appeared at the time of this update. Do not merge until the exact head is validated and separately authorized.
+- PR #34 (`docs/reconcile-pr33-merge-status`) was squash-merged into master as `c52ee053c8d7566ce7a25ad7b7d2dd0d6157d541` after exact-head workflow #441 passed (`dotnet-build`, `dotnet-test`, `docker-build`). It changed only `PROJECT_MEMORY.md`.
 
 
 ### Auth-Gateway BFF contract reconciliation — 2026-12-14
 
 - PR #34 was squash-merged after its exact head `6032c88d22dddcd744ba9363f9c889841d61ff88` passed workflow #441 (`dotnet-build`, `dotnet-test`, `docker-build`). Merge commit: `c52ee053c8d7566ce7a25ad7b7d2dd0d6157d541`.
-- The BFF contract documentation is being carried forward from superseded PR #35 onto the new master snapshot in replacement PR #36. PR #35 will be closed without merge after PR #36 is opened; retain its branch for history.
+- The BFF contract documentation is being carried forward from superseded PR #35 onto the new master snapshot in replacement PR #36. PR #35 was closed without merge after PR #36 was opened; its branch is retained for history.
 - PR #36 remains documentation-only: `PROJECT_MEMORY.md` and `docs/architecture/auth-gateway-integration-contract.md`. It does not implement the BFF, install a package, register a client or change production behavior.

@@ -2876,3 +2876,11 @@ master `34052f2` (PR #29 merged); not pushed, no PR yet at writing.
   store/unit-of-work passed 12/12. New tests run in CI; the vstest
   testhost still does not connect in this environment, and the
   gallery/lightbox runtime was not exercised in a browser.
+
+## Auth-Gateway BFF package compatibility update — 2026-12-14
+
+- Auth-Gateway's reusable consumer BFF package is a candidate in [PR #26](https://github.com/marcosbrandi/Auth-Gateway/pull/26), still open/unmerged and not published. Do not treat it as available or begin RockPedia adoption before its merge/release and explicit owner approval.
+- The candidate requires both consumer hooks `ILocalIdentityProvisioner` and `IAccountLinkingService` at startup. The linking hook must return an expiry strictly later than now and no more than ten minutes ahead; the BFF rejects expired/overlong transactions and never extends consumer expiry.
+- For RockPedia's confidential client, the current package requires `sid` in Back-Channel Logout; subject-only Logout Tokens are not supported. If `sub` is also present, it must match the subject bound to the local session. The candidate also requires `typ=logout+jwt`, `iat` within five minutes (30-second skew), an empty logout event object, no nonce, `jti`, issuer/client/sid scoping and atomic replay-marker + session-revocation persistence.
+- The RockPedia integration contract was updated on `docs/auth-gateway-bff-contract-sync-2026-12-14` to record these package compatibility constraints without changing the general OIDC protocol fallback for other explicitly configured clients.
+- Auth-Gateway CI #86 passed for PR #26 head `3df72755e35d74ab3e33ae816bc93549f93137cd`; its latest memory-only handoff commit is validated separately. Recheck live PR #26 metadata before integration planning.

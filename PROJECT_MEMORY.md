@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-14 (PR #31 merged; repository status and validation evidence refreshed)
+**Last updated:** 2026-12-15 (PR #37 merged; repository status reconciled)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3100,3 +3100,20 @@ Next RockPedia work should resume from the repository's approved
 implementation plan and current construction gate, not from historical
 feature branches merely because they still exist. Keep this memory
 updated in the same change set for every material project change.
+
+## Live repository reconciliation — PR #37 merged (2026-12-15)
+
+Verified against GitHub after the owner-authorized merge:
+
+- PR #37 (`docs: reconcile live repository state after PR #36`) was squash-merged into `master` on 2026-12-15.
+- Merge commit and current `master` HEAD: `b1e99dbafb5a68ea279417232a5b8503054f4010`.
+- PR head: `43c5672c85d3c2416e98d5691d0f67401615d823`.
+- PR #37 changed only `PROJECT_MEMORY.md` (45 additions); no application code, domain behavior, schema, migration, endpoint, UI or deployment configuration changed.
+- Exact PR head passed workflow #446 (`Validate Rockpedia development scaffold`): `dotnet-build`, `dotnet-test` and `docker-build` all succeeded. No additional `push`-event run was returned for the squash merge commit during verification; do not claim a separate post-merge push validation.
+- After merge, the repository has no open pull requests. The active default branch is `master`; the historical branch `docs/reconcile-pr36-live-state-2026-12-14` remains as provenance.
+- The previous live reconciliation section above correctly records PR #36 but predates PR #37; this section supersedes its stated current HEAD and PR inventory.
+- No branch named `integration/consolidated` and no PRs #38–#40 are present in the current canonical repository snapshot. Do not treat unrelated or historical workflow context as integrated RockPedia work.
+- Sentinel remains a separate project; RockPedia records only the future monitoring integration for `Title` and `Release`. Auth-Gateway remains a separate identity platform; the BFF contract documentation does not imply runtime integration or protected writes.
+- Construction remains under the scoped release: new vertical slices require owner approval and green exact-head CI before merge. Authentication/protected writes, final local validation, Auth-Gateway runtime validation and HML/PRD/delivery remain in the final phase.
+
+Next action: perform a focused read-only review of the current `master` implementation against the approved construction plan and identify the next independently implementable vertical slice. Do not start an unapproved slice or merge without explicit owner authorization.

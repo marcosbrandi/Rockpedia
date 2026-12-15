@@ -62,38 +62,69 @@ else
         </MudPaper>
     }
     <MudText Typo="Typo.h6" Class="mt-6">Discography</MudText>
-    <MudSimpleTable Hover="true">
-        <thead><tr><th>Title</th><th>Original release</th><th>Status</th></tr></thead>
-        <tbody>
-        @foreach (var title in _discography)
+    @if (_discography.Count == 0)
+    {
+        <MudText Typo="Typo.body2" Color="Color.Secondary">No titles found.</MudText>
+    }
+    else
+    {
+        <MudSimpleTable Hover="true">
+            <thead><tr><th>Title</th><th>Original release</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var title in _discography)
+            {
+                <tr>
+                    <td><MudLink Href="@($"/titles/{title.Id}")">@title.Name</MudLink></td>
+                    <td>@title.OriginalReleaseDate</td>
+                    <td>@if (title.Status is not "published") { <StatusChip Status="@title.Status" /> }</td>
+                </tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+    }
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mt-2">
+        <MudText Typo="Typo.caption">@_discographyTotal titles</MudText>
+        @if (_discographyTotal > PageSize)
         {
-            <tr>
-                <td><MudLink Href="@($"/titles/{title.Id}")">@title.Name</MudLink></td>
-                <td>@title.OriginalReleaseDate</td>
-                <td>@if (title.Status is not "published") { <StatusChip Status="@title.Status" /> }</td>
-            </tr>
+            <MudPagination Count="@PageCount(_discographyTotal)" Selected="@_discographyPage"
+                           SelectedChanged="OnDiscographyPageChanged" />
         }
-        </tbody>
-    </MudSimpleTable>
+    </MudStack>
+
     <MudText Typo="Typo.h6" Class="mt-6">Songbook</MudText>
-    <MudSimpleTable Hover="true">
-        <thead><tr><th>Song</th><th>Appears on</th><th>Status</th></tr></thead>
-        <tbody>
-        @foreach (var song in _songbook)
+    @if (_songbook.Count == 0)
+    {
+        <MudText Typo="Typo.body2" Color="Color.Secondary">No songs found.</MudText>
+    }
+    else
+    {
+        <MudSimpleTable Hover="true">
+            <thead><tr><th>Song</th><th>Appears on</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var song in _songbook)
+            {
+                <tr>
+                    <td><MudLink Href="@($"/songs/{song.Id}")">@song.Name</MudLink></td>
+                    <td>
+                        @foreach (var appearance in song.AppearsOn)
+                        {
+                            <MudLink Class="mr-2" Href="@($"/titles/{appearance.Id}")">@appearance.Name</MudLink>
+                        }
+                    </td>
+                    <td>@if (song.Status is not "published") { <StatusChip Status="@song.Status" /> }</td>
+                </tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+    }
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mt-2">
+        <MudText Typo="Typo.caption">@_songbookTotal songs</MudText>
+        @if (_songbookTotal > PageSize)
         {
-            <tr>
-                <td><MudLink Href="@($"/songs/{song.Id}")">@song.Name</MudLink></td>
-                <td>
-                    @foreach (var appearance in song.AppearsOn)
-                    {
-                        <MudLink Class="mr-2" Href="@($"/titles/{appearance.Id}")">@appearance.Name</MudLink>
-                    }
-                </td>
-                <td>@if (song.Status is not "published") { <StatusChip Status="@song.Status" /> }</td>
-            </tr>
+            <MudPagination Count="@PageCount(_songbookTotal)" Selected="@_songbookPage"
+                           SelectedChanged="OnSongbookPageChanged" />
         }
-        </tbody>
-    </MudSimpleTable>
+    </MudStack>
 }
 
 <CommentsSection TargetType="artist" TargetId="@Id" />
@@ -105,6 +136,8 @@ else
 </AdminModeSection>
 
 @code {
+    private const int PageSize = 20;
+
     [Parameter] public Guid Id { get; set; }
     private ArtistDto? _artist;
     private List<AliasDto> _aliases = [];
@@ -112,10 +145,17 @@ else
     private Dictionary<Guid, List<LineUpMemberDto>> _members = [];
     private List<ArtistDiscographyItemDto> _discography = [];
     private List<ArtistSongbookItemDto> _songbook = [];
+    private int _discographyPage = 1;
+    private int _discographyTotal;
+    private int _songbookPage = 1;
+    private int _songbookTotal;
     private string? _error;
 
     private List<LineUpMemberDto> MembersOf(Guid lineUpId) =>
         _members.TryGetValue(lineUpId, out var members) ? members : [];
+
+    private static int PageCount(int totalCount) =>
+        Math.Max(1, (int)Math.Ceiling((double)totalCount / PageSize));
 
     protected override async Task OnInitializedAsync()
     {
@@ -128,6 +168,7 @@ else
                 Navigation.NavigateTo($"/artists/{survivorId}", replace: true);
                 return;
             }
+
             _aliases = await Api.GetListAsync<AliasDto>($"/api/catalog/artists/{Id}/aliases");
             _lineUps = await Api.GetListAsync<LineUpDto>($"/api/catalog/artists/{Id}/line-ups");
             foreach (var lineUp in _lineUps)
@@ -135,13 +176,38 @@ else
                 _members[lineUp.Id] = await Api.GetListAsync<LineUpMemberDto>(
                     $"/api/catalog/line-ups/{lineUp.Id}/members");
             }
-            var discography = await Api.GetAsync<PagedResult<ArtistDiscographyItemDto>>(
-                $"/api/catalog/artists/{Id}/discography?page=1&pageSize=100");
-            _discography = discography?.Items ?? [];
-            var songbook = await Api.GetAsync<PagedResult<ArtistSongbookItemDto>>(
-                $"/api/catalog/artists/{Id}/songbook?page=1&pageSize=100");
-            _songbook = songbook?.Items ?? [];
+
+            await LoadDiscographyPageAsync();
+            await LoadSongbookPageAsync();
         }
         catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task OnDiscographyPageChanged(int page)
+    {
+        _discographyPage = page;
+        await LoadDiscographyPageAsync();
+    }
+
+    private async Task OnSongbookPageChanged(int page)
+    {
+        _songbookPage = page;
+        await LoadSongbookPageAsync();
+    }
+
+    private async Task LoadDiscographyPageAsync()
+    {
+        var result = await Api.GetAsync<PagedResult<ArtistDiscographyItemDto>>(
+            $"/api/catalog/artists/{Id}/discography?page={_discographyPage}&pageSize={PageSize}");
+        _discography = result?.Items ?? [];
+        _discographyTotal = result?.TotalCount ?? 0;
+    }
+
+    private async Task LoadSongbookPageAsync()
+    {
+        var result = await Api.GetAsync<PagedResult<ArtistSongbookItemDto>>(
+            $"/api/catalog/artists/{Id}/songbook?page={_songbookPage}&pageSize={PageSize}");
+        _songbook = result?.Items ?? [];
+        _songbookTotal = result?.TotalCount ?? 0;
     }
 }

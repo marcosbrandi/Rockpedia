@@ -3055,3 +3055,48 @@ its latest commits, PR relationship and exact-SHA checks.
 - PR #34 was squash-merged after its exact head `6032c88d22dddcd744ba9363f9c889841d61ff88` passed workflow #441 (`dotnet-build`, `dotnet-test`, `docker-build`). Merge commit: `c52ee053c8d7566ce7a25ad7b7d2dd0d6157d541`.
 - The BFF contract documentation is being carried forward from superseded PR #35 onto the new master snapshot in replacement PR #36. PR #35 was closed without merge after PR #36 was opened; its branch is retained for history.
 - PR #36 remains documentation-only: `PROJECT_MEMORY.md` and `docs/architecture/auth-gateway-integration-contract.md`. It does not implement the BFF, install a package, register a client or change production behavior.
+
+### Live repository reconciliation — 2026-12-15
+
+Verified against GitHub on 2026-12-15; this section supersedes earlier
+statements that PR #36 was still open and updates the live repository
+snapshot without changing the historical audit entries above.
+
+- Default branch remains protected `master`; current head is
+  `250dd251f942bfd218989671e4ae1b585f561979`.
+- PR #36 (`docs: sync Auth-Gateway BFF contract on latest master`) was
+  merged on 2026-12-14 into `master` at that exact SHA. It is
+  documentation-only: `PROJECT_MEMORY.md` and
+  `docs/architecture/auth-gateway-integration-contract.md`; no BFF
+  implementation, package installation, client registration or production
+  behavior was introduced.
+- Exact PR head `309816e9b1adc80db6c297a10ea8de27cddc378a` passed
+  GitHub Actions workflow run #445 (`Validate Rockpedia development
+  scaffold`) with conclusion `success`. The run was triggered by the
+  pull-request event. No push-event workflow run was returned for the
+  merge commit `250dd251f942bfd218989671e4ae1b585f561979` at this
+  verification; do not describe that SHA as having a separate push run.
+- Live PR inventory through #36: no open pull requests were returned by
+  the repository's open-PR search. PR #36 is the latest PR returned by
+  the recent-PR listing. PR #35 is closed without merge and superseded
+  by #36; its branch remains historical.
+- Live branch inventory: 36 branches. The 32 branches in the
+  2026-12-14 inventory above remain, plus
+  `docs/auth-gateway-bff-contract-sync-2026-12-14`,
+  `docs/auth-gateway-bff-contract-sync-current-master-2026-12-14`,
+  `docs/auth-gateway-bff-contract-sync-rebased-2026-12-14`, and
+  `docs/reconcile-pr36-live-state-2026-12-14`. These are documentation
+  history/reconciliation branches, not evidence of active feature work.
+- PR #31's Sentinel entry remains only a future RockPedia product
+  integration decision: monitoring targets are exclusively `Title`
+  and `Release`. Sentinel's own implementation, branches, PRs, CI and
+  internal project status remain outside this repository's memory.
+- The Auth-Gateway BFF contract recorded by PR #36 is a compatibility
+  handoff only. RockPedia BFF implementation/adoption, package
+  installation, client registration and production behavior are not
+  implied by this documentation update.
+
+Next RockPedia work should resume from the repository's approved
+implementation plan and current construction gate, not from historical
+feature branches merely because they still exist. Keep this memory
+updated in the same change set for every material project change.

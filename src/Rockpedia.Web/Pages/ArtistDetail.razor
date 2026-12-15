@@ -61,12 +61,36 @@ else
             </MudSimpleTable>
         </MudPaper>
     }
-    <MudText Typo="Typo.h6" Class="mt-6">Titles</MudText>
+    <MudText Typo="Typo.h6" Class="mt-6">Discography</MudText>
     <MudSimpleTable Hover="true">
+        <thead><tr><th>Title</th><th>Original release</th><th>Status</th></tr></thead>
         <tbody>
-        @foreach (var title in _titles)
+        @foreach (var title in _discography)
         {
-            <tr><td><MudLink Href="@($"/titles/{title.Id}")">@title.Name</MudLink> @if (title.Status is not null and not "published") { <StatusChip Status="@title.Status" /> }</td></tr>
+            <tr>
+                <td><MudLink Href="@($"/titles/{title.Id}")">@title.Name</MudLink></td>
+                <td>@title.OriginalReleaseDate</td>
+                <td>@if (title.Status is not "published") { <StatusChip Status="@title.Status" /> }</td>
+            </tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+    <MudText Typo="Typo.h6" Class="mt-6">Songbook</MudText>
+    <MudSimpleTable Hover="true">
+        <thead><tr><th>Song</th><th>Appears on</th><th>Status</th></tr></thead>
+        <tbody>
+        @foreach (var song in _songbook)
+        {
+            <tr>
+                <td><MudLink Href="@($"/songs/{song.Id}")">@song.Name</MudLink></td>
+                <td>
+                    @foreach (var appearance in song.AppearsOn)
+                    {
+                        <MudLink Class="mr-2" Href="@($"/titles/{appearance.Id}")">@appearance.Name</MudLink>
+                    }
+                </td>
+                <td>@if (song.Status is not "published") { <StatusChip Status="@song.Status" /> }</td>
+            </tr>
         }
         </tbody>
     </MudSimpleTable>
@@ -86,7 +110,7 @@ else
     private List<AliasDto> _aliases = [];
     private List<LineUpDto> _lineUps = [];
     private Dictionary<Guid, List<LineUpMemberDto>> _members = [];
-    private List<TitleDto> _titles = [];
+    private List<ArtistDiscographyItemDto> _discography = [];\n    private List<ArtistSongbookItemDto> _songbook = [];
     private string? _error;
 
     private List<LineUpMemberDto> MembersOf(Guid lineUpId) =>
@@ -110,9 +134,12 @@ else
                 _members[lineUp.Id] = await Api.GetListAsync<LineUpMemberDto>(
                     $"/api/catalog/line-ups/{lineUp.Id}/members");
             }
-            var titles = await Api.GetAsync<PagedResult<TitleDto>>(
-                $"/api/catalog/titles?artistId={Id}&page=1&pageSize=100");
-            _titles = titles?.Items ?? [];
+            var discography = await Api.GetAsync<PagedResult<ArtistDiscographyItemDto>>(
+                $"/api/catalog/artists/{Id}/discography?page=1&pageSize=100");
+            _discography = discography?.Items ?? [];
+            var songbook = await Api.GetAsync<PagedResult<ArtistSongbookItemDto>>(
+                $"/api/catalog/artists/{Id}/songbook?page=1&pageSize=100");
+            _songbook = songbook?.Items ?? [];
         }
         catch (Exception ex) { _error = ex.Message; }
     }

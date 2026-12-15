@@ -27,6 +27,14 @@ public sealed record LineUpMemberDto(Guid Id, Guid LineUpId, Guid PersonId, stri
     List<Guid> RoleIds, bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
     string? PersonStatus = null);
 
+public sealed record ArtistDiscographyItemDto(Guid Id, string Name, Guid TitleTypeId,
+    PartialDateDto? OriginalReleaseDate, string Status);
+
+public sealed record ArtistSongbookTitleAppearanceDto(Guid Id, string Name, string Status);
+
+public sealed record ArtistSongbookItemDto(Guid Id, string Name, string Status,
+    List<ArtistSongbookTitleAppearanceDto> AppearsOn);
+
 public sealed record TitleDto(Guid Id, Guid ArtistId, Guid TitleTypeId, string Name,
     PartialDateDto? OriginalReleaseDate, string? Description, string Status,
     bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,

@@ -128,6 +128,7 @@ ApiEndpoints.MapEndpoints(app);
 if (!string.IsNullOrWhiteSpace(catalogConnectionString))
 {
     app.MapCatalogArtistEndpoints();
+    app.MapCatalogArtistCatalogEndpoints();
     app.MapCatalogLineUpEndpoints();
     app.MapCatalogTitleEndpoints();
     app.MapCatalogSongEndpoints();

@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-15 (Artist Discography and Songbook implementation in progress)
+**Last updated:** 2026-12-15 (Artist Discography and Songbook UI pagination follow-up)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3120,4 +3120,21 @@ Validation baseline:
 - PR #38 (documentation reconciliation after PR #37) remains open and unmerged; workflow #447 completed successfully with `dotnet-build`, `dotnet-test` and `docker-build` all passing. Its changes are not part of this feature branch because the feature branch is independently based on the current `master`.
 - Feature branch changes must be validated by exact-head CI after the implementation PR is opened. No merge is authorized by the implementation approval; wait for explicit merge approval after CI and review.
 
-Next action: inspect exact feature-branch diff and CI; resolve any build/test failures before requesting merge approval.
+Next action: complete the Artist detail UI pagination follow-up, inspect the exact feature-branch diff and CI, and resolve any build/test failures before requesting merge approval.
+
+
+## Artist Discography and Songbook — UI pagination follow-up (2026-12-15)
+
+Owner authorized completing the Artist detail UI after review identified that
+the first implementation loaded only the first 100 rows even though the API
+was paginated. The UI now uses independent server-side pagination for
+Discography and Songbook, with a page size of 20 and separate page state and
+total counts. Empty states are shown when either view has no entries.
+Navigation requests only the selected page; no client-side accumulation or
+unbounded catalog load is used.
+
+Implementation is on `feature/artist-discography-songbook`, continuing PR
+#39. The Razor page update is commit
+`97e9fd2c268af97f7e7eba275b3ac06b43cd7328`. Exact-head CI must be rerun
+against the resulting PR head before requesting merge approval. No merge is
+authorized by this follow-up approval.

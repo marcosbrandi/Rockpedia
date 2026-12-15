@@ -31,9 +31,7 @@ public sealed class ArtistCatalogReadStore(CatalogDbContext dbContext)
 
         var totalCount = await query.CountAsync(cancellationToken);
         var items = await query
-            .OrderBy(title => title.OriginalReleaseDate == null)
-            .ThenBy(title => title.OriginalReleaseDate!.Value)
-            .ThenBy(title => title.Name)
+            .OrderBy(title => title.Name)
             .ThenBy(title => title.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)

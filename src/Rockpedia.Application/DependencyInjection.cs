@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Rockpedia.Application.Agents;
 using Rockpedia.Application.Artists;
+using Rockpedia.Application.ArtistCatalog;
 using Rockpedia.Application.Auditing;
 using Rockpedia.Application.Community;
 using Rockpedia.Application.Dashboard;
@@ -34,6 +35,7 @@ public static class DependencyInjection
         services.TryAddSingleton<IDashboardChangeNotifier, NullDashboardChangeNotifier>();
         services.AddScoped<ArtistCommandHandlers>();
         services.AddScoped<ArtistQueryHandlers>();
+        services.AddScoped<ArtistCatalogQueryHandlers>();
         services.AddScoped<LineUpCommandHandlers>();
         services.AddScoped<LineUpQueryHandlers>();
         services.AddScoped<TitleCommandHandlers>();

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Rockpedia.Application.Agents;
 using Rockpedia.Application.Artists;
+using Rockpedia.Application.ArtistCatalog;
 using Rockpedia.Application.Auditing;
 using Rockpedia.Application.Community;
 using Rockpedia.Application.Credits;
@@ -48,6 +49,7 @@ public static class DependencyInjection
                 npgsql.MigrationsHistoryTable("__ef_migrations_history");
             }));
         services.AddScoped<IArtistStore, ArtistStore>();
+        services.AddScoped<IArtistCatalogReadStore, ArtistCatalogReadStore>();
         services.AddScoped<ILineUpStore, LineUpStore>();
         services.AddScoped<ITitleStore, TitleStore>();
         services.AddScoped<ISongStore, SongStore>();

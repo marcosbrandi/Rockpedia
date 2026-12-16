@@ -3217,3 +3217,23 @@ Owner explicitly authorized the squash merge of the documentation-only PR #42.
 
 Continue preserving historical branches unless explicitly authorized otherwise.
 Keep this repository memory synchronized with every material project change.
+
+
+## Person Discography and Songbook semantics reconciliation — 2026-12-16
+
+The owner-approved Person catalog read-model rules are now explicit in docs/architecture/discography-and-songbook.md:
+
+- Person Discography contains distinct Titles where the Person has a TitleCredit or at least one explicit SongCredit on a Song associated with that Title through TitleSong.
+- Person Songbook contains only distinct Songs with an explicit SongCredit for that Person. All explicit Roles are retained in the result; a Song may show its associated Title/Artist appearances as context.
+- A TitleCredit alone is sufficient for Person Discography but does not propagate to Songs and never qualifies a Song for Person Songbook.
+- Person Default Roles are templates/suggestions, not actual credits, and do not establish Discography or Songbook membership.
+- This is a documentation reconciliation only. The Person read views remain the next implementation slice; no Person endpoints, UI, persistence or schema changes are introduced by this documentation PR.
+
+PR #43 (docs: record PR #42 merge in repository memory) was explicitly approved and squash-merged into master on 2026-12-16:
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/43
+- Head: d6c79259b52b7227247507c88cb2d66877adec6f
+- Merge commit: 3132301fde4f91c7e9ec9e05298029db41ece297
+- Exact-head workflow #460 (run ID 49689475167) passed dotnet-build, dotnet-test and docker-build.
+- PR #43 changed only PROJECT_MEMORY.md; no application code changed.
+
+This documentation reconciliation is proposed in PR #44, based on the PR #43 merge commit. Implementation remains subject to a separate review and authorization process.

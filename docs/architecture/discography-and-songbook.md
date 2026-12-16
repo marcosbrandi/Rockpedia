@@ -2,7 +2,7 @@
 
 > **P0 reconciliation note (2026-12-11):** query paths in this document that traversed `TitleFormatSong` are **superseded** by the owner decision of 2026-12-08 and are updated below to traverse `TitleSong` (Title–Song association, independent of Release). The only Release tracklist is now `ReleaseMedium → Track`. The `(Title, Song)` one-Format-per-Title rule in §5 is not re-asserted here — whether it survives in the new model is OPEN (question (b) in the [domain-closure-proposal.md](domain-closure-proposal.md) register).
 
-**Status:** Songbook is an owner-defined product query for Artists, People and Line-ups. Artist and Line-up membership semantics are defined below; Person Songbook membership remains a recommended interpretation pending owner confirmation.  
+**Status:** Discography and Songbook are owner-defined read-only product queries for Artists and People. Artist and Person membership semantics are defined below. Line-up membership remains proposed where noted and is not part of the current implementation scope.  
 **Scope:** Domain query semantics and user-facing behavior only. This is not an API contract, EF schema or implementation specification.
 
 ## 1. Two complementary catalog views
@@ -20,7 +20,7 @@ Both are queries/projections over catalog relationships. Neither requires a pers
 | Person Discography | Person | Distinct Titles with a TitleCredit or at least one SongCredit by the Person | TitleCredit; SongCredit → Song → TitleSong → Title (was TitleFormatSong — superseded 2026-12-08) |
 | Line-up Discography | Line-up | Distinct Titles associated with the Line-up | TitleLineUp (recommended many-to-many) |
 | Artist Songbook | Artist | Distinct Songs appearing in the Artist's Titles | Artist → Title → TitleSong → Song (was TitleFormatSong — superseded 2026-12-08) |
-| Person Songbook | Person | Distinct Songs credited to the Person | Person → SongCredit → Song (recommended; pending confirmation) |
+| Person Songbook | Person | Distinct Songs explicitly credited to the Person | Person → SongCredit → Song (owner-approved; no TitleCredit propagation) |
 | Line-up Songbook | Line-up | Distinct Songs explicitly attributed to the Line-up within associated Titles | Line-up → TitleLineUp → TitleLineUpSong → TitleSong → Song (proposed; was TitleFormatSong — superseded 2026-12-08) |
 
 ## 2. Artist Songbook
@@ -36,7 +36,7 @@ Consequences:
 
 ## 3. Person Songbook
 
-**Recommended V1 definition:** list every distinct canonical Song for which the Person has at least one explicit `SongCredit`.
+**Owner-approved definition:** list every distinct canonical Song for which the Person has at least one explicit `SongCredit`.
 
 Consequences:
 - Any credited Role may qualify: performance, composition, lyrics, production/arrangement or another approved Role. The query should expose the Person's Roles for each Song and may offer Role filtering.
@@ -45,7 +45,7 @@ Consequences:
 - A TitleCredit is still sufficient to include the Title in Person Discography, but it does not identify which Songs the Person contributed to.
 - The Person Songbook does not automatically union the Songbook of the Person's optional individual/solo Artist. Person and Artist are separate identities; only explicit SongCredits establish Person Songbook membership.
 
-This strict boundary avoids falsely attributing every track on an album to a producer, engineer, photographer or other person credited only at Title level. If the product later needs album-wide musician credits to imply every Song, that must be an explicit credit-scope feature rather than implicit propagation.
+This strict boundary avoids falsely attributing every track on an album to a producer, engineer, photographer or other person credited only at Title level. A `TitleCredit` alone never creates Songbook membership; any future album-wide credit-scope behavior would require an explicit product decision rather than implicit propagation.
 
 ## 4. Line-up Songbook
 
@@ -77,7 +77,7 @@ The Songbook deduplicates the Song identity but should provide its associated Ti
 - Return one row per canonical Song.
 - Include Song identity fields and the associated Title(s).
 - For Artist Songbook, include the Title(s) through which the Song is associated with the requested Artist.
-- For Person Songbook, include all matching SongCredit Roles and the Title/Artist context derived through TitleFormatSong. This membership rule remains proposed pending owner confirmation. — **Superseded in part (2026-12-08):** context is derived through TitleSong.
+- For Person Songbook, include all matching explicit SongCredit Roles and the Title/Artist context derived through TitleSong. A TitleCredit does not qualify Songs and is never propagated to them.
 - For Line-up Songbook, include the explicitly attributed Songs and their Title, Artist and Format context.
 - Keep query filtering and pagination server-side; do not load the entire catalog into memory.
 - Use focused projections and database-translatable queries.

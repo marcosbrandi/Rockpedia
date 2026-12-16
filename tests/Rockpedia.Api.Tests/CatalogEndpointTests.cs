@@ -481,7 +481,7 @@ public sealed class CatalogEndpointTests
         await client.PostAsync($"/api/catalog/titles/{titleId}/publish", content: null);
 
         var ratingResponse = await client.PutAsJsonAsync(
-            $"/api/community/titles/{titleId}/rating", new { score = 5m });
+            $"/api/community/titles/{titleId}/rating", new { score = 9.5m });
         Assert.Equal(HttpStatusCode.OK, ratingResponse.StatusCode);
 
         var summary = await client.GetFromJsonAsync<JsonElement>(

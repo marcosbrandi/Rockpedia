@@ -40,13 +40,13 @@ internal sealed class TitleRatingConfiguration : IEntityTypeConfiguration<TitleR
         AssociationConfiguration.Configure(builder, "title_ratings");
         builder.ToTable(table => table.HasCheckConstraint(
             "ck_title_ratings_score",
-            "score >= 1 AND score <= 5 AND score = floor(score)"));
+            "score >= 0 AND score <= 10 AND score * 2 = floor(score * 2)"));
         builder.Property(rating => rating.UserId).HasColumnName("user_id").IsRequired();
         builder.Property(rating => rating.TitleId).HasColumnName("title_id").IsRequired();
         builder.Property(rating => rating.Score)
             .HasColumnName("score")
-            .HasColumnType("numeric(1,0)")
-            .HasPrecision(1, 0)
+            .HasColumnType("numeric(3,1)")
+            .HasPrecision(3, 1)
             .IsRequired();
         builder.HasOne<LocalUser>()
             .WithMany()
@@ -62,32 +62,6 @@ internal sealed class TitleRatingConfiguration : IEntityTypeConfiguration<TitleR
             .HasDatabaseName("ux_title_ratings_user_title");
         builder.HasIndex(rating => rating.TitleId)
             .HasDatabaseName("ix_title_ratings_title_id");
-    }
-}
-
-internal sealed class SongRatingConfiguration : IEntityTypeConfiguration<SongRating>
-{
-    public void Configure(EntityTypeBuilder<SongRating> builder)
-    {
-        AssociationConfiguration.Configure(builder, "song_ratings");
-        builder.ToTable(table => table.HasCheckConstraint(
-            "ck_song_ratings_score", "score >= 1 AND score <= 5 AND score = floor(score)"));
-        builder.Property(rating => rating.UserId).HasColumnName("user_id").IsRequired();
-        builder.Property(rating => rating.SongId).HasColumnName("song_id").IsRequired();
-        builder.Property(rating => rating.Score)
-            .HasColumnName("score")
-            .HasColumnType("numeric(1,0)")
-            .HasPrecision(1, 0)
-            .IsRequired();
-        builder.HasOne<LocalUser>().WithMany()
-            .HasForeignKey(rating => rating.UserId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Domain.Catalog.Song>().WithMany()
-            .HasForeignKey(rating => rating.SongId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasIndex(rating => new { rating.UserId, rating.SongId })
-            .IsUnique().HasFilter("NOT is_deleted")
-            .HasDatabaseName("ux_song_ratings_user_song");
-        builder.HasIndex(rating => rating.SongId)
-            .HasDatabaseName("ix_song_ratings_song_id");
     }
 }
 

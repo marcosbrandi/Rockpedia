@@ -40,15 +40,15 @@ else if (_summary is not null)
             {
                 <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2"
                           Wrap="Wrap.Wrap" Class="mt-3">
-                    <MudText Typo="Typo.body2">Your rating (1–5):</MudText>
-                    <MudNumericField T="decimal" @bind-Value="_score" Min="1" Max="5"
-                                     Step="1m" Style="width: 110px" />
+                    <MudText Typo="Typo.body2">Your rating (0–10, half points):</MudText>
+                    <MudNumericField T="decimal" @bind-Value="_score" Min="0" Max="10"
+                                     Step="0.5m" Style="width: 110px" />
                     <MudButton Size="Size.Small" Variant="Variant.Filled"
                                Color="Color.Primary" OnClick="RateAsync">Rate</MudButton>
                     @if (_summary.MyScore is not null)
                     {
                         <MudText Typo="Typo.body2">
-                            current: @_summary.MyScore?.ToString("0")
+                            current: @_summary.MyScore?.ToString("0.0")
                         </MudText>
                         <MudButton Size="Size.Small" Color="Color.Error"
                                    OnClick="RemoveRatingAsync">Remove rating</MudButton>
@@ -97,7 +97,7 @@ else if (_summary is not null)
 
     private TitleRatingSummaryDto? _summary;
     private CollectionItemDto? _collectionItem;
-    private decimal _score = 4m;
+    private decimal _score = 8m;
     private string _collectionStatus = "owned";
     private string? _personalNote;
     private string? _error;

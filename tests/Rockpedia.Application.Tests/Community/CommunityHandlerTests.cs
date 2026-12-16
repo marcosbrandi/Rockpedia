@@ -53,13 +53,13 @@ public sealed class CommunityHandlerTests
     public async Task Rate_ThenSummary_ShowsAverageCountAndMyScore()
     {
         var rated = await _commands.HandleAsync(
-            new RateTitleCommand(_userActor, _title.Id, 5m), CancellationToken.None);
+            new RateTitleCommand(_userActor, _title.Id, 9.5m), CancellationToken.None);
         Assert.True(rated.IsSuccess);
 
         var summary = await _queries.HandleAsync(
             new GetTitleRatingSummaryQuery(_userActor, _title.Id), CancellationToken.None);
         Assert.True(summary.IsSuccess);
-        Assert.Equal(5m, summary.Value!.AverageScore);
+        Assert.Equal(9.5m, summary.Value!.AverageScore);
         Assert.Equal(1, summary.Value.RatingCount);
         Assert.Equal(9.5m, summary.Value.MyScore);
         Assert.True(summary.Value.IsRatingEligible);

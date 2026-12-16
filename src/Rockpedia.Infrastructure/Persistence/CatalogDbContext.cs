@@ -91,8 +91,6 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<TitleRating> TitleRatings => Set<TitleRating>();
 
-    public DbSet<SongRating> SongRatings => Set<SongRating>();
-
     public DbSet<CollectionItem> CollectionItems => Set<CollectionItem>();
 
     public DbSet<Comment> Comments => Set<Comment>();

@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-16 (PR #48 merged; post-merge CI verified; PR #49 documentation record in review)
+**Last updated:** 2026-12-16 (PRs #52 and #53 merged; Global Catalog Search integrated; exact-head CI passed)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3445,3 +3445,31 @@ The owner-authorized documentation-only PR #51 was squash-merged into
 
 This entry is proposed through a follow-up documentation PR; protected
 `master` is not updated directly.
+
+## Repository memory PR #52 merged — 2026-12-16
+
+The owner-authorized documentation-only PR #52 was squash-merged into `master`.
+
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/52
+- Squash merge commit: `f27739d06a17d338743fa4c462c219ab84af1d32`.
+- Exact-head workflow run `49820226940` passed all three jobs: `dotnet-build`, `dotnet-test` and `docker-build`.
+- PR #52 changed only `PROJECT_MEMORY.md`, recording PR #51's merge. No application code changed.
+- Historical branches are retained.
+
+## Global Catalog Search — PR #53 merged — 2026-12-16
+
+The owner explicitly authorized the squash merge of the Global Catalog Search implementation after exact-head CI passed.
+
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/53
+- Branch: `feat/global-search-2026-12-16`.
+- Validated PR head: `c377b9c0c43379ecc02053969c6ff53511ede230`.
+- Exact-head workflow run `49899444029` (workflow run #511) completed successfully: `dotnet-build`, `dotnet-test` and `docker-build` all passed (3/3 jobs). The Docker Web image build initially encountered Docker Hub HTTP 429 rate limiting on retries; the final rerun succeeded, including both API and Web image builds.
+- Squash merge commit on `master`: `54da88f39874b432287fd8b6ef0a1bade56fef55`.
+- GitHub confirms PR #53 is closed and merged on 2026-12-16.
+- The slice adds server-side global search across Artist, Person, Title and Song; Artist/Person aliases resolve to canonical records; public/Admin visibility rules exclude deleted and merged identities; each category is independently paginated server-side; the AppBar search entry point supports button and Enter; and the grouped `/search` page provides independent pagination by category.
+- Regression tests cover alias matching, visibility and paging.
+- No schema changes, migrations, write endpoints, JavaScript or Auth-Gateway changes were introduced.
+- The post-merge workflow lookup for merge commit `54da88f` returned no push-triggered workflow runs; the validated exact-head PR workflow above is the CI evidence. No separate post-merge CI pass is claimed.
+- Historical feature branch is retained.
+
+Continue preserving historical branches unless explicitly authorized otherwise. Keep this repository memory synchronized with every material project change.

@@ -13,19 +13,20 @@ public sealed class PersonCatalogReadStore(CatalogDbContext db) : IPersonCatalog
     public async Task<(IReadOnlyList<PersonDiscographyItem> Items, int TotalCount)> GetDiscographyAsync(
         Guid personId, bool includeUnpublished, int page, int pageSize, CancellationToken cancellationToken)
     {
+        var songCreditTitles =
+            from credit in db.SongCredits.AsNoTracking()
+            join association in db.TitleSongs.AsNoTracking() on credit.SongId equals association.SongId
+            join song in db.Songs.AsNoTracking() on credit.SongId equals song.Id
+            where credit.PersonId == personId && !credit.IsDeleted &&
+                  !association.IsDeleted && !song.IsDeleted && song.MergedIntoId == null
+            select new { association.TitleId, song.Status };
+        if (!includeUnpublished)
+            songCreditTitles = songCreditTitles.Where(x => x.Status == CatalogStatus.Published);
+
         var titleIds = db.TitleCredits.AsNoTracking()
             .Where(c => c.PersonId == personId && !c.IsDeleted)
             .Select(c => c.TitleId)
-            .Union(
-                from credit in db.SongCredits.AsNoTracking()
-                join association in db.TitleSongs.AsNoTracking() on credit.SongId equals association.SongId
-                join song in db.Songs.AsNoTracking() on credit.SongId equals song.Id
-                where credit.PersonId == personId && !credit.IsDeleted &&
-                      !association.IsDeleted && !song.IsDeleted && song.MergedIntoId == null
-                select new { association.TitleId, song.Status });
-        if (!includeUnpublished)
-            titleIds = titleIds.Where(x => x.Status == CatalogStatus.Published)
-                .Select(x => x.TitleId);
+            .Union(songCreditTitles.Select(x => x.TitleId));
 
         var query = from title in db.Titles.AsNoTracking()
                     join id in titleIds on title.Id equals id

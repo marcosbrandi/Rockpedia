@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Rockpedia.Application.PersonCatalog;
+using Rockpedia.Application.Common;
 using Rockpedia.Domain.Catalog;
 using Rockpedia.Domain.Common;
 using Rockpedia.Infrastructure.Persistence;
@@ -29,15 +30,12 @@ public sealed class PersonCatalogReadStore(CatalogDbContext db) : IPersonCatalog
             query = query.Where(t => t.Status == CatalogStatus.Published);
 
         var total = await query.CountAsync(cancellationToken);
-        var items = await query.OrderBy(t => t.OriginalReleaseDate == null)
-            .ThenByDescending(t => t.OriginalReleaseDate!.Value)
-            .ThenBy(t => t.Name).ThenBy(t => t.Id)
+        var titles = await query.OrderBy(t => t.Name).ThenBy(t => t.Id)
             .Skip((page - 1) * pageSize).Take(pageSize)
-            .Select(t => new PersonDiscographyItem(
-                t.Id, t.Name, t.TitleTypeId,
-                t.OriginalReleaseDate == null ? null : PartialDateResult.From(t.OriginalReleaseDate),
-                t.Status.ToStorageValue()))
             .ToListAsync(cancellationToken);
+        var items = titles.Select(t => new PersonDiscographyItem(
+            t.Id, t.Name, t.TitleTypeId, PartialDateResult.From(t.OriginalReleaseDate),
+            t.Status.ToStorageValue())).ToList();
         return (items, total);
     }
 

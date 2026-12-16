@@ -225,11 +225,16 @@ public sealed class RankingSettingsHandlers(
         var publishedSongs = snapshot.Songs
             .Where(song => !song.IsDeleted && song.Status == CatalogStatus.Published)
             .Select(song => song.Id).ToHashSet();
+        var eligibleTitleIds = eligibleTitles.Select(title => title.Id).ToHashSet();
+        var eligibleSongIds = snapshot.TitleSongs
+            .Where(link => !link.IsDeleted && eligibleTitleIds.Contains(link.TitleId) &&
+                           publishedSongs.Contains(link.SongId))
+            .Select(link => link.SongId).ToHashSet();
         var bySong = snapshot.SongRatings
-            .Where(rating => !rating.IsDeleted && publishedSongs.Contains(rating.SongId))
+            .Where(rating => !rating.IsDeleted && eligibleSongIds.Contains(rating.SongId))
             .GroupBy(rating => rating.SongId)
             .ToDictionary(group => group.Key, group => group.Count());
-        var songs = publishedSongs.Count(songId => bySong.GetValueOrDefault(songId) < minVotes);
+        var songs = eligibleSongIds.Count(songId => bySong.GetValueOrDefault(songId) < minVotes);
         return (titles, byArtist, songs);
     }
 }

@@ -28,13 +28,19 @@ public sealed record RankingChangeResult(
     int? CurrentPosition, int? ProposedPosition,
     decimal? CurrentAverageScore, decimal? ProposedAverageScore);
 
+public sealed record RankingExcludedItemResult(Guid Id, string Name, int VoteCount);
+
 public sealed record RankingPreviewSectionResult(
     string RankingName,
     IReadOnlyList<DashboardRankedResult> Current,
     IReadOnlyList<DashboardRankedResult> Proposed,
     IReadOnlyList<RankingChangeResult> Changes,
-    int CurrentExcludedForInsufficientVotes,
-    int ProposedExcludedForInsufficientVotes);
+    IReadOnlyList<RankingExcludedItemResult> CurrentExcluded,
+    IReadOnlyList<RankingExcludedItemResult> ProposedExcluded)
+{
+    public int CurrentExcludedForInsufficientVotes => CurrentExcluded.Count;
+    public int ProposedExcludedForInsufficientVotes => ProposedExcluded.Count;
+}
 
 public sealed record RankingSettingsPreviewResult(
     int CurrentMinimumVotes, int ProposedMinimumVotes,
@@ -174,7 +180,9 @@ public sealed class RankingSettingsHandlers(
 
     private static RankingPreviewSectionResult BuildSection(
         string name, IReadOnlyList<DashboardRankedResult> current,
-        IReadOnlyList<DashboardRankedResult> proposed, int currentExcluded, int proposedExcluded)
+        IReadOnlyList<DashboardRankedResult> proposed,
+        IReadOnlyList<RankingExcludedItemResult> currentExcluded,
+        IReadOnlyList<RankingExcludedItemResult> proposedExcluded)
     {
         var currentMap = current.Select((item, index) => (item, position: index + 1))
             .ToDictionary(x => x.item.Id);
@@ -205,36 +213,64 @@ public sealed class RankingSettingsHandlers(
             currentExcluded, proposedExcluded);
     }
 
-    private static (int Titles, int Artists, int Songs) CountExcluded(
+    private static (
+        IReadOnlyList<RankingExcludedItemResult> Titles,
+        IReadOnlyList<RankingExcludedItemResult> Artists,
+        IReadOnlyList<RankingExcludedItemResult> Songs) CountExcluded(
         DashboardSnapshot snapshot, int minVotes)
     {
-        var publishedTitles = snapshot.Titles.Where(t => !t.IsDeleted && t.Status == CatalogStatus.Published).ToDictionary(t => t.Id);
-        var eligibleTypeIds = snapshot.TitleTypes.Where(t => !t.IsDeleted && t.IsActive && t.IsRatingEligible).Select(t => t.Id).ToHashSet();
-        var eligibleTitles = publishedTitles.Values.Where(t => eligibleTypeIds.Contains(t.TitleTypeId)).ToList();
-        var titleVotes = snapshot.Ratings.Where(r => !r.IsDeleted && publishedTitles.ContainsKey(r.TitleId) &&
-            eligibleTypeIds.Contains(publishedTitles[r.TitleId].TitleTypeId)).ToList();
-        var byTitle = titleVotes.GroupBy(r => r.TitleId).ToDictionary(g => g.Key, g => g.Count());
-        var titles = eligibleTitles.Count(title => byTitle.GetValueOrDefault(title.Id) < minVotes);
+        var publishedTitles = snapshot.Titles
+            .Where(title => !title.IsDeleted && title.Status == CatalogStatus.Published)
+            .ToDictionary(title => title.Id);
+        var eligibleTypeIds = snapshot.TitleTypes
+            .Where(type => !type.IsDeleted && type.IsActive && type.IsRatingEligible)
+            .Select(type => type.Id).ToHashSet();
+        var eligibleTitles = publishedTitles.Values
+            .Where(title => eligibleTypeIds.Contains(title.TitleTypeId)).ToList();
+        var titleVotes = snapshot.Ratings
+            .Where(rating => !rating.IsDeleted && publishedTitles.ContainsKey(rating.TitleId) &&
+                eligibleTypeIds.Contains(publishedTitles[rating.TitleId].TitleTypeId))
+            .ToList();
+        var byTitle = titleVotes.GroupBy(rating => rating.TitleId)
+            .ToDictionary(group => group.Key, group => group.Count());
+        var titles = eligibleTitles
+            .Select(title => new RankingExcludedItemResult(
+                title.Id, title.Name, byTitle.GetValueOrDefault(title.Id)))
+            .Where(item => item.VoteCount < minVotes)
+            .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
         var publishedArtists = snapshot.Artists
             .Where(artist => !artist.IsDeleted && artist.Status == CatalogStatus.Published)
-            .Select(artist => artist.Id).ToHashSet();
-        var byArtist = eligibleTitles.Where(title => publishedArtists.Contains(title.ArtistId))
+            .ToDictionary(artist => artist.Id);
+        var artists = eligibleTitles.Where(title => publishedArtists.ContainsKey(title.ArtistId))
             .GroupBy(title => title.ArtistId)
-            .Select(group => group.Sum(title => byTitle.GetValueOrDefault(title.Id)))
-            .Count(count => count < minVotes);
+            .Select(group => new RankingExcludedItemResult(
+                group.Key, publishedArtists[group.Key].Name,
+                group.Sum(title => byTitle.GetValueOrDefault(title.Id))))
+            .Where(item => item.VoteCount < minVotes)
+            .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
         var publishedSongs = snapshot.Songs
             .Where(song => !song.IsDeleted && song.Status == CatalogStatus.Published)
-            .Select(song => song.Id).ToHashSet();
+            .ToDictionary(song => song.Id);
         var eligibleTitleIds = eligibleTitles.Select(title => title.Id).ToHashSet();
         var eligibleSongIds = snapshot.TitleSongs
             .Where(link => !link.IsDeleted && eligibleTitleIds.Contains(link.TitleId) &&
-                           publishedSongs.Contains(link.SongId))
+                           publishedSongs.ContainsKey(link.SongId))
             .Select(link => link.SongId).ToHashSet();
         var bySong = snapshot.SongRatings
             .Where(rating => !rating.IsDeleted && eligibleSongIds.Contains(rating.SongId))
             .GroupBy(rating => rating.SongId)
             .ToDictionary(group => group.Key, group => group.Count());
-        var songs = eligibleSongIds.Count(songId => bySong.GetValueOrDefault(songId) < minVotes);
-        return (titles, byArtist, songs);
+        var songs = eligibleSongIds.Select(songId => new RankingExcludedItemResult(
+                songId, publishedSongs[songId].Name, bySong.GetValueOrDefault(songId)))
+            .Where(item => item.VoteCount < minVotes)
+            .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        return (titles, artists, songs);
     }
+
 }

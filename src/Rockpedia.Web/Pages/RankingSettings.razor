@@ -227,5 +227,25 @@ else
                 }
             </MudItem>
         </MudGrid>
+        <MudGrid Class="mt-3">
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.subtitle2">Excluded currently</MudText>
+                @foreach (var item in section.CurrentExcluded)
+                {
+                    <MudStack Row="true" Justify="Justify.SpaceBetween">
+                        <MudText>@item.Name</MudText><MudText>@item.VoteCount votes</MudText>
+                    </MudStack>
+                }
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.subtitle2">Excluded with proposed thresholds</MudText>
+                @foreach (var item in section.ProposedExcluded)
+                {
+                    <MudStack Row="true" Justify="Justify.SpaceBetween">
+                        <MudText>@item.Name</MudText><MudText>@item.VoteCount votes</MudText>
+                    </MudStack>
+                }
+            </MudItem>
+        </MudGrid>
     </MudExpansionPanel>;
 }

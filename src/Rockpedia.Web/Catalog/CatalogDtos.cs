@@ -74,10 +74,15 @@ public sealed record RankingThresholdTierDto(
 public sealed record RankingChangeDto(
     Guid Id, string Name, string Change, int? CurrentPosition, int? ProposedPosition,
     decimal? CurrentAverageScore, decimal? ProposedAverageScore);
+public sealed record RankingExcludedItemDto(Guid Id, string Name, int VoteCount);
 public sealed record RankingPreviewSectionDto(
     string RankingName, List<DashboardRankedDto> Current, List<DashboardRankedDto> Proposed,
-    List<RankingChangeDto> Changes, int CurrentExcludedForInsufficientVotes,
-    int ProposedExcludedForInsufficientVotes);
+    List<RankingChangeDto> Changes, List<RankingExcludedItemDto> CurrentExcluded,
+    List<RankingExcludedItemDto> ProposedExcluded)
+{
+    public int CurrentExcludedForInsufficientVotes => CurrentExcluded.Count;
+    public int ProposedExcludedForInsufficientVotes => ProposedExcluded.Count;
+}
 public sealed record RankingSettingsPreviewDto(
     int CurrentMinimumVotes, int ProposedMinimumVotes,
     RankingPreviewSectionDto Titles, RankingPreviewSectionDto Artists,

@@ -86,6 +86,7 @@ public sealed record DashboardSnapshot(
     IReadOnlyList<Release> Releases,
     IReadOnlyList<Recording> Recordings,
     IReadOnlyList<TitleRating> Ratings,
+    IReadOnlyList<SongRating> SongRatings,
     IReadOnlyList<CollectionItem> CollectionItems,
     IReadOnlyList<Comment> Comments,
     IReadOnlyList<TitleSong> TitleSongs,
@@ -155,9 +156,12 @@ public sealed class DashboardQueryHandlers(IDashboardStore store)
             .Where(i => !i.IsDeleted && titleById.ContainsKey(i.TitleId))
             .ToList();
 
+        var liveSongRatings = snapshot.SongRatings
+            .Where(r => !r.IsDeleted && songById.ContainsKey(r.SongId))
+            .ToList();
         var effectiveMinVotes = query.MinVotes is { } requested
             ? Math.Max(1, requested)
-            : MinimumVotesTier(snapshot.RegisteredUsers, ratings.Count);
+            : MinimumVotesTier(snapshot.RegisteredUsers, ratings.Count + liveSongRatings.Count);
 
         // Genre filter expansion: selected genres plus their subgenres
         // when include-subgenres is on (step 3.3 default).
@@ -280,38 +284,18 @@ public sealed class DashboardQueryHandlers(IDashboardStore store)
                 .Select(x => Ranked(x.Artist.Id, x.Artist.Name, null, x.Votes)))
             .Take(limit).ToList();
 
-        // Ratings are canonical by Title (owner decision 2026-12-12), so
-        // the Song metric pools the ratings of Published, rating-eligible
-        // Titles containing the Song via TitleSong. A Title rating counts
-        // once per containing Title. The genre dimension applies to the
-        // direct SongGenre classification; TitleType/Artist/decade apply
-        // through the containing Titles.
-        var titleSongs = snapshot.TitleSongs
-            .Where(ts => !ts.IsDeleted && titleById.ContainsKey(ts.TitleId) &&
-                         songById.ContainsKey(ts.SongId))
-            .ToList();
-        var containingTitlesBySong = titleSongs
-            .GroupBy(ts => ts.SongId)
-            .ToDictionary(
-                g => g.Key,
-                g => g.Select(ts => titleById[ts.TitleId])
-                    .Where(t => IsRatingEligible(t) &&
-                                (query.TitleTypeId is null ||
-                                 t.TitleTypeId == query.TitleTypeId) &&
-                                (query.ArtistId is null ||
-                                 t.ArtistId == query.ArtistId) &&
-                                YearMatches(t.OriginalReleaseDate?.Year))
-                    .DistinctBy(t => t.Id)
-                    .ToList());
+        // Song ratings are independent; Title ratings never contribute
+        // to a Song score. The genre filter uses direct SongGenre links.
+        var ratingsBySong = liveSongRatings
+            .GroupBy(r => r.SongId)
+            .ToDictionary(g => g.Key, g => g.ToList());
         var topSongs = OrderRanked(songs
                 .Where(s => SearchMatches(s.Name) &&
                             GenreMatches(songGenreIds.GetValueOrDefault(s.Id)))
                 .Select(s => new
                 {
                     Song = s,
-                    Votes = (containingTitlesBySong.GetValueOrDefault(s.Id) ?? [])
-                        .SelectMany(t => ratingsByTitle.GetValueOrDefault(t.Id) ?? [])
-                        .ToList(),
+                    Votes = ratingsBySong.GetValueOrDefault(s.Id) ?? [],
                 })
                 .Where(x => x.Votes.Count >= effectiveMinVotes)
                 .Select(x => Ranked(x.Song.Id, x.Song.Name, null, x.Votes)))

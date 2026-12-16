@@ -23,6 +23,7 @@ public sealed class DashboardStore(CatalogDbContext dbContext) : IDashboardStore
             await dbContext.Releases.AsNoTracking().ToListAsync(cancellationToken),
             await dbContext.Recordings.AsNoTracking().ToListAsync(cancellationToken),
             await dbContext.TitleRatings.AsNoTracking().ToListAsync(cancellationToken),
+            await dbContext.SongRatings.AsNoTracking().ToListAsync(cancellationToken),
             await dbContext.CollectionItems.AsNoTracking().ToListAsync(cancellationToken),
             await dbContext.Comments.AsNoTracking().ToListAsync(cancellationToken),
             await dbContext.TitleSongs.AsNoTracking().ToListAsync(cancellationToken),

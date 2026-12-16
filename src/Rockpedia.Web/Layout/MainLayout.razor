@@ -55,6 +55,12 @@
             <MudNavLink Href="/audit" Icon="@Icons.Material.Filled.FactCheck">Audit</MudNavLink>
             <MudNavLink Href="/access" Icon="@Icons.Material.Filled.MonitorHeart">Access log</MudNavLink>
             <MudNavLink Href="/agents" Icon="@Icons.Material.Filled.SmartToy">Agents</MudNavLink>
+            @if (Permissions.CanEditCatalog)
+            {
+                <MudDivider Class="my-2" />
+                <MudText Typo="Typo.overline" Class="px-4">Administration · Settings</MudText>
+                <MudNavLink Href="/admin/settings/rankings" Icon="@Icons.Material.Filled.Tune">Rankings</MudNavLink>
+            }
         </MudNavMenu>
     </MudDrawer>
     <MudMainContent>

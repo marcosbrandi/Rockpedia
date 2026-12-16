@@ -80,11 +80,12 @@ public sealed class RankingSettingsHandlers(
         if (existing.Count != 5)
             return UseCaseResult<IReadOnlyList<RankingThresholdTierResult>>.Conflict("The five default ranking tiers have not been initialized.");
 
+        var orderedInputs = command.Tiers.OrderBy(t => t.Order).ToList();
         var beforeJson = JsonSerializer.Serialize(existing.Select(ToInput));
         var now = timeProvider.GetUtcNow();
         for (var i = 0; i < existing.Count; i++)
         {
-            var tier = command.Tiers[i];
+            var tier = orderedInputs[i];
             try
             {
                 existing[i].Update(tier.Order, tier.MinimumRegisteredUsers,
@@ -121,10 +122,12 @@ public sealed class RankingSettingsHandlers(
             return UseCaseResult<RankingSettingsPreviewResult>.Conflict("The five default ranking tiers have not been initialized.");
 
         var now = timeProvider.GetUtcNow();
-        var proposedTiers = query.Tiers.Select((input, index) =>
+        var orderedInputs = query.Tiers.OrderBy(t => t.Order).ToList();
+        var orderedCurrent = currentTiers.OrderBy(t => t.Order).ToList();
+        var proposedTiers = orderedInputs.Select((input, index) =>
             RankingThresholdTier.Create(input.Order, input.MinimumRegisteredUsers,
                 input.MinimumGlobalVotes, input.MinimumItemVotes, now,
-                currentTiers.OrderBy(t => t.Order).ElementAt(index).Id)).ToList();
+                orderedCurrent[index].Id)).ToList();
 
         var currentDashboard = DashboardQueryHandlers.Aggregate(
             snapshot, new GetDashboardQuery(Limit: 10));

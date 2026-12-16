@@ -68,6 +68,21 @@ public sealed record TitleTypeDto(Guid Id, string Code, string Name, bool IsActi
     bool IsCollectionEligible, bool IsRatingEligible, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
 
+public sealed record RankingThresholdTierDto(
+    Guid Id, int Order, int MinimumRegisteredUsers, int MinimumGlobalVotes,
+    int MinimumItemVotes, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+public sealed record RankingChangeDto(
+    Guid Id, string Name, string Change, int? CurrentPosition, int? ProposedPosition,
+    decimal? CurrentAverageScore, decimal? ProposedAverageScore);
+public sealed record RankingPreviewSectionDto(
+    string RankingName, List<DashboardRankedDto> Current, List<DashboardRankedDto> Proposed,
+    List<RankingChangeDto> Changes, int CurrentExcludedForInsufficientVotes,
+    int ProposedExcludedForInsufficientVotes);
+public sealed record RankingSettingsPreviewDto(
+    int CurrentMinimumVotes, int ProposedMinimumVotes,
+    RankingPreviewSectionDto Titles, RankingPreviewSectionDto Artists,
+    RankingPreviewSectionDto Songs);
+
 public sealed record SongRatingSummaryDto(Guid SongId, decimal? AverageScore, int RatingCount, decimal? MyScore);
 public sealed record SongRatingDto(Guid Id, Guid UserId, Guid SongId, decimal Score, bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
 

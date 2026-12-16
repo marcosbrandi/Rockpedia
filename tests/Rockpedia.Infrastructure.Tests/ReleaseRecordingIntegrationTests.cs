@@ -40,7 +40,7 @@ public sealed class ReleaseRecordingIntegrationTests
             new SongStore(dbContext), unitOfWork, TimeProvider.System);
         var titleCommands = new TitleCommandHandlers(
             new TitleStore(dbContext), new ArtistStore(dbContext),
-            new TitleTypeStore(dbContext), unitOfWork, TimeProvider.System);
+            new TitleTypeStore(dbContext), new LineUpStore(dbContext), unitOfWork, TimeProvider.System);
         var titleTypeQueries = new TitleTypeQueryHandlers(new TitleTypeStore(dbContext));
         var personCommands = new PersonCommandHandlers(
             new PersonStore(dbContext), new ArtistStore(dbContext),

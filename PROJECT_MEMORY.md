@@ -3237,3 +3237,33 @@ PR #43 (docs: record PR #42 merge in repository memory) was explicitly approved 
 - PR #43 changed only PROJECT_MEMORY.md; no application code changed.
 
 This documentation reconciliation is proposed in PR #44, based on the PR #43 merge commit. Implementation remains subject to a separate review and authorization process.
+
+
+## Person Discography and Songbook implementation — 2026-12-16
+
+Following the approved documentation reconciliation (PR #44, squash merge
+`431b3fdb31c2869fb433ccbbbcf1e24f9e898d42`), the first implementation slice
+is prepared on branch `feat/person-discography-songbook-2026-12-16`.
+
+Scope implemented in this proposal:
+- Read-only Application queries and persistence port for Person Discography
+  and Person Songbook; no persisted view entities.
+- Person Discography selects distinct Titles from the union of explicit
+  `TitleCredit` and explicit `SongCredit → TitleSong → Title` relationships.
+- Person Songbook selects distinct Songs only from explicit `SongCredit`
+  rows, retains all explicit Roles, and includes associated Title/Artist
+  appearances as context. TitleCredit is never propagated.
+- Server-side pagination (default 20, maximum 100), deterministic ordering,
+  and public/admin visibility consistent with Artist catalog views.
+- API GET endpoints under `/api/catalog/persons/{personId}/discography`
+  and `/songbook`.
+- Person detail UI has independent Discography and Songbook tabs with
+  independent pagination; the existing Info content remains available.
+- Infrastructure tests cover union/deduplication, explicit SongCredit-only
+  Songbook membership, multiple Roles/Title appearances, visibility and
+  paging validation.
+
+No migration, schema change, write endpoint, new persisted domain entity or
+JavaScript is intended. PR review and CI are pending; no merge has been
+authorized. The next repository-memory update must record the final PR,
+validated head SHA, CI results and merge commit after explicit approval.

@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-14 (PR #31 merged; repository status and validation evidence refreshed)
+**Last updated:** 2026-12-15 (Artist Discography and Songbook UI pagination follow-up)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3100,3 +3100,41 @@ Next RockPedia work should resume from the repository's approved
 implementation plan and current construction gate, not from historical
 feature branches merely because they still exist. Keep this memory
 updated in the same change set for every material project change.
+
+## Artist Discography and Songbook — first implementation slice (2026-12-15)
+
+Owner authorized implementation after the focused read-only review. Work is isolated on branch `feature/artist-discography-songbook`, based on `master` at `b1e99dbafb5a68ea279417232a5b8503054f4010`.
+
+Scope of this first slice:
+- Artist Discography: distinct non-deleted Titles owned by the Artist, ordered deterministically by Name then ID, paged server-side.
+- Artist Songbook: distinct canonical Songs connected through active `TitleSong` rows and Titles owned by the Artist. Each Song includes the visible Title appearances that establish membership. Songs are deduplicated even when they appear on several Titles.
+- Public/Visitor/User reads expose only Published Artist, Title and Song records. Admin reads can include Draft and Archived records through the existing `includeUnpublished` development read convention. Deleted or merged Artists are not exposed by these views.
+- API routes: `GET /api/catalog/artists/{artistId}/discography` and `GET /api/catalog/artists/{artistId}/songbook`, both paginated (default 20, maximum 100).
+- Application handlers validate pagination and enforce Artist visibility; Infrastructure uses EF Core no-tracking, database-side filters, distinct song identity selection and a bounded second query for Title appearances.
+- Artist detail page presents Discography and Songbook sections using the new read endpoints.
+- Added infrastructure tests for public/admin visibility, canonical Song deduplication, and Artist visibility.
+- No new persisted Discography/Songbook entities, database columns, migration, user writes, auth behavior or JavaScript were introduced.
+- Person and Line-up Discography/Songbook remain out of scope for this first slice because their membership rules are distinct and Line-up attribution still has unresolved schema decisions.
+
+Validation baseline:
+- PR #38 (documentation reconciliation after PR #37) remains open and unmerged; workflow #447 completed successfully with `dotnet-build`, `dotnet-test` and `docker-build` all passing. Its changes are not part of this feature branch because the feature branch is independently based on the current `master`.
+- Feature branch changes must be validated by exact-head CI after the implementation PR is opened. No merge is authorized by the implementation approval; wait for explicit merge approval after CI and review.
+
+Next action: complete the Artist detail UI pagination follow-up, inspect the exact feature-branch diff and CI, and resolve any build/test failures before requesting merge approval.
+
+
+## Artist Discography and Songbook — UI pagination follow-up (2026-12-15)
+
+Owner authorized completing the Artist detail UI after review identified that
+the first implementation loaded only the first 100 rows even though the API
+was paginated. The UI now uses independent server-side pagination for
+Discography and Songbook, with a page size of 20 and separate page state and
+total counts. Empty states are shown when either view has no entries.
+Navigation requests only the selected page; no client-side accumulation or
+unbounded catalog load is used.
+
+Implementation is on `feature/artist-discography-songbook`, continuing PR
+#39. The Razor page update is commit
+`97e9fd2c268af97f7e7eba275b3ac06b43cd7328`. Exact-head CI must be rerun
+against the resulting PR head before requesting merge approval. No merge is
+authorized by this follow-up approval.

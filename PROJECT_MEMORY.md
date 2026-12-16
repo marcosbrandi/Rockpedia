@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-16 (PR #46 squash-merged; Line-up catalog semantics reconciliation prepared)
+**Last updated:** 2026-12-16 (PR #48 merged; post-merge CI verified; PR #49 documentation record in review)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3381,6 +3381,7 @@ merge authorization has been given).
 - Exact implementation/test head `34f9faf6b3e280960762fa251bef8fa3c35de7d5`
   passed workflow `49813038679` (dotnet-build, dotnet-test, docker-build: 3/3).
   The final follow-up commit only updated `PROJECT_MEMORY.md` and did not alter
-  application code. The post-merge master workflow was queued at the time this
-  entry was prepared; its completion must be checked separately.
+  application code. Post-merge master workflow `49814119751` subsequently
+  completed successfully: `dotnet-build`, `dotnet-test` and `docker-build`
+  all passed (3/3 jobs).
 - PR #48 is closed/merged. Its historical feature branch is retained.

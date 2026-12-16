@@ -2,6 +2,7 @@ using System.Text.Json;
 using Rockpedia.Application.Artists;
 using Rockpedia.Application.Common;
 using Rockpedia.Application.Genres;
+using Rockpedia.Application.LineUps;
 using Rockpedia.Application.TitleTypes;
 using Rockpedia.Domain.Catalog;
 using Rockpedia.Domain.Common;

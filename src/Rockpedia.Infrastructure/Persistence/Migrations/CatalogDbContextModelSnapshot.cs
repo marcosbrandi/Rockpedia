@@ -4661,6 +4661,47 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_song_ratings_score", "score >= 1 AND score <= 5 AND score = floor(score)");
                         });
                 });
+            modelBuilder.Entity("Rockpedia.Domain.Community.RankingThresholdTier", b =>
+                {
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<System.Guid>("Id")
+                        .ValueGeneratedNever()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<int>("MinimumGlobalVotes")
+                        .HasColumnType("integer")
+                        .HasColumnName("minimum_global_votes");
+                    b.Property<int>("MinimumItemVotes")
+                        .HasColumnType("integer")
+                        .HasColumnName("minimum_item_votes");
+                    b.Property<int>("MinimumRegisteredUsers")
+                        .HasColumnType("integer")
+                        .HasColumnName("minimum_registered_users");
+                    b.Property<int>("Order")
+                        .HasColumnType("integer")
+                        .HasColumnName("tier_order");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("Order")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ranking_threshold_tiers_order");
+                    b.ToTable("ranking_threshold_tiers", t =>
+                        {
+                            t.HasCheckConstraint("ck_ranking_threshold_tiers_order", "tier_order BETWEEN 1 AND 5");
+                            t.HasCheckConstraint("ck_ranking_threshold_tiers_registered_users", "minimum_registered_users >= 0");
+                            t.HasCheckConstraint("ck_ranking_threshold_tiers_global_votes", "minimum_global_votes >= 0");
+                            t.HasCheckConstraint("ck_ranking_threshold_tiers_item_votes", "minimum_item_votes BETWEEN 1 AND 10");
+                        });
+                });
             modelBuilder.Entity("Rockpedia.Domain.Community.CollectionItem", b =>
                 {
                     b.Property<System.DateTimeOffset>("AddedAt")

@@ -93,7 +93,8 @@ public sealed record DashboardSnapshot(
     IReadOnlyList<TitleGenre> TitleGenres,
     IReadOnlyList<SongGenre> SongGenres,
     IReadOnlyList<Genre> Genres,
-    int RegisteredUsers);
+    int RegisteredUsers,
+    IReadOnlyList<RankingThresholdTier>? RankingThresholdTiers = null);
 
 public interface IDashboardStore
 {
@@ -161,7 +162,7 @@ public sealed class DashboardQueryHandlers(IDashboardStore store)
             .ToList();
         var effectiveMinVotes = query.MinVotes is { } requested
             ? Math.Max(1, requested)
-            : MinimumVotesTier(snapshot.RegisteredUsers, ratings.Count + liveSongRatings.Count);
+            : MinimumVotesTier(snapshot.RegisteredUsers, ratings.Count + liveSongRatings.Count, snapshot.RankingThresholdTiers);
 
         // Genre filter expansion: selected genres plus their subgenres
         // when include-subgenres is on (step 3.3 default).
@@ -419,8 +420,21 @@ public sealed class DashboardQueryHandlers(IDashboardStore store)
     /// <summary>Approved minimum-vote tiers (2026-12-06): both community
     /// thresholds must be met and the highest qualifying tier applies.
     /// Used when the caller does not pass an explicit minimum.</summary>
-    internal static int MinimumVotesTier(int registeredUsers, int globalVotes) =>
-        (registeredUsers, globalVotes) switch
+    internal static int MinimumVotesTier(
+        int registeredUsers, int globalVotes,
+        IReadOnlyList<RankingThresholdTier>? configuredTiers = null)
+    {
+        if (configuredTiers is { Count: > 0 })
+        {
+            return configuredTiers
+                .Where(tier => registeredUsers >= tier.MinimumRegisteredUsers &&
+                               globalVotes >= tier.MinimumGlobalVotes)
+                .OrderByDescending(tier => tier.Order)
+                .Select(tier => tier.MinimumItemVotes)
+                .FirstOrDefault(1);
+        }
+
+        return (registeredUsers, globalVotes) switch
         {
             (>= 1000, >= 5000) => 10,
             (>= 500, >= 1500) => 5,
@@ -428,6 +442,7 @@ public sealed class DashboardQueryHandlers(IDashboardStore store)
             (>= 50, >= 100) => 2,
             _ => 1,
         };
+    }
 
     private static List<T> Published<T>(IReadOnlyList<T> rows)
         where T : CatalogEntity =>

@@ -30,5 +30,7 @@ public sealed class DashboardStore(CatalogDbContext dbContext) : IDashboardStore
             await dbContext.TitleGenres.AsNoTracking().ToListAsync(cancellationToken),
             await dbContext.SongGenres.AsNoTracking().ToListAsync(cancellationToken),
             await dbContext.Genres.AsNoTracking().ToListAsync(cancellationToken),
-            await dbContext.Users.CountAsync(u => !u.IsDeleted, cancellationToken));
+            await dbContext.Users.CountAsync(u => !u.IsDeleted, cancellationToken),
+            await dbContext.RankingThresholdTiers.AsNoTracking()
+                .OrderBy(tier => tier.Order).ToListAsync(cancellationToken));
 }

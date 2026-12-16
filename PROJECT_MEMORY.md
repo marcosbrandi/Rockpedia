@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-16 (PR #40 squash-merged; repository memory reconciled)
+**Last updated:** 2026-12-16 (PR #45 squash-merged; Person Discography and Songbook implementation recorded)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3278,3 +3278,29 @@ validated head SHA, CI results and merge commit after explicit approval.
 - Workflow #468 (run 49694709936) validated head 404411c7e191581ae48805f24e4c023b2e21bdaa: dotnet-build and docker-build passed, while dotnet-test failed to compile the new regression test because the merged Song fixture variables were referenced but not declared.
 - Corrected the fixture by creating a merged Song, its published Title appearance, and adding both to the test context. Also replaced a filtered Assert.Single pattern with the predicate overload.
 - New head after correction: 0ac85131520d553c5e405b37b118735b076c09bf. Await a fresh complete CI run before considering PR #45 ready for review/merge authorization.
+
+
+## Person Discography and Songbook — PR #45 merged (2026-12-16)
+
+Owner explicitly authorized the squash merge of the Person Discography and
+Songbook implementation after final review and exact-head CI validation.
+
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/45
+- Validated PR head: `5e1c56898737cc0bb3622e4b72f30f26e3426cad`.
+- Exact-head workflow #470 (run ID `49695259121`) completed successfully:
+  `dotnet-build`, `dotnet-test` and `docker-build` all passed.
+- Squash merge commit on `master`: `c6e47608daed9483e8439f6f351d9919abda62f0`.
+- GitHub confirms PR #45 is closed and merged on 2026-12-16.
+- The implementation adds read-only Person Discography and Songbook queries,
+  paginated GET endpoints, independent Person detail tabs/pagination and
+  Infrastructure regression tests. Discography uses the distinct union of
+  explicit TitleCredit and SongCredit → TitleSong → Title membership;
+  Songbook requires explicit SongCredit and preserves Roles and Title
+  appearances. The review also excludes soft-deleted/merged Songs and
+  requires Published credited Songs for public Discography results.
+- No migration, persisted view entity, write endpoint or JavaScript was
+  introduced. The implementation is now part of `master`.
+- Historical implementation branch is retained; no branch cleanup was done.
+
+The repository memory is updated on the merge commit so the canonical
+project record reflects the merged implementation and exact CI evidence.

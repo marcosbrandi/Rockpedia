@@ -98,10 +98,10 @@ public sealed class DashboardHandlerTests
 
         Assert.Equal(1, dashboard.Totals.Artists);
         Assert.Equal(2, dashboard.Totals.Titles);
-        Assert.Equal(12, dashboard.Community.Ratings);
+        Assert.Equal(18, dashboard.Community.Ratings);
         Assert.Equal(1, dashboard.Community.VisibleComments);
         Assert.Equal(6, dashboard.Community.Collectors);
-        Assert.Equal(6, dashboard.RatingDistribution.Single(r => r.Score == 5m).Count);
+        Assert.Equal(12, dashboard.RatingDistribution.Single(r => r.Score == 5m).Count);
         Assert.Equal(2, dashboard.TitlesByType.Single().Count);
         Assert.Equal(2, dashboard.TitlesByDecade.Single(d => d.Decade == 1970).Count);
         Assert.Equal(0, dashboard.TitlesWithUnknownYear);

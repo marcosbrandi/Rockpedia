@@ -380,10 +380,12 @@ public sealed class DashboardQueryHandlers(IDashboardStore store)
             .Take(limit)
             .ToList();
 
-        var distribution = Enumerable.Range(0, 21)
-            .Select(i => i * 0.5m)
+        var distribution = Enumerable.Range(1, 5)
+            .Select(score => (decimal)score)
             .Select(score => new RatingDistributionResult(
-                score, ratings.Count(r => r.Score == score)))
+                score,
+                ratings.Count(r => r.Score == score) +
+                liveSongRatings.Count(r => r.Score == score)))
             .ToList();
 
         return new DashboardResult(
@@ -398,7 +400,7 @@ public sealed class DashboardQueryHandlers(IDashboardStore store)
                 .ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList(),
             new CommunityTotalsResult(
-                ratings.Count,
+                ratings.Count + liveSongRatings.Count,
                 visibleComments.Count,
                 collectionItems.Select(i => i.UserId).Distinct().Count()),
             distribution,

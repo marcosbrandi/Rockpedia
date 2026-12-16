@@ -143,7 +143,8 @@ public sealed class DashboardHandlerTests
 
         Assert.True(result.IsSuccess);
         Assert.Equal(3, result.Value!.EffectiveMinVotes);
-        Assert.Empty(result.Value.TopSongs); // Six votes exist only in SongRating and remain independent.
+        var song = Assert.Single(result.Value.TopSongs);
+        Assert.Equal(6, song.VoteCount); // SongRating is independent from TitleRating.
     }
 
     [Fact]

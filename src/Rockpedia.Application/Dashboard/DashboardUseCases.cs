@@ -253,6 +253,11 @@ public sealed class DashboardQueryHandlers(IDashboardStore store)
                     : null,
                 votes.Average(v => v.Score), votes.Count);
 
+        DashboardRankedResult RankedSong(
+            Guid id, string name, List<SongRating> votes) =>
+            new(id, name, null, null,
+                votes.Average(v => v.Score), votes.Count);
+
         static IOrderedEnumerable<DashboardRankedResult> OrderRanked(
             IEnumerable<DashboardRankedResult> rows) =>
             rows.OrderByDescending(r => r.AverageScore)
@@ -298,7 +303,7 @@ public sealed class DashboardQueryHandlers(IDashboardStore store)
                     Votes = ratingsBySong.GetValueOrDefault(s.Id) ?? [],
                 })
                 .Where(x => x.Votes.Count >= effectiveMinVotes)
-                .Select(x => Ranked(x.Song.Id, x.Song.Name, null, x.Votes)))
+                .Select(x => RankedSong(x.Song.Id, x.Song.Name, x.Votes)))
             .Take(limit).ToList();
 
         var mostCollected = collectionItems

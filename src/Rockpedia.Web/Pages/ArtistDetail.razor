@@ -44,7 +44,7 @@ else
     @foreach (var lineUp in _lineUps)
     {
         <MudPaper Class="pa-4 my-2" Elevation="1">
-            <MudText Typo="Typo.subtitle1">@lineUp.DisplayName</MudText>
+            <MudText Typo="Typo.subtitle1"><MudLink Href="@($"/line-ups/{lineUp.Id}")">@lineUp.DisplayName</MudLink></MudText>
             <MudText Typo="Typo.caption">@lineUp.StartDate – @lineUp.EndDate</MudText>
             <MudSimpleTable Dense="true">
                 <thead><tr><th>Member</th><th>Period</th><th>Sources</th></tr></thead>

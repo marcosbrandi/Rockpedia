@@ -3423,3 +3423,25 @@ The owner-authorized documentation-only PR #50 was squash-merged into
 
 This entry is proposed through a follow-up documentation PR; protected
 `master` is not updated directly.
+
+
+## Repository memory PR #51 merged — 2026-12-16
+
+The owner-authorized documentation-only PR #51 was squash-merged into
+`master`.
+
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/51
+- Validated PR head: `9e69b08ffce92827d0df316914db1b385f714089`.
+- Exact-head workflow run `49816907657` completed successfully:
+  `dotnet-build`, `dotnet-test` and `docker-build` all passed (3/3 jobs).
+- Squash merge commit: `8eab75b778dd30cc38c3872dcd383bc509a435aa`.
+- GitHub confirms PR #51 is closed and merged on 2026-12-16.
+- PR #51 changed only `PROJECT_MEMORY.md`, recording the authorized PR #50
+  merge and its exact-head CI evidence. No application code changed.
+- No push-triggered workflow run or commit status was reported for the
+  documentation-only merge commit at verification time; the exact-head PR CI
+  above is green.
+- Historical branches are retained.
+
+This entry is proposed through a follow-up documentation PR; protected
+`master` is not updated directly.

@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-16 (PR #39 squash-merged; Artist Discography and Songbook integrated)
+**Last updated:** 2026-12-16 (PR #40 squash-merged; repository memory reconciled)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3162,3 +3162,24 @@ final review. PR #39 was squash-merged into `master` on 2026-12-16.
 
 This entry is being recorded on a documentation-only branch based on the
 merge commit; it does not alter application code. The stale documentation PR #38 was closed without merge during this reconciliation; its historical branch remains unchanged. PR #40 is the current documentation record for the PR #39 merge.
+
+
+## Documentation reconciliation — PR #40 merged (2026-12-16)
+
+Owner explicitly authorized the squash merge of the documentation-only PR #40.
+
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/40
+- PR head: `197f5ba238ae31459478cf4cf3d21e94192d40b7`
+- Squash merge commit on `master`: `d6c731028251bb8f73dc48af96c9512ea995e1f7`
+- Exact-head workflow #456 (run ID `49681748539`) completed successfully:
+  `dotnet-build`, `dotnet-test` and `docker-build` all passed.
+- The PR changed only this file, recording the PR #39 merge and the closure
+  of stale PR #38 without merge; the historical #38 branch was retained.
+- PR #40 is confirmed closed and merged by GitHub. Its squash merge commit is
+  now the base for this follow-up repository-memory update.
+- No application code, domain behavior, schema, or runtime configuration changed.
+
+Repository state correction: the earlier historical validation note above
+that described PR #38 as open and unmerged is superseded by the reconciliation
+recorded with PR #39/#40: PR #38 was closed without merge on 2026-12-16 and
+its branch was intentionally preserved. PR #40 is also now closed and merged.

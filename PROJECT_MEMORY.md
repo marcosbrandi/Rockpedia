@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-****Last updated:** 2026-12-16 (PR #40 squash-merged; repository memory reconciled)nd Songbook integrated)
+**Last updated:** 2026-12-16 (PR #40 squash-merged; repository memory reconciled)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 

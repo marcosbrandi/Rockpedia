@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Rockpedia.Application.Artists;
 using Rockpedia.Application.Common;
 using Rockpedia.Application.LineUps;
+using Rockpedia.Application.LineUpCatalog;
 using Rockpedia.Application.Songs;
 using Rockpedia.Application.Titles;
 using Rockpedia.Application.TitleSongs;

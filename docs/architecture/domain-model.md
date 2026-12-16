@@ -310,7 +310,7 @@ Key boundaries:
 - V1 SongCredit attaches to canonical Song; it does not distinguish alternate recorded performances. — **Superseded in part (2026-12-08):** Recording/RecordingVersion now distinguish performances/variants; Song composition credits remain on Song.
 - Discography is a query over relationships, not a required persisted entity.
 
-The recommended V1 shape uses LineUpMember as the official membership association, deriving Person–Artist membership through LineUp → Artist; a separate direct ArtistMembership is not recommended unless a distinct requirement cannot be represented by a formation. This is owner-approved design (step 3, 3.1, 2026-12-12): LineUpMember is the only official-membership fact in V1. TitleLineUp is required for Line-up Discography and is many-to-many; TitleLineUpSong scopes Songs attributed to each formation for Line-up Songbook. No schema or migrations are implemented by this section; the implementation gate is not released.
+The recommended V1 shape uses LineUpMember as the official membership association, deriving Person–Artist membership through LineUp → Artist; a separate direct ArtistMembership is not recommended unless a distinct requirement cannot be represented by a formation. This is owner-approved design (step 3, 3.1, 2026-12-12): LineUpMember is the only official-membership fact in V1. The optional Title.LineUpId reference follows owner-approved PC-05: a Title belongs to zero or one Line-up, and a Line-up may have zero or many Titles; the Line-up must belong to the Title's Artist. Line-up Songbook includes all distinct Songs linked through TitleSong to associated Titles, with no per-Song Line-up attribution. No schema or migrations are implemented by this section.
 
 
 ## 15. Discography and Songbook queries
@@ -319,7 +319,7 @@ The product includes two complementary read-only catalog views: **Discography** 
 
 - Artist Discography: distinct Titles owned by the Artist.
 - Person Discography: distinct Titles reached through either TitleCredit or SongCredit → Song → TitleFormatSong → Title. — **Superseded (2026-12-08):** the path is now SongCredit → Song → TitleSong → Title.
-- Line-up Discography: distinct Titles through the explicit TitleLineUp relationship.
+- Line-up Discography: distinct Titles whose optional `Title.LineUpId` references the Line-up (owner-approved PC-05, 2026-12-06).
 - Artist Songbook: distinct Songs associated with any TitleFormat of the Artist's Titles. — **Superseded (2026-12-08):** distinct Songs associated with any TitleSong of the Artist's Titles.
 - Person Songbook: distinct Songs with an explicit SongCredit for that Person (owner-approved, 2026-12-06).
 - Line-up Songbook: distinct Songs linked through TitleSong to Titles whose optional `Title.LineUpId` references the Line-up (owner-approved PC-05, 2026-12-06).

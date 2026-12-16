@@ -257,7 +257,7 @@ else
     private List<TitleTypeDto> _titleTypes = [];
     private string? _error;
     private string _search = "";
-    private HashSet<Guid> _genreIds = [];
+    private IEnumerable<Guid> _genreIds = new HashSet<Guid>();
     private bool _matchAllGenres;
     private bool _includeSubgenres = true;
     private Guid? _titleTypeId;
@@ -451,7 +451,7 @@ else
 
     private void ApplyFiltersAsync() => Navigate();
 
-    private string FormatSelectedGenres(List<string> selected)
+    private string FormatSelectedGenres(IReadOnlyList<string> selected)
     {
         if (selected.Count == 0) return "All genres";
         if (selected.Count == 1) return selected[0];

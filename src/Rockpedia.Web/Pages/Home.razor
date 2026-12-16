@@ -39,11 +39,12 @@
             <MudTextField @bind-Value="_search" Label="Search name" />
         </MudItem>
         <MudItem xs="12" sm="6" md="3">
-            <MudSelect T="Guid?" @bind-Value="_genreId" Label="Genre">
-                <MudSelectItem T="Guid?" Value="@((Guid?)null)">All genres</MudSelectItem>
+            <MudSelect T="Guid" MultiSelection="true" @bind-SelectedValues="_genreIds"
+                       Label="Genres" SelectAll="true" Clearable="true"
+                       MultiSelectionTextFunc="FormatSelectedGenres">
                 @foreach (var genre in _genres)
                 {
-                    <MudSelectItem T="Guid?" Value="@genre.Id">@genre.CanonicalName</MudSelectItem>
+                    <MudSelectItem T="Guid" Value="@genre.Id">@genre.CanonicalName</MudSelectItem>
                 }
             </MudSelect>
         </MudItem>
@@ -62,6 +63,14 @@
         </MudItem>
         <MudItem xs="6" sm="3" md="1">
             <MudNumericField T="int?" @bind-Value="_minVotes" Label="Min. votes" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="2">
+            <MudStack Spacing="1">
+                <MudSwitch T="bool" @bind-Value="_matchAllGenres" Color="Color.Primary"
+                           Label="Match all genres (AND)" />
+                <MudSwitch T="bool" @bind-Value="_includeSubgenres" Color="Color.Primary"
+                           Label="Include subgenres" />
+            </MudStack>
         </MudItem>
         <MudItem xs="12" md="1">
             <MudButton Variant="Variant.Filled" Color="Color.Primary"
@@ -235,7 +244,9 @@ else
 
 @code {
     [SupplyParameterFromQuery(Name = "search")] public string? SearchParam { get; set; }
-    [SupplyParameterFromQuery(Name = "genreId")] public Guid? GenreParam { get; set; }
+    [SupplyParameterFromQuery(Name = "genreIds")] public Guid[]? GenreIdsParam { get; set; }
+    [SupplyParameterFromQuery(Name = "matchAllGenres")] public bool? MatchAllGenresParam { get; set; }
+    [SupplyParameterFromQuery(Name = "includeSubgenres")] public bool? IncludeSubgenresParam { get; set; }
     [SupplyParameterFromQuery(Name = "titleTypeId")] public Guid? TitleTypeParam { get; set; }
     [SupplyParameterFromQuery(Name = "decade")] public int? DecadeParam { get; set; }
     [SupplyParameterFromQuery(Name = "minVotes")] public int? MinVotesParam { get; set; }
@@ -246,7 +257,9 @@ else
     private List<TitleTypeDto> _titleTypes = [];
     private string? _error;
     private string _search = "";
-    private Guid? _genreId;
+    private IReadOnlyCollection<Guid> _genreIds = new HashSet<Guid>();
+    private bool _matchAllGenres;
+    private bool _includeSubgenres = true;
     private Guid? _titleTypeId;
     private int? _decade;
     private int? _minVotes;
@@ -256,7 +269,9 @@ else
     // live refresh never clobbers filter edits the user has typed but
     // not applied yet, and the URL state stays exactly as it is.
     private string _appliedSearch = "";
-    private Guid? _appliedGenreId;
+    private HashSet<Guid> _appliedGenreIds = [];
+    private bool _appliedMatchAllGenres;
+    private bool _appliedIncludeSubgenres = true;
     private Guid? _appliedTitleTypeId;
     private int? _appliedDecade;
     private int? _appliedMinVotes;
@@ -271,14 +286,18 @@ else
     protected override async Task OnParametersSetAsync()
     {
         _search = SearchParam ?? "";
-        _genreId = GenreParam;
+        _genreIds = (GenreIdsParam ?? []).ToHashSet();
+        _matchAllGenres = MatchAllGenresParam ?? false;
+        _includeSubgenres = IncludeSubgenresParam ?? true;
         _titleTypeId = TitleTypeParam;
         _decade = DecadeParam;
         _minVotes = MinVotesParam;
         _expanded = (ExpandedParam ?? "")
             .Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
         _appliedSearch = _search;
-        _appliedGenreId = _genreId;
+        _appliedGenreIds = [.. _genreIds];
+        _appliedMatchAllGenres = _matchAllGenres;
+        _appliedIncludeSubgenres = _includeSubgenres;
         _appliedTitleTypeId = _titleTypeId;
         _appliedDecade = _decade;
         _appliedMinVotes = _minVotes;
@@ -402,7 +421,10 @@ else
 
             var limit = _appliedExpanded.Count > 0 ? 25 : 10;
             var query = new List<string> { $"limit={limit}" };
-            if (_appliedGenreId is { } genreId) query.Add($"genreIds={genreId}");
+            foreach (var genreId in _appliedGenreIds.Order())
+                query.Add($"genreIds={genreId}");
+            if (_appliedMatchAllGenres) query.Add("matchAllGenres=true");
+            if (!_appliedIncludeSubgenres) query.Add("includeSubgenres=false");
             if (_appliedTitleTypeId is { } typeId) query.Add($"titleTypeId={typeId}");
             if (_appliedDecade is { } decade) query.Add($"decade={decade}");
             if (_appliedMinVotes is { } minVotes) query.Add($"minVotes={minVotes}");
@@ -429,6 +451,13 @@ else
 
     private void ApplyFiltersAsync() => Navigate();
 
+    private string FormatSelectedGenres(IReadOnlyList<string> selected)
+    {
+        if (selected.Count == 0) return "All genres";
+        if (selected.Count == 1) return selected[0];
+        return $"{selected.Count} genres selected";
+    }
+
     private void ToggleExpanded(string section)
     {
         if (!_expanded.Remove(section))
@@ -447,7 +476,10 @@ else
             query.Add($"search={Uri.EscapeDataString(_search.Trim())}");
         }
 
-        if (_genreId is { } genreId) query.Add($"genreId={genreId}");
+        foreach (var genreId in _genreIds.Order())
+            query.Add($"genreIds={genreId}");
+        if (_matchAllGenres) query.Add("matchAllGenres=true");
+        if (!_includeSubgenres) query.Add("includeSubgenres=false");
         if (_titleTypeId is { } typeId) query.Add($"titleTypeId={typeId}");
         if (_decade is { } decade) query.Add($"decade={decade}");
         if (_minVotes is { } minVotes) query.Add($"minVotes={minVotes}");

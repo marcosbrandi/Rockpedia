@@ -1,5 +1,6 @@
 @inherits LayoutComponentBase
 @inject CatalogPermissions Permissions
+@inject NavigationManager Navigation
 @implements IDisposable
 
 <MudThemeProvider Theme="_theme" />
@@ -18,6 +19,11 @@
             </MudStack>
         </MudLink>
         <MudSpacer />
+        <MudTextField @bind-Value="_globalSearch" Placeholder="Search catalog"
+                      Margin="Margin.Dense" Variant="Variant.Outlined"
+                      Class="mx-2" Style="max-width:220px" />
+        <MudIconButton Icon="@Icons.Material.Filled.Search" Color="Color.Inherit"
+                       OnClick="SearchCatalog" />
         @if (Permissions.IsDevelopment)
         {
             <MudSwitch T="bool" Value="Permissions.AdminMode"
@@ -64,6 +70,14 @@
 
 @code {
     private bool _drawerOpen = true;
+    private string _globalSearch = "";
+
+    private void SearchCatalog()
+    {
+        var term = _globalSearch.Trim();
+        if (term.Length >= 2)
+            Navigation.NavigateTo($"/search?q={Uri.EscapeDataString(term)}");
+    }
 
     protected override void OnInitialized() => Permissions.Changed += Refresh;
 

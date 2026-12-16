@@ -5,6 +5,7 @@ using Rockpedia.Application.Artists;
 using Rockpedia.Application.ArtistCatalog;
 using Rockpedia.Application.Auditing;
 using Rockpedia.Application.Community;
+using Rockpedia.Application.CatalogSearch;
 using Rockpedia.Application.Dashboard;
 using Rockpedia.Application.Credits;
 using Rockpedia.Application.Genres;
@@ -38,6 +39,7 @@ public static class DependencyInjection
         services.AddScoped<ArtistCommandHandlers>();
         services.AddScoped<ArtistQueryHandlers>();
         services.AddScoped<ArtistCatalogQueryHandlers>();
+        services.AddScoped<GlobalSearchQueryHandlers>();
         services.AddScoped<PersonCatalogQueryHandlers>();
         services.AddScoped<LineUpCommandHandlers>();
         services.AddScoped<LineUpQueryHandlers>();

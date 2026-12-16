@@ -130,6 +130,7 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
     app.MapCatalogArtistEndpoints();
     app.MapCatalogArtistCatalogEndpoints();
     app.MapCatalogLineUpEndpoints();
+    app.MapCatalogLineUpCatalogEndpoints();
     app.MapCatalogTitleEndpoints();
     app.MapCatalogSongEndpoints();
     app.MapCatalogTitleTypeEndpoints();

@@ -53,11 +53,6 @@ public sealed class RankingSettingsHandlers(
     ICatalogUnitOfWork unitOfWork,
     TimeProvider timeProvider)
 {
-    private static readonly (int Users, int Votes, int ItemVotes)[] Defaults =
-    [
-        (0, 0, 1), (50, 100, 2), (200, 500, 3), (500, 1500, 5), (1000, 5000, 10)
-    ];
-
     public async Task<UseCaseResult<IReadOnlyList<RankingThresholdTierResult>>> HandleAsync(
         GetRankingSettingsQuery query, CancellationToken cancellationToken)
     {
@@ -219,14 +214,22 @@ public sealed class RankingSettingsHandlers(
         var titleVotes = snapshot.Ratings.Where(r => !r.IsDeleted && publishedTitles.ContainsKey(r.TitleId) &&
             eligibleTypeIds.Contains(publishedTitles[r.TitleId].TitleTypeId)).ToList();
         var byTitle = titleVotes.GroupBy(r => r.TitleId).ToDictionary(g => g.Key, g => g.Count());
-        var titles = byTitle.Values.Count(count => count > 0 && count < minVotes);
-        var byArtist = eligibleTitles.GroupBy(t => t.ArtistId)
-            .Select(g => g.Sum(t => byTitle.GetValueOrDefault(t.Id)))
-            .Count(count => count > 0 && count < minVotes);
-        var publishedSongs = snapshot.Songs.Where(s => !s.IsDeleted && s.Status == CatalogStatus.Published).Select(s => s.Id).ToHashSet();
-        var bySong = snapshot.SongRatings.Where(r => !r.IsDeleted && publishedSongs.Contains(r.SongId))
-            .GroupBy(r => r.SongId).Select(g => g.Count());
-        var songs = bySong.Count(count => count > 0 && count < minVotes);
+        var titles = eligibleTitles.Count(title => byTitle.GetValueOrDefault(title.Id) < minVotes);
+        var publishedArtists = snapshot.Artists
+            .Where(artist => !artist.IsDeleted && artist.Status == CatalogStatus.Published)
+            .Select(artist => artist.Id).ToHashSet();
+        var byArtist = eligibleTitles.Where(title => publishedArtists.Contains(title.ArtistId))
+            .GroupBy(title => title.ArtistId)
+            .Select(group => group.Sum(title => byTitle.GetValueOrDefault(title.Id)))
+            .Count(count => count < minVotes);
+        var publishedSongs = snapshot.Songs
+            .Where(song => !song.IsDeleted && song.Status == CatalogStatus.Published)
+            .Select(song => song.Id).ToHashSet();
+        var bySong = snapshot.SongRatings
+            .Where(rating => !rating.IsDeleted && publishedSongs.Contains(rating.SongId))
+            .GroupBy(rating => rating.SongId)
+            .ToDictionary(group => group.Key, group => group.Count());
+        var songs = publishedSongs.Count(songId => bySong.GetValueOrDefault(songId) < minVotes);
         return (titles, byArtist, songs);
     }
 }

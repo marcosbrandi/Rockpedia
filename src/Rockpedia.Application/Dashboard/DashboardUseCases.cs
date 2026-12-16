@@ -290,21 +290,38 @@ public sealed class DashboardQueryHandlers(IDashboardStore store)
                 .Select(x => Ranked(x.Artist.Id, x.Artist.Name, null, x.Votes)))
             .Take(limit).ToList();
 
-        // Song ratings are independent; Title ratings never contribute
-        // to a Song score. The genre filter uses direct SongGenre links.
+        // Keep the existing TitleType/Artist/year filter semantics through
+        // containing Published, rating-eligible Titles, but use only direct
+        // SongRating rows for each Song's score. SongGenre remains direct.
+        var titleSongs = snapshot.TitleSongs
+            .Where(row => !row.IsDeleted && titleById.ContainsKey(row.TitleId) &&
+                          songById.ContainsKey(row.SongId))
+            .ToList();
+        var containingTitlesBySong = titleSongs
+            .GroupBy(row => row.SongId)
+            .ToDictionary(
+                group => group.Key,
+                group => group.Select(row => titleById[row.TitleId])
+                    .Where(title => IsRatingEligible(title) &&
+                        (query.TitleTypeId is null || title.TitleTypeId == query.TitleTypeId) &&
+                        (query.ArtistId is null || title.ArtistId == query.ArtistId) &&
+                        YearMatches(title.OriginalReleaseDate?.Year))
+                    .DistinctBy(title => title.Id)
+                    .ToList());
         var ratingsBySong = liveSongRatings
-            .GroupBy(r => r.SongId)
-            .ToDictionary(g => g.Key, g => g.ToList());
+            .GroupBy(rating => rating.SongId)
+            .ToDictionary(group => group.Key, group => group.ToList());
         var topSongs = OrderRanked(songs
-                .Where(s => SearchMatches(s.Name) &&
-                            GenreMatches(songGenreIds.GetValueOrDefault(s.Id)))
-                .Select(s => new
+                .Where(song => SearchMatches(song.Name) &&
+                    GenreMatches(songGenreIds.GetValueOrDefault(song.Id)) &&
+                    containingTitlesBySong.GetValueOrDefault(song.Id) is { Count: > 0 })
+                .Select(song => new
                 {
-                    Song = s,
-                    Votes = ratingsBySong.GetValueOrDefault(s.Id) ?? [],
+                    Song = song,
+                    Votes = ratingsBySong.GetValueOrDefault(song.Id) ?? [],
                 })
-                .Where(x => x.Votes.Count >= effectiveMinVotes)
-                .Select(x => RankedSong(x.Song.Id, x.Song.Name, x.Votes)))
+                .Where(row => row.Votes.Count >= effectiveMinVotes)
+                .Select(row => RankedSong(row.Song.Id, row.Song.Name, row.Votes)))
             .Take(limit).ToList();
 
         var mostCollected = collectionItems

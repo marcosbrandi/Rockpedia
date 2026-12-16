@@ -3363,9 +3363,17 @@ merge authorization has been given).
 - No JavaScript was introduced. No per-Song Line-up attribution, Person
   credits, automatic template association, or unrelated write endpoints were
   added.
-- CI for head `57099e52345ce6cba508099428de68ea9ac4ccfc` passed on workflow
-  run `49812437679`: `dotnet-build`, `dotnet-test`, and `docker-build`
-  all succeeded.
+- An earlier CI run for head `57099e52345ce6cba508099428de68ea9ac4ccfc`
+  passed, but a later test run exposed a null-handling issue in an audit
+  assertion (`AfterJson` may be null for failed operations). The test was
+  corrected to treat a null audit payload as an empty string.
+- Exact-head CI for final implementation/test correction
+  `34f9faf6b3e280960762fa251bef8fa3c35de7d5` passed on workflow run
+  `49813038679`: `dotnet-build`, `dotnet-test`, and `docker-build` all
+  completed successfully (3/3 jobs).
+- Final review confirmed the composite same-Artist foreign key and migration,
+  explicit Admin association command, read-model membership/deduplication,
+  visibility filters, independent pagination and UI wiring. No unrelated
+  schema or write behavior was introduced.
 - PR #48 is still open/draft and unmerged. Historical branch is retained.
-  Review the complete diff and obtain separate explicit authorization before
-  merging.
+  Obtain separate explicit authorization before merging.

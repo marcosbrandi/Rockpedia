@@ -3197,3 +3197,23 @@ Owner explicitly authorized the squash merge of the documentation-only PR #41.
 - PR #41 is confirmed closed and merged by GitHub. Its merge commit is the base for this follow-up memory update.
 
 Continue preserving historical branches unless explicitly authorized otherwise. Keep this repository memory synchronized with every material project change.
+
+
+## Documentation reconciliation — PR #42 merged (2026-12-16)
+
+Owner explicitly authorized the squash merge of the documentation-only PR #42.
+
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/42
+- PR head: `84b4f88bc6c0a81b1241ccdd286b3392736366cd`
+- Squash merge commit on `master`: `e57669973efd6a78585d4f9f50a7e07afd01389c`
+- Exact-head workflow #459 (run ID `49688935258`) completed successfully:
+  `dotnet-build` (API, Web and Aspire AppHost), `dotnet-test` and
+  `docker-build` all passed.
+- The PR changed only `PROJECT_MEMORY.md`, recording PR #41's merge and
+  its exact-head CI evidence. No application code, domain behavior, schema
+  or runtime configuration changed.
+- PR #42 is confirmed closed and merged by GitHub. This merge commit is
+  the base for the next repository-memory update.
+
+Continue preserving historical branches unless explicitly authorized otherwise.
+Keep this repository memory synchronized with every material project change.

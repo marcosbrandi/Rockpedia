@@ -140,6 +140,11 @@ public sealed class MergeHandlerTests
         Assert.True(result.IsSuccess);
         Assert.True(loser.IsDeleted);
         Assert.Equal(survivor.Id, loser.MergedIntoId);
+        var liveSongRatings = Workspace.SongRatings.Where(rating => !rating.IsDeleted).ToList();
+        Assert.Equal(2, liveSongRatings.Count);
+        Assert.All(liveSongRatings, rating => Assert.Equal(survivor.Id, rating.SongId));
+        Assert.Equal(5m, liveSongRatings.Single(rating => rating.UserId == ratingUserId).Score);
+        Assert.Equal(3m, liveSongRatings.Single(rating => rating.UserId == secondRatingUserId).Score);
         Assert.Equal(survivor.Id, earlierDuplicate.MergedIntoId);
         Assert.Equal(survivor.Id, title.ArtistId);
         Assert.True(loserLineUp.IsDeleted);
@@ -202,6 +207,14 @@ public sealed class MergeHandlerTests
         var keptMember = LineUpMember.Create(lineUpId, survivor.Id, null, null, Now);
         var duplicateMember = LineUpMember.Create(lineUpId, loser.Id, null, null, Now);
         Workspace.LineUpMembers.AddRange([keptMember, duplicateMember]);
+
+        var ratingUserId = Guid.CreateVersion7();
+        var secondRatingUserId = Guid.CreateVersion7();
+        Workspace.SongRatings.AddRange([
+            SongRating.Create(ratingUserId, survivor.Id, 5m, Now),
+            SongRating.Create(ratingUserId, loser.Id, 4m, Now),
+            SongRating.Create(secondRatingUserId, loser.Id, 3m, Now),
+        ]);
 
         var titleId = Guid.CreateVersion7();
         var roleId = Guid.CreateVersion7();
@@ -277,9 +290,9 @@ public sealed class MergeHandlerTests
 
         var userId = Guid.CreateVersion7();
         Workspace.TitleRatings.AddRange([
-            TitleRating.Create(userId, survivor.Id, 9m, Now),
-            TitleRating.Create(userId, loser.Id, 7m, Now),
-            TitleRating.Create(Guid.CreateVersion7(), loser.Id, 8m, Now),
+            TitleRating.Create(userId, survivor.Id, 5m, Now),
+            TitleRating.Create(userId, loser.Id, 4m, Now),
+            TitleRating.Create(Guid.CreateVersion7(), loser.Id, 3m, Now),
         ]);
         Workspace.CollectionItems.AddRange([
             CollectionItem.Create(

@@ -3273,3 +3273,8 @@ validated head SHA, CI results and merge commit after explicit approval.
 - Added regression coverage for a merged Song association.
 - Removed the unrelated CommentsSection addition from PersonDetail; the PR remains scoped to the approved Discography/Songbook read views.
 - These refinements are committed on the PR branch; CI must be re-run against the latest head before requesting merge authorization.
+
+### PR #45 CI correction — 2026-12-16
+- Workflow #468 (run 49694709936) validated head 404411c7e191581ae48805f24e4c023b2e21bdaa: dotnet-build and docker-build passed, while dotnet-test failed to compile the new regression test because the merged Song fixture variables were referenced but not declared.
+- Corrected the fixture by creating a merged Song, its published Title appearance, and adding both to the test context. Also replaced a filtered Assert.Single pattern with the predicate overload.
+- New head after correction: 0ac85131520d553c5e405b37b118735b076c09bf. Await a fresh complete CI run before considering PR #45 ready for review/merge authorization.

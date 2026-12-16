@@ -9,6 +9,12 @@ else
     <PageTitle>@_title.Name - Rockpedia</PageTitle>
     <MudText Typo="Typo.h4">@_title.Name</MudText>
     <StatusChip Status="@_title.Status" />
+    @if (_lineUp is not null)
+    {
+        <MudText Typo="Typo.body2" Class="mt-2">
+            Line-up: <MudLink Href="@($"/line-ups/{_lineUp.Id}")">@_lineUp.DisplayName</MudLink>
+        </MudText>
+    }
     <div class="mt-4"><PrimaryImage OwnerType="title" OwnerId="@Id" Alt="@_title.Name" /></div>
     <ImageGallery OwnerType="title" OwnerId="@Id" Alt="@_title.Name" />
     <MudStack Row="true" Class="mt-2">
@@ -71,6 +77,7 @@ else
 @code {
     [Parameter] public Guid Id { get; set; }
     private TitleDto? _title;
+    private LineUpDto? _lineUp;
     private List<TitleGenreDto> _genres = [];
     private List<TitleSongDto> _tracklist = [];
     private Dictionary<Guid, string> _songNames = [];
@@ -91,6 +98,8 @@ else
                 Navigation.NavigateTo($"/titles/{survivorId}", replace: true);
                 return;
             }
+            if (_title?.LineUpId is { } lineUpId)
+                _lineUp = await Api.GetAsync<LineUpDto>($"/api/catalog/line-ups/{lineUpId}");
             _genres = await Api.GetListAsync<TitleGenreDto>($"/api/catalog/titles/{Id}/genres");
             _tracklist = await Api.GetListAsync<TitleSongDto>($"/api/catalog/titles/{Id}/songs");
             _credits = await Api.GetListAsync<CreditDto>($"/api/catalog/titles/{Id}/credits");

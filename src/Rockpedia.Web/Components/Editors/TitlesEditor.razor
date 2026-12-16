@@ -55,6 +55,16 @@
             </MudSelect>
             <MudButton Variant="Variant.Outlined" OnClick="ChangeTypeAsync">Change type</MudButton>
         </MudStack>
+        <MudStack Row="true" Spacing="2" Class="mt-2">
+            <MudSelect T="Guid?" @bind-Value="_editLineUpId" Label="Explicit Line-up association" Style="min-width:280px">
+                <MudSelectItem T="Guid?" Value="@((Guid?)null)">No Line-up</MudSelectItem>
+                @foreach (var lineUp in _availableLineUps)
+                {
+                    <MudSelectItem T="Guid?" Value="@((Guid?)lineUp.Id)">@lineUp.DisplayName</MudSelectItem>
+                }
+            </MudSelect>
+            <MudButton Variant="Variant.Outlined" OnClick="SaveLineUpAsync">Save Line-up association</MudButton>
+        </MudStack>
         <MudCheckBox T="bool" @bind-Value="_confirmUnpublishedArtist"
                      Label="Confirm publishing with an unpublished artist" />
         <LifecycleButtons BaseUrl="/api/catalog/titles" Id="_selected.Id"
@@ -125,6 +135,8 @@
     private string _editDescription = "";
     private PartialDateFields? _editOriginalReleaseDate;
     private Guid? _editTitleTypeId;
+    private Guid? _editLineUpId;
+    private List<LineUpDto> _availableLineUps = [];
     private bool _confirmUnpublishedArtist;
     private List<TitleSongDto> _tracklist = [];
     private Dictionary<Guid, int> _positions = [];
@@ -179,6 +191,9 @@
         _selected = title;
         _editName = title.Name;
         _editTitleTypeId = title.TitleTypeId;
+        _editLineUpId = title.LineUpId;
+        _availableLineUps = await Api.GetListAsync<LineUpDto>(
+            $"/api/catalog/artists/{title.ArtistId}/line-ups");
         _editDescription = title.Description ?? "";
         StateHasChanged();
         await Task.Yield();
@@ -239,6 +254,19 @@
         {
             await LoadAsync();
         }
+    }
+
+
+    private async Task SaveLineUpAsync()
+    {
+        if (_selected is null) return;
+        TitleDto? updated = null;
+        var ok = await Actions.RunAsync("Line-up association saved.", async () =>
+            updated = await Api.PutAsync<TitleDto>(
+                $"/api/catalog/titles/{_selected.Id}/line-up",
+                new { lineUpId = _editLineUpId }));
+        if (ok && updated is not null) _selected = updated;
+        await LoadAsync();
     }
 
     private async Task AddSongAsync()

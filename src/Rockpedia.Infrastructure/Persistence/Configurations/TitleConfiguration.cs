@@ -12,6 +12,7 @@ internal sealed class TitleConfiguration : IEntityTypeConfiguration<Title>
         CatalogEntityConfiguration.Configure(builder, "titles");
         builder.Property(title => title.ArtistId).HasColumnName("artist_id").IsRequired();
         builder.Property(title => title.TitleTypeId).HasColumnName("title_type_id").IsRequired();
+        builder.Property(title => title.LineUpId).HasColumnName("line_up_id");
         builder.Property(title => title.Name).HasColumnName("name").IsRequired();
         PartialDateConfiguration.Configure(
             builder, title => title.OriginalReleaseDate, "titles",
@@ -22,6 +23,13 @@ internal sealed class TitleConfiguration : IEntityTypeConfiguration<Title>
         builder.HasOne<Artist>()
             .WithMany()
             .HasForeignKey(title => title.ArtistId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(title => new { title.LineUpId, title.ArtistId })
+            .HasDatabaseName("ix_titles_line_up_id_artist_id");
+        builder.HasOne<LineUp>()
+            .WithMany()
+            .HasForeignKey(title => new { title.LineUpId, title.ArtistId })
+            .HasPrincipalKey(lineUp => new { lineUp.Id, lineUp.ArtistId })
             .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<TitleType>()
             .WithMany()

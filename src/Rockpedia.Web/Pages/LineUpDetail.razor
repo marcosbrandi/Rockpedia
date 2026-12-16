@@ -1,0 +1,146 @@
+@page "/line-ups/{Id:guid}"
+@inject CatalogApiClient Api
+@inject NavigationManager Navigation
+
+@if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+else if (_lineUp is null) { <MudProgressCircular Indeterminate="true" /> }
+else
+{
+    <PageTitle>@_lineUp.DisplayName - Rockpedia</PageTitle>
+    <MudText Typo="Typo.h4">@_lineUp.DisplayName</MudText>
+    <StatusChip Status="@_lineUp.Status" />
+    <MudText Typo="Typo.body2" Class="mt-2">
+        Artist: <MudLink Href="@($"/artists/{_lineUp.ArtistId}")">@_artistName</MudLink>
+    </MudText>
+    <MudText Typo="Typo.caption">@_lineUp.StartDate – @_lineUp.EndDate</MudText>
+
+    <MudTabs Class="mt-4" Rounded="true" Elevation="1">
+        <MudTabPanel Text="Discography">
+            @if (_discography.Count == 0)
+            {
+                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-4">No titles associated with this Line-up.</MudText>
+            }
+            else
+            {
+                <MudSimpleTable Hover="true" Class="mt-4">
+                    <thead><tr><th>Title</th><th>Original release</th><th>Status</th></tr></thead>
+                    <tbody>
+                    @foreach (var title in _discography)
+                    {
+                        <tr>
+                            <td><MudLink Href="@($"/titles/{title.Id}")">@title.Name</MudLink></td>
+                            <td>@title.OriginalReleaseDate</td>
+                            <td>@if (title.Status is not "published") { <StatusChip Status="@title.Status" /> }</td>
+                        </tr>
+                    }
+                    </tbody>
+                </MudSimpleTable>
+            }
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mt-2">
+                <MudText Typo="Typo.caption">@_discographyTotal titles</MudText>
+                @if (_discographyTotal > PageSize)
+                {
+                    <MudPagination Count="@PageCount(_discographyTotal)" Selected="@_discographyPage"
+                                   SelectedChanged="OnDiscographyPageChanged" />
+                }
+            </MudStack>
+        </MudTabPanel>
+        <MudTabPanel Text="Songbook">
+            @if (_songbook.Count == 0)
+            {
+                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-4">No songs found.</MudText>
+            }
+            else
+            {
+                <MudSimpleTable Hover="true" Class="mt-4">
+                    <thead><tr><th>Song</th><th>Appears on</th><th>Status</th></tr></thead>
+                    <tbody>
+                    @foreach (var song in _songbook)
+                    {
+                        <tr>
+                            <td><MudLink Href="@($"/songs/{song.Id}")">@song.Name</MudLink></td>
+                            <td>
+                                @foreach (var appearance in song.AppearsOn)
+                                {
+                                    <MudLink Class="mr-2" Href="@($"/titles/{appearance.Id}")">@appearance.Name</MudLink>
+                                }
+                            </td>
+                            <td>@if (song.Status is not "published") { <StatusChip Status="@song.Status" /> }</td>
+                        </tr>
+                    }
+                    </tbody>
+                </MudSimpleTable>
+            }
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mt-2">
+                <MudText Typo="Typo.caption">@_songbookTotal songs</MudText>
+                @if (_songbookTotal > PageSize)
+                {
+                    <MudPagination Count="@PageCount(_songbookTotal)" Selected="@_songbookPage"
+                                   SelectedChanged="OnSongbookPageChanged" />
+                }
+            </MudStack>
+        </MudTabPanel>
+    </MudTabs>
+}
+
+<RecordHistory EntityType="LineUp" EntityId="@Id" />
+
+@code {
+    private const int PageSize = 20;
+
+    [Parameter] public Guid Id { get; set; }
+    private LineUpDto? _lineUp;
+    private string _artistName = "Artist";
+    private List<LineUpDiscographyItemDto> _discography = [];
+    private List<LineUpSongbookItemDto> _songbook = [];
+    private int _discographyPage = 1;
+    private int _discographyTotal;
+    private int _songbookPage = 1;
+    private int _songbookTotal;
+    private string? _error;
+
+    private static int PageCount(int totalCount) =>
+        Math.Max(1, (int)Math.Ceiling((double)totalCount / PageSize));
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _lineUp = await Api.GetAsync<LineUpDto>($"/api/catalog/line-ups/{Id}");
+            if (_lineUp is null) return;
+            var artist = await Api.GetAsync<ArtistDto>($"/api/catalog/artists/{_lineUp.ArtistId}");
+            _artistName = artist?.Name ?? "Artist";
+            await LoadDiscographyPageAsync();
+            await LoadSongbookPageAsync();
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task OnDiscographyPageChanged(int page)
+    {
+        _discographyPage = page;
+        await LoadDiscographyPageAsync();
+    }
+
+    private async Task OnSongbookPageChanged(int page)
+    {
+        _songbookPage = page;
+        await LoadSongbookPageAsync();
+    }
+
+    private async Task LoadDiscographyPageAsync()
+    {
+        var result = await Api.GetAsync<PagedResult<LineUpDiscographyItemDto>>(
+            $"/api/catalog/line-ups/{Id}/discography?page={_discographyPage}&pageSize={PageSize}");
+        _discography = result?.Items ?? [];
+        _discographyTotal = result?.TotalCount ?? 0;
+    }
+
+    private async Task LoadSongbookPageAsync()
+    {
+        var result = await Api.GetAsync<PagedResult<LineUpSongbookItemDto>>(
+            $"/api/catalog/line-ups/{Id}/songbook?page={_songbookPage}&pageSize={PageSize}");
+        _songbook = result?.Items ?? [];
+        _songbookTotal = result?.TotalCount ?? 0;
+    }
+}

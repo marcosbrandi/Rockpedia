@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-16 (PRs #52 and #53 merged; Global Catalog Search integrated; exact-head CI passed)
+**Last updated:** 2026-12-16 (PRs #52/#53/#55 merged; dashboard multi-genre filter PR #56 implementation CI passed; merge pending)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3473,3 +3473,18 @@ The owner explicitly authorized the squash merge of the Global Catalog Search im
 - Historical feature branch is retained.
 
 Continue preserving historical branches unless explicitly authorized otherwise. Keep this repository memory synchronized with every material project change.
+
+
+## Dashboard multi-genre filters — PR #56 (2026-12-16)
+
+PR #56 adds the approved multi-genre filter controls to the dashboard. The implementation is on branch `feature/dashboard-multi-genre-filters-2026-12-16` and remains open/unmerged pending explicit owner authorization.
+
+- Replaces the single genre selector with a MudBlazor multi-select and supports clearing/select-all.
+- OR matching is the default; an explicit AND option matches all selected genres.
+- Includes an option to include subgenres; selected genre IDs and matching options are preserved in query parameters and dashboard refresh requests.
+- Title and Artist ranking filters continue to use TitleGenre; Song ranking filters use direct SongGenre tags.
+- Exact implementation head `c2f1d467fa4b5d593a53f9c17bbacbfeca46d6a6` passed workflow run `49918524956` (workflow #517): `dotnet-build`, `dotnet-test` and `docker-build` all completed successfully (3/3).
+- No schema change, migration, JavaScript or Auth-Gateway change was introduced.
+- A real runtime screenshot has not yet been captured; CI success does not substitute for visual runtime validation.
+- PR #56 is open and remains unmerged. Do not merge without explicit owner authorization for this PR.
+

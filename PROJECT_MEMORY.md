@@ -3267,3 +3267,9 @@ No migration, schema change, write endpoint, new persisted domain entity or
 JavaScript is intended. PR review and CI are pending; no merge has been
 authorized. The next repository-memory update must record the final PR,
 validated head SHA, CI results and merge commit after explicit approval.
+
+### Review refinement — 2026-12-16
+- During PR #45 review, Person Discography's SongCredit path was tightened to join the canonical Song and exclude soft-deleted/merged Songs; public results also require the credited Song to be Published. This prevents historical credits on merged/deleted or unpublished Songs from incorrectly adding a Title to a public Person Discography.
+- Added regression coverage for a merged Song association.
+- Removed the unrelated CommentsSection addition from PersonDetail; the PR remains scoped to the approved Discography/Songbook read views.
+- These refinements are committed on the PR branch; CI must be re-run against the latest head before requesting merge authorization.

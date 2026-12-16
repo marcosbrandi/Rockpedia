@@ -136,6 +136,9 @@ else if (_result is not null)
             return Task.CompletedTask;
         }
 
+        if (string.Equals(term, QueryParameter, StringComparison.Ordinal))
+            return LoadAsync();
+
         Navigation.NavigateTo($"/search?q={Uri.EscapeDataString(term)}");
         return Task.CompletedTask;
     }

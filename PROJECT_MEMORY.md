@@ -3493,3 +3493,22 @@ The owner explicitly authorized the squash merge of the dashboard multi-genre fi
 - Historical feature branch is retained.
 
 Continue preserving historical branches unless explicitly authorized otherwise. Keep this repository memory synchronized with every material project change.
+
+
+## Independent Song Ratings and Configurable Ranking Settings — implementation in progress (2026-12-16)
+
+Owner-authorized implementation is being developed on the preserved feature branch
+`feature/admin-ranking-settings-2026-12-16`, based on `c0ed1c2cda67d9832f69aaa1295c2085e575d441`.
+
+- Current implementation head at this memory update: `84467fe14c202a10d7fe190b2590f9a9fae6e1b3`.
+- Title ratings and Song ratings are separate resources and tables. Both use whole-number scores 1–5; TitleRating legacy values are normalized by dividing by two, rounding midpoint ties upward, then clamping to 1–5. Audit metadata is retained.
+- SongRating now has its own domain entity, EF mapping, persistence, API write/read endpoints, application handlers, public rating summary, and a MudBlazor panel on Song detail. A user can have one active rating per Song; removing soft-deletes it and re-rating restores the row.
+- Song merge planning now repoints SongRating rows and resolves a duplicate user rating by keeping the survivor's row and soft-deleting the loser's row.
+- Dashboard Top Songs uses only direct SongRating values. Title ratings are not propagated to Songs. Existing TitleType/Artist/year filtering remains based on eligible containing Titles; SongGenre filtering remains direct. Dashboard community totals, rating distribution, and global vote thresholds include both rating types.
+- The five persisted ranking tiers are seeded as (minimum registered users, minimum global votes, minimum votes per item): (0, 0, 1), (50, 100, 2), (200, 500, 3), (500, 1,500, 5), and (1,000, 5,000, 10).
+- Administration → Settings → Rankings is implemented with validation, audited save, and an unsaved preview that reuses the Dashboard aggregation. The comparison shows current/proposed Top Titles, Artists and Songs, entries/exits/position changes, and the individual records excluded for insufficient votes.
+- Tests were updated or added for the five-point scale, independent SongRating behavior, API endpoints, configurable Dashboard thresholds, and ranking-settings validation/preview.
+- Schema migrations added: `20261216120000_SongRatingsAndFivePointScale` and `20261216150000_RankingThresholdTiers`.
+- This is not yet merged. No PR has been opened and no CI or local `dotnet test` result is claimed. Exact-head build/test/Docker validation and code review remain required before merge. Do not merge without explicit owner authorization.
+- Historical branches are retained.
+

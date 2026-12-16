@@ -1,0 +1,183 @@
+@page "/search"
+@inject CatalogApiClient Api
+@inject NavigationManager Navigation
+
+<PageTitle>Search — Rockpedia</PageTitle>
+
+<MudText Typo="Typo.h4" GutterBottom="true">Catalog search</MudText>
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+        <MudTextField @bind-Value="_query"
+                      Label="Search Artists, People, Titles and Songs"
+                      Variant="Variant.Outlined" Margin="Margin.Dense"
+                      Immediate="true" OnKeyDown="HandleKeyDown"
+                      Class="flex-grow-1" />
+        <MudIconButton Icon="@Icons.Material.Filled.Search"
+                       Color="Color.Primary" Variant="Variant.Filled"
+                       OnClick="Search" />
+    </MudStack>
+    <MudText Typo="Typo.caption">
+        Enter at least two characters. Artist and Person aliases are included.
+    </MudText>
+</MudPaper>
+
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else if (_loading)
+{
+    <MudProgressCircular Indeterminate="true" />
+}
+else if (_result is not null)
+{
+    <MudText Typo="Typo.body2" Class="mb-3">
+        @_result.TotalCount result(s) for “@_result.Query”.
+    </MudText>
+
+    @foreach (var group in _result.Groups)
+    {
+        <MudPaper Class="pa-4 mb-4" Elevation="1">
+            <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                <MudText Typo="Typo.h6">@group.Label</MudText>
+                <MudText Typo="Typo.caption">@group.TotalCount</MudText>
+            </MudStack>
+            @if (group.Items.Count == 0)
+            {
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    No matches in this group.
+                </MudText>
+            }
+            else
+            {
+                <MudList T="string" Dense="true">
+                    @foreach (var item in group.Items)
+                    {
+                        <MudListItem T="string">
+                            <MudLink Href="@item.Href">@item.Name</MudLink>
+                            @if (item.Context is not null)
+                            {
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                    @item.Context
+                                </MudText>
+                            }
+                            @if (item.MatchedByAlias)
+                            {
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                    Matched by alias
+                                </MudText>
+                            }
+                        </MudListItem>
+                    }
+                </MudList>
+            }
+            @if (group.TotalCount > _result.PageSize)
+            {
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd">
+                    <MudButton Size="Size.Small" Disabled="@(PageFor(group.Type) <= 1)"
+                               OnClick="() => ChangePageAsync(group.Type, PageFor(group.Type) - 1)">Previous</MudButton>
+                    <MudText Typo="Typo.caption">Page @PageFor(group.Type)</MudText>
+                    <MudButton Size="Size.Small"
+                               Disabled="@(PageFor(group.Type) * _result.PageSize >= group.TotalCount)"
+                               OnClick="() => ChangePageAsync(group.Type, PageFor(group.Type) + 1)">Next</MudButton>
+                </MudStack>
+            }
+        </MudPaper>
+    }
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "q")]
+    public string? QueryParameter { get; set; }
+
+    private static readonly string[] SearchTypes = ["artist", "person", "title", "song"];
+    private readonly Dictionary<string, int> _pages = new(StringComparer.Ordinal);
+    private string _query = "";
+    private GlobalSearchResultDto? _result;
+    private string? _error;
+    private bool _loading;
+    private string? _loadedQuery;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var incoming = QueryParameter?.Trim() ?? "";
+        if (!string.Equals(incoming, _loadedQuery, StringComparison.Ordinal))
+            _pages.Clear();
+        _query = incoming;
+        await LoadAsync();
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter")
+            await Search();
+    }
+
+    private Task Search()
+    {
+        _pages.Clear();
+        return NavigateAsync();
+    }
+
+    private Task ChangePageAsync(string type, int page)
+    {
+        _pages[type] = page;
+        return LoadAsync();
+    }
+
+    private Task NavigateAsync()
+    {
+        var term = _query.Trim();
+        if (term.Length < 2)
+        {
+            _error = "Enter at least two characters to search.";
+            _result = null;
+            return Task.CompletedTask;
+        }
+
+        if (string.Equals(term, QueryParameter, StringComparison.Ordinal))
+            return LoadAsync();
+
+        Navigation.NavigateTo($"/search?q={Uri.EscapeDataString(term)}");
+        return Task.CompletedTask;
+    }
+
+    private int PageFor(string type) => _pages.GetValueOrDefault(type, 1);
+
+    private async Task LoadAsync()
+    {
+        _result = null;
+        _error = null;
+        var term = _query.Trim();
+        if (term.Length == 0)
+            return;
+        if (term.Length < 2)
+        {
+            _error = "Enter at least two characters to search.";
+            return;
+        }
+
+        _loading = true;
+        _loadedQuery = term;
+        try
+        {
+            var responses = await Task.WhenAll(SearchTypes.Select(async type =>
+                await Api.GetAsync<GlobalSearchResultDto>(
+                    $"/api/catalog/search?q={Uri.EscapeDataString(term)}&type={type}&page={PageFor(type)}&pageSize=20",
+                    includeUnpublished: true)));
+            var groups = responses.Where(response => response is not null)
+                .SelectMany(response => response!.Groups).ToList();
+            _result = new GlobalSearchResultDto(
+                term, 1, 20, groups.Sum(group => group.TotalCount), groups);
+        }
+        catch (Exception exception)
+        {
+            _error = exception.Message;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

@@ -40,9 +40,11 @@ public sealed class PersonCatalogReadStoreTests
             TitleSong.Create(songCreditTitle.Id, song.Id, 1, Now),
             TitleSong.Create(songCreditTitle.Id, secondSong.Id, 2, Now),
             TitleSong.Create(hiddenTitle.Id, song.Id, 1, Now),
+            TitleSong.Create(mergedSongTitle.Id, mergedSong.Id, 1, Now),
             TitleCredit.Create(titleCreditOnly.Id, person.Id, role.Id, null, null, 1, Now),
             SongCredit.Create(song.Id, person.Id, role.Id, null, null, 1, Now),
-            SongCredit.Create(secondSong.Id, person.Id, role.Id, null, null, 1, Now));
+            SongCredit.Create(secondSong.Id, person.Id, role.Id, null, null, 1, Now),
+            SongCredit.Create(mergedSong.Id, person.Id, role.Id, null, null, 1, Now));
         await db.SaveChangesAsync();
 
         var store = new PersonCatalogReadStore(db);
@@ -53,6 +55,7 @@ public sealed class PersonCatalogReadStoreTests
         Assert.Contains(publicResult.Items, x => x.Id == titleCreditOnly.Id);
         Assert.Contains(publicResult.Items, x => x.Id == songCreditTitle.Id);
         Assert.Equal(3, adminResult.TotalCount);
+        Assert.DoesNotContain(adminResult.Items, x => x.Id == mergedSongTitle.Id);
         Assert.Single(publicResult.Items.Where(x => x.Id == songCreditTitle.Id));
     }
 

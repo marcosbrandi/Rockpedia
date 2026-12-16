@@ -174,4 +174,68 @@ public sealed class CatalogReplicationIntegrationTests
         Assert.True(lineUp.IsSuccess);
         Assert.True(lineUp.Value!.HasChronologyWarning);
     }
+
+    [Fact]
+    public async Task SetTitleLineUp_RequiresSameArtistAndCanBeCleared()
+    {
+        await using var dbContext = CreateContext();
+        await dbContext.Database.EnsureCreatedAsync();
+        var unitOfWork = new CatalogUnitOfWork(dbContext);
+        var artistCommands = new ArtistCommandHandlers(
+            new ArtistStore(dbContext), unitOfWork, TimeProvider.System);
+        var lineUpCommands = new LineUpCommandHandlers(
+            new LineUpStore(dbContext), new ArtistStore(dbContext), unitOfWork, TimeProvider.System);
+        var titleTypeQueries = new TitleTypeQueryHandlers(new TitleTypeStore(dbContext));
+        var titleCommands = new TitleCommandHandlers(
+            new TitleStore(dbContext), new ArtistStore(dbContext),
+            new TitleTypeStore(dbContext), new LineUpStore(dbContext), unitOfWork, TimeProvider.System);
+
+        var artist = await artistCommands.HandleAsync(
+            new CreateArtistCommand(Admin, "Association Band"), CancellationToken.None);
+        var otherArtist = await artistCommands.HandleAsync(
+            new CreateArtistCommand(Admin, "Other Band"), CancellationToken.None);
+        var albumType = (await titleTypeQueries.HandleAsync(
+            new ListTitleTypesQuery(Admin), CancellationToken.None))
+            .Value!.Single(type => type.Code == "album");
+        var title = await titleCommands.HandleAsync(
+            new CreateTitleCommand(Admin, artist.Value!.Id, albumType.Id, "Association Album"),
+            CancellationToken.None);
+        var lineUp = await lineUpCommands.HandleAsync(
+            new CreateLineUpCommand(
+                Admin, artist.Value.Id, "Classic",
+                new PartialDateInput("1970"), new PartialDateInput("1975")),
+            CancellationToken.None);
+        var foreignLineUp = await lineUpCommands.HandleAsync(
+            new CreateLineUpCommand(
+                Admin, otherArtist.Value!.Id, "Foreign",
+                new PartialDateInput("1970"), new PartialDateInput("1975")),
+            CancellationToken.None);
+
+        var rejected = await titleCommands.HandleAsync(
+            new SetTitleLineUpCommand(Admin, title.Value!.Id, foreignLineUp.Value!.Id),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, rejected.Status);
+
+        var assigned = await titleCommands.HandleAsync(
+            new SetTitleLineUpCommand(Admin, title.Value.Id, lineUp.Value!.Id),
+            CancellationToken.None);
+        Assert.True(assigned.IsSuccess);
+        Assert.Equal(lineUp.Value.Id, assigned.Value!.LineUpId);
+
+        var cleared = await titleCommands.HandleAsync(
+            new SetTitleLineUpCommand(Admin, title.Value.Id, null),
+            CancellationToken.None);
+        Assert.True(cleared.IsSuccess);
+        Assert.Null(cleared.Value!.LineUpId);
+
+        var auditEvents = await dbContext.AuditEvents.AsNoTracking()
+            .Where(auditEvent => auditEvent.EntityType == "Title")
+            .OrderBy(auditEvent => auditEvent.Sequence)
+            .ToListAsync();
+        Assert.Contains(auditEvents, auditEvent =>
+            auditEvent.Operation == "set_line_up" && auditEvent.AfterJson.Contains(lineUp.Value.Id.ToString()));
+        Assert.Contains(auditEvents, auditEvent =>
+            auditEvent.Operation == "set_line_up" && auditEvent.AfterJson.Contains("\\\"lineUpId\\\":null"));
+    }
+
 }

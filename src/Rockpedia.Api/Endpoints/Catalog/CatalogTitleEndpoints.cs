@@ -9,7 +9,8 @@ public sealed record CreateTitleRequest(
 public sealed record RenameTitleRequest(string Name);
 public sealed record UpdateTitleDetailsRequest(
     PartialDateRequest? OriginalReleaseDate = null, string? Description = null);
-public sealed record ChangeTitleTypeRequest(Guid TitleTypeId);\npublic sealed record SetTitleLineUpRequest(Guid? LineUpId);
+public sealed record ChangeTitleTypeRequest(Guid TitleTypeId);
+public sealed record SetTitleLineUpRequest(Guid? LineUpId);
 public sealed record AddTitleSongRequest(Guid TitleId, Guid SongId, int DefaultPosition);
 public sealed record ChangeTitleSongPositionRequest(int DefaultPosition);
 

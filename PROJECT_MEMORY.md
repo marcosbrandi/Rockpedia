@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-15 (Artist Discography and Songbook UI pagination follow-up)
+**Last updated:** 2026-12-16 (PR #39 squash-merged; Artist Discography and Songbook integrated)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3138,3 +3138,27 @@ Implementation is on `feature/artist-discography-songbook`, continuing PR
 `97e9fd2c268af97f7e7eba275b3ac06b43cd7328`. Exact-head CI must be rerun
 against the resulting PR head before requesting merge approval. No merge is
 authorized by this follow-up approval.
+
+
+## Artist Discography and Songbook — PR #39 merged (2026-12-16)
+
+Owner explicitly authorized the squash merge after exact-head validation and
+final review. PR #39 was squash-merged into `master` on 2026-12-16.
+
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/39
+- Merged head: `8cb611720d37ea73d5ef2add8245b34e6a38ef01`
+- Squash merge commit: `b37d9e548a5e3d3f93d5fa7e9d8ead55f6870c41`
+- Exact-head workflow #453 (run ID `49677381580`) completed successfully:
+  `docker-build`, `dotnet-build` (API, Web and Aspire AppHost) and
+  `dotnet-test` all passed.
+- The merged slice includes the read-only Artist Discography and Songbook
+  queries, paginated API endpoints, Artist detail UI with independent
+  server-side pagination (20 items per view), canonical Song deduplication,
+  Title appearance context and public/admin visibility filtering.
+- No persisted view entities, schema migration, write endpoint, auth change
+  or JavaScript was introduced.
+- PR #39 is confirmed closed and merged by GitHub. Merge commit:
+  `b37d9e548a5e3d3f93d5fa7e9d8ead55f6870c41`.
+
+This entry is being recorded on a documentation-only branch based on the
+merge commit; it does not alter application code. The stale documentation PR #38 was closed without merge during this reconciliation; its historical branch remains unchanged. PR #40 is the current documentation record for the PR #39 merge.

@@ -1,8 +1,8 @@
 # Discography and Songbook
 
-> **P0 reconciliation note (2026-12-11):** query paths in this document that traversed `TitleFormatSong` are **superseded** by the owner decision of 2026-12-08 and are updated below to traverse `TitleSong` (Title–Song association, independent of Release). The only Release tracklist is now `ReleaseMedium → Track`. The `(Title, Song)` one-Format-per-Title rule in §5 is not re-asserted here — whether it survives in the new model is OPEN (question (b) in the [domain-closure-proposal.md](domain-closure-proposal.md) register).
+> **Domain reconciliation (2026-12-16):** all query paths use `TitleSong` for Title–Song membership; concrete edition tracklists remain `ReleaseMedium → Track`. Owner-approved PC-05 (2026-12-06) governs Line-up attribution: a Title has zero or one Line-up, and all Songs linked to that Title through `TitleSong` belong to that Line-up's Songbook. No `TitleLineUp` or `TitleLineUpSong` association is part of the target model. The `(Title, Song)` uniqueness rule is owner-approved (Q4, 2026-12-12): unique `(TitleId, SongId)` on `TitleSong`, with no ReleaseMedium-level uniqueness.
 
-**Status:** Discography and Songbook are owner-defined read-only product queries for Artists and People. Artist and Person membership semantics are defined below. Line-up membership remains proposed where noted and is not part of the current implementation scope.  
+**Status:** Discography and Songbook are owner-defined read-only product queries for Artists, People and Line-ups. Artist and Person implementation semantics are recorded below; Line-up membership follows owner-approved PC-05 and is ready for its own read-only implementation slice.  
 **Scope:** Domain query semantics and user-facing behavior only. This is not an API contract, EF schema or implementation specification.
 
 ## 1. Two complementary catalog views
@@ -18,10 +18,10 @@ Both are queries/projections over catalog relationships. Neither requires a pers
 |---|---|---|---|
 | Artist Discography | Artist | Distinct Titles owned by the Artist | Artist → Title |
 | Person Discography | Person | Distinct Titles with a TitleCredit or at least one SongCredit by the Person | TitleCredit; SongCredit → Song → TitleSong → Title (was TitleFormatSong — superseded 2026-12-08) |
-| Line-up Discography | Line-up | Distinct Titles associated with the Line-up | TitleLineUp (recommended many-to-many) |
+| Line-up Discography | Line-up | Distinct Titles whose optional `Title.LineUpId` references the Line-up | Title → LineUp (zero-or-one Line-up per Title; one Line-up may have many Titles) |
 | Artist Songbook | Artist | Distinct Songs appearing in the Artist's Titles | Artist → Title → TitleSong → Song (was TitleFormatSong — superseded 2026-12-08) |
 | Person Songbook | Person | Distinct Songs explicitly credited to the Person | Person → SongCredit → Song (owner-approved; no TitleCredit propagation) |
-| Line-up Songbook | Line-up | Distinct Songs explicitly attributed to the Line-up within associated Titles | Line-up → TitleLineUp → TitleLineUpSong → TitleSong → Song (proposed; was TitleFormatSong — superseded 2026-12-08) |
+| Line-up Songbook | Line-up | Distinct Songs belonging through `TitleSong` to Titles associated with the Line-up | LineUp → Title (via Title.LineUpId) → TitleSong → Song |
 
 ## 2. Artist Songbook
 
@@ -47,18 +47,21 @@ Consequences:
 
 This strict boundary avoids falsely attributing every track on an album to a producer, engineer, photographer or other person credited only at Title level. A `TitleCredit` alone never creates Songbook membership; any future album-wide credit-scope behavior would require an explicit product decision rather than implicit propagation.
 
-## 4. Line-up Songbook
+## 4. Line-up Discography and Songbook
 
-**Owner-approved product capability; membership implementation proposed:** list every distinct canonical Song explicitly attributed to the requested Line-up within a Title. The proposed attribution path is TitleLineUp → TitleLineUpSong → TitleSong → Song. (Was TitleFormatSong — superseded 2026-12-08.)
+**Owner-approved definition (PC-05, 2026-12-06):** a Title may be associated with zero or one Line-up; a Line-up may be associated with zero or many Titles. If a Title has a Line-up, it must belong to the same Artist as the Title. The association is an optional `Title.LineUpId` reference, confirmed explicitly by an Administrator; selecting a Line-up as a creation template does not persist the association by itself.
+
+**Line-up Discography:** list each distinct Title whose `LineUpId` references the requested Line-up.
+
+**Line-up Songbook:** list each distinct canonical Song linked by `TitleSong` to any Title in that Line-up's Discography. There is no per-Song Line-up attribution: all canonical Songs belonging to an associated Title contribute to the Line-up Songbook.
 
 Consequences:
-- The Line-up Songbook is based on explicit TitleLineUpSong attribution, not on the union of its members' Person Songbooks.
-- A Person's participation in a Line-up does not automatically create SongCredits or imply that the Person performed every Song in the Line-up Songbook.
-- A TitleLineUp association alone is sufficient for Line-up Discography but does not imply that every Song on the Title belongs to that Line-up. TitleLineUpSong explicitly scopes the Songs attributed to each formation.
-- A Song is listed once even if it appears in multiple Titles or Releases; its Title/Artist/Format appearances remain available as context.
-- Associated Titles, Artist context, Formats and Release/Track appearances should remain available as context.
-- A many-to-many TitleLineUp relationship is recommended because a Title may span multiple formations. TitleLineUpSong is recommended to map the Songs attributable to each formation. Both are proposed relational structures pending owner confirmation and later schema design. — **Note (2026-12-11):** only the TitleFormatSong → TitleSong leg of this path was reconciled here; the TitleLineUp/TitleLineUpSong cardinality itself was not re-decided.
-- The query remains limited to the studio catalog in V1.
+- A Song is listed once even if it appears in multiple Titles associated with the same Line-up; preserve the associated Title and Artist context.
+- A Title without a Line-up remains valid and contributes to its Artist Songbook, but not to any Line-up Discography or Songbook.
+- A Person's participation in a Line-up does not automatically create `TitleCredit` or `SongCredit` rows and does not assert that Person performed every Song. Membership and work credits remain separate facts.
+- Line-up membership Roles remain editable suggestions/templates; they do not become factual Song or Title credits.
+- The Line-up views are read-only projections. They do not create or modify `Title.LineUpId`, `TitleSong`, `TitleCredit` or `SongCredit`.
+- The query remains limited to the curated studio catalog in V1.
 
 ## 5. Song identity, appearances and context
 
@@ -66,7 +69,7 @@ Songbook rows represent canonical `Song` identities, not Track occurrences.
 
 A Song can appear:
 - in more than one Title (e.g. Album and Single);
-- in only one Format of any particular Title, under the owner-defined `(Title, Song)` uniqueness rule; — **OPEN question (b), recorded 2026-12-11:** whether this format-pertinence/uniqueness rule survives in the ReleaseMedium model and how it is expressed is not decided; do not treat it as settled.
+- at most once in a particular Title, because `TitleSong` is unique on `(TitleId, SongId)` (owner decision Q4, 2026-12-12); there is no `(Title, Song)` uniqueness constraint at `ReleaseMedium` level.
 - in several concrete Releases of that TitleFormat; — **Superseded (2026-12-08):** a Song appears in several concrete Releases via ReleaseMedium → Track.
 - more than once in a particular Release tracklist, through distinct Track occurrences.
 
@@ -78,7 +81,7 @@ The Songbook deduplicates the Song identity but should provide its associated Ti
 - Include Song identity fields and the associated Title(s).
 - For Artist Songbook, include the Title(s) through which the Song is associated with the requested Artist.
 - For Person Songbook, include all matching explicit SongCredit Roles and the Title/Artist context derived through TitleSong. A TitleCredit does not qualify Songs and is never propagated to them.
-- For Line-up Songbook, include the explicitly attributed Songs and their Title, Artist and Format context.
+- For Line-up Discography and Songbook, include Titles through `Title.LineUpId` and distinct Songs through those Titles' `TitleSong` rows, retaining Title/Artist and available Release/Track context.
 - Keep query filtering and pagination server-side; do not load the entire catalog into memory.
 - Use focused projections and database-translatable queries.
 - Keep Artist and Person queries as separate Vertical Slices because they have different membership rules, even if they share small internal projection helpers.
@@ -90,7 +93,7 @@ Exact sort order, search fields, pagination defaults and whether the UI offers R
 
 The query capability must follow the mandatory project architecture:
 - Domain defines the underlying catalog and credit semantics, not UI-specific Songbook objects.
-- Application owns separate Artist, Person and Line-up Songbook query use cases, organized as feature slices because their membership rules differ.
+- Application owns separate Artist, Person and Line-up Discography/Songbook query use cases, organized as feature slices because their membership rules differ.
 - Infrastructure implements efficient EF Core projections and database execution.
 - API exposes the transport endpoints/contracts and maps to Application results.
 - Web presents Songbook navigation and results without containing catalog query logic.
@@ -101,6 +104,7 @@ Do not introduce a generic Songbook repository, a persisted Songbook table, or a
 
 - `GET /api/artists/{artistId}/songbook`
 - `GET /api/people/{personId}/songbook`
+- `GET /api/line-ups/{lineUpId}/discography`
 - `GET /api/line-ups/{lineUpId}/songbook`
 
 The final route, filtering, pagination and response contracts belong to API design and must be settled consistently with the existing same-origin API conventions. No endpoint or code is implemented by this document.

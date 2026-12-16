@@ -34,8 +34,13 @@ public sealed class PersonCatalogReadStoreTests
         song.Publish(Now);
         var secondSong = Song.Create("Iron Man", Now);
         secondSong.Publish(Now);
+        var mergedSong = Song.Create("Merged Song", Now);
+        mergedSong.MarkMergedInto(song.Id, Now);
+        var mergedSongTitle = Title.Create(artist.Id, type.Id, "Merged Song Appearance", Now);
+        mergedSongTitle.Publish(Now);
 
-        db.AddRange(artist, type, titleCreditOnly, songCreditTitle, hiddenTitle, person, role, song, secondSong);
+        db.AddRange(artist, type, titleCreditOnly, songCreditTitle, hiddenTitle,
+            mergedSongTitle, person, role, song, secondSong, mergedSong);
         db.AddRange(
             TitleSong.Create(songCreditTitle.Id, song.Id, 1, Now),
             TitleSong.Create(songCreditTitle.Id, secondSong.Id, 2, Now),
@@ -56,7 +61,7 @@ public sealed class PersonCatalogReadStoreTests
         Assert.Contains(publicResult.Items, x => x.Id == songCreditTitle.Id);
         Assert.Equal(3, adminResult.TotalCount);
         Assert.DoesNotContain(adminResult.Items, x => x.Id == mergedSongTitle.Id);
-        Assert.Single(publicResult.Items.Where(x => x.Id == songCreditTitle.Id));
+        Assert.Single(publicResult.Items, x => x.Id == songCreditTitle.Id);
     }
 
     [Fact]

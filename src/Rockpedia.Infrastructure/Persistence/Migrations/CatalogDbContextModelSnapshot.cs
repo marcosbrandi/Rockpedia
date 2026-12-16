@@ -317,6 +317,8 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
                     b.HasKey("Id");
+                    b.HasAlternateKey("Id", "ArtistId")
+                        .HasName("ak_line_ups_id_artist_id");
                     b.HasIndex("ArtistId", "Name", "Differentiator")
                         .IsUnique()
                         .HasDatabaseName("ux_line_ups_artist_name_differentiator")
@@ -445,6 +447,9 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("title_type_id");
+                    b.Property<System.Guid?>("LineUpId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("line_up_id");
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text")
@@ -484,6 +489,8 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_titles_merged_into_id");
                     b.HasIndex("ArtistId")
                         .HasDatabaseName("ix_titles_artist_id");
+                    b.HasIndex("LineUpId", "ArtistId")
+                        .HasDatabaseName("ix_titles_line_up_id_artist_id");
                     b.HasIndex("TitleTypeId")
                         .HasDatabaseName("ix_titles_title_type_id");
                     b.ToTable("titles", t =>
@@ -519,6 +526,11 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ArtistId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                    b.HasOne("Rockpedia.Domain.Catalog.LineUp", null)
+                        .WithMany()
+                        .HasForeignKey("LineUpId", "ArtistId")
+                        .HasPrincipalKey("Id", "ArtistId")
+                        .OnDelete(DeleteBehavior.Restrict);
                     b.HasOne("Rockpedia.Domain.Catalog.TitleType", null)
                         .WithMany()
                         .HasForeignKey("TitleTypeId")

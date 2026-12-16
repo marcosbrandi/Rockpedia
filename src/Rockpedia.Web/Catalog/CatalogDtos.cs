@@ -22,6 +22,14 @@ public sealed record LineUpDto(Guid Id, Guid ArtistId, string Name, string? Diff
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
     DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt);
 
+public sealed record LineUpDiscographyItemDto(Guid Id, string Name, Guid TitleTypeId,
+    PartialDateDto? OriginalReleaseDate, string Status);
+
+public sealed record LineUpSongbookTitleAppearanceDto(Guid Id, string Name, string Status);
+
+public sealed record LineUpSongbookItemDto(Guid Id, string Name, string Status,
+    List<LineUpSongbookTitleAppearanceDto> AppearsOn);
+
 public sealed record LineUpMemberDto(Guid Id, Guid LineUpId, Guid PersonId, string PersonBirthName,
     PartialDateDto? StartDate, PartialDateDto? EndDate, bool HasChronologyWarning,
     List<Guid> RoleIds, bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,

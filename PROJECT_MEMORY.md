@@ -3183,3 +3183,17 @@ Repository state correction: the earlier historical validation note above
 that described PR #38 as open and unmerged is superseded by the reconciliation
 recorded with PR #39/#40: PR #38 was closed without merge on 2026-12-16 and
 its branch was intentionally preserved. PR #40 is also now closed and merged.
+
+
+## Documentation reconciliation — PR #41 merged (2026-12-16)
+
+Owner explicitly authorized the squash merge of the documentation-only PR #41.
+
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/41
+- PR head: `b82e2fdbfccdfb4617f0ed8f22f5344f431ace5f`
+- Squash merge commit on `master`: `3af5779f0acf5c770fdb3def6ed2ee47308afd60`
+- Exact-head CI passed all three validation jobs: `dotnet-build` (API, Web and Aspire AppHost), `dotnet-test` and `docker-build`.
+- The PR changed only `PROJECT_MEMORY.md`, recording PR #40's merge and reconciling the historical PR #38 status. No application code, domain behavior, schema or runtime configuration changed.
+- PR #41 is confirmed closed and merged by GitHub. Its merge commit is the base for this follow-up memory update.
+
+Continue preserving historical branches unless explicitly authorized otherwise. Keep this repository memory synchronized with every material project change.

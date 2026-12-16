@@ -192,16 +192,32 @@ public sealed class TitleCommandHandlers(
 
         var title = await titleStore.FindByIdAsync(command.TitleId, includeDeleted: true, cancellationToken);
         if (title is null || title.IsDeleted)
+        {
+            await CatalogUseCaseSupport.RecordFailureAsync(
+                unitOfWork, command.Actor, timeProvider.GetUtcNow(), nameof(Title), command.TitleId,
+                "set_line_up", "Title not found.", cancellationToken);
             return UseCaseResult<TitleResult>.NotFound("Title not found.");
+        }
 
         LineUp? lineUp = null;
         if (command.LineUpId is not null)
         {
             lineUp = await lineUpStore.FindByIdAsync(command.LineUpId.Value, includeDeleted: false, cancellationToken);
             if (lineUp is null)
+            {
+                await CatalogUseCaseSupport.RecordFailureAsync(
+                    unitOfWork, command.Actor, timeProvider.GetUtcNow(), nameof(Title), command.TitleId,
+                    "set_line_up", "Line-up not found.", cancellationToken);
                 return UseCaseResult<TitleResult>.NotFound("Line-up not found.");
+            }
             if (lineUp.ArtistId != title.ArtistId)
-                return UseCaseResult<TitleResult>.ValidationFailed("The Line-up must belong to the same Artist as the Title.");
+            {
+                const string message = "The Line-up must belong to the same Artist as the Title.";
+                await CatalogUseCaseSupport.RecordFailureAsync(
+                    unitOfWork, command.Actor, timeProvider.GetUtcNow(), nameof(Title), command.TitleId,
+                    "set_line_up", message, cancellationToken);
+                return UseCaseResult<TitleResult>.ValidationFailed(message);
+            }
         }
 
         var beforeJson = TitleSnapshot.Serialize(title);

@@ -30,6 +30,18 @@ public sealed record LineUpMemberDto(Guid Id, Guid LineUpId, Guid PersonId, stri
 public sealed record ArtistDiscographyItemDto(Guid Id, string Name, Guid TitleTypeId,
     PartialDateDto? OriginalReleaseDate, string Status);
 
+public sealed record PersonDiscographyItemDto(Guid Id, string Name, Guid TitleTypeId,
+    PartialDateDto? OriginalReleaseDate, string Status);
+
+public sealed record PersonSongbookRoleDto(Guid RoleId, string RoleName,
+    string? CreditedAs, string? CreditDetail, int? DisplayOrder);
+
+public sealed record PersonSongbookTitleAppearanceDto(Guid Id, string Name,
+    string Status, Guid ArtistId);
+
+public sealed record PersonSongbookItemDto(Guid Id, string Name, string Status,
+    List<PersonSongbookRoleDto> Roles, List<PersonSongbookTitleAppearanceDto> AppearsOn);
+
 public sealed record ArtistSongbookTitleAppearanceDto(Guid Id, string Name, string Status);
 
 public sealed record ArtistSongbookItemDto(Guid Id, string Name, string Status,

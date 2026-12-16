@@ -71,17 +71,17 @@ else if (_result is not null)
                         </MudListItem>
                     }
                 </MudList>
-                @if (group.TotalCount > _result.PageSize)
-                {
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd">
-                        <MudButton Size="Size.Small" Disabled="@(_result.Page <= 1)"
-                                   OnClick="() => ChangePage(_result.Page - 1)">Previous</MudButton>
-                        <MudText Typo="Typo.caption">Page @_result.Page</MudText>
-                        <MudButton Size="Size.Small"
-                                   Disabled="@(_result.Page * _result.PageSize >= group.TotalCount)"
-                                   OnClick="() => ChangePage(_result.Page + 1)">Next</MudButton>
-                    </MudStack>
-                }
+            }
+            @if (group.TotalCount > _result.PageSize)
+            {
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd">
+                    <MudButton Size="Size.Small" Disabled="@(PageFor(group.Type) <= 1)"
+                               OnClick="() => ChangePageAsync(group.Type, PageFor(group.Type) - 1)">Previous</MudButton>
+                    <MudText Typo="Typo.caption">Page @PageFor(group.Type)</MudText>
+                    <MudButton Size="Size.Small"
+                               Disabled="@(PageFor(group.Type) * _result.PageSize >= group.TotalCount)"
+                               OnClick="() => ChangePageAsync(group.Type, PageFor(group.Type) + 1)">Next</MudButton>
+                </MudStack>
             }
         </MudPaper>
     }
@@ -91,18 +91,21 @@ else if (_result is not null)
     [SupplyParameterFromQuery(Name = "q")]
     public string? QueryParameter { get; set; }
 
-    [SupplyParameterFromQuery(Name = "page")]
-    public int? PageParameter { get; set; }
-
+    private static readonly string[] SearchTypes = ["artist", "person", "title", "song"];
+    private readonly Dictionary<string, int> _pages = new(StringComparer.Ordinal);
     private string _query = "";
     private GlobalSearchResultDto? _result;
     private string? _error;
     private bool _loading;
+    private string? _loadedQuery;
 
     protected override async Task OnParametersSetAsync()
     {
-        _query = QueryParameter ?? "";
-        await LoadAsync(PageParameter ?? 1);
+        var incoming = QueryParameter?.Trim() ?? "";
+        if (!string.Equals(incoming, _loadedQuery, StringComparison.Ordinal))
+            _pages.Clear();
+        _query = incoming;
+        await LoadAsync();
     }
 
     private async Task HandleKeyDown(KeyboardEventArgs args)
@@ -111,11 +114,19 @@ else if (_result is not null)
             await Search();
     }
 
-    private Task Search() => NavigateAsync(1);
+    private Task Search()
+    {
+        _pages.Clear();
+        return NavigateAsync();
+    }
 
-    private Task ChangePage(int page) => NavigateAsync(page);
+    private Task ChangePageAsync(string type, int page)
+    {
+        _pages[type] = page;
+        return LoadAsync();
+    }
 
-    private Task NavigateAsync(int page)
+    private Task NavigateAsync()
     {
         var term = _query.Trim();
         if (term.Length < 2)
@@ -125,11 +136,13 @@ else if (_result is not null)
             return Task.CompletedTask;
         }
 
-        Navigation.NavigateTo($"/search?q={Uri.EscapeDataString(term)}&page={page}");
+        Navigation.NavigateTo($"/search?q={Uri.EscapeDataString(term)}");
         return Task.CompletedTask;
     }
 
-    private async Task LoadAsync(int page)
+    private int PageFor(string type) => _pages.GetValueOrDefault(type, 1);
+
+    private async Task LoadAsync()
     {
         _result = null;
         _error = null;
@@ -143,11 +156,17 @@ else if (_result is not null)
         }
 
         _loading = true;
+        _loadedQuery = term;
         try
         {
-            _result = await Api.GetAsync<GlobalSearchResultDto>(
-                $"/api/catalog/search?q={Uri.EscapeDataString(term)}&page={page}&pageSize=20",
-                includeUnpublished: true);
+            var responses = await Task.WhenAll(SearchTypes.Select(async type =>
+                await Api.GetAsync<GlobalSearchResultDto>(
+                    $"/api/catalog/search?q={Uri.EscapeDataString(term)}&type={type}&page={PageFor(type)}&pageSize=20",
+                    includeUnpublished: true)));
+            var groups = responses.Where(response => response is not null)
+                .SelectMany(response => response!.Groups).ToList();
+            _result = new GlobalSearchResultDto(
+                term, 1, 20, groups.Sum(group => group.TotalCount), groups);
         }
         catch (Exception exception)
         {

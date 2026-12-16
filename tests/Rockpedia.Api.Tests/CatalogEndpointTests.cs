@@ -354,6 +354,15 @@ public sealed class CatalogEndpointTests
         var songId = song.GetProperty("id").GetGuid();
         await client.PostAsync($"/api/catalog/songs/{songId}/publish", content: null);
 
+        var songRatingResponse = await client.PutAsJsonAsync(
+            $"/api/community/songs/{songId}/rating", new { score = 4m });
+        Assert.Equal(HttpStatusCode.OK, songRatingResponse.StatusCode);
+        var songRatingSummary = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/community/songs/{songId}/rating-summary");
+        Assert.Equal(4m, songRatingSummary.GetProperty("averageScore").GetDecimal());
+        Assert.Equal(1, songRatingSummary.GetProperty("ratingCount").GetInt32());
+        Assert.Equal(4m, songRatingSummary.GetProperty("myScore").GetDecimal());
+
         // Recording created with its default version; publish needs an artist.
         var recordingResponse = await client.PostAsJsonAsync(
             "/api/catalog/recordings", new { songId });

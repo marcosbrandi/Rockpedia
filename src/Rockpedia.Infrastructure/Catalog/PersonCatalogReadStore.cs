@@ -19,8 +19,13 @@ public sealed class PersonCatalogReadStore(CatalogDbContext db) : IPersonCatalog
             .Union(
                 from credit in db.SongCredits.AsNoTracking()
                 join association in db.TitleSongs.AsNoTracking() on credit.SongId equals association.SongId
-                where credit.PersonId == personId && !credit.IsDeleted && !association.IsDeleted
-                select association.TitleId);
+                join song in db.Songs.AsNoTracking() on credit.SongId equals song.Id
+                where credit.PersonId == personId && !credit.IsDeleted &&
+                      !association.IsDeleted && !song.IsDeleted && song.MergedIntoId == null
+                select new { association.TitleId, song.Status });
+        if (!includeUnpublished)
+            titleIds = titleIds.Where(x => x.Status == CatalogStatus.Published)
+                .Select(x => x.TitleId);
 
         var query = from title in db.Titles.AsNoTracking()
                     join id in titleIds on title.Id equals id

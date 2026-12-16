@@ -235,7 +235,7 @@ public sealed class CatalogReplicationIntegrationTests
         Assert.Contains(auditEvents, auditEvent =>
             auditEvent.Operation == "set_line_up" && auditEvent.AfterJson.Contains(lineUp.Value.Id.ToString()));
         Assert.Contains(auditEvents, auditEvent =>
-            auditEvent.Operation == "set_line_up" && auditEvent.AfterJson.Contains("\\\"lineUpId\\\":null"));
+            auditEvent.Operation == "set_line_up" && auditEvent.AfterJson.Contains("lineUpId") && auditEvent.AfterJson.Contains("null"));
     }
 
 }

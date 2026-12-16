@@ -3375,5 +3375,12 @@ merge authorization has been given).
   explicit Admin association command, read-model membership/deduplication,
   visibility filters, independent pagination and UI wiring. No unrelated
   schema or write behavior was introduced.
-- PR #48 is still open/draft and unmerged. Historical branch is retained.
-  Obtain separate explicit authorization before merging.
+- PR #48 was marked ready for review and squash-merged on 2026-12-16 after
+  the owner explicitly authorized the merge. Merge commit:
+  `382a82ba4e643da005a3c91ea90d7b5d1b3dbe25`.
+- Exact implementation/test head `34f9faf6b3e280960762fa251bef8fa3c35de7d5`
+  passed workflow `49813038679` (dotnet-build, dotnet-test, docker-build: 3/3).
+  The final follow-up commit only updated `PROJECT_MEMORY.md` and did not alter
+  application code. The post-merge master workflow was queued at the time this
+  entry was prepared; its completion must be checked separately.
+- PR #48 is closed/merged. Its historical feature branch is retained.

@@ -62,7 +62,7 @@ public sealed class RankingSettingsHandlerTests
     ];
 
     private static DashboardSnapshot EmptySnapshot(IReadOnlyList<RankingThresholdTier> tiers) =>
-        new([], [], [], [], [], [], [], [], [], [], [], [], [], [], 0, tiers);
+        new([], [], [], [], [], [], [], [], [], [], [], [], [], [], [], 0, tiers);
 
     [Fact]
     public async Task Save_ValidatesOrderingAndPersistsAudit()

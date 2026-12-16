@@ -125,6 +125,28 @@ public sealed class DashboardHandlerTests
     }
 
     [Fact]
+    public async Task ConfiguredRankingTier_DrivesSharedMinimumVoteThreshold()
+    {
+        var snapshot = new Fixture().Snapshot() with
+        {
+            RankingThresholdTiers =
+            [
+                RankingThresholdTier.Create(1, 0, 0, 1, Now),
+                RankingThresholdTier.Create(2, 10, 18, 3, Now),
+                RankingThresholdTier.Create(3, 200, 500, 4, Now),
+                RankingThresholdTier.Create(4, 500, 1500, 5, Now),
+                RankingThresholdTier.Create(5, 1000, 5000, 10, Now)
+            ]
+        };
+        var handlers = new DashboardQueryHandlers(new FakeDashboardStore(snapshot));
+        var result = await handlers.HandleAsync(new GetDashboardQuery(), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(3, result.Value!.EffectiveMinVotes);
+        Assert.Empty(result.Value.TopSongs); // Six votes exist only in SongRating and remain independent.
+    }
+
+    [Fact]
     public async Task MostCollected_RespectsPrivacyMinimum()
     {
         var dashboard = await GetAsync(new Fixture());

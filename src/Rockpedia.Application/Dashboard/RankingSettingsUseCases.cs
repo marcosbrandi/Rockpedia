@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Rockpedia.Application.Common;
+using Rockpedia.Domain.Common;
 using Rockpedia.Domain.Community;
 
 namespace Rockpedia.Application.Dashboard;

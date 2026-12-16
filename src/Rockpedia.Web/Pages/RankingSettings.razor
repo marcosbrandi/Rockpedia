@@ -72,9 +72,11 @@ else
                 @_preview.ProposedMinimumVotes with the unsaved values.
             </MudText>
 
-            @PreviewSection("Top Titles", _preview.Titles)
-            @PreviewSection("Top Artists", _preview.Artists)
-            @PreviewSection("Top Songs", _preview.Songs)
+            <MudExpansionPanels MultiExpansion="true">
+                @PreviewSection("Top Titles", _preview.Titles)
+                @PreviewSection("Top Artists", _preview.Artists)
+                @PreviewSection("Top Songs", _preview.Songs)
+            </MudExpansionPanels>
         </MudPaper>
     }
 }

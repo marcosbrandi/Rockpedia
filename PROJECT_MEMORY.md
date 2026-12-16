@@ -3509,9 +3509,25 @@ Owner-authorized implementation is being developed on the preserved feature bran
 - Administration → Settings → Rankings is implemented with validation, audited save, and an unsaved preview that reuses the Dashboard aggregation. The comparison shows current/proposed Top Titles, Artists and Songs, entries/exits/position changes, and the individual records excluded for insufficient votes.
 - Tests were updated or added for the five-point scale, independent SongRating behavior, API endpoints, configurable Dashboard thresholds, and ranking-settings validation/preview.
 - Schema migrations added: `20261216120000_SongRatingsAndFivePointScale` and `20261216150000_RankingThresholdTiers`.
-- Draft PRs #58, #59, #60 and #61 were closed as superseded; none was merged. PR #62 is open and unmerged.
+- Draft PRs #58, #59, #60 and #61 were closed as superseded; none was merged. PR #62 was the final implementation PR and is now merged (see the outcome below).
 - Earlier CI iterations found and corrected: the old 21-point rating-distribution expectation, a missing Genres argument in the new settings test fixture, legacy 0–10 values in MergeHandlerTests, and a duplicated test-file header. These fixes are part of the final PR head.
 - Exact-head workflow run `49933713278` for commit `8e0471f4757a2b7a00199c607d0e246974428e1d` passed all three jobs: `dotnet-build` (API, Web and Aspire AppHost), `dotnet-test` (all solution test projects), and `docker-build` (API and Web containers).
 - No local `dotnet test` result is claimed; validation was performed by GitHub Actions. Code review remains required. Do not merge without explicit owner authorization.
 - Historical branches are retained.
 
+
+
+## Independent Song Ratings and Configurable Ranking Settings — PR #62 merged (2026-12-16)
+
+The owner explicitly authorized the squash merge after exact-head CI validation.
+
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/62
+- Branch: `feature/admin-ranking-settings-2026-12-16-final-check`.
+- Validated PR head: `4cb7159f47175fa140ac41cdb221559590b08b08`.
+- Exact-head workflow run `49934094388` passed all three jobs: `dotnet-build`, `dotnet-test` and `docker-build` (3/3).
+- Squash merge commit on `master`: `d0ca9a8c8db31e095589df6361fd8bc695c21b7d`.
+- GitHub confirmed PR #62 closed and merged; the `master` ref was independently verified at the merge commit.
+- The implementation adds independent SongRating persistence/API/UI and direct Song-based Top Songs, converts TitleRating to integer 1–5, adds the five persisted ranking threshold tiers, and provides an audited Administration → Settings → Rankings editor with an unsaved comparative preview reusing Dashboard aggregation.
+- Migration files: `20261216120000_SongRatingsAndFivePointScale` and `20261216150000_RankingThresholdTiers`.
+- No local `dotnet test` run is claimed. The verified evidence is GitHub Actions on the exact PR head.
+- No Auth-Gateway or Sentinel repository was changed. Historical feature branches were retained.

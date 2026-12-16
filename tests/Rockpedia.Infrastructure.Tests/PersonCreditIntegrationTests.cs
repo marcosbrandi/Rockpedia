@@ -55,7 +55,7 @@ public sealed class PersonCreditIntegrationTests
             new TitleStore(dbContext), new SongStore(dbContext));
         var titleCommands = new TitleCommandHandlers(
             new TitleStore(dbContext), new ArtistStore(dbContext),
-            new TitleTypeStore(dbContext), unitOfWork, TimeProvider.System);
+            new TitleTypeStore(dbContext), new LineUpStore(dbContext), unitOfWork, TimeProvider.System);
         var songCommands = new SongCommandHandlers(
             new SongStore(dbContext), unitOfWork, TimeProvider.System);
 

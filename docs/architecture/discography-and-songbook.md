@@ -108,3 +108,30 @@ Do not introduce a generic Songbook repository, a persisted Songbook table, or a
 - `GET /api/line-ups/{lineUpId}/songbook`
 
 The final route, filtering, pagination and response contracts belong to API design and must be settled consistently with the existing same-origin API conventions. No endpoint or code is implemented by this document.
+
+## Line-up Discography and Songbook implementation
+
+The PC-05 relationship is implemented as nullable `Title.LineUpId`. A Title
+may reference at most one Line-up; the Line-up and Title must belong to the
+same Artist. The invariant is enforced both by the application command and
+by a composite database foreign key over `(LineUpId, ArtistId)`. An
+Administrator explicitly assigns or clears the association; choosing a
+Line-up as a template does not assign it.
+
+- Line-up Discography contains distinct Titles whose `LineUpId` references
+  the Line-up.
+- Line-up Songbook contains distinct canonical Songs reached through
+  `TitleSong` from those Titles. A Song appearing on multiple associated
+  Titles is listed once and retains its Title appearances.
+- Public reads include only Published Line-ups, Titles and Songs; soft-deleted
+  and merged Titles/Songs are excluded. Admin read context can include
+  unpublished catalog records.
+- Both read models are server-paginated. The Line-up detail page presents
+  independent Discography and Songbook tabs and pagination.
+- The Title Admin editor exposes an explicit Line-up selector; Title detail
+  links to its associated Line-up, and Artist detail links to Line-up pages.
+
+The implementation is a read-focused vertical slice plus the narrowly
+required Admin association command. It does not create per-Song Line-up
+credits, infer participation, propagate Person credits, or associate Titles
+automatically from templates.

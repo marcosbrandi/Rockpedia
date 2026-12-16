@@ -93,6 +93,8 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<SongRating> SongRatings => Set<SongRating>();
 
+    public DbSet<RankingThresholdTier> RankingThresholdTiers => Set<RankingThresholdTier>();
+
     public DbSet<CollectionItem> CollectionItems => Set<CollectionItem>();
 
     public DbSet<Comment> Comments => Set<Comment>();

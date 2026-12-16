@@ -3236,4 +3236,4 @@ PR #43 (docs: record PR #42 merge in repository memory) was explicitly approved 
 - Exact-head workflow #460 (run ID 49689475167) passed dotnet-build, dotnet-test and docker-build.
 - PR #43 changed only PROJECT_MEMORY.md; no application code changed.
 
-The Person semantics reconciliation is being prepared as a separate documentation-only change based on the PR #43 merge commit. Implementation remains subject to a separate review and authorization process.
+This documentation reconciliation is proposed in PR #44, based on the PR #43 merge commit. Implementation remains subject to a separate review and authorization process.

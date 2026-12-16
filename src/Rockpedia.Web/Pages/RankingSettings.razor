@@ -1,0 +1,245 @@
+@page "/admin/settings/rankings"
+@inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
+@inject ISnackbar Snackbar
+@implements IDisposable
+
+<PageTitle>Administration · Ranking settings - Rockpedia</PageTitle>
+<MudText Typo="Typo.caption" Class="mb-1">Administration / Settings</MudText>
+<MudText Typo="Typo.h4" GutterBottom="true">Ranking settings</MudText>
+<MudText Typo="Typo.body2" Class="mb-4">
+    Configure the minimum community size and vote thresholds shared by Top Titles,
+    Top Artists and Top Songs. Changes are persisted only when saved.
+</MudText>
+
+@if (!Permissions.CanEditCatalog)
+{
+    <MudAlert Severity="Severity.Info">
+        These settings are available to administrators. Enable Admin mode in Development.
+    </MudAlert>
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else if (_tiers.Count == 0)
+{
+    <MudProgressCircular Indeterminate="true" />
+}
+else
+{
+    <MudPaper Class="pa-4 mb-4" Elevation="1">
+        <MudText Typo="Typo.h6" GutterBottom="true">Threshold tiers</MudText>
+        <MudSimpleTable Dense="true" Hover="true">
+            <thead>
+                <tr>
+                    <th>Tier</th>
+                    <th>Minimum registered users</th>
+                    <th>Minimum global votes</th>
+                    <th>Minimum votes per item</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var tier in _tiers.OrderBy(t => t.Order))
+                {
+                    <tr>
+                        <td><b>@tier.Order</b></td>
+                        <td><MudNumericField T="int" @bind-Value="tier.MinimumRegisteredUsers" Min="0" Variant="Variant.Outlined" Margin="Margin.Dense" /></td>
+                        <td><MudNumericField T="int" @bind-Value="tier.MinimumGlobalVotes" Min="0" Variant="Variant.Outlined" Margin="Margin.Dense" /></td>
+                        <td><MudNumericField T="int" @bind-Value="tier.MinimumItemVotes" Min="1" Max="10" Variant="Variant.Outlined" Margin="Margin.Dense" /></td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+        <MudText Typo="Typo.caption" Class="mt-2">
+            Tier 1 must start at zero users and votes. Each following tier must
+            strictly increase all three thresholds.
+        </MudText>
+        <MudStack Row="true" Spacing="2" Class="mt-4">
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary"
+                       Disabled="@_busy" OnClick="PreviewAsync">Preview changes</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                       Disabled="@_busy" OnClick="SaveAsync">Save settings</MudButton>
+        </MudStack>
+    </MudPaper>
+
+    @if (_preview is not null)
+    {
+        <MudPaper Class="pa-4" Elevation="1">
+            <MudText Typo="Typo.h6">Preview comparison</MudText>
+            <MudText Typo="Typo.body2" Class="mb-3">
+                Effective minimum votes: @_preview.CurrentMinimumVotes currently,
+                @_preview.ProposedMinimumVotes with the unsaved values.
+            </MudText>
+
+            <MudExpansionPanels MultiExpansion="true">
+                @PreviewSection("Top Titles", _preview.Titles)
+                @PreviewSection("Top Artists", _preview.Artists)
+                @PreviewSection("Top Songs", _preview.Songs)
+            </MudExpansionPanels>
+        </MudPaper>
+    }
+}
+
+@code {
+    private sealed class EditableTier
+    {
+        public int Order { get; set; }
+        public int MinimumRegisteredUsers { get; set; }
+        public int MinimumGlobalVotes { get; set; }
+        public int MinimumItemVotes { get; set; }
+    }
+
+    private List<EditableTier> _tiers = [];
+    private RankingSettingsPreviewDto? _preview;
+    private string? _error;
+    private bool _busy;
+
+    protected override void OnInitialized()
+    {
+        Permissions.Changed += Refresh;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private void Refresh() => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose() => Permissions.Changed -= Refresh;
+
+    private async Task LoadAsync()
+    {
+        if (!Permissions.CanEditCatalog)
+        {
+            _tiers.Clear();
+            return;
+        }
+
+        try
+        {
+            var rows = await Api.GetListAsync<RankingThresholdTierDto>(
+                "/api/admin/settings/rankings/");
+            _tiers = rows.OrderBy(t => t.Order).Select(t => new EditableTier
+            {
+                Order = t.Order,
+                MinimumRegisteredUsers = t.MinimumRegisteredUsers,
+                MinimumGlobalVotes = t.MinimumGlobalVotes,
+                MinimumItemVotes = t.MinimumItemVotes
+            }).ToList();
+            _error = _tiers.Count == 5 ? null : "The five ranking tiers were not initialized.";
+            _preview = null;
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private object Inputs() => new
+    {
+        tiers = _tiers.OrderBy(t => t.Order).Select(t => new
+        {
+            t.Order, t.MinimumRegisteredUsers, t.MinimumGlobalVotes, t.MinimumItemVotes
+        }).ToList()
+    };
+
+    private async Task PreviewAsync()
+    {
+        _busy = true;
+        try
+        {
+            _preview = await Api.PostAsync<RankingSettingsPreviewDto>(
+                "/api/admin/settings/rankings/preview", Inputs());
+            Snackbar.Add("Preview generated using the current dashboard ranking logic.", Severity.Info);
+        }
+        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+        finally { _busy = false; }
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        try
+        {
+            await Api.PutAsync<List<RankingThresholdTierDto>>(
+                "/api/admin/settings/rankings/", Inputs());
+            Snackbar.Add("Ranking settings saved.", Severity.Success);
+            await LoadAsync();
+        }
+        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+        finally { _busy = false; }
+    }
+
+    private RenderFragment PreviewSection(string title, RankingPreviewSectionDto section) => @<MudExpansionPanel Text="@title">
+        <MudText Typo="Typo.caption">
+            Excluded for insufficient votes: @section.CurrentExcludedForInsufficientVotes currently,
+            @section.ProposedExcludedForInsufficientVotes proposed.
+        </MudText>
+        @if (section.Changes.Count == 0)
+        {
+            <MudText Typo="Typo.body2" Class="mt-2">No entries, exits or position changes.</MudText>
+        }
+        else
+        {
+            <MudSimpleTable Dense="true" Hover="true">
+                <thead><tr><th>Item</th><th>Change</th><th>Current position</th><th>Proposed position</th></tr></thead>
+                <tbody>
+                    @foreach (var change in section.Changes)
+                    {
+                        <tr>
+                            <td>@change.Name</td>
+                            <td>@change.Change</td>
+                            <td>@(change.CurrentPosition?.ToString() ?? "—")</td>
+                            <td>@(change.ProposedPosition?.ToString() ?? "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        }
+        <MudGrid Class="mt-3">
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.subtitle2">Current ranking</MudText>
+                @foreach (var item in section.Current)
+                {
+                    <MudStack Row="true" Justify="Justify.SpaceBetween">
+                        <MudText>@item.Name</MudText>
+                        <MudText>@item.AverageScore.ToString("0.00") (@item.VoteCount)</MudText>
+                    </MudStack>
+                }
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.subtitle2">Proposed ranking</MudText>
+                @foreach (var item in section.Proposed)
+                {
+                    <MudStack Row="true" Justify="Justify.SpaceBetween">
+                        <MudText>@item.Name</MudText>
+                        <MudText>@item.AverageScore.ToString("0.00") (@item.VoteCount)</MudText>
+                    </MudStack>
+                }
+            </MudItem>
+        </MudGrid>
+        <MudGrid Class="mt-3">
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.subtitle2">Excluded currently</MudText>
+                @foreach (var item in section.CurrentExcluded)
+                {
+                    <MudStack Row="true" Justify="Justify.SpaceBetween">
+                        <MudText>@item.Name</MudText><MudText>@item.VoteCount votes</MudText>
+                    </MudStack>
+                }
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.subtitle2">Excluded with proposed thresholds</MudText>
+                @foreach (var item in section.ProposedExcluded)
+                {
+                    <MudStack Row="true" Justify="Justify.SpaceBetween">
+                        <MudText>@item.Name</MudText><MudText>@item.VoteCount votes</MudText>
+                    </MudStack>
+                }
+            </MudItem>
+        </MudGrid>
+    </MudExpansionPanel>;
+}

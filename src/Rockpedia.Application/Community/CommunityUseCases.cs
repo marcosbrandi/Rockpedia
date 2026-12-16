@@ -28,6 +28,18 @@ public sealed record TitleRatingResult(
         rating.CreatedAt, rating.UpdatedAt);
 }
 
+public sealed record SongRatingResult(
+    Guid Id, Guid UserId, Guid SongId, decimal Score, bool IsDeleted,
+    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt)
+{
+    public static SongRatingResult From(SongRating rating) => new(
+        rating.Id, rating.UserId, rating.SongId, rating.Score, rating.IsDeleted,
+        rating.CreatedAt, rating.UpdatedAt);
+}
+
+public sealed record SongRatingSummaryResult(
+    Guid SongId, decimal? AverageScore, int RatingCount, decimal? MyScore);
+
 /// <summary>Public rating aggregate for one Title, plus the caller's own
 /// score when a local user is known and the TitleType eligibility flags
 /// the UI needs to show or hide the actions.</summary>
@@ -65,6 +77,8 @@ public sealed record CollectionRow(
 public sealed record GetOrCreateLocalUserCommand(
     ActorContext Actor, string? Issuer, string? Subject, string DisplayName);
 public sealed record RateTitleCommand(ActorContext Actor, Guid TitleId, decimal Score);
+public sealed record RateSongCommand(ActorContext Actor, Guid SongId, decimal Score);
+public sealed record RemoveSongRatingCommand(ActorContext Actor, Guid SongId);
 public sealed record RemoveTitleRatingCommand(ActorContext Actor, Guid TitleId);
 public sealed record SetCollectionItemCommand(
     ActorContext Actor, Guid TitleId, string Status, string? PersonalNote);
@@ -77,6 +91,7 @@ public sealed record HideCommentCommand(ActorContext Actor, Guid CommentId);
 public sealed record UnhideCommentCommand(ActorContext Actor, Guid CommentId);
 
 public sealed record GetTitleRatingSummaryQuery(ActorContext? Actor, Guid TitleId);
+public sealed record GetSongRatingSummaryQuery(ActorContext? Actor, Guid SongId);
 public sealed record GetRankingQuery(int MinVotes = 1, int Limit = 50);
 public sealed record ListCommentsQuery(
     ActorContext? Actor, string TargetType, Guid TargetId, bool IncludeHidden = false);
@@ -96,6 +111,11 @@ public interface ICommunityStore
     void AddRating(TitleRating rating);
     Task<IReadOnlyList<TitleRating>> ListLiveRatingsForTitleAsync(
         Guid titleId, CancellationToken cancellationToken);
+    Task<SongRating?> FindSongRatingAsync(
+        Guid userId, Guid songId, bool includeDeleted, CancellationToken cancellationToken);
+    void AddSongRating(SongRating rating);
+    Task<IReadOnlyList<SongRating>> ListLiveRatingsForSongAsync(
+        Guid songId, CancellationToken cancellationToken);
 
     /// <summary>Ranking over Published, rating-eligible Titles only.</summary>
     Task<IReadOnlyList<RankingEntryResult>> ListRankingAsync(
@@ -133,6 +153,13 @@ internal static class CommunitySnapshot
     public static string Serialize(TitleRating rating) => JsonSerializer.Serialize(new
     {
         id = rating.Id, userId = rating.UserId, titleId = rating.TitleId,
+        score = rating.Score, isDeleted = rating.IsDeleted,
+        createdAt = rating.CreatedAt, updatedAt = rating.UpdatedAt,
+    });
+
+    public static string Serialize(SongRating rating) => JsonSerializer.Serialize(new
+    {
+        id = rating.Id, userId = rating.UserId, songId = rating.SongId,
         score = rating.Score, isDeleted = rating.IsDeleted,
         createdAt = rating.CreatedAt, updatedAt = rating.UpdatedAt,
     });
@@ -269,6 +296,62 @@ public sealed class CommunityCommandHandlers(
             unitOfWork, command.Actor, now, nameof(TitleRating), existing.Id,
             "update", beforeJson, CommunitySnapshot.Serialize(existing),
             () => TitleRatingResult.From(existing), cancellationToken);
+    }
+
+    public async Task<UseCaseResult<SongRatingResult>> HandleAsync(
+        RateSongCommand command, CancellationToken cancellationToken)
+    {
+        if (command.Actor.LocalUserId is not { } userId)
+            return UseCaseResult<SongRatingResult>.Forbidden("Only a logged-in user can rate a song.");
+
+        var song = await songStore.FindByIdAsync(command.SongId, includeDeleted: false, cancellationToken);
+        if (song is null || song.Status != CatalogStatus.Published)
+            return UseCaseResult<SongRatingResult>.NotFound("Song not found or not published.");
+
+        var now = timeProvider.GetUtcNow();
+        var existing = await communityStore.FindSongRatingAsync(userId, command.SongId, true, cancellationToken);
+        if (existing is null)
+        {
+            SongRating rating;
+            try { rating = SongRating.Create(userId, command.SongId, command.Score, now); }
+            catch (DomainException exception) { return UseCaseResult<SongRatingResult>.ValidationFailed(exception.Message); }
+            communityStore.AddSongRating(rating);
+            return await CatalogUseCaseSupport.CommitAsync(
+                unitOfWork, command.Actor, now, nameof(SongRating), rating.Id,
+                "create", null, CommunitySnapshot.Serialize(rating),
+                () => SongRatingResult.From(rating), cancellationToken);
+        }
+
+        var beforeJson = CommunitySnapshot.Serialize(existing);
+        try { existing.ChangeScore(command.Score, now); }
+        catch (DomainException exception)
+        {
+            await RecordFailureAsync(command.Actor, nameof(SongRating), existing.Id, "update",
+                exception.Message, cancellationToken);
+            return UseCaseResult<SongRatingResult>.ValidationFailed(exception.Message);
+        }
+
+        return await CatalogUseCaseSupport.CommitAsync(
+            unitOfWork, command.Actor, now, nameof(SongRating), existing.Id,
+            "update", beforeJson, CommunitySnapshot.Serialize(existing),
+            () => SongRatingResult.From(existing), cancellationToken);
+    }
+
+    public async Task<UseCaseResult<SongRatingResult>> HandleAsync(
+        RemoveSongRatingCommand command, CancellationToken cancellationToken)
+    {
+        if (command.Actor.LocalUserId is not { } userId)
+            return UseCaseResult<SongRatingResult>.Forbidden("Only a logged-in user can remove a rating.");
+
+        var existing = await communityStore.FindSongRatingAsync(userId, command.SongId, false, cancellationToken);
+        if (existing is null) return UseCaseResult<SongRatingResult>.NotFound("Rating not found.");
+
+        var beforeJson = CommunitySnapshot.Serialize(existing);
+        existing.SoftDelete(timeProvider.GetUtcNow());
+        return await CatalogUseCaseSupport.CommitAsync(
+            unitOfWork, command.Actor, timeProvider.GetUtcNow(), nameof(SongRating),
+            existing.Id, "soft_delete", beforeJson, CommunitySnapshot.Serialize(existing),
+            () => SongRatingResult.From(existing), cancellationToken);
     }
 
     public async Task<UseCaseResult<TitleRatingResult>> HandleAsync(
@@ -650,7 +733,8 @@ public sealed class CommunityCommandHandlers(
 public sealed class CommunityQueryHandlers(
     ICommunityStore communityStore,
     ITitleStore titleStore,
-    ITitleTypeStore titleTypeStore)
+    ITitleTypeStore titleTypeStore,
+    ISongStore songStore)
 {
     public async Task<UseCaseResult<TitleRatingSummaryResult>> HandleAsync(
         GetTitleRatingSummaryQuery query, CancellationToken cancellationToken)
@@ -683,6 +767,21 @@ public sealed class CommunityQueryHandlers(
                 myScore,
                 titleType?.IsRatingEligible ?? false,
                 titleType?.IsCollectionEligible ?? false));
+    }
+
+    public async Task<UseCaseResult<SongRatingSummaryResult>> HandleAsync(
+        GetSongRatingSummaryQuery query, CancellationToken cancellationToken)
+    {
+        var song = await songStore.FindByIdAsync(query.SongId, includeDeleted: false, cancellationToken);
+        if (song is null || (song.Status != CatalogStatus.Published && query.Actor?.IsAdmin != true))
+            return UseCaseResult<SongRatingSummaryResult>.NotFound("Song not found.");
+
+        var ratings = await communityStore.ListLiveRatingsForSongAsync(query.SongId, cancellationToken);
+        var myScore = query.Actor?.LocalUserId is { } userId
+            ? ratings.FirstOrDefault(r => r.UserId == userId)?.Score : null;
+        return UseCaseResult<SongRatingSummaryResult>.Success(new SongRatingSummaryResult(
+            query.SongId, ratings.Count == 0 ? null : Math.Round(ratings.Average(r => r.Score), 2),
+            ratings.Count, myScore));
     }
 
     public async Task<UseCaseResult<IReadOnlyList<RankingEntryResult>>> HandleAsync(

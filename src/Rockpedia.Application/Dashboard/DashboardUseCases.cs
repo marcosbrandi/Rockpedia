@@ -86,13 +86,15 @@ public sealed record DashboardSnapshot(
     IReadOnlyList<Release> Releases,
     IReadOnlyList<Recording> Recordings,
     IReadOnlyList<TitleRating> Ratings,
+    IReadOnlyList<SongRating> SongRatings,
     IReadOnlyList<CollectionItem> CollectionItems,
     IReadOnlyList<Comment> Comments,
     IReadOnlyList<TitleSong> TitleSongs,
     IReadOnlyList<TitleGenre> TitleGenres,
     IReadOnlyList<SongGenre> SongGenres,
     IReadOnlyList<Genre> Genres,
-    int RegisteredUsers);
+    int RegisteredUsers,
+    IReadOnlyList<RankingThresholdTier>? RankingThresholdTiers = null);
 
 public interface IDashboardStore
 {
@@ -155,9 +157,12 @@ public sealed class DashboardQueryHandlers(IDashboardStore store)
             .Where(i => !i.IsDeleted && titleById.ContainsKey(i.TitleId))
             .ToList();
 
+        var liveSongRatings = snapshot.SongRatings
+            .Where(r => !r.IsDeleted && songById.ContainsKey(r.SongId))
+            .ToList();
         var effectiveMinVotes = query.MinVotes is { } requested
             ? Math.Max(1, requested)
-            : MinimumVotesTier(snapshot.RegisteredUsers, ratings.Count);
+            : MinimumVotesTier(snapshot.RegisteredUsers, ratings.Count + liveSongRatings.Count, snapshot.RankingThresholdTiers);
 
         // Genre filter expansion: selected genres plus their subgenres
         // when include-subgenres is on (step 3.3 default).
@@ -249,6 +254,11 @@ public sealed class DashboardQueryHandlers(IDashboardStore store)
                     : null,
                 votes.Average(v => v.Score), votes.Count);
 
+        DashboardRankedResult RankedSong(
+            Guid id, string name, List<SongRating> votes) =>
+            new(id, name, null, null,
+                votes.Average(v => v.Score), votes.Count);
+
         static IOrderedEnumerable<DashboardRankedResult> OrderRanked(
             IEnumerable<DashboardRankedResult> rows) =>
             rows.OrderByDescending(r => r.AverageScore)
@@ -280,41 +290,38 @@ public sealed class DashboardQueryHandlers(IDashboardStore store)
                 .Select(x => Ranked(x.Artist.Id, x.Artist.Name, null, x.Votes)))
             .Take(limit).ToList();
 
-        // Ratings are canonical by Title (owner decision 2026-12-12), so
-        // the Song metric pools the ratings of Published, rating-eligible
-        // Titles containing the Song via TitleSong. A Title rating counts
-        // once per containing Title. The genre dimension applies to the
-        // direct SongGenre classification; TitleType/Artist/decade apply
-        // through the containing Titles.
+        // Keep the existing TitleType/Artist/year filter semantics through
+        // containing Published, rating-eligible Titles, but use only direct
+        // SongRating rows for each Song's score. SongGenre remains direct.
         var titleSongs = snapshot.TitleSongs
-            .Where(ts => !ts.IsDeleted && titleById.ContainsKey(ts.TitleId) &&
-                         songById.ContainsKey(ts.SongId))
+            .Where(row => !row.IsDeleted && titleById.ContainsKey(row.TitleId) &&
+                          songById.ContainsKey(row.SongId))
             .ToList();
         var containingTitlesBySong = titleSongs
-            .GroupBy(ts => ts.SongId)
+            .GroupBy(row => row.SongId)
             .ToDictionary(
-                g => g.Key,
-                g => g.Select(ts => titleById[ts.TitleId])
-                    .Where(t => IsRatingEligible(t) &&
-                                (query.TitleTypeId is null ||
-                                 t.TitleTypeId == query.TitleTypeId) &&
-                                (query.ArtistId is null ||
-                                 t.ArtistId == query.ArtistId) &&
-                                YearMatches(t.OriginalReleaseDate?.Year))
-                    .DistinctBy(t => t.Id)
+                group => group.Key,
+                group => group.Select(row => titleById[row.TitleId])
+                    .Where(title => IsRatingEligible(title) &&
+                        (query.TitleTypeId is null || title.TitleTypeId == query.TitleTypeId) &&
+                        (query.ArtistId is null || title.ArtistId == query.ArtistId) &&
+                        YearMatches(title.OriginalReleaseDate?.Year))
+                    .DistinctBy(title => title.Id)
                     .ToList());
+        var ratingsBySong = liveSongRatings
+            .GroupBy(rating => rating.SongId)
+            .ToDictionary(group => group.Key, group => group.ToList());
         var topSongs = OrderRanked(songs
-                .Where(s => SearchMatches(s.Name) &&
-                            GenreMatches(songGenreIds.GetValueOrDefault(s.Id)))
-                .Select(s => new
+                .Where(song => SearchMatches(song.Name) &&
+                    GenreMatches(songGenreIds.GetValueOrDefault(song.Id)) &&
+                    containingTitlesBySong.GetValueOrDefault(song.Id) is { Count: > 0 })
+                .Select(song => new
                 {
-                    Song = s,
-                    Votes = (containingTitlesBySong.GetValueOrDefault(s.Id) ?? [])
-                        .SelectMany(t => ratingsByTitle.GetValueOrDefault(t.Id) ?? [])
-                        .ToList(),
+                    Song = song,
+                    Votes = ratingsBySong.GetValueOrDefault(song.Id) ?? [],
                 })
-                .Where(x => x.Votes.Count >= effectiveMinVotes)
-                .Select(x => Ranked(x.Song.Id, x.Song.Name, null, x.Votes)))
+                .Where(row => row.Votes.Count >= effectiveMinVotes)
+                .Select(row => RankedSong(row.Song.Id, row.Song.Name, row.Votes)))
             .Take(limit).ToList();
 
         var mostCollected = collectionItems
@@ -391,10 +398,12 @@ public sealed class DashboardQueryHandlers(IDashboardStore store)
             .Take(limit)
             .ToList();
 
-        var distribution = Enumerable.Range(0, 21)
-            .Select(i => i * 0.5m)
+        var distribution = Enumerable.Range(1, 5)
+            .Select(score => (decimal)score)
             .Select(score => new RatingDistributionResult(
-                score, ratings.Count(r => r.Score == score)))
+                score,
+                ratings.Count(r => r.Score == score) +
+                liveSongRatings.Count(r => r.Score == score)))
             .ToList();
 
         return new DashboardResult(
@@ -409,7 +418,7 @@ public sealed class DashboardQueryHandlers(IDashboardStore store)
                 .ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList(),
             new CommunityTotalsResult(
-                ratings.Count,
+                ratings.Count + liveSongRatings.Count,
                 visibleComments.Count,
                 collectionItems.Select(i => i.UserId).Distinct().Count()),
             distribution,
@@ -428,8 +437,21 @@ public sealed class DashboardQueryHandlers(IDashboardStore store)
     /// <summary>Approved minimum-vote tiers (2026-12-06): both community
     /// thresholds must be met and the highest qualifying tier applies.
     /// Used when the caller does not pass an explicit minimum.</summary>
-    internal static int MinimumVotesTier(int registeredUsers, int globalVotes) =>
-        (registeredUsers, globalVotes) switch
+    internal static int MinimumVotesTier(
+        int registeredUsers, int globalVotes,
+        IReadOnlyList<RankingThresholdTier>? configuredTiers = null)
+    {
+        if (configuredTiers is { Count: > 0 })
+        {
+            return configuredTiers
+                .Where(tier => registeredUsers >= tier.MinimumRegisteredUsers &&
+                               globalVotes >= tier.MinimumGlobalVotes)
+                .OrderByDescending(tier => tier.Order)
+                .Select(tier => tier.MinimumItemVotes)
+                .FirstOrDefault(1);
+        }
+
+        return (registeredUsers, globalVotes) switch
         {
             (>= 1000, >= 5000) => 10,
             (>= 500, >= 1500) => 5,
@@ -437,6 +459,7 @@ public sealed class DashboardQueryHandlers(IDashboardStore store)
             (>= 50, >= 100) => 2,
             _ => 1,
         };
+    }
 
     private static List<T> Published<T>(IReadOnlyList<T> rows)
         where T : CatalogEntity =>

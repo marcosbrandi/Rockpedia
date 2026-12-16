@@ -938,6 +938,16 @@ internal sealed class MergePlanner(MergeWorkspace workspace)
             Repoint("recordings", now => captured.RepointSong(survivorId, now));
         }
 
+        PlanUserTitleRows(
+            workspace.SongRatings,
+            rating => rating.SongId, rating => rating.UserId,
+            rating => rating.IsDeleted,
+            (rating, now) => rating.RepointSong(survivorId, now),
+            (rating, now) => rating.SoftDelete(now),
+            "song_ratings", survivorId, loserId,
+            "A user rated both songs; the survivor rating is kept and " +
+            "the loser rating is soft-deleted.");
+
         PlanComments(comment => comment.SongId, survivorId, loserId);
         PlanChain(workspace.Songs, loserId, survivorId);
         return Finish(

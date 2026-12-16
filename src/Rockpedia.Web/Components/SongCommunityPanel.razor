@@ -1,0 +1,71 @@
+@namespace Rockpedia.Web.Components
+@inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
+@inject ISnackbar Snackbar
+@implements IDisposable
+
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Class="mt-4">@_error</MudAlert>
+}
+else if (_summary is not null)
+{
+    <MudPaper Class="pa-4 mt-4" Elevation="1">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3" Wrap="Wrap.Wrap">
+            <MudText Typo="Typo.h6">Song rating</MudText>
+            @if (_summary.RatingCount > 0)
+            {
+                <MudText Typo="Typo.h5">@_summary.AverageScore?.ToString("0.00")</MudText>
+                <MudText Typo="Typo.body2">average of @_summary.RatingCount ratings</MudText>
+            }
+            else { <MudText Typo="Typo.body2">No ratings yet.</MudText> }
+        </MudStack>
+        @if (Permissions.CanInteract)
+        {
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mt-3">
+                <MudText Typo="Typo.body2">Your rating (1–5):</MudText>
+                <MudSelect T="decimal" @bind-Value="_score" Style="width: 100px">
+                    @for (var score = 1; score <= 5; score++)
+                    {
+                        <MudSelectItem T="decimal" Value="@((decimal)score)">@score</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" OnClick="RateAsync">Rate</MudButton>
+                @if (_summary.MyScore is not null)
+                {
+                    <MudText Typo="Typo.body2">Current: @_summary.MyScore</MudText>
+                    <MudButton Size="Size.Small" Color="Color.Error" OnClick="RemoveAsync">Remove rating</MudButton>
+                }
+            </MudStack>
+        }
+        else { <MudText Typo="Typo.body2" Class="mt-2">Log in to rate this song.</MudText> }
+    </MudPaper>
+}
+
+@code {
+    [Parameter, EditorRequired] public Guid SongId { get; set; }
+    private SongRatingSummaryDto? _summary;
+    private decimal _score = 5m;
+    private string? _error;
+    protected override void OnInitialized() => Permissions.Changed += Refresh;
+    protected override async Task OnParametersSetAsync() => await LoadAsync();
+    private void Refresh() => InvokeAsync(async () => { await LoadAsync(); StateHasChanged(); });
+    public void Dispose() => Permissions.Changed -= Refresh;
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _summary = await Api.GetAsync<SongRatingSummaryDto>($"/api/community/songs/{SongId}/rating-summary");
+            if (_summary?.MyScore is { } score) _score = score;
+            _error = null;
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+    private Task RateAsync() => RunAsync(async () => await Api.PutAsync<SongRatingDto>($"/api/community/songs/{SongId}/rating", new { score = _score }), "Song rating saved.");
+    private Task RemoveAsync() => RunAsync(() => Api.DeleteAsync($"/api/community/songs/{SongId}/rating"), "Song rating removed.");
+    private async Task RunAsync(Func<Task> action, string message)
+    {
+        try { await action(); Snackbar.Add(message, Severity.Success); await LoadAsync(); }
+        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+    }
+}

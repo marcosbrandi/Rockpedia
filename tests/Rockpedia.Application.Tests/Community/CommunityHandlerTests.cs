@@ -31,7 +31,7 @@ public sealed class CommunityHandlerTests
         _commands = new CommunityCommandHandlers(
             _store, _titles, _artists, _songs, _titleTypes, _unitOfWork,
             new FixedTimeProvider(Now));
-        _queries = new CommunityQueryHandlers(_store, _titles, _titleTypes);
+        _queries = new CommunityQueryHandlers(_store, _titles, _titleTypes, _songs);
 
         _user = LocalUser.Create("https://issuer.example", "user-1", "Marcos", Now);
         _store.Users.Add(_user);
@@ -53,15 +53,15 @@ public sealed class CommunityHandlerTests
     public async Task Rate_ThenSummary_ShowsAverageCountAndMyScore()
     {
         var rated = await _commands.HandleAsync(
-            new RateTitleCommand(_userActor, _title.Id, 9.5m), CancellationToken.None);
+            new RateTitleCommand(_userActor, _title.Id, 5m), CancellationToken.None);
         Assert.True(rated.IsSuccess);
 
         var summary = await _queries.HandleAsync(
             new GetTitleRatingSummaryQuery(_userActor, _title.Id), CancellationToken.None);
         Assert.True(summary.IsSuccess);
-        Assert.Equal(9.5m, summary.Value!.AverageScore);
+        Assert.Equal(5m, summary.Value!.AverageScore);
         Assert.Equal(1, summary.Value.RatingCount);
-        Assert.Equal(9.5m, summary.Value.MyScore);
+        Assert.Equal(5m, summary.Value.MyScore);
         Assert.True(summary.Value.IsRatingEligible);
         Assert.Contains(_unitOfWork.Committed, entry => entry.Operation == "create");
     }
@@ -87,8 +87,41 @@ public sealed class CommunityHandlerTests
         _titles.Titles.Add(title);
 
         var result = await _commands.HandleAsync(
-            new RateTitleCommand(_userActor, title.Id, 8m), CancellationToken.None);
+            new RateTitleCommand(_userActor, title.Id, 4m), CancellationToken.None);
         Assert.Equal(UseCaseStatus.ValidationFailed, result.Status);
+    }
+
+    [Fact]
+    public async Task RateSong_ThenSummary_UsesIndependentSongRating()
+    {
+        var song = Song.Create("War Pigs", Now);
+        song.Publish(Now);
+        _songs.Songs.Add(song);
+
+        var rated = await _commands.HandleAsync(
+            new RateSongCommand(_userActor, song.Id, 4m), CancellationToken.None);
+        Assert.True(rated.IsSuccess);
+
+        var summary = await _queries.HandleAsync(
+            new GetSongRatingSummaryQuery(_userActor, song.Id), CancellationToken.None);
+        Assert.True(summary.IsSuccess);
+        Assert.Equal(4m, summary.Value!.AverageScore);
+        Assert.Equal(1, summary.Value.RatingCount);
+        Assert.Equal(4m, summary.Value.MyScore);
+        Assert.Contains(_unitOfWork.Committed, entry => entry.EntityType == nameof(SongRating));
+    }
+
+    [Fact]
+    public async Task RateSong_AsVisitor_IsForbidden()
+    {
+        var song = Song.Create("War Pigs", Now);
+        song.Publish(Now);
+        _songs.Songs.Add(song);
+
+        var result = await _commands.HandleAsync(
+            new RateSongCommand(ActorContext.Visitor(Guid.CreateVersion7()), song.Id, 5m),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.Forbidden, result.Status);
     }
 
     [Fact]
@@ -200,6 +233,7 @@ public sealed class CommunityHandlerTests
     {
         public List<LocalUser> Users { get; } = [];
         public List<TitleRating> Ratings { get; } = [];
+        public List<SongRating> SongRatings { get; } = [];
         public List<CollectionItem> Items { get; } = [];
         public List<Comment> Comments { get; } = [];
 
@@ -222,6 +256,18 @@ public sealed class CommunityHandlerTests
                 (includeDeleted || !rating.IsDeleted)));
 
         public void AddRating(TitleRating rating) => Ratings.Add(rating);
+
+        public Task<SongRating?> FindSongRatingAsync(
+            Guid userId, Guid songId, bool includeDeleted, CancellationToken cancellationToken) =>
+            Task.FromResult(SongRatings.FirstOrDefault(r =>
+                r.UserId == userId && r.SongId == songId && (includeDeleted || !r.IsDeleted)));
+
+        public void AddSongRating(SongRating rating) => SongRatings.Add(rating);
+
+        public Task<IReadOnlyList<SongRating>> ListLiveRatingsForSongAsync(
+            Guid songId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<SongRating>>(SongRatings
+                .Where(r => r.SongId == songId && !r.IsDeleted).ToList());
 
         public Task<IReadOnlyList<TitleRating>> ListLiveRatingsForTitleAsync(
             Guid titleId, CancellationToken cancellationToken) =>

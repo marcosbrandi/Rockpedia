@@ -277,9 +277,9 @@ public sealed class MergeHandlerTests
 
         var userId = Guid.CreateVersion7();
         Workspace.TitleRatings.AddRange([
-            TitleRating.Create(userId, survivor.Id, 9m, Now),
-            TitleRating.Create(userId, loser.Id, 7m, Now),
-            TitleRating.Create(Guid.CreateVersion7(), loser.Id, 8m, Now),
+            TitleRating.Create(userId, survivor.Id, 5m, Now),
+            TitleRating.Create(userId, loser.Id, 4m, Now),
+            TitleRating.Create(Guid.CreateVersion7(), loser.Id, 3m, Now),
         ]);
         Workspace.CollectionItems.AddRange([
             CollectionItem.Create(
@@ -360,6 +360,14 @@ public sealed class MergeHandlerTests
         var loser = Song.Create("Song (duplicate)", Now);
         Workspace.Songs.AddRange([survivor, loser]);
 
+        var ratingUserId = Guid.CreateVersion7();
+        var secondRatingUserId = Guid.CreateVersion7();
+        Workspace.SongRatings.AddRange([
+            SongRating.Create(ratingUserId, survivor.Id, 5m, Now),
+            SongRating.Create(ratingUserId, loser.Id, 4m, Now),
+            SongRating.Create(secondRatingUserId, loser.Id, 3m, Now),
+        ]);
+
         var titleId = Guid.CreateVersion7();
         Workspace.TitleSongs.AddRange([
             TitleSong.Create(titleId, survivor.Id, 1, Now),
@@ -380,6 +388,11 @@ public sealed class MergeHandlerTests
         var result = await ExecuteAsync("song", survivor.Id, loser.Id);
         Assert.True(result.IsSuccess);
         Assert.Equal(survivor.Id, loser.MergedIntoId);
+        var liveSongRatings = Workspace.SongRatings.Where(rating => !rating.IsDeleted).ToList();
+        Assert.Equal(2, liveSongRatings.Count);
+        Assert.All(liveSongRatings, rating => Assert.Equal(survivor.Id, rating.SongId));
+        Assert.Equal(5m, liveSongRatings.Single(rating => rating.UserId == ratingUserId).Score);
+        Assert.Equal(3m, liveSongRatings.Single(rating => rating.UserId == secondRatingUserId).Score);
         Assert.Equal(survivor.Id, recording.SongId);
         Assert.Equal(2, Workspace.TitleSongs.Count(row => !row.IsDeleted));
         Assert.All(

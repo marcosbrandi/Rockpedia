@@ -4590,8 +4590,8 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
                     b.Property<decimal>("Score")
-                        .HasColumnType("numeric(3,1)")
-                        .HasPrecision(3, 1)
+                        .HasColumnType("numeric(1,0)")
+                        .HasPrecision(1, 0)
                         .HasColumnName("score");
                     b.Property<System.Guid>("TitleId")
                         .HasColumnType("uuid")
@@ -4616,7 +4616,90 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_title_ratings_title_id");
                     b.ToTable("title_ratings", t =>
                         {
-                            t.HasCheckConstraint("ck_title_ratings_score", "score >= 0 AND score <= 10 AND score * 2 = floor(score * 2)");
+                            t.HasCheckConstraint("ck_title_ratings_score", "score >= 1 AND score <= 5 AND score = floor(score)");
+                        });
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.SongRating", b =>
+                {
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+                    b.Property<decimal>("Score")
+                        .HasColumnType("numeric(1,0)")
+                        .HasPrecision(1, 0)
+                        .HasColumnName("score");
+                    b.Property<System.Guid>("SongId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("song_id");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<System.Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("UserId", "SongId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_song_ratings_user_song")
+                        .HasFilter("NOT is_deleted");
+                    b.HasIndex("SongId")
+                        .HasDatabaseName("ix_song_ratings_song_id");
+                    b.ToTable("song_ratings", t =>
+                        {
+                            t.HasCheckConstraint("ck_song_ratings_score", "score >= 1 AND score <= 5 AND score = floor(score)");
+                        });
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.RankingThresholdTier", b =>
+                {
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<System.Guid>("Id")
+                        .ValueGeneratedNever()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<int>("MinimumGlobalVotes")
+                        .HasColumnType("integer")
+                        .HasColumnName("minimum_global_votes");
+                    b.Property<int>("MinimumItemVotes")
+                        .HasColumnType("integer")
+                        .HasColumnName("minimum_item_votes");
+                    b.Property<int>("MinimumRegisteredUsers")
+                        .HasColumnType("integer")
+                        .HasColumnName("minimum_registered_users");
+                    b.Property<int>("Order")
+                        .HasColumnType("integer")
+                        .HasColumnName("tier_order");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("Order")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ranking_threshold_tiers_order");
+                    b.ToTable("ranking_threshold_tiers", t =>
+                        {
+                            t.HasCheckConstraint("ck_ranking_threshold_tiers_order", "tier_order BETWEEN 1 AND 5");
+                            t.HasCheckConstraint("ck_ranking_threshold_tiers_registered_users", "minimum_registered_users >= 0");
+                            t.HasCheckConstraint("ck_ranking_threshold_tiers_global_votes", "minimum_global_votes >= 0");
+                            t.HasCheckConstraint("ck_ranking_threshold_tiers_item_votes", "minimum_item_votes BETWEEN 1 AND 10");
                         });
                 });
             modelBuilder.Entity("Rockpedia.Domain.Community.CollectionItem", b =>
@@ -4741,6 +4824,22 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.HasOne("Rockpedia.Domain.Catalog.Title", null)
                         .WithMany()
                         .HasForeignKey("TitleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.SongRating", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.LocalUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.SongRating", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Song", null)
+                        .WithMany()
+                        .HasForeignKey("SongId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

@@ -31,6 +31,7 @@ public sealed class DashboardHandlerTests
         public Title DraftTitle { get; }
         public Song WarPigs { get; } = Published(Song.Create("War Pigs", Now));
         public List<TitleRating> Ratings { get; } = [];
+        public List<SongRating> SongRatings { get; } = [];
         public List<CollectionItem> Collection { get; } = [];
         public List<Comment> Comments { get; } = [];
 
@@ -46,14 +47,15 @@ public sealed class DashboardHandlerTests
             for (var i = 0; i < 6; i++)
             {
                 var userId = Guid.CreateVersion7();
-                Ratings.Add(TitleRating.Create(userId, Paranoid.Id, 10m, Now));
-                Ratings.Add(TitleRating.Create(userId, Master.Id, 8m, Now));
+                Ratings.Add(TitleRating.Create(userId, Paranoid.Id, 5m, Now));
+                Ratings.Add(TitleRating.Create(userId, Master.Id, 4m, Now));
+                SongRatings.Add(SongRating.Create(userId, WarPigs.Id, 5m, Now));
                 Collection.Add(CollectionItem.Create(
                     userId, Paranoid.Id, CollectionItemStatus.Owned, null, Now));
             }
 
             Ratings.Add(TitleRating.Create(
-                Guid.CreateVersion7(), DraftTitle.Id, 10m, Now));
+                Guid.CreateVersion7(), DraftTitle.Id, 5m, Now));
             Comments.Add(Comment.Create(
                 Guid.CreateVersion7(), CommentTargetType.Title, Paranoid.Id,
                 "Classic.", Now));
@@ -66,7 +68,7 @@ public sealed class DashboardHandlerTests
 
         public DashboardSnapshot Snapshot() => new(
             [Sabbath, DraftArtist], [], [Paranoid, Master, DraftTitle],
-            [Album], [WarPigs], [], [], Ratings, Collection, Comments,
+            [Album], [WarPigs], [], [], Ratings, SongRatings, Collection, Comments,
             [TitleSong.Create(Paranoid.Id, WarPigs.Id, 1, Now)],
             [TitleGenre.Create(Paranoid.Id, Doom.Id, Now)],
             [], [Metal, Doom], RegisteredUsers: 10);
@@ -96,10 +98,10 @@ public sealed class DashboardHandlerTests
 
         Assert.Equal(1, dashboard.Totals.Artists);
         Assert.Equal(2, dashboard.Totals.Titles);
-        Assert.Equal(12, dashboard.Community.Ratings);
+        Assert.Equal(18, dashboard.Community.Ratings);
         Assert.Equal(1, dashboard.Community.VisibleComments);
         Assert.Equal(6, dashboard.Community.Collectors);
-        Assert.Equal(6, dashboard.RatingDistribution.Single(r => r.Score == 10m).Count);
+        Assert.Equal(12, dashboard.RatingDistribution.Single(r => r.Score == 5m).Count);
         Assert.Equal(2, dashboard.TitlesByType.Single().Count);
         Assert.Equal(2, dashboard.TitlesByDecade.Single(d => d.Decade == 1970).Count);
         Assert.Equal(0, dashboard.TitlesWithUnknownYear);
@@ -112,14 +114,37 @@ public sealed class DashboardHandlerTests
         var dashboard = await GetAsync(fixture);
 
         Assert.Equal("Paranoid", dashboard.TopTitles[0].Name);
-        Assert.Equal(10m, dashboard.TopTitles[0].AverageScore);
+        Assert.Equal(5m, dashboard.TopTitles[0].AverageScore);
         var artist = Assert.Single(dashboard.TopArtists);
-        Assert.Equal(9m, artist.AverageScore);
+        Assert.Equal(4.5m, artist.AverageScore);
         Assert.Equal(12, artist.VoteCount);
         var song = Assert.Single(dashboard.TopSongs);
         Assert.Equal("War Pigs", song.Name);
-        Assert.Equal(10m, song.AverageScore);
+        Assert.Equal(5m, song.AverageScore);
         Assert.Equal(6, song.VoteCount);
+    }
+
+    [Fact]
+    public async Task ConfiguredRankingTier_DrivesSharedMinimumVoteThreshold()
+    {
+        var snapshot = new Fixture().Snapshot() with
+        {
+            RankingThresholdTiers =
+            [
+                RankingThresholdTier.Create(1, 0, 0, 1, Now),
+                RankingThresholdTier.Create(2, 10, 18, 3, Now),
+                RankingThresholdTier.Create(3, 200, 500, 4, Now),
+                RankingThresholdTier.Create(4, 500, 1500, 5, Now),
+                RankingThresholdTier.Create(5, 1000, 5000, 10, Now)
+            ]
+        };
+        var handlers = new DashboardQueryHandlers(new FakeDashboardStore(snapshot));
+        var result = await handlers.HandleAsync(new GetDashboardQuery(), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(3, result.Value!.EffectiveMinVotes);
+        var song = Assert.Single(result.Value.TopSongs);
+        Assert.Equal(6, song.VoteCount); // SongRating is independent from TitleRating.
     }
 
     [Fact]

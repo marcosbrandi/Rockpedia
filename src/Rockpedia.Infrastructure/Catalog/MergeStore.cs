@@ -42,6 +42,7 @@ public sealed class MergeStore(CatalogDbContext dbContext) : IMergeStore
         Tracks = await dbContext.Tracks.ToListAsync(cancellationToken),
         TrackArtists = await dbContext.TrackArtists.ToListAsync(cancellationToken),
         TitleRatings = await dbContext.TitleRatings.ToListAsync(cancellationToken),
+        SongRatings = await dbContext.SongRatings.ToListAsync(cancellationToken),
         CollectionItems =
             await dbContext.CollectionItems.ToListAsync(cancellationToken),
         Comments = await dbContext.Comments.ToListAsync(cancellationToken),

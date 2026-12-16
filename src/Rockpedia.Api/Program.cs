@@ -148,6 +148,7 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
     app.MapCatalogMergeEndpoints();
     app.MapAuditAccessEndpoints();
     app.MapCatalogAgentEndpoints();
+    app.MapCatalogRankingSettingsEndpoints();
     app.MapCatalogIngestionEndpoints();
     // Anonymous, read-only live-dashboard hub (no client-callable
     // methods). Outside /api, so the access log and the production

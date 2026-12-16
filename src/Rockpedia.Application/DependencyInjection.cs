@@ -73,6 +73,7 @@ public static class DependencyInjection
         services.AddScoped<SourceCommandHandlers>();
         services.AddScoped<SourceQueryHandlers>();
         services.AddScoped<DashboardQueryHandlers>();
+        services.AddScoped<RankingSettingsHandlers>();
         services.AddScoped<ImageCommandHandlers>();
         services.AddScoped<ImageQueryHandlers>();
         services.AddScoped<MergeCommandHandlers>();

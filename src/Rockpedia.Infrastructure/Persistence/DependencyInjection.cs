@@ -72,6 +72,7 @@ public static class DependencyInjection
         services.AddScoped<ICommunityStore, CommunityStore>();
         services.AddScoped<ISourceStore, SourceStore>();
         services.AddScoped<IDashboardStore, DashboardStore>();
+        services.AddScoped<IRankingThresholdTierStore, RankingThresholdTierStore>();
         services.AddScoped<IImageStore, ImageStore>();
         services.AddScoped<IMergeStore, MergeStore>();
         services.AddScoped<IAuditAccessStore, AuditAccessStore>();

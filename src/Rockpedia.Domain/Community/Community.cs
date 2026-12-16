@@ -158,19 +158,17 @@ public sealed class LocalUser
 }
 
 /// <summary>
-/// One user's rating of one Title (owner decision 2026-12-12: 0 to 10
-/// with half points, canonical by Title). Removing a rating soft-deletes
-/// it, so the history stays auditable and rating again restores the row.
+/// One user's current rating of one canonical Title. Scores are whole
+/// numbers from 1 through 5. Removal soft-deletes the row so it remains
+/// auditable; rating again restores the same user/Title row.
 /// </summary>
 public sealed class TitleRating
 {
-    public const decimal MinScore = 0m;
-    public const decimal MaxScore = 10m;
-    public const decimal ScoreStep = 0.5m;
+    public const decimal MinScore = 1m;
+    public const decimal MaxScore = 5m;
+    public const decimal ScoreStep = 1m;
 
-    private TitleRating()
-    {
-    }
+    private TitleRating() { }
 
     private TitleRating(Guid userId, Guid titleId, decimal score, DateTimeOffset createdAt)
     {
@@ -183,9 +181,7 @@ public sealed class TitleRating
     }
 
     public Guid Id { get; private set; }
-
     public Guid UserId { get; private set; }
-
     public Guid TitleId { get; private set; }
 
     /// <summary>Record merge repointing.</summary>
@@ -196,20 +192,12 @@ public sealed class TitleRating
     }
 
     public decimal Score { get; private set; }
-
     public bool IsDeleted { get; private set; }
-
     public DateTimeOffset CreatedAt { get; private set; }
-
     public DateTimeOffset UpdatedAt { get; private set; }
 
-    public static TitleRating Create(
-        Guid userId, Guid titleId, decimal score, DateTimeOffset now) =>
-        new(
-            Guard.RequiredId(userId, "User id"),
-            Guard.RequiredId(titleId, "Title id"),
-            ValidateScore(score),
-            now);
+    public static TitleRating Create(Guid userId, Guid titleId, decimal score, DateTimeOffset now) =>
+        new(Guard.RequiredId(userId, "User id"), Guard.RequiredId(titleId, "Title id"), ValidateScore(score), now);
 
     public void ChangeScore(decimal score, DateTimeOffset now)
     {
@@ -220,11 +208,7 @@ public sealed class TitleRating
 
     public void SoftDelete(DateTimeOffset now)
     {
-        if (IsDeleted)
-        {
-            throw new DomainException("The rating is already removed.");
-        }
-
+        if (IsDeleted) throw new DomainException("The rating is already removed.");
         IsDeleted = true;
         UpdatedAt = now;
     }
@@ -232,11 +216,70 @@ public sealed class TitleRating
     public static decimal ValidateScore(decimal score)
     {
         if (score < MinScore || score > MaxScore || score % ScoreStep != 0m)
-        {
-            throw new DomainException(
-                "Score must be between 0 and 10 in half-point steps (for example 7.5).");
-        }
+            throw new DomainException("Score must be a whole number between 1 and 5.");
+        return score;
+    }
+}
 
+/// <summary>
+/// One user's current rating of one canonical Song. This is independent
+/// from ratings of Titles that contain the Song.
+/// </summary>
+public sealed class SongRating
+{
+    public const decimal MinScore = 1m;
+    public const decimal MaxScore = 5m;
+    public const decimal ScoreStep = 1m;
+
+    private SongRating() { }
+
+    private SongRating(Guid userId, Guid songId, decimal score, DateTimeOffset createdAt)
+    {
+        Id = Guid.CreateVersion7();
+        UserId = userId;
+        SongId = songId;
+        Score = score;
+        CreatedAt = createdAt;
+        UpdatedAt = createdAt;
+    }
+
+    public Guid Id { get; private set; }
+    public Guid UserId { get; private set; }
+    public Guid SongId { get; private set; }
+
+    /// <summary>Record merge repointing.</summary>
+    public void RepointSong(Guid songId, DateTimeOffset now)
+    {
+        SongId = Guard.RequiredId(songId, "Song id");
+        UpdatedAt = now;
+    }
+
+    public decimal Score { get; private set; }
+    public bool IsDeleted { get; private set; }
+    public DateTimeOffset CreatedAt { get; private set; }
+    public DateTimeOffset UpdatedAt { get; private set; }
+
+    public static SongRating Create(Guid userId, Guid songId, decimal score, DateTimeOffset now) =>
+        new(Guard.RequiredId(userId, "User id"), Guard.RequiredId(songId, "Song id"), ValidateScore(score), now);
+
+    public void ChangeScore(decimal score, DateTimeOffset now)
+    {
+        Score = ValidateScore(score);
+        IsDeleted = false;
+        UpdatedAt = now;
+    }
+
+    public void SoftDelete(DateTimeOffset now)
+    {
+        if (IsDeleted) throw new DomainException("The rating is already removed.");
+        IsDeleted = true;
+        UpdatedAt = now;
+    }
+
+    public static decimal ValidateScore(decimal score)
+    {
+        if (score < MinScore || score > MaxScore || score % ScoreStep != 0m)
+            throw new DomainException("Score must be a whole number between 1 and 5.");
         return score;
     }
 }

@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-16 (PR #45 squash-merged; Person Discography and Songbook implementation recorded)
+**Last updated:** 2026-12-16 (PR #46 squash-merged; Line-up catalog semantics reconciliation prepared)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3304,3 +3304,34 @@ Songbook implementation after final review and exact-head CI validation.
 
 The repository memory is updated on the merge commit so the canonical
 project record reflects the merged implementation and exact CI evidence.
+
+
+## Line-up Discography and Songbook semantics reconciliation — 2026-12-16
+
+A consistency review after the Person Discography/Songbook merge found that
+some architecture documents still described the superseded many-to-many
+`TitleLineUp` plus per-Song `TitleLineUpSong` model. The owner-approved
+decision in PC-05 (2026-12-06), already recorded in this memory and in
+`docs/architecture/artist-membership-and-credits.md`, is authoritative:
+
+- A Title may belong to zero or one Line-up; a Line-up may have zero or many
+  Titles.
+- The Line-up must belong to the same Artist as the Title.
+- A Title with a Line-up contributes all canonical Songs linked through
+  `TitleSong` to that Line-up's Songbook; there is no per-Song Line-up
+  attribution.
+- Selecting a Line-up as a creation template does not persist the Title
+  association; an Administrator explicitly confirms it.
+- This relationship does not create Person TitleCredits or SongCredits.
+
+Updated `docs/architecture/discography-and-songbook.md` and
+`docs/architecture/domain-model.md` to align the Line-up Discography and
+Songbook paths with PC-05 and the owner-approved Q4 `TitleSong` uniqueness
+rule. No schema, EF mapping, migration, endpoint, API contract, UI or
+application code was changed. The existing
+`docs/architecture/artist-membership-and-credits.md` already records the
+authoritative PC-05 rule and was not changed.
+
+This documentation-only reconciliation is proposed in PR #47. Line-up
+Discography/Songbook implementation remains a subsequent, separately
+reviewed vertical slice; no merge is authorized by this documentation work.

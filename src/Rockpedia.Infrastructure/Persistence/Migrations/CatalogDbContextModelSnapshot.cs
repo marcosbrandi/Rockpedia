@@ -4590,8 +4590,8 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
                     b.Property<decimal>("Score")
-                        .HasColumnType("numeric(3,1)")
-                        .HasPrecision(3, 1)
+                        .HasColumnType("numeric(1,0)")
+                        .HasPrecision(1, 0)
                         .HasColumnName("score");
                     b.Property<System.Guid>("TitleId")
                         .HasColumnType("uuid")
@@ -4616,7 +4616,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_title_ratings_title_id");
                     b.ToTable("title_ratings", t =>
                         {
-                            t.HasCheckConstraint("ck_title_ratings_score", "score >= 0 AND score <= 10 AND score * 2 = floor(score * 2)");
+                            t.HasCheckConstraint("ck_title_ratings_score", "score >= 1 AND score <= 5 AND score = floor(score)");
                         });
                 });
             modelBuilder.Entity("Rockpedia.Domain.Community.CollectionItem", b =>

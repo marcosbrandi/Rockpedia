@@ -8,38 +8,58 @@ public sealed class CommunityTests
     private static readonly DateTimeOffset Now = new(2026, 12, 12, 21, 0, 0, TimeSpan.Zero);
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(0.5)]
-    [InlineData(7.5)]
-    [InlineData(10)]
-    public void Rating_AcceptsHalfPointScoresBetweenZeroAndTen(double score)
+    [InlineData(1)]
+    [InlineData(3)]
+    [InlineData(5)]
+    public void TitleRating_AcceptsWholeScoresBetweenOneAndFive(double score)
     {
-        var rating = TitleRating.Create(
-            Guid.CreateVersion7(), Guid.CreateVersion7(), (decimal)score, Now);
+        var rating = TitleRating.Create(Guid.CreateVersion7(), Guid.CreateVersion7(), (decimal)score, Now);
         Assert.Equal((decimal)score, rating.Score);
     }
 
     [Theory]
-    [InlineData(-0.5)]
-    [InlineData(10.5)]
-    [InlineData(7.3)]
-    public void Rating_RejectsScoresOutsideHalfPointScale(double score)
+    [InlineData(0)]
+    [InlineData(0.5)]
+    [InlineData(2.5)]
+    [InlineData(5.5)]
+    [InlineData(10)]
+    public void TitleRating_RejectsScoresOutsideWholeOneToFiveScale(double score)
     {
-        Assert.Throws<DomainException>(() =>
-            TitleRating.Create(
-                Guid.CreateVersion7(), Guid.CreateVersion7(), (decimal)score, Now));
+        Assert.Throws<DomainException>(() => TitleRating.Create(
+            Guid.CreateVersion7(), Guid.CreateVersion7(), (decimal)score, Now));
     }
 
     [Fact]
-    public void Rating_RemoveThenRateAgain_RestoresRow()
+    public void TitleRating_RemoveThenRateAgain_RestoresRow()
     {
-        var rating = TitleRating.Create(
-            Guid.CreateVersion7(), Guid.CreateVersion7(), 8m, Now);
+        var rating = TitleRating.Create(Guid.CreateVersion7(), Guid.CreateVersion7(), 4m, Now);
         rating.SoftDelete(Now);
         Assert.True(rating.IsDeleted);
-        rating.ChangeScore(9.5m, Now);
+        rating.ChangeScore(5m, Now);
         Assert.False(rating.IsDeleted);
-        Assert.Equal(9.5m, rating.Score);
+        Assert.Equal(5m, rating.Score);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    [InlineData(5)]
+    public void SongRating_AcceptsWholeScoresBetweenOneAndFive(double score)
+    {
+        var rating = SongRating.Create(Guid.CreateVersion7(), Guid.CreateVersion7(), (decimal)score, Now);
+        Assert.Equal((decimal)score, rating.Score);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(0.5)]
+    [InlineData(2.5)]
+    [InlineData(5.5)]
+    [InlineData(10)]
+    public void SongRating_RejectsScoresOutsideWholeOneToFiveScale(double score)
+    {
+        Assert.Throws<DomainException>(() => SongRating.Create(
+            Guid.CreateVersion7(), Guid.CreateVersion7(), (decimal)score, Now));
     }
 
     [Fact]

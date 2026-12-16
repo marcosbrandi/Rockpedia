@@ -731,7 +731,7 @@ public sealed class CatalogEndpointTests
         Assert.Equal(
             1, dashboard.GetProperty("effectiveMinVotes").GetInt32());
         Assert.Equal(
-            21, dashboard.GetProperty("ratingDistribution").GetArrayLength());
+            5, dashboard.GetProperty("ratingDistribution").GetArrayLength());
     }
 
     [Fact]

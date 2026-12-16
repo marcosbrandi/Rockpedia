@@ -3161,5 +3161,4 @@ final review. PR #39 was squash-merged into `master` on 2026-12-16.
   `b37d9e548a5e3d3f93d5fa7e9d8ead55f6870c41`.
 
 This entry is being recorded on a documentation-only branch based on the
-merge commit; it does not alter application code. PR #38 remains a separate
-documentation reconciliation PR and has not been merged by this action.
+merge commit; it does not alter application code. The stale documentation PR #38 was closed without merge during this reconciliation; its historical branch remains unchanged. PR #40 is the current documentation record for the PR #39 merge.

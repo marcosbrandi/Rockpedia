@@ -86,6 +86,7 @@ public sealed class MergeWorkspace
     public List<Track> Tracks { get; init; } = [];
     public List<TrackArtist> TrackArtists { get; init; } = [];
     public List<TitleRating> TitleRatings { get; init; } = [];
+    public List<SongRating> SongRatings { get; init; } = [];
     public List<CollectionItem> CollectionItems { get; init; } = [];
     public List<Comment> Comments { get; init; } = [];
     public List<CatalogImage> CatalogImages { get; init; } = [];

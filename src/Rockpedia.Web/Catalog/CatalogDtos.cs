@@ -68,6 +68,9 @@ public sealed record TitleTypeDto(Guid Id, string Code, string Name, bool IsActi
     bool IsCollectionEligible, bool IsRatingEligible, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
 
+public sealed record SongRatingSummaryDto(Guid SongId, decimal? AverageScore, int RatingCount, decimal? MyScore);
+public sealed record SongRatingDto(Guid Id, Guid UserId, Guid SongId, decimal Score, bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+
 public sealed record SongDto(Guid Id, string Name, string? Description,
     string Status, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,

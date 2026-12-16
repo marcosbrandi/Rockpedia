@@ -38,7 +38,7 @@ public sealed class CatalogReplicationIntegrationTests
         var lineUpQueries = new LineUpQueryHandlers(new LineUpStore(dbContext));
         var titleCommands = new TitleCommandHandlers(
             new TitleStore(dbContext), new ArtistStore(dbContext),
-            new TitleTypeStore(dbContext), unitOfWork, TimeProvider.System);
+            new TitleTypeStore(dbContext), new LineUpStore(dbContext), unitOfWork, TimeProvider.System);
         var titleQueries = new TitleQueryHandlers(new TitleStore(dbContext));
         var songCommands = new SongCommandHandlers(
             new SongStore(dbContext), unitOfWork, TimeProvider.System);
@@ -129,7 +129,7 @@ public sealed class CatalogReplicationIntegrationTests
             new ArtistStore(dbContext), unitOfWork, TimeProvider.System);
         var titleCommands = new TitleCommandHandlers(
             new TitleStore(dbContext), new ArtistStore(dbContext),
-            new TitleTypeStore(dbContext), unitOfWork, TimeProvider.System);
+            new TitleTypeStore(dbContext), new LineUpStore(dbContext), unitOfWork, TimeProvider.System);
         var titleTypeQueries = new TitleTypeQueryHandlers(new TitleTypeStore(dbContext));
 
         var artist = await artistCommands.HandleAsync(

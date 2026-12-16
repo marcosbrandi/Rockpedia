@@ -28,6 +28,34 @@ public static class CommunityEndpoints
     {
         var group = app.MapGroup("/api/community").WithTags("Community");
 
+        group.MapGet("/songs/{songId:guid}/rating-summary", async (
+            Guid songId, CommunityQueryHandlers queries, CommunityCommandHandlers commands,
+            IHostEnvironment environment, HttpContext httpContext, CancellationToken cancellationToken) =>
+            CatalogEndpointSupport.ToHttpResult(await queries.HandleAsync(
+                new GetSongRatingSummaryQuery(
+                    await ReadActorAsync(commands, environment, httpContext, cancellationToken), songId),
+                cancellationToken)));
+
+        group.MapPut("/songs/{songId:guid}/rating", async (
+            Guid songId, RateTitleRequest request, CommunityCommandHandlers commands,
+            IHostEnvironment environment, HttpContext httpContext, CancellationToken cancellationToken) =>
+            !CatalogEndpointSupport.WritesAllowed(environment)
+                ? Results.NotFound()
+                : CatalogEndpointSupport.ToHttpResult(await commands.HandleAsync(
+                    new RateSongCommand(
+                        await DevelopmentUserActorAsync(commands, httpContext, cancellationToken),
+                        songId, request.Score), cancellationToken)));
+
+        group.MapDelete("/songs/{songId:guid}/rating", async (
+            Guid songId, CommunityCommandHandlers commands, IHostEnvironment environment,
+            HttpContext httpContext, CancellationToken cancellationToken) =>
+            !CatalogEndpointSupport.WritesAllowed(environment)
+                ? Results.NotFound()
+                : CatalogEndpointSupport.ToHttpResult(await commands.HandleAsync(
+                    new RemoveSongRatingCommand(
+                        await DevelopmentUserActorAsync(commands, httpContext, cancellationToken),
+                        songId), cancellationToken)));
+
         group.MapGet("/titles/{titleId:guid}/rating-summary", async (
             Guid titleId, CommunityQueryHandlers queries,
             CommunityCommandHandlers commands, IHostEnvironment environment,

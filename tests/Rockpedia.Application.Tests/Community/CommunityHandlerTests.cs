@@ -31,7 +31,7 @@ public sealed class CommunityHandlerTests
         _commands = new CommunityCommandHandlers(
             _store, _titles, _artists, _songs, _titleTypes, _unitOfWork,
             new FixedTimeProvider(Now));
-        _queries = new CommunityQueryHandlers(_store, _titles, _titleTypes);
+        _queries = new CommunityQueryHandlers(_store, _titles, _titleTypes, _songs);
 
         _user = LocalUser.Create("https://issuer.example", "user-1", "Marcos", Now);
         _store.Users.Add(_user);
@@ -200,6 +200,7 @@ public sealed class CommunityHandlerTests
     {
         public List<LocalUser> Users { get; } = [];
         public List<TitleRating> Ratings { get; } = [];
+        public List<SongRating> SongRatings { get; } = [];
         public List<CollectionItem> Items { get; } = [];
         public List<Comment> Comments { get; } = [];
 
@@ -222,6 +223,18 @@ public sealed class CommunityHandlerTests
                 (includeDeleted || !rating.IsDeleted)));
 
         public void AddRating(TitleRating rating) => Ratings.Add(rating);
+
+        public Task<SongRating?> FindSongRatingAsync(
+            Guid userId, Guid songId, bool includeDeleted, CancellationToken cancellationToken) =>
+            Task.FromResult(SongRatings.FirstOrDefault(r =>
+                r.UserId == userId && r.SongId == songId && (includeDeleted || !r.IsDeleted)));
+
+        public void AddSongRating(SongRating rating) => SongRatings.Add(rating);
+
+        public Task<IReadOnlyList<SongRating>> ListLiveRatingsForSongAsync(
+            Guid songId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<SongRating>>(SongRatings
+                .Where(r => r.SongId == songId && !r.IsDeleted).ToList());
 
         public Task<IReadOnlyList<TitleRating>> ListLiveRatingsForTitleAsync(
             Guid titleId, CancellationToken cancellationToken) =>

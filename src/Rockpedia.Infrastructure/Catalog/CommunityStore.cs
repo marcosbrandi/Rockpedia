@@ -31,6 +31,20 @@ public sealed class CommunityStore(CatalogDbContext dbContext) : ICommunityStore
 
     public void AddRating(TitleRating rating) => dbContext.TitleRatings.Add(rating);
 
+    public Task<SongRating?> FindSongRatingAsync(
+        Guid userId, Guid songId, bool includeDeleted, CancellationToken cancellationToken) =>
+        dbContext.SongRatings.FirstOrDefaultAsync(
+            rating => rating.UserId == userId && rating.SongId == songId &&
+                      (includeDeleted || !rating.IsDeleted), cancellationToken);
+
+    public void AddSongRating(SongRating rating) => dbContext.SongRatings.Add(rating);
+
+    public async Task<IReadOnlyList<SongRating>> ListLiveRatingsForSongAsync(
+        Guid songId, CancellationToken cancellationToken) =>
+        await dbContext.SongRatings.AsNoTracking()
+            .Where(rating => rating.SongId == songId && !rating.IsDeleted)
+            .ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<TitleRating>> ListLiveRatingsForTitleAsync(
         Guid titleId, CancellationToken cancellationToken) =>
         await dbContext.TitleRatings.AsNoTracking()

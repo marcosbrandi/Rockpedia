@@ -238,4 +238,81 @@ public sealed class CatalogReplicationIntegrationTests
             auditEvent.Operation == "set_line_up" && auditEvent.AfterJson.Contains("lineUpId") && auditEvent.AfterJson.Contains("null"));
     }
 
+
+    [Fact]
+    public async Task LineUpDiscographyAndSongbook_UseExplicitAssociationAndDeduplicateSongs()
+    {
+        await using var dbContext = CreateContext();
+        await dbContext.Database.EnsureCreatedAsync();
+        var unitOfWork = new CatalogUnitOfWork(dbContext);
+        var artistStore = new ArtistStore(dbContext);
+        var lineUpStore = new LineUpStore(dbContext);
+        var artistCommands = new ArtistCommandHandlers(artistStore, unitOfWork, TimeProvider.System);
+        var lineUpCommands = new LineUpCommandHandlers(
+            lineUpStore, artistStore, unitOfWork, TimeProvider.System);
+        var titleTypeQueries = new TitleTypeQueryHandlers(new TitleTypeStore(dbContext));
+        var titleCommands = new TitleCommandHandlers(
+            new TitleStore(dbContext), artistStore, new TitleTypeStore(dbContext),
+            lineUpStore, unitOfWork, TimeProvider.System);
+        var songCommands = new SongCommandHandlers(
+            new SongStore(dbContext), unitOfWork, TimeProvider.System);
+        var titleSongCommands = new TitleSongCommandHandlers(
+            new TitleSongStore(dbContext), new TitleStore(dbContext),
+            new SongStore(dbContext), unitOfWork, TimeProvider.System);
+        var queries = new LineUpCatalogQueryHandlers(
+            lineUpStore, new LineUpCatalogReadStore(dbContext));
+
+        var artist = await artistCommands.HandleAsync(
+            new CreateArtistCommand(Admin, "Line-up Catalog Band"), CancellationToken.None);
+        await artistCommands.HandleAsync(
+            new PublishArtistCommand(Admin, artist.Value!.Id), CancellationToken.None);
+        var lineUp = await lineUpCommands.HandleAsync(
+            new CreateLineUpCommand(Admin, artist.Value.Id, "Classic",
+                new PartialDateInput("1970"), new PartialDateInput("1975")),
+            CancellationToken.None);
+        await lineUpCommands.HandleAsync(
+            new PublishLineUpCommand(Admin, lineUp.Value!.Id), CancellationToken.None);
+
+        var albumType = (await titleTypeQueries.HandleAsync(
+            new ListTitleTypesQuery(Admin), CancellationToken.None))
+            .Value!.Single(type => type.Code == "album");
+        var firstTitle = await titleCommands.HandleAsync(
+            new CreateTitleCommand(Admin, artist.Value.Id, albumType.Id, "First Album"),
+            CancellationToken.None);
+        var secondTitle = await titleCommands.HandleAsync(
+            new CreateTitleCommand(Admin, artist.Value.Id, albumType.Id, "Second Album"),
+            CancellationToken.None);
+        foreach (var titleId in new[] { firstTitle.Value!.Id, secondTitle.Value!.Id })
+        {
+            var assigned = await titleCommands.HandleAsync(
+                new SetTitleLineUpCommand(Admin, titleId, lineUp.Value.Id), CancellationToken.None);
+            Assert.True(assigned.IsSuccess);
+            await titleCommands.HandleAsync(
+                new PublishTitleCommand(Admin, titleId), CancellationToken.None);
+        }
+
+        var song = await songCommands.HandleAsync(
+            new CreateSongCommand(Admin, "Shared Song"), CancellationToken.None);
+        await songCommands.HandleAsync(
+            new PublishSongCommand(Admin, song.Value!.Id), CancellationToken.None);
+        await titleSongCommands.HandleAsync(
+            new AddTitleSongCommand(Admin, firstTitle.Value.Id, song.Value.Id, 1), CancellationToken.None);
+        await titleSongCommands.HandleAsync(
+            new AddTitleSongCommand(Admin, secondTitle.Value.Id, song.Value.Id, 1), CancellationToken.None);
+
+        var discography = await queries.HandleAsync(
+            new GetLineUpDiscographyQuery(null, lineUp.Value.Id, 1, 1), CancellationToken.None);
+        Assert.True(discography.IsSuccess);
+        Assert.Equal(2, discography.Value!.TotalCount);
+        Assert.Single(discography.Value.Items);
+
+        var songbook = await queries.HandleAsync(
+            new GetLineUpSongbookQuery(null, lineUp.Value.Id, 1, 10), CancellationToken.None);
+        Assert.True(songbook.IsSuccess);
+        Assert.Equal(1, songbook.Value!.TotalCount);
+        var item = Assert.Single(songbook.Value.Items);
+        Assert.Equal("Shared Song", item.Name);
+        Assert.Equal(2, item.AppearsOn.Count);
+    }
+
 }

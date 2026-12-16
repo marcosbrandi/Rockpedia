@@ -234,9 +234,9 @@ public sealed class CatalogReplicationIntegrationTests
             .OrderBy(auditEvent => auditEvent.Sequence)
             .ToListAsync();
         Assert.Contains(auditEvents, auditEvent =>
-            auditEvent.Operation == "set_line_up" && auditEvent.AfterJson.Contains(lineUp.Value.Id.ToString()));
+            auditEvent.Operation == "set_line_up" && (auditEvent.AfterJson ?? string.Empty).Contains(lineUp.Value.Id.ToString()));
         Assert.Contains(auditEvents, auditEvent =>
-            auditEvent.Operation == "set_line_up" && auditEvent.AfterJson.Contains("lineUpId") && auditEvent.AfterJson.Contains("null"));
+            auditEvent.Operation == "set_line_up" && (auditEvent.AfterJson ?? string.Empty).Contains("lineUpId") && (auditEvent.AfterJson ?? string.Empty).Contains("null"));
     }
 
 

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Rockpedia.Application.Artists;
+using Rockpedia.Application.LineUps;
 using Rockpedia.Application.Common;
 using Rockpedia.Application.Persons;
 using Rockpedia.Application.Releases;

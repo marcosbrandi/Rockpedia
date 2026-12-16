@@ -14,14 +14,14 @@ public sealed record TitleResult(
     string Status, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
     DateTimeOffset? FirstPublishedAt, DateTimeOffset? PublishedAt,
-    Guid? MergedIntoId = null)
+    Guid? MergedIntoId = null, Guid? LineUpId = null)
 {
     public static TitleResult From(Title title) => new(
         title.Id, title.ArtistId, title.TitleTypeId, title.Name,
         PartialDateResult.From(title.OriginalReleaseDate), title.Description,
         title.Status.ToStorageValue(), title.IsDeleted,
         title.CreatedAt, title.UpdatedAt, title.FirstPublishedAt, title.PublishedAt,
-        title.MergedIntoId);
+        title.MergedIntoId, title.LineUpId);
 }
 
 public sealed record CreateTitleCommand(
@@ -33,6 +33,7 @@ public sealed record UpdateTitleDetailsCommand(
     PartialDateInput? OriginalReleaseDate, string? Description);
 public sealed record ChangeTitleTypeCommand(
     ActorContext Actor, Guid TitleId, Guid TitleTypeId);
+public sealed record SetTitleLineUpCommand(ActorContext Actor, Guid TitleId, Guid? LineUpId);
 
 /// <summary>
 /// Publishing with an unpublished Artist requires explicit Admin
@@ -80,6 +81,7 @@ internal static class TitleSnapshot
             title.OriginalReleaseDate?.PrecisionStorageValue,
         // Q9 redaction: long text is audited by length only.
         descriptionLength = title.Description?.Length,
+        lineUpId = title.LineUpId,
         status = title.Status.ToStorageValue(),
         isDeleted = title.IsDeleted, createdAt = title.CreatedAt, updatedAt = title.UpdatedAt,
         firstPublishedAt = title.FirstPublishedAt, publishedAt = title.PublishedAt,
@@ -91,6 +93,7 @@ public sealed class TitleCommandHandlers(
     ITitleStore titleStore,
     IArtistStore artistStore,
     ITitleTypeStore titleTypeStore,
+    ILineUpStore lineUpStore,
     ICatalogUnitOfWork unitOfWork,
     TimeProvider timeProvider)
 {
@@ -173,6 +176,42 @@ public sealed class TitleCommandHandlers(
 
         return await ExecuteAsync(command.Actor, command.TitleId, "change_title_type",
             (title, now) => title.ChangeTitleType(command.TitleTypeId, now), cancellationToken);
+    }
+
+    public async Task<UseCaseResult<TitleResult>> HandleAsync(
+        SetTitleLineUpCommand command, CancellationToken cancellationToken)
+    {
+        if (!command.Actor.IsAdmin)
+        {
+            await CatalogUseCaseSupport.RecordFailureAsync(
+                unitOfWork, command.Actor, timeProvider.GetUtcNow(), nameof(Title), command.TitleId,
+                "set_line_up", "Forbidden: Admin required.", cancellationToken);
+            return UseCaseResult<TitleResult>.Forbidden("Only an Admin can change catalog records.");
+        }
+
+        var title = await titleStore.FindByIdAsync(command.TitleId, includeDeleted: true, cancellationToken);
+        if (title is null || title.IsDeleted)
+            return UseCaseResult<TitleResult>.NotFound("Title not found.");
+
+        LineUp? lineUp = null;
+        if (command.LineUpId is not null)
+        {
+            lineUp = await lineUpStore.FindByIdAsync(command.LineUpId.Value, includeDeleted: false, cancellationToken);
+            if (lineUp is null)
+                return UseCaseResult<TitleResult>.NotFound("Line-up not found.");
+            if (lineUp.ArtistId != title.ArtistId)
+                return UseCaseResult<TitleResult>.ValidationFailed("The Line-up must belong to the same Artist as the Title.");
+        }
+
+        var beforeJson = TitleSnapshot.Serialize(title);
+        var now = timeProvider.GetUtcNow();
+        if (lineUp is null) title.ClearLineUp(now);
+        else title.AssignLineUp(lineUp.Id, lineUp.ArtistId, now);
+
+        return await CatalogUseCaseSupport.CommitAsync(
+            unitOfWork, command.Actor, timeProvider.GetUtcNow(), nameof(Title), title.Id,
+            "set_line_up", beforeJson, TitleSnapshot.Serialize(title),
+            () => TitleResult.From(title), cancellationToken);
     }
 
     public async Task<UseCaseResult<TitleResult>> HandleAsync(

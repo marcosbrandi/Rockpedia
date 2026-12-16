@@ -44,10 +44,6 @@ internal sealed class LineUpConfiguration : IEntityTypeConfiguration<LineUp>
             .OnDelete(DeleteBehavior.Restrict);
 
         // Q8: differentiator uniqueness among live, differentiated line-ups.
-        // Composite principal key lets Titles enforce same-Artist ownership in the database.
-        builder.HasAlternateKey(lineUp => new { lineUp.Id, lineUp.ArtistId })
-            .HasName("ak_line_ups_id_artist_id");
-
         builder.HasIndex(lineUp => new { lineUp.ArtistId, lineUp.Name, lineUp.Differentiator })
             .IsUnique()
             .HasFilter("differentiator IS NOT NULL AND NOT is_deleted")

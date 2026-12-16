@@ -9,7 +9,7 @@ public sealed record CreateTitleRequest(
 public sealed record RenameTitleRequest(string Name);
 public sealed record UpdateTitleDetailsRequest(
     PartialDateRequest? OriginalReleaseDate = null, string? Description = null);
-public sealed record ChangeTitleTypeRequest(Guid TitleTypeId);
+public sealed record ChangeTitleTypeRequest(Guid TitleTypeId);\npublic sealed record SetTitleLineUpRequest(Guid? LineUpId);
 public sealed record AddTitleSongRequest(Guid TitleId, Guid SongId, int DefaultPosition);
 public sealed record ChangeTitleSongPositionRequest(int DefaultPosition);
 
@@ -98,6 +98,17 @@ public static class CatalogTitleEndpoints
                     new ChangeTitleTypeCommand(
                         CatalogEndpointSupport.DevelopmentAdmin(httpContext),
                         titleId, request.TitleTypeId),
+                    cancellationToken)));
+
+        group.MapPut("/{titleId:guid}/line-up", async (
+            Guid titleId, SetTitleLineUpRequest request, TitleCommandHandlers handlers,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+            !CatalogEndpointSupport.WritesAllowed(environment)
+                ? Results.NotFound()
+                : CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
+                    new SetTitleLineUpCommand(
+                        CatalogEndpointSupport.DevelopmentAdmin(httpContext), titleId, request.LineUpId),
                     cancellationToken)));
 
         group.MapPost("/{titleId:guid}/publish", async (

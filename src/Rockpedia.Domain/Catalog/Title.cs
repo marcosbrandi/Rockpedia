@@ -25,23 +25,6 @@ public sealed class Title : CatalogEntity
 
     public Guid TitleTypeId { get; private set; }
 
-    /// <summary>Optional explicit formation association (PC-05); never inferred from template selection.</summary>
-    public Guid? LineUpId { get; private set; }
-
-    public void AssignLineUp(Guid lineUpId, Guid lineUpArtistId, DateTimeOffset now)
-    {
-        if (ArtistId != Guard.RequiredId(lineUpArtistId, "Line-up artist id"))
-            throw new DomainException("The Line-up must belong to the same Artist as the Title.");
-        LineUpId = Guard.RequiredId(lineUpId, "Line-up id");
-        Touch(now);
-    }
-
-    public void ClearLineUp(DateTimeOffset now)
-    {
-        LineUpId = null;
-        Touch(now);
-    }
-
     public string Name { get; private set; } = string.Empty;
 
     /// <summary>

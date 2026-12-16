@@ -3475,16 +3475,21 @@ The owner explicitly authorized the squash merge of the Global Catalog Search im
 Continue preserving historical branches unless explicitly authorized otherwise. Keep this repository memory synchronized with every material project change.
 
 
-## Dashboard multi-genre filters — PR #56 (2026-12-16)
+## Dashboard multi-genre filters — PR #56 merged (2026-12-16)
 
-PR #56 adds the approved multi-genre filter controls to the dashboard. The implementation is on branch `feature/dashboard-multi-genre-filters-2026-12-16` and remains open/unmerged pending explicit owner authorization.
+The owner explicitly authorized the squash merge of the dashboard multi-genre filters after exact-final-head CI passed.
 
-- Replaces the single genre selector with a MudBlazor multi-select and supports clearing/select-all.
-- OR matching is the default; an explicit AND option matches all selected genres.
-- Includes an option to include subgenres; selected genre IDs and matching options are preserved in query parameters and dashboard refresh requests.
-- Title and Artist ranking filters continue to use TitleGenre; Song ranking filters use direct SongGenre tags.
-- Exact implementation head `c2f1d467fa4b5d593a53f9c17bbacbfeca46d6a6` passed workflow run `49918524956` (workflow #517): `dotnet-build`, `dotnet-test` and `docker-build` all completed successfully (3/3).
-- No schema change, migration, JavaScript or Auth-Gateway change was introduced.
-- A real runtime screenshot has not yet been captured; CI success does not substitute for visual runtime validation.
-- PR #56 is open and remains unmerged. Do not merge without explicit owner authorization for this PR.
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/56
+- Branch: `feature/dashboard-multi-genre-filters-2026-12-16`.
+- Final validated PR head: `96aa8fd480acade54be1d207cd675b136fa479f2`.
+- Exact-head workflow #518 (run ID `49919648178`) completed successfully: `dotnet-build`, `dotnet-test` and `docker-build` all passed (3/3).
+- Squash merge commit on `master`: `3b041c75c4caad1aeb303157c4c30ce1ec241d8d`.
+- GitHub confirms PR #56 is closed and merged on 2026-12-16.
+- Replaces the single-genre dashboard filter with a MudBlazor multi-select; OR is the default matching mode, with explicit AND and include-subgenres options. Selected genre IDs and matching options persist in query parameters and dashboard refresh requests.
+- Title and Artist ranking filters use TitleGenre; Song ranking filters use direct SongGenre tags.
+- No schema changes, migrations, JavaScript or Auth-Gateway changes were introduced.
+- A real runtime screenshot was not captured; CI success does not substitute for visual runtime validation.
+- The post-merge workflow lookup for merge commit `3b041c7` returned no push-triggered workflow run. Exact-final-head PR CI above is the validation evidence; no separate post-merge CI pass is claimed.
+- Historical feature branch is retained.
 
+Continue preserving historical branches unless explicitly authorized otherwise. Keep this repository memory synchronized with every material project change.

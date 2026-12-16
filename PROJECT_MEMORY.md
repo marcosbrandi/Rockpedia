@@ -3237,3 +3237,44 @@ PR #43 (docs: record PR #42 merge in repository memory) was explicitly approved 
 - PR #43 changed only PROJECT_MEMORY.md; no application code changed.
 
 This documentation reconciliation is proposed in PR #44, based on the PR #43 merge commit. Implementation remains subject to a separate review and authorization process.
+
+
+## Person Discography and Songbook implementation — 2026-12-16
+
+Following the approved documentation reconciliation (PR #44, squash merge
+`431b3fdb31c2869fb433ccbbbcf1e24f9e898d42`), the first implementation slice
+is prepared on branch `feat/person-discography-songbook-2026-12-16`.
+
+Scope implemented in this proposal:
+- Read-only Application queries and persistence port for Person Discography
+  and Person Songbook; no persisted view entities.
+- Person Discography selects distinct Titles from the union of explicit
+  `TitleCredit` and explicit `SongCredit → TitleSong → Title` relationships.
+- Person Songbook selects distinct Songs only from explicit `SongCredit`
+  rows, retains all explicit Roles, and includes associated Title/Artist
+  appearances as context. TitleCredit is never propagated.
+- Server-side pagination (default 20, maximum 100), deterministic ordering,
+  and public/admin visibility consistent with Artist catalog views.
+- API GET endpoints under `/api/catalog/persons/{personId}/discography`
+  and `/songbook`.
+- Person detail UI has independent Discography and Songbook tabs with
+  independent pagination; the existing Info content remains available.
+- Infrastructure tests cover union/deduplication, explicit SongCredit-only
+  Songbook membership, multiple Roles/Title appearances, visibility and
+  paging validation.
+
+No migration, schema change, write endpoint, new persisted domain entity or
+JavaScript is intended. PR review and CI are pending; no merge has been
+authorized. The next repository-memory update must record the final PR,
+validated head SHA, CI results and merge commit after explicit approval.
+
+### Review refinement — 2026-12-16
+- During PR #45 review, Person Discography's SongCredit path was tightened to join the canonical Song and exclude soft-deleted/merged Songs; public results also require the credited Song to be Published. This prevents historical credits on merged/deleted or unpublished Songs from incorrectly adding a Title to a public Person Discography.
+- Added regression coverage for a merged Song association.
+- Removed the unrelated CommentsSection addition from PersonDetail; the PR remains scoped to the approved Discography/Songbook read views.
+- These refinements are committed on the PR branch; CI must be re-run against the latest head before requesting merge authorization.
+
+### PR #45 CI correction — 2026-12-16
+- Workflow #468 (run 49694709936) validated head 404411c7e191581ae48805f24e4c023b2e21bdaa: dotnet-build and docker-build passed, while dotnet-test failed to compile the new regression test because the merged Song fixture variables were referenced but not declared.
+- Corrected the fixture by creating a merged Song, its published Title appearance, and adding both to the test context. Also replaced a filtered Assert.Single pattern with the predicate overload.
+- New head after correction: 0ac85131520d553c5e405b37b118735b076c09bf. Await a fresh complete CI run before considering PR #45 ready for review/merge authorization.

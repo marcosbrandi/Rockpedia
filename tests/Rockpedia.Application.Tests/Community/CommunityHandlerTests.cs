@@ -53,15 +53,15 @@ public sealed class CommunityHandlerTests
     public async Task Rate_ThenSummary_ShowsAverageCountAndMyScore()
     {
         var rated = await _commands.HandleAsync(
-            new RateTitleCommand(_userActor, _title.Id, 9.5m), CancellationToken.None);
+            new RateTitleCommand(_userActor, _title.Id, 5m), CancellationToken.None);
         Assert.True(rated.IsSuccess);
 
         var summary = await _queries.HandleAsync(
             new GetTitleRatingSummaryQuery(_userActor, _title.Id), CancellationToken.None);
         Assert.True(summary.IsSuccess);
-        Assert.Equal(9.5m, summary.Value!.AverageScore);
+        Assert.Equal(5m, summary.Value!.AverageScore);
         Assert.Equal(1, summary.Value.RatingCount);
-        Assert.Equal(9.5m, summary.Value.MyScore);
+        Assert.Equal(5m, summary.Value.MyScore);
         Assert.True(summary.Value.IsRatingEligible);
         Assert.Contains(_unitOfWork.Committed, entry => entry.Operation == "create");
     }
@@ -87,8 +87,41 @@ public sealed class CommunityHandlerTests
         _titles.Titles.Add(title);
 
         var result = await _commands.HandleAsync(
-            new RateTitleCommand(_userActor, title.Id, 8m), CancellationToken.None);
+            new RateTitleCommand(_userActor, title.Id, 4m), CancellationToken.None);
         Assert.Equal(UseCaseStatus.ValidationFailed, result.Status);
+    }
+
+    [Fact]
+    public async Task RateSong_ThenSummary_UsesIndependentSongRating()
+    {
+        var song = Song.Create("War Pigs", Now);
+        song.Publish(Now);
+        _songs.Songs.Add(song);
+
+        var rated = await _commands.HandleAsync(
+            new RateSongCommand(_userActor, song.Id, 4m), CancellationToken.None);
+        Assert.True(rated.IsSuccess);
+
+        var summary = await _queries.HandleAsync(
+            new GetSongRatingSummaryQuery(_userActor, song.Id), CancellationToken.None);
+        Assert.True(summary.IsSuccess);
+        Assert.Equal(4m, summary.Value!.AverageScore);
+        Assert.Equal(1, summary.Value.RatingCount);
+        Assert.Equal(4m, summary.Value.MyScore);
+        Assert.Contains(_unitOfWork.Committed, entry => entry.EntityType == nameof(SongRating));
+    }
+
+    [Fact]
+    public async Task RateSong_AsVisitor_IsForbidden()
+    {
+        var song = Song.Create("War Pigs", Now);
+        song.Publish(Now);
+        _songs.Songs.Add(song);
+
+        var result = await _commands.HandleAsync(
+            new RateSongCommand(ActorContext.Visitor(Guid.CreateVersion7()), song.Id, 5m),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.Forbidden, result.Status);
     }
 
     [Fact]

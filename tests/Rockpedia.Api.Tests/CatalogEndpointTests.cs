@@ -481,14 +481,14 @@ public sealed class CatalogEndpointTests
         await client.PostAsync($"/api/catalog/titles/{titleId}/publish", content: null);
 
         var ratingResponse = await client.PutAsJsonAsync(
-            $"/api/community/titles/{titleId}/rating", new { score = 9.5m });
+            $"/api/community/titles/{titleId}/rating", new { score = 5m });
         Assert.Equal(HttpStatusCode.OK, ratingResponse.StatusCode);
 
         var summary = await client.GetFromJsonAsync<JsonElement>(
             $"/api/community/titles/{titleId}/rating-summary");
-        Assert.Equal(9.5m, summary.GetProperty("averageScore").GetDecimal());
+        Assert.Equal(5m, summary.GetProperty("averageScore").GetDecimal());
         Assert.Equal(1, summary.GetProperty("ratingCount").GetInt32());
-        Assert.Equal(9.5m, summary.GetProperty("myScore").GetDecimal());
+        Assert.Equal(5m, summary.GetProperty("myScore").GetDecimal());
 
         var ranking = await client.GetFromJsonAsync<JsonElement>(
             "/api/community/ranking?minVotes=1");
@@ -533,7 +533,7 @@ public sealed class CatalogEndpointTests
 
         var ratingResponse = await client.PutAsJsonAsync(
             $"/api/community/titles/{Guid.CreateVersion7()}/rating",
-            new { score = 8m });
+            new { score = 4m });
         Assert.Equal(HttpStatusCode.NotFound, ratingResponse.StatusCode);
 
         var collectionResponse = await client.GetAsync("/api/community/collection");

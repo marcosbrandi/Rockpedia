@@ -3335,3 +3335,37 @@ authoritative PC-05 rule and was not changed.
 This documentation-only reconciliation is proposed in PR #47. Line-up
 Discography/Songbook implementation remains a subsequent, separately
 reviewed vertical slice; no merge is authorized by this documentation work.
+
+## Line-up Discography and Songbook implementation — 2026-12-16
+
+PR #48 implements the owner-approved PC-05 Line-up catalog slice on branch
+`feat/lineup-discography-songbook-2026-12-16` (PR remains open as draft; no
+merge authorization has been given).
+
+- Added nullable `Title.LineUpId`; Line-up and Title ownership by the same
+  Artist is enforced in the command handler and by a composite EF/database
+  foreign key `(LineUpId, ArtistId)` to Line-up `(Id, ArtistId)`, with
+  migration `20261216090000_AddTitleLineUpAssociation`.
+- Added Admin-only explicit set/clear command and PUT endpoint. Failed and
+  successful assignment attempts are audited. No template auto-assignment.
+- Added paginated read-only Line-up Discography and Songbook queries and GET
+  endpoints. Discography lists Titles explicitly associated with the Line-up.
+  Songbook traverses TitleSong, deduplicates canonical Songs and retains the
+  associated Title appearances.
+- Public reads require Published Line-up/Title/Song and exclude deleted or
+  merged Titles/Songs; Admin read context can include unpublished catalog
+  records.
+- Added Line-up detail page with independent Discography/Songbook tabs and
+  pagination, explicit association selector in the Admin Title editor,
+  Line-up links from Artist and Title details, and matching Web DTOs.
+- Regression tests cover same-Artist validation, assignment/clear, audit
+  records, Discography pagination, Songbook deduplication and appearances.
+- No JavaScript was introduced. No per-Song Line-up attribution, Person
+  credits, automatic template association, or unrelated write endpoints were
+  added.
+- CI for head `57099e52345ce6cba508099428de68ea9ac4ccfc` passed on workflow
+  run `49812437679`: `dotnet-build`, `dotnet-test`, and `docker-build`
+  all succeeded.
+- PR #48 is still open/draft and unmerged. Historical branch is retained.
+  Review the complete diff and obtain separate explicit authorization before
+  merging.

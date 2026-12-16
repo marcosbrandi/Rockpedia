@@ -42,7 +42,7 @@ public sealed class GenreIntegrationTests
             new ArtistStore(dbContext), unitOfWork, TimeProvider.System);
         var titleCommands = new TitleCommandHandlers(
             new TitleStore(dbContext), new ArtistStore(dbContext),
-            new TitleTypeStore(dbContext), unitOfWork, TimeProvider.System);
+            new TitleTypeStore(dbContext), new LineUpStore(dbContext), unitOfWork, TimeProvider.System);
         var titleQueries = new TitleQueryHandlers(
             new TitleStore(dbContext), new GenreStore(dbContext));
         var songCommands = new SongCommandHandlers(

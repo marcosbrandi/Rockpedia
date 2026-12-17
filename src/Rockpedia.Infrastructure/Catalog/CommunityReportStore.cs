@@ -115,7 +115,6 @@ public sealed class CommunityReportStore(CatalogDbContext dbContext) : ICommunit
             .Where(x => x.ReporterUserId == reporterUserId)
             .OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
             .ToListAsync(cancellationToken);
-}
 
     public Task<CommentReport?> FindCommentReportForReviewAsync(
         Guid reportId, CancellationToken cancellationToken) =>
@@ -180,3 +179,4 @@ public sealed class CommunityReportStore(CatalogDbContext dbContext) : ICommunit
 
     public void AddCatalogReviewAction(CatalogInformationReportReviewAction action) =>
         dbContext.CatalogInformationReportReviewActions.Add(action);
+}

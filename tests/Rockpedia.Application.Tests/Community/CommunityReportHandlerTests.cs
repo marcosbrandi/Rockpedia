@@ -64,6 +64,36 @@ public sealed class CommunityReportHandlerTests
     }
 
     [Fact]
+    public async Task SubmitCommentReport_RejectsUnknownReason()
+    {
+        var comment = Comment.Create(
+            _userId, CommentTargetType.Title, Guid.CreateVersion7(), "A comment.", Now);
+        _store.Comments.Add(comment);
+
+        var result = await _commands.HandleAsync(
+            new SubmitCommentReportCommand(
+                _actor, comment.Id, (CommentReportReason)999, null),
+            CancellationToken.None);
+
+        Assert.Equal(UseCaseStatus.ValidationFailed, result.Status);
+        Assert.Empty(_store.CommentReports);
+    }
+
+    [Fact]
+    public async Task SubmitCatalogReport_UnpublishedTarget_IsNotFound()
+    {
+        _store.CatalogTargetExists = false;
+        var result = await _commands.HandleAsync(
+            new SubmitCatalogInformationReportCommand(
+                _actor, CatalogReportTargetType.Artist, Guid.CreateVersion7(),
+                CatalogInformationReportReason.Other, null, "Incorrect.", null, null),
+            CancellationToken.None);
+
+        Assert.Equal(UseCaseStatus.NotFound, result.Status);
+        Assert.Empty(_store.CatalogReports);
+    }
+
+    [Fact]
     public async Task SubmitCommentReport_HiddenOrRemovedComment_IsNotFound()
     {
         var comment = Comment.Create(

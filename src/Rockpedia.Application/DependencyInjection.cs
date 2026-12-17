@@ -70,6 +70,8 @@ public static class DependencyInjection
         services.AddScoped<ReleaseQueryHandlers>();
         services.AddScoped<CommunityCommandHandlers>();
         services.AddScoped<CommunityQueryHandlers>();
+        services.AddScoped<CommunityReportCommandHandlers>();
+        services.AddScoped<CommunityReportQueryHandlers>();
         services.AddScoped<SourceCommandHandlers>();
         services.AddScoped<SourceQueryHandlers>();
         services.AddScoped<DashboardQueryHandlers>();

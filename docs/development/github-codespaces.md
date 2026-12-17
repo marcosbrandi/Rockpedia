@@ -12,11 +12,12 @@ Create the Codespace from the RockPedia repository. The Codespace is anchored to
 
 - `/workspaces/RockPedia` — primary repository and this devcontainer.
 - `/workspaces/Auth-Gateway` — central identity and OIDC service.
-- `/workspaces/MusicHub` — independent provider discovery/integration service.
+- `/workspaces/MusicHub` — independent provider discovery/integration service used by RockPedia's direct catalog/provider discovery path.
+- `/workspaces/AI-Gateway` — independent AI capability service consumed by RockPedia's specialized catalog agents.
 
-These remain independent Git repositories, with their own branches, commits, pull requests, project instructions, SDK pinning, Docker/Aspire topology and lifecycle. Do not combine them into a monorepo, share application databases, or infer runtime integration merely because they are open in one VS Code workspace. AI-Gateway remains a separate project scope and is intentionally not included in this initial shared workspace permission set.
+These remain independent Git repositories, with their own branches, commits, pull requests, project instructions, SDK pinning, Docker/Aspire topology and lifecycle. Do not combine them into a monorepo or share application databases. Their presence in one workspace does not itself implement or validate runtime integration. RockPedia consumes AI-Gateway as an integral service dependency for its AI-agent capabilities; AI-Gateway remains independently developed and versioned. MusicHub remains the direct provider discovery/integration path, not the host for RockPedia's AI agents.
 
-The devcontainer requests only the additional GitHub permissions needed to clone, push code and open pull requests in Auth-Gateway and MusicHub: `contents: write` and `pull_requests: write`. GitHub prompts the owner to review and authorize these permissions when creating a **new** Codespace. They do not silently grant access: authorize only the listed repositories. Do not use broad `write-all` permissions or store a personal access token in the repository.
+The devcontainer requests only the additional GitHub permissions needed to clone, push code and open pull requests in Auth-Gateway, MusicHub and AI-Gateway: `contents: write` and `pull_requests: write`. GitHub prompts the owner to review and authorize these permissions when creating a **new** Codespace. They do not silently grant access: authorize only the listed repositories. Do not use broad `write-all` permissions or store a personal access token in the repository.
 
 **Important:** GitHub applies changed repository permissions only to Codespaces created after the updated configuration is committed. Rebuilding an existing Codespace does not add these permissions. If a Codespace already exists, create a new one from the updated branch after this PR is merged. No Codespace needs to be created now.
 
@@ -36,11 +37,12 @@ From the RockPedia repository root in the integrated terminal:
 ```bash
 git clone https://github.com/marcosbrandi/Auth-Gateway.git ../Auth-Gateway
 git clone https://github.com/marcosbrandi/MusicHub.git ../MusicHub
+git clone https://github.com/marcosbrandi/AI-Gateway.git ../AI-Gateway
 ```
 
 GitHub's Codespaces credential integration should use the authorized Codespaces token. Do not paste tokens into terminal commands, Git remotes, files or shell history.
 
-Then use **File → Add Folder to Workspace...** to add `../Auth-Gateway` and `../MusicHub`. Save a personal multi-root workspace file outside the repository or keep it unsaved; do not commit a user-specific workspace file into RockPedia. Each folder retains its own Git source-control context. Before making changes, verify the active repository and branch in the Source Control view or with `git -C <folder> status --short --branch`.
+Then use **File → Add Folder to Workspace...** to add `../Auth-Gateway`, `../MusicHub` and `../AI-Gateway`. Save a personal multi-root workspace file outside the repository or keep it unsaved; do not commit a user-specific workspace file into RockPedia. Each folder retains its own Git source-control context. Before making changes, verify the active repository and branch in the Source Control view or with `git -C <folder> status --short --branch`.
 
 Both Auth-Gateway and MusicHub currently pin .NET 11. The workspace installs .NET 11 as the shared SDK baseline. Always inspect each repository's `global.json` and its own development guide before building; never assume that opening several repositories makes their services or databases one application.
 
@@ -74,8 +76,8 @@ Press `Ctrl+C` in the terminal running Aspire or the relevant application. Stop 
 - Forwarded ports remain **Private**. Never expose the Aspire dashboard or development applications publicly.
 - Do not commit secrets, tokens, private keys, password-bearing connection strings or personal data.
 - Do not use production credentials or production data.
-- The current RockPedia AppHost deliberately forces the API into Development mode because Auth-Gateway runtime integration is not complete. A shared workspace is not evidence that this integration has been implemented or validated.
-- Repository permissions are scoped to Auth-Gateway and MusicHub only, and to code push/pull-request operations. Do not broaden them without a specific approved need.
+- The current RockPedia AppHost deliberately forces the API into Development mode because protected identity integration is not complete. The RockPedia ↔ AI-Gateway runtime contract/orchestration is also a separate integration gate; opening both repositories in one workspace does not implement or validate it.
+- Repository permissions are scoped to Auth-Gateway, MusicHub and AI-Gateway, and to code push/pull-request operations. Do not broaden them without a specific approved need.
 
 ## Runtime validation still required
 

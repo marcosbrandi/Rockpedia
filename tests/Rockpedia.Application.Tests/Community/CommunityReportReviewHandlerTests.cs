@@ -1,0 +1,247 @@
+using Rockpedia.Application.Common;
+using Rockpedia.Application.Community;
+using Rockpedia.Domain.Auditing;
+using Rockpedia.Domain.Community;
+
+namespace Rockpedia.Application.Tests.Community;
+
+public sealed class CommunityReportReviewHandlerTests
+{
+    private static readonly DateTimeOffset Now =
+        new(2026, 12, 17, 16, 0, 0, TimeSpan.Zero);
+
+    private readonly ReviewStore _store = new();
+    private readonly ReviewUnitOfWork _unitOfWork = new();
+    private readonly CommunityReportReviewHandlers _handlers =
+        null!;
+
+    private readonly ActorContext _admin =
+        ActorContext.Admin("admin:42", Guid.CreateVersion7());
+
+    public CommunityReportReviewHandlerTests()
+    {
+        _handlers = new CommunityReportReviewHandlers(
+            _store, _unitOfWork, new FixedTimeProvider(Now));
+    }
+
+    [Fact]
+    public async Task Queue_RequiresAdminAndReturnsOldestFirstBoundedReports()
+    {
+        var userId = Guid.CreateVersion7();
+        var newer = CommentReport.Create(userId, Guid.CreateVersion7(),
+            CommentReportReason.Other, null, Now);
+        var older = CommentReport.Create(userId, Guid.CreateVersion7(),
+            CommentReportReason.Other, null, Now.AddMinutes(-1));
+        _store.CommentReports.AddRange([newer, older]);
+
+        var denied = await _handlers.HandleAsync(
+            new ListAdminCommunityReportsQuery(
+                ActorContext.User(userId, "user", Guid.CreateVersion7()),
+                null, null, null, false),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.Forbidden, denied.Status);
+
+        var result = await _handlers.HandleAsync(
+            new ListAdminCommunityReportsQuery(_admin, null, null, null, false, 1),
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Single(result.Value!.CommentReports);
+        Assert.Equal(older.Id, result.Value.CommentReports[0].Id);
+    }
+
+    [Fact]
+    public async Task ActionTaken_CreatesModerationAndReviewHistoryAndRedactsAuditText()
+    {
+        var reporterId = Guid.CreateVersion7();
+        var comment = Comment.Create(reporterId, CommentTargetType.Title,
+            Guid.CreateVersion7(), "private comment body", Now);
+        var report = CommentReport.Create(reporterId, comment.Id,
+            CommentReportReason.HarassmentOrAbuse, "private report explanation", Now);
+        _store.Comments.Add(comment);
+        _store.CommentReports.Add(report);
+
+        var result = await _handlers.HandleAsync(
+            new ReviewCommentReportCommand(
+                _admin, report.Id, CommentReportStatus.ActionTaken, null,
+                CommentModerationActionType.Hide,
+                CommentModerationReason.HarassmentOrAbuse,
+                "targeted abuse", "Comment hidden after review.", "private admin note"),
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("action_taken", result.Value!.Status);
+        Assert.Equal(CommentModerationState.Hidden, comment.ModerationState);
+        Assert.Single(_store.ModerationActions);
+        Assert.Single(_store.CommentHistory);
+        Assert.Equal(_store.ModerationActions[0].Id, report.ModerationActionId);
+        Assert.Equal("private admin note", _store.CommentHistory[0].InternalNote);
+        Assert.Equal("Comment hidden after review.", _store.CommentHistory[0].ResolutionSummary);
+        Assert.Single(_unitOfWork.Committed);
+        Assert.DoesNotContain("private comment body", _unitOfWork.Committed[0].BeforeJson);
+        Assert.DoesNotContain("private report explanation", _unitOfWork.Committed[0].AfterJson);
+        Assert.DoesNotContain("private admin note", _unitOfWork.Committed[0].AfterJson);
+    }
+
+    [Fact]
+    public async Task ActionTaken_RequiresActionAndReason()
+    {
+        var reporterId = Guid.CreateVersion7();
+        var comment = Comment.Create(reporterId, CommentTargetType.Title,
+            Guid.CreateVersion7(), "body", Now);
+        var report = CommentReport.Create(reporterId, comment.Id,
+            CommentReportReason.Other, null, Now);
+        _store.Comments.Add(comment);
+        _store.CommentReports.Add(report);
+
+        var result = await _handlers.HandleAsync(
+            new ReviewCommentReportCommand(
+                _admin, report.Id, CommentReportStatus.ActionTaken, null,
+                null, null, null, "Resolved.", null),
+            CancellationToken.None);
+
+        Assert.Equal(UseCaseStatus.ValidationFailed, result.Status);
+        Assert.Empty(_store.ModerationActions);
+        Assert.Empty(_store.CommentHistory);
+        Assert.Equal(CommentReportStatus.Submitted, report.Status);
+    }
+
+    [Fact]
+    public async Task DuplicateCommentReport_MustReferenceSameComment()
+    {
+        var reporterId = Guid.CreateVersion7();
+        var commentId = Guid.CreateVersion7();
+        var report = CommentReport.Create(reporterId, commentId,
+            CommentReportReason.Other, null, Now);
+        var unrelated = CommentReport.Create(reporterId, Guid.CreateVersion7(),
+            CommentReportReason.Other, null, Now);
+        _store.CommentReports.AddRange([report, unrelated]);
+
+        var result = await _handlers.HandleAsync(
+            new ReviewCommentReportCommand(
+                _admin, report.Id, CommentReportStatus.Duplicate, unrelated.Id,
+                null, null, null, null, null),
+            CancellationToken.None);
+
+        Assert.Equal(UseCaseStatus.ValidationFailed, result.Status);
+        Assert.Equal(CommentReportStatus.Submitted, report.Status);
+        Assert.Empty(_store.CommentHistory);
+    }
+
+    [Fact]
+    public async Task CatalogReview_AcceptsForCorrectionButDoesNotPretendCatalogWasEdited()
+    {
+        var reporterId = Guid.CreateVersion7();
+        var report = CatalogInformationReport.Create(
+            reporterId, CatalogReportTargetType.Title, Guid.CreateVersion7(),
+            CatalogInformationReportReason.IncorrectInformation, "releaseDate",
+            "Release date is wrong.", "1984-01-01", null, Now);
+        _store.CatalogReports.Add(report);
+
+        var result = await _handlers.HandleAsync(
+            new ReviewCatalogInformationReportCommand(
+                _admin, report.Id, CatalogInformationReportStatus.AcceptedForCorrection,
+                null, "Evidence confirms a correction is needed.", "Internal verification."),
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("accepted_for_correction", result.Value!.Status);
+        Assert.Null(report.CatalogEditAuditEventId);
+        Assert.Single(_store.CatalogHistory);
+        Assert.Equal("Internal verification.", _store.CatalogHistory[0].InternalNote);
+        Assert.Single(_unitOfWork.Committed);
+
+        var corrected = await _handlers.HandleAsync(
+            new ReviewCatalogInformationReportCommand(
+                _admin, report.Id, CatalogInformationReportStatus.Corrected,
+                null, "Corrected.", null),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, corrected.Status);
+    }
+
+    [Fact]
+    public async Task CatalogDuplicate_MustReferenceSameTypedTarget()
+    {
+        var reporterId = Guid.CreateVersion7();
+        var targetId = Guid.CreateVersion7();
+        var report = CatalogInformationReport.Create(
+            reporterId, CatalogReportTargetType.Title, targetId,
+            CatalogInformationReportReason.Other, null, "Issue A", null, null, Now);
+        var unrelated = CatalogInformationReport.Create(
+            reporterId, CatalogReportTargetType.Song, targetId,
+            CatalogInformationReportReason.Other, null, "Issue B", null, null, Now);
+        _store.CatalogReports.AddRange([report, unrelated]);
+
+        var result = await _handlers.HandleAsync(
+            new ReviewCatalogInformationReportCommand(
+                _admin, report.Id, CatalogInformationReportStatus.Duplicate,
+                unrelated.Id, null, null),
+            CancellationToken.None);
+
+        Assert.Equal(UseCaseStatus.ValidationFailed, result.Status);
+        Assert.Equal(CatalogInformationReportStatus.Submitted, report.Status);
+        Assert.Empty(_store.CatalogHistory);
+    }
+
+    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
+    private sealed class ReviewStore : ICommunityReportReviewStore
+    {
+        public List<CommentReport> CommentReports { get; } = [];
+        public List<CatalogInformationReport> CatalogReports { get; } = [];
+        public List<Comment> Comments { get; } = [];
+        public List<CommentModerationAction> ModerationActions { get; } = [];
+        public List<CommentReportReviewAction> CommentHistory { get; } = [];
+        public List<CatalogInformationReportReviewAction> CatalogHistory { get; } = [];
+
+        public Task<CommentReport?> FindCommentReportForReviewAsync(
+            Guid reportId, CancellationToken cancellationToken) =>
+            Task.FromResult(CommentReports.FirstOrDefault(x => x.Id == reportId));
+
+        public Task<CatalogInformationReport?> FindCatalogReportForReviewAsync(
+            Guid reportId, CancellationToken cancellationToken) =>
+            Task.FromResult(CatalogReports.FirstOrDefault(x => x.Id == reportId));
+
+        public Task<Comment?> FindCommentForModerationAsync(
+            Guid commentId, CancellationToken cancellationToken) =>
+            Task.FromResult(Comments.FirstOrDefault(x => x.Id == commentId));
+
+        public Task<IReadOnlyList<CommentReport>> ListCommentReportsForReviewAsync(
+            CommentReportStatus? status, bool reconsiderationOnly, int limit,
+            CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<CommentReport>>(CommentReports
+                .Where(x => status is null || x.Status == status)
+                .Where(x => !reconsiderationOnly || x.ReconsiderationRequestedAt is not null)
+                .OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).Take(limit).ToArray());
+
+        public Task<IReadOnlyList<CatalogInformationReport>> ListCatalogReportsForReviewAsync(
+            CatalogInformationReportStatus? status, CatalogReportTargetType? targetType,
+            bool reconsiderationOnly, int limit, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<CatalogInformationReport>>(CatalogReports
+                .Where(x => status is null || x.Status == status)
+                .Where(x => targetType is null || x.TargetType == targetType)
+                .Where(x => !reconsiderationOnly || x.ReconsiderationRequestedAt is not null)
+                .OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).Take(limit).ToArray());
+
+        public void AddModerationAction(CommentModerationAction action) => ModerationActions.Add(action);
+        public void AddCommentReviewAction(CommentReportReviewAction action) => CommentHistory.Add(action);
+        public void AddCatalogReviewAction(CatalogInformationReportReviewAction action) => CatalogHistory.Add(action);
+    }
+
+    private sealed class ReviewUnitOfWork : ICatalogUnitOfWork
+    {
+        public List<AuditEntry> Committed { get; } = [];
+
+        public Task CommitAsync(AuditEntry auditEntry, CancellationToken cancellationToken)
+        {
+            Committed.Add(auditEntry);
+            return Task.CompletedTask;
+        }
+
+        public Task RecordFailedAttemptAsync(AuditEntry auditEntry, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
+    }
+}

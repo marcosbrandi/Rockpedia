@@ -87,8 +87,6 @@ public sealed record AddCommentCommand(
     ActorContext Actor, string TargetType, Guid TargetId, string Body);
 public sealed record EditCommentCommand(ActorContext Actor, Guid CommentId, string Body);
 public sealed record DeleteCommentCommand(ActorContext Actor, Guid CommentId);
-public sealed record HideCommentCommand(ActorContext Actor, Guid CommentId);
-public sealed record UnhideCommentCommand(ActorContext Actor, Guid CommentId);
 
 public sealed record GetTitleRatingSummaryQuery(ActorContext? Actor, Guid TitleId);
 public sealed record GetSongRatingSummaryQuery(ActorContext? Actor, Guid SongId);
@@ -567,100 +565,35 @@ public sealed class CommunityCommandHandlers(
             cancellationToken);
     }
 
-    /// <summary>Author deletes their own comment; an Admin deletes any
-    /// comment as moderation.</summary>
+    /// <summary>Only the author may delete their own comment. Administrator
+    /// moderation is a separate reasoned action with immutable history.</summary>
     public async Task<UseCaseResult<CommentResult>> HandleAsync(
         DeleteCommentCommand command, CancellationToken cancellationToken)
     {
         var comment = await communityStore.FindCommentByIdAsync(
             command.CommentId, includeDeleted: false, cancellationToken);
         if (comment is null)
-        {
             return UseCaseResult<CommentResult>.NotFound("Comment not found.");
-        }
 
-        var isAuthor = command.Actor.LocalUserId == comment.AuthorUserId;
-        if (!isAuthor && !command.Actor.IsAdmin)
+        if (command.Actor.LocalUserId != comment.AuthorUserId)
         {
             await RecordFailureAsync(
-                command.Actor, nameof(Comment), comment.Id, "soft_delete",
-                "Forbidden: author or Admin required.", cancellationToken);
+                command.Actor, nameof(Comment), comment.Id, "author_delete",
+                "Forbidden: only the author can delete a comment.", cancellationToken);
             return UseCaseResult<CommentResult>.Forbidden(
-                "Only the author or an Admin can delete a comment.");
+                "Only the author can delete a comment.");
         }
 
         var beforeJson = CommunitySnapshot.Serialize(comment);
         var now = timeProvider.GetUtcNow();
-        if (isAuthor)
-        {
-            comment.SoftDelete(now);
-        }
-        else
-        {
-            comment.Remove(now);
-        }
-
+        comment.SoftDelete(now);
         var author = await communityStore.FindUserByIdAsync(
             comment.AuthorUserId, cancellationToken);
         return await CatalogUseCaseSupport.CommitAsync(
-            unitOfWork, command.Actor, now, nameof(Comment),
-            comment.Id, isAuthor ? "author_delete" : "moderate_remove", beforeJson,
-            CommunitySnapshot.Serialize(comment),
+            unitOfWork, command.Actor, now, nameof(Comment), comment.Id,
+            "author_delete", beforeJson, CommunitySnapshot.Serialize(comment),
             () => ToResult(comment, author?.DisplayName ?? string.Empty,
                 command.Actor.LocalUserId),
-            cancellationToken);
-    }
-
-    public Task<UseCaseResult<CommentResult>> HandleAsync(
-        HideCommentCommand command, CancellationToken cancellationToken) =>
-        ModerateAsync(command.Actor, command.CommentId, "moderate_hide",
-            (comment, now) => comment.Hide(now), cancellationToken);
-
-    public Task<UseCaseResult<CommentResult>> HandleAsync(
-        UnhideCommentCommand command, CancellationToken cancellationToken) =>
-        ModerateAsync(command.Actor, command.CommentId, "moderate_unhide",
-            (comment, now) => comment.Unhide(now), cancellationToken);
-
-    private async Task<UseCaseResult<CommentResult>> ModerateAsync(
-        ActorContext actor, Guid commentId, string operation,
-        Action<Comment, DateTimeOffset> mutate, CancellationToken cancellationToken)
-    {
-        if (!actor.IsAdmin)
-        {
-            await RecordFailureAsync(
-                actor, nameof(Comment), commentId, operation,
-                "Forbidden: Admin required.", cancellationToken);
-            return UseCaseResult<CommentResult>.Forbidden(
-                "Only an Admin can moderate comments.");
-        }
-
-        var comment = await communityStore.FindCommentByIdAsync(
-            commentId, includeDeleted: false, cancellationToken);
-        if (comment is null)
-        {
-            return UseCaseResult<CommentResult>.NotFound("Comment not found.");
-        }
-
-        var beforeJson = CommunitySnapshot.Serialize(comment);
-        try
-        {
-            mutate(comment, timeProvider.GetUtcNow());
-        }
-        catch (DomainException exception)
-        {
-            await RecordFailureAsync(
-                actor, nameof(Comment), comment.Id, operation,
-                exception.Message, cancellationToken);
-            return UseCaseResult<CommentResult>.ValidationFailed(exception.Message);
-        }
-
-        var author = await communityStore.FindUserByIdAsync(
-            comment.AuthorUserId, cancellationToken);
-        return await CatalogUseCaseSupport.CommitAsync(
-            unitOfWork, actor, timeProvider.GetUtcNow(), nameof(Comment),
-            comment.Id, operation, beforeJson, CommunitySnapshot.Serialize(comment),
-            () => ToResult(comment, author?.DisplayName ?? string.Empty,
-                actor.LocalUserId),
             cancellationToken);
     }
 

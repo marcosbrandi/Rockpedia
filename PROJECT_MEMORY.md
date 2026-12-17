@@ -3605,3 +3605,11 @@ Owner-authorized implementation is being developed on the preserved feature bran
 - Validation: run #591 (50141083502) passed 3/3 on prior head 286d2623f24db1add3ba14ff1ea784d0fb9d9d7c. Run #603 (50145591529) is currently validating head 22f834432545464487243b379b5d373932b6cf6c; at the time of this memory entry all three jobs were still in progress. Do not claim this review slice has passed CI until all three jobs complete on the final head.
 - Current PR #65 remains Draft/open/unmerged against master. The report migration remains unapplied to any running database. Still outstanding: configurable server-side comment/report rate limits and new-account caps, comment cursor pagination and newest-first/oldest-first controls, safe URL auto-linking/rendering, in-app notifications, MudBlazor user/Admin workflows, full history and reporter-notification UX, and complete end-to-end regression coverage.
 - Auth-Gateway PROJECT_MEMORY.md was reconsulted before this continuation. No shared identity contract or Auth-Gateway code changed. No Codespace, production migration, deployment or runtime screenshot was performed.
+
+### P2-17 Admin review follow-up and CI correction (2026-12-17)
+
+- Added Admin-only review-history queries/endpoints for both report types, including private internal notes; the separate typed tables are queried oldest-first.
+- Registered CommunityReportStore as one scoped concrete adapter shared by ICommunityReportStore and ICommunityReportReviewStore. This avoids two DbContext adapters and ensures both ports resolve the same scoped instance.
+- Exact run #600 (50145445949) failed only in API test Community_DevelopmentUserRatesCollectsAndComments: the existing hide request sent no body after the route was correctly changed to require a moderation reason. Updated that API test to send a valid reason/details in commit 66ce47a8a9f4895136fa77ccdca57a961b5b1556. The failure was test-contract drift, not a build or application-handler failure.
+- Run #603 (50145591529) was still in progress on earlier head 22f834432545464487243b379b5d373932b6cf6c and does not include the subsequent shared-adapter DI fix or API test correction. Do not attribute its result to current head.
+- Current branch head at this memory update: 66ce47a8a9f4895136fa77ccdca57a961b5b1556. Exact-head CI for this SHA is pending/not yet visible.

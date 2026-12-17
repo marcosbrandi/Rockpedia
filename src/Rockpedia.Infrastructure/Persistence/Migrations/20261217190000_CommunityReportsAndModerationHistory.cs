@@ -74,11 +74,11 @@ public sealed class CommunityReportsAndModerationHistory : Migration
                 CONSTRAINT ck_comment_reports_duplicate_not_self
                     CHECK (duplicate_of_report_id IS NULL OR duplicate_of_report_id <> id),
                 CONSTRAINT ck_comment_reports_duplicate_status_link
-                    CHECK ((status = 'duplicate') = (duplicate_of_report_id IS NOT NULL)),
+                    CHECK (status <> 'duplicate' OR duplicate_of_report_id IS NOT NULL),
                 CONSTRAINT ck_comment_reports_resolution_required
                     CHECK (status NOT IN ('action_taken', 'no_action') OR resolution_summary IS NOT NULL),
                 CONSTRAINT ck_comment_reports_action_status_link
-                    CHECK ((status = 'action_taken') = (moderation_action_id IS NOT NULL)),
+                    CHECK (status <> 'action_taken' OR moderation_action_id IS NOT NULL),
                 CONSTRAINT fk_comment_reports_users_reporter_user_id
                     FOREIGN KEY (reporter_user_id) REFERENCES users (id) ON DELETE RESTRICT,
                 CONSTRAINT fk_comment_reports_comments_comment_id
@@ -197,12 +197,12 @@ public sealed class CommunityReportsAndModerationHistory : Migration
                 CONSTRAINT ck_catalog_information_reports_duplicate_not_self
                     CHECK (duplicate_of_report_id IS NULL OR duplicate_of_report_id <> id),
                 CONSTRAINT ck_catalog_information_reports_duplicate_status_link
-                    CHECK ((status = 'duplicate') = (duplicate_of_report_id IS NOT NULL)),
+                    CHECK (status <> 'duplicate' OR duplicate_of_report_id IS NOT NULL),
                 CONSTRAINT ck_catalog_information_reports_resolution_required
                     CHECK (status NOT IN ('accepted_for_correction', 'corrected', 'not_substantiated',
                         'unable_to_verify', 'out_of_scope') OR resolution_summary IS NOT NULL),
                 CONSTRAINT ck_catalog_information_reports_corrected_audit_link
-                    CHECK ((status = 'corrected') = (catalog_edit_audit_event_id IS NOT NULL)),
+                    CHECK (status <> 'corrected' OR catalog_edit_audit_event_id IS NOT NULL),
                 CONSTRAINT fk_catalog_information_reports_users_reporter_user_id
                     FOREIGN KEY (reporter_user_id) REFERENCES users (id) ON DELETE RESTRICT,
                 CONSTRAINT fk_catalog_information_reports_artists_artist_id

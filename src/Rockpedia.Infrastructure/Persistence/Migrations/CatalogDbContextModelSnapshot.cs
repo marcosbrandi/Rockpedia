@@ -5730,6 +5730,8 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_comment_reports_resolution_summary_length", "resolution_summary IS NULL OR char_length(resolution_summary) <= 2000");
                             t.HasCheckConstraint("ck_comment_reports_reconsideration_evidence_length", "reconsideration_evidence IS NULL OR char_length(reconsideration_evidence) <= 2000");
                             t.HasCheckConstraint("ck_comment_reports_duplicate_not_self", "duplicate_of_report_id IS NULL OR duplicate_of_report_id <> id");
+                            t.HasCheckConstraint("ck_comment_reports_duplicate_status_link", "(status = 'duplicate') = (duplicate_of_report_id IS NOT NULL)");
+                            t.HasCheckConstraint("ck_comment_reports_resolution_required", "status NOT IN ('action_taken', 'no_action') OR resolution_summary IS NOT NULL");
                             t.HasCheckConstraint("ck_comment_reports_action_status_link", "(status = 'action_taken') = (moderation_action_id IS NOT NULL)");
                         });
                 });
@@ -5776,6 +5778,8 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_comment_report_review_actions_from_status", "from_status IN ('submitted', 'under_review')");
                             t.HasCheckConstraint("ck_comment_report_review_actions_to_status", "to_status IN ('under_review', 'action_taken', 'no_action', 'duplicate', 'closed')");
+                            t.HasCheckConstraint("ck_comment_report_review_actions_status_transition", "from_status <> to_status");
+                            t.HasCheckConstraint("ck_comment_report_review_actions_resolution_required", "to_status NOT IN ('action_taken', 'no_action') OR resolution_summary IS NOT NULL");
                             t.HasCheckConstraint("ck_comment_report_review_actions_actor_id_length", "char_length(actor_id) BETWEEN 1 AND 200");
                             t.HasCheckConstraint("ck_comment_report_review_actions_resolution_summary_length", "resolution_summary IS NULL OR char_length(resolution_summary) <= 2000");
                         });
@@ -5930,6 +5934,8 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_catalog_information_reports_resolution_summary_length", "resolution_summary IS NULL OR char_length(resolution_summary) <= 2000");
                             t.HasCheckConstraint("ck_catalog_information_reports_reconsideration_evidence_length", "reconsideration_evidence IS NULL OR char_length(reconsideration_evidence) <= 2000");
                             t.HasCheckConstraint("ck_catalog_information_reports_duplicate_not_self", "duplicate_of_report_id IS NULL OR duplicate_of_report_id <> id");
+                            t.HasCheckConstraint("ck_catalog_information_reports_duplicate_status_link", "(status = 'duplicate') = (duplicate_of_report_id IS NOT NULL)");
+                            t.HasCheckConstraint("ck_catalog_information_reports_resolution_required", "status NOT IN ('accepted_for_correction', 'corrected', 'not_substantiated', 'unable_to_verify', 'out_of_scope') OR resolution_summary IS NOT NULL");
                             t.HasCheckConstraint("ck_catalog_information_reports_corrected_audit_link", "(status = 'corrected') = (catalog_edit_audit_event_id IS NOT NULL)");
                         });
                 });
@@ -5976,6 +5982,9 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_catalog_information_report_review_actions_from_status", "from_status IN ('submitted', 'under_review', 'accepted_for_correction')");
                             t.HasCheckConstraint("ck_catalog_information_report_review_actions_to_status", "to_status IN ('under_review', 'accepted_for_correction', 'corrected', 'not_substantiated', 'duplicate', 'unable_to_verify', 'out_of_scope', 'closed')");
+                            t.HasCheckConstraint("ck_catalog_information_report_review_actions_status_transition", "from_status <> to_status");
+                            t.HasCheckConstraint("ck_catalog_information_report_review_actions_correction_transition", "(from_status = 'accepted_for_correction') = (to_status = 'corrected')");
+                            t.HasCheckConstraint("ck_catalog_information_report_review_actions_resolution_required", "to_status NOT IN ('accepted_for_correction', 'corrected', 'not_substantiated', 'unable_to_verify', 'out_of_scope') OR resolution_summary IS NOT NULL");
                             t.HasCheckConstraint("ck_catalog_information_report_review_actions_actor_id_length", "char_length(actor_id) BETWEEN 1 AND 200");
                             t.HasCheckConstraint("ck_catalog_information_report_review_actions_resolution_summary_length", "resolution_summary IS NULL OR char_length(resolution_summary) <= 2000");
                         });

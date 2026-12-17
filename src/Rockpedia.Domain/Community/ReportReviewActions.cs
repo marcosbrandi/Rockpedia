@@ -8,6 +8,8 @@ namespace Rockpedia.Domain.Community;
 /// </summary>
 public sealed class CommentReportReviewAction
 {
+    public const int ActorIdMaxLength = 200;
+
     private CommentReportReviewAction() { }
 
     private CommentReportReviewAction(
@@ -16,14 +18,16 @@ public sealed class CommentReportReviewAction
         CommentReportStatus toStatus,
         string actorId,
         string? resolutionSummary,
+        string? internalNote,
         DateTimeOffset now)
     {
         Id = Guid.CreateVersion7();
         ReportId = reportId;
         FromStatus = fromStatus;
         ToStatus = toStatus;
-        ActorId = Guard.RequiredText(actorId, "Review actor id");
+        ActorId = NormalizeActor(actorId);
         ResolutionSummary = NormalizeSummary(resolutionSummary);
+        InternalNote = NormalizeOptional(internalNote);
         CreatedAt = now;
     }
 
@@ -33,6 +37,7 @@ public sealed class CommentReportReviewAction
     public CommentReportStatus ToStatus { get; private set; }
     public string ActorId { get; private set; } = string.Empty;
     public string? ResolutionSummary { get; private set; }
+    public string? InternalNote { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
 
     public static CommentReportReviewAction Create(
@@ -41,6 +46,7 @@ public sealed class CommentReportReviewAction
         CommentReportStatus toStatus,
         string actorId,
         string? resolutionSummary,
+        string? internalNote,
         DateTimeOffset now)
     {
         Guard.RequiredId(reportId, "Comment report id");
@@ -58,8 +64,30 @@ public sealed class CommentReportReviewAction
             throw new DomainException("A resolution summary is required for this outcome.");
 
         return new CommentReportReviewAction(
-            reportId, fromStatus, toStatus, actorId, summary, now);
+            reportId, fromStatus, toStatus, actorId, summary, internalNote, now);
     }
+
+    private static string NormalizeActor(string value)
+    {
+        var actor = Guard.RequiredText(value, "Review actor id");
+        if (actor.Length > ActorIdMaxLength)
+            throw new DomainException($"Review actor id must be at most {ActorIdMaxLength} characters.");
+        return actor;
+    }
+
+    private static string? NormalizeOptional(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static string NormalizeActor(string value)
+    {
+        var actor = Guard.RequiredText(value, "Review actor id");
+        if (actor.Length > ActorIdMaxLength)
+            throw new DomainException($"Review actor id must be at most {ActorIdMaxLength} characters.");
+        return actor;
+    }
+
+    private static string? NormalizeOptional(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static string? NormalizeSummary(string? value)
     {
@@ -79,6 +107,8 @@ public sealed class CommentReportReviewAction
 /// </summary>
 public sealed class CatalogInformationReportReviewAction
 {
+    public const int ActorIdMaxLength = 200;
+
     private CatalogInformationReportReviewAction() { }
 
     private CatalogInformationReportReviewAction(
@@ -87,14 +117,16 @@ public sealed class CatalogInformationReportReviewAction
         CatalogInformationReportStatus toStatus,
         string actorId,
         string? resolutionSummary,
+        string? internalNote,
         DateTimeOffset now)
     {
         Id = Guid.CreateVersion7();
         ReportId = reportId;
         FromStatus = fromStatus;
         ToStatus = toStatus;
-        ActorId = Guard.RequiredText(actorId, "Review actor id");
+        ActorId = NormalizeActor(actorId);
         ResolutionSummary = NormalizeSummary(resolutionSummary);
+        InternalNote = NormalizeOptional(internalNote);
         CreatedAt = now;
     }
 
@@ -104,6 +136,7 @@ public sealed class CatalogInformationReportReviewAction
     public CatalogInformationReportStatus ToStatus { get; private set; }
     public string ActorId { get; private set; } = string.Empty;
     public string? ResolutionSummary { get; private set; }
+    public string? InternalNote { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
 
     public static CatalogInformationReportReviewAction Create(
@@ -112,6 +145,7 @@ public sealed class CatalogInformationReportReviewAction
         CatalogInformationReportStatus toStatus,
         string actorId,
         string? resolutionSummary,
+        string? internalNote,
         DateTimeOffset now)
     {
         Guard.RequiredId(reportId, "Catalog information report id");
@@ -144,7 +178,7 @@ public sealed class CatalogInformationReportReviewAction
             throw new DomainException("A resolution summary is required for this outcome.");
 
         return new CatalogInformationReportReviewAction(
-            reportId, fromStatus, toStatus, actorId, summary, now);
+            reportId, fromStatus, toStatus, actorId, summary, internalNote, now);
     }
 
     private static string? NormalizeSummary(string? value)

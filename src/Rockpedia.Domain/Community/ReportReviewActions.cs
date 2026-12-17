@@ -4,7 +4,7 @@ namespace Rockpedia.Domain.Community;
 
 /// <summary>
 /// Immutable, typed history of one CommentReport review transition.
-/// The separate entity/table guarantees a real FK to CommentReport.
+/// ResolutionSummary is reporter-visible; InternalNote is administrator-only.
 /// </summary>
 public sealed class CommentReportReviewAction
 {
@@ -54,29 +54,17 @@ public sealed class CommentReportReviewAction
             throw new DomainException("Unknown comment report status.");
         if (fromStatus is not (CommentReportStatus.Submitted or CommentReportStatus.UnderReview))
             throw new DomainException("A resolved comment report cannot have another review transition.");
-        if (toStatus is CommentReportStatus.Submitted)
-            throw new DomainException("A comment report cannot transition back to Submitted.");
-        if (fromStatus == toStatus)
-            throw new DomainException("A review transition must change the report status.");
+        if (toStatus == CommentReportStatus.Submitted || fromStatus == toStatus)
+            throw new DomainException("The comment report review transition is invalid.");
+
         var summary = NormalizeSummary(resolutionSummary);
-        if (toStatus is CommentReportStatus.ActionTaken or CommentReportStatus.NoAction
+        if ((toStatus is CommentReportStatus.ActionTaken or CommentReportStatus.NoAction)
             && summary is null)
             throw new DomainException("A resolution summary is required for this outcome.");
 
         return new CommentReportReviewAction(
             reportId, fromStatus, toStatus, actorId, summary, internalNote, now);
     }
-
-    private static string NormalizeActor(string value)
-    {
-        var actor = Guard.RequiredText(value, "Review actor id");
-        if (actor.Length > ActorIdMaxLength)
-            throw new DomainException($"Review actor id must be at most {ActorIdMaxLength} characters.");
-        return actor;
-    }
-
-    private static string? NormalizeOptional(string? value) =>
-        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static string NormalizeActor(string value)
     {
@@ -102,8 +90,8 @@ public sealed class CommentReportReviewAction
 
 /// <summary>
 /// Immutable, typed history of one CatalogInformationReport review
-/// transition. The separate entity/table guarantees a real FK to the
-/// catalog report and never uses a polymorphic target identifier.
+/// transition. ResolutionSummary is reporter-visible; InternalNote is
+/// administrator-only. The separate type guarantees a real report FK.
 /// </summary>
 public sealed class CatalogInformationReportReviewAction
 {
@@ -155,10 +143,8 @@ public sealed class CatalogInformationReportReviewAction
             or CatalogInformationReportStatus.UnderReview
             or CatalogInformationReportStatus.AcceptedForCorrection))
             throw new DomainException("A resolved catalog report cannot have another review transition.");
-        if (toStatus is CatalogInformationReportStatus.Submitted)
-            throw new DomainException("A catalog report cannot transition back to Submitted.");
-        if (fromStatus == toStatus)
-            throw new DomainException("A review transition must change the report status.");
+        if (toStatus == CatalogInformationReportStatus.Submitted || fromStatus == toStatus)
+            throw new DomainException("The catalog report review transition is invalid.");
         if (fromStatus == CatalogInformationReportStatus.AcceptedForCorrection
             && toStatus != CatalogInformationReportStatus.Corrected)
             throw new DomainException(
@@ -169,17 +155,28 @@ public sealed class CatalogInformationReportReviewAction
                 "A catalog report must be accepted before it can be corrected.");
 
         var summary = NormalizeSummary(resolutionSummary);
-        if (toStatus is CatalogInformationReportStatus.AcceptedForCorrection
+        if ((toStatus is CatalogInformationReportStatus.AcceptedForCorrection
             or CatalogInformationReportStatus.Corrected
             or CatalogInformationReportStatus.NotSubstantiated
             or CatalogInformationReportStatus.UnableToVerify
-            or CatalogInformationReportStatus.OutOfScope
+            or CatalogInformationReportStatus.OutOfScope)
             && summary is null)
             throw new DomainException("A resolution summary is required for this outcome.");
 
         return new CatalogInformationReportReviewAction(
             reportId, fromStatus, toStatus, actorId, summary, internalNote, now);
     }
+
+    private static string NormalizeActor(string value)
+    {
+        var actor = Guard.RequiredText(value, "Review actor id");
+        if (actor.Length > ActorIdMaxLength)
+            throw new DomainException($"Review actor id must be at most {ActorIdMaxLength} characters.");
+        return actor;
+    }
+
+    private static string? NormalizeOptional(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static string? NormalizeSummary(string? value)
     {

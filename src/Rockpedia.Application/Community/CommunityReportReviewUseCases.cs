@@ -60,6 +60,27 @@ public sealed record AdminCatalogInformationReportRow(
         report.ReconsiderationRequestedAt, report.ReconsiderationEvidence);
 }
 
+public sealed record GetCommentReportReviewHistoryQuery(ActorContext Actor, Guid ReportId);
+public sealed record GetCatalogReportReviewHistoryQuery(ActorContext Actor, Guid ReportId);
+
+public sealed record AdminCommentReportReviewHistoryRow(
+    Guid Id, string FromStatus, string ToStatus, string ActorId,
+    string? ResolutionSummary, string? InternalNote, DateTimeOffset CreatedAt)
+{
+    public static AdminCommentReportReviewHistoryRow From(CommentReportReviewAction action) => new(
+        action.Id, action.FromStatus.ToStorageValue(), action.ToStatus.ToStorageValue(),
+        action.ActorId, action.ResolutionSummary, action.InternalNote, action.CreatedAt);
+}
+
+public sealed record AdminCatalogReportReviewHistoryRow(
+    Guid Id, string FromStatus, string ToStatus, string ActorId,
+    string? ResolutionSummary, string? InternalNote, DateTimeOffset CreatedAt)
+{
+    public static AdminCatalogReportReviewHistoryRow From(CatalogInformationReportReviewAction action) => new(
+        action.Id, action.FromStatus.ToStorageValue(), action.ToStatus.ToStorageValue(),
+        action.ActorId, action.ResolutionSummary, action.InternalNote, action.CreatedAt);
+}
+
 public sealed record AdminCommunityReportsResult(
     IReadOnlyList<AdminCommentReportRow> CommentReports,
     IReadOnlyList<AdminCatalogInformationReportRow> CatalogReports);
@@ -81,6 +102,10 @@ public interface ICommunityReportReviewStore
     void AddModerationAction(CommentModerationAction action);
     void AddCommentReviewAction(CommentReportReviewAction action);
     void AddCatalogReviewAction(CatalogInformationReportReviewAction action);
+    Task<IReadOnlyList<CommentReportReviewAction>> ListCommentReviewHistoryAsync(
+        Guid reportId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<CatalogInformationReportReviewAction>> ListCatalogReviewHistoryAsync(
+        Guid reportId, CancellationToken cancellationToken);
 }
 
 public sealed record ModerateCommentCommand(
@@ -99,6 +124,34 @@ public sealed class CommunityReportReviewHandlers(
     ICatalogUnitOfWork unitOfWork,
     TimeProvider timeProvider)
 {
+    public async Task<UseCaseResult<IReadOnlyList<AdminCommentReportReviewHistoryRow>>> HandleAsync(
+        GetCommentReportReviewHistoryQuery query, CancellationToken cancellationToken)
+    {
+        if (!query.Actor.IsAdmin)
+            return UseCaseResult<IReadOnlyList<AdminCommentReportReviewHistoryRow>>.Forbidden(
+                "Administrator access is required.");
+        if (await store.FindCommentReportForReviewAsync(query.ReportId, cancellationToken) is null)
+            return UseCaseResult<IReadOnlyList<AdminCommentReportReviewHistoryRow>>.NotFound(
+                "Comment report not found.");
+        var history = await store.ListCommentReviewHistoryAsync(query.ReportId, cancellationToken);
+        return UseCaseResult<IReadOnlyList<AdminCommentReportReviewHistoryRow>>.Success(
+            history.Select(AdminCommentReportReviewHistoryRow.From).ToArray());
+    }
+
+    public async Task<UseCaseResult<IReadOnlyList<AdminCatalogReportReviewHistoryRow>>> HandleAsync(
+        GetCatalogReportReviewHistoryQuery query, CancellationToken cancellationToken)
+    {
+        if (!query.Actor.IsAdmin)
+            return UseCaseResult<IReadOnlyList<AdminCatalogReportReviewHistoryRow>>.Forbidden(
+                "Administrator access is required.");
+        if (await store.FindCatalogReportForReviewAsync(query.ReportId, cancellationToken) is null)
+            return UseCaseResult<IReadOnlyList<AdminCatalogReportReviewHistoryRow>>.NotFound(
+                "Catalog report not found.");
+        var history = await store.ListCatalogReviewHistoryAsync(query.ReportId, cancellationToken);
+        return UseCaseResult<IReadOnlyList<AdminCatalogReportReviewHistoryRow>>.Success(
+            history.Select(AdminCatalogReportReviewHistoryRow.From).ToArray());
+    }
+
     public async Task<UseCaseResult<ModeratedCommentResult>> HandleAsync(
         ModerateCommentCommand command, CancellationToken cancellationToken)
     {

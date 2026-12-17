@@ -35,7 +35,7 @@ Note: these files are not yet on this branch (`foundation/architecture`); use th
 
 The supported development workflow is Docker + .NET Aspire, with GitHub Actions for routine build/test validation. GitHub Codespaces is reserved for occasional runtime, integration and visual checks.
 
-- [GitHub Codespaces setup guide](docs/development/github-codespaces.md) — deferred, on-demand shared workspace for RockPedia, Auth-Gateway and MusicHub, with repository-scoped permissions.
+- [GitHub Codespaces setup guide](docs/development/github-codespaces.md) — deferred, on-demand shared workspace for RockPedia, Auth-Gateway, MusicHub and AI-Gateway, with repository-scoped permissions.
 - [Docker + Aspire development guide](docs/development/docker-aspire.md) — canonical RockPedia service orchestration and runtime validation.
 
 The Aspire AppHost and Dockerfiles are an initial development scaffold. Local development uses Aspire only; the legacy `docker-compose.local.yml` was removed. The scaffold is dev-only: the AppHost forces the API into the Development environment, where unauthenticated mutations are reachable until Auth-Gateway integration lands. Do not promote this configuration to HML/PRD. GitHub Actions run [#25](https://github.com/marcosbrandi/RockPedia/actions/runs/47653062694) passed on exact commit `95914f5c2dd3e5388037103bad02433b587fb3d9`: API, Web and AppHost .NET builds and both API/Web Docker image builds succeeded. This is build-only evidence. Container startup, browser/API routing, PostgreSQL runtime readiness and persistence still require the final local validation described in the development guide.

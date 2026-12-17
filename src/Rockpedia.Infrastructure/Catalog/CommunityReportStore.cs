@@ -8,6 +8,14 @@ namespace Rockpedia.Infrastructure.Catalog;
 
 public sealed class CommunityReportStore(CatalogDbContext dbContext) : ICommunityReportStore
 {
+    public Task<bool> ReporterExistsAsync(Guid reporterUserId, CancellationToken cancellationToken) =>
+        dbContext.Users.AnyAsync(x => x.Id == reporterUserId && !x.IsDeleted, cancellationToken);
+
+    public Task<Comment?> FindReportableCommentAsync(Guid commentId, CancellationToken cancellationToken) =>
+        dbContext.Comments.FirstOrDefaultAsync(
+            x => x.Id == commentId && !x.IsDeleted && x.ModerationState == CommentModerationState.Visible,
+            cancellationToken);
+
     public Task<bool> IsReportableCatalogTargetAsync(
         CatalogReportTargetType targetType, Guid targetId, CancellationToken cancellationToken) =>
         targetType switch

@@ -20,6 +20,8 @@ public sealed record ReviewCommentReportRequest(
 public sealed record ReviewCatalogInformationReportRequest(
     string Outcome, Guid? DuplicateOfReportId,
     string? ResolutionSummary, string? InternalNote);
+public sealed record ModerateCommentRequest(
+    string Reason, string? ReasonDetails);
 
 /// <summary>
 /// Community endpoints (rating/collection/comments), under
@@ -212,43 +214,65 @@ public static class CommunityEndpoints
                     cancellationToken)));
 
         group.MapDelete("/comments/{commentId:guid}", async (
-            Guid commentId, bool? asAdmin, CommunityCommandHandlers commands,
+            Guid commentId, CommunityCommandHandlers commands,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             !CatalogEndpointSupport.WritesAllowed(environment)
                 ? Results.NotFound()
                 : CatalogEndpointSupport.ToHttpResult(await commands.HandleAsync(
                     new DeleteCommentCommand(
-                        asAdmin == true
-                            ? CatalogEndpointSupport.DevelopmentAdmin(httpContext)
-                            : await DevelopmentUserActorAsync(
-                                commands, httpContext, cancellationToken),
+                        await DevelopmentUserActorAsync(
+                            commands, httpContext, cancellationToken),
                         commentId),
                     cancellationToken)));
 
         group.MapPost("/comments/{commentId:guid}/hide", async (
-            Guid commentId, CommunityCommandHandlers commands,
-            IHostEnvironment environment, HttpContext httpContext,
-            CancellationToken cancellationToken) =>
-            !CatalogEndpointSupport.WritesAllowed(environment)
-                ? Results.NotFound()
-                : CatalogEndpointSupport.ToHttpResult(await commands.HandleAsync(
-                    new HideCommentCommand(
-                        CatalogEndpointSupport.DevelopmentAdmin(httpContext),
-                        commentId),
-                    cancellationToken)));
+            Guid commentId, ModerateCommentRequest request,
+            CommunityReportReviewHandlers reviews, IHostEnvironment environment,
+            HttpContext httpContext, CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            if (!TryParseEnum<CommentModerationReason>(request.Reason, out var reason))
+                return Results.Problem(detail: "Unknown moderation reason.", statusCode: 400);
+            return CatalogEndpointSupport.ToHttpResult(await reviews.HandleAsync(
+                new ModerateCommentCommand(
+                    CatalogEndpointSupport.DevelopmentAdmin(httpContext), commentId,
+                    CommentModerationActionType.Hide, reason, request.ReasonDetails),
+                cancellationToken));
+        });
+
+        group.MapPost("/comments/{commentId:guid}/remove", async (
+            Guid commentId, ModerateCommentRequest request,
+            CommunityReportReviewHandlers reviews, IHostEnvironment environment,
+            HttpContext httpContext, CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            if (!TryParseEnum<CommentModerationReason>(request.Reason, out var reason))
+                return Results.Problem(detail: "Unknown moderation reason.", statusCode: 400);
+            return CatalogEndpointSupport.ToHttpResult(await reviews.HandleAsync(
+                new ModerateCommentCommand(
+                    CatalogEndpointSupport.DevelopmentAdmin(httpContext), commentId,
+                    CommentModerationActionType.Remove, reason, request.ReasonDetails),
+                cancellationToken));
+        });
 
         group.MapPost("/comments/{commentId:guid}/unhide", async (
-            Guid commentId, CommunityCommandHandlers commands,
-            IHostEnvironment environment, HttpContext httpContext,
-            CancellationToken cancellationToken) =>
-            !CatalogEndpointSupport.WritesAllowed(environment)
-                ? Results.NotFound()
-                : CatalogEndpointSupport.ToHttpResult(await commands.HandleAsync(
-                    new UnhideCommentCommand(
-                        CatalogEndpointSupport.DevelopmentAdmin(httpContext),
-                        commentId),
-                    cancellationToken)));
+            Guid commentId, ModerateCommentRequest request,
+            CommunityReportReviewHandlers reviews, IHostEnvironment environment,
+            HttpContext httpContext, CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            if (!TryParseEnum<CommentModerationReason>(request.Reason, out var reason))
+                return Results.Problem(detail: "Unknown moderation reason.", statusCode: 400);
+            return CatalogEndpointSupport.ToHttpResult(await reviews.HandleAsync(
+                new ModerateCommentCommand(
+                    CatalogEndpointSupport.DevelopmentAdmin(httpContext), commentId,
+                    CommentModerationActionType.Restore, reason, request.ReasonDetails),
+                cancellationToken));
+        });
 
         group.MapPost("/comments/{commentId:guid}/reports", async (
             Guid commentId, SubmitCommentReportRequest request,

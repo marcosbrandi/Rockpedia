@@ -7,6 +7,11 @@ public sealed record RateTitleRequest(decimal Score);
 public sealed record SetCollectionItemRequest(string Status, string? PersonalNote);
 public sealed record AddCommentRequest(string TargetType, Guid TargetId, string Body);
 public sealed record EditCommentRequest(string Body);
+public sealed record SubmitCommentReportRequest(string Reason, string? Explanation);
+public sealed record SubmitCatalogInformationReportRequest(
+    string TargetType, Guid TargetId, string Reason, string? FieldKey,
+    string Explanation, string? SuggestedCorrection, string? Details);
+public sealed record RequestReportReconsiderationRequest(string NewEvidence);
 
 /// <summary>
 /// Community endpoints (rating/collection/comments), under
@@ -236,7 +241,90 @@ public static class CommunityEndpoints
                         CatalogEndpointSupport.DevelopmentAdmin(httpContext),
                         commentId),
                     cancellationToken)));
+
+        group.MapPost("/comments/{commentId:guid}/reports", async (
+            Guid commentId, SubmitCommentReportRequest request,
+            CommunityReportCommandHandlers reports, CommunityCommandHandlers commands,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            if (!TryParseEnum<CommentReportReason>(request.Reason, out var reason))
+                return Results.Problem(detail: "Unknown comment report reason.", statusCode: 400);
+
+            var actor = await DevelopmentUserActorAsync(commands, httpContext, cancellationToken);
+            return CatalogEndpointSupport.ToHttpResult(await reports.HandleAsync(
+                new SubmitCommentReportCommand(actor, commentId, reason, request.Explanation),
+                cancellationToken), successStatusCode: 201);
+        });
+
+        group.MapPost("/catalog-reports", async (
+            SubmitCatalogInformationReportRequest request,
+            CommunityReportCommandHandlers reports, CommunityCommandHandlers commands,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            if (!TryParseEnum<CatalogReportTargetType>(request.TargetType, out var targetType))
+                return Results.Problem(detail: "Unknown catalog report target type.", statusCode: 400);
+            if (!TryParseEnum<CatalogInformationReportReason>(request.Reason, out var reason))
+                return Results.Problem(detail: "Unknown catalog report reason.", statusCode: 400);
+
+            var actor = await DevelopmentUserActorAsync(commands, httpContext, cancellationToken);
+            return CatalogEndpointSupport.ToHttpResult(await reports.HandleAsync(
+                new SubmitCatalogInformationReportCommand(
+                    actor, targetType, request.TargetId, reason, request.FieldKey,
+                    request.Explanation, request.SuggestedCorrection, request.Details),
+                cancellationToken), successStatusCode: 201);
+        });
+
+        group.MapGet("/reports/mine", async (
+            CommunityReportQueryHandlers reports, CommunityCommandHandlers commands,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            var actor = await DevelopmentUserActorAsync(commands, httpContext, cancellationToken);
+            return CatalogEndpointSupport.ToHttpResult(await reports.HandleAsync(
+                new ListMyCommunityReportsQuery(actor), cancellationToken));
+        });
+
+        group.MapPost("/reports/comments/{reportId:guid}/reconsideration", async (
+            Guid reportId, RequestReportReconsiderationRequest request,
+            CommunityReportCommandHandlers reports, CommunityCommandHandlers commands,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            var actor = await DevelopmentUserActorAsync(commands, httpContext, cancellationToken);
+            return CatalogEndpointSupport.ToHttpResult(await reports.HandleAsync(
+                new RequestCommentReportReconsiderationCommand(actor, reportId, request.NewEvidence),
+                cancellationToken));
+        });
+
+        group.MapPost("/reports/catalog/{reportId:guid}/reconsideration", async (
+            Guid reportId, RequestReportReconsiderationRequest request,
+            CommunityReportCommandHandlers reports, CommunityCommandHandlers commands,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            var actor = await DevelopmentUserActorAsync(commands, httpContext, cancellationToken);
+            return CatalogEndpointSupport.ToHttpResult(await reports.HandleAsync(
+                new RequestCatalogReportReconsiderationCommand(actor, reportId, request.NewEvidence),
+                cancellationToken));
+        });
     }
+
+
+    private static bool TryParseEnum<TEnum>(string value, out TEnum parsed)
+        where TEnum : struct, Enum =>
+        Enum.TryParse(value, ignoreCase: true, out parsed) && Enum.IsDefined(parsed);
 
     /// <summary>Public reads run as Visitor; in Development they run as
     /// the development local user so "my score" and "my comments" work.</summary>

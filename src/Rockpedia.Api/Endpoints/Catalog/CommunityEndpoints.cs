@@ -439,6 +439,32 @@ public static class CommunityEndpoints
                     request.ResolutionSummary, request.InternalNote),
                 cancellationToken));
         });
+
+        group.MapGet("/reports/admin/comments/{reportId:guid}/history", async (
+            Guid reportId, CommunityReportReviewHandlers reviews,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            return CatalogEndpointSupport.ToHttpResult(await reviews.HandleAsync(
+                new GetCommentReportReviewHistoryQuery(
+                    CatalogEndpointSupport.DevelopmentAdmin(httpContext), reportId),
+                cancellationToken));
+        });
+
+        group.MapGet("/reports/admin/catalog/{reportId:guid}/history", async (
+            Guid reportId, CommunityReportReviewHandlers reviews,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            return CatalogEndpointSupport.ToHttpResult(await reviews.HandleAsync(
+                new GetCatalogReportReviewHistoryQuery(
+                    CatalogEndpointSupport.DevelopmentAdmin(httpContext), reportId),
+                cancellationToken));
+        });
     }
 
 

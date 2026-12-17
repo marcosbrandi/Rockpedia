@@ -70,7 +70,9 @@ public static class DependencyInjection
         services.AddScoped<IRecordingStore, RecordingStore>();
         services.AddScoped<IReleaseStore, ReleaseStore>();
         services.AddScoped<ICommunityStore, CommunityStore>();
-        services.AddScoped<ICommunityReportStore, CommunityReportStore>();
+        services.AddScoped<CommunityReportStore>();
+        services.AddScoped<ICommunityReportStore>(sp =>
+            sp.GetRequiredService<CommunityReportStore>());
         services.AddScoped<ICommunityReportReviewStore>(sp =>
             sp.GetRequiredService<CommunityReportStore>());
         services.AddScoped<ISourceStore, SourceStore>();

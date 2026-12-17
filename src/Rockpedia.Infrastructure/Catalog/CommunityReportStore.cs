@@ -7,7 +7,7 @@ using Rockpedia.Infrastructure.Persistence;
 
 namespace Rockpedia.Infrastructure.Catalog;
 
-public sealed class CommunityReportStore(CatalogDbContext dbContext) : ICommunityReportStore
+public sealed class CommunityReportStore(CatalogDbContext dbContext) : ICommunityReportStore, ICommunityReportReviewStore
 {
     public Task<bool> ReporterExistsAsync(Guid reporterUserId, CancellationToken cancellationToken) =>
         dbContext.Users.AnyAsync(x => x.Id == reporterUserId && !x.IsDeleted, cancellationToken);
@@ -116,3 +116,67 @@ public sealed class CommunityReportStore(CatalogDbContext dbContext) : ICommunit
             .OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
             .ToListAsync(cancellationToken);
 }
+
+    public Task<CommentReport?> FindCommentReportForReviewAsync(
+        Guid reportId, CancellationToken cancellationToken) =>
+        dbContext.CommentReports.FirstOrDefaultAsync(x => x.Id == reportId, cancellationToken);
+
+    public Task<CatalogInformationReport?> FindCatalogReportForReviewAsync(
+        Guid reportId, CancellationToken cancellationToken) =>
+        dbContext.CatalogInformationReports.FirstOrDefaultAsync(x => x.Id == reportId, cancellationToken);
+
+    public Task<Comment?> FindCommentForModerationAsync(
+        Guid commentId, CancellationToken cancellationToken) =>
+        dbContext.Comments.FirstOrDefaultAsync(x => x.Id == commentId, cancellationToken);
+
+    public async Task<IReadOnlyList<CommentReport>> ListCommentReportsForReviewAsync(
+        CommentReportStatus? status, bool reconsiderationOnly, int limit,
+        CancellationToken cancellationToken)
+    {
+        var query = dbContext.CommentReports.AsNoTracking().AsQueryable();
+        if (status is not null) query = query.Where(x => x.Status == status);
+        if (reconsiderationOnly) query = query.Where(x => x.ReconsiderationRequestedAt != null);
+        return await query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
+            .Take(limit).ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<CatalogInformationReport>> ListCatalogReportsForReviewAsync(
+        CatalogInformationReportStatus? status, CatalogReportTargetType? targetType,
+        bool reconsiderationOnly, int limit, CancellationToken cancellationToken)
+    {
+        var query = dbContext.CatalogInformationReports.AsNoTracking().AsQueryable();
+        if (status is not null) query = query.Where(x => x.Status == status);
+        if (reconsiderationOnly) query = query.Where(x => x.ReconsiderationRequestedAt != null);
+        if (targetType is not null)
+        {
+            query = targetType.Value switch
+            {
+                CatalogReportTargetType.Artist => query.Where(x => x.ArtistId != null),
+                CatalogReportTargetType.Person => query.Where(x => x.PersonId != null),
+                CatalogReportTargetType.Title => query.Where(x => x.TitleId != null),
+                CatalogReportTargetType.Song => query.Where(x => x.SongId != null),
+                CatalogReportTargetType.LineUp => query.Where(x => x.LineUpId != null),
+                CatalogReportTargetType.LineUpMember => query.Where(x => x.LineUpMemberId != null),
+                CatalogReportTargetType.TitleCredit => query.Where(x => x.TitleCreditId != null),
+                CatalogReportTargetType.SongCredit => query.Where(x => x.SongCreditId != null),
+                CatalogReportTargetType.Release => query.Where(x => x.ReleaseId != null),
+                CatalogReportTargetType.ReleaseMedium => query.Where(x => x.ReleaseMediumId != null),
+                CatalogReportTargetType.Track => query.Where(x => x.TrackId != null),
+                CatalogReportTargetType.Recording => query.Where(x => x.RecordingId != null),
+                CatalogReportTargetType.RecordingVersion => query.Where(x => x.RecordingVersionId != null),
+                _ => query.Where(_ => false),
+            };
+        }
+
+        return await query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
+            .Take(limit).ToListAsync(cancellationToken);
+    }
+
+    public void AddModerationAction(CommentModerationAction action) =>
+        dbContext.CommentModerationActions.Add(action);
+
+    public void AddCommentReviewAction(CommentReportReviewAction action) =>
+        dbContext.CommentReportReviewActions.Add(action);
+
+    public void AddCatalogReviewAction(CatalogInformationReportReviewAction action) =>
+        dbContext.CatalogInformationReportReviewActions.Add(action);

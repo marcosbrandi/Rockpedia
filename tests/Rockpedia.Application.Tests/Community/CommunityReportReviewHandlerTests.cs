@@ -25,6 +25,31 @@ public sealed class CommunityReportReviewHandlerTests
     }
 
     [Fact]
+    public async Task ReviewHistory_IsAdminOnlyAndIncludesPrivateNotes()
+    {
+        var report = CommentReport.Create(
+            Guid.CreateVersion7(), Guid.CreateVersion7(),
+            CommentReportReason.Other, null, Now);
+        _store.CommentReports.Add(report);
+        _store.CommentHistory.Add(CommentReportReviewAction.Create(
+            report.Id, CommentReportStatus.Submitted, CommentReportStatus.UnderReview,
+            _admin.ActorId, null, "Only administrators may read this.", Now));
+
+        var denied = await _handlers.HandleAsync(
+            new GetCommentReportReviewHistoryQuery(
+                ActorContext.Visitor(Guid.CreateVersion7()), report.Id),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.Forbidden, denied.Status);
+
+        var result = await _handlers.HandleAsync(
+            new GetCommentReportReviewHistoryQuery(_admin, report.Id),
+            CancellationToken.None);
+        Assert.True(result.IsSuccess);
+        Assert.Single(result.Value!);
+        Assert.Equal("Only administrators may read this.", result.Value[0].InternalNote);
+    }
+
+    [Fact]
     public async Task Queue_RequiresAdminAndReturnsOldestFirstBoundedReports()
     {
         var userId = Guid.CreateVersion7();

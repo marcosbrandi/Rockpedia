@@ -199,6 +199,27 @@ public sealed class CommunityHandlerTests
     }
 
     [Fact]
+    public async Task Comment_AdminRemovalDoesNotBecomeAuthorDeletion()
+    {
+        var added = await _commands.HandleAsync(
+            new AddCommentCommand(_userActor, "title", _title.Id, "Needs moderation."),
+            CancellationToken.None);
+        Assert.True(added.IsSuccess);
+
+        var admin = ActorContext.Admin("admin-1", Guid.CreateVersion7());
+        var removed = await _commands.HandleAsync(
+            new DeleteCommentCommand(admin, added.Value!.Id),
+            CancellationToken.None);
+
+        Assert.True(removed.IsSuccess);
+        Assert.Equal("removed", removed.Value!.ModerationState);
+        Assert.False(removed.Value.IsDeleted);
+        Assert.Contains(
+            _unitOfWork.Committed,
+            entry => entry.Operation == "moderate_remove");
+    }
+
+    [Fact]
     public async Task Comment_OnUnpublishedTarget_IsNotFound()
     {
         var draft = Title.Create(

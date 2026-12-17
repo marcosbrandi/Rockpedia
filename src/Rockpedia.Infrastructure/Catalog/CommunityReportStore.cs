@@ -40,15 +40,21 @@ public sealed class CommunityReportStore(CatalogDbContext dbContext) : ICommunit
                 x => x.Id == targetId && !x.IsDeleted &&
                      dbContext.LineUps.Any(l => l.Id == x.LineUpId && !l.IsDeleted &&
                          l.Status == CatalogStatus.Published &&
-                         dbContext.Artists.Any(a => a.Id == l.ArtistId && !a.IsDeleted && a.Status == CatalogStatus.Published)),
+                         dbContext.Artists.Any(a => a.Id == l.ArtistId && !a.IsDeleted && a.Status == CatalogStatus.Published)) &&
+                     dbContext.Persons.Any(p => p.Id == x.PersonId && !p.IsDeleted &&
+                         !p.IsMerged && p.Status == CatalogStatus.Published),
                 cancellationToken),
             CatalogReportTargetType.TitleCredit => dbContext.TitleCredits.AnyAsync(
                 x => x.Id == targetId && !x.IsDeleted &&
-                     dbContext.Titles.Any(t => t.Id == x.TitleId && !t.IsDeleted && t.Status == CatalogStatus.Published),
+                     dbContext.Titles.Any(t => t.Id == x.TitleId && !t.IsDeleted && t.Status == CatalogStatus.Published) &&
+                     dbContext.Persons.Any(p => p.Id == x.PersonId && !p.IsDeleted &&
+                         !p.IsMerged && p.Status == CatalogStatus.Published),
                 cancellationToken),
             CatalogReportTargetType.SongCredit => dbContext.SongCredits.AnyAsync(
                 x => x.Id == targetId && !x.IsDeleted &&
-                     dbContext.Songs.Any(s => s.Id == x.SongId && !s.IsDeleted && s.Status == CatalogStatus.Published),
+                     dbContext.Songs.Any(s => s.Id == x.SongId && !s.IsDeleted && s.Status == CatalogStatus.Published) &&
+                     dbContext.Persons.Any(p => p.Id == x.PersonId && !p.IsDeleted &&
+                         !p.IsMerged && p.Status == CatalogStatus.Published),
                 cancellationToken),
             CatalogReportTargetType.Release => dbContext.Releases.AnyAsync(
                 x => x.Id == targetId && !x.IsDeleted && x.Status == CatalogStatus.Published,
@@ -59,7 +65,13 @@ public sealed class CommunityReportStore(CatalogDbContext dbContext) : ICommunit
                 cancellationToken),
             CatalogReportTargetType.Track => dbContext.Tracks.AnyAsync(
                 x => x.Id == targetId && !x.IsDeleted &&
-                     dbContext.Releases.Any(r => r.Id == x.ReleaseId && !r.IsDeleted && r.Status == CatalogStatus.Published),
+                     dbContext.Releases.Any(r => r.Id == x.ReleaseId && !r.IsDeleted && r.Status == CatalogStatus.Published) &&
+                     dbContext.Titles.Any(t => t.Id == x.TitleId && !t.IsDeleted && t.Status == CatalogStatus.Published) &&
+                     dbContext.RecordingVersions.Any(v => v.Id == x.RecordingVersionId && !v.IsDeleted &&
+                         dbContext.Recordings.Any(r => r.Id == v.RecordingId && !r.IsDeleted &&
+                             r.Status == CatalogStatus.Published &&
+                             dbContext.Songs.Any(song => song.Id == r.SongId && !song.IsDeleted &&
+                                 song.Status == CatalogStatus.Published))),
                 cancellationToken),
             CatalogReportTargetType.Recording => dbContext.Recordings.AnyAsync(
                 x => x.Id == targetId && !x.IsDeleted && x.Status == CatalogStatus.Published &&

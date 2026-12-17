@@ -179,9 +179,11 @@ public sealed class CommentReport
         Guid moderationActionId, string resolutionSummary, DateTimeOffset now)
     {
         EnsureReviewable();
-        ModerationActionId = Guard.RequiredId(moderationActionId, "Moderation action id");
-        ResolutionSummary = NormalizeRequired(
+        var actionId = Guard.RequiredId(moderationActionId, "Moderation action id");
+        var summary = NormalizeRequired(
             resolutionSummary, ResolutionSummaryMaxLength, "Resolution summary");
+        ModerationActionId = actionId;
+        ResolutionSummary = summary;
         Status = CommentReportStatus.ActionTaken;
         ReviewedAt = now;
         UpdatedAt = now;
@@ -200,9 +202,10 @@ public sealed class CommentReport
     public void MarkDuplicate(Guid primaryReportId, DateTimeOffset now)
     {
         EnsureReviewable();
-        DuplicateOfReportId = Guard.RequiredId(primaryReportId, "Primary report id");
-        if (DuplicateOfReportId == Id)
+        var duplicateId = Guard.RequiredId(primaryReportId, "Primary report id");
+        if (duplicateId == Id)
             throw new DomainException("A report cannot be a duplicate of itself.");
+        DuplicateOfReportId = duplicateId;
         Status = CommentReportStatus.Duplicate;
         ReviewedAt = now;
         UpdatedAt = now;

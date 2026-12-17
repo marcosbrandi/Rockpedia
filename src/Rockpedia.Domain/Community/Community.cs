@@ -35,6 +35,7 @@ public enum CommentModerationState
 {
     Visible,
     Hidden,
+    Removed,
 }
 
 public static class CommentModerationStateExtensions
@@ -43,6 +44,7 @@ public static class CommentModerationStateExtensions
     {
         CommentModerationState.Visible => "visible",
         CommentModerationState.Hidden => "hidden",
+        CommentModerationState.Removed => "removed",
         _ => throw new DomainException($"Unknown comment moderation state '{state}'."),
     };
 }
@@ -401,7 +403,7 @@ public sealed class CollectionItem
 /// </summary>
 public sealed class Comment
 {
-    public const int BodyMaxLength = 4000;
+    public const int BodyMaxLength = 2000;
 
     private Comment()
     {
@@ -518,11 +520,28 @@ public sealed class Comment
         UpdatedAt = now;
     }
 
+    /// <summary>Moderator removal is distinct from author deletion. The row
+    /// remains present so reports, history and the author's occupied slot
+    /// are preserved.</summary>
+    public void Remove(DateTimeOffset now)
+    {
+        EnsureNotDeleted(nameof(Remove));
+        if (ModerationState == CommentModerationState.Removed)
+        {
+            throw new DomainException("The comment is already removed by moderation.");
+        }
+
+        ModerationState = CommentModerationState.Removed;
+        UpdatedAt = now;
+    }
+
+    /// <summary>Author deletion is a separate lifecycle fact and never
+    /// represents a moderator removal.</summary>
     public void SoftDelete(DateTimeOffset now)
     {
         if (IsDeleted)
         {
-            throw new DomainException("The comment is already deleted.");
+            throw new DomainException("The comment is already deleted by its author.");
         }
 
         IsDeleted = true;

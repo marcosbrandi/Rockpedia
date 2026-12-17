@@ -60,6 +60,7 @@ public sealed class CommentReportTests
         Assert.Throws<DomainException>(() => report.RequestReconsideration(" ", Now));
         report.RequestReconsideration("New source and timestamp evidence.", Now);
         Assert.Equal("New source and timestamp evidence.", report.ReconsiderationEvidence);
+        Assert.Equal(CommentReportStatus.Submitted, report.Status);
         Assert.Throws<DomainException>(() =>
             report.RequestReconsideration("Another attempt.", Now.AddHours(1)));
     }

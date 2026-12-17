@@ -93,10 +93,10 @@ public sealed class CommunityReportsAndModerationHistory : Migration
                 ON comment_reports (comment_id, created_at_utc);
             CREATE INDEX ix_comment_reports_status_created
                 ON comment_reports (status, created_at_utc);
-            CREATE INDEX ix_comment_reports_moderation_action_id
-                ON comment_reports (moderation_action_id);
-            CREATE INDEX ix_comment_reports_duplicate_of_report_id
-                ON comment_reports (duplicate_of_report_id);
+            CREATE INDEX ix_comment_reports_moderation_action_comment
+                ON comment_reports (moderation_action_id, comment_id);
+            CREATE INDEX ix_comment_reports_duplicate_comment
+                ON comment_reports (duplicate_of_report_id, comment_id);
 
             CREATE TABLE comment_report_review_actions (
                 id uuid NOT NULL,

@@ -26,7 +26,7 @@ The devcontainer requests only the additional GitHub permissions needed to clone
 1. Open [marcosbrandi/RockPedia](https://github.com/marcosbrandi/RockPedia).
 2. Select `master` (or the intended feature branch after this configuration is merged).
 3. Select **Code → Codespaces → Create codespace on ...**.
-4. Review the requested Auth-Gateway and MusicHub repository permissions and authorize them only if they match this documented scope.
+4. Review the requested Auth-Gateway, MusicHub and AI-Gateway repository permissions and authorize them only if they match this documented scope.
 5. Choose the smallest machine that can run the validation being performed. Start with 2 cores; use a larger machine only if a measured memory/build constraint requires it.
 6. Wait for the devcontainer setup to finish. It reports the .NET SDK and restores the Aspire CLI pinned by the RockPedia repository.
 
@@ -44,7 +44,7 @@ GitHub's Codespaces credential integration should use the authorized Codespaces 
 
 Then use **File → Add Folder to Workspace...** to add `../Auth-Gateway`, `../MusicHub` and `../AI-Gateway`. Save a personal multi-root workspace file outside the repository or keep it unsaved; do not commit a user-specific workspace file into RockPedia. Each folder retains its own Git source-control context. Before making changes, verify the active repository and branch in the Source Control view or with `git -C <folder> status --short --branch`.
 
-Both Auth-Gateway and MusicHub currently pin .NET 11. The workspace installs .NET 11 as the shared SDK baseline. Always inspect each repository's `global.json` and its own development guide before building; never assume that opening several repositories makes their services or databases one application.
+The devcontainer installs .NET 11 as its base SDK. Before building any sibling repository, inspect its current `global.json`, required SDK/runtime versions and development guide; install or select any additional SDK required by that repository. Do not assume all repositories use the same SDK or that opening several repositories makes their services or databases one application.
 
 ## Run RockPedia
 
@@ -63,7 +63,7 @@ The AppHost is the source of truth for RockPedia service composition. Do not sta
 
 ## Run another repository
 
-Stop the currently running Aspire application before starting another project's workload, unless a documented integration test explicitly requires both. Change to that repository's own root and follow its own development guide and pinned tool commands. Do not assume the RockPedia AppHost starts Auth-Gateway or MusicHub.
+Stop the currently running Aspire application before starting another project's workload, unless a documented integration test explicitly requires both. Change to that repository's own root and follow its own development guide and pinned tool commands. Do not assume the RockPedia AppHost starts Auth-Gateway, MusicHub or AI-Gateway.
 
 Keep each project's containers, ports, volumes, environment variables and migrations isolated according to its own documentation. Do not point one project's migrations at another project's database. Do not use production data or production credentials.
 
@@ -85,7 +85,7 @@ The configuration and GitHub Actions checks do not prove Codespaces runtime beha
 
 1. Devcontainer setup completes and the expected .NET SDK is selected.
 2. Docker CLI can reach the Codespaces host engine.
-3. The selected project's Aspire resources become healthy.
+3. The selected project's documented Aspire resources become healthy; for a cross-service integration test, start only the explicitly required dependent services.
 4. Its forwarded Web/API routes work in the browser.
 5. Its database readiness and persistence survive an application restart.
 6. Git access works only for the explicitly authorized repositories.

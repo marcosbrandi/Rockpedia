@@ -149,10 +149,10 @@ internal sealed class CommentConfiguration : IEntityTypeConfiguration<Comment>
                 "CASE WHEN song_id IS NOT NULL THEN 1 ELSE 0 END) = 1");
             table.HasCheckConstraint(
                 "ck_comments_moderation_state",
-                "moderation_state IN ('visible', 'hidden')");
+                "moderation_state IN ('visible', 'hidden', 'removed')");
             table.HasCheckConstraint(
                 "ck_comments_body_length",
-                "char_length(body) BETWEEN 1 AND 4000");
+                "char_length(body) BETWEEN 1 AND 2000");
         });
         builder.Property(comment => comment.AuthorUserId)
             .HasColumnName("author_user_id").IsRequired();

@@ -105,6 +105,12 @@ internal sealed class CommentReportConfiguration : IEntityTypeConfiguration<Comm
                 "ck_comment_reports_duplicate_not_self",
                 "duplicate_of_report_id IS NULL OR duplicate_of_report_id <> id");
             table.HasCheckConstraint(
+                "ck_comment_reports_duplicate_status_link",
+                "(status = 'duplicate') = (duplicate_of_report_id IS NOT NULL)");
+            table.HasCheckConstraint(
+                "ck_comment_reports_resolution_required",
+                "status NOT IN ('action_taken', 'no_action') OR resolution_summary IS NOT NULL");
+            table.HasCheckConstraint(
                 "ck_comment_reports_action_status_link",
                 "(status = 'action_taken') = (moderation_action_id IS NOT NULL)");
         });
@@ -169,6 +175,12 @@ internal sealed class CommentReportReviewActionConfiguration
             table.HasCheckConstraint(
                 "ck_comment_report_review_actions_to_status",
                 "to_status IN ('under_review', 'action_taken', 'no_action', 'duplicate', 'closed')");
+            table.HasCheckConstraint(
+                "ck_comment_report_review_actions_status_transition",
+                "from_status <> to_status");
+            table.HasCheckConstraint(
+                "ck_comment_report_review_actions_resolution_required",
+                "to_status NOT IN ('action_taken', 'no_action') OR resolution_summary IS NOT NULL");
             table.HasCheckConstraint(
                 "ck_comment_report_review_actions_actor_id_length",
                 "char_length(actor_id) BETWEEN 1 AND 200");
@@ -246,6 +258,13 @@ internal sealed class CatalogInformationReportConfiguration
             table.HasCheckConstraint(
                 "ck_catalog_information_reports_duplicate_not_self",
                 "duplicate_of_report_id IS NULL OR duplicate_of_report_id <> id");
+            table.HasCheckConstraint(
+                "ck_catalog_information_reports_duplicate_status_link",
+                "(status = 'duplicate') = (duplicate_of_report_id IS NOT NULL)");
+            table.HasCheckConstraint(
+                "ck_catalog_information_reports_resolution_required",
+                "status NOT IN ('accepted_for_correction', 'corrected', 'not_substantiated', " +
+                "'unable_to_verify', 'out_of_scope') OR resolution_summary IS NOT NULL");
             table.HasCheckConstraint(
                 "ck_catalog_information_reports_corrected_audit_link",
                 "(status = 'corrected') = (catalog_edit_audit_event_id IS NOT NULL)");
@@ -348,6 +367,16 @@ internal sealed class CatalogInformationReportReviewActionConfiguration
                 "ck_catalog_information_report_review_actions_to_status",
                 "to_status IN ('under_review', 'accepted_for_correction', 'corrected', " +
                 "'not_substantiated', 'duplicate', 'unable_to_verify', 'out_of_scope', 'closed')");
+            table.HasCheckConstraint(
+                "ck_catalog_information_report_review_actions_status_transition",
+                "from_status <> to_status");
+            table.HasCheckConstraint(
+                "ck_catalog_information_report_review_actions_correction_transition",
+                "(from_status = 'accepted_for_correction') = (to_status = 'corrected')");
+            table.HasCheckConstraint(
+                "ck_catalog_information_report_review_actions_resolution_required",
+                "to_status NOT IN ('accepted_for_correction', 'corrected', " +
+                "'not_substantiated', 'unable_to_verify', 'out_of_scope') OR resolution_summary IS NOT NULL");
             table.HasCheckConstraint(
                 "ck_catalog_information_report_review_actions_actor_id_length",
                 "char_length(actor_id) BETWEEN 1 AND 200");

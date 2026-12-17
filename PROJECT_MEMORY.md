@@ -3539,9 +3539,11 @@ A cloud development-container configuration is proposed on branch
   code were added. No HML/PRD hosting or deployment was introduced.
 - This is configuration/documentation only. Codespace provisioning, Docker
   engine access, Aspire startup, browser access and PostgreSQL persistence have
-  not yet been runtime-validated. CI evidence is pending; do not claim the app
-  is executable or screenshot-ready until the owner creates and runs the
-  Codespace and the runtime checks pass.
+  not yet been runtime-validated. Exact-head GitHub Actions run #543
+  (`50044357699`) passed `dotnet-build`, `dotnet-test` and `docker-build`
+  (3/3); this is CI evidence only, not Codespaces/runtime validation. Do not
+  claim the app is executable or screenshot-ready until the owner creates and
+  runs the Codespace and the runtime checks pass.
 - No merge has been authorized. Preserve this branch until review and explicit
   merge approval.
 
@@ -3552,7 +3554,7 @@ A cloud development-container configuration is proposed on branch
 - PR #64 now includes AI-Gateway alongside Auth-Gateway and MusicHub in the optional sibling workspace and requests only `contents: write` and `pull_requests: write` for that repository. This is workspace access only; it does not implement or validate RockPedia ↔ AI-Gateway runtime integration, agent orchestration, deployment or authentication.
 - Cross-project roles remain distinct: Auth-Gateway centralizes identity/OIDC; MusicHub provides deterministic direct music-provider discovery; AI-Gateway supplies AI capabilities to RockPedia-specific catalog agents. AI agents are not a MusicHub capability.
 - The PR head `05ba34e3b4bf1d9544c2549e4efc6cd37fbc72e6` passed workflow run `50043994014` (workflow #542): `dotnet-build`, `dotnet-test` and `docker-build` all succeeded (3/3). This is CI evidence for the exact head only; no Codespaces provisioning/runtime/browser/database validation has occurred.
-- A documentation review corrected the guide's permission list, removed an unsupported claim that all sibling repositories pin the same .NET SDK, and clarified that the RockPedia AppHost does not automatically start sibling services. The corrected documentation is on this branch and requires its own exact-head CI run.
+- A documentation review corrected the guide's permission list, removed an unsupported claim that all sibling repositories pin the same .NET SDK, and clarified that the RockPedia AppHost does not automatically start sibling services. The corrected documentation is on this branch; exact-head workflow run #543 (`50044357699`) for `db5f18cf1ac11c947373dfa32fc0936221718fe7` completed successfully with all three jobs passing.
 - PR #64 remains Draft/open and unmerged. Codespaces use remains deferred under the owner's quota-conscious policy.
 
 ## Codespaces multi-repository scope and deferred-use policy — 2026-12-17

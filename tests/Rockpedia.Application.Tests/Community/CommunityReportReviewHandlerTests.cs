@@ -57,7 +57,20 @@ public sealed class CommunityReportReviewHandlerTests
             CommentReportReason.Other, null, Now);
         var older = CommentReport.Create(userId, Guid.CreateVersion7(),
             CommentReportReason.Other, null, Now.AddMinutes(-1));
-        _store.CommentReports.AddRange([newer, older]);
+        var resolved = CommentReport.Create(userId, Guid.CreateVersion7(),
+            CommentReportReason.Other, null, Now.AddMinutes(-2));
+        resolved.ResolveNoAction("No violation found.", Now.AddMinutes(-1));
+        _store.CommentReports.AddRange([newer, older, resolved]);
+
+        var pendingCatalog = CatalogInformationReport.Create(
+            userId, CatalogReportTargetType.Title, Guid.CreateVersion7(),
+            CatalogInformationReportReason.Other, null, "Pending issue", null, null, Now);
+        var resolvedCatalog = CatalogInformationReport.Create(
+            userId, CatalogReportTargetType.Song, Guid.CreateVersion7(),
+            CatalogInformationReportReason.Other, null, "Resolved issue", null, null, Now.AddMinutes(-2));
+        resolvedCatalog.Resolve(
+            CatalogInformationReportStatus.NotSubstantiated, "No correction needed.", Now.AddMinutes(-1));
+        _store.CatalogReports.AddRange([pendingCatalog, resolvedCatalog]);
 
         var denied = await _handlers.HandleAsync(
             new ListAdminCommunityReportsQuery(
@@ -73,6 +86,8 @@ public sealed class CommunityReportReviewHandlerTests
         Assert.True(result.IsSuccess);
         Assert.Single(result.Value!.CommentReports);
         Assert.Equal(older.Id, result.Value.CommentReports[0].Id);
+        Assert.Single(result.Value.CatalogReports);
+        Assert.Equal(pendingCatalog.Id, result.Value.CatalogReports[0].Id);
     }
 
     [Fact]
@@ -281,7 +296,9 @@ public sealed class CommunityReportReviewHandlerTests
             CommentReportStatus? status, bool reconsiderationOnly, int limit,
             CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<CommentReport>>(CommentReports
-                .Where(x => status is null || x.Status == status)
+                .Where(x => status is null
+                    ? x.Status is CommentReportStatus.Submitted or CommentReportStatus.UnderReview
+                    : x.Status == status)
                 .Where(x => !reconsiderationOnly || x.ReconsiderationRequestedAt is not null)
                 .OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).Take(limit).ToArray());
 
@@ -289,7 +306,11 @@ public sealed class CommunityReportReviewHandlerTests
             CatalogInformationReportStatus? status, CatalogReportTargetType? targetType,
             bool reconsiderationOnly, int limit, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<CatalogInformationReport>>(CatalogReports
-                .Where(x => status is null || x.Status == status)
+                .Where(x => status is null
+                    ? x.Status is CatalogInformationReportStatus.Submitted or
+                        CatalogInformationReportStatus.UnderReview or
+                        CatalogInformationReportStatus.AcceptedForCorrection
+                    : x.Status == status)
                 .Where(x => targetType is null || x.TargetType == targetType)
                 .Where(x => !reconsiderationOnly || x.ReconsiderationRequestedAt is not null)
                 .OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).Take(limit).ToArray());

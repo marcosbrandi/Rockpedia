@@ -71,6 +71,7 @@ public static class DependencyInjection
         services.AddScoped<CommunityCommandHandlers>();
         services.AddScoped<CommunityQueryHandlers>();
         services.AddScoped<CommunityReportCommandHandlers>();
+        services.AddScoped<CommunityReportReviewHandlers>();
         services.AddScoped<CommunityReportQueryHandlers>();
         services.AddScoped<SourceCommandHandlers>();
         services.AddScoped<SourceQueryHandlers>();

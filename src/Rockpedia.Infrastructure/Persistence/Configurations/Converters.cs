@@ -123,8 +123,6 @@ internal sealed class SourceTypeConverter()
         value => SourceTypeExtensions.ParseSourceType(value));
 
 
-namespace Rockpedia.Infrastructure.Persistence.Configurations;
-
 internal sealed class CommentModerationActionTypeConverter()
     : ValueConverter<CommentModerationActionType, string>(
         value => value switch

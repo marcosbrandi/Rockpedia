@@ -72,6 +72,23 @@ public sealed class CommentReportTests
             CommentReportReason.Other, new string('x', 2001), Now));
     }
 
+    [Fact]
+    public void ModerationAction_RetainsActorReasonAndTimestamp()
+    {
+        var commentId = Guid.CreateVersion7();
+        var action = CommentModerationAction.Create(
+            commentId, CommentModerationActionType.Remove,
+            CommentModerationReason.HarassmentOrAbuse,
+            "admin:42", "  Repeated targeted abuse.  ", Now);
+
+        Assert.Equal(commentId, action.CommentId);
+        Assert.Equal(CommentModerationActionType.Remove, action.Action);
+        Assert.Equal(CommentModerationReason.HarassmentOrAbuse, action.Reason);
+        Assert.Equal("admin:42", action.ActorId);
+        Assert.Equal("Repeated targeted abuse.", action.ReasonDetails);
+        Assert.Equal(Now, action.CreatedAt);
+    }
+
     private static CommentReport CreateReport() => CommentReport.Create(
         Guid.CreateVersion7(), Guid.CreateVersion7(),
         CommentReportReason.HarassmentOrAbuse, null, Now);

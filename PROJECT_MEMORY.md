@@ -3515,3 +3515,15 @@ Owner-authorized implementation is being developed on the preserved feature bran
 - No local `dotnet test` result is claimed; validation was performed by GitHub Actions. Code review remains required. Do not merge without explicit owner authorization.
 - Historical branches are retained.
 
+
+
+## P2-17 — comment lifecycle hardening in progress (2026-12-17)
+
+- Owner-approved P2-17 implementation is being developed on `feature/comment-reports-2026-12-17`, based on master `d0ca9a8c8db31e095589df6361fd8bc695c21b7d`. The branch currently contains the documentation reconciliation commit `aa41dea9d6cba5993c1092d4e3570f67abbe083f` plus implementation commits; no changes are integrated into master.
+- Initial code slice distinguishes moderator removal from author deletion: `CommentModerationState` now includes `Removed`; moderator removal preserves the comment row and does not set the author-deletion flag. Admin deletion through the existing command now records `moderate_remove`; author deletion remains `author_delete`.
+- Comment body maximum is reduced from 4,000 to 2,000 characters in the domain and EF mapping. The migration `20261217110000_CommentModerationRemovalAndLength` adds the `removed` moderation state and 2,000-character database constraint. It deliberately aborts if existing comments exceed 2,000 characters rather than silently truncating user content.
+- Added domain/application regression tests for moderator removal preserving the row and keeping it distinct from author deletion. The EF value converter and model snapshot were synchronized.
+- Current implementation is partial: explicit moderation-action history/reason categories, CommentReport and CatalogInformationReport, typed catalog targets, transitions, private reporter views, pagination, rate limiting, notification and UI/API flows remain to be implemented. The full P2-17 decision remains normative in `docs/architecture/community-comments-and-catalog-reports.md`.
+- CI has not yet been run for this branch because the workflow's push trigger only covers `master` and `foundation/architecture`; a Draft PR against master is required for the normal PR validation. No PR merge is authorized.
+- No Auth-Gateway contract or identity integration changed. Auth-Gateway's current memory was consulted; consumer integration remains a separate final-phase gate.
+- No real runtime screenshot or Codespace validation was performed. Preserve all historical branches and keep this work branch isolated until implementation, tests and exact-head CI are complete.

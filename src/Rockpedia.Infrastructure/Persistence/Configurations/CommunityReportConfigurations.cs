@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Rockpedia.Domain.Auditing;
+using Rockpedia.Domain.Catalog;
 using Rockpedia.Domain.Community;
 
 namespace Rockpedia.Infrastructure.Persistence.Configurations;

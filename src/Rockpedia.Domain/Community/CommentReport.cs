@@ -159,13 +159,15 @@ public sealed class CommentReport
         Guid commentId,
         CommentReportReason reason,
         string? explanation,
-        DateTimeOffset now) =>
-        new(
-            Guard.RequiredId(reporterUserId, "Reporter user id"),
-            Guard.RequiredId(commentId, "Comment id"),
-            reason,
-            explanation,
-            now);
+        DateTimeOffset now)
+    {
+        Guard.RequiredId(reporterUserId, "Reporter user id");
+        Guard.RequiredId(commentId, "Comment id");
+        if (!Enum.IsDefined(reason))
+            throw new DomainException("Unknown comment report reason.");
+
+        return new CommentReport(reporterUserId, commentId, reason, explanation, now);
+    }
 
     public void StartReview(DateTimeOffset now)
     {

@@ -179,4 +179,18 @@ public sealed class CommunityReportStore(CatalogDbContext dbContext) : ICommunit
 
     public void AddCatalogReviewAction(CatalogInformationReportReviewAction action) =>
         dbContext.CatalogInformationReportReviewActions.Add(action);
+
+    public async Task<IReadOnlyList<CommentReportReviewAction>> ListCommentReviewHistoryAsync(
+        Guid reportId, CancellationToken cancellationToken) =>
+        await dbContext.CommentReportReviewActions.AsNoTracking()
+            .Where(x => x.ReportId == reportId)
+            .OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<CatalogInformationReportReviewAction>> ListCatalogReviewHistoryAsync(
+        Guid reportId, CancellationToken cancellationToken) =>
+        await dbContext.CatalogInformationReportReviewActions.AsNoTracking()
+            .Where(x => x.ReportId == reportId)
+            .OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
+            .ToListAsync(cancellationToken);
 }

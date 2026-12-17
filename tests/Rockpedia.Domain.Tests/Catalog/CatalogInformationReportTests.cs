@@ -81,6 +81,7 @@ public sealed class CatalogInformationReportTests
         report.RequestReconsideration("New primary source.", Now);
 
         Assert.Equal("New primary source.", report.ReconsiderationEvidence);
+        Assert.Equal(CatalogInformationReportStatus.Submitted, report.Status);
         Assert.Throws<DomainException>(() =>
             report.RequestReconsideration("Another source.", Now.AddHours(1)));
     }

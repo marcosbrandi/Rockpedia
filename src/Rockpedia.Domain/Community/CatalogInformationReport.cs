@@ -250,6 +250,8 @@ public sealed class CatalogInformationReport
         ReconsiderationEvidence = NormalizeRequired(
             newEvidence, ReconsiderationEvidenceMaxLength, "Reconsideration evidence");
         ReconsiderationRequestedAt = now;
+        Status = CatalogInformationReportStatus.Submitted;
+        ReviewedAt = null;
         UpdatedAt = now;
     }
 

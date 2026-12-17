@@ -1,5 +1,6 @@
 using Rockpedia.Application.Common;
 using Rockpedia.Application.Community;
+using Rockpedia.Domain.Community;
 
 namespace Rockpedia.Api.Endpoints.Catalog;
 

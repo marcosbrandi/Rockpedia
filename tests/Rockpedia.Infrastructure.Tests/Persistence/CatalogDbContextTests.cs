@@ -352,6 +352,18 @@ public sealed class CatalogDbContextTests
         Assert.Contains(
             catalogReport.GetCheckConstraints(),
             constraint => constraint.Name == "ck_catalog_information_reports_corrected_audit_link");
+        Assert.Contains(
+            catalogReport.GetCheckConstraints(),
+            constraint => constraint.Name == "ck_catalog_information_reports_duplicate_status_link");
+        Assert.Contains(
+            catalogReport.GetCheckConstraints(),
+            constraint => constraint.Name == "ck_catalog_information_reports_resolution_required");
+        Assert.Contains(
+            Entity(context, typeof(CommentReport)).GetCheckConstraints(),
+            constraint => constraint.Name == "ck_comment_reports_duplicate_status_link");
+        Assert.Contains(
+            Entity(context, typeof(CommentReport)).GetCheckConstraints(),
+            constraint => constraint.Name == "ck_comment_reports_resolution_required");
         Assert.Equal("audit", Schema(context, typeof(AuditEvent)));
     }
 

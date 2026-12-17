@@ -51,7 +51,7 @@ Use Codespaces sparingly — on the free plan, compute and storage quota are lim
    ```
 
    Equivalent without the Aspire CLI: `dotnet run --project src/Rockpedia.AppHost`.
-4. Open the Aspire dashboard URL printed in the terminal (forwarded port **18888**) to watch PostgreSQL, API and Web become healthy, then open RockPedia Web on forwarded port **8080** from the **Ports** tab. Keep forwarded ports **Private**.
+4. Open the Aspire dashboard URL printed in the terminal to watch PostgreSQL, API and Web become healthy, then open RockPedia Web from the **Ports** tab. Ports are assigned dynamically by Aspire/Codespaces — use the URLs printed in the terminal and the **Ports** tab, not fixed port numbers. Keep forwarded ports **Private**.
 5. Stop the application with **Ctrl+C** in the terminal. Then stop the Codespace itself (**Codespaces → Stop codespace**, or at [github.com/codespaces](https://github.com/codespaces)) — closing the browser tab does not necessarily stop compute billing.
 
 Full details, sibling-repository setup and security boundaries: [GitHub Codespaces setup guide](docs/development/github-codespaces.md).

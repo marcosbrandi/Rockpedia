@@ -57,7 +57,7 @@ dotnet tool list
 dotnet tool run aspire -- run --apphost ./src/Rockpedia.AppHost/Rockpedia.AppHost.csproj
 ```
 
-Aspire starts the existing RockPedia AppHost, which composes its PostgreSQL, API and Web containers. The Aspire dashboard URL is printed in the terminal. The forwarded dashboard port is 18888 and RockPedia Web is exposed on port 8080.
+Aspire starts the existing RockPedia AppHost, which composes its PostgreSQL, API and Web containers. The Aspire dashboard URL is printed in the terminal. Dashboard, API and Web ports are assigned dynamically; use the URLs printed in the terminal and the VS Code **Ports** tab instead of fixed port numbers (validated in a real Codespace on 2026-12-17: Web responded 200, API and PostgreSQL healthy).
 
 The AppHost is the source of truth for RockPedia service composition. Do not start a second PostgreSQL container manually or use the retired Compose/Supabase workflow.
 

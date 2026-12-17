@@ -277,7 +277,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<System.Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
-                    b.Property<System.Guid>("ArtistId")
+                    b.Property<System.Nullable<System.Guid>>("ArtistId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("artist_id");
@@ -435,7 +435,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<System.Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
-                    b.Property<System.Guid>("ArtistId")
+                    b.Property<System.Nullable<System.Guid>>("ArtistId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("artist_id");
@@ -555,11 +555,11 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
-                    b.Property<System.Guid>("SongId")
+                    b.Property<System.Nullable<System.Guid>>("SongId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("song_id");
-                    b.Property<System.Guid>("TitleId")
+                    b.Property<System.Nullable<System.Guid>>("TitleId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("title_id");
@@ -2326,10 +2326,10 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
-                    b.Property<System.Guid>("LineUpId")
+                    b.Property<System.Nullable<System.Guid>>("LineUpId")
                         .HasColumnType("uuid")
                         .HasColumnName("line_up_id");
-                    b.Property<System.Guid>("PersonId")
+                    b.Property<System.Nullable<System.Guid>>("PersonId")
                         .HasColumnType("uuid")
                         .HasColumnName("person_id");
                     b.Property<System.DateTimeOffset>("UpdatedAt")
@@ -2416,7 +2416,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
-                    b.Property<System.Guid>("LineUpMemberId")
+                    b.Property<System.Nullable<System.Guid>>("LineUpMemberId")
                         .HasColumnType("uuid")
                         .HasColumnName("line_up_member_id");
                     b.Property<System.Guid>("RoleId")
@@ -2480,13 +2480,13 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("normalized_credit_detail");
-                    b.Property<System.Guid>("PersonId")
+                    b.Property<System.Nullable<System.Guid>>("PersonId")
                         .HasColumnType("uuid")
                         .HasColumnName("person_id");
                     b.Property<System.Guid>("RoleId")
                         .HasColumnType("uuid")
                         .HasColumnName("role_id");
-                    b.Property<System.Guid>("TitleId")
+                    b.Property<System.Nullable<System.Guid>>("TitleId")
                         .HasColumnType("uuid")
                         .HasColumnName("title_id");
                     b.Property<System.DateTimeOffset>("UpdatedAt")
@@ -2559,13 +2559,13 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("normalized_credit_detail");
-                    b.Property<System.Guid>("PersonId")
+                    b.Property<System.Nullable<System.Guid>>("PersonId")
                         .HasColumnType("uuid")
                         .HasColumnName("person_id");
                     b.Property<System.Guid>("RoleId")
                         .HasColumnType("uuid")
                         .HasColumnName("role_id");
-                    b.Property<System.Guid>("SongId")
+                    b.Property<System.Nullable<System.Guid>>("SongId")
                         .HasColumnType("uuid")
                         .HasColumnName("song_id");
                     b.Property<System.DateTimeOffset>("UpdatedAt")
@@ -2724,7 +2724,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<string>("Note")
                         .HasColumnType("text")
                         .HasColumnName("note");
-                    b.Property<System.Guid>("PersonId")
+                    b.Property<System.Nullable<System.Guid>>("PersonId")
                         .HasColumnType("uuid")
                         .HasColumnName("person_id");
                     b.Property<System.DateTimeOffset>("UpdatedAt")
@@ -2811,7 +2811,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
-                    b.Property<System.Guid>("PersonId")
+                    b.Property<System.Nullable<System.Guid>>("PersonId")
                         .HasColumnType("uuid")
                         .HasColumnName("person_id");
                     b.Property<System.Guid>("RoleId")
@@ -2882,7 +2882,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<string>("Note")
                         .HasColumnType("text")
                         .HasColumnName("note");
-                    b.Property<System.Guid>("PersonId")
+                    b.Property<System.Nullable<System.Guid>>("PersonId")
                         .HasColumnType("uuid")
                         .HasColumnName("person_id");
                     b.Property<System.DateTimeOffset>("UpdatedAt")
@@ -2969,7 +2969,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("alias_type");
-                    b.Property<System.Guid>("ArtistId")
+                    b.Property<System.Nullable<System.Guid>>("ArtistId")
                         .HasColumnType("uuid")
                         .HasColumnName("artist_id");
                     b.Property<System.DateTimeOffset>("CreatedAt")
@@ -3689,7 +3689,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
-                    b.Property<System.Guid>("TitleId")
+                    b.Property<System.Nullable<System.Guid>>("TitleId")
                         .HasColumnType("uuid")
                         .HasColumnName("title_id");
                     b.Property<System.DateTimeOffset>("UpdatedAt")
@@ -3723,7 +3723,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
-                    b.Property<System.Guid>("SongId")
+                    b.Property<System.Nullable<System.Guid>>("SongId")
                         .HasColumnType("uuid")
                         .HasColumnName("song_id");
                     b.Property<System.DateTimeOffset>("UpdatedAt")
@@ -3794,7 +3794,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<System.Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
-                    b.Property<System.Guid>("SongId")
+                    b.Property<System.Nullable<System.Guid>>("SongId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("song_id");
@@ -3874,7 +3874,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<System.Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
-                    b.Property<System.Guid>("ArtistId")
+                    b.Property<System.Nullable<System.Guid>>("ArtistId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("artist_id");
@@ -3884,7 +3884,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<int?>("DisplayPosition")
                         .HasColumnType("integer")
                         .HasColumnName("display_position");
-                    b.Property<System.Guid>("RecordingId")
+                    b.Property<System.Nullable<System.Guid>>("RecordingId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("recording_id");
@@ -3951,7 +3951,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("name");
-                    b.Property<System.Guid>("RecordingId")
+                    b.Property<System.Nullable<System.Guid>>("RecordingId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("recording_id");
@@ -4010,11 +4010,11 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("normalized_credit_detail");
-                    b.Property<System.Guid>("PersonId")
+                    b.Property<System.Nullable<System.Guid>>("PersonId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("person_id");
-                    b.Property<System.Guid>("RecordingId")
+                    b.Property<System.Nullable<System.Guid>>("RecordingId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("recording_id");
@@ -4276,11 +4276,11 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<int?>("DisplayPosition")
                         .HasColumnType("integer")
                         .HasColumnName("display_position");
-                    b.Property<System.Guid>("ReleaseId")
+                    b.Property<System.Nullable<System.Guid>>("ReleaseId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("release_id");
-                    b.Property<System.Guid>("TitleId")
+                    b.Property<System.Nullable<System.Guid>>("TitleId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("title_id");
@@ -4346,7 +4346,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("release_format_id");
-                    b.Property<System.Guid>("ReleaseId")
+                    b.Property<System.Nullable<System.Guid>>("ReleaseId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("release_id");
@@ -4409,19 +4409,19 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<int>("Position")
                         .HasColumnType("integer")
                         .HasColumnName("position");
-                    b.Property<System.Guid>("RecordingVersionId")
+                    b.Property<System.Nullable<System.Guid>>("RecordingVersionId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("recording_version_id");
-                    b.Property<System.Guid>("ReleaseId")
+                    b.Property<System.Nullable<System.Guid>>("ReleaseId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("release_id");
-                    b.Property<System.Guid>("ReleaseMediumId")
+                    b.Property<System.Nullable<System.Guid>>("ReleaseMediumId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("release_medium_id");
-                    b.Property<System.Guid>("TitleId")
+                    b.Property<System.Nullable<System.Guid>>("TitleId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("title_id");
@@ -4484,7 +4484,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<System.Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
-                    b.Property<System.Guid>("ArtistId")
+                    b.Property<System.Nullable<System.Guid>>("ArtistId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("artist_id");
@@ -4494,7 +4494,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<int?>("DisplayPosition")
                         .HasColumnType("integer")
                         .HasColumnName("display_position");
-                    b.Property<System.Guid>("TrackId")
+                    b.Property<System.Nullable<System.Guid>>("TrackId")
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("track_id");
@@ -4593,7 +4593,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(1,0)")
                         .HasPrecision(1, 0)
                         .HasColumnName("score");
-                    b.Property<System.Guid>("TitleId")
+                    b.Property<System.Nullable<System.Guid>>("TitleId")
                         .HasColumnType("uuid")
                         .HasColumnName("title_id");
                     b.Property<System.DateTimeOffset>("UpdatedAt")
@@ -4635,7 +4635,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(1,0)")
                         .HasPrecision(1, 0)
                         .HasColumnName("score");
-                    b.Property<System.Guid>("SongId")
+                    b.Property<System.Nullable<System.Guid>>("SongId")
                         .HasColumnType("uuid")
                         .HasColumnName("song_id");
                     b.Property<System.DateTimeOffset>("UpdatedAt")
@@ -4725,7 +4725,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("status");
-                    b.Property<System.Guid>("TitleId")
+                    b.Property<System.Nullable<System.Guid>>("TitleId")
                         .HasColumnType("uuid")
                         .HasColumnName("title_id");
                     b.Property<System.DateTimeOffset>("UpdatedAt")
@@ -5642,9 +5642,6 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
                     b.HasAlternateKey("Id", "CommentId")
                         .HasName("ak_comment_moderation_actions_id_comment_id");
-                    b.HasIndex("Id", "CommentId")
-                        .IsUnique()
-                        .HasDatabaseName("ak_comment_moderation_actions_id_comment_id");
                     b.HasIndex("CommentId", "CreatedAt")
                         .HasDatabaseName("ix_comment_moderation_actions_comment_created");
                     b.HasIndex("ActorId", "CreatedAt")
@@ -5686,20 +5683,20 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("status");
-                    b.Property<System.Guid>("ModerationActionId")
+                    b.Property<System.Nullable<System.Guid>>("ModerationActionId")
                         .HasColumnType("uuid")
                         .HasColumnName("moderation_action_id");
-                    b.Property<System.Guid>("DuplicateOfReportId")
+                    b.Property<System.Nullable<System.Guid>>("DuplicateOfReportId")
                         .HasColumnType("uuid")
                         .HasColumnName("duplicate_of_report_id");
                     b.Property<string>("ResolutionSummary")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)")
                         .HasColumnName("resolution_summary");
-                    b.Property<System.DateTimeOffset>("ReviewedAt")
+                    b.Property<System.Nullable<System.DateTimeOffset>>("ReviewedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("reviewed_at_utc");
-                    b.Property<System.DateTimeOffset>("ReconsiderationRequestedAt")
+                    b.Property<System.Nullable<System.DateTimeOffset>>("ReconsiderationRequestedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("reconsideration_requested_at_utc");
                     b.Property<string>("ReconsiderationEvidence")
@@ -5715,9 +5712,6 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
                     b.HasAlternateKey("Id", "CommentId")
                         .HasName("ak_comment_reports_id_comment_id");
-                    b.HasIndex("Id", "CommentId")
-                        .IsUnique()
-                        .HasDatabaseName("ak_comment_reports_id_comment_id");
                     b.HasIndex("ReporterUserId", "CreatedAt")
                         .HasDatabaseName("ix_comment_reports_reporter_created");
                     b.HasIndex("CommentId", "CreatedAt")
@@ -5799,43 +5793,43 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("uuid")
                         .HasColumnName("reporter_user_id");
-                    b.Property<System.Guid>("ArtistId")
+                    b.Property<System.Nullable<System.Guid>>("ArtistId")
                         .HasColumnType("uuid")
                         .HasColumnName("artist_id");
-                    b.Property<System.Guid>("PersonId")
+                    b.Property<System.Nullable<System.Guid>>("PersonId")
                         .HasColumnType("uuid")
                         .HasColumnName("person_id");
-                    b.Property<System.Guid>("TitleId")
+                    b.Property<System.Nullable<System.Guid>>("TitleId")
                         .HasColumnType("uuid")
                         .HasColumnName("title_id");
-                    b.Property<System.Guid>("SongId")
+                    b.Property<System.Nullable<System.Guid>>("SongId")
                         .HasColumnType("uuid")
                         .HasColumnName("song_id");
-                    b.Property<System.Guid>("LineUpId")
+                    b.Property<System.Nullable<System.Guid>>("LineUpId")
                         .HasColumnType("uuid")
                         .HasColumnName("line_up_id");
-                    b.Property<System.Guid>("LineUpMemberId")
+                    b.Property<System.Nullable<System.Guid>>("LineUpMemberId")
                         .HasColumnType("uuid")
                         .HasColumnName("line_up_member_id");
-                    b.Property<System.Guid>("TitleCreditId")
+                    b.Property<System.Nullable<System.Guid>>("TitleCreditId")
                         .HasColumnType("uuid")
                         .HasColumnName("title_credit_id");
-                    b.Property<System.Guid>("SongCreditId")
+                    b.Property<System.Nullable<System.Guid>>("SongCreditId")
                         .HasColumnType("uuid")
                         .HasColumnName("song_credit_id");
-                    b.Property<System.Guid>("ReleaseId")
+                    b.Property<System.Nullable<System.Guid>>("ReleaseId")
                         .HasColumnType("uuid")
                         .HasColumnName("release_id");
-                    b.Property<System.Guid>("ReleaseMediumId")
+                    b.Property<System.Nullable<System.Guid>>("ReleaseMediumId")
                         .HasColumnType("uuid")
                         .HasColumnName("release_medium_id");
-                    b.Property<System.Guid>("TrackId")
+                    b.Property<System.Nullable<System.Guid>>("TrackId")
                         .HasColumnType("uuid")
                         .HasColumnName("track_id");
-                    b.Property<System.Guid>("RecordingId")
+                    b.Property<System.Nullable<System.Guid>>("RecordingId")
                         .HasColumnType("uuid")
                         .HasColumnName("recording_id");
-                    b.Property<System.Guid>("RecordingVersionId")
+                    b.Property<System.Nullable<System.Guid>>("RecordingVersionId")
                         .HasColumnType("uuid")
                         .HasColumnName("recording_version_id");
                     b.Property<string>("Reason")
@@ -5863,20 +5857,20 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("status");
-                    b.Property<System.Guid>("DuplicateOfReportId")
+                    b.Property<System.Nullable<System.Guid>>("DuplicateOfReportId")
                         .HasColumnType("uuid")
                         .HasColumnName("duplicate_of_report_id");
-                    b.Property<System.Guid>("CatalogEditAuditEventId")
+                    b.Property<System.Nullable<System.Guid>>("CatalogEditAuditEventId")
                         .HasColumnType("uuid")
                         .HasColumnName("catalog_edit_audit_event_id");
                     b.Property<string>("ResolutionSummary")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)")
                         .HasColumnName("resolution_summary");
-                    b.Property<System.DateTimeOffset>("ReviewedAt")
+                    b.Property<System.Nullable<System.DateTimeOffset>>("ReviewedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("reviewed_at_utc");
-                    b.Property<System.DateTimeOffset>("ReconsiderationRequestedAt")
+                    b.Property<System.Nullable<System.DateTimeOffset>>("ReconsiderationRequestedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("reconsideration_requested_at_utc");
                     b.Property<string>("ReconsiderationEvidence")

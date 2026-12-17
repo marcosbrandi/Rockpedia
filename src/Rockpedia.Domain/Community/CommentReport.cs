@@ -233,6 +233,8 @@ public sealed class CommentReport
         ReconsiderationEvidence = NormalizeRequired(
             newEvidence, ReconsiderationEvidenceMaxLength, "Reconsideration evidence");
         ReconsiderationRequestedAt = now;
+        Status = CommentReportStatus.Submitted;
+        ReviewedAt = null;
         UpdatedAt = now;
     }
 

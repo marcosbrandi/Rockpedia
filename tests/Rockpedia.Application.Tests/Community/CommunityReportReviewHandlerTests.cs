@@ -272,6 +272,15 @@ public sealed class CommunityReportReviewHandlerTests
         public void AddModerationAction(CommentModerationAction action) => ModerationActions.Add(action);
         public void AddCommentReviewAction(CommentReportReviewAction action) => CommentHistory.Add(action);
         public void AddCatalogReviewAction(CatalogInformationReportReviewAction action) => CatalogHistory.Add(action);
+        public Task<IReadOnlyList<CommentReportReviewAction>> ListCommentReviewHistoryAsync(
+            Guid reportId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<CommentReportReviewAction>>(CommentHistory
+                .Where(x => x.ReportId == reportId).OrderBy(x => x.CreatedAt).ToArray());
+
+        public Task<IReadOnlyList<CatalogInformationReportReviewAction>> ListCatalogReviewHistoryAsync(
+            Guid reportId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<CatalogInformationReportReviewAction>>(CatalogHistory
+                .Where(x => x.ReportId == reportId).OrderBy(x => x.CreatedAt).ToArray());
     }
 
     private sealed class ReviewUnitOfWork : ICatalogUnitOfWork

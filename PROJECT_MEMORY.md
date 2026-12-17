@@ -3515,3 +3515,58 @@ Owner-authorized implementation is being developed on the preserved feature bran
 - No local `dotnet test` result is claimed; validation was performed by GitHub Actions. Code review remains required. Do not merge without explicit owner authorization.
 - Historical branches are retained.
 
+
+
+## GitHub Codespaces development environment — in progress (2026-12-17)
+
+A cloud development-container configuration is proposed on branch
+`chore/codespaces-devcontainer-2026-12-17`, based on master
+`d0ca9a8c8db31e095589df6361fd8bc695c21b7d`.
+
+- Added `.devcontainer/devcontainer.json` with .NET SDK 11, Docker
+  outside-of-Docker (Buildx and Compose), Git, and recommended VS Code
+  extensions for C#, Blazor and Docker.
+- Configured private forwarded ports for the Aspire dashboard (18888) and
+  Rockpedia Web (8080).
+- Added `docs/development/github-codespaces.md` with creation, startup,
+  stop/persistence, security and runtime-validation instructions.
+- Updated README local-development entry point to link both Codespaces and
+  the canonical Docker + Aspire guide.
+- The container post-create command restores the repository-pinned Aspire CLI.
+  It does not start the application automatically; the owner explicitly starts
+  Aspire from the terminal after the Codespace is ready.
+- No secrets, production configuration, database credentials, or application
+  code were added. No HML/PRD hosting or deployment was introduced.
+- This is configuration/documentation only. Codespace provisioning, Docker
+  engine access, Aspire startup, browser access and PostgreSQL persistence have
+  not yet been runtime-validated. Exact-head GitHub Actions run #543
+  (`50044357699`) passed `dotnet-build`, `dotnet-test` and `docker-build`
+  (3/3); this is CI evidence only, not Codespaces/runtime validation. Do not
+  claim the app is executable or screenshot-ready until the owner creates and
+  runs the Codespace and the runtime checks pass.
+- No merge has been authorized. Preserve this branch until review and explicit
+  merge approval.
+
+
+## Codespaces PR #64 AI-Gateway scope and CI validation — 2026-12-17
+
+- Owner clarified that AI-Gateway must be represented as an integral RockPedia service dependency in the shared Codespaces workspace, while remaining independently developed, versioned and stored in its own repository.
+- PR #64 now includes AI-Gateway alongside Auth-Gateway and MusicHub in the optional sibling workspace and requests only `contents: write` and `pull_requests: write` for that repository. This is workspace access only; it does not implement or validate RockPedia ↔ AI-Gateway runtime integration, agent orchestration, deployment or authentication.
+- Cross-project roles remain distinct: Auth-Gateway centralizes identity/OIDC; MusicHub provides deterministic direct music-provider discovery; AI-Gateway supplies AI capabilities to RockPedia-specific catalog agents. AI agents are not a MusicHub capability.
+- The PR head `05ba34e3b4bf1d9544c2549e4efc6cd37fbc72e6` passed workflow run `50043994014` (workflow #542): `dotnet-build`, `dotnet-test` and `docker-build` all succeeded (3/3). This is CI evidence for the exact head only; no Codespaces provisioning/runtime/browser/database validation has occurred.
+- A documentation review corrected the guide's permission list, removed an unsupported claim that all sibling repositories pin the same .NET SDK, and clarified that the RockPedia AppHost does not automatically start sibling services. The corrected documentation is on this branch; exact-head workflow run #543 (`50044357699`) for `db5f18cf1ac11c947373dfa32fc0936221718fe7` completed successfully with all three jobs passing.
+- PR #64 remains Draft/open and unmerged. Codespaces use remains deferred under the owner's quota-conscious policy.
+
+## Codespaces multi-repository scope and deferred-use policy — 2026-12-17
+
+PR #64 remains Draft/open and unmerged. Its proposed Codespaces setup is intended as a **single on-demand multi-root workspace**, anchored to RockPedia and able to clone the independent Auth-Gateway, MusicHub and AI-Gateway repositories as sibling folders.
+
+- The workspace models the ecosystem boundaries: Auth-Gateway is the central identity/OIDC service; MusicHub is the independent provider discovery/integration service used by RockPedia's direct discovery path; AI-Gateway is an independent AI capability service consumed by RockPedia's specialized catalog agents. AI agents remain RockPedia-specific and do not become a MusicHub capability.
+- AI-Gateway is an integral RockPedia service dependency, but its source repository, implementation lifecycle and versioning remain independent. This Codespaces change only provides workspace access; it does not implement, alter or validate the RockPedia ↔ AI-Gateway runtime contract, orchestration, deployment or authentication.
+- The devcontainer requests least-privilege additional Codespaces repository permissions for `marcosbrandi/Auth-Gateway`, `marcosbrandi/MusicHub` and `marcosbrandi/AI-Gateway`: `contents: write` and `pull_requests: write` only. GitHub requires the owner to review/authorize these permissions during creation of a new Codespace. No `write-all`, PAT or secret is introduced.
+- GitHub does not apply changed repository permissions to an existing Codespace, even after rebuild. A future Codespace must be created from a branch containing the merged configuration.
+- Documentation explains sibling clones, multi-root workspace use, separate Git histories/branches, per-repository SDK/tooling and independent Docker/Aspire/database lifecycles. Opening repositories together does not imply shared persistence or automatic service startup.
+- The devcontainer no longer hardcodes `Rockpedia.slnx` as the globally selected solution, so the editor can work across separate repository roots.
+- Owner policy: Codespaces are deferred and used only for important runtime/integration/visual validation; normal development remains GitHub branches/PRs and GitHub Actions. At most one active Codespace, smallest suitable machine, 15-minute idle timeout, no prebuilds, stop promptly and delete when no longer needed.
+- No Codespace has been created or runtime-validated. No screenshots are available from this configuration. CI and runtime validation remain separate gates.
+- This work is workspace configuration/documentation only. It does not merge PR #64 or authorize changes to the AI-Gateway repository, implementation of runtime integration, deployment or production use.

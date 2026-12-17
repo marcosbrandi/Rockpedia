@@ -3613,3 +3613,10 @@ Owner-authorized implementation is being developed on the preserved feature bran
 - Exact run #600 (50145445949) failed only in API test Community_DevelopmentUserRatesCollectsAndComments: the existing hide request sent no body after the route was correctly changed to require a moderation reason. Updated that API test to send a valid reason/details in commit 66ce47a8a9f4895136fa77ccdca57a961b5b1556. The failure was test-contract drift, not a build or application-handler failure.
 - Run #603 (50145591529) was still in progress on earlier head 22f834432545464487243b379b5d373932b6cf6c and does not include the subsequent shared-adapter DI fix or API test correction. Do not attribute its result to current head.
 - Current branch head at this memory update: 66ce47a8a9f4895136fa77ccdca57a961b5b1556. Exact-head CI for this SHA is pending/not yet visible.
+
+### P2-17 moderation boundary hardening (2026-12-17)
+
+- Removed the legacy HideCommentCommand/UnhideCommentCommand path from CommunityCommandHandlers. All externally mapped Admin hide/remove/restore operations now go through CommunityReportReviewHandlers, require a reason category and persist CommentModerationAction history.
+- DeleteCommentCommand is now author-only in the application boundary; Admin removal uses the dedicated moderation action. Updated CommunityHandlerTests accordingly. Direct Admin moderation and ActionTaken are covered by CommunityReportReviewHandlerTests.
+- Commits: b85a10c590c191d5c4f223e48994ecb53bd95ad9 and 532236a89b8343babd55681e9e8a295bfb053ed7.
+- Run #607 (50145992880) was validating earlier head 01ef2287515e3acceb6211f8412af7e07d29b7ed; these final moderation-boundary changes are later and require exact-head CI.

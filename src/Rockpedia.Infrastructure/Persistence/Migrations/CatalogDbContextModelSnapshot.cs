@@ -5718,10 +5718,10 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_comment_reports_comment_created");
                     b.HasIndex("Status", "CreatedAt")
                         .HasDatabaseName("ix_comment_reports_status_created");
-                    b.HasIndex("ModerationActionId")
-                        .HasDatabaseName("ix_comment_reports_moderation_action_id");
-                    b.HasIndex("DuplicateOfReportId")
-                        .HasDatabaseName("ix_comment_reports_duplicate_of_report_id");
+                    b.HasIndex("ModerationActionId", "CommentId")
+                        .HasDatabaseName("ix_comment_reports_moderation_action_comment");
+                    b.HasIndex("DuplicateOfReportId", "CommentId")
+                        .HasDatabaseName("ix_comment_reports_duplicate_comment");
                     b.ToTable("comment_reports", t =>
                         {
                             t.HasCheckConstraint("ck_comment_reports_status", "status IN ('submitted', 'under_review', 'action_taken', 'no_action', 'duplicate', 'closed')");

@@ -129,6 +129,49 @@ public sealed class CommunityReportReviewHandlerTests
     }
 
     [Fact]
+    public async Task DirectModeration_RecordsImmutableActionWithoutNeedingAReport()
+    {
+        var authorId = Guid.CreateVersion7();
+        var comment = Comment.Create(authorId, CommentTargetType.Song,
+            Guid.CreateVersion7(), "comment body", Now);
+        _store.Comments.Add(comment);
+
+        var result = await _handlers.HandleAsync(
+            new ModerateCommentCommand(
+                _admin, comment.Id, CommentModerationActionType.Remove,
+                CommentModerationReason.SpamOrAdvertising, "Repeated advertising."),
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("removed", result.Value!.ModerationState);
+        Assert.Equal(CommentModerationState.Removed, comment.ModerationState);
+        Assert.Single(_store.ModerationActions);
+        Assert.Empty(_store.CommentHistory);
+        Assert.DoesNotContain("comment body", _unitOfWork.Committed[0].BeforeJson);
+        Assert.DoesNotContain("Repeated advertising.", _unitOfWork.Committed[0].AfterJson);
+    }
+
+    [Fact]
+    public async Task DirectModeration_RejectsNonAdmin()
+    {
+        var authorId = Guid.CreateVersion7();
+        var comment = Comment.Create(authorId, CommentTargetType.Song,
+            Guid.CreateVersion7(), "comment body", Now);
+        _store.Comments.Add(comment);
+
+        var result = await _handlers.HandleAsync(
+            new ModerateCommentCommand(
+                ActorContext.User(authorId, "user", Guid.CreateVersion7()),
+                comment.Id, CommentModerationActionType.Remove,
+                CommentModerationReason.Other, null),
+            CancellationToken.None);
+
+        Assert.Equal(UseCaseStatus.Forbidden, result.Status);
+        Assert.Empty(_store.ModerationActions);
+        Assert.Equal(CommentModerationState.Visible, comment.ModerationState);
+    }
+
+    [Fact]
     public async Task CatalogReview_AcceptsForCorrectionButDoesNotPretendCatalogWasEdited()
     {
         var reporterId = Guid.CreateVersion7();

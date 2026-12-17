@@ -3515,3 +3515,32 @@ Owner-authorized implementation is being developed on the preserved feature bran
 - No local `dotnet test` result is claimed; validation was performed by GitHub Actions. Code review remains required. Do not merge without explicit owner authorization.
 - Historical branches are retained.
 
+
+
+## GitHub Codespaces development environment — in progress (2026-12-17)
+
+A cloud development-container configuration is proposed on branch
+`chore/codespaces-devcontainer-2026-12-17`, based on master
+`d0ca9a8c8db31e095589df6361fd8bc695c21b7d`.
+
+- Added `.devcontainer/devcontainer.json` with .NET SDK 11, Docker
+  outside-of-Docker (Buildx and Compose), Git, and recommended VS Code
+  extensions for C#, Blazor and Docker.
+- Configured private forwarded ports for the Aspire dashboard (18888) and
+  Rockpedia Web (8080).
+- Added `docs/development/github-codespaces.md` with creation, startup,
+  stop/persistence, security and runtime-validation instructions.
+- Updated README local-development entry point to link both Codespaces and
+  the canonical Docker + Aspire guide.
+- The container post-create command restores the repository-pinned Aspire CLI.
+  It does not start the application automatically; the owner explicitly starts
+  Aspire from the terminal after the Codespace is ready.
+- No secrets, production configuration, database credentials, or application
+  code were added. No HML/PRD hosting or deployment was introduced.
+- This is configuration/documentation only. Codespace provisioning, Docker
+  engine access, Aspire startup, browser access and PostgreSQL persistence have
+  not yet been runtime-validated. CI evidence is pending; do not claim the app
+  is executable or screenshot-ready until the owner creates and runs the
+  Codespace and the runtime checks pass.
+- No merge has been authorized. Preserve this branch until review and explicit
+  merge approval.

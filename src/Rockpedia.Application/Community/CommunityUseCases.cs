@@ -590,12 +590,21 @@ public sealed class CommunityCommandHandlers(
         }
 
         var beforeJson = CommunitySnapshot.Serialize(comment);
-        comment.SoftDelete(timeProvider.GetUtcNow());
+        var now = timeProvider.GetUtcNow();
+        if (isAuthor)
+        {
+            comment.SoftDelete(now);
+        }
+        else
+        {
+            comment.Remove(now);
+        }
+
         var author = await communityStore.FindUserByIdAsync(
             comment.AuthorUserId, cancellationToken);
         return await CatalogUseCaseSupport.CommitAsync(
-            unitOfWork, command.Actor, timeProvider.GetUtcNow(), nameof(Comment),
-            comment.Id, isAuthor ? "soft_delete" : "moderate_delete", beforeJson,
+            unitOfWork, command.Actor, now, nameof(Comment),
+            comment.Id, isAuthor ? "author_delete" : "moderate_remove", beforeJson,
             CommunitySnapshot.Serialize(comment),
             () => ToResult(comment, author?.DisplayName ?? string.Empty,
                 command.Actor.LocalUserId),

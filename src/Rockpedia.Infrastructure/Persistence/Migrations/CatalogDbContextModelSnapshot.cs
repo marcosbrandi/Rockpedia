@@ -4761,8 +4761,8 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .HasColumnName("author_user_id");
                     b.Property<string>("Body")
                         .IsRequired()
-                        .HasMaxLength(4000)
-                        .HasColumnType("character varying(4000)")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
                         .HasColumnName("body");
                     b.Property<System.DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -4807,8 +4807,8 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.ToTable("comments", t =>
                         {
                             t.HasCheckConstraint("ck_comments_exactly_one_target", "(CASE WHEN title_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN artist_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN song_id IS NOT NULL THEN 1 ELSE 0 END) = 1");
-                            t.HasCheckConstraint("ck_comments_moderation_state", "moderation_state IN ('visible', 'hidden')");
-                            t.HasCheckConstraint("ck_comments_body_length", "char_length(body) BETWEEN 1 AND 4000");
+                            t.HasCheckConstraint("ck_comments_moderation_state", "moderation_state IN ('visible', 'hidden', 'removed')");
+                            t.HasCheckConstraint("ck_comments_body_length", "char_length(body) BETWEEN 1 AND 2000");
                         });
                 });
             modelBuilder.Entity("Rockpedia.Domain.Community.TitleRating", b =>

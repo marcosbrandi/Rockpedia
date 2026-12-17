@@ -5979,6 +5979,145 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_catalog_information_report_review_actions_actor_id_length", "char_length(actor_id) BETWEEN 1 AND 200");
                             t.HasCheckConstraint("ck_catalog_information_report_review_actions_resolution_summary_length", "resolution_summary IS NULL OR char_length(resolution_summary) <= 2000");
                         });
+
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Community.CommentModerationAction", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.Comment", null)
+                        .WithMany()
+                        .HasForeignKey("CommentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Community.CommentReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.LocalUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReporterUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Rockpedia.Domain.Community.Comment", null)
+                        .WithMany()
+                        .HasForeignKey("CommentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Rockpedia.Domain.Community.CommentModerationAction", null)
+                        .WithMany()
+                        .HasForeignKey("ModerationActionId", "CommentId")
+                        .HasPrincipalKey("Id", "CommentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rockpedia.Domain.Community.CommentReport", null)
+                        .WithMany()
+                        .HasForeignKey("DuplicateOfReportId", "CommentId")
+                        .HasPrincipalKey("Id", "CommentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Community.CommentReportReviewAction", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.CommentReport", null)
+                        .WithMany()
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.LocalUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReporterUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Rockpedia.Domain.Catalog.Artist", null)
+                        .WithMany()
+                        .HasForeignKey("ArtistId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rockpedia.Domain.Catalog.Person", null)
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rockpedia.Domain.Catalog.Title", null)
+                        .WithMany()
+                        .HasForeignKey("TitleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rockpedia.Domain.Catalog.Song", null)
+                        .WithMany()
+                        .HasForeignKey("SongId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rockpedia.Domain.Catalog.LineUp", null)
+                        .WithMany()
+                        .HasForeignKey("LineUpId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rockpedia.Domain.Catalog.LineUpMember", null)
+                        .WithMany()
+                        .HasForeignKey("LineUpMemberId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rockpedia.Domain.Catalog.TitleCredit", null)
+                        .WithMany()
+                        .HasForeignKey("TitleCreditId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rockpedia.Domain.Catalog.SongCredit", null)
+                        .WithMany()
+                        .HasForeignKey("SongCreditId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rockpedia.Domain.Catalog.Release", null)
+                        .WithMany()
+                        .HasForeignKey("ReleaseId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rockpedia.Domain.Catalog.ReleaseMedium", null)
+                        .WithMany()
+                        .HasForeignKey("ReleaseMediumId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rockpedia.Domain.Catalog.Track", null)
+                        .WithMany()
+                        .HasForeignKey("TrackId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rockpedia.Domain.Catalog.Recording", null)
+                        .WithMany()
+                        .HasForeignKey("RecordingId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rockpedia.Domain.Catalog.RecordingVersion", null)
+                        .WithMany()
+                        .HasForeignKey("RecordingVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rockpedia.Domain.Community.CatalogInformationReport", null)
+                        .WithMany()
+                        .HasForeignKey("DuplicateOfReportId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rockpedia.Domain.Auditing.AuditEvent", null)
+                        .WithMany()
+                        .HasForeignKey("CatalogEditAuditEventId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReportReviewAction", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.CatalogInformationReport", null)
+                        .WithMany()
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

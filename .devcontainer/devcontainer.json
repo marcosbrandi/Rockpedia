@@ -1,5 +1,5 @@
 {
-  "name": "Rockpedia (.NET 11 + Aspire)",
+  "name": "Rockpedia ecosystem (.NET 11 + Aspire)",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
   "features": {
     "ghcr.io/devcontainers/features/dotnet:2": {
@@ -21,22 +21,40 @@
         "ms-azuretools.vscode-docker"
       ],
       "settings": {
-        "dotnet.defaultSolution": "Rockpedia.slnx",
         "files.trimTrailingWhitespace": true,
         "editor.formatOnSave": true
       }
+    },
+    "codespaces": {
+      "repositories": {
+        "marcosbrandi/Auth-Gateway": {
+          "permissions": {
+            "contents": "write",
+            "pull_requests": "write"
+          }
+        },
+        "marcosbrandi/MusicHub": {
+          "permissions": {
+            "contents": "write",
+            "pull_requests": "write"
+          }
+        }
+      }
     }
   },
-  "forwardPorts": [18888, 8080],
+  "forwardPorts": [
+    18888,
+    8080
+  ],
   "portsAttributes": {
-    "18888": {
-      "label": "Aspire Dashboard",
-      "onAutoForward": "notify",
+    "8080": {
+      "label": "RockPedia Web",
+      "onAutoForward": "openBrowser",
       "visibility": "private"
     },
-    "8080": {
-      "label": "Rockpedia Web",
-      "onAutoForward": "openBrowser",
+    "18888": {
+      "label": "Aspire Dashboard (RockPedia)",
+      "onAutoForward": "notify",
       "visibility": "private"
     }
   },

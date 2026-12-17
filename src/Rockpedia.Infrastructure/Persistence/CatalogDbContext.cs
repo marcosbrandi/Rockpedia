@@ -99,6 +99,14 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<Comment> Comments => Set<Comment>();
 
+    public DbSet<CommentModerationAction> CommentModerationActions =>
+        Set<CommentModerationAction>();
+
+    public DbSet<CommentReport> CommentReports => Set<CommentReport>();
+
+    public DbSet<CatalogInformationReport> CatalogInformationReports =>
+        Set<CatalogInformationReport>();
+
     public DbSet<Source> Sources => Set<Source>();
 
     public DbSet<Evidence> Evidence => Set<Evidence>();

@@ -299,6 +299,63 @@ public sealed class CatalogDbContextTests
     }
 
     [Fact]
+    public void Community_reports_have_typed_restrictive_foreign_keys_and_private_history_tables()
+    {
+        using var context = CreateContext();
+
+        Assert.Equal("comment_moderation_actions", TableName(context, typeof(CommentModerationAction)));
+        Assert.Equal("comment_reports", TableName(context, typeof(CommentReport)));
+        Assert.Equal("comment_report_review_actions", TableName(context, typeof(CommentReportReviewAction)));
+        Assert.Equal("catalog_information_reports", TableName(context, typeof(CatalogInformationReport)));
+        Assert.Equal(
+            "catalog_information_report_review_actions",
+            TableName(context, typeof(CatalogInformationReportReviewAction)));
+
+        var catalogReport = Entity(context, typeof(CatalogInformationReport));
+        Assert.Null(catalogReport.FindProperty(nameof(CatalogInformationReport.TargetType)));
+        Assert.Null(catalogReport.FindProperty(nameof(CatalogInformationReport.TargetId)));
+        Assert.Equal(
+            "artist_id",
+            ColumnName(context, typeof(CatalogInformationReport), nameof(CatalogInformationReport.ArtistId)));
+        Assert.Equal(
+            "recording_version_id",
+            ColumnName(context, typeof(CatalogInformationReport), nameof(CatalogInformationReport.RecordingVersionId)));
+
+        var targetTypes = new[]
+        {
+            typeof(Artist), typeof(Person), typeof(Title), typeof(Song),
+            typeof(LineUp), typeof(LineUpMember), typeof(TitleCredit), typeof(SongCredit),
+            typeof(Release), typeof(ReleaseMedium), typeof(Track), typeof(Recording),
+            typeof(RecordingVersion),
+        };
+        var targetForeignKeys = catalogReport.GetForeignKeys()
+            .Where(foreignKey => targetTypes.Contains(foreignKey.PrincipalEntityType.ClrType))
+            .ToList();
+        Assert.Equal(13, targetForeignKeys.Count);
+        Assert.All(
+            targetForeignKeys,
+            foreignKey => Assert.Equal(DeleteBehavior.Restrict, foreignKey.DeleteBehavior));
+
+        var commentReport = Entity(context, typeof(CommentReport));
+        Assert.Contains(
+            commentReport.GetForeignKeys(),
+            foreignKey => foreignKey.Properties.Select(property => property.Name)
+                .SequenceEqual(new[] { nameof(CommentReport.ModerationActionId), nameof(CommentReport.CommentId) }));
+        Assert.Contains(
+            commentReport.GetForeignKeys(),
+            foreignKey => foreignKey.Properties.Select(property => property.Name)
+                .SequenceEqual(new[] { nameof(CommentReport.DuplicateOfReportId), nameof(CommentReport.CommentId) }));
+
+        Assert.Contains(
+            catalogReport.GetCheckConstraints(),
+            constraint => constraint.Name == "ck_catalog_information_reports_exactly_one_target");
+        Assert.Contains(
+            catalogReport.GetCheckConstraints(),
+            constraint => constraint.Name == "ck_catalog_information_reports_corrected_audit_link");
+        Assert.Equal("audit", Schema(context, typeof(AuditEvent)));
+    }
+
+    [Fact]
     public void Model_has_no_pending_changes_against_snapshot()
     {
         using var context = CreateContext();

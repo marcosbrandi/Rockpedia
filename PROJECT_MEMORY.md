@@ -3557,3 +3557,16 @@ Owner-authorized implementation is being developed on the preserved feature bran
 - Rewrote the domain tests to cover private-note separation, actor length validation, and catalog correction ordering.
 - Commits: `85ceeece213d7f2efda24e36f41f7952e8c998a9` and `526097eeee1bba5ff83accc52fca4f880bc4a3f8`.
 - This remains domain-only and is not yet persisted or wired. CI remains outstanding; no successful run is claimed for this latest branch state.
+
+
+## P2-17 — EF Core report persistence slice (2026-12-17 update)
+
+- Registered `CommentModerationActions`, `CommentReports`, `CommentReportReviewActions`, `CatalogInformationReports` and `CatalogInformationReportReviewActions` on `CatalogDbContext`.
+- Added explicit EF mappings and storage converters for moderation actions/reasons and both report reason/status families. All report/user/comment/catalog/audit relationships use `DeleteBehavior.Restrict`; report records and immutable history use UUIDv7 IDs, UTC timestamps and PostgreSQL `xmin` concurrency tokens.
+- Catalog reports persist exactly one of 13 nullable typed FKs (Artist, Person, Title, Song, LineUp, LineUpMember, TitleCredit, SongCredit, Release, ReleaseMedium, Track, Recording, RecordingVersion), enforced by a database check. `TargetType`/`TargetId` remain computed domain conveniences and are ignored by EF; there is no polymorphic target column.
+- Comment reports use composite FKs to ensure a linked moderation action and a duplicate primary report refer to the same Comment. `ActionTaken` is constrained to have a moderation-action link. Catalog `Corrected` is constrained to have a completed catalog audit-event link.
+- Added migration `20261217190000_CommunityReportsAndModerationHistory`: five report/history tables, typed target FKs, length/status/reason/exactly-one-target checks, restrictive FKs, indexes and PostgreSQL triggers preventing UPDATE/DELETE of comment moderation and report review history.
+- Updated `CatalogDbContextModelSnapshot` and added Infrastructure model tests for table mapping, typed FKs, same-comment composite links, audit schema and target constraints.
+- CI run #563 failed on the then-current PR merge ref containing head `6889b9b60774410c92618866b179f1df7ce23445`: duplicate `using` directives had been appended mid-file in `Converters.cs` (CS1529). This was corrected in commit `144b1d91052ff1914849eaaa0eadb37c4522d2f7`. The failed run is not evidence about the corrected code. Exact-head CI for the corrected branch state is still pending/not yet visible; do not claim success.
+- Latest known source commits in this persistence slice include migration `909dd68214e1c15c66008acc3aa0c6760148f5d4`, Infrastructure mapping tests `7bb2708bf530f0805c9d619f032c7ebc6fc9ec66`, and the converter correction `144b1d91052ff1914849eaaa0eadb37c4522d2f7`. Continue validating the actual branch head before any merge.
+- PR #65 remains Draft/open/unmerged. No application handlers, API, UI, rate limiting, notifications, public/private DTOs or runtime workflows are implemented yet. No production migration was applied; no Auth-Gateway integration, Codespace or runtime screenshot was performed.

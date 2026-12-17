@@ -73,6 +73,10 @@ public sealed class CommunityReportsAndModerationHistory : Migration
                     CHECK (reconsideration_evidence IS NULL OR char_length(reconsideration_evidence) <= 2000),
                 CONSTRAINT ck_comment_reports_duplicate_not_self
                     CHECK (duplicate_of_report_id IS NULL OR duplicate_of_report_id <> id),
+                CONSTRAINT ck_comment_reports_duplicate_status_link
+                    CHECK ((status = 'duplicate') = (duplicate_of_report_id IS NOT NULL)),
+                CONSTRAINT ck_comment_reports_resolution_required
+                    CHECK (status NOT IN ('action_taken', 'no_action') OR resolution_summary IS NOT NULL),
                 CONSTRAINT ck_comment_reports_action_status_link
                     CHECK ((status = 'action_taken') = (moderation_action_id IS NOT NULL)),
                 CONSTRAINT fk_comment_reports_users_reporter_user_id
@@ -112,6 +116,10 @@ public sealed class CommunityReportsAndModerationHistory : Migration
                     CHECK (from_status IN ('submitted', 'under_review')),
                 CONSTRAINT ck_comment_report_review_actions_to_status
                     CHECK (to_status IN ('under_review', 'action_taken', 'no_action', 'duplicate', 'closed')),
+                CONSTRAINT ck_comment_report_review_actions_status_transition
+                    CHECK (from_status <> to_status),
+                CONSTRAINT ck_comment_report_review_actions_resolution_required
+                    CHECK (to_status NOT IN ('action_taken', 'no_action') OR resolution_summary IS NOT NULL),
                 CONSTRAINT ck_comment_report_review_actions_actor_id_length
                     CHECK (char_length(actor_id) BETWEEN 1 AND 200),
                 CONSTRAINT ck_comment_report_review_actions_resolution_summary_length
@@ -188,6 +196,11 @@ public sealed class CommunityReportsAndModerationHistory : Migration
                     CHECK (reconsideration_evidence IS NULL OR char_length(reconsideration_evidence) <= 2000),
                 CONSTRAINT ck_catalog_information_reports_duplicate_not_self
                     CHECK (duplicate_of_report_id IS NULL OR duplicate_of_report_id <> id),
+                CONSTRAINT ck_catalog_information_reports_duplicate_status_link
+                    CHECK ((status = 'duplicate') = (duplicate_of_report_id IS NOT NULL)),
+                CONSTRAINT ck_catalog_information_reports_resolution_required
+                    CHECK (status NOT IN ('accepted_for_correction', 'corrected', 'not_substantiated',
+                        'unable_to_verify', 'out_of_scope') OR resolution_summary IS NOT NULL),
                 CONSTRAINT ck_catalog_information_reports_corrected_audit_link
                     CHECK ((status = 'corrected') = (catalog_edit_audit_event_id IS NOT NULL)),
                 CONSTRAINT fk_catalog_information_reports_users_reporter_user_id
@@ -257,6 +270,13 @@ public sealed class CommunityReportsAndModerationHistory : Migration
                 CONSTRAINT ck_catalog_information_report_review_actions_to_status
                     CHECK (to_status IN ('under_review', 'accepted_for_correction', 'corrected',
                         'not_substantiated', 'duplicate', 'unable_to_verify', 'out_of_scope', 'closed')),
+                CONSTRAINT ck_catalog_information_report_review_actions_status_transition
+                    CHECK (from_status <> to_status),
+                CONSTRAINT ck_catalog_information_report_review_actions_correction_transition
+                    CHECK ((from_status = 'accepted_for_correction') = (to_status = 'corrected')),
+                CONSTRAINT ck_catalog_information_report_review_actions_resolution_required
+                    CHECK (to_status NOT IN ('accepted_for_correction', 'corrected', 'not_substantiated',
+                        'unable_to_verify', 'out_of_scope') OR resolution_summary IS NOT NULL),
                 CONSTRAINT ck_catalog_information_report_review_actions_actor_id_length
                     CHECK (char_length(actor_id) BETWEEN 1 AND 200),
                 CONSTRAINT ck_catalog_information_report_review_actions_resolution_summary_length

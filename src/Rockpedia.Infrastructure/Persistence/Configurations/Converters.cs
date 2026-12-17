@@ -122,9 +122,6 @@ internal sealed class SourceTypeConverter()
         type => type.ToStorageValue(),
         value => SourceTypeExtensions.ParseSourceType(value));
 
-using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Rockpedia.Domain.Common;
-using Rockpedia.Domain.Community;
 
 namespace Rockpedia.Infrastructure.Persistence.Configurations;
 

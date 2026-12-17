@@ -47,7 +47,7 @@ public sealed class CommunityReportHandlerTests
         Assert.Single(_store.CommentReports);
         Assert.Single(_unitOfWork.Committed);
         Assert.DoesNotContain("private explanation", _unitOfWork.Committed[0].AfterJson);
-        Assert.Contains("\"explanationLength\":20", _unitOfWork.Committed[0].AfterJson);
+        Assert.Contains("\"explanationLength\":19", _unitOfWork.Committed[0].AfterJson);
     }
 
     [Fact]

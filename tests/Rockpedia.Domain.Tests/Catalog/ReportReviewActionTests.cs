@@ -14,12 +14,13 @@ public sealed class ReportReviewActionTests
         var reportId = Guid.CreateVersion7();
         var action = CommentReportReviewAction.Create(
             reportId, CommentReportStatus.Submitted,
-            CommentReportStatus.UnderReview, "admin:42", null, Now);
+            CommentReportStatus.UnderReview, "admin:42", null, "  private note  ", Now);
 
         Assert.Equal(reportId, action.ReportId);
         Assert.Equal(CommentReportStatus.Submitted, action.FromStatus);
         Assert.Equal(CommentReportStatus.UnderReview, action.ToStatus);
         Assert.Equal("admin:42", action.ActorId);
+        Assert.Equal("private note", action.InternalNote);
         Assert.Equal(Now, action.CreatedAt);
     }
 
@@ -30,10 +31,10 @@ public sealed class ReportReviewActionTests
 
         Assert.Throws<DomainException>(() => CommentReportReviewAction.Create(
             reportId, CommentReportStatus.ActionTaken,
-            CommentReportStatus.Closed, "admin:42", null, Now));
+            CommentReportStatus.Closed, "admin:42", null, null, Now));
         Assert.Throws<DomainException>(() => CommentReportReviewAction.Create(
             reportId, CommentReportStatus.Submitted,
-            CommentReportStatus.ActionTaken, "admin:42", null, Now));
+            CommentReportStatus.ActionTaken, "admin:42", null, null, Now));
         Assert.Throws<DomainException>(() => CommentReportReviewAction.Create(
             reportId, CommentReportStatus.Submitted,
             CommentReportStatus.Submitted, "admin:42", null, Now));
@@ -47,16 +48,16 @@ public sealed class ReportReviewActionTests
         Assert.Throws<DomainException>(() => CatalogInformationReportReviewAction.Create(
             reportId, CatalogInformationReportStatus.UnderReview,
             CatalogInformationReportStatus.Corrected,
-            "admin:42", "Correction saved.", Now));
+            "admin:42", "Correction saved.", null, Now));
 
         var accepted = CatalogInformationReportReviewAction.Create(
             reportId, CatalogInformationReportStatus.UnderReview,
             CatalogInformationReportStatus.AcceptedForCorrection,
-            "admin:42", "Verified; correction is warranted.", Now);
+            "admin:42", "Verified; correction is warranted.", "Internal review note.", Now);
         var corrected = CatalogInformationReportReviewAction.Create(
             reportId, CatalogInformationReportStatus.AcceptedForCorrection,
             CatalogInformationReportStatus.Corrected,
-            "admin:42", "The separate catalog edit was completed.", Now.AddMinutes(5));
+            "admin:42", "The separate catalog edit was completed.", null, Now.AddMinutes(5));
 
         Assert.Equal(CatalogInformationReportStatus.AcceptedForCorrection, accepted.ToStatus);
         Assert.Equal(CatalogInformationReportStatus.Corrected, corrected.ToStatus);

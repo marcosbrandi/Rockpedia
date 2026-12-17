@@ -6150,6 +6150,549 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Rockpedia.Domain.Community.CommentModerationAction", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<System.Guid>("CommentId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("comment_id");
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("action");
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+                    b.Property<string>("ActorId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("actor_id");
+                    b.Property<string>("ReasonDetails")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason_details");
+                    b.Property<uint>("xmin")
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasAlternateKey("Id", "CommentId")
+                        .HasName("ak_comment_moderation_actions_id_comment_id");
+                    b.HasIndex("CommentId", "CreatedAt")
+                        .HasDatabaseName("ix_comment_moderation_actions_comment_created");
+                    b.HasIndex("ActorId", "CreatedAt")
+                        .HasDatabaseName("ix_comment_moderation_actions_actor_created");
+                    b.ToTable("comment_moderation_actions", t =>
+                        {
+                            t.HasCheckConstraint("ck_comment_moderation_actions_action", "action IN ('hide', 'remove', 'restore')");
+                            t.HasCheckConstraint("ck_comment_moderation_actions_reason", "reason IN ('spam_or_advertising', 'harassment_or_abuse', 'hate_or_discrimination', 'personal_or_sensitive_information', 'off_topic_or_disruptive', 'copyright_or_attribution', 'other')");
+                            t.HasCheckConstraint("ck_comment_moderation_actions_actor_id_length", "char_length(actor_id) BETWEEN 1 AND 200");
+                            t.HasCheckConstraint("ck_comment_moderation_actions_reason_details_length", "reason_details IS NULL OR char_length(reason_details) <= 1000");
+                        });
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Community.CommentReport", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<System.Guid>("ReporterUserId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("reporter_user_id");
+                    b.Property<System.Guid>("CommentId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("comment_id");
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+                    b.Property<string>("Explanation")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("explanation");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+                    b.Property<System.Nullable<System.Guid>>("ModerationActionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("moderation_action_id");
+                    b.Property<System.Nullable<System.Guid>>("DuplicateOfReportId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("duplicate_of_report_id");
+                    b.Property<string>("ResolutionSummary")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("resolution_summary");
+                    b.Property<System.Nullable<System.DateTimeOffset>>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at_utc");
+                    b.Property<System.Nullable<System.DateTimeOffset>>("ReconsiderationRequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reconsideration_requested_at_utc");
+                    b.Property<string>("ReconsiderationEvidence")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("reconsideration_evidence");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasAlternateKey("Id", "CommentId")
+                        .HasName("ak_comment_reports_id_comment_id");
+                    b.HasIndex("ReporterUserId", "CreatedAt")
+                        .HasDatabaseName("ix_comment_reports_reporter_created");
+                    b.HasIndex("CommentId", "CreatedAt")
+                        .HasDatabaseName("ix_comment_reports_comment_created");
+                    b.HasIndex("Status", "CreatedAt")
+                        .HasDatabaseName("ix_comment_reports_status_created");
+                    b.HasIndex("ModerationActionId")
+                        .HasDatabaseName("ix_comment_reports_moderation_action_id");
+                    b.HasIndex("DuplicateOfReportId")
+                        .HasDatabaseName("ix_comment_reports_duplicate_of_report_id");
+                    b.ToTable("comment_reports", t =>
+                        {
+                            t.HasCheckConstraint("ck_comment_reports_status", "status IN ('submitted', 'under_review', 'action_taken', 'no_action', 'duplicate', 'closed')");
+                            t.HasCheckConstraint("ck_comment_reports_reason", "reason IN ('spam_or_advertising', 'harassment_or_abuse', 'hate_or_discrimination', 'personal_or_sensitive_information', 'off_topic_or_disruptive', 'copyright_or_attribution', 'other')");
+                            t.HasCheckConstraint("ck_comment_reports_explanation_length", "explanation IS NULL OR char_length(explanation) <= 2000");
+                            t.HasCheckConstraint("ck_comment_reports_resolution_summary_length", "resolution_summary IS NULL OR char_length(resolution_summary) <= 2000");
+                            t.HasCheckConstraint("ck_comment_reports_reconsideration_evidence_length", "reconsideration_evidence IS NULL OR char_length(reconsideration_evidence) <= 2000");
+                            t.HasCheckConstraint("ck_comment_reports_duplicate_not_self", "duplicate_of_report_id IS NULL OR duplicate_of_report_id <> id");
+                            t.HasCheckConstraint("ck_comment_reports_action_status_link", "(status = 'action_taken') = (moderation_action_id IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Community.CommentReportReviewAction", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<System.Guid>("ReportId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("report_id");
+                    b.Property<string>("FromStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("from_status");
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("to_status");
+                    b.Property<string>("ActorId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("actor_id");
+                    b.Property<string>("ResolutionSummary")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("resolution_summary");
+                    b.Property<string>("InternalNote")
+                        .HasColumnType("text")
+                        .HasColumnName("internal_note");
+                    b.Property<uint>("xmin")
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("ReportId", "CreatedAt")
+                        .HasDatabaseName("ix_comment_report_review_actions_report_created");
+                    b.ToTable("comment_report_review_actions", t =>
+                        {
+                            t.HasCheckConstraint("ck_comment_report_review_actions_from_status", "from_status IN ('submitted', 'under_review')");
+                            t.HasCheckConstraint("ck_comment_report_review_actions_to_status", "to_status IN ('under_review', 'action_taken', 'no_action', 'duplicate', 'closed')");
+                            t.HasCheckConstraint("ck_comment_report_review_actions_actor_id_length", "char_length(actor_id) BETWEEN 1 AND 200");
+                            t.HasCheckConstraint("ck_comment_report_review_actions_resolution_summary_length", "resolution_summary IS NULL OR char_length(resolution_summary) <= 2000");
+                        });
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<System.Guid>("ReporterUserId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("reporter_user_id");
+                    b.Property<System.Nullable<System.Guid>>("ArtistId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("artist_id");
+                    b.Property<System.Nullable<System.Guid>>("PersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("person_id");
+                    b.Property<System.Nullable<System.Guid>>("TitleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("title_id");
+                    b.Property<System.Nullable<System.Guid>>("SongId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("song_id");
+                    b.Property<System.Nullable<System.Guid>>("LineUpId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("line_up_id");
+                    b.Property<System.Nullable<System.Guid>>("LineUpMemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("line_up_member_id");
+                    b.Property<System.Nullable<System.Guid>>("TitleCreditId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("title_credit_id");
+                    b.Property<System.Nullable<System.Guid>>("SongCreditId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("song_credit_id");
+                    b.Property<System.Nullable<System.Guid>>("ReleaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("release_id");
+                    b.Property<System.Nullable<System.Guid>>("ReleaseMediumId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("release_medium_id");
+                    b.Property<System.Nullable<System.Guid>>("TrackId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("track_id");
+                    b.Property<System.Nullable<System.Guid>>("RecordingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recording_id");
+                    b.Property<System.Nullable<System.Guid>>("RecordingVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recording_version_id");
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+                    b.Property<string>("FieldKey")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("field_key");
+                    b.Property<string>("Explanation")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("explanation");
+                    b.Property<string>("SuggestedCorrection")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("suggested_correction");
+                    b.Property<string>("Details")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("details");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+                    b.Property<System.Nullable<System.Guid>>("DuplicateOfReportId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("duplicate_of_report_id");
+                    b.Property<System.Nullable<System.Guid>>("CatalogEditAuditEventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("catalog_edit_audit_event_id");
+                    b.Property<string>("ResolutionSummary")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("resolution_summary");
+                    b.Property<System.Nullable<System.DateTimeOffset>>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at_utc");
+                    b.Property<System.Nullable<System.DateTimeOffset>>("ReconsiderationRequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reconsideration_requested_at_utc");
+                    b.Property<string>("ReconsiderationEvidence")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("reconsideration_evidence");
+                    b.Property<System.DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin")
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("ArtistId")
+                        .HasDatabaseName("ix_catalog_information_reports_artist_id");
+                    b.HasIndex("PersonId")
+                        .HasDatabaseName("ix_catalog_information_reports_person_id");
+                    b.HasIndex("TitleId")
+                        .HasDatabaseName("ix_catalog_information_reports_title_id");
+                    b.HasIndex("SongId")
+                        .HasDatabaseName("ix_catalog_information_reports_song_id");
+                    b.HasIndex("LineUpId")
+                        .HasDatabaseName("ix_catalog_information_reports_line_up_id");
+                    b.HasIndex("LineUpMemberId")
+                        .HasDatabaseName("ix_catalog_information_reports_line_up_member_id");
+                    b.HasIndex("TitleCreditId")
+                        .HasDatabaseName("ix_catalog_information_reports_title_credit_id");
+                    b.HasIndex("SongCreditId")
+                        .HasDatabaseName("ix_catalog_information_reports_song_credit_id");
+                    b.HasIndex("ReleaseId")
+                        .HasDatabaseName("ix_catalog_information_reports_release_id");
+                    b.HasIndex("ReleaseMediumId")
+                        .HasDatabaseName("ix_catalog_information_reports_release_medium_id");
+                    b.HasIndex("TrackId")
+                        .HasDatabaseName("ix_catalog_information_reports_track_id");
+                    b.HasIndex("RecordingId")
+                        .HasDatabaseName("ix_catalog_information_reports_recording_id");
+                    b.HasIndex("RecordingVersionId")
+                        .HasDatabaseName("ix_catalog_information_reports_recording_version_id");
+                    b.HasIndex("ReporterUserId", "CreatedAt")
+                        .HasDatabaseName("ix_catalog_information_reports_reporter_created");
+                    b.HasIndex("Status", "CreatedAt")
+                        .HasDatabaseName("ix_catalog_information_reports_status_created");
+                    b.HasIndex("DuplicateOfReportId")
+                        .HasDatabaseName("ix_catalog_information_reports_duplicate_of_report_id");
+                    b.HasIndex("CatalogEditAuditEventId")
+                        .HasDatabaseName("ix_catalog_information_reports_catalog_edit_audit_event_id");
+                    b.ToTable("catalog_information_reports", t =>
+                        {
+                            t.HasCheckConstraint("ck_catalog_information_reports_exactly_one_target", "(CASE WHEN artist_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN person_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN title_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN song_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN line_up_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN line_up_member_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN title_credit_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN song_credit_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN release_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN release_medium_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN track_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN recording_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN recording_version_id IS NOT NULL THEN 1 ELSE 0 END) = 1");
+                            t.HasCheckConstraint("ck_catalog_information_reports_status", "status IN ('submitted', 'under_review', 'accepted_for_correction', 'corrected', 'not_substantiated', 'duplicate', 'unable_to_verify', 'out_of_scope', 'closed')");
+                            t.HasCheckConstraint("ck_catalog_information_reports_reason", "reason IN ('incorrect_information', 'missing_information', 'duplicate_record', 'incorrect_relationship', 'outdated_information', 'other')");
+                            t.HasCheckConstraint("ck_catalog_information_reports_field_key_length", "field_key IS NULL OR char_length(field_key) <= 200");
+                            t.HasCheckConstraint("ck_catalog_information_reports_explanation_length", "char_length(explanation) BETWEEN 1 AND 2000");
+                            t.HasCheckConstraint("ck_catalog_information_reports_suggested_correction_length", "suggested_correction IS NULL OR char_length(suggested_correction) <= 2000");
+                            t.HasCheckConstraint("ck_catalog_information_reports_details_length", "details IS NULL OR char_length(details) <= 1000");
+                            t.HasCheckConstraint("ck_catalog_information_reports_resolution_summary_length", "resolution_summary IS NULL OR char_length(resolution_summary) <= 2000");
+                            t.HasCheckConstraint("ck_catalog_information_reports_reconsideration_evidence_length", "reconsideration_evidence IS NULL OR char_length(reconsideration_evidence) <= 2000");
+                            t.HasCheckConstraint("ck_catalog_information_reports_duplicate_not_self", "duplicate_of_report_id IS NULL OR duplicate_of_report_id <> id");
+                            t.HasCheckConstraint("ck_catalog_information_reports_corrected_audit_link", "(status = 'corrected') = (catalog_edit_audit_event_id IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReportReviewAction", b =>
+                {
+                    b.Property<System.Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+                    b.Property<System.DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+                    b.Property<System.Guid>("ReportId")
+                        .IsRequired()
+                        .HasColumnType("uuid")
+                        .HasColumnName("report_id");
+                    b.Property<string>("FromStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("from_status");
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("to_status");
+                    b.Property<string>("ActorId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("actor_id");
+                    b.Property<string>("ResolutionSummary")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("resolution_summary");
+                    b.Property<string>("InternalNote")
+                        .HasColumnType("text")
+                        .HasColumnName("internal_note");
+                    b.Property<uint>("xmin")
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("ReportId", "CreatedAt")
+                        .HasDatabaseName("ix_catalog_information_report_review_actions_report_created");
+                    b.ToTable("catalog_information_report_review_actions", t =>
+                        {
+                            t.HasCheckConstraint("ck_catalog_information_report_review_actions_from_status", "from_status IN ('submitted', 'under_review', 'accepted_for_correction')");
+                            t.HasCheckConstraint("ck_catalog_information_report_review_actions_to_status", "to_status IN ('under_review', 'accepted_for_correction', 'corrected', 'not_substantiated', 'duplicate', 'unable_to_verify', 'out_of_scope', 'closed')");
+                            t.HasCheckConstraint("ck_catalog_information_report_review_actions_actor_id_length", "char_length(actor_id) BETWEEN 1 AND 200");
+                            t.HasCheckConstraint("ck_catalog_information_report_review_actions_resolution_summary_length", "resolution_summary IS NULL OR char_length(resolution_summary) <= 2000");
+                        });
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CommentModerationAction", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.Comment", null)
+                        .WithMany()
+                        .HasForeignKey("CommentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CommentReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.LocalUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReporterUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CommentReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.Comment", null)
+                        .WithMany()
+                        .HasForeignKey("CommentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CommentReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.CommentModerationAction", null)
+                        .WithMany()
+                        .HasForeignKey("ModerationActionId", "CommentId")
+                        .HasPrincipalKey("Id", "CommentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CommentReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.CommentReport", null)
+                        .WithMany()
+                        .HasForeignKey("DuplicateOfReportId", "CommentId")
+                        .HasPrincipalKey("Id", "CommentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CommentReportReviewAction", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.CommentReport", null)
+                        .WithMany()
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.LocalUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReporterUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Artist", null)
+                        .WithMany()
+                        .HasForeignKey("ArtistId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Person", null)
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Title", null)
+                        .WithMany()
+                        .HasForeignKey("TitleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Song", null)
+                        .WithMany()
+                        .HasForeignKey("SongId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.LineUp", null)
+                        .WithMany()
+                        .HasForeignKey("LineUpId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.LineUpMember", null)
+                        .WithMany()
+                        .HasForeignKey("LineUpMemberId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.TitleCredit", null)
+                        .WithMany()
+                        .HasForeignKey("TitleCreditId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.SongCredit", null)
+                        .WithMany()
+                        .HasForeignKey("SongCreditId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Release", null)
+                        .WithMany()
+                        .HasForeignKey("ReleaseId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.ReleaseMedium", null)
+                        .WithMany()
+                        .HasForeignKey("ReleaseMediumId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Track", null)
+                        .WithMany()
+                        .HasForeignKey("TrackId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Recording", null)
+                        .WithMany()
+                        .HasForeignKey("RecordingId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.RecordingVersion", null)
+                        .WithMany()
+                        .HasForeignKey("RecordingVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.CatalogInformationReport", null)
+                        .WithMany()
+                        .HasForeignKey("DuplicateOfReportId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReport", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Auditing.AuditEvent", null)
+                        .WithMany()
+                        .HasForeignKey("CatalogEditAuditEventId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Community.CatalogInformationReportReviewAction", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Community.CatalogInformationReport", null)
+                        .WithMany()
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
 #pragma warning restore 612, 618
         }
     }

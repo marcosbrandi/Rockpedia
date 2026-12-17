@@ -68,6 +68,8 @@ internal sealed class CommentModerationActionConfiguration
             .HasMaxLength(CommentModerationAction.ReasonDetailsMaxLength);
         builder.HasOne<Comment>().WithMany().HasForeignKey(x => x.CommentId)
             .OnDelete(DeleteBehavior.Restrict);
+        builder.HasAlternateKey(x => new { x.Id, x.CommentId })
+            .HasName("ak_comment_moderation_actions_id_comment_id");
         builder.HasIndex(x => new { x.CommentId, x.CreatedAt })
             .HasDatabaseName("ix_comment_moderation_actions_comment_created");
         builder.HasIndex(x => new { x.ActorId, x.CreatedAt })
@@ -102,6 +104,9 @@ internal sealed class CommentReportConfiguration : IEntityTypeConfiguration<Comm
             table.HasCheckConstraint(
                 "ck_comment_reports_duplicate_not_self",
                 "duplicate_of_report_id IS NULL OR duplicate_of_report_id <> id");
+            table.HasCheckConstraint(
+                "ck_comment_reports_action_status_link",
+                "(status = 'action_taken') = (moderation_action_id IS NOT NULL)");
         });
         builder.Property(x => x.ReporterUserId).HasColumnName("reporter_user_id").IsRequired();
         builder.Property(x => x.CommentId).HasColumnName("comment_id").IsRequired();
@@ -127,10 +132,16 @@ internal sealed class CommentReportConfiguration : IEntityTypeConfiguration<Comm
             .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Comment>().WithMany().HasForeignKey(x => x.CommentId)
             .OnDelete(DeleteBehavior.Restrict);
+        builder.HasAlternateKey(x => new { x.Id, x.CommentId })
+            .HasName("ak_comment_reports_id_comment_id");
         builder.HasOne<CommentModerationAction>().WithMany()
-            .HasForeignKey(x => x.ModerationActionId).OnDelete(DeleteBehavior.Restrict);
+            .HasForeignKey(x => new { x.ModerationActionId, x.CommentId })
+            .HasPrincipalKey(x => new { x.Id, x.CommentId })
+            .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<CommentReport>().WithMany()
-            .HasForeignKey(x => x.DuplicateOfReportId).OnDelete(DeleteBehavior.Restrict);
+            .HasForeignKey(x => new { x.DuplicateOfReportId, x.CommentId })
+            .HasPrincipalKey(x => new { x.Id, x.CommentId })
+            .OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(x => new { x.ReporterUserId, x.CreatedAt })
             .HasDatabaseName("ix_comment_reports_reporter_created");
         builder.HasIndex(x => new { x.CommentId, x.CreatedAt })
@@ -235,6 +246,9 @@ internal sealed class CatalogInformationReportConfiguration
             table.HasCheckConstraint(
                 "ck_catalog_information_reports_duplicate_not_self",
                 "duplicate_of_report_id IS NULL OR duplicate_of_report_id <> id");
+            table.HasCheckConstraint(
+                "ck_catalog_information_reports_corrected_audit_link",
+                "(status = 'corrected') = (catalog_edit_audit_event_id IS NOT NULL)");
         });
         builder.Property(x => x.ReporterUserId).HasColumnName("reporter_user_id").IsRequired();
         builder.Property(x => x.ArtistId).HasColumnName("artist_id");

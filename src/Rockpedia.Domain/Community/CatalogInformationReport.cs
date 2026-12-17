@@ -198,10 +198,12 @@ public sealed class CatalogInformationReport
     {
         if (Status != CatalogInformationReportStatus.AcceptedForCorrection)
             throw new DomainException("Only an accepted report can be marked corrected.");
-        CatalogEditAuditEventId = Guard.RequiredId(
+        var auditEventId = Guard.RequiredId(
             catalogEditAuditEventId, "Catalog edit audit event id");
-        ResolutionSummary = NormalizeRequired(
+        var summary = NormalizeRequired(
             resolutionSummary, ResolutionSummaryMaxLength, "Resolution summary");
+        CatalogEditAuditEventId = auditEventId;
+        ResolutionSummary = summary;
         Status = CatalogInformationReportStatus.Corrected;
         ReviewedAt = now;
         UpdatedAt = now;
@@ -228,9 +230,10 @@ public sealed class CatalogInformationReport
     public void MarkDuplicate(Guid primaryReportId, DateTimeOffset now)
     {
         EnsureReviewable();
-        DuplicateOfReportId = Guard.RequiredId(primaryReportId, "Primary report id");
-        if (DuplicateOfReportId == Id)
+        var duplicateId = Guard.RequiredId(primaryReportId, "Primary report id");
+        if (duplicateId == Id)
             throw new DomainException("A report cannot be a duplicate of itself.");
+        DuplicateOfReportId = duplicateId;
         Status = CatalogInformationReportStatus.Duplicate;
         ReviewedAt = now;
         UpdatedAt = now;

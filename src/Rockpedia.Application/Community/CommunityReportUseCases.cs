@@ -174,11 +174,6 @@ public sealed class CommunityReportCommandHandlers(
             id = report.Id, status = report.Status.ToStorageValue(),
             reconsiderationRequestedAt = report.ReconsiderationRequestedAt,
         });
-        var beforeJson = JsonSerializer.Serialize(new
-        {
-            id = report.Id, status = report.Status.ToStorageValue(),
-            reconsiderationRequestedAt = report.ReconsiderationRequestedAt,
-        });
         try { report.RequestReconsideration(command.NewEvidence, timeProvider.GetUtcNow()); }
         catch (DomainException exception)
         {
@@ -208,6 +203,11 @@ public sealed class CommunityReportCommandHandlers(
         if (report is null)
             return UseCaseResult<MyCatalogInformationReportResult>.NotFound("Report not found.");
 
+        var beforeJson = JsonSerializer.Serialize(new
+        {
+            id = report.Id, status = report.Status.ToStorageValue(),
+            reconsiderationRequestedAt = report.ReconsiderationRequestedAt,
+        });
         try { report.RequestReconsideration(command.NewEvidence, timeProvider.GetUtcNow()); }
         catch (DomainException exception)
         {

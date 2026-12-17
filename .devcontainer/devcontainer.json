@@ -38,6 +38,12 @@
             "contents": "write",
             "pull_requests": "write"
           }
+        },
+        "marcosbrandi/AI-Gateway": {
+          "permissions": {
+            "contents": "write",
+            "pull_requests": "write"
+          }
         }
       }
     }

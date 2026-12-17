@@ -2,6 +2,79 @@ using Rockpedia.Domain.Common;
 
 namespace Rockpedia.Domain.Community;
 
+
+public enum CommentModerationActionType
+{
+    Hide,
+    Remove,
+    Restore,
+}
+
+public enum CommentModerationReason
+{
+    SpamOrAdvertising,
+    HarassmentOrAbuse,
+    HateOrDiscrimination,
+    PersonalOrSensitiveInformation,
+    OffTopicOrDisruptive,
+    CopyrightOrAttribution,
+    Other,
+}
+
+/// <summary>Append-only fact describing an explicit Admin moderation
+/// action, including its actor, reason and timestamp.</summary>
+public sealed class CommentModerationAction
+{
+    public const int ActorIdMaxLength = 200;
+    public const int ReasonDetailsMaxLength = 1000;
+
+    private CommentModerationAction() { }
+
+    private CommentModerationAction(
+        Guid commentId,
+        CommentModerationActionType action,
+        CommentModerationReason reason,
+        string actorId,
+        string? reasonDetails,
+        DateTimeOffset now)
+    {
+        Id = Guid.CreateVersion7();
+        CommentId = commentId;
+        Action = action;
+        Reason = reason;
+        ActorId = Guard.RequiredText(actorId, "Moderation actor id");
+        if (ActorId.Length > ActorIdMaxLength)
+            throw new DomainException($"Moderation actor id must be at most {ActorIdMaxLength} characters.");
+        ReasonDetails = string.IsNullOrWhiteSpace(reasonDetails) ? null : reasonDetails.Trim();
+        if (ReasonDetails?.Length > ReasonDetailsMaxLength)
+            throw new DomainException($"Moderation reason details must be at most {ReasonDetailsMaxLength} characters.");
+        CreatedAt = now;
+    }
+
+    public Guid Id { get; private set; }
+    public Guid CommentId { get; private set; }
+    public CommentModerationActionType Action { get; private set; }
+    public CommentModerationReason Reason { get; private set; }
+    public string ActorId { get; private set; } = string.Empty;
+    public string? ReasonDetails { get; private set; }
+    public DateTimeOffset CreatedAt { get; private set; }
+
+    public static CommentModerationAction Create(
+        Guid commentId,
+        CommentModerationActionType action,
+        CommentModerationReason reason,
+        string actorId,
+        string? reasonDetails,
+        DateTimeOffset now)
+    {
+        Guard.RequiredId(commentId, "Comment id");
+        if (!Enum.IsDefined(action)) throw new DomainException("Unknown moderation action.");
+        if (!Enum.IsDefined(reason)) throw new DomainException("Unknown moderation reason.");
+        return new CommentModerationAction(
+            commentId, action, reason, actorId, reasonDetails, now);
+    }
+}
+
 public enum CommentReportReason
 {
     SpamOrAdvertising,

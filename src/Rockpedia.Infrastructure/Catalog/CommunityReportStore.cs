@@ -133,7 +133,12 @@ public sealed class CommunityReportStore(CatalogDbContext dbContext) : ICommunit
         CancellationToken cancellationToken)
     {
         var query = dbContext.CommentReports.AsNoTracking().AsQueryable();
-        if (status is not null) query = query.Where(x => x.Status == status);
+        if (status is not null)
+            query = query.Where(x => x.Status == status);
+        else
+            query = query.Where(x =>
+                x.Status == CommentReportStatus.Submitted ||
+                x.Status == CommentReportStatus.UnderReview);
         if (reconsiderationOnly) query = query.Where(x => x.ReconsiderationRequestedAt != null);
         return await query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
             .Take(limit).ToListAsync(cancellationToken);
@@ -144,7 +149,13 @@ public sealed class CommunityReportStore(CatalogDbContext dbContext) : ICommunit
         bool reconsiderationOnly, int limit, CancellationToken cancellationToken)
     {
         var query = dbContext.CatalogInformationReports.AsNoTracking().AsQueryable();
-        if (status is not null) query = query.Where(x => x.Status == status);
+        if (status is not null)
+            query = query.Where(x => x.Status == status);
+        else
+            query = query.Where(x =>
+                x.Status == CatalogInformationReportStatus.Submitted ||
+                x.Status == CatalogInformationReportStatus.UnderReview ||
+                x.Status == CatalogInformationReportStatus.AcceptedForCorrection);
         if (reconsiderationOnly) query = query.Where(x => x.ReconsiderationRequestedAt != null);
         if (targetType is not null)
         {

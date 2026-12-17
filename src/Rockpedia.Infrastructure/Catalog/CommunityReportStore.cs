@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Rockpedia.Application.Community;
 using Rockpedia.Domain.Catalog;
+using Rockpedia.Domain.Common;
 using Rockpedia.Domain.Community;
 using Rockpedia.Infrastructure.Persistence;
 

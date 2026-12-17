@@ -169,6 +169,16 @@ public sealed class CommunityReportCommandHandlers(
         if (report is null)
             return UseCaseResult<MyCommentReportResult>.NotFound("Report not found.");
 
+        var beforeJson = JsonSerializer.Serialize(new
+        {
+            id = report.Id, status = report.Status.ToStorageValue(),
+            reconsiderationRequestedAt = report.ReconsiderationRequestedAt,
+        });
+        var beforeJson = JsonSerializer.Serialize(new
+        {
+            id = report.Id, status = report.Status.ToStorageValue(),
+            reconsiderationRequestedAt = report.ReconsiderationRequestedAt,
+        });
         try { report.RequestReconsideration(command.NewEvidence, timeProvider.GetUtcNow()); }
         catch (DomainException exception)
         {
@@ -178,7 +188,7 @@ public sealed class CommunityReportCommandHandlers(
         var now = timeProvider.GetUtcNow();
         return await CatalogUseCaseSupport.CommitAsync(
             unitOfWork, command.Actor, now, nameof(CommentReport), report.Id,
-            "request_reconsideration", null, JsonSerializer.Serialize(new
+            "request_reconsideration", beforeJson, JsonSerializer.Serialize(new
             {
                 id = report.Id, status = report.Status.ToStorageValue(),
                 reconsiderationRequestedAt = report.ReconsiderationRequestedAt,
@@ -207,7 +217,7 @@ public sealed class CommunityReportCommandHandlers(
         var now = timeProvider.GetUtcNow();
         return await CatalogUseCaseSupport.CommitAsync(
             unitOfWork, command.Actor, now, nameof(CatalogInformationReport), report.Id,
-            "request_reconsideration", null, JsonSerializer.Serialize(new
+            "request_reconsideration", beforeJson, JsonSerializer.Serialize(new
             {
                 id = report.Id, status = report.Status.ToStorageValue(),
                 reconsiderationRequestedAt = report.ReconsiderationRequestedAt,

@@ -3546,6 +3546,15 @@ A cloud development-container configuration is proposed on branch
   merge approval.
 
 
+## Codespaces PR #64 AI-Gateway scope and CI validation — 2026-12-17
+
+- Owner clarified that AI-Gateway must be represented as an integral RockPedia service dependency in the shared Codespaces workspace, while remaining independently developed, versioned and stored in its own repository.
+- PR #64 now includes AI-Gateway alongside Auth-Gateway and MusicHub in the optional sibling workspace and requests only `contents: write` and `pull_requests: write` for that repository. This is workspace access only; it does not implement or validate RockPedia ↔ AI-Gateway runtime integration, agent orchestration, deployment or authentication.
+- Cross-project roles remain distinct: Auth-Gateway centralizes identity/OIDC; MusicHub provides deterministic direct music-provider discovery; AI-Gateway supplies AI capabilities to RockPedia-specific catalog agents. AI agents are not a MusicHub capability.
+- The PR head `05ba34e3b4bf1d9544c2549e4efc6cd37fbc72e6` passed workflow run `50043994014` (workflow #542): `dotnet-build`, `dotnet-test` and `docker-build` all succeeded (3/3). This is CI evidence for the exact head only; no Codespaces provisioning/runtime/browser/database validation has occurred.
+- A documentation review corrected the guide's permission list, removed an unsupported claim that all sibling repositories pin the same .NET SDK, and clarified that the RockPedia AppHost does not automatically start sibling services. The corrected documentation is on this branch and requires its own exact-head CI run.
+- PR #64 remains Draft/open and unmerged. Codespaces use remains deferred under the owner's quota-conscious policy.
+
 ## Codespaces multi-repository scope and deferred-use policy — 2026-12-17
 
 PR #64 remains Draft/open and unmerged. Its proposed Codespaces setup is intended as a **single on-demand multi-root workspace**, anchored to RockPedia and able to clone the independent Auth-Gateway, MusicHub and AI-Gateway repositories as sibling folders.

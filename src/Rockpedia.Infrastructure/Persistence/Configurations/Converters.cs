@@ -111,6 +111,7 @@ internal sealed class CommentModerationStateConverter()
     {
         "visible" => CommentModerationState.Visible,
         "hidden" => CommentModerationState.Hidden,
+        "removed" => CommentModerationState.Removed,
         _ => throw new DomainException($"Unknown comment moderation state '{value}'."),
     };
 }

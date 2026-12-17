@@ -148,10 +148,10 @@ internal sealed class CommentReportConfiguration : IEntityTypeConfiguration<Comm
             .HasDatabaseName("ix_comment_reports_comment_created");
         builder.HasIndex(x => new { x.Status, x.CreatedAt })
             .HasDatabaseName("ix_comment_reports_status_created");
-        builder.HasIndex(x => x.ModerationActionId)
-            .HasDatabaseName("ix_comment_reports_moderation_action_id");
-        builder.HasIndex(x => x.DuplicateOfReportId)
-            .HasDatabaseName("ix_comment_reports_duplicate_of_report_id");
+        builder.HasIndex(x => new { x.ModerationActionId, x.CommentId })
+            .HasDatabaseName("ix_comment_reports_moderation_action_comment");
+        builder.HasIndex(x => new { x.DuplicateOfReportId, x.CommentId })
+            .HasDatabaseName("ix_comment_reports_duplicate_comment");
     }
 }
 

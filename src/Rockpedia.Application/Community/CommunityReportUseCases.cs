@@ -120,8 +120,7 @@ public sealed class CommunityReportCommandHandlers(
             return UseCaseResult<MyCatalogInformationReportResult>.Forbidden(
                 "Only a logged-in user can report catalog information.");
 
-        var reporter = await communityStore.FindUserByIdAsync(reporterId, cancellationToken);
-        if (reporter is null)
+        if (!await reportStore.ReporterExistsAsync(reporterId, cancellationToken))
             return UseCaseResult<MyCatalogInformationReportResult>.Forbidden("Local user not found.");
 
         if (!await reportStore.IsReportableCatalogTargetAsync(

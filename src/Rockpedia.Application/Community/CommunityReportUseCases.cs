@@ -52,6 +52,8 @@ public sealed record MyCatalogInformationReportResult(
 /// </summary>
 public interface ICommunityReportStore
 {
+    Task<bool> ReporterExistsAsync(Guid reporterUserId, CancellationToken cancellationToken);
+    Task<Comment?> FindReportableCommentAsync(Guid commentId, CancellationToken cancellationToken);
     Task<bool> IsReportableCatalogTargetAsync(
         CatalogReportTargetType targetType, Guid targetId, CancellationToken cancellationToken);
     void AddCommentReport(CommentReport report);
@@ -67,7 +69,6 @@ public interface ICommunityReportStore
 }
 
 public sealed class CommunityReportCommandHandlers(
-    ICommunityStore communityStore,
     ICommunityReportStore reportStore,
     ICatalogUnitOfWork unitOfWork,
     TimeProvider timeProvider)
@@ -78,12 +79,11 @@ public sealed class CommunityReportCommandHandlers(
         if (command.Actor.LocalUserId is not { } reporterId)
             return UseCaseResult<MyCommentReportResult>.Forbidden("Only a logged-in user can report a comment.");
 
-        var reporter = await communityStore.FindUserByIdAsync(reporterId, cancellationToken);
-        if (reporter is null)
+        if (!await reportStore.ReporterExistsAsync(reporterId, cancellationToken))
             return UseCaseResult<MyCommentReportResult>.Forbidden("Local user not found.");
 
-        var comment = await communityStore.FindCommentByIdAsync(
-            command.CommentId, includeDeleted: false, cancellationToken);
+        var comment = await reportStore.FindReportableCommentAsync(
+            command.CommentId, cancellationToken);
         if (comment is null || comment.ModerationState != CommentModerationState.Visible)
             return UseCaseResult<MyCommentReportResult>.NotFound("Comment not found.");
 

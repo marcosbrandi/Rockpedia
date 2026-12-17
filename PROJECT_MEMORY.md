@@ -3548,3 +3548,12 @@ Owner-authorized implementation is being developed on the preserved feature bran
 - These new entities are domain-only: they are not yet registered in CatalogDbContext, mapped by EF, migrated, or connected to application handlers/API/UI. No persistence or runtime behavior is claimed.
 - Exact-head CI lookup for `b9978426a3ab6a91c0036d2840ea8d607658217d` returned no workflow runs and no combined commit statuses. Do not claim CI success; determine the appropriate validation trigger while preserving PR #65 as Draft.
 - PR #65 remains open and Draft, unmerged. No Auth-Gateway contract, production migration, deployment, Codespace or runtime screenshot was changed or performed.
+
+
+### P2-17 review-history privacy refinement
+
+- Extended both typed review-history entities with a separate optional `InternalNote` field, distinct from the reporter-visible `ResolutionSummary`. Internal notes are trimmed and remain administrator-only by contract; they must never be included in reporter DTOs.
+- Review actor identifiers are required, trimmed and limited to 200 characters, consistent with the existing moderation-action actor field.
+- Rewrote the domain tests to cover private-note separation, actor length validation, and catalog correction ordering.
+- Commits: `85ceeece213d7f2efda24e36f41f7952e8c998a9` and `526097eeee1bba5ff83accc52fca4f880bc4a3f8`.
+- This remains domain-only and is not yet persisted or wired. CI remains outstanding; no successful run is claimed for this latest branch state.

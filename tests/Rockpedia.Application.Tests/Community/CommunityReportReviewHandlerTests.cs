@@ -168,7 +168,7 @@ public sealed class CommunityReportReviewHandlerTests
             CancellationToken.None);
 
         Assert.True(result.IsSuccess);
-        Assert.Equal("removed", result.Value!.ModerationState);
+        Assert.Equal("Removed", result.Value!.ModerationState);
         Assert.Equal(CommentModerationState.Removed, comment.ModerationState);
         Assert.Single(_store.ModerationActions);
         Assert.Empty(_store.CommentHistory);

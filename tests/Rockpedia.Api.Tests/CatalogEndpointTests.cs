@@ -522,8 +522,9 @@ public sealed class CatalogEndpointTests
         var commentId = comment.GetProperty("id").GetGuid();
         Assert.True(comment.GetProperty("isMine").GetBoolean());
 
-        var hideResponse = await client.PostAsync(
-            $"/api/community/comments/{commentId}/hide", content: null);
+        var hideResponse = await client.PostAsJsonAsync(
+            $"/api/community/comments/{commentId}/hide",
+            new { reason = "Other", reasonDetails = "Development moderation test." });
         Assert.Equal(HttpStatusCode.OK, hideResponse.StatusCode);
 
         var comments = await client.GetFromJsonAsync<JsonElement>(

@@ -83,11 +83,68 @@ public interface ICommunityReportReviewStore
     void AddCatalogReviewAction(CatalogInformationReportReviewAction action);
 }
 
+public sealed record ModerateCommentCommand(
+    ActorContext Actor,
+    Guid CommentId,
+    CommentModerationActionType Action,
+    CommentModerationReason Reason,
+    string? ReasonDetails);
+
+public sealed record ModeratedCommentResult(
+    Guid CommentId, string ModerationState, Guid ModerationActionId,
+    string Action, string Reason, DateTimeOffset CreatedAt);
+
 public sealed class CommunityReportReviewHandlers(
     ICommunityReportReviewStore store,
     ICatalogUnitOfWork unitOfWork,
     TimeProvider timeProvider)
 {
+    public async Task<UseCaseResult<ModeratedCommentResult>> HandleAsync(
+        ModerateCommentCommand command, CancellationToken cancellationToken)
+    {
+        if (!command.Actor.IsAdmin)
+            return UseCaseResult<ModeratedCommentResult>.Forbidden("Administrator access is required.");
+
+        var comment = await store.FindCommentForModerationAsync(command.CommentId, cancellationToken);
+        if (comment is null || comment.IsDeleted)
+            return UseCaseResult<ModeratedCommentResult>.NotFound("Comment not found.");
+
+        var now = timeProvider.GetUtcNow();
+        var before = JsonSerializer.Serialize(new
+        {
+            comment.Id,
+            moderationState = comment.ModerationState.ToString(),
+        });
+        try
+        {
+            ApplyModeration(comment, command.Action, now);
+            var action = CommentModerationAction.Create(
+                comment.Id, command.Action, command.Reason,
+                command.Actor.ActorId, command.ReasonDetails, now);
+            store.AddModerationAction(action);
+            var after = JsonSerializer.Serialize(new
+            {
+                comment.Id,
+                moderationState = comment.ModerationState.ToString(),
+                moderationActionId = action.Id,
+                action = action.Action.ToString(),
+                reason = action.Reason.ToString(),
+            });
+            return await CatalogUseCaseSupport.CommitAsync(
+                unitOfWork, command.Actor, now, nameof(CommentModerationAction),
+                action.Id, command.Action.ToString().ToLowerInvariant(),
+                before, after,
+                () => new ModeratedCommentResult(
+                    comment.Id, comment.ModerationState.ToString(), action.Id,
+                    action.Action.ToString(), action.Reason.ToString(), action.CreatedAt),
+                cancellationToken);
+        }
+        catch (DomainException exception)
+        {
+            return UseCaseResult<ModeratedCommentResult>.ValidationFailed(exception.Message);
+        }
+    }
+
     public async Task<UseCaseResult<AdminCommunityReportsResult>> HandleAsync(
         ListAdminCommunityReportsQuery query, CancellationToken cancellationToken)
     {

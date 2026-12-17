@@ -3544,3 +3544,16 @@ A cloud development-container configuration is proposed on branch
   Codespace and the runtime checks pass.
 - No merge has been authorized. Preserve this branch until review and explicit
   merge approval.
+
+
+## Codespaces multi-repository scope and deferred-use policy — 2026-12-17
+
+PR #64 remains Draft/open and unmerged. Its proposed Codespaces setup is now intended as a **single on-demand multi-root workspace**, anchored to RockPedia and able to clone the independent Auth-Gateway and MusicHub repositories as sibling folders. AI-Gateway remains outside this initial shared workspace scope because it is maintained as a separate project.
+
+- The devcontainer requests least-privilege additional Codespaces repository permissions for `marcosbrandi/Auth-Gateway` and `marcosbrandi/MusicHub`: `contents: write` and `pull_requests: write` only. GitHub requires the owner to review/authorize these permissions during creation of a new Codespace. No `write-all`, PAT or secret is introduced.
+- GitHub does not apply changed repository permissions to an existing Codespace, even after rebuild. A future Codespace must be created from a branch containing the merged configuration.
+- Documentation explains sibling clones, multi-root workspace use, separate Git histories/branches, per-repository SDK/tooling and independent Docker/Aspire/database lifecycles. Opening repositories together does not imply application integration or shared persistence.
+- The devcontainer no longer hardcodes `Rockpedia.slnx` as the globally selected solution, so the editor can work across separate repository roots.
+- Owner policy: Codespaces are deferred and used only for important runtime/integration/visual validation; normal development remains GitHub branches/PRs and GitHub Actions. At most one active Codespace, smallest suitable machine, 15-minute idle timeout, no prebuilds, stop promptly and delete when no longer needed.
+- No Codespace has been created or runtime-validated. No screenshots are available from this configuration. CI and runtime validation remain separate gates.
+- This work is documentation/devcontainer configuration only. It does not merge PR #64 or authorize any repository integration, deployment or production use.

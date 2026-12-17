@@ -3620,3 +3620,13 @@ Owner-authorized implementation is being developed on the preserved feature bran
 - DeleteCommentCommand is now author-only in the application boundary; Admin removal uses the dedicated moderation action. Updated CommunityHandlerTests accordingly. Direct Admin moderation and ActionTaken are covered by CommunityReportReviewHandlerTests.
 - Commits: b85a10c590c191d5c4f223e48994ecb53bd95ad9 and 532236a89b8343babd55681e9e8a295bfb053ed7.
 - Run #607 (50145992880) was validating earlier head 01ef2287515e3acceb6211f8412af7e07d29b7ed; these final moderation-boundary changes are later and require exact-head CI.
+
+
+### P2-17 CI correction and Admin queue defaults (2026-12-17)
+
+- Exact-head workflow #611 (run `50165235521`) passed all three jobs on commit `876d026f4070c2a2324ae514439aa39dcd82524f`: `dotnet-build`, `dotnet-test` and `docker-build`. The prior single test failure was only an assertion casing mismatch (`removed` vs canonical `Removed`); the test was corrected and the exact-head run passed.
+- Admin review queue default semantics are now implemented in `CommunityReportStore`: when no status filter is supplied, CommentReports include only `Submitted` and `UnderReview`; CatalogInformationReports include only `Submitted`, `UnderReview` and `AcceptedForCorrection`. Explicit status filters still return the requested status, including resolved/terminal states. Existing oldest-first ordering, stable ID tie-break, target/reconsideration filters and bounded limit are unchanged.
+- Extended `CommunityReportReviewHandlerTests` to prove that resolved comment/catalog reports are excluded from the default queue while pending reports remain visible.
+- Implementation commits: `175d04b568bff576c6d7acbac18d0b87e248c631` (store filtering) and `05e0c42a4f5ecf4898617421da4c4881624295df` (regression tests). Current branch head before this memory synchronization: `05e0c42a4f5ecf4898617421da4c4881624295df`.
+- Exact-head CI for `05e0c42a4f5ecf4898617421da4c4881624295df` has not yet appeared in the workflow-run query. Do not claim it is validated until all three jobs complete successfully.
+- PR #65 remains Draft/open/unmerged. No merge is authorized. Rate limits, cursor pagination, safe URL rendering, notifications, MudBlazor user/Admin workflows, catalog Corrected integration and complete end-to-end coverage remain outstanding. No Auth-Gateway contract changed; no production migration, Codespace, deployment or runtime screenshot was performed.

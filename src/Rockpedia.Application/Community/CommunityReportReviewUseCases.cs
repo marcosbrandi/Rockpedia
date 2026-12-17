@@ -1,0 +1,290 @@
+using System.Text.Json;
+using Rockpedia.Application.Common;
+using Rockpedia.Domain.Common;
+using Rockpedia.Domain.Community;
+
+namespace Rockpedia.Application.Community;
+
+public sealed record ReviewCommentReportCommand(
+    ActorContext Actor,
+    Guid ReportId,
+    CommentReportStatus Outcome,
+    Guid? DuplicateOfReportId,
+    CommentModerationActionType? ModerationAction,
+    CommentModerationReason? ModerationReason,
+    string? ModerationDetails,
+    string? ResolutionSummary,
+    string? InternalNote);
+
+public sealed record ReviewCatalogInformationReportCommand(
+    ActorContext Actor,
+    Guid ReportId,
+    CatalogInformationReportStatus Outcome,
+    Guid? DuplicateOfReportId,
+    string? ResolutionSummary,
+    string? InternalNote);
+
+public sealed record ListAdminCommunityReportsQuery(
+    ActorContext Actor,
+    CommentReportStatus? CommentStatus,
+    CatalogInformationReportStatus? CatalogStatus,
+    CatalogReportTargetType? CatalogTargetType,
+    bool ReconsiderationOnly,
+    int Limit = 50);
+
+public sealed record AdminCommentReportRow(
+    Guid Id, Guid ReporterUserId, Guid CommentId, string Reason,
+    string? Explanation, string Status, string? ResolutionSummary,
+    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    DateTimeOffset? ReconsiderationRequestedAt, string? ReconsiderationEvidence)
+{
+    public static AdminCommentReportRow From(CommentReport report) => new(
+        report.Id, report.ReporterUserId, report.CommentId, report.Reason.ToString(),
+        report.Explanation, report.Status.ToStorageValue(), report.ResolutionSummary,
+        report.CreatedAt, report.UpdatedAt, report.ReconsiderationRequestedAt,
+        report.ReconsiderationEvidence);
+}
+
+public sealed record AdminCatalogInformationReportRow(
+    Guid Id, Guid ReporterUserId, string TargetType, Guid TargetId, string Reason,
+    string? FieldKey, string Explanation, string? SuggestedCorrection, string? Details,
+    string Status, string? ResolutionSummary, DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt, DateTimeOffset? ReconsiderationRequestedAt,
+    string? ReconsiderationEvidence)
+{
+    public static AdminCatalogInformationReportRow From(CatalogInformationReport report) => new(
+        report.Id, report.ReporterUserId, report.TargetType.ToString(), report.TargetId,
+        report.Reason.ToString(), report.FieldKey, report.Explanation,
+        report.SuggestedCorrection, report.Details, report.Status.ToStorageValue(),
+        report.ResolutionSummary, report.CreatedAt, report.UpdatedAt,
+        report.ReconsiderationRequestedAt, report.ReconsiderationEvidence);
+}
+
+public sealed record AdminCommunityReportsResult(
+    IReadOnlyList<AdminCommentReportRow> CommentReports,
+    IReadOnlyList<AdminCatalogInformationReportRow> CatalogReports);
+
+/// <summary>
+/// Persistence boundary for administrator report review. All methods return
+/// tracked aggregates for mutation; queue reads are bounded and oldest-first.
+/// </summary>
+public interface ICommunityReportReviewStore
+{
+    Task<CommentReport?> FindCommentReportForReviewAsync(Guid reportId, CancellationToken cancellationToken);
+    Task<CatalogInformationReport?> FindCatalogReportForReviewAsync(Guid reportId, CancellationToken cancellationToken);
+    Task<Comment?> FindCommentForModerationAsync(Guid commentId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<CommentReport>> ListCommentReportsForReviewAsync(
+        CommentReportStatus? status, bool reconsiderationOnly, int limit, CancellationToken cancellationToken);
+    Task<IReadOnlyList<CatalogInformationReport>> ListCatalogReportsForReviewAsync(
+        CatalogInformationReportStatus? status, CatalogReportTargetType? targetType,
+        bool reconsiderationOnly, int limit, CancellationToken cancellationToken);
+    void AddModerationAction(CommentModerationAction action);
+    void AddCommentReviewAction(CommentReportReviewAction action);
+    void AddCatalogReviewAction(CatalogInformationReportReviewAction action);
+}
+
+public sealed class CommunityReportReviewHandlers(
+    ICommunityReportReviewStore store,
+    ICatalogUnitOfWork unitOfWork,
+    TimeProvider timeProvider)
+{
+    public async Task<UseCaseResult<AdminCommunityReportsResult>> HandleAsync(
+        ListAdminCommunityReportsQuery query, CancellationToken cancellationToken)
+    {
+        if (!query.Actor.IsAdmin)
+            return UseCaseResult<AdminCommunityReportsResult>.Forbidden("Administrator access is required.");
+        if (query.Limit is < 1 or > 100)
+            return UseCaseResult<AdminCommunityReportsResult>.ValidationFailed("Limit must be between 1 and 100.");
+
+        var comments = await store.ListCommentReportsForReviewAsync(
+            query.CommentStatus, query.ReconsiderationOnly, query.Limit, cancellationToken);
+        var catalog = await store.ListCatalogReportsForReviewAsync(
+            query.CatalogStatus, query.CatalogTargetType, query.ReconsiderationOnly,
+            query.Limit, cancellationToken);
+        return UseCaseResult<AdminCommunityReportsResult>.Success(new(
+            comments.Select(AdminCommentReportRow.From).ToArray(),
+            catalog.Select(AdminCatalogInformationReportRow.From).ToArray()));
+    }
+
+    public async Task<UseCaseResult<AdminCommentReportRow>> HandleAsync(
+        ReviewCommentReportCommand command, CancellationToken cancellationToken)
+    {
+        if (!command.Actor.IsAdmin)
+            return UseCaseResult<AdminCommentReportRow>.Forbidden("Administrator access is required.");
+
+        var report = await store.FindCommentReportForReviewAsync(command.ReportId, cancellationToken);
+        if (report is null)
+            return UseCaseResult<AdminCommentReportRow>.NotFound("Comment report not found.");
+
+        var from = report.Status;
+        var now = timeProvider.GetUtcNow();
+        CommentModerationAction? moderationAction = null;
+        try
+        {
+            switch (command.Outcome)
+            {
+                case CommentReportStatus.UnderReview:
+                    report.StartReview(now);
+                    break;
+                case CommentReportStatus.ActionTaken:
+                {
+                    if (command.ModerationAction is not { } actionType ||
+                        command.ModerationReason is not { } reason)
+                        return UseCaseResult<AdminCommentReportRow>.ValidationFailed(
+                            "ActionTaken requires an explicit moderation action and reason.");
+                    var comment = await store.FindCommentForModerationAsync(report.CommentId, cancellationToken);
+                    if (comment is null || comment.IsDeleted)
+                        return UseCaseResult<AdminCommentReportRow>.NotFound(
+                            "The reported comment is no longer available for moderation.");
+                    ApplyModeration(comment, actionType, now);
+                    moderationAction = CommentModerationAction.Create(
+                        comment.Id, actionType, reason, command.Actor.ActorId,
+                        command.ModerationDetails, now);
+                    report.ResolveActionTaken(
+                        moderationAction.Id, command.ResolutionSummary ?? string.Empty, now);
+                    store.AddModerationAction(moderationAction);
+                    break;
+                }
+                case CommentReportStatus.NoAction:
+                    RejectUnexpectedModeration(command);
+                    report.ResolveNoAction(command.ResolutionSummary ?? string.Empty, now);
+                    break;
+                case CommentReportStatus.Duplicate:
+                {
+                    RejectUnexpectedModeration(command);
+                    if (command.DuplicateOfReportId is not { } primaryId)
+                        return UseCaseResult<AdminCommentReportRow>.ValidationFailed(
+                            "A duplicate report must reference its primary report.");
+                    var primary = await store.FindCommentReportForReviewAsync(primaryId, cancellationToken);
+                    if (primary is null || primary.CommentId != report.CommentId ||
+                        primary.Id == report.Id || primary.Status == CommentReportStatus.Duplicate)
+                        return UseCaseResult<AdminCommentReportRow>.ValidationFailed(
+                            "The primary report must be another report for the same comment.");
+                    report.MarkDuplicate(primaryId, now);
+                    break;
+                }
+                case CommentReportStatus.Closed:
+                    RejectUnexpectedModeration(command);
+                    report.Close(command.ResolutionSummary, now);
+                    break;
+                default:
+                    return UseCaseResult<AdminCommentReportRow>.ValidationFailed(
+                        "The selected comment report outcome is not supported.");
+            }
+
+            var history = CommentReportReviewAction.Create(
+                report.Id, from, report.Status, command.Actor.ActorId,
+                report.ResolutionSummary, command.InternalNote, now);
+            store.AddCommentReviewAction(history);
+        }
+        catch (DomainException exception)
+        {
+            return UseCaseResult<AdminCommentReportRow>.ValidationFailed(exception.Message);
+        }
+
+        var after = JsonSerializer.Serialize(new
+        {
+            report.Id, fromStatus = from.ToStorageValue(),
+            toStatus = report.Status.ToStorageValue(),
+            moderationActionId = moderationAction?.Id ?? report.ModerationActionId,
+            duplicateOfReportId = report.DuplicateOfReportId,
+        });
+        var before = JsonSerializer.Serialize(new { report.Id, status = from.ToStorageValue() });
+        var committed = await CatalogUseCaseSupport.CommitAsync(
+            unitOfWork, command.Actor, now, nameof(CommentReport), report.Id,
+            "review", before, after, () => AdminCommentReportRow.From(report), cancellationToken);
+        return committed;
+    }
+
+    public async Task<UseCaseResult<AdminCatalogInformationReportRow>> HandleAsync(
+        ReviewCatalogInformationReportCommand command, CancellationToken cancellationToken)
+    {
+        if (!command.Actor.IsAdmin)
+            return UseCaseResult<AdminCatalogInformationReportRow>.Forbidden(
+                "Administrator access is required.");
+
+        var report = await store.FindCatalogReportForReviewAsync(command.ReportId, cancellationToken);
+        if (report is null)
+            return UseCaseResult<AdminCatalogInformationReportRow>.NotFound(
+                "Catalog information report not found.");
+
+        var from = report.Status;
+        var now = timeProvider.GetUtcNow();
+        try
+        {
+            switch (command.Outcome)
+            {
+                case CatalogInformationReportStatus.UnderReview:
+                    report.StartReview(now);
+                    break;
+                case CatalogInformationReportStatus.AcceptedForCorrection:
+                    report.AcceptForCorrection(command.ResolutionSummary ?? string.Empty, now);
+                    break;
+                case CatalogInformationReportStatus.NotSubstantiated:
+                case CatalogInformationReportStatus.UnableToVerify:
+                case CatalogInformationReportStatus.OutOfScope:
+                case CatalogInformationReportStatus.Closed:
+                    report.Resolve(command.Outcome, command.ResolutionSummary, now);
+                    break;
+                case CatalogInformationReportStatus.Duplicate:
+                {
+                    if (command.DuplicateOfReportId is not { } primaryId)
+                        return UseCaseResult<AdminCatalogInformationReportRow>.ValidationFailed(
+                            "A duplicate report must reference its primary report.");
+                    var primary = await store.FindCatalogReportForReviewAsync(primaryId, cancellationToken);
+                    if (primary is null || primary.Id == report.Id ||
+                        primary.TargetType != report.TargetType || primary.TargetId != report.TargetId ||
+                        primary.Status == CatalogInformationReportStatus.Duplicate)
+                        return UseCaseResult<AdminCatalogInformationReportRow>.ValidationFailed(
+                            "The primary report must be another report about the same catalog record.");
+                    report.MarkDuplicate(primaryId, now);
+                    break;
+                }
+                default:
+                    return UseCaseResult<AdminCatalogInformationReportRow>.ValidationFailed(
+                        "The selected catalog report outcome is not supported here. Corrected requires a completed catalog edit.");
+            }
+
+            var history = CatalogInformationReportReviewAction.Create(
+                report.Id, from, report.Status, command.Actor.ActorId,
+                report.ResolutionSummary, command.InternalNote, now);
+            store.AddCatalogReviewAction(history);
+        }
+        catch (DomainException exception)
+        {
+            return UseCaseResult<AdminCatalogInformationReportRow>.ValidationFailed(exception.Message);
+        }
+
+        var before = JsonSerializer.Serialize(new { report.Id, status = from.ToStorageValue() });
+        var after = JsonSerializer.Serialize(new
+        {
+            report.Id, fromStatus = from.ToStorageValue(),
+            toStatus = report.Status.ToStorageValue(),
+            duplicateOfReportId = report.DuplicateOfReportId,
+            catalogEditAuditEventId = report.CatalogEditAuditEventId,
+        });
+        return await CatalogUseCaseSupport.CommitAsync(
+            unitOfWork, command.Actor, now, nameof(CatalogInformationReport), report.Id,
+            "review", before, after, () => AdminCatalogInformationReportRow.From(report),
+            cancellationToken);
+    }
+
+    private static void ApplyModeration(
+        Comment comment, CommentModerationActionType action, DateTimeOffset now)
+    {
+        switch (action)
+        {
+            case CommentModerationActionType.Hide: comment.Hide(now); break;
+            case CommentModerationActionType.Remove: comment.Remove(now); break;
+            case CommentModerationActionType.Restore: comment.Unhide(now); break;
+            default: throw new DomainException("Unknown moderation action.");
+        }
+    }
+
+    private static void RejectUnexpectedModeration(ReviewCommentReportCommand command)
+    {
+        if (command.ModerationAction is not null || command.ModerationReason is not null ||
+            !string.IsNullOrWhiteSpace(command.ModerationDetails))
+            throw new DomainException("A moderation action can only accompany ActionTaken.");
+    }
+}

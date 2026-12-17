@@ -1,29 +1,52 @@
-# GitHub Codespaces
+# GitHub Codespaces — shared RockPedia ecosystem workspace
 
-## Purpose
+## Purpose and operating policy
 
-Codespaces is the cloud development environment for Rockpedia. It complements (and does not replace) the canonical Docker + .NET Aspire workflow described in [docker-aspire.md](docker-aspire.md). It is a development environment only; it is not HML/PRD hosting.
+This configuration is prepared for occasional, owner-authorized runtime, integration and visual validation. It is **not** the day-to-day development environment and does not start any project automatically.
 
-The repository includes `.devcontainer/devcontainer.json`, which provisions:
+Normal work remains on GitHub branches and pull requests; GitHub Actions remains the build/test authority. Create and use a Codespace only when an important change genuinely needs runtime validation or a real browser screenshot. Keep at most one Codespace active, stop it as soon as the validation session ends, and delete it when it is no longer needed. Set the personal default idle timeout to 15 minutes in GitHub Codespaces settings; do not enable prebuilds for this workflow. Check the current [GitHub Codespaces billing documentation](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces) before use.
 
-- .NET SDK 11 (the repository's `global.json` selects the exact SDK feature band).
-- Docker CLI connected to the Codespaces host Docker engine, including Buildx and Docker Compose.
-- Git and recommended C#/Blazor/Docker VS Code extensions.
-- Private forwarded ports for the Aspire dashboard and Rockpedia Web.
+## Workspace model
 
-## Create the Codespace
+Create the Codespace from the RockPedia repository. The Codespace is anchored to that repository, but its workspace can contain separate sibling clones:
 
-1. Open [marcosbrandi/Rockpedia](https://github.com/marcosbrandi/Rockpedia).
-2. Select the `master` branch (or the feature branch you intend to work on).
+- `/workspaces/RockPedia` — primary repository and this devcontainer.
+- `/workspaces/Auth-Gateway` — central identity and OIDC service.
+- `/workspaces/MusicHub` — independent provider discovery/integration service.
+
+These remain independent Git repositories, with their own branches, commits, pull requests, project instructions, SDK pinning, Docker/Aspire topology and lifecycle. Do not combine them into a monorepo, share application databases, or infer runtime integration merely because they are open in one VS Code workspace. AI-Gateway remains a separate project scope and is intentionally not included in this initial shared workspace permission set.
+
+The devcontainer requests only the additional GitHub permissions needed to clone, push code and open pull requests in Auth-Gateway and MusicHub: `contents: write` and `pull_requests: write`. GitHub prompts the owner to review and authorize these permissions when creating a **new** Codespace. They do not silently grant access: authorize only the listed repositories. Do not use broad `write-all` permissions or store a personal access token in the repository.
+
+**Important:** GitHub applies changed repository permissions only to Codespaces created after the updated configuration is committed. Rebuilding an existing Codespace does not add these permissions. If a Codespace already exists, create a new one from the updated branch after this PR is merged. No Codespace needs to be created now.
+
+## Create the Codespace later
+
+1. Open [marcosbrandi/RockPedia](https://github.com/marcosbrandi/RockPedia).
+2. Select `master` (or the intended feature branch after this configuration is merged).
 3. Select **Code → Codespaces → Create codespace on ...**.
-4. For the first run, use a 4-core machine if available; the API, Web, PostgreSQL and Aspire containers can be memory-intensive. A 2-core machine may work but can build more slowly or run short of memory.
-5. Wait for the container setup to finish. The post-create command reports the selected .NET SDK and restores the pinned local Aspire CLI tool.
+4. Review the requested Auth-Gateway and MusicHub repository permissions and authorize them only if they match this documented scope.
+5. Choose the smallest machine that can run the validation being performed. Start with 2 cores; use a larger machine only if a measured memory/build constraint requires it.
+6. Wait for the devcontainer setup to finish. It reports the .NET SDK and restores the Aspire CLI pinned by the RockPedia repository.
 
-If the Codespace is created from a branch that does not yet contain this configuration, create it from the configuration branch or wait until this change is merged.
+## Add the sibling repositories
 
-## Start Rockpedia
+From the RockPedia repository root in the integrated terminal:
 
-Open the integrated terminal at the repository root and run:
+```bash
+git clone https://github.com/marcosbrandi/Auth-Gateway.git ../Auth-Gateway
+git clone https://github.com/marcosbrandi/MusicHub.git ../MusicHub
+```
+
+GitHub's Codespaces credential integration should use the authorized Codespaces token. Do not paste tokens into terminal commands, Git remotes, files or shell history.
+
+Then use **File → Add Folder to Workspace...** to add `../Auth-Gateway` and `../MusicHub`. Save a personal multi-root workspace file outside the repository or keep it unsaved; do not commit a user-specific workspace file into RockPedia. Each folder retains its own Git source-control context. Before making changes, verify the active repository and branch in the Source Control view or with `git -C <folder> status --short --branch`.
+
+Both Auth-Gateway and MusicHub currently pin .NET 11. The workspace installs .NET 11 as the shared SDK baseline. Always inspect each repository's `global.json` and its own development guide before building; never assume that opening several repositories makes their services or databases one application.
+
+## Run RockPedia
+
+Open a terminal at `/workspaces/RockPedia` and run:
 
 ```bash
 dotnet --version
@@ -32,33 +55,37 @@ dotnet tool list
 dotnet tool run aspire -- run --apphost ./src/Rockpedia.AppHost/Rockpedia.AppHost.csproj
 ```
 
-Aspire starts the existing AppHost, which builds and runs the PostgreSQL, API and Web containers. The Aspire dashboard URL is printed in the terminal. Open the forwarded **Aspire Dashboard** port (18888) from the Ports tab if needed. The Web application is exposed on the forwarded **Rockpedia Web** port (8080).
+Aspire starts the existing RockPedia AppHost, which composes its PostgreSQL, API and Web containers. The Aspire dashboard URL is printed in the terminal. The forwarded dashboard port is 18888 and RockPedia Web is exposed on port 8080.
 
-The AppHost is the source of truth for service composition. Do not start a second PostgreSQL container manually and do not use the retired Compose/Supabase workflow.
+The AppHost is the source of truth for RockPedia service composition. Do not start a second PostgreSQL container manually or use the retired Compose/Supabase workflow.
+
+## Run another repository
+
+Stop the currently running Aspire application before starting another project's workload, unless a documented integration test explicitly requires both. Change to that repository's own root and follow its own development guide and pinned tool commands. Do not assume the RockPedia AppHost starts Auth-Gateway or MusicHub.
+
+Keep each project's containers, ports, volumes, environment variables and migrations isolated according to its own documentation. Do not point one project's migrations at another project's database. Do not use production data or production credentials.
 
 ## Stop and preserve data
 
-Press `Ctrl+C` in the terminal running Aspire. This stops the application resources; the PostgreSQL Docker volume is intended to persist across restarts of the AppHost within the Codespace.
+Press `Ctrl+C` in the terminal running Aspire or the relevant application. Stop the Codespace through **Codespaces → Stop codespace** when the validation session ends; closing the browser tab does not necessarily stop compute. The Codespace's disk and Docker volumes persist while the Codespace exists, so avoid keeping unnecessary clones, images and volumes. Delete the Codespace when it is no longer needed.
 
-When finished, use **Codespaces → Stop codespace**. Closing the browser tab does not necessarily stop the machine and compute usage may continue. Do not delete Docker volumes as a routine cleanup step.
+## Security boundaries
 
-## Security and operational boundaries
-
-- Codespace ports are configured as **Private**. Keep them private; do not make the dashboard or development app public.
-- Do not add credentials, tokens, connection strings with passwords or other secrets to this repository or devcontainer configuration. Use Codespaces Secrets only if a future task requires a secret.
-- The current AppHost deliberately forces the API into Development mode because Auth-Gateway runtime integration is not complete. This environment is for development only and must never be promoted to production.
-- Do not use production data or production credentials in the Codespace.
-- Codespaces compute/storage quotas and charges depend on the account plan, machine type and usage. Check the current [GitHub Codespaces billing documentation](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces) before selecting a larger machine.
+- Forwarded ports remain **Private**. Never expose the Aspire dashboard or development applications publicly.
+- Do not commit secrets, tokens, private keys, password-bearing connection strings or personal data.
+- Do not use production credentials or production data.
+- The current RockPedia AppHost deliberately forces the API into Development mode because Auth-Gateway runtime integration is not complete. A shared workspace is not evidence that this integration has been implemented or validated.
+- Repository permissions are scoped to Auth-Gateway and MusicHub only, and to code push/pull-request operations. Do not broaden them without a specific approved need.
 
 ## Runtime validation still required
 
-A successful Codespace creation or image build does not prove the application runs correctly. The first runtime session must verify:
+The configuration and GitHub Actions checks do not prove Codespaces runtime behavior. When the owner eventually creates the environment, validate only the project needed for that session:
 
-1. Codespace setup completed and `dotnet --version` reports SDK 11.
-2. Docker CLI can reach the host engine.
-3. Aspire dashboard shows PostgreSQL, API and Web healthy.
-4. The forwarded Web port loads the Blazor application.
-5. The API health endpoints and browser-to-API proxy work.
-6. PostgreSQL readiness and persistence survive an AppHost restart.
+1. Devcontainer setup completes and the expected .NET SDK is selected.
+2. Docker CLI can reach the Codespaces host engine.
+3. The selected project's Aspire resources become healthy.
+4. Its forwarded Web/API routes work in the browser.
+5. Its database readiness and persistence survive an application restart.
+6. Git access works only for the explicitly authorized repositories.
 
-Record the actual results and any screenshots after running these checks. Do not describe the runtime as validated before then.
+Record actual outcomes and screenshots after these checks. Do not describe any project as runtime-validated or screenshot-ready before then.

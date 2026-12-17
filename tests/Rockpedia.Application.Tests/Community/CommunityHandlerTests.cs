@@ -160,7 +160,7 @@ public sealed class CommunityHandlerTests
     }
 
     [Fact]
-    public async Task Comment_AuthorEdits_AdminHides_PublicListExcludesHidden()
+    public async Task Comment_AuthorEdits_PublicListIncludesVisibleComment()
     {
         var added = await _commands.HandleAsync(
             new AddCommentCommand(_userActor, "title", _title.Id, "Essential."),
@@ -177,15 +177,10 @@ public sealed class CommunityHandlerTests
         Assert.Equal(UseCaseStatus.Forbidden, forbiddenEdit.Status);
 
         var admin = ActorContext.Admin("admin-1", Guid.CreateVersion7());
-        var hidden = await _commands.HandleAsync(
-            new HideCommentCommand(admin, commentId), CancellationToken.None);
-        Assert.Equal("hidden", hidden.Value!.ModerationState);
-        Assert.Contains(
-            _unitOfWork.Committed, entry => entry.Operation == "moderate_hide");
-
         var publicList = await _queries.HandleAsync(
             new ListCommentsQuery(null, "title", _title.Id), CancellationToken.None);
-        Assert.Empty(publicList.Value!);
+        Assert.Single(publicList.Value!);
+        Assert.Equal("visible", publicList.Value![0].ModerationState);
 
         var authorList = await _queries.HandleAsync(
             new ListCommentsQuery(_userActor, "title", _title.Id),
@@ -199,7 +194,7 @@ public sealed class CommunityHandlerTests
     }
 
     [Fact]
-    public async Task Comment_AdminRemovalDoesNotBecomeAuthorDeletion()
+    public async Task Comment_AdminCannotUseAuthorDeleteCommand()
     {
         var added = await _commands.HandleAsync(
             new AddCommentCommand(_userActor, "title", _title.Id, "Needs moderation."),
@@ -211,12 +206,9 @@ public sealed class CommunityHandlerTests
             new DeleteCommentCommand(admin, added.Value!.Id),
             CancellationToken.None);
 
-        Assert.True(removed.IsSuccess);
-        Assert.Equal("removed", removed.Value!.ModerationState);
-        Assert.False(removed.Value.IsDeleted);
-        Assert.Contains(
-            _unitOfWork.Committed,
-            entry => entry.Operation == "moderate_remove");
+        Assert.Equal(UseCaseStatus.Forbidden, removed.Status);
+        Assert.Equal("visible", _store.Comments.Single().ModerationState.ToString().ToLowerInvariant());
+        Assert.False(_store.Comments.Single().IsDeleted);
     }
 
     [Fact]

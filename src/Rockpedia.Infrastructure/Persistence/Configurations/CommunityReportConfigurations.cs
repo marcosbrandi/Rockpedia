@@ -106,13 +106,13 @@ internal sealed class CommentReportConfiguration : IEntityTypeConfiguration<Comm
                 "duplicate_of_report_id IS NULL OR duplicate_of_report_id <> id");
             table.HasCheckConstraint(
                 "ck_comment_reports_duplicate_status_link",
-                "(status = 'duplicate') = (duplicate_of_report_id IS NOT NULL)");
+                "status <> 'duplicate' OR duplicate_of_report_id IS NOT NULL");
             table.HasCheckConstraint(
                 "ck_comment_reports_resolution_required",
                 "status NOT IN ('action_taken', 'no_action') OR resolution_summary IS NOT NULL");
             table.HasCheckConstraint(
                 "ck_comment_reports_action_status_link",
-                "(status = 'action_taken') = (moderation_action_id IS NOT NULL)");
+                "status <> 'action_taken' OR moderation_action_id IS NOT NULL");
         });
         builder.Property(x => x.ReporterUserId).HasColumnName("reporter_user_id").IsRequired();
         builder.Property(x => x.CommentId).HasColumnName("comment_id").IsRequired();
@@ -260,14 +260,14 @@ internal sealed class CatalogInformationReportConfiguration
                 "duplicate_of_report_id IS NULL OR duplicate_of_report_id <> id");
             table.HasCheckConstraint(
                 "ck_catalog_information_reports_duplicate_status_link",
-                "(status = 'duplicate') = (duplicate_of_report_id IS NOT NULL)");
+                "status <> 'duplicate' OR duplicate_of_report_id IS NOT NULL");
             table.HasCheckConstraint(
                 "ck_catalog_information_reports_resolution_required",
                 "status NOT IN ('accepted_for_correction', 'corrected', 'not_substantiated', " +
                 "'unable_to_verify', 'out_of_scope') OR resolution_summary IS NOT NULL");
             table.HasCheckConstraint(
                 "ck_catalog_information_reports_corrected_audit_link",
-                "(status = 'corrected') = (catalog_edit_audit_event_id IS NOT NULL)");
+                "status <> 'corrected' OR catalog_edit_audit_event_id IS NOT NULL");
         });
         builder.Property(x => x.ReporterUserId).HasColumnName("reporter_user_id").IsRequired();
         builder.Property(x => x.ArtistId).HasColumnName("artist_id");

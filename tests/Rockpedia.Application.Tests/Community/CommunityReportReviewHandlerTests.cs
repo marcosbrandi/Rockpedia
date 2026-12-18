@@ -119,13 +119,21 @@ public sealed class CommunityReportReviewHandlerTests
             Guid.CreateVersion7(), CatalogReportTargetType.Title, Guid.CreateVersion7(),
             CatalogInformationReportReason.Other, null, "Report", null, null, Now);
         _store.CatalogReports.Add(report);
-        for (var i = 0; i < 3; i++)
+        var transitions = new[]
         {
+            (From: CatalogInformationReportStatus.Submitted,
+                To: CatalogInformationReportStatus.UnderReview),
+            (From: CatalogInformationReportStatus.UnderReview,
+                To: CatalogInformationReportStatus.AcceptedForCorrection),
+            (From: CatalogInformationReportStatus.AcceptedForCorrection,
+                To: CatalogInformationReportStatus.Corrected),
+        };
+        for (var i = 0; i < transitions.Length; i++)
+        {
+            var transition = transitions[i];
             _store.CatalogHistory.Add(CatalogInformationReportReviewAction.Create(
-                report.Id,
-                i == 0 ? CatalogInformationReportStatus.Submitted : CatalogInformationReportStatus.UnderReview,
-                CatalogInformationReportStatus.UnderReview,
-                _admin.ActorId, $"Resolution {i}", $"Private {i}", Now.AddMinutes(i)));
+                report.Id, transition.From, transition.To, _admin.ActorId,
+                $"Resolution {i}", $"Private {i}", Now.AddMinutes(i)));
         }
 
         var first = await _handlers.HandleAsync(

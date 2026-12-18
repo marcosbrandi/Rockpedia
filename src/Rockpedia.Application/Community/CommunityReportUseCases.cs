@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Globalization;
+using System.Text;
 using Rockpedia.Application.Common;
 using Rockpedia.Domain.Catalog;
 using Rockpedia.Domain.Common;
@@ -20,7 +22,8 @@ public sealed record RequestCommentReportReconsiderationCommand(
 public sealed record RequestCatalogReportReconsiderationCommand(
     ActorContext Actor, Guid ReportId, string NewEvidence);
 
-public sealed record ListMyCommunityReportsQuery(ActorContext Actor);
+public sealed record ListMyCommunityReportsQuery(
+    ActorContext Actor, string? CommentCursor = null, string? CatalogCursor = null);
 
 public sealed record MyCommentReportResult(
     Guid Id, Guid CommentId, string Reason, string? Explanation, string Status,
@@ -62,10 +65,12 @@ public interface ICommunityReportStore
         Guid reportId, Guid reporterUserId, CancellationToken cancellationToken);
     Task<CatalogInformationReport?> FindCatalogReportForReporterAsync(
         Guid reportId, Guid reporterUserId, CancellationToken cancellationToken);
-    Task<IReadOnlyList<CommentReport>> ListCommentReportsForReporterAsync(
-        Guid reporterUserId, CancellationToken cancellationToken);
-    Task<IReadOnlyList<CatalogInformationReport>> ListCatalogReportsForReporterAsync(
-        Guid reporterUserId, CancellationToken cancellationToken);
+    Task<CommunityReportPageRows<CommentReport>> ListCommentReportsForReporterPageAsync(
+        Guid reporterUserId, DateTimeOffset? cursorCreatedAt, Guid? cursorId,
+        int pageSize, CancellationToken cancellationToken);
+    Task<CommunityReportPageRows<CatalogInformationReport>> ListCatalogReportsForReporterPageAsync(
+        Guid reporterUserId, DateTimeOffset? cursorCreatedAt, Guid? cursorId,
+        int pageSize, CancellationToken cancellationToken);
 }
 
 public sealed class CommunityReportCommandHandlers(
@@ -226,6 +231,42 @@ public sealed class CommunityReportCommandHandlers(
     }
 }
 
+    private static string EncodeReporterCursor(
+        string kind, Guid reporterId, DateTimeOffset createdAt, Guid id)
+    {
+        var payload = $"v1|{kind}|{reporterId:D}|{createdAt.UtcTicks.ToString(CultureInfo.InvariantCulture)}|{id:D}";
+        return Convert.ToBase64String(Encoding.UTF8.GetBytes(payload))
+            .TrimEnd('=').Replace('+', '-').Replace('/', '_');
+    }
+
+    private static bool TryDecodeReporterCursor(
+        string? cursor, string kind, Guid reporterId,
+        out DateTimeOffset? createdAt, out Guid? id)
+    {
+        createdAt = null;
+        id = null;
+        if (string.IsNullOrWhiteSpace(cursor)) return true;
+        try
+        {
+            var normalized = cursor.Replace('-', '+').Replace('_', '/');
+            normalized = normalized.PadRight(
+                normalized.Length + (4 - normalized.Length % 4) % 4, '=');
+            var parts = Encoding.UTF8.GetString(Convert.FromBase64String(normalized)).Split('|');
+            if (parts.Length != 5 || parts[0] != "v1" || parts[1] != kind ||
+                !Guid.TryParse(parts[2], out var cursorReporter) ||
+                cursorReporter != reporterId ||
+                !long.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out var ticks) ||
+                ticks < DateTimeOffset.MinValue.UtcTicks || ticks > DateTimeOffset.MaxValue.UtcTicks ||
+                !Guid.TryParse(parts[4], out var cursorId))
+                return false;
+            createdAt = new DateTimeOffset(ticks, TimeSpan.Zero);
+            id = cursorId;
+            return true;
+        }
+        catch (FormatException) { return false; }
+        catch (ArgumentException) { return false; }
+    }
+
 public sealed class CommunityReportQueryHandlers(ICommunityReportStore reportStore)
 {
     public async Task<UseCaseResult<ListMyCommunityReportsResult>> HandleAsync(
@@ -235,14 +276,38 @@ public sealed class CommunityReportQueryHandlers(ICommunityReportStore reportSto
             return UseCaseResult<ListMyCommunityReportsResult>.Forbidden(
                 "Only a logged-in user can view their reports.");
 
-        var comments = await reportStore.ListCommentReportsForReporterAsync(reporterId, cancellationToken);
-        var catalog = await reportStore.ListCatalogReportsForReporterAsync(reporterId, cancellationToken);
+        const int pageSize = 20;
+        if (!TryDecodeReporterCursor(query.CommentCursor, "comment", reporterId,
+                out var commentCreatedAt, out var commentId) ||
+            !TryDecodeReporterCursor(query.CatalogCursor, "catalog", reporterId,
+                out var catalogCreatedAt, out var catalogId))
+            return UseCaseResult<ListMyCommunityReportsResult>.ValidationFailed(
+                "A report cursor is invalid for this user or report type.");
+
+        var comments = await reportStore.ListCommentReportsForReporterPageAsync(
+            reporterId, commentCreatedAt, commentId, pageSize, cancellationToken);
+        var catalog = await reportStore.ListCatalogReportsForReporterPageAsync(
+            reporterId, catalogCreatedAt, catalogId, pageSize, cancellationToken);
         return UseCaseResult<ListMyCommunityReportsResult>.Success(new(
-            comments.Select(MyCommentReportResult.From).ToArray(),
-            catalog.Select(MyCatalogInformationReportResult.From).ToArray()));
+            comments.Items.Select(MyCommentReportResult.From).ToArray(),
+            comments.HasMore && comments.Items.Count > 0
+                ? EncodeReporterCursor("comment", reporterId,
+                    comments.Items[^1].CreatedAt, comments.Items[^1].Id) : null,
+            comments.HasMore,
+            catalog.Items.Select(MyCatalogInformationReportResult.From).ToArray(),
+            catalog.HasMore && catalog.Items.Count > 0
+                ? EncodeReporterCursor("catalog", reporterId,
+                    catalog.Items[^1].CreatedAt, catalog.Items[^1].Id) : null,
+            catalog.HasMore));
     }
 }
 
+public sealed record CommunityReportPageRows<T>(IReadOnlyList<T> Items, bool HasMore);
+
 public sealed record ListMyCommunityReportsResult(
     IReadOnlyList<MyCommentReportResult> CommentReports,
-    IReadOnlyList<MyCatalogInformationReportResult> CatalogReports);
+    string? NextCommentCursor,
+    bool HasMoreCommentReports,
+    IReadOnlyList<MyCatalogInformationReportResult> CatalogReports,
+    string? NextCatalogCursor,
+    bool HasMoreCatalogReports);

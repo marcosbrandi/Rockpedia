@@ -3592,3 +3592,13 @@ This later status supersedes the older PR #65 head/validation values in the hist
 - Scope is deliberately partial: safe rendering for report descriptions/suggested corrections remains open until the MudBlazor report views are implemented. In-app notifications, full reporter/admin workflows, Auth-Gateway production identity, new-account quotas and atomic catalog correction with AuditEvent also remain open.
 - PR #65 and Issue #71 were updated with workflow #636 and #642 evidence. PR #65 remains Draft/open/unmerged; no merge, deployment or production migration was performed. Keep the PR Draft until the full merge gate is satisfied.
 - Workflow #642 was the exact-head validation. This memory-only commit changes the branch head and therefore requires a fresh exact-head CI run before treating the new head as validated.
+
+
+## P2-17 — MudBlazor reporter workflows (2026-12-18)
+
+- Added a comment-report submission form in `CommentsSection.razor`, available for a visible comment authored by another user when `CatalogPermissions.CanInteract` is true. It posts to the existing `/api/community/comments/{commentId}/reports` endpoint with one of the seven `CommentReportReason` string values and optional explanation capped at 2,000 characters. The UI does not reference the Domain assembly.
+- Added `/my-reports` and a main-navigation entry. The page separates comment reports and catalog-information reports, displays only reporter DTO fields (never private moderator notes), uses `SafeText` for user-provided explanations/corrections/resolution summaries, and supports independent cursor-based load-more requests for each report type.
+- Status-color mapping uses the API's canonical persisted values (for example `under_review`, `action_taken`, `accepted_for_correction`, `not_substantiated`).
+- Exact current PR #65 head: `0c98b84ee30bbd32c4b756510d360fbac85109b5`. Workflow #649 (run `50408209351`) passed all three jobs: `dotnet-build`, `dotnet-test`, and `docker-build`.
+- Remaining UI work includes reporter reconsideration, catalog-report submission, Admin review/history workflows and browser-level end-to-end coverage. Production Auth-Gateway identity/role enforcement, in-app notifications, and atomic catalog correction with verified AuditEvent integration remain separate merge-gate requirements.
+- PR #65 remains Draft/open/unmerged. No merge, deployment or production migration is authorized or implied. The next documentation-only commit requires its own exact-head CI validation.

@@ -231,6 +231,12 @@ public sealed class CommunityHandlerTests
             new ListCommentsQuery(null, "title", _title.Id, Cursor: "not-a-cursor"),
             CancellationToken.None);
         Assert.Equal(UseCaseStatus.ValidationFailed, invalidCursor.Status);
+
+        var mismatchedOrdering = await _queries.HandleAsync(
+            new ListCommentsQuery(null, "title", _title.Id,
+                Cursor: newest.Value.NextCursor, OldestFirst: true),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, mismatchedOrdering.Status);
     }
 
     [Fact]

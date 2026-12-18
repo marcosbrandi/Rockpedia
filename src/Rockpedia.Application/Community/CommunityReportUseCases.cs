@@ -16,7 +16,7 @@ public sealed record SubmitCatalogInformationReportCommand(
     CatalogInformationReportReason Reason, string? FieldKey, string Explanation,
     string? SuggestedCorrection, string? Details);
 
-internal static class CatalogReportFieldKeys
+public static class CatalogReportFieldKeys
 {
     private static readonly IReadOnlyDictionary<CatalogReportTargetType, HashSet<string>> Allowed =
         new Dictionary<CatalogReportTargetType, HashSet<string>>
@@ -40,7 +40,7 @@ internal static class CatalogReportFieldKeys
         string.IsNullOrWhiteSpace(fieldKey) ||
         (Allowed.TryGetValue(targetType, out var fields) && fields.Contains(fieldKey.Trim()));
 
-    internal static IEnumerable<(CatalogReportTargetType TargetType, string FieldKey)> EnumerateAllowed() =>
+    public static IEnumerable<(CatalogReportTargetType TargetType, string FieldKey)> EnumerateAllowed() =>
         Allowed.SelectMany(entry => entry.Value.Select(field => (entry.Key, field)));
 
     private static HashSet<string> Set(params string[] values) =>

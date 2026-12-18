@@ -551,6 +551,39 @@ public sealed class CatalogEndpointTests
         var collectionResponse = await client.GetAsync("/api/community/collection");
         Assert.Equal(HttpStatusCode.NotFound, collectionResponse.StatusCode);
 
+        var commentReport = await client.PostAsJsonAsync(
+            $"/api/community/comments/{Guid.CreateVersion7()}/reports",
+            new { reason = "other", explanation = "production must stay closed" });
+        Assert.Equal(HttpStatusCode.NotFound, commentReport.StatusCode);
+
+        var catalogReport = await client.PostAsJsonAsync(
+            "/api/community/catalog-reports",
+            new
+            {
+                targetType = "artist", targetId = Guid.CreateVersion7(),
+                reason = "other", fieldKey = (string?)null,
+                explanation = "production must stay closed",
+                suggestedCorrection = (string?)null, details = (string?)null,
+            });
+        Assert.Equal(HttpStatusCode.NotFound, catalogReport.StatusCode);
+
+        var myReports = await client.GetAsync("/api/community/reports/mine");
+        Assert.Equal(HttpStatusCode.NotFound, myReports.StatusCode);
+
+        var reconsideration = await client.PostAsJsonAsync(
+            $"/api/community/reports/comments/{Guid.CreateVersion7()}/reconsideration",
+            new { newEvidence = "evidence" });
+        Assert.Equal(HttpStatusCode.NotFound, reconsideration.StatusCode);
+
+        var adminQueue = await client.GetAsync("/api/community/reports/admin");
+        Assert.Equal(HttpStatusCode.NotFound, adminQueue.StatusCode);
+
+        var adminReview = await client.PostAsJsonAsync(
+            $"/api/community/reports/admin/catalog/{Guid.CreateVersion7()}/review",
+            new { outcome = "closed", duplicateOfReportId = (Guid?)null,
+                resolutionSummary = "closed", internalNote = (string?)null });
+        Assert.Equal(HttpStatusCode.NotFound, adminReview.StatusCode);
+
         var ranking = await client.GetAsync("/api/community/ranking");
         Assert.Equal(HttpStatusCode.OK, ranking.StatusCode);
     }

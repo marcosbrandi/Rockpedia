@@ -315,6 +315,7 @@ public static class CommunityEndpoints
         }).RequireRateLimiting("community-report-submit");
 
         group.MapGet("/reports/mine", async (
+            string? commentCursor, string? catalogCursor,
             CommunityReportQueryHandlers reports, CommunityCommandHandlers commands,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
@@ -323,7 +324,8 @@ public static class CommunityEndpoints
                 return Results.NotFound();
             var actor = await DevelopmentUserActorAsync(commands, httpContext, cancellationToken);
             return CatalogEndpointSupport.ToHttpResult(await reports.HandleAsync(
-                new ListMyCommunityReportsQuery(actor), cancellationToken));
+                new ListMyCommunityReportsQuery(actor, commentCursor, catalogCursor),
+                cancellationToken));
         });
 
         group.MapPost("/reports/comments/{reportId:guid}/reconsideration", async (

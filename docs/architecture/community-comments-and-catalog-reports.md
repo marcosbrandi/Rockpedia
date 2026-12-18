@@ -26,6 +26,17 @@ Target coverage for catalog reports follows the recording-aware domain: Artist, 
 
 These are owner decisions, not open proposals. Physical EF mapping, migration, application contracts, authorization, UI and tests still require implementation and verification. Where this baseline conflicts with older text below, this baseline wins.
 
+### Current API pagination and field-locator behavior
+
+- Comment pages contain 20 items. Their opaque cursors are bound to target type/ID, caller local-user ID, effective hidden-comment visibility and sort direction. A cursor reused in a different context is rejected.
+- `GET /api/community/reports/mine` returns independent 20-item keyset pages for comment reports and catalog reports. Clients pass `commentCursor` and `catalogCursor` independently; each response includes its own next cursor and `hasMore` flag.
+- Reporter cursors are bound to report kind and reporter local-user ID. They cannot be reused across users or between comment/catalog report lists.
+- Catalog report `FieldKey`, when supplied, must match the allowlist for the selected target type. It remains a locator hint only; it never authorizes or performs a catalog edit.
+- Administrative report queues are bounded (maximum 100 per category). Review-history reads still require a cursor-paginated contract before they can be considered complete for large histories.
+- Community write/report/review endpoints remain disabled outside Development until authenticated local-user and administrator claims are integrated with Auth-Gateway. The Development actors are test scaffolding, not production authorization.
+
+
+
 ---
 
 ## 1. Three distinct concepts

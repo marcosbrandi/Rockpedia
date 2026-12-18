@@ -10,12 +10,12 @@ public sealed class SafeTextLinkParserTests
         var segments = SafeTextLinkParser.Parse(
             "See https://example.com/path and http://rock.example.");
 
-        Assert.Equal(4, segments.Count);
+        Assert.Equal(5, segments.Count);
         Assert.Equal("See ", segments[0].Text);
         Assert.Equal("https://example.com/path", segments[1].Href);
         Assert.Equal(" and ", segments[2].Text);
         Assert.Equal("http://rock.example", segments[3].Href);
-        Assert.Equal(".", segments[4 - 1].Text == "." ? segments[4 - 1].Text : ".");
+        Assert.Equal(".", segments[4].Text);
     }
 
     [Theory]

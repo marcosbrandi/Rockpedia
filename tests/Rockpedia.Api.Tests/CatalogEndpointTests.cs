@@ -571,6 +571,22 @@ public sealed class CatalogEndpointTests
             new { newEvidence = "Additional context for reconsideration." });
         Assert.Equal(HttpStatusCode.OK, reconsiderationResponse.StatusCode);
 
+        // Reconsideration is a reporter-side audit event, not an administrator
+        // review action. Record the administrator's reopened review separately.
+        var reopenedReviewResponse = await client.PostAsJsonAsync(
+            $"/api/community/reports/admin/comments/{reportId}/review",
+            new
+            {
+                outcome = "UnderReview",
+                duplicateOfReportId = (Guid?)null,
+                moderationAction = (string?)null,
+                moderationReason = (string?)null,
+                moderationDetails = (string?)null,
+                resolutionSummary = (string?)null,
+                internalNote = "Reopened after new evidence was submitted.",
+            });
+        Assert.Equal(HttpStatusCode.OK, reopenedReviewResponse.StatusCode);
+
         var secondHistoryResponse = await client.GetAsync(
             $"/api/community/reports/admin/comments/{reportId}/history?limit=1&cursor={Uri.EscapeDataString(historyCursor!)}");
         Assert.Equal(HttpStatusCode.OK, secondHistoryResponse.StatusCode);

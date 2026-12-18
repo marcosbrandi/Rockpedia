@@ -45,8 +45,8 @@ public sealed class CommunityReportReviewHandlerTests
             new GetCommentReportReviewHistoryQuery(_admin, report.Id),
             CancellationToken.None);
         Assert.True(result.IsSuccess);
-        Assert.Single(result.Value!);
-        Assert.Equal("Only administrators may read this.", result.Value[0].InternalNote);
+        Assert.Single(result.Value!.Items);
+        Assert.Equal("Only administrators may read this.", result.Value.Items[0].InternalNote);
     }
 
     [Fact]

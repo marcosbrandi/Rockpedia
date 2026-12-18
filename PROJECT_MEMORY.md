@@ -3517,146 +3517,65 @@ Owner-authorized implementation is being developed on the preserved feature bran
 
 
 
-## P2-17 — comment lifecycle hardening in progress (2026-12-17)
+## GitHub Codespaces development environment — in progress (2026-12-17)
 
-- Owner-approved P2-17 implementation is being developed on `feature/comment-reports-2026-12-17`, based on master `d0ca9a8c8db31e095589df6361fd8bc695c21b7d`. The branch currently contains the documentation reconciliation commit `aa41dea9d6cba5993c1092d4e3570f67abbe083f` plus implementation commits; no changes are integrated into master.
-- Initial code slice distinguishes moderator removal from author deletion: `CommentModerationState` now includes `Removed`; moderator removal preserves the comment row and does not set the author-deletion flag. Admin deletion through the existing command now records `moderate_remove`; author deletion remains `author_delete`.
-- Comment body maximum is reduced from 4,000 to 2,000 characters in the domain and EF mapping. The migration `20261217110000_CommentModerationRemovalAndLength` adds the `removed` moderation state and 2,000-character database constraint. It deliberately aborts if existing comments exceed 2,000 characters rather than silently truncating user content.
-- Added domain/application regression tests for moderator removal preserving the row and keeping it distinct from author deletion. The EF value converter and model snapshot were synchronized.
-- Current implementation is partial: explicit moderation-action history/reason categories, CommentReport and CatalogInformationReport, typed catalog targets, transitions, private reporter views, pagination, rate limiting, notification and UI/API flows remain to be implemented. The full P2-17 decision remains normative in `docs/architecture/community-comments-and-catalog-reports.md`.
-- CI has not yet been run for this branch because the workflow's push trigger only covers `master` and `foundation/architecture`; a Draft PR against master is required for the normal PR validation. No PR merge is authorized.
-- No Auth-Gateway contract or identity integration changed. Auth-Gateway's current memory was consulted; consumer integration remains a separate final-phase gate.
-- No real runtime screenshot or Codespace validation was performed. Preserve all historical branches and keep this work branch isolated until implementation, tests and exact-head CI are complete.
+A cloud development-container configuration is proposed on branch
+`chore/codespaces-devcontainer-2026-12-17`, based on master
+`d0ca9a8c8db31e095589df6361fd8bc695c21b7d`.
 
-
-## P2-17 — domain slice expanded; persistence intentionally deferred (2026-12-17 update)
-
-- PR #65 is open as Draft: https://github.com/marcosbrandi/RockPedia/pull/65. Base is `master` at `d0ca9a8c8db31e095589df6361fd8bc695c21b7d`; branch remains `feature/comment-reports-2026-12-17`. It is not merged and must remain Draft until the full P2-17 scope and review are complete.
-- In addition to the earlier comment lifecycle hardening, the branch now contains domain-only models for `CommentModerationAction`, `CommentReport` and `CatalogInformationReport`, plus domain tests. The catalog report model covers exactly the 13 approved target types and deliberately excludes TitleFormat. It requires a completed catalog audit-event ID before a report can transition to Corrected. Comment ActionTaken requires an explicit moderation-action ID. Duplicate links and one reconsideration request with new evidence are modeled.
-- Persistence registration/mappings for the report entities were briefly prototyped, but were removed before closeout because the corresponding migration and EF model snapshot were not yet ready. The report entities are **not persisted or exposed through API/UI yet**. This avoids leaving a DbContext whose model disagrees with its migration snapshot. The next persistence slice must add the complete EF mappings, typed FKs/check constraints, migrations and model snapshot together.
-- CI history: run #551 (ID `50074805115`) passed on SHA `04a9a38f5b3636f3572089cd4f756714829d708e` (3/3) before the later report-domain additions. Run #552 failed only because the new DbSets/configuration lacked a synchronized migration/snapshot; those incomplete EF registrations were removed. Run #553 failed to compile the temporary mapping prototype because catalog entity namespaces were missing; the prototype was subsequently removed. Run #554 was launched on `f69bd8ed3979a41fddba357f9e4fd2e86ea67b0d`; it is not final-head evidence. Run #555 is on `9eb0276644571a60e47867da2732be3443c16d9d` and run #556 is on `a50f60ce687e7979bccb0a6e483b14d1805c6b69`; both were still in progress at this memory update. Do not claim final-head CI success until a completed run covers the final branch SHA.
-- The current branch head before this memory synchronization was `a50f60ce687e7979bccb0a6e483b14d1805c6b69`. This memory update itself creates a new head and requires its own exact-head CI verification.
-- Remaining P2-17 work includes persisted report and moderation-history entities, typed FK mappings/migrations, typed review-history tables, application handlers and role enforcement, report submission/review APIs, private reporter views, cursor pagination, server-side rate limits, in-app notifications, URL auto-linking and safe rendering, UI workflows, and integration/regression tests. No Auth-Gateway contract change, production migration, deployment, Codespace or real runtime screenshot was performed.
-
-
-## P2-17 — typed report review-history domain slice (2026-12-17 update)
-
-- Added immutable domain entities `CommentReportReviewAction` and `CatalogInformationReportReviewAction` in `src/Rockpedia.Domain/Community/ReportReviewActions.cs`. Each is separately typed to its report aggregate and records report ID, previous/new status, administrator actor identifier, optional reporter-visible resolution summary and timestamp. No generic target type/ID or cross-report history table is used.
-- Domain guards reject empty report IDs, unknown or unchanged statuses, transitions out of terminal states, transitions back to Submitted, missing summaries for required outcomes, and CatalogInformationReport correction before AcceptedForCorrection.
-- Added `ReportReviewActionTests` covering actor/timestamp retention, invalid transitions and the accepted-before-corrected rule.
-- Commits: `2d36b49305a75b3df92e85bb0311c8814421d997` (domain models) and `b9978426a3ab6a91c0036d2840ea8d607658217d` (tests).
-- These new entities are domain-only: they are not yet registered in CatalogDbContext, mapped by EF, migrated, or connected to application handlers/API/UI. No persistence or runtime behavior is claimed.
-- Exact-head CI lookup for `b9978426a3ab6a91c0036d2840ea8d607658217d` returned no workflow runs and no combined commit statuses. Do not claim CI success; determine the appropriate validation trigger while preserving PR #65 as Draft.
-- PR #65 remains open and Draft, unmerged. No Auth-Gateway contract, production migration, deployment, Codespace or runtime screenshot was changed or performed.
+- Added `.devcontainer/devcontainer.json` with .NET SDK 11, Docker
+  outside-of-Docker (Buildx and Compose), Git, and recommended VS Code
+  extensions for C#, Blazor and Docker.
+- Configured private forwarded ports for the Aspire dashboard (18888) and
+  Rockpedia Web (8080).
+- Added `docs/development/github-codespaces.md` with creation, startup,
+  stop/persistence, security and runtime-validation instructions.
+- Updated README local-development entry point to link both Codespaces and
+  the canonical Docker + Aspire guide.
+- The container post-create command restores the repository-pinned Aspire CLI.
+  It does not start the application automatically; the owner explicitly starts
+  Aspire from the terminal after the Codespace is ready.
+- No secrets, production configuration, database credentials, or application
+  code were added. No HML/PRD hosting or deployment was introduced.
+- This is configuration/documentation only. Codespace provisioning, Docker
+  engine access, Aspire startup, browser access and PostgreSQL persistence have
+  not yet been runtime-validated. Exact-head GitHub Actions run #543
+  (`50044357699`) passed `dotnet-build`, `dotnet-test` and `docker-build`
+  (3/3); this is CI evidence only, not Codespaces/runtime validation. Do not
+  claim the app is executable or screenshot-ready until the owner creates and
+  runs the Codespace and the runtime checks pass.
+- No merge has been authorized. Preserve this branch until review and explicit
+  merge approval.
 
 
-### P2-17 review-history privacy refinement
+## Codespaces PR #64 AI-Gateway scope and CI validation — 2026-12-17
 
-- Extended both typed review-history entities with a separate optional `InternalNote` field, distinct from the reporter-visible `ResolutionSummary`. Internal notes are trimmed and remain administrator-only by contract; they must never be included in reporter DTOs.
-- Review actor identifiers are required, trimmed and limited to 200 characters, consistent with the existing moderation-action actor field.
-- Rewrote the domain tests to cover private-note separation, actor length validation, and catalog correction ordering.
-- Commits: `85ceeece213d7f2efda24e36f41f7952e8c998a9` and `526097eeee1bba5ff83accc52fca4f880bc4a3f8`.
-- This remains domain-only and is not yet persisted or wired. CI remains outstanding; no successful run is claimed for this latest branch state.
+- Owner clarified that AI-Gateway must be represented as an integral RockPedia service dependency in the shared Codespaces workspace, while remaining independently developed, versioned and stored in its own repository.
+- PR #64 now includes AI-Gateway alongside Auth-Gateway and MusicHub in the optional sibling workspace and requests only `contents: write` and `pull_requests: write` for that repository. This is workspace access only; it does not implement or validate RockPedia ↔ AI-Gateway runtime integration, agent orchestration, deployment or authentication.
+- Cross-project roles remain distinct: Auth-Gateway centralizes identity/OIDC; MusicHub provides deterministic direct music-provider discovery; AI-Gateway supplies AI capabilities to RockPedia-specific catalog agents. AI agents are not a MusicHub capability.
+- The PR head `05ba34e3b4bf1d9544c2549e4efc6cd37fbc72e6` passed workflow run `50043994014` (workflow #542): `dotnet-build`, `dotnet-test` and `docker-build` all succeeded (3/3). This is CI evidence for the exact head only; no Codespaces provisioning/runtime/browser/database validation has occurred.
+- A documentation review corrected the guide's permission list, removed an unsupported claim that all sibling repositories pin the same .NET SDK, and clarified that the RockPedia AppHost does not automatically start sibling services. The corrected documentation is on this branch; exact-head workflow run #543 (`50044357699`) for `db5f18cf1ac11c947373dfa32fc0936221718fe7` completed successfully with all three jobs passing.
+- PR #64 remains Draft/open and unmerged. Codespaces use remains deferred under the owner's quota-conscious policy.
 
+## Codespaces multi-repository scope and deferred-use policy — 2026-12-17
 
-## P2-17 — EF Core report persistence slice (2026-12-17 update)
+PR #64 remains Draft/open and unmerged. Its proposed Codespaces setup is intended as a **single on-demand multi-root workspace**, anchored to RockPedia and able to clone the independent Auth-Gateway, MusicHub and AI-Gateway repositories as sibling folders.
 
-- Registered `CommentModerationActions`, `CommentReports`, `CommentReportReviewActions`, `CatalogInformationReports` and `CatalogInformationReportReviewActions` on `CatalogDbContext`.
-- Added explicit EF mappings and storage converters for moderation actions/reasons and both report reason/status families. All report/user/comment/catalog/audit relationships use `DeleteBehavior.Restrict`; report records and immutable history use UUIDv7 IDs, UTC timestamps and PostgreSQL `xmin` concurrency tokens.
-- Catalog reports persist exactly one of 13 nullable typed FKs (Artist, Person, Title, Song, LineUp, LineUpMember, TitleCredit, SongCredit, Release, ReleaseMedium, Track, Recording, RecordingVersion), enforced by a database check. `TargetType`/`TargetId` remain computed domain conveniences and are ignored by EF; there is no polymorphic target column.
-- Comment reports use composite FKs to ensure a linked moderation action and a duplicate primary report refer to the same Comment. `ActionTaken` is constrained to have a moderation-action link. Catalog `Corrected` is constrained to have a completed catalog audit-event link.
-- Added migration `20261217190000_CommunityReportsAndModerationHistory`: five report/history tables, typed target FKs, length/status/reason/exactly-one-target checks, restrictive FKs, indexes and PostgreSQL triggers preventing UPDATE/DELETE of comment moderation and report review history.
-- Updated `CatalogDbContextModelSnapshot` and added Infrastructure model tests for table mapping, typed FKs, same-comment composite links, audit schema and target constraints.
-- CI run #563 failed on the then-current PR merge ref containing head `6889b9b60774410c92618866b179f1df7ce23445`: duplicate `using` directives had been appended mid-file in `Converters.cs` (CS1529). This was corrected in commit `144b1d91052ff1914849eaaa0eadb37c4522d2f7`. The failed run is not evidence about the corrected code. Exact-head CI for the corrected branch state is still pending/not yet visible; do not claim success.
-- Latest known source commits in this persistence slice include migration `909dd68214e1c15c66008acc3aa0c6760148f5d4`, Infrastructure mapping tests `7bb2708bf530f0805c9d619f032c7ebc6fc9ec66`, and the converter correction `144b1d91052ff1914849eaaa0eadb37c4522d2f7`. Continue validating the actual branch head before any merge.
-- PR #65 remains Draft/open/unmerged. No application handlers, API, UI, rate limiting, notifications, public/private DTOs or runtime workflows are implemented yet. No production migration was applied; no Auth-Gateway integration, Codespace or runtime screenshot was performed.
-
-### P2-17 persistence review and correction (2026-12-17)
-
-- Exact-head workflow run #575 (`50135507397`) on pre-fix head `66944784a590bc2552e0b5a592c922746c15aa04` failed only in `dotnet-test`: Infrastructure test `CatalogDbContextTests.Model_has_no_pending_changes_against_snapshot` detected the report entity foreign-key relationships were missing from `CatalogDbContextModelSnapshot`. `dotnet-build` and `docker-build` passed; domain tests (140), application tests (76), and API tests (32) passed; Infrastructure tests had 45 passed and 1 failed. This is a genuine snapshot failure, not the earlier CS1529 converter issue.
-- Corrected the model snapshot with all report relationships: comment and user FKs, both same-comment composite FKs, all 13 typed catalog target FKs, duplicate-report FKs, audit-event FK and both review-history report FKs. Commit `ad2d682dcb6c16ac35faa10c41835ff71acb74ba`.
-- Strengthened domain-equivalent database constraints in EF configuration, the pending migration and model snapshot: duplicate status must correspond to a duplicate link; ActionTaken/NoAction and required catalog outcomes must have resolution summaries; review-history transitions cannot be no-ops; catalog review history can transition to Corrected only from AcceptedForCorrection. Added model tests for duplicate and resolution constraints.
-- Commits: `a15fcf1b636119de3a5e3a65edd8ce329a1c96ce`, `1f293be5bf52d7040ffb373b0ad6fc68106989a5`, `7012d7bb8f90b2fdd9af36d6d17482ec1030d32a`, `4f18fe20bad573b9eaba9c5ed34fb4effe65f2d0`.
-- Latest source state at this update is `4f18fe20bad573b9eaba9c5ed34fb4effe65f2d0`. Exact-head CI has not yet appeared in GitHub Actions lookup; do not claim validation success. Re-check all three jobs and inspect any failures before advancing to application/API work.
-- PR #65 remains Draft/open/unmerged. The migration is still unapplied. No Auth-Gateway integration, Codespace, production deployment or runtime screenshot was performed.
-
-## P2-17 — application report-submission slice (2026-12-17 update)
-
-- Added CommunityReportUseCases.cs with application ports, commands and handlers for submitting CommentReport and CatalogInformationReport, reporter-scoped "My reports" reads, and one reconsideration request with new evidence.
-- Added CommunityReportStore in Infrastructure. It validates the reporter's local account and visible/non-deleted comment, checks all 13 typed catalog target types against Published visibility (including the owning Artist/LineUp, Title/credit, Song/credit, Release/medium/Track and Recording/Version chains), and provides strictly reporter-scoped report reads and mutations.
-- Added API routes under /api/community: POST /comments/{commentId}/reports, POST /catalog-reports, GET /reports/mine, and POST reconsideration routes for comment/catalog reports. As with current user-data endpoints, they are development-only and fail closed outside Development until Auth-Gateway integration/authorization is implemented.
-- Added audit snapshots for submission and reconsideration that record identity, target, reason/status and text lengths only; report explanations, suggested corrections, details and new reconsideration evidence are not copied into the general audit chain. Reporter DTOs do not expose administrator-only InternalNote.
-- Added Application tests for successful comment/catalog submissions, visitor denial, hidden-comment rejection, invalid reason/target validation, reporter privacy, one-time reconsideration and audit redaction.
-- Validation history: run #586 on the initial application head failed compilation (stale CommunityStore dependency and duplicate/missing audit snapshot locals); corrected in commits 58fad165f720f0224c2c39526ddc0eab833a292c, 8500fd4a770dd0f4f0af0a69b7ebdfd98d95f37b and 915870c33f2617ec40f125b810f2406859863ec9. Run #588 then exposed the missing Rockpedia.Domain.Common import for CatalogStatus; fixed in add0ddf245c3f905eb575978301cad01654ef95c. Run #589 passed dotnet-build and docker-build but failed one Application test because CommentReport.Create did not reject unknown reason enum values; corrected in 616d30b87b378ea129ce36419256d0c7bc5f6ae9. Run #590 is validating that correction and was still in progress at this memory update. Do not claim CI success until all three jobs pass on the final head.
-- Current implementation branch head before this memory update: 616d30b87b378ea129ce36419256d0c7bc5f6ae9. This memory synchronization creates a new head and requires fresh exact-head CI.
-- Remaining P2-17 scope: Admin review queue and status transition handlers/endpoints, explicit CommentModerationAction linkage for ActionTaken and immutable review-history writes, admin/report history reads, configurable server-side rate limits including new-account caps, comment cursor pagination, in-app notifications, safe URL auto-linking/rendering, MudBlazor user/admin workflows, and full end-to-end regression coverage.
-- PR #65 remains Draft/open/unmerged against master. No migration has been applied to a running database. No Auth-Gateway contract or integration changed; no production deployment, Codespace or real runtime screenshot was performed.
-
-## P2-17 — administrator review workflows and reconsideration reopening (2026-12-17 update)
-
-- Added CommunityReportReviewHandlers and a separate ICommunityReportReviewStore port. Admin review queue is bounded (1–100 per report family), oldest-first with stable ID tie-break, and filters by comment/catalog status, catalog target type and reconsideration-only.
-- Added Admin transitions for CommentReport: UnderReview, ActionTaken, NoAction, Duplicate and Closed. ActionTaken requires an explicit moderation action and reason, applies Hide/Remove/Restore to the associated comment, and creates CommentModerationAction, CommentReportReviewAction and the report mutation in the same audited unit-of-work commit. Duplicate reports must point to another report about the same comment.
-- Added Admin transitions for CatalogInformationReport: UnderReview, AcceptedForCorrection, NotSubstantiated, Duplicate, UnableToVerify, OutOfScope and Closed. Duplicate links must point to another report about the same typed target. Corrected is deliberately not exposed by this review endpoint: it still requires the separate catalog edit and its completed AuditEvent ID.
-- Added direct Admin comment moderation endpoint paths for hide/remove/restore. Each requires a valid reason category, records an immutable CommentModerationAction, and audits only IDs/status/action metadata; comment body, reporter text, resolution text and private internal notes are excluded from the general audit snapshot. Author DELETE is no longer routed through an Admin override.
-- Added separate Admin-only typed review-history read endpoints for CommentReport and CatalogInformationReport. Internal notes are available only in these Admin history responses; reporter DTOs remain unchanged and do not expose them.
-- Reconsideration now reopens a resolved report to Submitted, clears the prior ReviewedAt marker and retains previous moderation/duplicate/catalog-audit links as historical facts. Corresponding PostgreSQL checks were relaxed from equivalence to implication (e.g. ActionTaken requires a moderation-action FK, but a reopened report may retain the FK from its previous outcome; similarly for Duplicate and Corrected). This is required so a one-time reconsideration can re-enter the review queue without erasing history.
-- Added Application regression tests for Admin authorization, oldest-first bounded queue, ActionTaken/moderation linkage, direct moderation, duplicate target matching, private audit redaction, catalog correction gating and Admin-only history access. Domain tests now assert reconsideration returns reports to Submitted.
-- Commits for this review slice include 7570cae5dab2d30bf33a5d105f6cb22f6b6f020d, cfcbd2fb1381f0f4f116de0ca1a5319cf3192fdc, a87b3d836fffe366e62a79f1ee4bd46313723b84, 8c1df8f2ba854d10e10b0f039e5c4af83df22edc, 1317c01aa44f2459e8ca91a9dc10f33cf510ff87, 45acc1a77cf5b5043c40b092f7f077c8d710bf57, 9b77d56c9a56f4b6c0ec2d9359994b342fc18374, 0c18ef9a4ee061e4ad786ace5c8593815c5242b8, dd0ed35f60d125d7f9fea25d47864519e4dbde99, 7680b0852f85ca293e18b4ab7be75a4af1ce5489, 16dbd817e2fbc8fa47202f3804771af7b4bf085a, 760645b1fdd70cbfbbc951365c3baaa66cdbeb2b, ef08bae62657fa33e908500e176d966bd03573c1 and 22f834432545464487243b379b5d373932b6cf6c.
-- Validation: run #591 (50141083502) passed 3/3 on prior head 286d2623f24db1add3ba14ff1ea784d0fb9d9d7c. Run #603 (50145591529) is currently validating head 22f834432545464487243b379b5d373932b6cf6c; at the time of this memory entry all three jobs were still in progress. Do not claim this review slice has passed CI until all three jobs complete on the final head.
-- Current PR #65 remains Draft/open/unmerged against master. The report migration remains unapplied to any running database. Still outstanding: configurable server-side comment/report rate limits and new-account caps, comment cursor pagination and newest-first/oldest-first controls, safe URL auto-linking/rendering, in-app notifications, MudBlazor user/Admin workflows, full history and reporter-notification UX, and complete end-to-end regression coverage.
-- Auth-Gateway PROJECT_MEMORY.md was reconsulted before this continuation. No shared identity contract or Auth-Gateway code changed. No Codespace, production migration, deployment or runtime screenshot was performed.
-
-### P2-17 Admin review follow-up and CI correction (2026-12-17)
-
-- Added Admin-only review-history queries/endpoints for both report types, including private internal notes; the separate typed tables are queried oldest-first.
-- Registered CommunityReportStore as one scoped concrete adapter shared by ICommunityReportStore and ICommunityReportReviewStore. This avoids two DbContext adapters and ensures both ports resolve the same scoped instance.
-- Exact run #600 (50145445949) failed only in API test Community_DevelopmentUserRatesCollectsAndComments: the existing hide request sent no body after the route was correctly changed to require a moderation reason. Updated that API test to send a valid reason/details in commit 66ce47a8a9f4895136fa77ccdca57a961b5b1556. The failure was test-contract drift, not a build or application-handler failure.
-- Run #603 (50145591529) was still in progress on earlier head 22f834432545464487243b379b5d373932b6cf6c and does not include the subsequent shared-adapter DI fix or API test correction. Do not attribute its result to current head.
-- Current branch head at this memory update: 66ce47a8a9f4895136fa77ccdca57a961b5b1556. Exact-head CI for this SHA is pending/not yet visible.
-
-### P2-17 moderation boundary hardening (2026-12-17)
-
-- Removed the legacy HideCommentCommand/UnhideCommentCommand path from CommunityCommandHandlers. All externally mapped Admin hide/remove/restore operations now go through CommunityReportReviewHandlers, require a reason category and persist CommentModerationAction history.
-- DeleteCommentCommand is now author-only in the application boundary; Admin removal uses the dedicated moderation action. Updated CommunityHandlerTests accordingly. Direct Admin moderation and ActionTaken are covered by CommunityReportReviewHandlerTests.
-- Commits: b85a10c590c191d5c4f223e48994ecb53bd95ad9 and 532236a89b8343babd55681e9e8a295bfb053ed7.
-- Run #607 (50145992880) was validating earlier head 01ef2287515e3acceb6211f8412af7e07d29b7ed; these final moderation-boundary changes are later and require exact-head CI.
+- The workspace models the ecosystem boundaries: Auth-Gateway is the central identity/OIDC service; MusicHub is the independent provider discovery/integration service used by RockPedia's direct discovery path; AI-Gateway is an independent AI capability service consumed by RockPedia's specialized catalog agents. AI agents remain RockPedia-specific and do not become a MusicHub capability.
+- AI-Gateway is an integral RockPedia service dependency, but its source repository, implementation lifecycle and versioning remain independent. This Codespaces change only provides workspace access; it does not implement, alter or validate the RockPedia ↔ AI-Gateway runtime contract, orchestration, deployment or authentication.
+- The devcontainer requests least-privilege additional Codespaces repository permissions for `marcosbrandi/Auth-Gateway`, `marcosbrandi/MusicHub` and `marcosbrandi/AI-Gateway`: `contents: write` and `pull_requests: write` only. GitHub requires the owner to review/authorize these permissions during creation of a new Codespace. No `write-all`, PAT or secret is introduced.
+- GitHub does not apply changed repository permissions to an existing Codespace, even after rebuild. A future Codespace must be created from a branch containing the merged configuration.
+- Documentation explains sibling clones, multi-root workspace use, separate Git histories/branches, per-repository SDK/tooling and independent Docker/Aspire/database lifecycles. Opening repositories together does not imply shared persistence or automatic service startup.
+- The devcontainer no longer hardcodes `Rockpedia.slnx` as the globally selected solution, so the editor can work across separate repository roots.
+- Owner policy: Codespaces are deferred and used only for important runtime/integration/visual validation; normal development remains GitHub branches/PRs and GitHub Actions. At most one active Codespace, smallest suitable machine, 15-minute idle timeout, no prebuilds, stop promptly and delete when no longer needed.
+- No Codespace has been created or runtime-validated. No screenshots are available from this configuration. CI and runtime validation remain separate gates.
+- This work is workspace configuration/documentation only. It does not merge PR #64 or authorize changes to the AI-Gateway repository, implementation of runtime integration, deployment or production use.
 
 
-### P2-17 CI correction and Admin queue defaults (2026-12-17)
+## P2-17 — community reports and moderation implementation status (2026-12-18)
 
-- Exact-head workflow #611 (run `50165235521`) passed all three jobs on commit `876d026f4070c2a2324ae514439aa39dcd82524f`: `dotnet-build`, `dotnet-test` and `docker-build`. The prior single test failure was only an assertion casing mismatch (`removed` vs canonical `Removed`); the test was corrected and the exact-head run passed.
-- Admin review queue default semantics are now implemented in `CommunityReportStore`: when no status filter is supplied, CommentReports include only `Submitted` and `UnderReview`; CatalogInformationReports include only `Submitted`, `UnderReview` and `AcceptedForCorrection`. Explicit status filters still return the requested status, including resolved/terminal states. Existing oldest-first ordering, stable ID tie-break, target/reconsideration filters and bounded limit are unchanged.
-- Extended `CommunityReportReviewHandlerTests` to prove that resolved comment/catalog reports are excluded from the default queue while pending reports remain visible.
-- Implementation commits: `175d04b568bff576c6d7acbac18d0b87e248c631` (store filtering) and `05e0c42a4f5ecf4898617421da4c4881624295df` (regression tests). Current branch head before this memory synchronization: `05e0c42a4f5ecf4898617421da4c4881624295df`.
-- Exact-head CI for `05e0c42a4f5ecf4898617421da4c4881624295df` has not yet appeared in the workflow-run query. Do not claim it is validated until all three jobs complete successfully.
-- PR #65 remains Draft/open/unmerged. No merge is authorized. Rate limits, cursor pagination, safe URL rendering, notifications, MudBlazor user/Admin workflows, catalog Corrected integration and complete end-to-end coverage remain outstanding. No Auth-Gateway contract changed; no production migration, Codespace, deployment or runtime screenshot was performed.
-
-### P2-17 comment pagination slice (2026-12-17)
-
-- Implemented the owner-approved comment list pagination contract on `feature/comment-reports-2026-12-17`: fixed 20-item pages, newest-first by default, optional oldest-first, and opaque keyset cursors ordered by the stable pair `(CreatedAt, Id)`.
-- The API `GET /api/community/comments` now accepts optional `cursor` and `oldestFirst` query parameters and returns `{ items, nextCursor, hasMore }`. Invalid cursors return a validation response.
-- Pagination is applied in the EF query before materialization. Visibility is also applied before pagination: public callers see visible comments; authors additionally see their own moderated comments; Admins see hidden/removed comments only when explicitly requesting the moderation view. This avoids under-filled pages and prevents hidden comments from consuming public page slots.
-- Application tests cover 20+5 paging, no duplicate records between pages, newest-first/oldest-first behavior and invalid cursor rejection. API tests now assert the response envelope. Architecture documentation records the response contract. Cursors also encode and validate the selected sort direction, so a cursor cannot be reused with the opposite ordering.
-- Commits: `37cc40e80e5258ed8edf8b83fb6e4171f204de10` (Application contract/handler), `03f1fb801a84bbad97c077f9706bc6152cf381cc` (EF keyset query), `f2087d525b221a176af6d219b9480b28bc48079d` (API query parameters), `8f96de780f5b615aa6530689069c0aef34c5e085` (Application regression tests), `1ee9ea88c11bf0a9b0b91a9a3885de8a2570440e` (API response test), `602e8d17a1fe2193bef99aad156a6c64056041d8` (architecture documentation), `aa544e2d6f4af8c0a10785e4fceef568625b90b5` (bind cursor to sort direction), and `4727a5466762b50616c1d8d700d0497da0ce9eb0` (sort-direction regression test).
-- Exact-head CI for the subsequent memory-synchronized commit is required; do not treat earlier CI #613 as validating this new pagination slice.
-- New-account rate caps remain unimplemented pending owner approval. The ordinary server-side comment/report rate limits, safe URL rendering, notifications, MudBlazor workflows, catalog Corrected integration and end-to-end regression remain outstanding. PR #65 remains Draft/open/unmerged; no migration, runtime deployment, Codespace or screenshot was performed.
-
-
-## P2-17 comment pagination test correction — 2026-12-18
-
-- Manual workflow dispatch #619 (run ID `50321463569`) was initiated through the owner's browser by Muse on branch `feature/comment-reports-2026-12-17`, exact SHA `7dad80652bf415d9e01f32688c52a0b4ee07f0d9`.
-- `dotnet-build` and `docker-build` passed; `dotnet-test` failed during compilation because three collection assertions in `CommunityHandlerTests.cs` still treated the new `CommentPageResult` as an enumerable. The logged compiler errors identified the public and author assertions; the Admin assertion used the same obsolete shape and was corrected as well.
-- Corrected all three assertions to inspect `CommentPageResult.Items`, including the moderation-state assertion. Commit: `8d5096338d6f0bcff2cf0e23972b39dff37daaaa`.
-- This is a test-only correction; pagination implementation and API contract are unchanged. Exact-head validation for the new commit remains pending; no green CI is claimed. PR #65 remains Draft/open/unmerged.
-
-## P2-17 — Admin review-history pagination, FieldKey audit and HTTP lifecycle tests (2026-12-18)
-
-- Implemented oldest-first keyset pagination for both Admin review-history endpoints: `GET /api/community/reports/admin/comments/{reportId}/history` and `GET /api/community/reports/admin/catalog/{reportId}/history`.
-- Both endpoints default to 20 records and accept a bounded limit up to 100. Responses use `{ items, nextCursor, hasMore }`. The cursor is opaque and bound to report kind, report ID and administrator actor ID; actor ID is separately base64url-encoded, and oversized/mismatched cursors are rejected.
-- Infrastructure queries use keyset pagination on `(CreatedAt, Id)`, ordered oldest-first, and fetch `pageSize + 1` to calculate `hasMore`.
-- Added Application tests for both history types: multiple pages, last-page behavior, invalid limit, and cursor reuse across another actor, report ID or history type.
-- Audited the allowlist for all 13 typed catalog report targets against the current Domain model. Added an Application regression test verifying every allowed FieldKey maps to a public property on the matching entity and excludes system/audit fields (IDs, timestamps, deletion/status and merge metadata). Matching is case-insensitive to support camelCase API keys.
-- Added API integration coverage for comment-report submission, Admin review, reconsideration reopening and cursor-paged history; catalog-report submission, Admin acceptance and cursor-paged catalog history. Production-mode tests assert both history endpoints remain fail-closed.
-- Architecture documentation and PR #65 description were updated. Current branch head at this entry: `44a578922550f0e8c61711e0fc012ed4a434ba7a` (memory synchronization commit itself will advance the branch).
-- Exact-head CI has not yet been observed for the implementation commits in this increment. The last verified workflow #628 passed on prior head `b635c36d5380ab8dfaea720deb70ec655b8a21d6`; do not claim this new pagination/lifecycle increment has passed until a workflow validates the exact current SHA.
-- PR #65 remains Draft/open/unmerged against master. No merge is authorized. Production identity/role authorization remains fail-closed pending Auth-Gateway integration. No production migration, deployment, Codespace or runtime screenshot was performed.
+- Implementation is developed on PR #65, branch `feature/comment-reports-2026-12-17`, and remains a Draft pull request. It adds typed comment/catalog information reports, append-only moderation/review history, PostgreSQL integrity constraints and migrations, reporter-scoped submission/reconsideration, Admin review queues/transitions/history, comment and review-history keyset pagination, target-specific FieldKey allowlists, rate limiting and regression coverage.
+- Exact PR head before integration: `e166445bd951d5a65435c0fde8949ed3a2c1a91d`. GitHub Actions workflow #635 (run `50395557743`) passed all three jobs on that exact SHA: `dotnet-build`, `dotnet-test` (including PostgreSQL integration) and `docker-build`.
+- PR #65 still has production-readiness work outstanding: Auth-Gateway production identity/role enforcement, safe URL auto-linking/rendering, in-app notifications and complete MudBlazor user/Admin workflows, reporter notification/history UX, and atomic catalog correction plus verified AuditEvent integration.
+- Production identity remains fail-closed; Development actors are not production credentials. The migration has not been applied to a production database. The PR remains Draft/open/unmerged; no merge into master is authorized by this record.
+- The successful workflow validates only the exact SHA above. Any integration with newer master changes requires a fresh exact-head CI run.

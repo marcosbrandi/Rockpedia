@@ -33,7 +33,28 @@ Note: these files are not yet on this branch (`foundation/architecture`); use th
 
 ## Local development
 
-See [Docker + Aspire development guide](docs/development/docker-aspire.md).
+The supported development workflow is Docker + .NET Aspire, with GitHub Actions for routine build/test validation. GitHub Codespaces is reserved for occasional runtime, integration and visual checks.
+
+- [GitHub Codespaces setup guide](docs/development/github-codespaces.md) — deferred, on-demand shared workspace for RockPedia, Auth-Gateway, MusicHub and AI-Gateway, with repository-scoped permissions.
+- [Docker + Aspire development guide](docs/development/docker-aspire.md) — canonical RockPedia service orchestration and runtime validation.
+
+### Run in GitHub Codespaces (tutorial)
+
+Use Codespaces sparingly — on the free plan, compute and storage quota are limited. Keep at most one Codespace, stop it when the session ends, and delete it when it is no longer needed.
+
+1. On GitHub, open this repository (or the pull request) and select **Code → Codespaces → Create codespace on \<branch\>**. Review and authorize the additional repository permissions if prompted.
+2. Wait for provisioning, then confirm **Trust the folder** in VS Code web if asked.
+3. Open the integrated terminal (**Ctrl+`**) at `/workspaces/Rockpedia` and start the Aspire AppHost:
+
+   ```bash
+   dotnet tool run aspire -- run --apphost ./src/Rockpedia.AppHost/Rockpedia.AppHost.csproj
+   ```
+
+   Equivalent without the Aspire CLI: `dotnet run --project src/Rockpedia.AppHost`.
+4. Open the Aspire dashboard URL printed in the terminal to watch PostgreSQL, API and Web become healthy, then open RockPedia Web from the **Ports** tab. Ports are assigned dynamically by Aspire/Codespaces — use the URLs printed in the terminal and the **Ports** tab, not fixed port numbers. Keep forwarded ports **Private**.
+5. Stop the application with **Ctrl+C** in the terminal. Then stop the Codespace itself (**Codespaces → Stop codespace**, or at [github.com/codespaces](https://github.com/codespaces)) — closing the browser tab does not necessarily stop compute billing.
+
+Full details, sibling-repository setup and security boundaries: [GitHub Codespaces setup guide](docs/development/github-codespaces.md).
 
 The Aspire AppHost and Dockerfiles are an initial development scaffold. Local development uses Aspire only; the legacy `docker-compose.local.yml` was removed. The scaffold is dev-only: the AppHost forces the API into the Development environment, where unauthenticated mutations are reachable until Auth-Gateway integration lands. Do not promote this configuration to HML/PRD. GitHub Actions run [#25](https://github.com/marcosbrandi/RockPedia/actions/runs/47653062694) passed on exact commit `95914f5c2dd3e5388037103bad02433b587fb3d9`: API, Web and AppHost .NET builds and both API/Web Docker image builds succeeded. This is build-only evidence. Container startup, browser/API routing, PostgreSQL runtime readiness and persistence still require the final local validation described in the development guide.
 

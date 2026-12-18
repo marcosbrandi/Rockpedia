@@ -1,0 +1,69 @@
+{
+  "name": "Rockpedia ecosystem (.NET 11 + Aspire)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/dotnet:2": {
+      "version": "11.0"
+    },
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
+      "moby": true,
+      "installDockerBuildx": true,
+      "installDockerCompose": true
+    },
+    "ghcr.io/devcontainers/features/git:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csdevkit",
+        "ms-dotnettools.csharp",
+        "ms-dotnettools.blazorwasm-companion",
+        "ms-azuretools.vscode-docker"
+      ],
+      "settings": {
+        "files.trimTrailingWhitespace": true,
+        "editor.formatOnSave": true
+      }
+    },
+    "codespaces": {
+      "repositories": {
+        "marcosbrandi/Auth-Gateway": {
+          "permissions": {
+            "contents": "write",
+            "pull_requests": "write"
+          }
+        },
+        "marcosbrandi/MusicHub": {
+          "permissions": {
+            "contents": "write",
+            "pull_requests": "write"
+          }
+        },
+        "marcosbrandi/AI-Gateway": {
+          "permissions": {
+            "contents": "write",
+            "pull_requests": "write"
+          }
+        }
+      }
+    }
+  },
+  "forwardPorts": [
+    18888,
+    8080
+  ],
+  "portsAttributes": {
+    "8080": {
+      "label": "RockPedia Web",
+      "onAutoForward": "openBrowser",
+      "visibility": "private"
+    },
+    "18888": {
+      "label": "Aspire Dashboard (RockPedia)",
+      "onAutoForward": "notify",
+      "visibility": "private"
+    }
+  },
+  "postCreateCommand": "dotnet --version && dotnet tool restore",
+  "remoteUser": "vscode"
+}

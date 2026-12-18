@@ -237,6 +237,27 @@ public sealed class CommunityHandlerTests
                 Cursor: newest.Value.NextCursor, OldestFirst: true),
             CancellationToken.None);
         Assert.Equal(UseCaseStatus.ValidationFailed, mismatchedOrdering.Status);
+
+        var mismatchedTarget = await _queries.HandleAsync(
+            new ListCommentsQuery(null, "song", Guid.CreateVersion7(),
+                Cursor: newest.Value.NextCursor),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, mismatchedTarget.Status);
+
+        var otherUser = ActorContext.User(
+            Guid.CreateVersion7(), "another-user", Guid.CreateVersion7());
+        var mismatchedUser = await _queries.HandleAsync(
+            new ListCommentsQuery(otherUser, "title", _title.Id,
+                Cursor: newest.Value.NextCursor),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, mismatchedUser.Status);
+
+        var admin = ActorContext.Admin("admin-1", Guid.CreateVersion7());
+        var mismatchedVisibility = await _queries.HandleAsync(
+            new ListCommentsQuery(admin, "title", _title.Id,
+                IncludeHidden: true, Cursor: newest.Value.NextCursor),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, mismatchedVisibility.Status);
     }
 
     [Fact]

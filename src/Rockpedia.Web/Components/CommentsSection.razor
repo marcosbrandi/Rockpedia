@@ -49,7 +49,7 @@ else
             }
             else
             {
-                <MudText Typo="Typo.body2" Class="mt-1">@comment.Body</MudText>
+                <MudText Typo="Typo.body2" Class="mt-1"><SafeText Text="@comment.Body" /></MudText>
                 <MudStack Row="true" Spacing="1" Class="mt-1">
                     @if (Permissions.CanInteract && comment.IsMine)
                     {

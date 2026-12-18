@@ -40,6 +40,9 @@ internal static class CatalogReportFieldKeys
         string.IsNullOrWhiteSpace(fieldKey) ||
         (Allowed.TryGetValue(targetType, out var fields) && fields.Contains(fieldKey.Trim()));
 
+    internal static IEnumerable<(CatalogReportTargetType TargetType, string FieldKey)> EnumerateAllowed() =>
+        Allowed.SelectMany(entry => entry.Value.Select(field => (entry.Key, field)));
+
     private static HashSet<string> Set(params string[] values) =>
         new(values, StringComparer.OrdinalIgnoreCase);
 }

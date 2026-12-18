@@ -172,9 +172,9 @@ else
 
     private static Color StatusColor(string status) => status.ToLowerInvariant() switch
     {
-        "accepted" or "corrected" or "actiontaken" => Color.Success,
-        "rejected" or "duplicate" => Color.Error,
-        "underreview" or "reconsiderationrequested" => Color.Warning,
+        "action_taken" or "corrected" => Color.Success,
+        "duplicate" or "not_substantiated" or "out_of_scope" => Color.Error,
+        "under_review" or "accepted_for_correction" => Color.Warning,
         _ => Color.Default
     };
 

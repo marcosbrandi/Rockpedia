@@ -1,0 +1,197 @@
+@page "/my-reports"
+@inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
+@inject ISnackbar Snackbar
+@implements IDisposable
+
+<PageTitle>My reports - Rockpedia</PageTitle>
+<MudText Typo="Typo.h4">My reports</MudText>
+<MudText Typo="Typo.body2" Class="mb-4">
+    Track the moderation status of your comment and catalog information reports.
+</MudText>
+
+@if (!Permissions.CanInteract)
+{
+    <MudAlert Severity="Severity.Info">
+        Log in to view your reports. (Authentication is currently available only in Development.)
+    </MudAlert>
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else if (_reports is null)
+{
+    <MudProgressCircular Indeterminate="true" />
+}
+else
+{
+    <MudTabs Rounded="true">
+        <MudTabPanel Text="@($"Comment reports ({_reports.CommentReports.Count})")">
+            @if (_reports.CommentReports.Count == 0)
+            {
+                <MudText Class="pa-4">You have not submitted any comment reports.</MudText>
+            }
+            @foreach (var report in _reports.CommentReports)
+            {
+                <MudPaper Outlined="true" Class="pa-3 my-2">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                        <MudText Typo="Typo.subtitle2">Comment report</MudText>
+                        <MudChip T="string" Size="Size.Small" Color="@StatusColor(report.Status)">
+                            @report.Status
+                        </MudChip>
+                    </MudStack>
+                    <MudText Typo="Typo.caption">
+                        Submitted @report.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                    </MudText>
+                    <MudText Typo="Typo.body2">Reason: @report.Reason</MudText>
+                    @if (!string.IsNullOrWhiteSpace(report.Explanation))
+                    {
+                        <MudText Typo="Typo.body2" Class="mt-1"><SafeText Text="@report.Explanation" /></MudText>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(report.ResolutionSummary))
+                    {
+                        <MudAlert Severity="Severity.Info" Class="mt-2">
+                            Resolution: <SafeText Text="@report.ResolutionSummary" />
+                        </MudAlert>
+                    }
+                </MudPaper>
+            }
+            @if (_reports.HasMoreCommentReports)
+            {
+                <MudButton Variant="Variant.Outlined" Disabled="_loadingMore"
+                           OnClick="LoadMoreCommentsAsync">Load more comment reports</MudButton>
+            }
+        </MudTabPanel>
+        <MudTabPanel Text="@($"Catalog reports ({_reports.CatalogReports.Count})")">
+            @if (_reports.CatalogReports.Count == 0)
+            {
+                <MudText Class="pa-4">You have not submitted any catalog information reports.</MudText>
+            }
+            @foreach (var report in _reports.CatalogReports)
+            {
+                <MudPaper Outlined="true" Class="pa-3 my-2">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                        <MudText Typo="Typo.subtitle2">@report.TargetType information report</MudText>
+                        <MudChip T="string" Size="Size.Small" Color="@StatusColor(report.Status)">
+                            @report.Status
+                        </MudChip>
+                    </MudStack>
+                    <MudText Typo="Typo.caption">
+                        Submitted @report.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                    </MudText>
+                    <MudText Typo="Typo.body2">Reason: @report.Reason</MudText>
+                    @if (!string.IsNullOrWhiteSpace(report.FieldKey))
+                    {
+                        <MudText Typo="Typo.body2">Field: @report.FieldKey</MudText>
+                    }
+                    <MudText Typo="Typo.body2" Class="mt-1"><SafeText Text="@report.Explanation" /></MudText>
+                    @if (!string.IsNullOrWhiteSpace(report.SuggestedCorrection))
+                    {
+                        <MudText Typo="Typo.body2" Class="mt-1">
+                            Suggested correction: <SafeText Text="@report.SuggestedCorrection" />
+                        </MudText>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(report.ResolutionSummary))
+                    {
+                        <MudAlert Severity="Severity.Info" Class="mt-2">
+                            Resolution: <SafeText Text="@report.ResolutionSummary" />
+                        </MudAlert>
+                    }
+                </MudPaper>
+            }
+            @if (_reports.HasMoreCatalogReports)
+            {
+                <MudButton Variant="Variant.Outlined" Disabled="_loadingMore"
+                           OnClick="LoadMoreCatalogAsync">Load more catalog reports</MudButton>
+            }
+        </MudTabPanel>
+    </MudTabs>
+}
+
+@code {
+    private MyCommunityReportsDto? _reports;
+    private string? _error;
+    private bool _loadingMore;
+
+    protected override void OnInitialized() => Permissions.Changed += Refresh;
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+    private void Refresh() => InvokeAsync(async () => { await LoadAsync(); StateHasChanged(); });
+    public void Dispose() => Permissions.Changed -= Refresh;
+
+    private async Task LoadAsync()
+    {
+        if (!Permissions.CanInteract) return;
+        try
+        {
+            _reports = await Api.GetAsync<MyCommunityReportsDto>("/api/community/reports/mine");
+            _error = null;
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task LoadMoreCommentsAsync()
+    {
+        if (_reports?.NextCommentCursor is not { } cursor) return;
+        await LoadMoreAsync($"?commentCursor={Uri.EscapeDataString(cursor)}");
+    }
+
+    private async Task LoadMoreCatalogAsync()
+    {
+        if (_reports?.NextCatalogCursor is not { } cursor) return;
+        await LoadMoreAsync($"?catalogCursor={Uri.EscapeDataString(cursor)}");
+    }
+
+    private async Task LoadMoreAsync(string query)
+    {
+        if (_loadingMore) return;
+        _loadingMore = true;
+        try
+        {
+            var next = await Api.GetAsync<MyCommunityReportsDto>("/api/community/reports/mine" + query);
+            if (next is not null && _reports is not null)
+            {
+                _reports = query.Contains("commentCursor=", StringComparison.Ordinal)
+                    ? _reports with
+                    {
+                        CommentReports = _reports.CommentReports.Concat(next.CommentReports).ToArray(),
+                        NextCommentCursor = next.NextCommentCursor,
+                        HasMoreCommentReports = next.HasMoreCommentReports
+                    }
+                    : _reports with
+                    {
+                        CatalogReports = _reports.CatalogReports.Concat(next.CatalogReports).ToArray(),
+                        NextCatalogCursor = next.NextCatalogCursor,
+                        HasMoreCatalogReports = next.HasMoreCatalogReports
+                    };
+            }
+        }
+        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+        finally { _loadingMore = false; }
+    }
+
+    private static Color StatusColor(string status) => status.ToLowerInvariant() switch
+    {
+        "accepted" or "corrected" or "actiontaken" => Color.Success,
+        "rejected" or "duplicate" => Color.Error,
+        "underreview" or "reconsiderationrequested" => Color.Warning,
+        _ => Color.Default
+    };
+
+    private sealed record MyCommunityReportsDto(
+        IReadOnlyList<MyCommentReportDto> CommentReports,
+        string? NextCommentCursor, bool HasMoreCommentReports,
+        IReadOnlyList<MyCatalogReportDto> CatalogReports,
+        string? NextCatalogCursor, bool HasMoreCatalogReports);
+
+    private sealed record MyCommentReportDto(
+        Guid Id, Guid CommentId, string Reason, string? Explanation, string Status,
+        string? ResolutionSummary, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+        DateTimeOffset? ReconsiderationRequestedAt, string? ReconsiderationEvidence);
+
+    private sealed record MyCatalogReportDto(
+        Guid Id, string TargetType, Guid TargetId, string Reason, string? FieldKey,
+        string Explanation, string? SuggestedCorrection, string? Details, string Status,
+        string? ResolutionSummary, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+        DateTimeOffset? ReconsiderationRequestedAt, string? ReconsiderationEvidence);
+}

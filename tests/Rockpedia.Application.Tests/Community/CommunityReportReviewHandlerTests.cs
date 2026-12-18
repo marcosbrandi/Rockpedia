@@ -113,6 +113,48 @@ public sealed class CommunityReportReviewHandlerTests
     }
 
     [Fact]
+    public async Task CatalogReviewHistory_UsesIndependentCursorContextAndBoundedPages()
+    {
+        var report = CatalogInformationReport.Create(
+            Guid.CreateVersion7(), CatalogReportTargetType.Title, Guid.CreateVersion7(),
+            CatalogInformationReportReason.Other, null, "Report", null, null, Now);
+        _store.CatalogReports.Add(report);
+        for (var i = 0; i < 3; i++)
+        {
+            _store.CatalogHistory.Add(CatalogInformationReportReviewAction.Create(
+                report.Id,
+                i == 0 ? CatalogInformationReportStatus.Submitted : CatalogInformationReportStatus.UnderReview,
+                CatalogInformationReportStatus.UnderReview,
+                _admin.ActorId, $"Resolution {i}", $"Private {i}", Now.AddMinutes(i)));
+        }
+
+        var first = await _handlers.HandleAsync(
+            new GetCatalogReportReviewHistoryQuery(_admin, report.Id, Limit: 2),
+            CancellationToken.None);
+        Assert.True(first.IsSuccess);
+        Assert.Equal(2, first.Value!.Items.Count);
+        Assert.True(first.Value.HasMore);
+        Assert.NotNull(first.Value.NextCursor);
+
+        var second = await _handlers.HandleAsync(
+            new GetCatalogReportReviewHistoryQuery(_admin, report.Id, first.Value.NextCursor, 2),
+            CancellationToken.None);
+        Assert.True(second.IsSuccess);
+        Assert.Single(second.Value!.Items);
+        Assert.False(second.Value.HasMore);
+
+        var commentKind = await _handlers.HandleAsync(
+            new GetCommentReportReviewHistoryQuery(_admin, report.Id, first.Value.NextCursor, 2),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, commentKind.Status);
+
+        var invalidLimit = await _handlers.HandleAsync(
+            new GetCatalogReportReviewHistoryQuery(_admin, report.Id, Limit: 101),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, invalidLimit.Status);
+    }
+
+    [Fact]
     public async Task Queue_RequiresAdminAndReturnsOldestFirstBoundedReports()
     {
         var userId = Guid.CreateVersion7();

@@ -3579,3 +3579,16 @@ PR #64 remains Draft/open and unmerged. Its proposed Codespaces setup is intende
 - PR #65 still has production-readiness work outstanding: Auth-Gateway production identity/role enforcement, safe URL auto-linking/rendering, in-app notifications and complete MudBlazor user/Admin workflows, reporter notification/history UX, and atomic catalog correction plus verified AuditEvent integration.
 - Production identity remains fail-closed; Development actors are not production credentials. The migration has not been applied to a production database. The PR remains Draft/open/unmerged; no merge into master is authorized by this record.
 - The successful workflow validates only the exact SHA above. Any integration with newer master changes requires a fresh exact-head CI run.
+
+
+## P2-17 — exact-head validation and safe comment links (2026-12-18)
+
+This later status supersedes the older PR #65 head/validation values in the historical P2-17 entry above.
+
+- Current PR #65 branch: `feature/comment-reports-2026-12-17`; latest validated implementation head before this memory-only update: `abb63d82dfb8653f1db7c853085258dd2454f96f`.
+- Workflow #642 (run `50398254988`) passed all three jobs on that exact SHA: `dotnet-build`, `dotnet-test`, and `docker-build`.
+- Added `SafeTextLinkParser` and the `SafeText` Blazor component. Comment display links only absolute HTTP/HTTPS URLs with a non-empty host and no embedded user credentials. Other text remains normal Razor-encoded content; no `MarkupString` is used. External anchors open in a new tab with `rel="noopener noreferrer"`.
+- Added parser tests for valid HTTP/HTTPS links, javascript/data schemes, malformed URLs, embedded credentials, markup-like text and trailing punctuation. The API test project references the Web project to exercise the parser.
+- Scope is deliberately partial: safe rendering for report descriptions/suggested corrections remains open until the MudBlazor report views are implemented. In-app notifications, full reporter/admin workflows, Auth-Gateway production identity, new-account quotas and atomic catalog correction with AuditEvent also remain open.
+- PR #65 and Issue #71 were updated with workflow #636 and #642 evidence. PR #65 remains Draft/open/unmerged; no merge, deployment or production migration was performed. Keep the PR Draft until the full merge gate is satisfied.
+- Workflow #642 was the exact-head validation. This memory-only commit changes the branch head and therefore requires a fresh exact-head CI run before treating the new head as validated.

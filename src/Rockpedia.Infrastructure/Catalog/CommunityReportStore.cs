@@ -221,17 +221,45 @@ public sealed class CommunityReportStore(CatalogDbContext dbContext) : ICommunit
     public void AddCatalogReviewAction(CatalogInformationReportReviewAction action) =>
         dbContext.CatalogInformationReportReviewActions.Add(action);
 
-    public async Task<IReadOnlyList<CommentReportReviewAction>> ListCommentReviewHistoryAsync(
-        Guid reportId, CancellationToken cancellationToken) =>
-        await dbContext.CommentReportReviewActions.AsNoTracking()
-            .Where(x => x.ReportId == reportId)
-            .OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
-            .ToListAsync(cancellationToken);
+    public async Task<CommunityReportPageRows<CommentReportReviewAction>> ListCommentReviewHistoryPageAsync(
+        Guid reportId, DateTimeOffset? cursorCreatedAt, Guid? cursorId, int pageSize,
+        CancellationToken cancellationToken)
+    {
+        var query = dbContext.CommentReportReviewActions.AsNoTracking()
+            .Where(x => x.ReportId == reportId);
+        if (cursorCreatedAt.HasValue && cursorId.HasValue)
+        {
+            var timestamp = cursorCreatedAt.Value;
+            var id = cursorId.Value;
+            query = query.Where(x => x.CreatedAt > timestamp ||
+                (x.CreatedAt == timestamp && x.Id.CompareTo(id) > 0));
+        }
 
-    public async Task<IReadOnlyList<CatalogInformationReportReviewAction>> ListCatalogReviewHistoryAsync(
-        Guid reportId, CancellationToken cancellationToken) =>
-        await dbContext.CatalogInformationReportReviewActions.AsNoTracking()
-            .Where(x => x.ReportId == reportId)
-            .OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
-            .ToListAsync(cancellationToken);
+        var rows = await query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
+            .Take(pageSize + 1).ToListAsync(cancellationToken);
+        var hasMore = rows.Count > pageSize;
+        if (hasMore) rows.RemoveAt(rows.Count - 1);
+        return new CommunityReportPageRows<CommentReportReviewAction>(rows, hasMore);
+    }
+
+    public async Task<CommunityReportPageRows<CatalogInformationReportReviewAction>> ListCatalogReviewHistoryPageAsync(
+        Guid reportId, DateTimeOffset? cursorCreatedAt, Guid? cursorId, int pageSize,
+        CancellationToken cancellationToken)
+    {
+        var query = dbContext.CatalogInformationReportReviewActions.AsNoTracking()
+            .Where(x => x.ReportId == reportId);
+        if (cursorCreatedAt.HasValue && cursorId.HasValue)
+        {
+            var timestamp = cursorCreatedAt.Value;
+            var id = cursorId.Value;
+            query = query.Where(x => x.CreatedAt > timestamp ||
+                (x.CreatedAt == timestamp && x.Id.CompareTo(id) > 0));
+        }
+
+        var rows = await query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
+            .Take(pageSize + 1).ToListAsync(cancellationToken);
+        var hasMore = rows.Count > pageSize;
+        if (hasMore) rows.RemoveAt(rows.Count - 1);
+        return new CommunityReportPageRows<CatalogInformationReportReviewAction>(rows, hasMore);
+    }
 }

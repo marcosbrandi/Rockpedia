@@ -697,6 +697,14 @@ public sealed class CatalogEndpointTests
         var adminQueue = await client.GetAsync("/api/community/reports/admin");
         Assert.Equal(HttpStatusCode.NotFound, adminQueue.StatusCode);
 
+        var commentHistory = await client.GetAsync(
+            $"/api/community/reports/admin/comments/{Guid.CreateVersion7()}/history");
+        Assert.Equal(HttpStatusCode.NotFound, commentHistory.StatusCode);
+
+        var catalogHistory = await client.GetAsync(
+            $"/api/community/reports/admin/catalog/{Guid.CreateVersion7()}/history");
+        Assert.Equal(HttpStatusCode.NotFound, catalogHistory.StatusCode);
+
         var adminReview = await client.PostAsJsonAsync(
             $"/api/community/reports/admin/catalog/{Guid.CreateVersion7()}/review",
             new { outcome = "closed", duplicateOfReportId = (Guid?)null,

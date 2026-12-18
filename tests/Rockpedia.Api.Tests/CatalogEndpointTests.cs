@@ -587,6 +587,60 @@ public sealed class CatalogEndpointTests
         Assert.Single(thirdHistory.GetProperty("items").EnumerateArray());
         Assert.False(thirdHistory.GetProperty("hasMore").GetBoolean());
 
+        var catalogReportResponse = await client.PostAsJsonAsync(
+            "/api/community/catalog-reports",
+            new
+            {
+                targetType = "Artist",
+                targetId = artistId,
+                reason = "IncorrectInformation",
+                fieldKey = "originCountryCode",
+                explanation = "The origin country is incorrect.",
+                suggestedCorrection = "United Kingdom",
+                details = (string?)null,
+            });
+        Assert.Equal(HttpStatusCode.Created, catalogReportResponse.StatusCode);
+        var catalogReport = await catalogReportResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var catalogReportId = catalogReport.GetProperty("id").GetGuid();
+
+        var catalogStartReview = await client.PostAsJsonAsync(
+            $"/api/community/reports/admin/catalog/{catalogReportId}/review",
+            new
+            {
+                outcome = "UnderReview",
+                duplicateOfReportId = (Guid?)null,
+                resolutionSummary = (string?)null,
+                internalNote = "Catalog review started.",
+            });
+        Assert.Equal(HttpStatusCode.OK, catalogStartReview.StatusCode);
+
+        var catalogAccept = await client.PostAsJsonAsync(
+            $"/api/community/reports/admin/catalog/{catalogReportId}/review",
+            new
+            {
+                outcome = "AcceptedForCorrection",
+                duplicateOfReportId = (Guid?)null,
+                resolutionSummary = "Evidence confirms the correction is needed.",
+                internalNote = "Verified against source evidence.",
+            });
+        Assert.Equal(HttpStatusCode.OK, catalogAccept.StatusCode);
+
+        var catalogHistoryFirstResponse = await client.GetAsync(
+            $"/api/community/reports/admin/catalog/{catalogReportId}/history?limit=1");
+        Assert.Equal(HttpStatusCode.OK, catalogHistoryFirstResponse.StatusCode);
+        var catalogHistoryFirst = await catalogHistoryFirstResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Single(catalogHistoryFirst.GetProperty("items").EnumerateArray());
+        Assert.True(catalogHistoryFirst.GetProperty("hasMore").GetBoolean());
+        var catalogHistoryCursor = catalogHistoryFirst.GetProperty("nextCursor").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(catalogHistoryCursor));
+
+        var catalogHistorySecondResponse = await client.GetAsync(
+            $"/api/community/reports/admin/catalog/{catalogReportId}/history?limit=1&cursor={Uri.EscapeDataString(catalogHistoryCursor!)}");
+        Assert.Equal(HttpStatusCode.OK, catalogHistorySecondResponse.StatusCode);
+        var catalogHistorySecond = await catalogHistorySecondResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Single(catalogHistorySecond.GetProperty("items").EnumerateArray());
+        Assert.False(catalogHistorySecond.GetProperty("hasMore").GetBoolean());
+
         var hideResponse = await client.PostAsJsonAsync(
             $"/api/community/comments/{commentId}/hide",
             new { reason = "Other", reasonDetails = "Development moderation test." });

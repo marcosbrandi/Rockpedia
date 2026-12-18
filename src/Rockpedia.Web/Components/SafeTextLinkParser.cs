@@ -12,7 +12,7 @@ public sealed record SafeTextSegment(string Text, string? Href);
 public static class SafeTextLinkParser
 {
     private static readonly Regex UrlPattern = new(
-        @"https?://[^\\s<>""']+",
+        @"https?://[^\s<>""']+",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     public static IReadOnlyList<SafeTextSegment> Parse(string? text)

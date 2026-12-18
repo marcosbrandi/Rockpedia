@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Globalization;
+using System.Text;
 using Rockpedia.Application.Artists;
 using Rockpedia.Application.Common;
 using Rockpedia.Application.Songs;
@@ -70,6 +72,10 @@ public sealed record CommentResult(
 /// <summary>Comment plus its author's display name, as read by the store.</summary>
 public sealed record CommentRow(Comment Comment, string AuthorDisplayName);
 
+public sealed record CommentPageRows(IReadOnlyList<CommentRow> Items, bool HasMore);
+public sealed record CommentPageResult(
+    IReadOnlyList<CommentResult> Items, string? NextCursor, bool HasMore);
+
 /// <summary>Collection item plus Title/Artist display data.</summary>
 public sealed record CollectionRow(
     CollectionItem Item, string TitleName, Guid ArtistId, string ArtistName);
@@ -92,7 +98,8 @@ public sealed record GetTitleRatingSummaryQuery(ActorContext? Actor, Guid TitleI
 public sealed record GetSongRatingSummaryQuery(ActorContext? Actor, Guid SongId);
 public sealed record GetRankingQuery(int MinVotes = 1, int Limit = 50);
 public sealed record ListCommentsQuery(
-    ActorContext? Actor, string TargetType, Guid TargetId, bool IncludeHidden = false);
+    ActorContext? Actor, string TargetType, Guid TargetId, bool IncludeHidden = false,
+    string? Cursor = null, bool OldestFirst = false);
 public sealed record GetMyCollectionQuery(ActorContext Actor);
 public sealed record GetMyCollectionItemQuery(ActorContext Actor, Guid TitleId);
 
@@ -129,8 +136,9 @@ public interface ICommunityStore
     Task<Comment?> FindCommentByIdAsync(
         Guid commentId, bool includeDeleted, CancellationToken cancellationToken);
     void AddComment(Comment comment);
-    Task<IReadOnlyList<CommentRow>> ListCommentsAsync(
-        CommentTargetType targetType, Guid targetId, bool includeHidden,
+    Task<CommentPageRows> ListCommentsPageAsync(
+        CommentTargetType targetType, Guid targetId, Guid? callerUserId, bool includeHidden,
+        DateTimeOffset? cursorCreatedAt, Guid? cursorId, bool oldestFirst, int pageSize,
         CancellationToken cancellationToken);
 }
 
@@ -740,10 +748,11 @@ public sealed class CommunityQueryHandlers(
         return UseCaseResult<IReadOnlyList<RankingEntryResult>>.Success(ranking);
     }
 
-    /// <summary>Public list shows visible comments only; hidden comments
-    /// are included only for an Admin caller asking for them. The author
-    /// also sees their own hidden comments, marked as hidden.</summary>
-    public async Task<UseCaseResult<IReadOnlyList<CommentResult>>> HandleAsync(
+    /// <summary>Returns a keyset-paginated comment page. Public callers see
+    /// visible comments; authors also see their own moderated comments; Admins
+    /// may explicitly request the full moderation view. Newest-first is the
+    /// default and oldest-first is optional.</summary>
+    public async Task<UseCaseResult<CommentPageResult>> HandleAsync(
         ListCommentsQuery query, CancellationToken cancellationToken)
     {
         CommentTargetType targetType;
@@ -754,22 +763,69 @@ public sealed class CommunityQueryHandlers(
         }
         catch (DomainException exception)
         {
-            return UseCaseResult<IReadOnlyList<CommentResult>>.ValidationFailed(
-                exception.Message);
+            return UseCaseResult<CommentPageResult>.ValidationFailed(exception.Message);
         }
 
+        DateTimeOffset? cursorCreatedAt = null;
+        Guid? cursorId = null;
+        if (!string.IsNullOrWhiteSpace(query.Cursor))
+        {
+            if (!TryDecodeCommentCursor(query.Cursor, out var decodedCreatedAt, out var decodedId))
+                return UseCaseResult<CommentPageResult>.ValidationFailed("The comment cursor is invalid.");
+            cursorCreatedAt = decodedCreatedAt;
+            cursorId = decodedId;
+        }
+
+        const int pageSize = 20;
         var includeHidden = query.IncludeHidden && query.Actor?.IsAdmin == true;
-        var rows = await communityStore.ListCommentsAsync(
-            targetType, query.TargetId, includeHidden: true, cancellationToken);
         var callerUserId = query.Actor?.LocalUserId;
-        var visible = rows
-            .Where(row => includeHidden ||
-                          row.Comment.ModerationState == CommentModerationState.Visible ||
-                          row.Comment.AuthorUserId == callerUserId)
+        var page = await communityStore.ListCommentsPageAsync(
+            targetType, query.TargetId, callerUserId, includeHidden,
+            cursorCreatedAt, cursorId, query.OldestFirst, pageSize, cancellationToken);
+        var items = page.Items
             .Select(row => CommunityCommandHandlers.ToResult(
                 row.Comment, row.AuthorDisplayName, callerUserId))
             .ToList();
-        return UseCaseResult<IReadOnlyList<CommentResult>>.Success(visible);
+        var nextCursor = page.HasMore && page.Items.Count > 0
+            ? EncodeCommentCursor(
+                page.Items[^1].Comment.CreatedAt, page.Items[^1].Comment.Id)
+            : null;
+        return UseCaseResult<CommentPageResult>.Success(
+            new CommentPageResult(items, nextCursor, page.HasMore));
+    }
+
+    private static string EncodeCommentCursor(DateTimeOffset createdAt, Guid id)
+    {
+        var payload = $"{createdAt.UtcTicks.ToString(CultureInfo.InvariantCulture)}:{id:D}";
+        return Convert.ToBase64String(Encoding.UTF8.GetBytes(payload))
+            .TrimEnd('=').Replace('+', '-').Replace('/', '_');
+    }
+
+    private static bool TryDecodeCommentCursor(
+        string cursor, out DateTimeOffset createdAt, out Guid id)
+    {
+        createdAt = default;
+        id = default;
+        try
+        {
+            var normalized = cursor.Replace('-', '+').Replace('_', '/');
+            normalized = normalized.PadRight(normalized.Length + (4 - normalized.Length % 4) % 4, '=');
+            var payload = Encoding.UTF8.GetString(Convert.FromBase64String(normalized));
+            var separator = payload.IndexOf(':');
+            if (separator <= 0 ||
+                !long.TryParse(payload[..separator], NumberStyles.None,
+                    CultureInfo.InvariantCulture, out var ticks) ||
+                !Guid.TryParse(payload[(separator + 1)..], out id) ||
+                ticks < DateTimeOffset.MinValue.UtcTicks ||
+                ticks > DateTimeOffset.MaxValue.UtcTicks)
+                return false;
+            createdAt = new DateTimeOffset(ticks, TimeSpan.Zero);
+            return true;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
     }
 
     public async Task<UseCaseResult<IReadOnlyList<CollectionItemResult>>> HandleAsync(

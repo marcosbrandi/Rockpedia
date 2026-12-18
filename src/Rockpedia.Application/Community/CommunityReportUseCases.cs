@@ -263,6 +263,8 @@ public sealed class CommunityReportCommandHandlers(
     }
 }
 
+public sealed class CommunityReportQueryHandlers(ICommunityReportStore reportStore)
+{
     private static string EncodeReporterCursor(
         string kind, Guid reporterId, DateTimeOffset createdAt, Guid id)
     {
@@ -299,8 +301,6 @@ public sealed class CommunityReportCommandHandlers(
         catch (ArgumentException) { return false; }
     }
 
-public sealed class CommunityReportQueryHandlers(ICommunityReportStore reportStore)
-{
     public async Task<UseCaseResult<ListMyCommunityReportsResult>> HandleAsync(
         ListMyCommunityReportsQuery query, CancellationToken cancellationToken)
     {

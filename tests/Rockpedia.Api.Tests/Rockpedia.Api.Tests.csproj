@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Rockpedia.Api\Rockpedia.Api.csproj" />
+    <ProjectReference Include="..\..\src\Rockpedia.Web\Rockpedia.Web.csproj" />
   </ItemGroup>
 
 </Project>

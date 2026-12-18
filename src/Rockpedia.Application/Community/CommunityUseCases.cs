@@ -770,8 +770,10 @@ public sealed class CommunityQueryHandlers(
         Guid? cursorId = null;
         if (!string.IsNullOrWhiteSpace(query.Cursor))
         {
-            if (!TryDecodeCommentCursor(query.Cursor, out var decodedCreatedAt, out var decodedId))
-                return UseCaseResult<CommentPageResult>.ValidationFailed("The comment cursor is invalid.");
+            if (!TryDecodeCommentCursor(
+                    query.Cursor, out var decodedCreatedAt, out var decodedId, out var cursorOldestFirst) ||
+                cursorOldestFirst != query.OldestFirst)
+                return UseCaseResult<CommentPageResult>.ValidationFailed("The comment cursor is invalid for this ordering.");
             cursorCreatedAt = decodedCreatedAt;
             cursorId = decodedId;
         }
@@ -788,37 +790,40 @@ public sealed class CommunityQueryHandlers(
             .ToList();
         var nextCursor = page.HasMore && page.Items.Count > 0
             ? EncodeCommentCursor(
-                page.Items[^1].Comment.CreatedAt, page.Items[^1].Comment.Id)
+                page.Items[^1].Comment.CreatedAt, page.Items[^1].Comment.Id, query.OldestFirst)
             : null;
         return UseCaseResult<CommentPageResult>.Success(
             new CommentPageResult(items, nextCursor, page.HasMore));
     }
 
-    private static string EncodeCommentCursor(DateTimeOffset createdAt, Guid id)
+    private static string EncodeCommentCursor(DateTimeOffset createdAt, Guid id, bool oldestFirst)
     {
-        var payload = $"{createdAt.UtcTicks.ToString(CultureInfo.InvariantCulture)}:{id:D}";
+        var direction = oldestFirst ? "o" : "n";
+        var payload = $"{direction}:{createdAt.UtcTicks.ToString(CultureInfo.InvariantCulture)}:{id:D}";
         return Convert.ToBase64String(Encoding.UTF8.GetBytes(payload))
             .TrimEnd('=').Replace('+', '-').Replace('/', '_');
     }
 
     private static bool TryDecodeCommentCursor(
-        string cursor, out DateTimeOffset createdAt, out Guid id)
+        string cursor, out DateTimeOffset createdAt, out Guid id, out bool oldestFirst)
     {
         createdAt = default;
         id = default;
+        oldestFirst = false;
         try
         {
             var normalized = cursor.Replace('-', '+').Replace('_', '/');
             normalized = normalized.PadRight(normalized.Length + (4 - normalized.Length % 4) % 4, '=');
             var payload = Encoding.UTF8.GetString(Convert.FromBase64String(normalized));
-            var separator = payload.IndexOf(':');
-            if (separator <= 0 ||
-                !long.TryParse(payload[..separator], NumberStyles.None,
+            var parts = payload.Split(':', 3);
+            if (parts.Length != 3 || parts[0] is not ("n" or "o") ||
+                !long.TryParse(parts[1], NumberStyles.None,
                     CultureInfo.InvariantCulture, out var ticks) ||
-                !Guid.TryParse(payload[(separator + 1)..], out id) ||
+                !Guid.TryParse(parts[2], out id) ||
                 ticks < DateTimeOffset.MinValue.UtcTicks ||
                 ticks > DateTimeOffset.MaxValue.UtcTicks)
                 return false;
+            oldestFirst = parts[0] == "o";
             createdAt = new DateTimeOffset(ticks, TimeSpan.Zero);
             return true;
         }

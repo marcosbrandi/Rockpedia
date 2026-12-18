@@ -22,16 +22,16 @@ public sealed class CommunityReportStore(CatalogDbContext dbContext) : ICommunit
         targetType switch
         {
             CatalogReportTargetType.Artist => dbContext.Artists.AnyAsync(
-                x => x.Id == targetId && !x.IsDeleted && !x.IsMerged && x.Status == CatalogStatus.Published,
+                x => x.Id == targetId && !x.IsDeleted && x.MergedIntoId == null && x.Status == CatalogStatus.Published,
                 cancellationToken),
             CatalogReportTargetType.Person => dbContext.Persons.AnyAsync(
-                x => x.Id == targetId && !x.IsDeleted && !x.IsMerged && x.Status == CatalogStatus.Published,
+                x => x.Id == targetId && !x.IsDeleted && x.MergedIntoId == null && x.Status == CatalogStatus.Published,
                 cancellationToken),
             CatalogReportTargetType.Title => dbContext.Titles.AnyAsync(
-                x => x.Id == targetId && !x.IsDeleted && !x.IsMerged && x.Status == CatalogStatus.Published,
+                x => x.Id == targetId && !x.IsDeleted && x.MergedIntoId == null && x.Status == CatalogStatus.Published,
                 cancellationToken),
             CatalogReportTargetType.Song => dbContext.Songs.AnyAsync(
-                x => x.Id == targetId && !x.IsDeleted && !x.IsMerged && x.Status == CatalogStatus.Published,
+                x => x.Id == targetId && !x.IsDeleted && x.MergedIntoId == null && x.Status == CatalogStatus.Published,
                 cancellationToken),
             CatalogReportTargetType.LineUp => dbContext.LineUps.AnyAsync(
                 x => x.Id == targetId && !x.IsDeleted && x.Status == CatalogStatus.Published &&
@@ -43,19 +43,19 @@ public sealed class CommunityReportStore(CatalogDbContext dbContext) : ICommunit
                          l.Status == CatalogStatus.Published &&
                          dbContext.Artists.Any(a => a.Id == l.ArtistId && !a.IsDeleted && a.Status == CatalogStatus.Published)) &&
                      dbContext.Persons.Any(p => p.Id == x.PersonId && !p.IsDeleted &&
-                         !p.IsMerged && p.Status == CatalogStatus.Published),
+                         p.MergedIntoId == null && p.Status == CatalogStatus.Published),
                 cancellationToken),
             CatalogReportTargetType.TitleCredit => dbContext.TitleCredits.AnyAsync(
                 x => x.Id == targetId && !x.IsDeleted &&
                      dbContext.Titles.Any(t => t.Id == x.TitleId && !t.IsDeleted && t.Status == CatalogStatus.Published) &&
                      dbContext.Persons.Any(p => p.Id == x.PersonId && !p.IsDeleted &&
-                         !p.IsMerged && p.Status == CatalogStatus.Published),
+                         p.MergedIntoId == null && p.Status == CatalogStatus.Published),
                 cancellationToken),
             CatalogReportTargetType.SongCredit => dbContext.SongCredits.AnyAsync(
                 x => x.Id == targetId && !x.IsDeleted &&
                      dbContext.Songs.Any(s => s.Id == x.SongId && !s.IsDeleted && s.Status == CatalogStatus.Published) &&
                      dbContext.Persons.Any(p => p.Id == x.PersonId && !p.IsDeleted &&
-                         !p.IsMerged && p.Status == CatalogStatus.Published),
+                         p.MergedIntoId == null && p.Status == CatalogStatus.Published),
                 cancellationToken),
             CatalogReportTargetType.Release => dbContext.Releases.AnyAsync(
                 x => x.Id == targetId && !x.IsDeleted && x.Status == CatalogStatus.Published,

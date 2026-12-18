@@ -149,6 +149,28 @@ public sealed class CommunityReportsAndModerationHistory : Migration
                 track_id uuid NULL,
                 recording_id uuid NULL,
                 recording_version_id uuid NULL,
+                target_type text GENERATED ALWAYS AS (
+                    CASE
+                        WHEN artist_id IS NOT NULL THEN 'artist'
+                        WHEN person_id IS NOT NULL THEN 'person'
+                        WHEN title_id IS NOT NULL THEN 'title'
+                        WHEN song_id IS NOT NULL THEN 'song'
+                        WHEN line_up_id IS NOT NULL THEN 'line_up'
+                        WHEN line_up_member_id IS NOT NULL THEN 'line_up_member'
+                        WHEN title_credit_id IS NOT NULL THEN 'title_credit'
+                        WHEN song_credit_id IS NOT NULL THEN 'song_credit'
+                        WHEN release_id IS NOT NULL THEN 'release'
+                        WHEN release_medium_id IS NOT NULL THEN 'release_medium'
+                        WHEN track_id IS NOT NULL THEN 'track'
+                        WHEN recording_id IS NOT NULL THEN 'recording'
+                        WHEN recording_version_id IS NOT NULL THEN 'recording_version'
+                    END
+                ) STORED,
+                target_id uuid GENERATED ALWAYS AS (
+                    COALESCE(artist_id, person_id, title_id, song_id, line_up_id,
+                        line_up_member_id, title_credit_id, song_credit_id, release_id,
+                        release_medium_id, track_id, recording_id, recording_version_id)
+                ) STORED,
                 reason text NOT NULL,
                 field_key character varying(200) NULL,
                 explanation character varying(2000) NOT NULL,
@@ -162,6 +184,8 @@ public sealed class CommunityReportsAndModerationHistory : Migration
                 reconsideration_requested_at_utc timestamp with time zone NULL,
                 reconsideration_evidence character varying(2000) NULL,
                 CONSTRAINT pk_catalog_information_reports PRIMARY KEY (id),
+                CONSTRAINT ak_catalog_information_reports_id_target
+                    UNIQUE (id, target_type, target_id),
                 CONSTRAINT ck_catalog_information_reports_exactly_one_target
                     CHECK ((CASE WHEN artist_id IS NOT NULL THEN 1 ELSE 0 END +
                         CASE WHEN person_id IS NOT NULL THEN 1 ELSE 0 END +
@@ -232,7 +256,8 @@ public sealed class CommunityReportsAndModerationHistory : Migration
                 CONSTRAINT fk_catalog_information_reports_recording_versions_recording_version_id
                     FOREIGN KEY (recording_version_id) REFERENCES recording_versions (id) ON DELETE RESTRICT,
                 CONSTRAINT fk_catalog_information_reports_catalog_information_reports_duplicate
-                    FOREIGN KEY (duplicate_of_report_id) REFERENCES catalog_information_reports (id) ON DELETE RESTRICT,
+                    FOREIGN KEY (duplicate_of_report_id, target_type, target_id)
+                    REFERENCES catalog_information_reports (id, target_type, target_id) ON DELETE RESTRICT,
                 CONSTRAINT fk_catalog_information_reports_audit_events_catalog_edit
                     FOREIGN KEY (catalog_edit_audit_event_id) REFERENCES audit.audit_events (id) ON DELETE RESTRICT
             );

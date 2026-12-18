@@ -3640,3 +3640,11 @@ Owner-authorized implementation is being developed on the preserved feature bran
 - Commits: `37cc40e80e5258ed8edf8b83fb6e4171f204de10` (Application contract/handler), `03f1fb801a84bbad97c077f9706bc6152cf381cc` (EF keyset query), `f2087d525b221a176af6d219b9480b28bc48079d` (API query parameters), `8f96de780f5b615aa6530689069c0aef34c5e085` (Application regression tests), `1ee9ea88c11bf0a9b0b91a9a3885de8a2570440e` (API response test), `602e8d17a1fe2193bef99aad156a6c64056041d8` (architecture documentation), `aa544e2d6f4af8c0a10785e4fceef568625b90b5` (bind cursor to sort direction), and `4727a5466762b50616c1d8d700d0497da0ce9eb0` (sort-direction regression test).
 - Exact-head CI for the subsequent memory-synchronized commit is required; do not treat earlier CI #613 as validating this new pagination slice.
 - New-account rate caps remain unimplemented pending owner approval. The ordinary server-side comment/report rate limits, safe URL rendering, notifications, MudBlazor workflows, catalog Corrected integration and end-to-end regression remain outstanding. PR #65 remains Draft/open/unmerged; no migration, runtime deployment, Codespace or screenshot was performed.
+
+
+## P2-17 comment pagination test correction — 2026-12-18
+
+- Manual workflow dispatch #619 (run ID `50321463569`) was initiated through the owner's browser by Muse on branch `feature/comment-reports-2026-12-17`, exact SHA `7dad80652bf415d9e01f32688c52a0b4ee07f0d9`.
+- `dotnet-build` and `docker-build` passed; `dotnet-test` failed during compilation because three collection assertions in `CommunityHandlerTests.cs` still treated the new `CommentPageResult` as an enumerable. The logged compiler errors identified the public and author assertions; the Admin assertion used the same obsolete shape and was corrected as well.
+- Corrected all three assertions to inspect `CommentPageResult.Items`, including the moderation-state assertion. Commit: `8d5096338d6f0bcff2cf0e23972b39dff37daaaa`.
+- This is a test-only correction; pagination implementation and API contract are unchanged. Exact-head validation for the new commit remains pending; no green CI is claimed. PR #65 remains Draft/open/unmerged.

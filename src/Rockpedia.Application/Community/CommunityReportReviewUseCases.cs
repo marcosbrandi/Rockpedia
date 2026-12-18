@@ -60,8 +60,54 @@ public sealed record AdminCatalogInformationReportRow(
         report.ReconsiderationRequestedAt, report.ReconsiderationEvidence);
 }
 
-public sealed record GetCommentReportReviewHistoryQuery(ActorContext Actor, Guid ReportId);
-public sealed record GetCatalogReportReviewHistoryQuery(ActorContext Actor, Guid ReportId);
+public sealed record GetCommentReportReviewHistoryQuery(
+    ActorContext Actor, Guid ReportId, string? Cursor = null, int Limit = 20);
+public sealed record GetCatalogReportReviewHistoryQuery(
+    ActorContext Actor, Guid ReportId, string? Cursor = null, int Limit = 20);
+
+public sealed record AdminCommentReportReviewHistoryPage(
+    IReadOnlyList<AdminCommentReportReviewHistoryRow> Items, string? NextCursor, bool HasMore);
+public sealed record AdminCatalogReportReviewHistoryPage(
+    IReadOnlyList<AdminCatalogReportReviewHistoryRow> Items, string? NextCursor, bool HasMore);
+
+internal static class AdminReviewHistoryCursor
+{
+    public static string Encode(
+        string kind, Guid reportId, string actorId, DateTimeOffset createdAt, Guid id)
+    {
+        var payload = $"v1|{kind}|{reportId:D}|{actorId}|{createdAt.UtcTicks.ToString(CultureInfo.InvariantCulture)}|{id:D}";
+        return Convert.ToBase64String(Encoding.UTF8.GetBytes(payload))
+            .TrimEnd('=').Replace('+', '-').Replace('/', '_');
+    }
+
+    public static bool TryDecode(
+        string? cursor, string kind, Guid reportId, string actorId,
+        out DateTimeOffset? createdAt, out Guid? id)
+    {
+        createdAt = null;
+        id = null;
+        if (string.IsNullOrWhiteSpace(cursor)) return true;
+        try
+        {
+            var normalized = cursor.Replace('-', '+').Replace('_', '/');
+            normalized = normalized.PadRight(
+                normalized.Length + (4 - normalized.Length % 4) % 4, '=');
+            var parts = Encoding.UTF8.GetString(Convert.FromBase64String(normalized)).Split('|');
+            if (parts.Length != 6 || parts[0] != "v1" || parts[1] != kind ||
+                !Guid.TryParse(parts[2], out var cursorReportId) || cursorReportId != reportId ||
+                !string.Equals(parts[3], actorId, StringComparison.Ordinal) ||
+                !long.TryParse(parts[4], NumberStyles.None, CultureInfo.InvariantCulture, out var ticks) ||
+                ticks < DateTimeOffset.MinValue.UtcTicks || ticks > DateTimeOffset.MaxValue.UtcTicks ||
+                !Guid.TryParse(parts[5], out var cursorId))
+                return false;
+            createdAt = new DateTimeOffset(ticks, TimeSpan.Zero);
+            id = cursorId;
+            return true;
+        }
+        catch (FormatException) { return false; }
+        catch (ArgumentException) { return false; }
+    }
+}
 
 public sealed record AdminCommentReportReviewHistoryRow(
     Guid Id, string FromStatus, string ToStatus, string ActorId,
@@ -102,10 +148,12 @@ public interface ICommunityReportReviewStore
     void AddModerationAction(CommentModerationAction action);
     void AddCommentReviewAction(CommentReportReviewAction action);
     void AddCatalogReviewAction(CatalogInformationReportReviewAction action);
-    Task<IReadOnlyList<CommentReportReviewAction>> ListCommentReviewHistoryAsync(
-        Guid reportId, CancellationToken cancellationToken);
-    Task<IReadOnlyList<CatalogInformationReportReviewAction>> ListCatalogReviewHistoryAsync(
-        Guid reportId, CancellationToken cancellationToken);
+    Task<CommunityReportPageRows<CommentReportReviewAction>> ListCommentReviewHistoryPageAsync(
+        Guid reportId, DateTimeOffset? cursorCreatedAt, Guid? cursorId, int pageSize,
+        CancellationToken cancellationToken);
+    Task<CommunityReportPageRows<CatalogInformationReportReviewAction>> ListCatalogReviewHistoryPageAsync(
+        Guid reportId, DateTimeOffset? cursorCreatedAt, Guid? cursorId, int pageSize,
+        CancellationToken cancellationToken);
 }
 
 public sealed record ModerateCommentCommand(
@@ -124,32 +172,60 @@ public sealed class CommunityReportReviewHandlers(
     ICatalogUnitOfWork unitOfWork,
     TimeProvider timeProvider)
 {
-    public async Task<UseCaseResult<IReadOnlyList<AdminCommentReportReviewHistoryRow>>> HandleAsync(
+    public async Task<UseCaseResult<AdminCommentReportReviewHistoryPage>> HandleAsync(
         GetCommentReportReviewHistoryQuery query, CancellationToken cancellationToken)
     {
         if (!query.Actor.IsAdmin)
-            return UseCaseResult<IReadOnlyList<AdminCommentReportReviewHistoryRow>>.Forbidden(
+            return UseCaseResult<AdminCommentReportReviewHistoryPage>.Forbidden(
                 "Administrator access is required.");
+        if (query.Limit is < 1 or > 100)
+            return UseCaseResult<AdminCommentReportReviewHistoryPage>.ValidationFailed(
+                "Limit must be between 1 and 100.");
+        if (!AdminReviewHistoryCursor.TryDecode(
+                query.Cursor, "comment", query.ReportId, query.Actor.ActorId,
+                out var cursorCreatedAt, out var cursorId))
+            return UseCaseResult<AdminCommentReportReviewHistoryPage>.ValidationFailed(
+                "The review-history cursor is invalid for this administrator, report or history type.");
         if (await store.FindCommentReportForReviewAsync(query.ReportId, cancellationToken) is null)
-            return UseCaseResult<IReadOnlyList<AdminCommentReportReviewHistoryRow>>.NotFound(
+            return UseCaseResult<AdminCommentReportReviewHistoryPage>.NotFound(
                 "Comment report not found.");
-        var history = await store.ListCommentReviewHistoryAsync(query.ReportId, cancellationToken);
-        return UseCaseResult<IReadOnlyList<AdminCommentReportReviewHistoryRow>>.Success(
-            history.Select(AdminCommentReportReviewHistoryRow.From).ToArray());
+        var page = await store.ListCommentReviewHistoryPageAsync(
+            query.ReportId, cursorCreatedAt, cursorId, query.Limit, cancellationToken);
+        var items = page.Items.Select(AdminCommentReportReviewHistoryRow.From).ToArray();
+        var next = page.HasMore && page.Items.Count > 0
+            ? AdminReviewHistoryCursor.Encode("comment", query.ReportId, query.Actor.ActorId,
+                page.Items[^1].CreatedAt, page.Items[^1].Id)
+            : null;
+        return UseCaseResult<AdminCommentReportReviewHistoryPage>.Success(
+            new AdminCommentReportReviewHistoryPage(items, next, page.HasMore));
     }
 
-    public async Task<UseCaseResult<IReadOnlyList<AdminCatalogReportReviewHistoryRow>>> HandleAsync(
+    public async Task<UseCaseResult<AdminCatalogReportReviewHistoryPage>> HandleAsync(
         GetCatalogReportReviewHistoryQuery query, CancellationToken cancellationToken)
     {
         if (!query.Actor.IsAdmin)
-            return UseCaseResult<IReadOnlyList<AdminCatalogReportReviewHistoryRow>>.Forbidden(
+            return UseCaseResult<AdminCatalogReportReviewHistoryPage>.Forbidden(
                 "Administrator access is required.");
+        if (query.Limit is < 1 or > 100)
+            return UseCaseResult<AdminCatalogReportReviewHistoryPage>.ValidationFailed(
+                "Limit must be between 1 and 100.");
+        if (!AdminReviewHistoryCursor.TryDecode(
+                query.Cursor, "catalog", query.ReportId, query.Actor.ActorId,
+                out var cursorCreatedAt, out var cursorId))
+            return UseCaseResult<AdminCatalogReportReviewHistoryPage>.ValidationFailed(
+                "The review-history cursor is invalid for this administrator, report or history type.");
         if (await store.FindCatalogReportForReviewAsync(query.ReportId, cancellationToken) is null)
-            return UseCaseResult<IReadOnlyList<AdminCatalogReportReviewHistoryRow>>.NotFound(
+            return UseCaseResult<AdminCatalogReportReviewHistoryPage>.NotFound(
                 "Catalog report not found.");
-        var history = await store.ListCatalogReviewHistoryAsync(query.ReportId, cancellationToken);
-        return UseCaseResult<IReadOnlyList<AdminCatalogReportReviewHistoryRow>>.Success(
-            history.Select(AdminCatalogReportReviewHistoryRow.From).ToArray());
+        var page = await store.ListCatalogReviewHistoryPageAsync(
+            query.ReportId, cursorCreatedAt, cursorId, query.Limit, cancellationToken);
+        var items = page.Items.Select(AdminCatalogReportReviewHistoryRow.From).ToArray();
+        var next = page.HasMore && page.Items.Count > 0
+            ? AdminReviewHistoryCursor.Encode("catalog", query.ReportId, query.Actor.ActorId,
+                page.Items[^1].CreatedAt, page.Items[^1].Id)
+            : null;
+        return UseCaseResult<AdminCatalogReportReviewHistoryPage>.Success(
+            new AdminCatalogReportReviewHistoryPage(items, next, page.HasMore));
     }
 
     public async Task<UseCaseResult<ModeratedCommentResult>> HandleAsync(

@@ -615,7 +615,10 @@ public sealed class CatalogEndpointTests
                 suggestedCorrection = "United Kingdom",
                 details = (string?)null,
             });
-        Assert.Equal(HttpStatusCode.Created, catalogReportResponse.StatusCode);
+        var catalogReportResponseBody = await catalogReportResponse.Content.ReadAsStringAsync();
+        Assert.True(
+            catalogReportResponse.StatusCode == HttpStatusCode.Created,
+            $"Expected catalog report submission to return 201 Created, but got {(int)catalogReportResponse.StatusCode} {catalogReportResponse.StatusCode}. Response: {catalogReportResponseBody}");
         var catalogReport = await catalogReportResponse.Content.ReadFromJsonAsync<JsonElement>();
         var catalogReportId = catalogReport.GetProperty("id").GetGuid();
 

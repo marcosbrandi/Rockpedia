@@ -179,18 +179,18 @@ public sealed class CommunityHandlerTests
         var admin = ActorContext.Admin("admin-1", Guid.CreateVersion7());
         var publicList = await _queries.HandleAsync(
             new ListCommentsQuery(null, "title", _title.Id), CancellationToken.None);
-        Assert.Single(publicList.Value!);
-        Assert.Equal("visible", publicList.Value![0].ModerationState);
+        Assert.Single(publicList.Value!.Items);
+        Assert.Equal("visible", publicList.Value!.Items[0].ModerationState);
 
         var authorList = await _queries.HandleAsync(
             new ListCommentsQuery(_userActor, "title", _title.Id),
             CancellationToken.None);
-        Assert.Single(authorList.Value!);
+        Assert.Single(authorList.Value!.Items);
 
         var adminList = await _queries.HandleAsync(
             new ListCommentsQuery(admin, "title", _title.Id, IncludeHidden: true),
             CancellationToken.None);
-        Assert.Single(adminList.Value!);
+        Assert.Single(adminList.Value!.Items);
     }
 
     [Fact]

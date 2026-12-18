@@ -766,21 +766,28 @@ public sealed class CommunityQueryHandlers(
             return UseCaseResult<CommentPageResult>.ValidationFailed(exception.Message);
         }
 
+        const int pageSize = 20;
+        var includeHidden = query.IncludeHidden && query.Actor?.IsAdmin == true;
+        var callerUserId = query.Actor?.LocalUserId;
         DateTimeOffset? cursorCreatedAt = null;
         Guid? cursorId = null;
         if (!string.IsNullOrWhiteSpace(query.Cursor))
         {
             if (!TryDecodeCommentCursor(
-                    query.Cursor, out var decodedCreatedAt, out var decodedId, out var cursorOldestFirst) ||
+                    query.Cursor, out var decodedCreatedAt, out var decodedId,
+                    out var cursorTargetType, out var cursorTargetId,
+                    out var cursorCallerUserId, out var cursorIncludesHidden,
+                    out var cursorOldestFirst) ||
+                cursorTargetType != targetType ||
+                cursorTargetId != query.TargetId ||
+                cursorCallerUserId != callerUserId ||
+                cursorIncludesHidden != includeHidden ||
                 cursorOldestFirst != query.OldestFirst)
-                return UseCaseResult<CommentPageResult>.ValidationFailed("The comment cursor is invalid for this ordering.");
+                return UseCaseResult<CommentPageResult>.ValidationFailed(
+                    "The comment cursor is invalid for this target, visibility, user or ordering.");
             cursorCreatedAt = decodedCreatedAt;
             cursorId = decodedId;
         }
-
-        const int pageSize = 20;
-        var includeHidden = query.IncludeHidden && query.Actor?.IsAdmin == true;
-        var callerUserId = query.Actor?.LocalUserId;
         var page = await communityStore.ListCommentsPageAsync(
             targetType, query.TargetId, callerUserId, includeHidden,
             cursorCreatedAt, cursorId, query.OldestFirst, pageSize, cancellationToken);
@@ -790,44 +797,71 @@ public sealed class CommunityQueryHandlers(
             .ToList();
         var nextCursor = page.HasMore && page.Items.Count > 0
             ? EncodeCommentCursor(
-                page.Items[^1].Comment.CreatedAt, page.Items[^1].Comment.Id, query.OldestFirst)
+                page.Items[^1].Comment.CreatedAt, page.Items[^1].Comment.Id,
+                targetType, query.TargetId, callerUserId, includeHidden, query.OldestFirst)
             : null;
         return UseCaseResult<CommentPageResult>.Success(
             new CommentPageResult(items, nextCursor, page.HasMore));
     }
 
-    private static string EncodeCommentCursor(DateTimeOffset createdAt, Guid id, bool oldestFirst)
+    private static string EncodeCommentCursor(
+        DateTimeOffset createdAt, Guid id, CommentTargetType targetType,
+        Guid targetId, Guid? callerUserId, bool includeHidden, bool oldestFirst)
     {
-        var direction = oldestFirst ? "o" : "n";
-        var payload = $"{direction}:{createdAt.UtcTicks.ToString(CultureInfo.InvariantCulture)}:{id:D}";
+        var payload = string.Join('|',
+            "v2", targetType.ToString(), targetId.ToString("D"),
+            callerUserId?.ToString("D") ?? "-",
+            includeHidden ? "h" : "p", oldestFirst ? "o" : "n",
+            createdAt.UtcTicks.ToString(CultureInfo.InvariantCulture), id.ToString("D"));
         return Convert.ToBase64String(Encoding.UTF8.GetBytes(payload))
             .TrimEnd('=').Replace('+', '-').Replace('/', '_');
     }
 
     private static bool TryDecodeCommentCursor(
-        string cursor, out DateTimeOffset createdAt, out Guid id, out bool oldestFirst)
+        string cursor, out DateTimeOffset createdAt, out Guid id,
+        out CommentTargetType targetType, out Guid targetId,
+        out Guid? callerUserId, out bool includeHidden, out bool oldestFirst)
     {
         createdAt = default;
         id = default;
+        targetType = default;
+        targetId = default;
+        callerUserId = null;
+        includeHidden = false;
         oldestFirst = false;
         try
         {
             var normalized = cursor.Replace('-', '+').Replace('_', '/');
-            normalized = normalized.PadRight(normalized.Length + (4 - normalized.Length % 4) % 4, '=');
+            normalized = normalized.PadRight(
+                normalized.Length + (4 - normalized.Length % 4) % 4, '=');
             var payload = Encoding.UTF8.GetString(Convert.FromBase64String(normalized));
-            var parts = payload.Split(':', 3);
-            if (parts.Length != 3 || parts[0] is not ("n" or "o") ||
-                !long.TryParse(parts[1], NumberStyles.None,
+            var parts = payload.Split('|');
+            if (parts.Length != 8 || parts[0] != "v2" ||
+                !Enum.TryParse(parts[1], ignoreCase: false, out targetType) ||
+                !Enum.IsDefined(targetType) ||
+                !Guid.TryParse(parts[2], out targetId) ||
+                (parts[3] != "-" && !Guid.TryParse(parts[3], out _)) ||
+                parts[4] is not ("h" or "p") ||
+                parts[5] is not ("o" or "n") ||
+                !long.TryParse(parts[6], NumberStyles.None,
                     CultureInfo.InvariantCulture, out var ticks) ||
-                !Guid.TryParse(parts[2], out id) ||
+                !Guid.TryParse(parts[7], out id) ||
                 ticks < DateTimeOffset.MinValue.UtcTicks ||
                 ticks > DateTimeOffset.MaxValue.UtcTicks)
                 return false;
-            oldestFirst = parts[0] == "o";
+
+            if (parts[3] != "-")
+                callerUserId = Guid.Parse(parts[3]);
+            includeHidden = parts[4] == "h";
+            oldestFirst = parts[5] == "o";
             createdAt = new DateTimeOffset(ticks, TimeSpan.Zero);
             return true;
         }
         catch (FormatException)
+        {
+            return false;
+        }
+        catch (ArgumentException)
         {
             return false;
         }

@@ -116,7 +116,7 @@ public sealed class CommunityReportHandlerTests
         var result = await _commands.HandleAsync(
             new SubmitCatalogInformationReportCommand(
                 _actor, CatalogReportTargetType.Artist, Guid.CreateVersion7(),
-                CatalogInformationReportReason.IncorrectInformation, "origin",
+                CatalogInformationReportReason.IncorrectInformation, "OriginCountryCode",
                 "The origin is incorrect.", "Corrected value", "Additional context"),
             CancellationToken.None);
 
@@ -135,6 +135,28 @@ public sealed class CommunityReportHandlerTests
         var other = await _queries.HandleAsync(
             new ListMyCommunityReportsQuery(otherActor), CancellationToken.None);
         Assert.Empty(other.Value!.CatalogReports);
+    }
+
+    [Fact]
+    public async Task CatalogReport_FieldKeyMustBelongToTheSelectedTargetType()
+    {
+        var invalid = await _commands.HandleAsync(
+            new SubmitCatalogInformationReportCommand(
+                _actor, CatalogReportTargetType.Artist, Guid.CreateVersion7(),
+                CatalogInformationReportReason.IncorrectInformation, "RecordingDate",
+                "Invalid field for an artist.", null, null),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, invalid.Status);
+        Assert.Empty(_store.CatalogReports);
+
+        var valid = await _commands.HandleAsync(
+            new SubmitCatalogInformationReportCommand(
+                _actor, CatalogReportTargetType.Artist, Guid.CreateVersion7(),
+                CatalogInformationReportReason.IncorrectInformation, "originCountryCode",
+                "The origin country is incorrect.", null, null),
+            CancellationToken.None);
+        Assert.True(valid.IsSuccess);
+        Assert.Equal("originCountryCode", valid.Value!.FieldKey);
     }
 
     [Fact]

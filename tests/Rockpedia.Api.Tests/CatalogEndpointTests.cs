@@ -1254,4 +1254,39 @@ public sealed class CatalogEndpointTests
         var get = await client.GetAsync($"/api/catalog/ingestion/runs/{runId}");
         Assert.Equal(HttpStatusCode.NotFound, get.StatusCode);
     }
+
+    [Fact]
+    public async Task CommunityReportSubmission_IsRateLimitedByRemoteAddress()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        for (var attempt = 1; attempt <= 5; attempt++)
+        {
+            var response = await client.PostAsJsonAsync(
+                "/api/community/catalog-reports",
+                new
+                {
+                    targetType = "invalid",
+                    targetId = Guid.CreateVersion7(),
+                    reason = "invalid",
+                    explanation = "Rate-limit test",
+                });
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        var limited = await client.PostAsJsonAsync(
+            "/api/community/catalog-reports",
+            new
+            {
+                targetType = "invalid",
+                targetId = Guid.CreateVersion7(),
+                reason = "invalid",
+                explanation = "Rate-limit test",
+            });
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+    }
 }

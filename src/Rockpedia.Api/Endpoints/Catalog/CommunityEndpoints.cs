@@ -445,7 +445,7 @@ public static class CommunityEndpoints
         });
 
         group.MapGet("/reports/admin/comments/{reportId:guid}/history", async (
-            Guid reportId, CommunityReportReviewHandlers reviews,
+            Guid reportId, string? cursor, int? limit, CommunityReportReviewHandlers reviews,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
         {
@@ -453,12 +453,13 @@ public static class CommunityEndpoints
                 return Results.NotFound();
             return CatalogEndpointSupport.ToHttpResult(await reviews.HandleAsync(
                 new GetCommentReportReviewHistoryQuery(
-                    CatalogEndpointSupport.DevelopmentAdmin(httpContext), reportId),
+                    CatalogEndpointSupport.DevelopmentAdmin(httpContext), reportId,
+                    cursor, limit ?? 20),
                 cancellationToken));
         });
 
         group.MapGet("/reports/admin/catalog/{reportId:guid}/history", async (
-            Guid reportId, CommunityReportReviewHandlers reviews,
+            Guid reportId, string? cursor, int? limit, CommunityReportReviewHandlers reviews,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
         {
@@ -466,7 +467,8 @@ public static class CommunityEndpoints
                 return Results.NotFound();
             return CatalogEndpointSupport.ToHttpResult(await reviews.HandleAsync(
                 new GetCatalogReportReviewHistoryQuery(
-                    CatalogEndpointSupport.DevelopmentAdmin(httpContext), reportId),
+                    CatalogEndpointSupport.DevelopmentAdmin(httpContext), reportId,
+                    cursor, limit ?? 20),
                 cancellationToken));
         });
     }

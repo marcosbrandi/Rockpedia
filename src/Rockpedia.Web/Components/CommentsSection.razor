@@ -100,13 +100,13 @@ else
                         <MudSelect T="Rockpedia.Domain.Community.CommentReportReason"
                                    @bind-Value="_reportReason" Label="Reason"
                                    Variant="Variant.Outlined" Margin="Margin.Dense">
-                            <MudSelectItem Value="Rockpedia.Domain.Community.CommentReportReason.SpamOrAdvertising">Spam or advertising</MudSelectItem>
-                            <MudSelectItem Value="Rockpedia.Domain.Community.CommentReportReason.HarassmentOrAbuse">Harassment or abuse</MudSelectItem>
-                            <MudSelectItem Value="Rockpedia.Domain.Community.CommentReportReason.HateOrDiscrimination">Hate or discrimination</MudSelectItem>
-                            <MudSelectItem Value="Rockpedia.Domain.Community.CommentReportReason.PersonalOrSensitiveInformation">Personal or sensitive information</MudSelectItem>
-                            <MudSelectItem Value="Rockpedia.Domain.Community.CommentReportReason.OffTopicOrDisruptive">Off-topic or disruptive</MudSelectItem>
-                            <MudSelectItem Value="Rockpedia.Domain.Community.CommentReportReason.CopyrightOrAttribution">Copyright or attribution</MudSelectItem>
-                            <MudSelectItem Value="Rockpedia.Domain.Community.CommentReportReason.Other">Other</MudSelectItem>
+                            <MudSelectItem Value="@Rockpedia.Domain.Community.CommentReportReason.SpamOrAdvertising">Spam or advertising</MudSelectItem>
+                            <MudSelectItem Value="@Rockpedia.Domain.Community.CommentReportReason.HarassmentOrAbuse">Harassment or abuse</MudSelectItem>
+                            <MudSelectItem Value="@Rockpedia.Domain.Community.CommentReportReason.HateOrDiscrimination">Hate or discrimination</MudSelectItem>
+                            <MudSelectItem Value="@Rockpedia.Domain.Community.CommentReportReason.PersonalOrSensitiveInformation">Personal or sensitive information</MudSelectItem>
+                            <MudSelectItem Value="@Rockpedia.Domain.Community.CommentReportReason.OffTopicOrDisruptive">Off-topic or disruptive</MudSelectItem>
+                            <MudSelectItem Value="@Rockpedia.Domain.Community.CommentReportReason.CopyrightOrAttribution">Copyright or attribution</MudSelectItem>
+                            <MudSelectItem Value="@Rockpedia.Domain.Community.CommentReportReason.Other">Other</MudSelectItem>
                         </MudSelect>
                         <MudTextField T="string" @bind-Value="_reportExplanation"
                                       Label="Additional details (optional)" Lines="3"

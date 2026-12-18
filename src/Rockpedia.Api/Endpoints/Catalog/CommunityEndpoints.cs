@@ -291,7 +291,7 @@ public static class CommunityEndpoints
             return CatalogEndpointSupport.ToHttpResult(await reports.HandleAsync(
                 new SubmitCommentReportCommand(actor, commentId, reason, request.Explanation),
                 cancellationToken), successStatusCode: 201);
-        });
+        }).RequireRateLimiting("community-report-submit");
 
         group.MapPost("/catalog-reports", async (
             SubmitCatalogInformationReportRequest request,
@@ -312,7 +312,7 @@ public static class CommunityEndpoints
                     actor, targetType, request.TargetId, reason, request.FieldKey,
                     request.Explanation, request.SuggestedCorrection, request.Details),
                 cancellationToken), successStatusCode: 201);
-        });
+        }).RequireRateLimiting("community-report-submit");
 
         group.MapGet("/reports/mine", async (
             CommunityReportQueryHandlers reports, CommunityCommandHandlers commands,
@@ -338,7 +338,7 @@ public static class CommunityEndpoints
             return CatalogEndpointSupport.ToHttpResult(await reports.HandleAsync(
                 new RequestCommentReportReconsiderationCommand(actor, reportId, request.NewEvidence),
                 cancellationToken));
-        });
+        }).RequireRateLimiting("community-report-reconsideration");
 
         group.MapPost("/reports/catalog/{reportId:guid}/reconsideration", async (
             Guid reportId, RequestReportReconsiderationRequest request,
@@ -352,7 +352,7 @@ public static class CommunityEndpoints
             return CatalogEndpointSupport.ToHttpResult(await reports.HandleAsync(
                 new RequestCatalogReportReconsiderationCommand(actor, reportId, request.NewEvidence),
                 cancellationToken));
-        });
+        }).RequireRateLimiting("community-report-reconsideration");
 
         group.MapGet("/reports/admin", async (
             string? commentStatus, string? catalogStatus, string? targetType,

@@ -138,6 +138,54 @@ public sealed class CommunityReportHandlerTests
     }
 
     [Fact]
+    public async Task MyReports_UsesIndependentTwentyItemPagesAndRejectsCrossUserOrTypeCursors()
+    {
+        for (var index = 0; index < 25; index++)
+        {
+            _store.CommentReports.Add(CommentReport.Create(
+                _userId, Guid.CreateVersion7(), CommentReportReason.Other,
+                $"Report {index}", Now.AddSeconds(index)));
+            _store.CatalogReports.Add(CatalogInformationReport.Create(
+                _userId, CatalogReportTargetType.Artist, Guid.CreateVersion7(),
+                CatalogInformationReportReason.Other, null, $"Catalog {index}",
+                null, null, Now.AddSeconds(index)));
+        }
+
+        var first = await _queries.HandleAsync(
+            new ListMyCommunityReportsQuery(_actor), CancellationToken.None);
+        Assert.True(first.IsSuccess);
+        Assert.Equal(20, first.Value!.CommentReports.Count);
+        Assert.Equal(20, first.Value.CatalogReports.Count);
+        Assert.True(first.Value.HasMoreCommentReports);
+        Assert.True(first.Value.HasMoreCatalogReports);
+        Assert.NotNull(first.Value.NextCommentCursor);
+        Assert.NotNull(first.Value.NextCatalogCursor);
+
+        var second = await _queries.HandleAsync(
+            new ListMyCommunityReportsQuery(
+                _actor, first.Value.NextCommentCursor, first.Value.NextCatalogCursor),
+            CancellationToken.None);
+        Assert.Equal(5, second.Value!.CommentReports.Count);
+        Assert.Equal(5, second.Value.CatalogReports.Count);
+        Assert.False(second.Value.HasMoreCommentReports);
+        Assert.False(second.Value.HasMoreCatalogReports);
+
+        var wrongKind = await _queries.HandleAsync(
+            new ListMyCommunityReportsQuery(
+                _actor, CatalogCursor: first.Value.NextCatalogCursor),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, wrongKind.Status);
+
+        var otherActor = ActorContext.User(
+            Guid.CreateVersion7(), "other", Guid.CreateVersion7());
+        var wrongUser = await _queries.HandleAsync(
+            new ListMyCommunityReportsQuery(
+                otherActor, CommentCursor: first.Value.NextCommentCursor),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, wrongUser.Status);
+    }
+
+    [Fact]
     public async Task Reconsideration_IsReporterScopedAndCanOnlyBeRequestedOnce()
     {
         var report = CommentReport.Create(
@@ -203,15 +251,35 @@ public sealed class CommunityReportHandlerTests
             Task.FromResult(CatalogReports.FirstOrDefault(x =>
                 x.Id == reportId && x.ReporterUserId == reporterUserId));
 
-        public Task<IReadOnlyList<CommentReport>> ListCommentReportsForReporterAsync(
-            Guid reporterUserId, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<CommentReport>>(CommentReports
-                .Where(x => x.ReporterUserId == reporterUserId).OrderByDescending(x => x.CreatedAt).ToArray());
+        public Task<CommunityReportPageRows<CommentReport>> ListCommentReportsForReporterPageAsync(
+            Guid reporterUserId, DateTimeOffset? cursorCreatedAt, Guid? cursorId,
+            int pageSize, CancellationToken cancellationToken)
+        {
+            var query = CommentReports.Where(x => x.ReporterUserId == reporterUserId);
+            if (cursorCreatedAt.HasValue && cursorId.HasValue)
+                query = query.Where(x => x.CreatedAt < cursorCreatedAt.Value ||
+                    (x.CreatedAt == cursorCreatedAt.Value && x.Id.CompareTo(cursorId.Value) < 0));
+            var rows = query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
+                .Take(pageSize + 1).ToList();
+            var hasMore = rows.Count > pageSize;
+            if (hasMore) rows.RemoveAt(rows.Count - 1);
+            return Task.FromResult(new CommunityReportPageRows<CommentReport>(rows, hasMore));
+        }
 
-        public Task<IReadOnlyList<CatalogInformationReport>> ListCatalogReportsForReporterAsync(
-            Guid reporterUserId, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<CatalogInformationReport>>(CatalogReports
-                .Where(x => x.ReporterUserId == reporterUserId).OrderByDescending(x => x.CreatedAt).ToArray());
+        public Task<CommunityReportPageRows<CatalogInformationReport>> ListCatalogReportsForReporterPageAsync(
+            Guid reporterUserId, DateTimeOffset? cursorCreatedAt, Guid? cursorId,
+            int pageSize, CancellationToken cancellationToken)
+        {
+            var query = CatalogReports.Where(x => x.ReporterUserId == reporterUserId);
+            if (cursorCreatedAt.HasValue && cursorId.HasValue)
+                query = query.Where(x => x.CreatedAt < cursorCreatedAt.Value ||
+                    (x.CreatedAt == cursorCreatedAt.Value && x.Id.CompareTo(cursorId.Value) < 0));
+            var rows = query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
+                .Take(pageSize + 1).ToList();
+            var hasMore = rows.Count > pageSize;
+            if (hasMore) rows.RemoveAt(rows.Count - 1);
+            return Task.FromResult(new CommunityReportPageRows<CatalogInformationReport>(rows, hasMore));
+        }
     }
 
     private sealed class FakeUnitOfWork : ICatalogUnitOfWork

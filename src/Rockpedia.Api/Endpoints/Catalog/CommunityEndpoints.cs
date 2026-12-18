@@ -167,6 +167,7 @@ public static class CommunityEndpoints
 
         group.MapGet("/comments", async (
             string targetType, Guid targetId, bool? includeHidden,
+            string? cursor, bool? oldestFirst,
             CommunityQueryHandlers queries, CommunityCommandHandlers commands,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
@@ -181,7 +182,8 @@ public static class CommunityEndpoints
 
             return CatalogEndpointSupport.ToHttpResult(await queries.HandleAsync(
                 new ListCommentsQuery(
-                    actor, targetType, targetId, includeHidden ?? false),
+                    actor, targetType, targetId, includeHidden ?? false,
+                    cursor, oldestFirst ?? false),
                 cancellationToken));
         });
 

@@ -127,8 +127,9 @@ public sealed class CommunityStore(CatalogDbContext dbContext) : ICommunityStore
 
     public void AddComment(Comment comment) => dbContext.Comments.Add(comment);
 
-    public async Task<IReadOnlyList<CommentRow>> ListCommentsAsync(
-        CommentTargetType targetType, Guid targetId, bool includeHidden,
+    public async Task<CommentPageRows> ListCommentsPageAsync(
+        CommentTargetType targetType, Guid targetId, Guid? callerUserId, bool includeHidden,
+        DateTimeOffset? cursorCreatedAt, Guid? cursorId, bool oldestFirst, int pageSize,
         CancellationToken cancellationToken)
     {
         var query = dbContext.Comments.AsNoTracking()
@@ -142,19 +143,39 @@ public sealed class CommunityStore(CatalogDbContext dbContext) : ICommunityStore
         };
         if (!includeHidden)
         {
-            query = query.Where(
-                comment => comment.ModerationState == CommentModerationState.Visible);
+            query = query.Where(comment =>
+                comment.ModerationState == CommentModerationState.Visible ||
+                (callerUserId.HasValue && comment.AuthorUserId == callerUserId.Value));
         }
 
-        var rows = await (
-            from comment in query
-            join author in dbContext.Users.AsNoTracking()
-                on comment.AuthorUserId equals author.Id
-            orderby comment.CreatedAt, comment.Id
-            select new { Comment = comment, AuthorDisplayName = author.DisplayName })
-            .ToListAsync(cancellationToken);
-        return rows
-            .Select(row => new CommentRow(row.Comment, row.AuthorDisplayName))
-            .ToList();
+        if (cursorCreatedAt.HasValue && cursorId.HasValue)
+        {
+            var timestamp = cursorCreatedAt.Value;
+            var id = cursorId.Value;
+            query = oldestFirst
+                ? query.Where(comment => comment.CreatedAt > timestamp ||
+                    (comment.CreatedAt == timestamp && comment.Id.CompareTo(id) > 0))
+                : query.Where(comment => comment.CreatedAt < timestamp ||
+                    (comment.CreatedAt == timestamp && comment.Id.CompareTo(id) < 0));
+        }
+
+        var ordered = from comment in query
+                      join author in dbContext.Users.AsNoTracking()
+                          on comment.AuthorUserId equals author.Id
+                      select new { Comment = comment, AuthorDisplayName = author.DisplayName };
+        var rows = oldestFirst
+            ? await ordered.OrderBy(row => row.Comment.CreatedAt)
+                .ThenBy(row => row.Comment.Id)
+                .Take(pageSize + 1).ToListAsync(cancellationToken)
+            : await ordered.OrderByDescending(row => row.Comment.CreatedAt)
+                .ThenByDescending(row => row.Comment.Id)
+                .Take(pageSize + 1).ToListAsync(cancellationToken);
+
+        var hasMore = rows.Count > pageSize;
+        if (hasMore)
+            rows.RemoveAt(rows.Count - 1);
+        return new CommentPageRows(
+            rows.Select(row => new CommentRow(row.Comment, row.AuthorDisplayName)).ToList(),
+            hasMore);
     }
 }

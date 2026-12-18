@@ -97,16 +97,16 @@ else
                 {
                     <MudPaper Outlined="true" Class="pa-3 mt-2">
                         <MudText Typo="Typo.subtitle2">Report this comment</MudText>
-                        <MudSelect T="Rockpedia.Domain.Community.CommentReportReason"
+                        <MudSelect T="string"
                                    @bind-Value="_reportReason" Label="Reason"
                                    Variant="Variant.Outlined" Margin="Margin.Dense">
-                            <MudSelectItem Value="@Rockpedia.Domain.Community.CommentReportReason.SpamOrAdvertising">Spam or advertising</MudSelectItem>
-                            <MudSelectItem Value="@Rockpedia.Domain.Community.CommentReportReason.HarassmentOrAbuse">Harassment or abuse</MudSelectItem>
-                            <MudSelectItem Value="@Rockpedia.Domain.Community.CommentReportReason.HateOrDiscrimination">Hate or discrimination</MudSelectItem>
-                            <MudSelectItem Value="@Rockpedia.Domain.Community.CommentReportReason.PersonalOrSensitiveInformation">Personal or sensitive information</MudSelectItem>
-                            <MudSelectItem Value="@Rockpedia.Domain.Community.CommentReportReason.OffTopicOrDisruptive">Off-topic or disruptive</MudSelectItem>
-                            <MudSelectItem Value="@Rockpedia.Domain.Community.CommentReportReason.CopyrightOrAttribution">Copyright or attribution</MudSelectItem>
-                            <MudSelectItem Value="@Rockpedia.Domain.Community.CommentReportReason.Other">Other</MudSelectItem>
+                            <MudSelectItem Value="SpamOrAdvertising">Spam or advertising</MudSelectItem>
+                            <MudSelectItem Value="HarassmentOrAbuse">Harassment or abuse</MudSelectItem>
+                            <MudSelectItem Value="HateOrDiscrimination">Hate or discrimination</MudSelectItem>
+                            <MudSelectItem Value="PersonalOrSensitiveInformation">Personal or sensitive information</MudSelectItem>
+                            <MudSelectItem Value="OffTopicOrDisruptive">Off-topic or disruptive</MudSelectItem>
+                            <MudSelectItem Value="CopyrightOrAttribution">Copyright or attribution</MudSelectItem>
+                            <MudSelectItem Value="Other">Other</MudSelectItem>
                         </MudSelect>
                         <MudTextField T="string" @bind-Value="_reportExplanation"
                                       Label="Additional details (optional)" Lines="3"
@@ -154,8 +154,7 @@ else
     private Guid? _editingId;
     private string _editBody = "";
     private Guid? _reportingId;
-    private Rockpedia.Domain.Community.CommentReportReason _reportReason =
-        Rockpedia.Domain.Community.CommentReportReason.Other;
+    private string _reportReason = "Other";
     private string _reportExplanation = "";
     private bool _submittingReport;
 
@@ -210,7 +209,7 @@ else
         }
 
         _reportingId = commentId;
-        _reportReason = Rockpedia.Domain.Community.CommentReportReason.Other;
+        _reportReason = "Other";
         _reportExplanation = "";
     }
 
@@ -230,7 +229,7 @@ else
         {
             await Api.PostAsync<System.Text.Json.JsonElement>(
                 $"/api/community/comments/{commentId}/reports",
-                new { reason = _reportReason.ToString(), explanation = _reportExplanation });
+                new { reason = _reportReason, explanation = _reportExplanation });
             CancelReport();
             Snackbar.Add("Comment report submitted for moderation.", Severity.Success);
         }

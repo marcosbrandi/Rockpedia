@@ -16,6 +16,34 @@ public sealed record SubmitCatalogInformationReportCommand(
     CatalogInformationReportReason Reason, string? FieldKey, string Explanation,
     string? SuggestedCorrection, string? Details);
 
+internal static class CatalogReportFieldKeys
+{
+    private static readonly IReadOnlyDictionary<CatalogReportTargetType, HashSet<string>> Allowed =
+        new Dictionary<CatalogReportTargetType, HashSet<string>>
+        {
+            [CatalogReportTargetType.Artist] = Set("Name", "OriginCountryCode", "OriginCity", "FormedDate", "EndedDate", "Biography"),
+            [CatalogReportTargetType.Person] = Set("BirthName", "ArtistId", "BirthDate", "BirthPlace", "DeathDate", "DeathPlace", "Biography"),
+            [CatalogReportTargetType.Title] = Set("ArtistId", "TitleTypeId", "LineUpId", "Name", "OriginalReleaseDate", "Description"),
+            [CatalogReportTargetType.Song] = Set("Name", "Description"),
+            [CatalogReportTargetType.LineUp] = Set("ArtistId", "Name", "Differentiator", "StartDate", "EndDate"),
+            [CatalogReportTargetType.LineUpMember] = Set("LineUpId", "PersonId", "StartDate", "EndDate"),
+            [CatalogReportTargetType.TitleCredit] = Set("TitleId", "PersonId", "RoleId", "CreditedAs", "CreditDetail", "DisplayOrder"),
+            [CatalogReportTargetType.SongCredit] = Set("SongId", "PersonId", "RoleId", "CreditedAs", "CreditDetail", "DisplayOrder"),
+            [CatalogReportTargetType.Release] = Set("EditionName", "ReleaseDate", "CountryCode", "RecordLabel", "CatalogNumber", "Barcode"),
+            [CatalogReportTargetType.ReleaseMedium] = Set("ReleaseId", "ReleaseFormatId", "Position", "Identifier"),
+            [CatalogReportTargetType.Track] = Set("ReleaseMediumId", "ReleaseId", "TitleId", "RecordingVersionId", "Position"),
+            [CatalogReportTargetType.Recording] = Set("SongId", "DisplayName", "RecordingDate", "RecordingLocation"),
+            [CatalogReportTargetType.RecordingVersion] = Set("RecordingId", "Name", "Kind", "IsDefault"),
+        };
+
+    public static bool IsAllowed(CatalogReportTargetType targetType, string? fieldKey) =>
+        string.IsNullOrWhiteSpace(fieldKey) ||
+        (Allowed.TryGetValue(targetType, out var fields) && fields.Contains(fieldKey.Trim()));
+
+    private static HashSet<string> Set(params string[] values) =>
+        new(values, StringComparer.OrdinalIgnoreCase);
+}
+
 public sealed record RequestCommentReportReconsiderationCommand(
     ActorContext Actor, Guid ReportId, string NewEvidence);
 
@@ -132,6 +160,10 @@ public sealed class CommunityReportCommandHandlers(
             command.TargetType, command.TargetId, cancellationToken))
             return UseCaseResult<MyCatalogInformationReportResult>.NotFound(
                 "Catalog record not found or not published.");
+
+        if (!CatalogReportFieldKeys.IsAllowed(command.TargetType, command.FieldKey))
+            return UseCaseResult<MyCatalogInformationReportResult>.ValidationFailed(
+                "FieldKey is not valid for the selected catalog target type.");
 
         CatalogInformationReport report;
         try

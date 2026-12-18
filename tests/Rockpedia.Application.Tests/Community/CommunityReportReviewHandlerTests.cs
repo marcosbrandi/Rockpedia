@@ -50,6 +50,69 @@ public sealed class CommunityReportReviewHandlerTests
     }
 
     [Fact]
+    public async Task CommentReviewHistory_UsesBoundedPagesAndRejectsCrossContextCursor()
+    {
+        var report = CommentReport.Create(
+            Guid.CreateVersion7(), Guid.CreateVersion7(),
+            CommentReportReason.Other, null, Now);
+        _store.CommentReports.Add(report);
+        for (var i = 0; i < 5; i++)
+        {
+            var from = i == 0 ? CommentReportStatus.Submitted : CommentReportStatus.UnderReview;
+            var to = i == 0 ? CommentReportStatus.UnderReview : CommentReportStatus.Closed;
+            _store.CommentHistory.Add(CommentReportReviewAction.Create(
+                report.Id, from, to, _admin.ActorId, $"Resolution {i}", $"Private {i}",
+                Now.AddMinutes(i)));
+        }
+
+        var first = await _handlers.HandleAsync(
+            new GetCommentReportReviewHistoryQuery(_admin, report.Id, Limit: 2),
+            CancellationToken.None);
+        Assert.True(first.IsSuccess);
+        Assert.Equal(2, first.Value!.Items.Count);
+        Assert.True(first.Value.HasMore);
+        Assert.NotNull(first.Value.NextCursor);
+
+        var second = await _handlers.HandleAsync(
+            new GetCommentReportReviewHistoryQuery(
+                _admin, report.Id, first.Value.NextCursor, 2),
+            CancellationToken.None);
+        Assert.True(second.IsSuccess);
+        Assert.Equal(2, second.Value!.Items.Count);
+        Assert.True(second.Value.HasMore);
+        Assert.NotEqual(first.Value.Items[1].Id, second.Value.Items[0].Id);
+
+        var last = await _handlers.HandleAsync(
+            new GetCommentReportReviewHistoryQuery(
+                _admin, report.Id, second.Value.NextCursor, 2),
+            CancellationToken.None);
+        Assert.True(last.IsSuccess);
+        Assert.Single(last.Value!.Items);
+        Assert.False(last.Value.HasMore);
+        Assert.Null(last.Value.NextCursor);
+
+        var otherAdmin = ActorContext.Admin("admin:other", Guid.CreateVersion7());
+        var wrongActor = await _handlers.HandleAsync(
+            new GetCommentReportReviewHistoryQuery(
+                otherAdmin, report.Id, first.Value.NextCursor, 2),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, wrongActor.Status);
+
+        var otherReport = Guid.CreateVersion7();
+        var wrongReport = await _handlers.HandleAsync(
+            new GetCommentReportReviewHistoryQuery(
+                _admin, otherReport, first.Value.NextCursor, 2),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, wrongReport.Status);
+
+        var wrongKind = await _handlers.HandleAsync(
+            new GetCatalogReportReviewHistoryQuery(
+                _admin, report.Id, first.Value.NextCursor, 2),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, wrongKind.Status);
+    }
+
+    [Fact]
     public async Task Queue_RequiresAdminAndReturnsOldestFirstBoundedReports()
     {
         var userId = Guid.CreateVersion7();
@@ -318,15 +381,35 @@ public sealed class CommunityReportReviewHandlerTests
         public void AddModerationAction(CommentModerationAction action) => ModerationActions.Add(action);
         public void AddCommentReviewAction(CommentReportReviewAction action) => CommentHistory.Add(action);
         public void AddCatalogReviewAction(CatalogInformationReportReviewAction action) => CatalogHistory.Add(action);
-        public Task<IReadOnlyList<CommentReportReviewAction>> ListCommentReviewHistoryAsync(
-            Guid reportId, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<CommentReportReviewAction>>(CommentHistory
-                .Where(x => x.ReportId == reportId).OrderBy(x => x.CreatedAt).ToArray());
+        public Task<CommunityReportPageRows<CommentReportReviewAction>> ListCommentReviewHistoryPageAsync(
+            Guid reportId, DateTimeOffset? cursorCreatedAt, Guid? cursorId, int pageSize,
+            CancellationToken cancellationToken)
+        {
+            var query = CommentHistory.Where(x => x.ReportId == reportId);
+            if (cursorCreatedAt.HasValue && cursorId.HasValue)
+                query = query.Where(x => x.CreatedAt > cursorCreatedAt.Value ||
+                    (x.CreatedAt == cursorCreatedAt.Value && x.Id.CompareTo(cursorId.Value) > 0));
+            var rows = query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
+                .Take(pageSize + 1).ToArray();
+            var hasMore = rows.Length > pageSize;
+            return Task.FromResult(new CommunityReportPageRows<CommentReportReviewAction>(
+                rows.Take(pageSize).ToArray(), hasMore));
+        }
 
-        public Task<IReadOnlyList<CatalogInformationReportReviewAction>> ListCatalogReviewHistoryAsync(
-            Guid reportId, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<CatalogInformationReportReviewAction>>(CatalogHistory
-                .Where(x => x.ReportId == reportId).OrderBy(x => x.CreatedAt).ToArray());
+        public Task<CommunityReportPageRows<CatalogInformationReportReviewAction>> ListCatalogReviewHistoryPageAsync(
+            Guid reportId, DateTimeOffset? cursorCreatedAt, Guid? cursorId, int pageSize,
+            CancellationToken cancellationToken)
+        {
+            var query = CatalogHistory.Where(x => x.ReportId == reportId);
+            if (cursorCreatedAt.HasValue && cursorId.HasValue)
+                query = query.Where(x => x.CreatedAt > cursorCreatedAt.Value ||
+                    (x.CreatedAt == cursorCreatedAt.Value && x.Id.CompareTo(cursorId.Value) > 0));
+            var rows = query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
+                .Take(pageSize + 1).ToArray();
+            var hasMore = rows.Length > pageSize;
+            return Task.FromResult(new CommunityReportPageRows<CatalogInformationReportReviewAction>(
+                rows.Take(pageSize).ToArray(), hasMore));
+        }
     }
 
     private sealed class ReviewUnitOfWork : ICatalogUnitOfWork

@@ -12,7 +12,7 @@ The following supersedes conflicting earlier proposals in this document and in i
 
 - Comment body: trimmed plain text, maximum 2,000 characters; preserve line breaks; auto-link at most three validated URLs. No user-supplied HTML/Markdown rendering.
 - Catalog-report explanation: maximum 2,000 characters; optional suggested correction: 2,000; optional details: 1,000; administrator resolution summary: 2,000.
-- Comments: newest-first by default, optional oldest-first, 20 per page using cursor pagination. Edited comments display an edited marker.
+- Comments: newest-first by default, optional oldest-first, 20 per page using keyset/cursor pagination ordered by `(CreatedAt, Id)`. The public API returns `{ items, nextCursor, hasMore }`; cursors are opaque and bound to the selected ordering. Edited comments display an edited marker.
 - A user has one current comment per target. Author edit/delete is supported, but a moderated comment retains the author's slot until an administrator restores or releases it. Author deletion and moderator removal are distinct lifecycle facts.
 - Comment moderation states: `Visible`, `Hidden`, `Removed`; moderation actions retain reason categories, actor, timestamp and history.
 - Comment-report states: `Submitted`, `UnderReview`, `ActionTaken`, `NoAction`, `Duplicate`, `Closed`. `ActionTaken` requires a linked explicit moderation action; submission alone never hides/removes a comment.

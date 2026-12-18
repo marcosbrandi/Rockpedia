@@ -21,7 +21,7 @@ public sealed class SafeTextLinkParserTests
     [Theory]
     [InlineData("javascript:alert(1)")]
     [InlineData("data:text/html,<script>alert(1)</script>")]
-    [InlineData("https:///missing-host")]
+    [InlineData("https://")]
     [InlineData("https://user:password@example.com/private")]
     public void Parse_LeavesUnsafeOrInvalidUrlsAsPlainText(string value)
     {

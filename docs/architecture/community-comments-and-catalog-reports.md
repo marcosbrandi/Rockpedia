@@ -32,7 +32,7 @@ These are owner decisions, not open proposals. Physical EF mapping, migration, a
 - `GET /api/community/reports/mine` returns independent 20-item keyset pages for comment reports and catalog reports. Clients pass `commentCursor` and `catalogCursor` independently; each response includes its own next cursor and `hasMore` flag.
 - Reporter cursors are bound to report kind and reporter local-user ID. They cannot be reused across users or between comment/catalog report lists.
 - Catalog report `FieldKey`, when supplied, must match the allowlist for the selected target type. It remains a locator hint only; it never authorizes or performs a catalog edit.
-- Administrative report queues are bounded (maximum 100 per category). Review-history reads still require a cursor-paginated contract before they can be considered complete for large histories.
+- Administrative report queues are bounded (maximum 100 per category). Both typed Admin review-history endpoints now use oldest-first keyset pagination (default 20, maximum 100) and return `{ items, nextCursor, hasMore }`. Cursors are opaque and bound to report kind, report ID and administrator actor ID; reuse across reports, report types or administrators is rejected.
 - Community write/report/review endpoints remain disabled outside Development until authenticated local-user and administrator claims are integrated with Auth-Gateway. The Development actors are test scaffolding, not production authorization.
 
 

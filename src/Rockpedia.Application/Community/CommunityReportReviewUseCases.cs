@@ -77,7 +77,9 @@ internal static class AdminReviewHistoryCursor
     public static string Encode(
         string kind, Guid reportId, string actorId, DateTimeOffset createdAt, Guid id)
     {
-        var payload = $"v1|{kind}|{reportId:D}|{actorId}|{createdAt.UtcTicks.ToString(CultureInfo.InvariantCulture)}|{id:D}";
+        var actorToken = Convert.ToBase64String(Encoding.UTF8.GetBytes(actorId))
+            .TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        var payload = $"v1|{kind}|{reportId:D}|{actorToken}|{createdAt.UtcTicks.ToString(CultureInfo.InvariantCulture)}|{id:D}";
         return Convert.ToBase64String(Encoding.UTF8.GetBytes(payload))
             .TrimEnd('=').Replace('+', '-').Replace('/', '_');
     }
@@ -89,6 +91,7 @@ internal static class AdminReviewHistoryCursor
         createdAt = null;
         id = null;
         if (string.IsNullOrWhiteSpace(cursor)) return true;
+        if (cursor.Length > 1024) return false;
         try
         {
             var normalized = cursor.Replace('-', '+').Replace('_', '/');
@@ -96,8 +99,13 @@ internal static class AdminReviewHistoryCursor
                 normalized.Length + (4 - normalized.Length % 4) % 4, '=');
             var parts = Encoding.UTF8.GetString(Convert.FromBase64String(normalized)).Split('|');
             if (parts.Length != 6 || parts[0] != "v1" || parts[1] != kind ||
-                !Guid.TryParse(parts[2], out var cursorReportId) || cursorReportId != reportId ||
-                !string.Equals(parts[3], actorId, StringComparison.Ordinal) ||
+                !Guid.TryParse(parts[2], out var cursorReportId) || cursorReportId != reportId)
+                return false;
+            var actorNormalized = parts[3].Replace('-', '+').Replace('_', '/');
+            actorNormalized = actorNormalized.PadRight(
+                actorNormalized.Length + (4 - actorNormalized.Length % 4) % 4, '=');
+            var cursorActorId = Encoding.UTF8.GetString(Convert.FromBase64String(actorNormalized));
+            if (!string.Equals(cursorActorId, actorId, StringComparison.Ordinal) ||
                 !long.TryParse(parts[4], NumberStyles.None, CultureInfo.InvariantCulture, out var ticks) ||
                 ticks < DateTimeOffset.MinValue.UtcTicks || ticks > DateTimeOffset.MaxValue.UtcTicks ||
                 !Guid.TryParse(parts[5], out var cursorId))

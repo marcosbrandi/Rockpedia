@@ -3648,3 +3648,15 @@ Owner-authorized implementation is being developed on the preserved feature bran
 - `dotnet-build` and `docker-build` passed; `dotnet-test` failed during compilation because three collection assertions in `CommunityHandlerTests.cs` still treated the new `CommentPageResult` as an enumerable. The logged compiler errors identified the public and author assertions; the Admin assertion used the same obsolete shape and was corrected as well.
 - Corrected all three assertions to inspect `CommentPageResult.Items`, including the moderation-state assertion. Commit: `8d5096338d6f0bcff2cf0e23972b39dff37daaaa`.
 - This is a test-only correction; pagination implementation and API contract are unchanged. Exact-head validation for the new commit remains pending; no green CI is claimed. PR #65 remains Draft/open/unmerged.
+
+## P2-17 — Admin review-history pagination, FieldKey audit and HTTP lifecycle tests (2026-12-18)
+
+- Implemented oldest-first keyset pagination for both Admin review-history endpoints: `GET /api/community/reports/admin/comments/{reportId}/history` and `GET /api/community/reports/admin/catalog/{reportId}/history`.
+- Both endpoints default to 20 records and accept a bounded limit up to 100. Responses use `{ items, nextCursor, hasMore }`. The cursor is opaque and bound to report kind, report ID and administrator actor ID; actor ID is separately base64url-encoded, and oversized/mismatched cursors are rejected.
+- Infrastructure queries use keyset pagination on `(CreatedAt, Id)`, ordered oldest-first, and fetch `pageSize + 1` to calculate `hasMore`.
+- Added Application tests for both history types: multiple pages, last-page behavior, invalid limit, and cursor reuse across another actor, report ID or history type.
+- Audited the allowlist for all 13 typed catalog report targets against the current Domain model. Added an Application regression test verifying every allowed FieldKey maps to a public property on the matching entity and excludes system/audit fields (IDs, timestamps, deletion/status and merge metadata). Matching is case-insensitive to support camelCase API keys.
+- Added API integration coverage for comment-report submission, Admin review, reconsideration reopening and cursor-paged history; catalog-report submission, Admin acceptance and cursor-paged catalog history. Production-mode tests assert both history endpoints remain fail-closed.
+- Architecture documentation and PR #65 description were updated. Current branch head at this entry: `44a578922550f0e8c61711e0fc012ed4a434ba7a` (memory synchronization commit itself will advance the branch).
+- Exact-head CI has not yet been observed for the implementation commits in this increment. The last verified workflow #628 passed on prior head `b635c36d5380ab8dfaea720deb70ec655b8a21d6`; do not claim this new pagination/lifecycle increment has passed until a workflow validates the exact current SHA.
+- PR #65 remains Draft/open/unmerged against master. No merge is authorized. Production identity/role authorization remains fail-closed pending Auth-Gateway integration. No production migration, deployment, Codespace or runtime screenshot was performed.

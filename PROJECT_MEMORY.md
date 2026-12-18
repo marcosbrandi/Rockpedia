@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-16 (PRs #52/#53/#55 merged; dashboard multi-genre filter PR #56 implementation CI passed; merge pending)
+**Last updated:** 2026-12-18 (PR #62 merged; PR #63 documentation synchronization reviewed; PR #65 community reports implementation under validation)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3509,7 +3509,7 @@ Owner-authorized implementation is being developed on the preserved feature bran
 - Administration → Settings → Rankings is implemented with validation, audited save, and an unsaved preview that reuses the Dashboard aggregation. The comparison shows current/proposed Top Titles, Artists and Songs, entries/exits/position changes, and the individual records excluded for insufficient votes.
 - Tests were updated or added for the five-point scale, independent SongRating behavior, API endpoints, configurable Dashboard thresholds, and ranking-settings validation/preview.
 - Schema migrations added: `20261216120000_SongRatingsAndFivePointScale` and `20261216150000_RankingThresholdTiers`.
-- Draft PRs #58, #59, #60 and #61 were closed as superseded; none was merged. PR #62 is open and unmerged.
+- Draft PRs #58, #59, #60 and #61 were closed as superseded; none was merged. PR #62 was the final implementation PR and was squash-merged into `master` as `d0ca9a8c8db31e095589df6361fd8bc695c21b7d` on 2026-12-16. See the dedicated outcome record below.
 - Earlier CI iterations found and corrected: the old 21-point rating-distribution expectation, a missing Genres argument in the new settings test fixture, legacy 0–10 values in MergeHandlerTests, and a duplicated test-file header. These fixes are part of the final PR head.
 - Exact-head workflow run `49933713278` for commit `8e0471f4757a2b7a00199c607d0e246974428e1d` passed all three jobs: `dotnet-build` (API, Web and Aspire AppHost), `dotnet-test` (all solution test projects), and `docker-build` (API and Web containers).
 - No local `dotnet test` result is claimed; validation was performed by GitHub Actions. Code review remains required. Do not merge without explicit owner authorization.
@@ -3570,3 +3570,47 @@ PR #64 remains Draft/open and unmerged. Its proposed Codespaces setup is intende
 - Owner policy: Codespaces are deferred and used only for important runtime/integration/visual validation; normal development remains GitHub branches/PRs and GitHub Actions. At most one active Codespace, smallest suitable machine, 15-minute idle timeout, no prebuilds, stop promptly and delete when no longer needed.
 - No Codespace has been created or runtime-validated. No screenshots are available from this configuration. CI and runtime validation remain separate gates.
 - This work is workspace configuration/documentation only. It does not merge PR #64 or authorize changes to the AI-Gateway repository, implementation of runtime integration, deployment or production use.
+
+
+## Repository state and open work — 2026-12-18
+
+This section records the verified GitHub state after the 2026-12-18 repository audit. It supplements, rather than replaces, the historical implementation records above.
+
+### PR #62 — independent Song ratings and ranking settings
+
+- PR #62 was squash-merged into `master` on 2026-12-16.
+- Merge commit: `d0ca9a8c8db31e095589df6361fd8bc695c21b7d`.
+- The implementation adds independent SongRating persistence/API/UI and direct Song-based Top Songs; changes TitleRating to integer scores from 1 through 5; persists the five ranking threshold tiers; and adds the audited Administration → Settings → Rankings editor with an unsaved comparative preview.
+- The exact PR-head CI run `49934094388` passed all three jobs: `dotnet-build`, `dotnet-test`, and `docker-build`.
+- Draft PRs #58–#61 were superseded and closed without merge. Their implementation must not be reintroduced over the merged PR #62.
+
+### PR #63 — ranking documentation synchronization
+
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/63
+- Branch: `docs/record-ranking-settings-merge-2026-12-16`.
+- Head at audit: `ce04346dd550a1bfd4c326d5c9dddc5888052d26`.
+- The PR changes only `PROJECT_MEMORY.md` (17 additions, 1 deletion), recording the actual PR #62 merge and its validation evidence.
+- Exact-head workflow run `49935019917` passed.
+- At audit, the PR remained open and GitHub reported it as non-mergeable (`dirty`) because it was based on the pre-merge history and was 24 commits behind current `master`. Its useful documentation was incorporated into this memory update branch; do not merge the stale PR as-is.
+
+### PR #65 — comment and catalog information reports
+
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/65
+- Branch: `feature/comment-reports-2026-12-17`.
+- Head at audit: `be3ffc38ac5a3f598d8903b852404ac463d7c3fd`.
+- Draft PR; 119 commits on the branch, 30 changed files, 4,699 additions and 157 deletions. GitHub reported the PR as non-mergeable (`dirty`) and 24 commits behind current `master`.
+- The feature includes comment reports, catalog-information reports, moderation/review history, reporter-scoped private reads, administrator review flows, reconsideration, cursor-based comment pagination, PostgreSQL constraints and indexes, and application/API tests.
+- Exact-head CI evidence was not found for `be3ffc38ac5a3f598d8903b852404ac463d7c3fd`. Workflow run #619 failed on the older commit `7dad80652bf415d9e01f32688c52a0b4ee07f0d9`; that run is not evidence about the current PR head. Earlier workflow #613 passed on `5d22ae2b65978ee3feea6c8bbf21a908026e16b8`, also not the current head.
+- The earlier #619 test compilation errors involved treating `CommentPageResult` as a collection rather than using `.Items`; the inspected current test source uses `.Items`, but this does not replace exact-head CI.
+- No formal review submissions or inline review threads were present at audit time.
+- Remaining validation/review areas include rate limiting/abuse controls, notification expectations, MudBlazor user/admin workflows, end-to-end coverage, migration integrity, relational constraints, audit behavior, and privacy boundaries. Do not merge until the branch is reconciled with current `master`, exact-head CI passes, and code review is complete.
+
+### 2026-12-18 repository reconciliation decisions
+
+- Current canonical branch is `master`; the old `main` branch is historical and was 738 commits behind `master` with no unique commits at the audit. Do not delete it without a separate reference/dependency check and explicit approval.
+- The repository README is current and reflects the .NET 11, Blazor WebAssembly, MudBlazor, PostgreSQL, Clean Architecture and Aspire direction. `STATUS.md` is intentionally historical; do not rewrite it merely because it is not the live status source.
+- The repository memory itself had stale PR #62 status and a 2026-12-16 header; this update corrects those facts and records the PR #63/#65 state.
+- The 24 commits on `master` since the shared base `d0ca9a8` include Codespaces/workspace documentation and configuration, shared MudBlazor styling, dashboard-template references, and related documentation. The initial file-level comparison did not show overlap between these commits and PR #65 implementation files; the shared `PROJECT_MEMORY.md` requires deliberate reconciliation.
+- A dedicated branch `docs/project-memory-sync-2026-12-18` is used for this update. This is documentation-only; it does not rebase or rewrite PR #63 or PR #65, merge either PR, or modify `master`.
+- The GitHub connector available during this audit supports repository/file operations but did not expose a direct branch-rebase operation. Do not simulate a rebase by force-moving refs or manually recreating commit history. Reconcile branches through a normal Git rebase/merge workflow with full diff and exact-head validation.
+- No branches were deleted. No PR was merged. No changes were made to Auth-Gateway, AI-Gateway, Sentinel, or MusicHub.

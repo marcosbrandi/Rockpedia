@@ -102,19 +102,49 @@ public sealed class CommunityReportStore(CatalogDbContext dbContext) : ICommunit
         dbContext.CatalogInformationReports.FirstOrDefaultAsync(
             x => x.Id == reportId && x.ReporterUserId == reporterUserId, cancellationToken);
 
-    public async Task<IReadOnlyList<CommentReport>> ListCommentReportsForReporterAsync(
-        Guid reporterUserId, CancellationToken cancellationToken) =>
-        await dbContext.CommentReports.AsNoTracking()
-            .Where(x => x.ReporterUserId == reporterUserId)
-            .OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
-            .ToListAsync(cancellationToken);
+    public async Task<CommunityReportPageRows<CommentReport>> ListCommentReportsForReporterPageAsync(
+        Guid reporterUserId, DateTimeOffset? cursorCreatedAt, Guid? cursorId,
+        int pageSize, CancellationToken cancellationToken)
+    {
+        var query = dbContext.CommentReports.AsNoTracking()
+            .Where(x => x.ReporterUserId == reporterUserId);
+        if (cursorCreatedAt.HasValue && cursorId.HasValue)
+        {
+            var timestamp = cursorCreatedAt.Value;
+            var id = cursorId.Value;
+            query = query.Where(x => x.CreatedAt < timestamp ||
+                (x.CreatedAt == timestamp && x.Id.CompareTo(id) < 0));
+        }
 
-    public async Task<IReadOnlyList<CatalogInformationReport>> ListCatalogReportsForReporterAsync(
-        Guid reporterUserId, CancellationToken cancellationToken) =>
-        await dbContext.CatalogInformationReports.AsNoTracking()
-            .Where(x => x.ReporterUserId == reporterUserId)
-            .OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
+        var rows = await query.OrderByDescending(x => x.CreatedAt)
+            .ThenByDescending(x => x.Id).Take(pageSize + 1)
             .ToListAsync(cancellationToken);
+        var hasMore = rows.Count > pageSize;
+        if (hasMore) rows.RemoveAt(rows.Count - 1);
+        return new CommunityReportPageRows<CommentReport>(rows, hasMore);
+    }
+
+    public async Task<CommunityReportPageRows<CatalogInformationReport>> ListCatalogReportsForReporterPageAsync(
+        Guid reporterUserId, DateTimeOffset? cursorCreatedAt, Guid? cursorId,
+        int pageSize, CancellationToken cancellationToken)
+    {
+        var query = dbContext.CatalogInformationReports.AsNoTracking()
+            .Where(x => x.ReporterUserId == reporterUserId);
+        if (cursorCreatedAt.HasValue && cursorId.HasValue)
+        {
+            var timestamp = cursorCreatedAt.Value;
+            var id = cursorId.Value;
+            query = query.Where(x => x.CreatedAt < timestamp ||
+                (x.CreatedAt == timestamp && x.Id.CompareTo(id) < 0));
+        }
+
+        var rows = await query.OrderByDescending(x => x.CreatedAt)
+            .ThenByDescending(x => x.Id).Take(pageSize + 1)
+            .ToListAsync(cancellationToken);
+        var hasMore = rows.Count > pageSize;
+        if (hasMore) rows.RemoveAt(rows.Count - 1);
+        return new CommunityReportPageRows<CatalogInformationReport>(rows, hasMore);
+    }
 
     public Task<CommentReport?> FindCommentReportForReviewAsync(
         Guid reportId, CancellationToken cancellationToken) =>

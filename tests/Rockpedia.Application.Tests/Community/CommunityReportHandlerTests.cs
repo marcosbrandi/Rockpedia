@@ -160,6 +160,40 @@ public sealed class CommunityReportHandlerTests
     }
 
     [Fact]
+    public void CatalogReportFieldAllowlist_ReferencesRealEditablePropertiesOnly()
+    {
+        var targetTypes = new Dictionary<CatalogReportTargetType, Type>
+        {
+            [CatalogReportTargetType.Artist] = typeof(Artist),
+            [CatalogReportTargetType.Person] = typeof(Person),
+            [CatalogReportTargetType.Title] = typeof(Title),
+            [CatalogReportTargetType.Song] = typeof(Song),
+            [CatalogReportTargetType.LineUp] = typeof(LineUp),
+            [CatalogReportTargetType.LineUpMember] = typeof(LineUpMember),
+            [CatalogReportTargetType.TitleCredit] = typeof(TitleCredit),
+            [CatalogReportTargetType.SongCredit] = typeof(SongCredit),
+            [CatalogReportTargetType.Release] = typeof(Release),
+            [CatalogReportTargetType.ReleaseMedium] = typeof(ReleaseMedium),
+            [CatalogReportTargetType.Track] = typeof(Track),
+            [CatalogReportTargetType.Recording] = typeof(Recording),
+            [CatalogReportTargetType.RecordingVersion] = typeof(RecordingVersion),
+        };
+
+        var allowed = CatalogReportFieldKeys.EnumerateAllowed().ToArray();
+        Assert.Equal(13, targetTypes.Count);
+        Assert.NotEmpty(allowed);
+        foreach (var (targetType, fieldKey) in allowed)
+        {
+            Assert.True(targetTypes.TryGetValue(targetType, out var entityType));
+            Assert.NotNull(entityType!.GetProperty(fieldKey));
+            Assert.DoesNotContain(fieldKey, new[]
+            {
+                "Id", "CreatedAt", "UpdatedAt", "IsDeleted", "Status", "MergedIntoId",
+            });
+        }
+    }
+
+    [Fact]
     public async Task MyReports_UsesIndependentTwentyItemPagesAndRejectsCrossUserOrTypeCursors()
     {
         for (var index = 0; index < 25; index++)

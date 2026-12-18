@@ -194,7 +194,7 @@ public sealed class CommunityReportHandlerTests
 
         var wrongKind = await _queries.HandleAsync(
             new ListMyCommunityReportsQuery(
-                _actor, CatalogCursor: first.Value.NextCatalogCursor),
+                _actor, CatalogCursor: first.Value.NextCommentCursor),
             CancellationToken.None);
         Assert.Equal(UseCaseStatus.ValidationFailed, wrongKind.Status);
 

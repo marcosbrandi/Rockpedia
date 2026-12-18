@@ -100,17 +100,17 @@ else
                         <MudSelect T="string"
                                    @bind-Value="_reportReason" Label="Reason"
                                    Variant="Variant.Outlined" Margin="Margin.Dense">
-                            <MudSelectItem Value="SpamOrAdvertising">Spam or advertising</MudSelectItem>
-                            <MudSelectItem Value="HarassmentOrAbuse">Harassment or abuse</MudSelectItem>
-                            <MudSelectItem Value="HateOrDiscrimination">Hate or discrimination</MudSelectItem>
-                            <MudSelectItem Value="PersonalOrSensitiveInformation">Personal or sensitive information</MudSelectItem>
-                            <MudSelectItem Value="OffTopicOrDisruptive">Off-topic or disruptive</MudSelectItem>
-                            <MudSelectItem Value="CopyrightOrAttribution">Copyright or attribution</MudSelectItem>
-                            <MudSelectItem Value="Other">Other</MudSelectItem>
+                            <MudSelectItem Value="@("SpamOrAdvertising")">Spam or advertising</MudSelectItem>
+                            <MudSelectItem Value="@("HarassmentOrAbuse")">Harassment or abuse</MudSelectItem>
+                            <MudSelectItem Value="@("HateOrDiscrimination")">Hate or discrimination</MudSelectItem>
+                            <MudSelectItem Value="@("PersonalOrSensitiveInformation")">Personal or sensitive information</MudSelectItem>
+                            <MudSelectItem Value="@("OffTopicOrDisruptive")">Off-topic or disruptive</MudSelectItem>
+                            <MudSelectItem Value="@("CopyrightOrAttribution")">Copyright or attribution</MudSelectItem>
+                            <MudSelectItem Value="@("Other")">Other</MudSelectItem>
                         </MudSelect>
                         <MudTextField T="string" @bind-Value="_reportExplanation"
                                       Label="Additional details (optional)" Lines="3"
-                                      MaxLength="2000" Counter="true"
+                                      MaxLength="2000" Counter="2000"
                                       Variant="Variant.Outlined" Class="mt-2" />
                         <MudStack Row="true" Spacing="2" Class="mt-2">
                             <MudButton Size="Size.Small" Variant="Variant.Filled"

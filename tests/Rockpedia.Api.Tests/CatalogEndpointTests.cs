@@ -522,6 +522,69 @@ public sealed class CatalogEndpointTests
         var commentId = comment.GetProperty("id").GetGuid();
         Assert.True(comment.GetProperty("isMine").GetBoolean());
 
+        var reportResponse = await client.PostAsJsonAsync(
+            $"/api/community/comments/{commentId}/reports",
+            new { reason = "HarassmentOrAbuse", explanation = "Lifecycle integration report." });
+        Assert.Equal(HttpStatusCode.Created, reportResponse.StatusCode);
+        var report = await reportResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var reportId = report.GetProperty("id").GetGuid();
+
+        var startReview = await client.PostAsJsonAsync(
+            $"/api/community/reports/admin/comments/{reportId}/review",
+            new
+            {
+                outcome = "UnderReview",
+                duplicateOfReportId = (Guid?)null,
+                moderationAction = (string?)null,
+                moderationReason = (string?)null,
+                moderationDetails = (string?)null,
+                resolutionSummary = (string?)null,
+                internalNote = "Internal review started.",
+            });
+        Assert.Equal(HttpStatusCode.OK, startReview.StatusCode);
+
+        var resolveReport = await client.PostAsJsonAsync(
+            $"/api/community/reports/admin/comments/{reportId}/review",
+            new
+            {
+                outcome = "NoAction",
+                duplicateOfReportId = (Guid?)null,
+                moderationAction = (string?)null,
+                moderationReason = (string?)null,
+                moderationDetails = (string?)null,
+                resolutionSummary = "No policy violation was found.",
+                internalNote = "Reviewed the context.",
+            });
+        Assert.Equal(HttpStatusCode.OK, resolveReport.StatusCode);
+
+        var firstHistoryResponse = await client.GetAsync(
+            $"/api/community/reports/admin/comments/{reportId}/history?limit=1");
+        Assert.Equal(HttpStatusCode.OK, firstHistoryResponse.StatusCode);
+        var firstHistory = await firstHistoryResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Single(firstHistory.GetProperty("items").EnumerateArray());
+        Assert.True(firstHistory.GetProperty("hasMore").GetBoolean());
+        var historyCursor = firstHistory.GetProperty("nextCursor").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(historyCursor));
+
+        var secondHistoryResponse = await client.GetAsync(
+            $"/api/community/reports/admin/comments/{reportId}/history?limit=1&cursor={Uri.EscapeDataString(historyCursor!)}");
+        Assert.Equal(HttpStatusCode.OK, secondHistoryResponse.StatusCode);
+        var secondHistory = await secondHistoryResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Single(secondHistory.GetProperty("items").EnumerateArray());
+        Assert.False(secondHistory.GetProperty("hasMore").GetBoolean());
+
+        var reconsiderationResponse = await client.PostAsJsonAsync(
+            $"/api/community/reports/comments/{reportId}/reconsideration",
+            new { newEvidence = "Additional context for reconsideration." });
+        Assert.Equal(HttpStatusCode.OK, reconsiderationResponse.StatusCode);
+
+        var thirdHistoryResponse = await client.GetAsync(
+            $"/api/community/reports/admin/comments/{reportId}/history?limit=1&cursor={Uri.EscapeDataString(secondHistory.GetProperty("nextCursor").GetString() ?? historyCursor!)}");
+        Assert.Equal(HttpStatusCode.OK, thirdHistoryResponse.StatusCode);
+        var thirdHistory = await thirdHistoryResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Single(thirdHistory.GetProperty("items").EnumerateArray());
+        Assert.False(thirdHistory.GetProperty("hasMore").GetBoolean());
+
         var hideResponse = await client.PostAsJsonAsync(
             $"/api/community/comments/{commentId}/hide",
             new { reason = "Other", reasonDetails = "Development moderation test." });

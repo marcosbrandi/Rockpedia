@@ -566,20 +566,22 @@ public sealed class CatalogEndpointTests
         var historyCursor = firstHistory.GetProperty("nextCursor").GetString();
         Assert.False(string.IsNullOrWhiteSpace(historyCursor));
 
-        var secondHistoryResponse = await client.GetAsync(
-            $"/api/community/reports/admin/comments/{reportId}/history?limit=1&cursor={Uri.EscapeDataString(historyCursor!)}");
-        Assert.Equal(HttpStatusCode.OK, secondHistoryResponse.StatusCode);
-        var secondHistory = await secondHistoryResponse.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Single(secondHistory.GetProperty("items").EnumerateArray());
-        Assert.False(secondHistory.GetProperty("hasMore").GetBoolean());
-
         var reconsiderationResponse = await client.PostAsJsonAsync(
             $"/api/community/reports/comments/{reportId}/reconsideration",
             new { newEvidence = "Additional context for reconsideration." });
         Assert.Equal(HttpStatusCode.OK, reconsiderationResponse.StatusCode);
 
+        var secondHistoryResponse = await client.GetAsync(
+            $"/api/community/reports/admin/comments/{reportId}/history?limit=1&cursor={Uri.EscapeDataString(historyCursor!)}");
+        Assert.Equal(HttpStatusCode.OK, secondHistoryResponse.StatusCode);
+        var secondHistory = await secondHistoryResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Single(secondHistory.GetProperty("items").EnumerateArray());
+        Assert.True(secondHistory.GetProperty("hasMore").GetBoolean());
+        var secondCursor = secondHistory.GetProperty("nextCursor").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(secondCursor));
+
         var thirdHistoryResponse = await client.GetAsync(
-            $"/api/community/reports/admin/comments/{reportId}/history?limit=1&cursor={Uri.EscapeDataString(secondHistory.GetProperty("nextCursor").GetString() ?? historyCursor!)}");
+            $"/api/community/reports/admin/comments/{reportId}/history?limit=1&cursor={Uri.EscapeDataString(secondCursor!)}");
         Assert.Equal(HttpStatusCode.OK, thirdHistoryResponse.StatusCode);
         var thirdHistory = await thirdHistoryResponse.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Single(thirdHistory.GetProperty("items").EnumerateArray());

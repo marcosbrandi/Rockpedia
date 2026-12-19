@@ -1,0 +1,102 @@
+@inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
+@inject ISnackbar Snackbar
+
+@if (Permissions.CanInteract)
+{
+    <MudButton Variant="Variant.Text" Color="Color.Warning" StartIcon="@Icons.Material.Filled.Flag"
+               OnClick="@(() => _open = !_open)">
+        Report incorrect information
+    </MudButton>
+    @if (_open)
+    {
+        <MudPaper Outlined="true" Class="pa-3 my-2">
+            <MudText Typo="Typo.subtitle2">Report @TargetType information</MudText>
+            <MudSelect T="string" Label="Reason" @bind-Value="_reason" Variant="Variant.Outlined" Dense="true">
+                <MudSelectItem T="string" Value="@("IncorrectInformation")">Incorrect information</MudSelectItem>
+                <MudSelectItem T="string" Value="@("MissingInformation")">Missing information</MudSelectItem>
+                <MudSelectItem T="string" Value="@("DuplicateRecord")">Duplicate record</MudSelectItem>
+                <MudSelectItem T="string" Value="@("IncorrectRelationship")">Incorrect relationship</MudSelectItem>
+                <MudSelectItem T="string" Value="@("OutdatedInformation")">Outdated information</MudSelectItem>
+                <MudSelectItem T="string" Value="@("Other")">Other</MudSelectItem>
+            </MudSelect>
+            @if (FieldKeys.Length > 0)
+            {
+                <MudSelect T="string" Label="Field (optional)" @bind-Value="_fieldKey"
+                           Variant="Variant.Outlined" Dense="true" Clearable="true" Class="mt-2">
+                    @foreach (var field in FieldKeys)
+                    {
+                        <MudSelectItem T="string" Value="@field">@field</MudSelectItem>
+                    }
+                </MudSelect>
+            }
+            <MudTextField T="string" Label="What is incorrect or missing?" @bind-Value="_explanation"
+                          Lines="3" MaxLength="2000" Counter="2000" Required="true"
+                          FullWidth="true" Variant="Variant.Outlined" Class="mt-2" />
+            <MudTextField T="string" Label="Suggested correction (optional)" @bind-Value="_suggestedCorrection"
+                          Lines="2" MaxLength="2000" Counter="2000"
+                          FullWidth="true" Variant="Variant.Outlined" Class="mt-2" />
+            <MudTextField T="string" Label="Additional details (optional)" @bind-Value="_details"
+                          Lines="2" MaxLength="1000" Counter="1000"
+                          FullWidth="true" Variant="Variant.Outlined" Class="mt-2" />
+            <MudStack Row="true" Class="mt-2">
+                <MudButton Color="Color.Warning" Variant="Variant.Filled"
+                           Disabled="_submitting || string.IsNullOrWhiteSpace(_explanation)"
+                           OnClick="SubmitAsync">Submit report</MudButton>
+                <MudButton Variant="Variant.Text" Disabled="_submitting" OnClick="Cancel">Cancel</MudButton>
+            </MudStack>
+        </MudPaper>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public string TargetType { get; set; } = "";
+    [Parameter, EditorRequired] public Guid TargetId { get; set; }
+    [Parameter] public string[] FieldKeys { get; set; } = [];
+
+    private bool _open;
+    private bool _submitting;
+    private string _reason = "IncorrectInformation";
+    private string? _fieldKey;
+    private string _explanation = "";
+    private string? _suggestedCorrection;
+    private string? _details;
+
+    private void Cancel()
+    {
+        _open = false;
+        _fieldKey = null;
+        _explanation = "";
+        _suggestedCorrection = null;
+        _details = null;
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (_submitting || string.IsNullOrWhiteSpace(_explanation)) return;
+        _submitting = true;
+        try
+        {
+            await Api.PostAsync<System.Text.Json.JsonElement>("/api/community/catalog-reports", new
+            {
+                targetType = TargetType,
+                targetId = TargetId,
+                reason = _reason,
+                fieldKey = _fieldKey,
+                explanation = _explanation,
+                suggestedCorrection = _suggestedCorrection,
+                details = _details
+            });
+            Cancel();
+            Snackbar.Add("Catalog information report submitted.", Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _submitting = false;
+        }
+    }
+}

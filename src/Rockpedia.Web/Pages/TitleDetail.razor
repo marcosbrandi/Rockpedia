@@ -74,6 +74,8 @@ else
     <TitlesEditor />
 </AdminModeSection>
 
+<CatalogReportForm TargetType="Title" TargetId="@Id" FieldKeys="@(new[] { "ArtistId", "TitleTypeId", "LineUpId", "Name", "OriginalReleaseDate", "Description" })" />
+
 @code {
     [Parameter] public Guid Id { get; set; }
     private TitleDto? _title;

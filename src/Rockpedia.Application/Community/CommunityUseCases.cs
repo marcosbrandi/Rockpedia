@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Globalization;
+using System.Text;
 using Rockpedia.Application.Artists;
 using Rockpedia.Application.Common;
 using Rockpedia.Application.Songs;
@@ -70,6 +72,10 @@ public sealed record CommentResult(
 /// <summary>Comment plus its author's display name, as read by the store.</summary>
 public sealed record CommentRow(Comment Comment, string AuthorDisplayName);
 
+public sealed record CommentPageRows(IReadOnlyList<CommentRow> Items, bool HasMore);
+public sealed record CommentPageResult(
+    IReadOnlyList<CommentResult> Items, string? NextCursor, bool HasMore);
+
 /// <summary>Collection item plus Title/Artist display data.</summary>
 public sealed record CollectionRow(
     CollectionItem Item, string TitleName, Guid ArtistId, string ArtistName);
@@ -87,14 +93,13 @@ public sealed record AddCommentCommand(
     ActorContext Actor, string TargetType, Guid TargetId, string Body);
 public sealed record EditCommentCommand(ActorContext Actor, Guid CommentId, string Body);
 public sealed record DeleteCommentCommand(ActorContext Actor, Guid CommentId);
-public sealed record HideCommentCommand(ActorContext Actor, Guid CommentId);
-public sealed record UnhideCommentCommand(ActorContext Actor, Guid CommentId);
 
 public sealed record GetTitleRatingSummaryQuery(ActorContext? Actor, Guid TitleId);
 public sealed record GetSongRatingSummaryQuery(ActorContext? Actor, Guid SongId);
 public sealed record GetRankingQuery(int MinVotes = 1, int Limit = 50);
 public sealed record ListCommentsQuery(
-    ActorContext? Actor, string TargetType, Guid TargetId, bool IncludeHidden = false);
+    ActorContext? Actor, string TargetType, Guid TargetId, bool IncludeHidden = false,
+    string? Cursor = null, bool OldestFirst = false);
 public sealed record GetMyCollectionQuery(ActorContext Actor);
 public sealed record GetMyCollectionItemQuery(ActorContext Actor, Guid TitleId);
 
@@ -131,8 +136,9 @@ public interface ICommunityStore
     Task<Comment?> FindCommentByIdAsync(
         Guid commentId, bool includeDeleted, CancellationToken cancellationToken);
     void AddComment(Comment comment);
-    Task<IReadOnlyList<CommentRow>> ListCommentsAsync(
-        CommentTargetType targetType, Guid targetId, bool includeHidden,
+    Task<CommentPageRows> ListCommentsPageAsync(
+        CommentTargetType targetType, Guid targetId, Guid? callerUserId, bool includeHidden,
+        DateTimeOffset? cursorCreatedAt, Guid? cursorId, bool oldestFirst, int pageSize,
         CancellationToken cancellationToken);
 }
 
@@ -567,91 +573,35 @@ public sealed class CommunityCommandHandlers(
             cancellationToken);
     }
 
-    /// <summary>Author deletes their own comment; an Admin deletes any
-    /// comment as moderation.</summary>
+    /// <summary>Only the author may delete their own comment. Administrator
+    /// moderation is a separate reasoned action with immutable history.</summary>
     public async Task<UseCaseResult<CommentResult>> HandleAsync(
         DeleteCommentCommand command, CancellationToken cancellationToken)
     {
         var comment = await communityStore.FindCommentByIdAsync(
             command.CommentId, includeDeleted: false, cancellationToken);
         if (comment is null)
-        {
             return UseCaseResult<CommentResult>.NotFound("Comment not found.");
-        }
 
-        var isAuthor = command.Actor.LocalUserId == comment.AuthorUserId;
-        if (!isAuthor && !command.Actor.IsAdmin)
+        if (command.Actor.LocalUserId != comment.AuthorUserId)
         {
             await RecordFailureAsync(
-                command.Actor, nameof(Comment), comment.Id, "soft_delete",
-                "Forbidden: author or Admin required.", cancellationToken);
+                command.Actor, nameof(Comment), comment.Id, "author_delete",
+                "Forbidden: only the author can delete a comment.", cancellationToken);
             return UseCaseResult<CommentResult>.Forbidden(
-                "Only the author or an Admin can delete a comment.");
+                "Only the author can delete a comment.");
         }
 
         var beforeJson = CommunitySnapshot.Serialize(comment);
-        comment.SoftDelete(timeProvider.GetUtcNow());
+        var now = timeProvider.GetUtcNow();
+        comment.SoftDelete(now);
         var author = await communityStore.FindUserByIdAsync(
             comment.AuthorUserId, cancellationToken);
         return await CatalogUseCaseSupport.CommitAsync(
-            unitOfWork, command.Actor, timeProvider.GetUtcNow(), nameof(Comment),
-            comment.Id, isAuthor ? "soft_delete" : "moderate_delete", beforeJson,
-            CommunitySnapshot.Serialize(comment),
+            unitOfWork, command.Actor, now, nameof(Comment), comment.Id,
+            "author_delete", beforeJson, CommunitySnapshot.Serialize(comment),
             () => ToResult(comment, author?.DisplayName ?? string.Empty,
                 command.Actor.LocalUserId),
-            cancellationToken);
-    }
-
-    public Task<UseCaseResult<CommentResult>> HandleAsync(
-        HideCommentCommand command, CancellationToken cancellationToken) =>
-        ModerateAsync(command.Actor, command.CommentId, "moderate_hide",
-            (comment, now) => comment.Hide(now), cancellationToken);
-
-    public Task<UseCaseResult<CommentResult>> HandleAsync(
-        UnhideCommentCommand command, CancellationToken cancellationToken) =>
-        ModerateAsync(command.Actor, command.CommentId, "moderate_unhide",
-            (comment, now) => comment.Unhide(now), cancellationToken);
-
-    private async Task<UseCaseResult<CommentResult>> ModerateAsync(
-        ActorContext actor, Guid commentId, string operation,
-        Action<Comment, DateTimeOffset> mutate, CancellationToken cancellationToken)
-    {
-        if (!actor.IsAdmin)
-        {
-            await RecordFailureAsync(
-                actor, nameof(Comment), commentId, operation,
-                "Forbidden: Admin required.", cancellationToken);
-            return UseCaseResult<CommentResult>.Forbidden(
-                "Only an Admin can moderate comments.");
-        }
-
-        var comment = await communityStore.FindCommentByIdAsync(
-            commentId, includeDeleted: false, cancellationToken);
-        if (comment is null)
-        {
-            return UseCaseResult<CommentResult>.NotFound("Comment not found.");
-        }
-
-        var beforeJson = CommunitySnapshot.Serialize(comment);
-        try
-        {
-            mutate(comment, timeProvider.GetUtcNow());
-        }
-        catch (DomainException exception)
-        {
-            await RecordFailureAsync(
-                actor, nameof(Comment), comment.Id, operation,
-                exception.Message, cancellationToken);
-            return UseCaseResult<CommentResult>.ValidationFailed(exception.Message);
-        }
-
-        var author = await communityStore.FindUserByIdAsync(
-            comment.AuthorUserId, cancellationToken);
-        return await CatalogUseCaseSupport.CommitAsync(
-            unitOfWork, actor, timeProvider.GetUtcNow(), nameof(Comment),
-            comment.Id, operation, beforeJson, CommunitySnapshot.Serialize(comment),
-            () => ToResult(comment, author?.DisplayName ?? string.Empty,
-                actor.LocalUserId),
             cancellationToken);
     }
 
@@ -734,7 +684,8 @@ public sealed class CommunityQueryHandlers(
     ICommunityStore communityStore,
     ITitleStore titleStore,
     ITitleTypeStore titleTypeStore,
-    ISongStore songStore)
+    ISongStore songStore,
+    ICursorProtector cursorProtector)
 {
     public async Task<UseCaseResult<TitleRatingSummaryResult>> HandleAsync(
         GetTitleRatingSummaryQuery query, CancellationToken cancellationToken)
@@ -798,10 +749,11 @@ public sealed class CommunityQueryHandlers(
         return UseCaseResult<IReadOnlyList<RankingEntryResult>>.Success(ranking);
     }
 
-    /// <summary>Public list shows visible comments only; hidden comments
-    /// are included only for an Admin caller asking for them. The author
-    /// also sees their own hidden comments, marked as hidden.</summary>
-    public async Task<UseCaseResult<IReadOnlyList<CommentResult>>> HandleAsync(
+    /// <summary>Returns a keyset-paginated comment page. Public callers see
+    /// visible comments; authors also see their own moderated comments; Admins
+    /// may explicitly request the full moderation view. Newest-first is the
+    /// default and oldest-first is optional.</summary>
+    public async Task<UseCaseResult<CommentPageResult>> HandleAsync(
         ListCommentsQuery query, CancellationToken cancellationToken)
     {
         CommentTargetType targetType;
@@ -812,22 +764,105 @@ public sealed class CommunityQueryHandlers(
         }
         catch (DomainException exception)
         {
-            return UseCaseResult<IReadOnlyList<CommentResult>>.ValidationFailed(
-                exception.Message);
+            return UseCaseResult<CommentPageResult>.ValidationFailed(exception.Message);
         }
 
+        const int pageSize = 20;
         var includeHidden = query.IncludeHidden && query.Actor?.IsAdmin == true;
-        var rows = await communityStore.ListCommentsAsync(
-            targetType, query.TargetId, includeHidden: true, cancellationToken);
         var callerUserId = query.Actor?.LocalUserId;
-        var visible = rows
-            .Where(row => includeHidden ||
-                          row.Comment.ModerationState == CommentModerationState.Visible ||
-                          row.Comment.AuthorUserId == callerUserId)
+        DateTimeOffset? cursorCreatedAt = null;
+        Guid? cursorId = null;
+        if (!string.IsNullOrWhiteSpace(query.Cursor))
+        {
+            if (!TryDecodeCommentCursor(
+                    cursorProtector, query.Cursor, out var decodedCreatedAt, out var decodedId,
+                    out var cursorTargetType, out var cursorTargetId,
+                    out var cursorCallerUserId, out var cursorIncludesHidden,
+                    out var cursorOldestFirst) ||
+                cursorTargetType != targetType ||
+                cursorTargetId != query.TargetId ||
+                cursorCallerUserId != callerUserId ||
+                cursorIncludesHidden != includeHidden ||
+                cursorOldestFirst != query.OldestFirst)
+                return UseCaseResult<CommentPageResult>.ValidationFailed(
+                    "The comment cursor is invalid for this target, visibility, user or ordering.");
+            cursorCreatedAt = decodedCreatedAt;
+            cursorId = decodedId;
+        }
+        var page = await communityStore.ListCommentsPageAsync(
+            targetType, query.TargetId, callerUserId, includeHidden,
+            cursorCreatedAt, cursorId, query.OldestFirst, pageSize, cancellationToken);
+        var items = page.Items
             .Select(row => CommunityCommandHandlers.ToResult(
                 row.Comment, row.AuthorDisplayName, callerUserId))
             .ToList();
-        return UseCaseResult<IReadOnlyList<CommentResult>>.Success(visible);
+        var nextCursor = page.HasMore && page.Items.Count > 0
+            ? EncodeCommentCursor(
+                cursorProtector, page.Items[^1].Comment.CreatedAt, page.Items[^1].Comment.Id,
+                targetType, query.TargetId, callerUserId, includeHidden, query.OldestFirst)
+            : null;
+        return UseCaseResult<CommentPageResult>.Success(
+            new CommentPageResult(items, nextCursor, page.HasMore));
+    }
+
+    private static string EncodeCommentCursor(
+        ICursorProtector protector, DateTimeOffset createdAt, Guid id, CommentTargetType targetType,
+        Guid targetId, Guid? callerUserId, bool includeHidden, bool oldestFirst)
+    {
+        var payload = string.Join('|',
+            "v2", targetType.ToString(), targetId.ToString("D"),
+            callerUserId?.ToString("D") ?? "-",
+            includeHidden ? "h" : "p", oldestFirst ? "o" : "n",
+            createdAt.UtcTicks.ToString(CultureInfo.InvariantCulture), id.ToString("D"));
+        return protector.Protect("community-comment-list-v2", payload);
+    }
+
+    private static bool TryDecodeCommentCursor(
+        ICursorProtector protector, string cursor, out DateTimeOffset createdAt, out Guid id,
+        out CommentTargetType targetType, out Guid targetId,
+        out Guid? callerUserId, out bool includeHidden, out bool oldestFirst)
+    {
+        createdAt = default;
+        id = default;
+        targetType = default;
+        targetId = default;
+        callerUserId = null;
+        includeHidden = false;
+        oldestFirst = false;
+        try
+        {
+            if (!protector.TryUnprotect("community-comment-list-v2", cursor, out var payload))
+                return false;
+            var parts = payload.Split('|');
+            if (parts.Length != 8 || parts[0] != "v2" ||
+                !Enum.TryParse(parts[1], ignoreCase: false, out targetType) ||
+                !Enum.IsDefined(targetType) ||
+                !Guid.TryParse(parts[2], out targetId) ||
+                (parts[3] != "-" && !Guid.TryParse(parts[3], out _)) ||
+                parts[4] is not ("h" or "p") ||
+                parts[5] is not ("o" or "n") ||
+                !long.TryParse(parts[6], NumberStyles.None,
+                    CultureInfo.InvariantCulture, out var ticks) ||
+                !Guid.TryParse(parts[7], out id) ||
+                ticks < DateTimeOffset.MinValue.UtcTicks ||
+                ticks > DateTimeOffset.MaxValue.UtcTicks)
+                return false;
+
+            if (parts[3] != "-")
+                callerUserId = Guid.Parse(parts[3]);
+            includeHidden = parts[4] == "h";
+            oldestFirst = parts[5] == "o";
+            createdAt = new DateTimeOffset(ticks, TimeSpan.Zero);
+            return true;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
     }
 
     public async Task<UseCaseResult<IReadOnlyList<CollectionItemResult>>> HandleAsync(

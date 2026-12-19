@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -21,6 +22,17 @@ namespace Rockpedia.Api.Tests;
 /// </summary>
 public sealed class CatalogEndpointTests
 {
+    private static string TamperCursor(string cursor) => cursor + "x";
+
+    private static string CursorAtEnd(
+        IDataProtectionProvider provider, string purpose, string cursor, int timestampPart)
+    {
+        var protector = provider.CreateProtector(purpose);
+        var parts = protector.Unprotect(cursor).Split('|');
+        parts[timestampPart] = DateTimeOffset.MaxValue.UtcTicks.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return protector.Protect(string.Join('|', parts));
+    }
+
     private sealed class CatalogApiFactory(string environment) : WebApplicationFactory<Program>
     {
         private readonly string _databaseName = Guid.CreateVersion7().ToString();
@@ -32,6 +44,9 @@ public sealed class CatalogEndpointTests
             Environment.SetEnvironmentVariable(
                 "ConnectionStrings__rockpedia",
                 "Host=localhost;Database=rockpedia;Username=test;Password=test");
+            Environment.SetEnvironmentVariable(
+                "DataProtection__KeysPath",
+                Path.Combine(Path.GetTempPath(), _databaseName + "-keys"));
             Environment.SetEnvironmentVariable(
                 "Images__StoragePath",
                 Path.Combine(Path.GetTempPath(), _databaseName + "-images"));
@@ -461,11 +476,135 @@ public sealed class CatalogEndpointTests
     }
 
     [Fact]
+    public async Task CommunityReportAdminQueues_ExposeIndependentHttpCursorsBoundToFilters()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        async Task<Guid> CreateArtistAsync(string name)
+        {
+            var response = await client.PostAsJsonAsync("/api/catalog/artists", new { name });
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            var artist = await response.Content.ReadFromJsonAsync<JsonElement>();
+            return artist.GetProperty("id").GetGuid();
+        }
+
+        async Task<Guid> SubmitCatalogReportAsync(Guid artistId, string explanation)
+        {
+            var response = await client.PostAsJsonAsync("/api/community/catalog-reports", new
+            {
+                targetType = "Artist", targetId = artistId, reason = "IncorrectInformation",
+                fieldKey = "originCountryCode", explanation, suggestedCorrection = "United Kingdom", details = (string?)null,
+            });
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            var report = await response.Content.ReadFromJsonAsync<JsonElement>();
+            return report.GetProperty("id").GetGuid();
+        }
+
+        var artistId = await CreateArtistAsync("Queue pagination artist A");
+        var secondArtistId = await CreateArtistAsync("Queue pagination artist B");
+        var publishFirstArtist = await client.PostAsync($"/api/catalog/artists/{artistId}/publish", content: null);
+        Assert.Equal(HttpStatusCode.OK, publishFirstArtist.StatusCode);
+        var publishSecondArtist = await client.PostAsync($"/api/catalog/artists/{secondArtistId}/publish", content: null);
+        Assert.Equal(HttpStatusCode.OK, publishSecondArtist.StatusCode);
+
+        var catalogReportIds = new[]
+        {
+            await SubmitCatalogReportAsync(artistId, "First catalog queue item."),
+            await SubmitCatalogReportAsync(secondArtistId, "Second catalog queue item."),
+        };
+
+        var titleTypes = await client.GetFromJsonAsync<JsonElement>("/api/catalog/title-types");
+        var albumTypeId = titleTypes.EnumerateArray().Single(x => x.GetProperty("code").GetString() == "album").GetProperty("id").GetGuid();
+        var titleResponse = await client.PostAsJsonAsync("/api/catalog/titles", new
+        {
+            artistId, titleTypeId = albumTypeId, name = "Queue pagination title",
+        });
+        Assert.Equal(HttpStatusCode.Created, titleResponse.StatusCode);
+        var titleId = (await titleResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        await client.PostAsync($"/api/catalog/titles/{titleId}/publish", content: null);
+
+        var commentReportIds = new List<Guid>();
+        for (var index = 0; index < 2; index++)
+        {
+            var commentResponse = await client.PostAsJsonAsync("/api/community/comments", new
+            {
+                targetType = "title", targetId = titleId, body = $"Queue comment {index}",
+            });
+            Assert.Equal(HttpStatusCode.Created, commentResponse.StatusCode);
+            var commentId = (await commentResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+            var reportResponse = await client.PostAsJsonAsync($"/api/community/comments/{commentId}/reports", new
+            {
+                reason = "Other", explanation = $"Comment queue item {index}.",
+            });
+            Assert.Equal(HttpStatusCode.Created, reportResponse.StatusCode);
+            commentReportIds.Add((await reportResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid());
+        }
+
+        var firstResponse = await client.GetAsync("/api/community/reports/admin?limit=1");
+        Assert.Equal(HttpStatusCode.OK, firstResponse.StatusCode);
+        var first = await firstResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Single(first.GetProperty("commentReports").EnumerateArray());
+        Assert.Single(first.GetProperty("catalogReports").EnumerateArray());
+        Assert.True(first.GetProperty("hasMoreCommentReports").GetBoolean());
+        Assert.True(first.GetProperty("hasMoreCatalogReports").GetBoolean());
+        var commentCursor = first.GetProperty("nextCommentCursor").GetString();
+        var catalogCursor = first.GetProperty("nextCatalogCursor").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(commentCursor));
+        Assert.False(string.IsNullOrWhiteSpace(catalogCursor));
+
+        var dataProtection = factory.Services.GetRequiredService<IDataProtectionProvider>();
+        var emptyCommentQueueCursor = CursorAtEnd(dataProtection, "community-admin-queue-v1", commentCursor!, 4);
+        var emptyCommentQueueResponse = await client.GetAsync(
+            $"/api/community/reports/admin?limit=1&commentCursor={Uri.EscapeDataString(emptyCommentQueueCursor)}");
+        Assert.Equal(HttpStatusCode.OK, emptyCommentQueueResponse.StatusCode);
+        var emptyCommentQueue = await emptyCommentQueueResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Empty(emptyCommentQueue.GetProperty("commentReports").EnumerateArray());
+        Assert.False(emptyCommentQueue.GetProperty("hasMoreCommentReports").GetBoolean());
+        Assert.Null(emptyCommentQueue.GetProperty("nextCommentCursor").GetString());
+
+        var emptyCatalogQueueCursor = CursorAtEnd(dataProtection, "community-admin-queue-v1", catalogCursor!, 4);
+        var emptyCatalogQueueResponse = await client.GetAsync(
+            $"/api/community/reports/admin?limit=1&catalogCursor={Uri.EscapeDataString(emptyCatalogQueueCursor)}");
+        Assert.Equal(HttpStatusCode.OK, emptyCatalogQueueResponse.StatusCode);
+        var emptyCatalogQueue = await emptyCatalogQueueResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Empty(emptyCatalogQueue.GetProperty("catalogReports").EnumerateArray());
+        Assert.False(emptyCatalogQueue.GetProperty("hasMoreCatalogReports").GetBoolean());
+        Assert.Null(emptyCatalogQueue.GetProperty("nextCatalogCursor").GetString());
+
+        var tamperedCommentQueueCursor = await client.GetAsync($"/api/community/reports/admin?limit=1&commentCursor={Uri.EscapeDataString(TamperCursor(commentCursor!))}");
+        Assert.Equal(HttpStatusCode.BadRequest, tamperedCommentQueueCursor.StatusCode);
+        var tamperedCatalogQueueCursor = await client.GetAsync($"/api/community/reports/admin?limit=1&catalogCursor={Uri.EscapeDataString(TamperCursor(catalogCursor!))}");
+        Assert.Equal(HttpStatusCode.BadRequest, tamperedCatalogQueueCursor.StatusCode);
+
+        var secondResponse = await client.GetAsync($"/api/community/reports/admin?limit=1&commentCursor={Uri.EscapeDataString(commentCursor!)}&catalogCursor={Uri.EscapeDataString(catalogCursor!)}");
+        Assert.Equal(HttpStatusCode.OK, secondResponse.StatusCode);
+        var second = await secondResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Single(second.GetProperty("commentReports").EnumerateArray());
+        Assert.Single(second.GetProperty("catalogReports").EnumerateArray());
+        Assert.False(second.GetProperty("hasMoreCommentReports").GetBoolean());
+        Assert.False(second.GetProperty("hasMoreCatalogReports").GetBoolean());
+        Assert.NotEqual(first.GetProperty("commentReports")[0].GetProperty("id").GetGuid(), second.GetProperty("commentReports")[0].GetProperty("id").GetGuid());
+        Assert.NotEqual(first.GetProperty("catalogReports")[0].GetProperty("id").GetGuid(), second.GetProperty("catalogReports")[0].GetProperty("id").GetGuid());
+
+        var wrongFilter = await client.GetAsync($"/api/community/reports/admin?limit=1&catalogStatus=UnderReview&catalogCursor={Uri.EscapeDataString(catalogCursor!)}");
+        Assert.Equal(HttpStatusCode.BadRequest, wrongFilter.StatusCode);
+        var wrongQueue = await client.GetAsync($"/api/community/reports/admin?limit=1&catalogCursor={Uri.EscapeDataString(commentCursor!)}");
+        Assert.Equal(HttpStatusCode.BadRequest, wrongQueue.StatusCode);
+        var malformedCursor = await client.GetAsync("/api/community/reports/admin?limit=1&commentCursor=not-a-valid-cursor");
+        Assert.Equal(HttpStatusCode.BadRequest, malformedCursor.StatusCode);
+        var malformedCatalogCursor = await client.GetAsync("/api/community/reports/admin?limit=1&catalogCursor=%%%");
+        Assert.Equal(HttpStatusCode.BadRequest, malformedCatalogCursor.StatusCode);
+    }
+
+    [Fact]
     public async Task Community_DevelopmentUserRatesCollectsAndComments()
     {
         await using var factory = new CatalogApiFactory("Development");
         await factory.EnsureCatalogCreatedAsync();
         var client = factory.CreateClient();
+        var dataProtection = factory.Services.GetRequiredService<IDataProtectionProvider>();
 
         var artistResponse = await client.PostAsJsonAsync(
             "/api/catalog/artists", new { name = "Black Sabbath" });
@@ -522,15 +661,250 @@ public sealed class CatalogEndpointTests
         var commentId = comment.GetProperty("id").GetGuid();
         Assert.True(comment.GetProperty("isMine").GetBoolean());
 
-        var hideResponse = await client.PostAsync(
-            $"/api/community/comments/{commentId}/hide", content: null);
+        var reportResponse = await client.PostAsJsonAsync(
+            $"/api/community/comments/{commentId}/reports",
+            new { reason = "HarassmentOrAbuse", explanation = "Lifecycle integration report." });
+        Assert.Equal(HttpStatusCode.Created, reportResponse.StatusCode);
+        var report = await reportResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var reportId = report.GetProperty("id").GetGuid();
+
+        var reporterReportsBeforeReview = await client.GetAsync("/api/community/reports/mine");
+        Assert.Equal(HttpStatusCode.OK, reporterReportsBeforeReview.StatusCode);
+        var reporterReportsBeforeReviewBody = await reporterReportsBeforeReview.Content.ReadFromJsonAsync<JsonElement>();
+        var ownCommentReports = reporterReportsBeforeReviewBody.GetProperty("commentReports");
+        Assert.Contains(ownCommentReports.EnumerateArray(), item => item.GetProperty("id").GetGuid() == reportId);
+        Assert.Empty(reporterReportsBeforeReviewBody.GetProperty("catalogReports").EnumerateArray());
+
+        // Exercise the public comment-list cursor through HTTP, including its
+        // target, ordering and visibility context binding.
+        for (var index = 0; index < 20; index++)
+        {
+            var additionalComment = await client.PostAsJsonAsync("/api/community/comments",
+                new { targetType = "title", targetId = titleId, body = $"Pagination comment {index}." });
+            Assert.Equal(HttpStatusCode.Created, additionalComment.StatusCode);
+        }
+
+        var firstCommentPageResponse = await client.GetAsync(
+            $"/api/community/comments?targetType=title&targetId={titleId}");
+        Assert.Equal(HttpStatusCode.OK, firstCommentPageResponse.StatusCode);
+        var firstCommentPage = await firstCommentPageResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(20, firstCommentPage.GetProperty("items").GetArrayLength());
+        Assert.True(firstCommentPage.GetProperty("hasMore").GetBoolean());
+        var publicCommentCursor = firstCommentPage.GetProperty("nextCursor").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(publicCommentCursor));
+        var tamperedPublicCommentCursor = await client.GetAsync($"/api/community/comments?targetType=title&targetId={titleId}&cursor={Uri.EscapeDataString(TamperCursor(publicCommentCursor!))}");
+        Assert.Equal(HttpStatusCode.BadRequest, tamperedPublicCommentCursor.StatusCode);
+
+        var secondCommentPageResponse = await client.GetAsync(
+            $"/api/community/comments?targetType=title&targetId={titleId}&cursor={Uri.EscapeDataString(publicCommentCursor!)}");
+        Assert.Equal(HttpStatusCode.OK, secondCommentPageResponse.StatusCode);
+        var secondCommentPage = await secondCommentPageResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(1, secondCommentPage.GetProperty("items").GetArrayLength());
+        Assert.False(secondCommentPage.GetProperty("hasMore").GetBoolean());
+
+        // A correctly protected cursor positioned before every stored comment
+        // must return an empty terminal page, not a validation error.
+        var commentProtector = dataProtection.CreateProtector("community-comment-list-v2");
+        var decodedCursor = commentProtector.Unprotect(publicCommentCursor!);
+        var cursorParts = decodedCursor.Split('|');
+        Assert.Equal(8, cursorParts.Length);
+        cursorParts[6] = "0";
+        var validEmptyPageCursor = commentProtector.Protect(string.Join('|', cursorParts));
+        var emptyCommentPageResponse = await client.GetAsync(
+            $"/api/community/comments?targetType=title&targetId={titleId}&cursor={Uri.EscapeDataString(validEmptyPageCursor)}");
+        Assert.Equal(HttpStatusCode.OK, emptyCommentPageResponse.StatusCode);
+        var emptyCommentPage = await emptyCommentPageResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Empty(emptyCommentPage.GetProperty("items").EnumerateArray());
+        Assert.False(emptyCommentPage.GetProperty("hasMore").GetBoolean());
+        Assert.Null(emptyCommentPage.GetProperty("nextCursor").GetString());
+
+        var wrongCommentOrder = await client.GetAsync(
+            $"/api/community/comments?targetType=title&targetId={titleId}&oldestFirst=true&cursor={Uri.EscapeDataString(publicCommentCursor!)}");
+        Assert.Equal(HttpStatusCode.BadRequest, wrongCommentOrder.StatusCode);
+        var wrongCommentVisibility = await client.GetAsync(
+            $"/api/community/comments?targetType=title&targetId={titleId}&includeHidden=true&cursor={Uri.EscapeDataString(publicCommentCursor!)}");
+        Assert.Equal(HttpStatusCode.BadRequest, wrongCommentVisibility.StatusCode);
+
+        var startReview = await client.PostAsJsonAsync(
+            $"/api/community/reports/admin/comments/{reportId}/review",
+            new
+            {
+                outcome = "UnderReview",
+                duplicateOfReportId = (Guid?)null,
+                moderationAction = (string?)null,
+                moderationReason = (string?)null,
+                moderationDetails = (string?)null,
+                resolutionSummary = (string?)null,
+                internalNote = "Internal review started.",
+            });
+        Assert.Equal(HttpStatusCode.OK, startReview.StatusCode);
+
+        var resolveReport = await client.PostAsJsonAsync(
+            $"/api/community/reports/admin/comments/{reportId}/review",
+            new
+            {
+                outcome = "NoAction",
+                duplicateOfReportId = (Guid?)null,
+                moderationAction = (string?)null,
+                moderationReason = (string?)null,
+                moderationDetails = (string?)null,
+                resolutionSummary = "No policy violation was found.",
+                internalNote = "Reviewed the context.",
+            });
+        Assert.Equal(HttpStatusCode.OK, resolveReport.StatusCode);
+
+        var firstHistoryResponse = await client.GetAsync(
+            $"/api/community/reports/admin/comments/{reportId}/history?limit=1");
+        Assert.Equal(HttpStatusCode.OK, firstHistoryResponse.StatusCode);
+        var firstHistory = await firstHistoryResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Single(firstHistory.GetProperty("items").EnumerateArray());
+        Assert.True(firstHistory.GetProperty("hasMore").GetBoolean());
+        var historyCursor = firstHistory.GetProperty("nextCursor").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(historyCursor));
+        var emptyHistoryCursor = CursorAtEnd(
+            dataProtection, "community-admin-review-history-v1", historyCursor!, 4);
+        var emptyHistoryResponse = await client.GetAsync(
+            $"/api/community/reports/admin/comments/{reportId}/history?limit=1&cursor={Uri.EscapeDataString(emptyHistoryCursor)}");
+        Assert.Equal(HttpStatusCode.OK, emptyHistoryResponse.StatusCode);
+        var emptyHistory = await emptyHistoryResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Empty(emptyHistory.GetProperty("items").EnumerateArray());
+        Assert.False(emptyHistory.GetProperty("hasMore").GetBoolean());
+        Assert.Null(emptyHistory.GetProperty("nextCursor").GetString());
+
+        var tamperedHistoryCursor = await client.GetAsync($"/api/community/reports/admin/comments/{reportId}/history?limit=1&cursor={Uri.EscapeDataString(TamperCursor(historyCursor!))}");
+        Assert.Equal(HttpStatusCode.BadRequest, tamperedHistoryCursor.StatusCode);
+
+        var reconsiderationResponse = await client.PostAsJsonAsync(
+            $"/api/community/reports/comments/{reportId}/reconsideration",
+            new { newEvidence = "Additional context for reconsideration." });
+        Assert.Equal(HttpStatusCode.OK, reconsiderationResponse.StatusCode);
+
+        // Reconsideration is a reporter-side audit event, not an administrator
+        // review action. Record the administrator's reopened review separately.
+        var reopenedReviewResponse = await client.PostAsJsonAsync(
+            $"/api/community/reports/admin/comments/{reportId}/review",
+            new
+            {
+                outcome = "UnderReview",
+                duplicateOfReportId = (Guid?)null,
+                moderationAction = (string?)null,
+                moderationReason = (string?)null,
+                moderationDetails = (string?)null,
+                resolutionSummary = (string?)null,
+                internalNote = "Reopened after new evidence was submitted.",
+            });
+        Assert.Equal(HttpStatusCode.OK, reopenedReviewResponse.StatusCode);
+
+        var reporterReportsAfterReconsideration = await client.GetFromJsonAsync<JsonElement>("/api/community/reports/mine");
+        var reconsideredCommentReport = reporterReportsAfterReconsideration.GetProperty("commentReports")
+            .EnumerateArray().Single(item => item.GetProperty("id").GetGuid() == reportId);
+        Assert.Equal("Additional context for reconsideration.",
+            reconsideredCommentReport.GetProperty("reconsiderationEvidence").GetString());
+
+        var secondHistoryResponse = await client.GetAsync(
+            $"/api/community/reports/admin/comments/{reportId}/history?limit=1&cursor={Uri.EscapeDataString(historyCursor!)}");
+        Assert.Equal(HttpStatusCode.OK, secondHistoryResponse.StatusCode);
+        var secondHistory = await secondHistoryResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Single(secondHistory.GetProperty("items").EnumerateArray());
+        Assert.True(secondHistory.GetProperty("hasMore").GetBoolean());
+        var secondCursor = secondHistory.GetProperty("nextCursor").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(secondCursor));
+
+        var thirdHistoryResponse = await client.GetAsync(
+            $"/api/community/reports/admin/comments/{reportId}/history?limit=1&cursor={Uri.EscapeDataString(secondCursor!)}");
+        Assert.Equal(HttpStatusCode.OK, thirdHistoryResponse.StatusCode);
+        var thirdHistory = await thirdHistoryResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Single(thirdHistory.GetProperty("items").EnumerateArray());
+        Assert.False(thirdHistory.GetProperty("hasMore").GetBoolean());
+
+        var catalogReportResponse = await client.PostAsJsonAsync(
+            "/api/community/catalog-reports",
+            new
+            {
+                targetType = "Artist",
+                targetId = artistId,
+                reason = "IncorrectInformation",
+                fieldKey = "originCountryCode",
+                explanation = "The origin country is incorrect.",
+                suggestedCorrection = "United Kingdom",
+                details = (string?)null,
+            });
+        var catalogReportResponseBody = await catalogReportResponse.Content.ReadAsStringAsync();
+        Assert.True(
+            catalogReportResponse.StatusCode == HttpStatusCode.Created,
+            $"Expected catalog report submission to return 201 Created, but got {(int)catalogReportResponse.StatusCode} {catalogReportResponse.StatusCode}. Response: {catalogReportResponseBody}");
+        var catalogReport = await catalogReportResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var catalogReportId = catalogReport.GetProperty("id").GetGuid();
+
+        var reporterCatalogReports = await client.GetFromJsonAsync<JsonElement>("/api/community/reports/mine");
+        var ownCatalogReport = reporterCatalogReports.GetProperty("catalogReports")
+            .EnumerateArray().Single(item => item.GetProperty("id").GetGuid() == catalogReportId);
+        Assert.Equal("The origin country is incorrect.", ownCatalogReport.GetProperty("explanation").GetString());
+        Assert.Equal("United Kingdom", ownCatalogReport.GetProperty("suggestedCorrection").GetString());
+
+        var catalogStartReview = await client.PostAsJsonAsync(
+            $"/api/community/reports/admin/catalog/{catalogReportId}/review",
+            new
+            {
+                outcome = "UnderReview",
+                duplicateOfReportId = (Guid?)null,
+                resolutionSummary = (string?)null,
+                internalNote = "Catalog review started.",
+            });
+        Assert.Equal(HttpStatusCode.OK, catalogStartReview.StatusCode);
+
+        var catalogAccept = await client.PostAsJsonAsync(
+            $"/api/community/reports/admin/catalog/{catalogReportId}/review",
+            new
+            {
+                outcome = "AcceptedForCorrection",
+                duplicateOfReportId = (Guid?)null,
+                resolutionSummary = "Evidence confirms the correction is needed.",
+                internalNote = "Verified against source evidence.",
+            });
+        Assert.Equal(HttpStatusCode.OK, catalogAccept.StatusCode);
+
+        var catalogHistoryFirstResponse = await client.GetAsync(
+            $"/api/community/reports/admin/catalog/{catalogReportId}/history?limit=1");
+        Assert.Equal(HttpStatusCode.OK, catalogHistoryFirstResponse.StatusCode);
+        var catalogHistoryFirst = await catalogHistoryFirstResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Single(catalogHistoryFirst.GetProperty("items").EnumerateArray());
+        Assert.True(catalogHistoryFirst.GetProperty("hasMore").GetBoolean());
+        var catalogHistoryCursor = catalogHistoryFirst.GetProperty("nextCursor").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(catalogHistoryCursor));
+        var emptyCatalogHistoryCursor = CursorAtEnd(
+            dataProtection, "community-admin-review-history-v1", catalogHistoryCursor!, 4);
+        var emptyCatalogHistoryResponse = await client.GetAsync(
+            $"/api/community/reports/admin/catalog/{catalogReportId}/history?limit=1&cursor={Uri.EscapeDataString(emptyCatalogHistoryCursor)}");
+        Assert.Equal(HttpStatusCode.OK, emptyCatalogHistoryResponse.StatusCode);
+        var emptyCatalogHistory = await emptyCatalogHistoryResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Empty(emptyCatalogHistory.GetProperty("items").EnumerateArray());
+        Assert.False(emptyCatalogHistory.GetProperty("hasMore").GetBoolean());
+        Assert.Null(emptyCatalogHistory.GetProperty("nextCursor").GetString());
+
+        var tamperedCatalogHistoryCursor = await client.GetAsync($"/api/community/reports/admin/catalog/{catalogReportId}/history?limit=1&cursor={Uri.EscapeDataString(TamperCursor(catalogHistoryCursor!))}");
+        Assert.Equal(HttpStatusCode.BadRequest, tamperedCatalogHistoryCursor.StatusCode);
+
+        var catalogHistorySecondResponse = await client.GetAsync(
+            $"/api/community/reports/admin/catalog/{catalogReportId}/history?limit=1&cursor={Uri.EscapeDataString(catalogHistoryCursor!)}");
+        Assert.Equal(HttpStatusCode.OK, catalogHistorySecondResponse.StatusCode);
+        var catalogHistorySecond = await catalogHistorySecondResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Single(catalogHistorySecond.GetProperty("items").EnumerateArray());
+        Assert.False(catalogHistorySecond.GetProperty("hasMore").GetBoolean());
+
+        var hideResponse = await client.PostAsJsonAsync(
+            $"/api/community/comments/{commentId}/hide",
+            new { reason = "Other", reasonDetails = "Development moderation test." });
         Assert.Equal(HttpStatusCode.OK, hideResponse.StatusCode);
 
         var comments = await client.GetFromJsonAsync<JsonElement>(
-            $"/api/community/comments?targetType=title&targetId={titleId}");
-        // The author still sees their own hidden comment.
-        Assert.Equal(1, comments.GetArrayLength());
-        Assert.Equal("hidden", comments[0].GetProperty("moderationState").GetString());
+            $"/api/community/comments?targetType=title&targetId={titleId}&cursor={Uri.EscapeDataString(publicCommentCursor!)}");
+        // The author still sees their own hidden comment on the continuation page.
+        var commentPage = comments.GetProperty("items");
+        Assert.Single(commentPage.EnumerateArray());
+        Assert.Equal(commentId, commentPage[0].GetProperty("id").GetGuid());
+        Assert.Equal("hidden", commentPage[0].GetProperty("moderationState").GetString());
+        Assert.False(comments.GetProperty("hasMore").GetBoolean());
     }
 
     [Fact]
@@ -547,6 +921,47 @@ public sealed class CatalogEndpointTests
 
         var collectionResponse = await client.GetAsync("/api/community/collection");
         Assert.Equal(HttpStatusCode.NotFound, collectionResponse.StatusCode);
+
+        var commentReport = await client.PostAsJsonAsync(
+            $"/api/community/comments/{Guid.CreateVersion7()}/reports",
+            new { reason = "other", explanation = "production must stay closed" });
+        Assert.Equal(HttpStatusCode.NotFound, commentReport.StatusCode);
+
+        var catalogReport = await client.PostAsJsonAsync(
+            "/api/community/catalog-reports",
+            new
+            {
+                targetType = "artist", targetId = Guid.CreateVersion7(),
+                reason = "other", fieldKey = (string?)null,
+                explanation = "production must stay closed",
+                suggestedCorrection = (string?)null, details = (string?)null,
+            });
+        Assert.Equal(HttpStatusCode.NotFound, catalogReport.StatusCode);
+
+        var myReports = await client.GetAsync("/api/community/reports/mine");
+        Assert.Equal(HttpStatusCode.NotFound, myReports.StatusCode);
+
+        var reconsideration = await client.PostAsJsonAsync(
+            $"/api/community/reports/comments/{Guid.CreateVersion7()}/reconsideration",
+            new { newEvidence = "evidence" });
+        Assert.Equal(HttpStatusCode.NotFound, reconsideration.StatusCode);
+
+        var adminQueue = await client.GetAsync("/api/community/reports/admin");
+        Assert.Equal(HttpStatusCode.NotFound, adminQueue.StatusCode);
+
+        var commentHistory = await client.GetAsync(
+            $"/api/community/reports/admin/comments/{Guid.CreateVersion7()}/history");
+        Assert.Equal(HttpStatusCode.NotFound, commentHistory.StatusCode);
+
+        var catalogHistory = await client.GetAsync(
+            $"/api/community/reports/admin/catalog/{Guid.CreateVersion7()}/history");
+        Assert.Equal(HttpStatusCode.NotFound, catalogHistory.StatusCode);
+
+        var adminReview = await client.PostAsJsonAsync(
+            $"/api/community/reports/admin/catalog/{Guid.CreateVersion7()}/review",
+            new { outcome = "closed", duplicateOfReportId = (Guid?)null,
+                resolutionSummary = "closed", internalNote = (string?)null });
+        Assert.Equal(HttpStatusCode.NotFound, adminReview.StatusCode);
 
         var ranking = await client.GetAsync("/api/community/ranking");
         Assert.Equal(HttpStatusCode.OK, ranking.StatusCode);
@@ -1250,5 +1665,40 @@ public sealed class CatalogEndpointTests
 
         var get = await client.GetAsync($"/api/catalog/ingestion/runs/{runId}");
         Assert.Equal(HttpStatusCode.NotFound, get.StatusCode);
+    }
+
+    [Fact]
+    public async Task CommunityReportSubmission_IsRateLimitedByRemoteAddress()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        for (var attempt = 1; attempt <= 5; attempt++)
+        {
+            var response = await client.PostAsJsonAsync(
+                "/api/community/catalog-reports",
+                new
+                {
+                    targetType = "invalid",
+                    targetId = Guid.CreateVersion7(),
+                    reason = "invalid",
+                    explanation = "Rate-limit test",
+                });
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        var limited = await client.PostAsJsonAsync(
+            "/api/community/catalog-reports",
+            new
+            {
+                targetType = "invalid",
+                targetId = Guid.CreateVersion7(),
+                reason = "invalid",
+                explanation = "Rate-limit test",
+            });
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
     }
 }

@@ -105,7 +105,12 @@ public sealed class CommunityTests
         comment.Unhide(Now.AddHours(3));
         Assert.Equal(CommentModerationState.Visible, comment.ModerationState);
 
-        comment.SoftDelete(Now.AddHours(4));
+        comment.Remove(Now.AddHours(4));
+        Assert.Equal(CommentModerationState.Removed, comment.ModerationState);
+        Assert.False(comment.IsDeleted);
+        Assert.Throws<DomainException>(() => comment.Remove(Now.AddHours(5)));
+
+        comment.SoftDelete(Now.AddHours(6));
         Assert.Throws<DomainException>(() => comment.Edit("Too late.", Now));
     }
 

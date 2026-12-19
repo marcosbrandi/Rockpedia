@@ -3570,3 +3570,62 @@ PR #64 remains Draft/open and unmerged. Its proposed Codespaces setup is intende
 - Owner policy: Codespaces are deferred and used only for important runtime/integration/visual validation; normal development remains GitHub branches/PRs and GitHub Actions. At most one active Codespace, smallest suitable machine, 15-minute idle timeout, no prebuilds, stop promptly and delete when no longer needed.
 - No Codespace has been created or runtime-validated. No screenshots are available from this configuration. CI and runtime validation remain separate gates.
 - This work is workspace configuration/documentation only. It does not merge PR #64 or authorize changes to the AI-Gateway repository, implementation of runtime integration, deployment or production use.
+
+
+## P2-17 — community reports and moderation implementation status (2026-12-18)
+
+- Implementation is developed on PR #65, branch `feature/comment-reports-2026-12-17`, and remains a Draft pull request. It adds typed comment/catalog information reports, append-only moderation/review history, PostgreSQL integrity constraints and migrations, reporter-scoped submission/reconsideration, Admin review queues/transitions/history, comment and review-history keyset pagination, target-specific FieldKey allowlists, rate limiting and regression coverage.
+- Exact PR head before integration: `e166445bd951d5a65435c0fde8949ed3a2c1a91d`. GitHub Actions workflow #635 (run `50395557743`) passed all three jobs on that exact SHA: `dotnet-build`, `dotnet-test` (including PostgreSQL integration) and `docker-build`.
+- PR #65 still has production-readiness work outstanding: Auth-Gateway production identity/role enforcement, safe URL auto-linking/rendering, in-app notifications and complete MudBlazor user/Admin workflows, reporter notification/history UX, and atomic catalog correction plus verified AuditEvent integration.
+- Production identity remains fail-closed; Development actors are not production credentials. The migration has not been applied to a production database. The PR remains Draft/open/unmerged; no merge into master is authorized by this record.
+- The successful workflow validates only the exact SHA above. Any integration with newer master changes requires a fresh exact-head CI run.
+
+
+## P2-17 — exact-head validation and safe comment links (2026-12-18)
+
+This later status supersedes the older PR #65 head/validation values in the historical P2-17 entry above.
+
+- Current PR #65 branch: `feature/comment-reports-2026-12-17`; latest validated implementation head before this memory-only update: `abb63d82dfb8653f1db7c853085258dd2454f96f`.
+- Workflow #642 (run `50398254988`) passed all three jobs on that exact SHA: `dotnet-build`, `dotnet-test`, and `docker-build`.
+- Added `SafeTextLinkParser` and the `SafeText` Blazor component. Comment display links only absolute HTTP/HTTPS URLs with a non-empty host and no embedded user credentials. Other text remains normal Razor-encoded content; no `MarkupString` is used. External anchors open in a new tab with `rel="noopener noreferrer"`.
+- Added parser tests for valid HTTP/HTTPS links, javascript/data schemes, malformed URLs, embedded credentials, markup-like text and trailing punctuation. The API test project references the Web project to exercise the parser.
+- Scope is deliberately partial: safe rendering for report descriptions/suggested corrections remains open until the MudBlazor report views are implemented. In-app notifications, full reporter/admin workflows, Auth-Gateway production identity, new-account quotas and atomic catalog correction with AuditEvent also remain open.
+- PR #65 and Issue #71 were updated with workflow #636 and #642 evidence. PR #65 remains Draft/open/unmerged; no merge, deployment or production migration was performed. Keep the PR Draft until the full merge gate is satisfied.
+- Workflow #642 was the exact-head validation. This memory-only commit changes the branch head and therefore requires a fresh exact-head CI run before treating the new head as validated.
+
+
+## P2-17 — MudBlazor reporter workflows (2026-12-18)
+
+- Added a comment-report submission form in `CommentsSection.razor`, available for a visible comment authored by another user when `CatalogPermissions.CanInteract` is true. It posts to the existing `/api/community/comments/{commentId}/reports` endpoint with one of the seven `CommentReportReason` string values and optional explanation capped at 2,000 characters. The UI does not reference the Domain assembly.
+- Added `/my-reports` and a main-navigation entry. The page separates comment reports and catalog-information reports, displays only reporter DTO fields (never private moderator notes), uses `SafeText` for user-provided explanations/corrections/resolution summaries, and supports independent cursor-based load-more requests for each report type.
+- Status-color mapping uses the API's canonical persisted values (for example `under_review`, `action_taken`, `accepted_for_correction`, `not_substantiated`).
+- Exact current PR #65 head: `0c98b84ee30bbd32c4b756510d360fbac85109b5`. Workflow #649 (run `50408209351`) passed all three jobs: `dotnet-build`, `dotnet-test`, and `docker-build`.
+- Remaining UI work includes reporter reconsideration, catalog-report submission, Admin review/history workflows and browser-level end-to-end coverage. Production Auth-Gateway identity/role enforcement, in-app notifications, and atomic catalog correction with verified AuditEvent integration remain separate merge-gate requirements.
+- PR #65 remains Draft/open/unmerged. No merge, deployment or production migration is authorized or implied. The next documentation-only commit requires its own exact-head CI validation.
+
+
+## P2-17 — reporter reconsideration, catalog reports and Admin review UI (2026-12-19)
+
+This entry supersedes the earlier P2-17 UI status above for the implementation details and exact-head CI evidence recorded here.
+
+- PR #65 remains Draft/open/unmerged on `feature/comment-reports-2026-12-17`. The validated application head before this memory-only update was `9f5d976605a7bf70d60e4b98827265a5b03fc523`.
+- Exact-head workflow #661 (run `50420558361`) completed successfully on that SHA. All three jobs passed: `dotnet-build`, `dotnet-test`, and `docker-build` (3/3). This validates the application changes at that exact SHA, not the subsequent memory-only commit.
+- Reporter reconsideration is available from `/my-reports` for resolved comment and catalog reports. The UI enforces the one-reconsideration affordance and displays submitted new evidence; API handlers remain authoritative for ownership, lifecycle and validation.
+- Added reusable `CatalogReportForm` and report entry points for Artist, Person, Title, Song, Line-up, Recording, Release and supported child records. The supported target types are Artist, Person, Title, Song, LineUp, LineUpMember, TitleCredit, SongCredit, Release, ReleaseMedium, Track, Recording and RecordingVersion. Forms use target-specific FieldKey values, explanation, optional suggested correction/details and the existing catalog-report endpoint.
+- Added Admin-only `/admin/community-reports` with separate comment/catalog queues, status and target filters, reconsideration-only filtering, moderation/review outcomes, resolution summary, private internal notes and review-history access. The page is linked from the administration navigation and gated by `Permissions.CanEditCatalog`. Catalog outcome `Corrected` is intentionally not offered as a metadata-only transition: it must be integrated atomically with the actual catalog edit and AuditEvent.
+- User-supplied report text is rendered through `SafeText`; no raw HTML rendering is introduced. The UI implementation has compile/solution CI coverage, but comprehensive browser/E2E and live HTTP workflow validation remain outstanding.
+- Stabilized `DashboardLiveTests.BurstOfNotifications_CoalescesIntoOneBroadcast` by making the notification burst synchronous rather than inserting `Task.Delay(20)` between notifications. The prior delays allowed scheduler pauses to exceed the debounce quiet period and made the test flaky.
+- Remaining work includes production Auth-Gateway identity/role enforcement, broader safe-link rendering in all report/admin surfaces, in-app notifications, complete admin-history pagination, HTTP/PostgreSQL integration and concurrency coverage, browser/E2E validation, and atomic catalog correction with verified AuditEvent integration. These gaps mean a green CI does not by itself make PR #65 merge-ready.
+- No merge, deployment, production migration, cross-repository change or branch deletion was performed. Preserve the Draft PR and historical branches; merge requires explicit owner authorization.
+
+- Workflow #663 (run 50488942832) passed all three jobs on exact head `e2cd118e13927fe681ae7667946cac4dbc7ec758`, validating admin history pagination. PR #65 remains Draft and unmerged.
+
+
+## P2-17 — PostgreSQL concurrency validation (2026-12-19)
+
+- Added `ConcurrentReportReview_RejectsStaleUpdateWithoutAppendingAudit` to `CommunityReportsPostgreSqlIntegrationTests`. The test applies the real migration chain, seeds a reporter/Artist/catalog report, and loads the same report through two independent `CatalogDbContext` instances.
+- The first review mutation commits through `CatalogUnitOfWork`; the second stale mutation is translated from EF Core's PostgreSQL concurrency exception to `ConcurrencyConflictException`. A fresh context verifies the persisted status reflects only the first mutation and exactly one audit event exists.
+- Exact implementation/test head `b9ab29db1a8974b9435ba87f429ff9270550e74a` passed workflow #691 (run `50497405081`) 3/3: `dotnet-build`, `dotnet-test` with PostgreSQL, and `docker-build`.
+- Issue #71's focused P0 concurrency acceptance item is checked off. Broader concurrent catalog-edit/report resolution coverage remains part of atomic correction.
+- Next implementation focus: define an explicit Admin-supplied, typed catalog correction command. Do not treat the reporter's free-text `SuggestedCorrection` as executable input. Catalog mutation, report transition to `Corrected`, immutable review history, and the verified catalog-edit AuditEvent must share one `CatalogUnitOfWork` transaction.
+- PR #65 remains Draft/open/unmerged. Production Auth-Gateway authorization, notifications, browser/E2E coverage and other merge-gate work remain open; no merge, deployment or production migration was performed.

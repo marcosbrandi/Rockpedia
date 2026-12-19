@@ -1,0 +1,21 @@
+@using Microsoft.AspNetCore.Components
+@namespace Rockpedia.Web.Components
+
+<span class="@Class" style="white-space: pre-wrap; overflow-wrap: anywhere;">
+    @foreach (var segment in SafeTextLinkParser.Parse(Text))
+    {
+        if (segment.Href is null)
+        {
+            @segment.Text
+        }
+        else
+        {
+            <a href="@segment.Href" target="_blank" rel="noopener noreferrer">@segment.Text</a>
+        }
+    }
+</span>
+
+@code {
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public string? Class { get; set; }
+}

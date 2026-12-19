@@ -147,6 +147,8 @@ else
     <PersonsEditor />
 </AdminModeSection>
 
+<CatalogReportForm TargetType="Person" TargetId="@Id" FieldKeys="@(new[] { "BirthName", "ArtistId", "BirthDate", "BirthPlace", "DeathDate", "DeathPlace", "Biography" })" />
+
 @code {
     private const int PageSize = 20;
 

@@ -1,5 +1,6 @@
 using Rockpedia.Application.Common;
 using Rockpedia.Application.Community;
+using Rockpedia.Domain.Community;
 
 namespace Rockpedia.Api.Endpoints.Catalog;
 
@@ -7,6 +8,20 @@ public sealed record RateTitleRequest(decimal Score);
 public sealed record SetCollectionItemRequest(string Status, string? PersonalNote);
 public sealed record AddCommentRequest(string TargetType, Guid TargetId, string Body);
 public sealed record EditCommentRequest(string Body);
+public sealed record SubmitCommentReportRequest(string Reason, string? Explanation);
+public sealed record SubmitCatalogInformationReportRequest(
+    string TargetType, Guid TargetId, string Reason, string? FieldKey,
+    string Explanation, string? SuggestedCorrection, string? Details);
+public sealed record RequestReportReconsiderationRequest(string NewEvidence);
+public sealed record ReviewCommentReportRequest(
+    string Outcome, Guid? DuplicateOfReportId, string? ModerationAction,
+    string? ModerationReason, string? ModerationDetails,
+    string? ResolutionSummary, string? InternalNote);
+public sealed record ReviewCatalogInformationReportRequest(
+    string Outcome, Guid? DuplicateOfReportId,
+    string? ResolutionSummary, string? InternalNote);
+public sealed record ModerateCommentRequest(
+    string Reason, string? ReasonDetails);
 
 /// <summary>
 /// Community endpoints (rating/collection/comments), under
@@ -152,6 +167,7 @@ public static class CommunityEndpoints
 
         group.MapGet("/comments", async (
             string targetType, Guid targetId, bool? includeHidden,
+            string? cursor, bool? oldestFirst,
             CommunityQueryHandlers queries, CommunityCommandHandlers commands,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
@@ -166,7 +182,8 @@ public static class CommunityEndpoints
 
             return CatalogEndpointSupport.ToHttpResult(await queries.HandleAsync(
                 new ListCommentsQuery(
-                    actor, targetType, targetId, includeHidden ?? false),
+                    actor, targetType, targetId, includeHidden ?? false,
+                    cursor, oldestFirst ?? false),
                 cancellationToken));
         });
 
@@ -199,44 +216,267 @@ public static class CommunityEndpoints
                     cancellationToken)));
 
         group.MapDelete("/comments/{commentId:guid}", async (
-            Guid commentId, bool? asAdmin, CommunityCommandHandlers commands,
+            Guid commentId, CommunityCommandHandlers commands,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             !CatalogEndpointSupport.WritesAllowed(environment)
                 ? Results.NotFound()
                 : CatalogEndpointSupport.ToHttpResult(await commands.HandleAsync(
                     new DeleteCommentCommand(
-                        asAdmin == true
-                            ? CatalogEndpointSupport.DevelopmentAdmin(httpContext)
-                            : await DevelopmentUserActorAsync(
-                                commands, httpContext, cancellationToken),
+                        await DevelopmentUserActorAsync(
+                            commands, httpContext, cancellationToken),
                         commentId),
                     cancellationToken)));
 
         group.MapPost("/comments/{commentId:guid}/hide", async (
-            Guid commentId, CommunityCommandHandlers commands,
-            IHostEnvironment environment, HttpContext httpContext,
-            CancellationToken cancellationToken) =>
-            !CatalogEndpointSupport.WritesAllowed(environment)
-                ? Results.NotFound()
-                : CatalogEndpointSupport.ToHttpResult(await commands.HandleAsync(
-                    new HideCommentCommand(
-                        CatalogEndpointSupport.DevelopmentAdmin(httpContext),
-                        commentId),
-                    cancellationToken)));
+            Guid commentId, ModerateCommentRequest request,
+            CommunityReportReviewHandlers reviews, IHostEnvironment environment,
+            HttpContext httpContext, CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            if (!TryParseEnum<CommentModerationReason>(request.Reason, out var reason))
+                return Results.Problem(detail: "Unknown moderation reason.", statusCode: 400);
+            return CatalogEndpointSupport.ToHttpResult(await reviews.HandleAsync(
+                new ModerateCommentCommand(
+                    CatalogEndpointSupport.DevelopmentAdmin(httpContext), commentId,
+                    CommentModerationActionType.Hide, reason, request.ReasonDetails),
+                cancellationToken));
+        });
+
+        group.MapPost("/comments/{commentId:guid}/remove", async (
+            Guid commentId, ModerateCommentRequest request,
+            CommunityReportReviewHandlers reviews, IHostEnvironment environment,
+            HttpContext httpContext, CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            if (!TryParseEnum<CommentModerationReason>(request.Reason, out var reason))
+                return Results.Problem(detail: "Unknown moderation reason.", statusCode: 400);
+            return CatalogEndpointSupport.ToHttpResult(await reviews.HandleAsync(
+                new ModerateCommentCommand(
+                    CatalogEndpointSupport.DevelopmentAdmin(httpContext), commentId,
+                    CommentModerationActionType.Remove, reason, request.ReasonDetails),
+                cancellationToken));
+        });
 
         group.MapPost("/comments/{commentId:guid}/unhide", async (
-            Guid commentId, CommunityCommandHandlers commands,
+            Guid commentId, ModerateCommentRequest request,
+            CommunityReportReviewHandlers reviews, IHostEnvironment environment,
+            HttpContext httpContext, CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            if (!TryParseEnum<CommentModerationReason>(request.Reason, out var reason))
+                return Results.Problem(detail: "Unknown moderation reason.", statusCode: 400);
+            return CatalogEndpointSupport.ToHttpResult(await reviews.HandleAsync(
+                new ModerateCommentCommand(
+                    CatalogEndpointSupport.DevelopmentAdmin(httpContext), commentId,
+                    CommentModerationActionType.Restore, reason, request.ReasonDetails),
+                cancellationToken));
+        });
+
+        group.MapPost("/comments/{commentId:guid}/reports", async (
+            Guid commentId, SubmitCommentReportRequest request,
+            CommunityReportCommandHandlers reports, CommunityCommandHandlers commands,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
-            !CatalogEndpointSupport.WritesAllowed(environment)
-                ? Results.NotFound()
-                : CatalogEndpointSupport.ToHttpResult(await commands.HandleAsync(
-                    new UnhideCommentCommand(
-                        CatalogEndpointSupport.DevelopmentAdmin(httpContext),
-                        commentId),
-                    cancellationToken)));
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            if (!TryParseEnum<CommentReportReason>(request.Reason, out var reason))
+                return Results.Problem(detail: "Unknown comment report reason.", statusCode: 400);
+
+            var actor = await DevelopmentUserActorAsync(commands, httpContext, cancellationToken);
+            return CatalogEndpointSupport.ToHttpResult(await reports.HandleAsync(
+                new SubmitCommentReportCommand(actor, commentId, reason, request.Explanation),
+                cancellationToken), successStatusCode: 201);
+        }).RequireRateLimiting("community-report-submit");
+
+        group.MapPost("/catalog-reports", async (
+            SubmitCatalogInformationReportRequest request,
+            CommunityReportCommandHandlers reports, CommunityCommandHandlers commands,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            if (!TryParseEnum<CatalogReportTargetType>(request.TargetType, out var targetType))
+                return Results.Problem(detail: "Unknown catalog report target type.", statusCode: 400);
+            if (!TryParseEnum<CatalogInformationReportReason>(request.Reason, out var reason))
+                return Results.Problem(detail: "Unknown catalog report reason.", statusCode: 400);
+
+            var actor = await DevelopmentUserActorAsync(commands, httpContext, cancellationToken);
+            return CatalogEndpointSupport.ToHttpResult(await reports.HandleAsync(
+                new SubmitCatalogInformationReportCommand(
+                    actor, targetType, request.TargetId, reason, request.FieldKey,
+                    request.Explanation, request.SuggestedCorrection, request.Details),
+                cancellationToken), successStatusCode: 201);
+        }).RequireRateLimiting("community-report-submit");
+
+        group.MapGet("/reports/mine", async (
+            string? commentCursor, string? catalogCursor,
+            CommunityReportQueryHandlers reports, CommunityCommandHandlers commands,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            var actor = await DevelopmentUserActorAsync(commands, httpContext, cancellationToken);
+            return CatalogEndpointSupport.ToHttpResult(await reports.HandleAsync(
+                new ListMyCommunityReportsQuery(actor, commentCursor, catalogCursor),
+                cancellationToken));
+        });
+
+        group.MapPost("/reports/comments/{reportId:guid}/reconsideration", async (
+            Guid reportId, RequestReportReconsiderationRequest request,
+            CommunityReportCommandHandlers reports, CommunityCommandHandlers commands,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            var actor = await DevelopmentUserActorAsync(commands, httpContext, cancellationToken);
+            return CatalogEndpointSupport.ToHttpResult(await reports.HandleAsync(
+                new RequestCommentReportReconsiderationCommand(actor, reportId, request.NewEvidence),
+                cancellationToken));
+        }).RequireRateLimiting("community-report-reconsideration");
+
+        group.MapPost("/reports/catalog/{reportId:guid}/reconsideration", async (
+            Guid reportId, RequestReportReconsiderationRequest request,
+            CommunityReportCommandHandlers reports, CommunityCommandHandlers commands,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            var actor = await DevelopmentUserActorAsync(commands, httpContext, cancellationToken);
+            return CatalogEndpointSupport.ToHttpResult(await reports.HandleAsync(
+                new RequestCatalogReportReconsiderationCommand(actor, reportId, request.NewEvidence),
+                cancellationToken));
+        }).RequireRateLimiting("community-report-reconsideration");
+
+        group.MapGet("/reports/admin", async (
+            string? commentStatus, string? catalogStatus, string? targetType,
+            bool? reconsiderationOnly, int? limit, string? commentCursor, string? catalogCursor,
+            CommunityReportReviewHandlers reviews, IHostEnvironment environment,
+            HttpContext httpContext, CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            CommentReportStatus? parsedCommentStatus = null;
+            CatalogInformationReportStatus? parsedCatalogStatus = null;
+            CatalogReportTargetType? parsedTargetType = null;
+            if (commentStatus is not null)
+            {
+                if (!TryParseEnum<CommentReportStatus>(commentStatus, out var parsed))
+                    return Results.Problem(detail: "Unknown comment report status.", statusCode: 400);
+                parsedCommentStatus = parsed;
+            }
+            if (catalogStatus is not null)
+            {
+                if (!TryParseEnum<CatalogInformationReportStatus>(catalogStatus, out var parsed))
+                    return Results.Problem(detail: "Unknown catalog report status.", statusCode: 400);
+                parsedCatalogStatus = parsed;
+            }
+            if (targetType is not null)
+            {
+                if (!TryParseEnum<CatalogReportTargetType>(targetType, out var parsed))
+                    return Results.Problem(detail: "Unknown catalog report target type.", statusCode: 400);
+                parsedTargetType = parsed;
+            }
+
+            return CatalogEndpointSupport.ToHttpResult(await reviews.HandleAsync(
+                new ListAdminCommunityReportsQuery(
+                    CatalogEndpointSupport.DevelopmentAdmin(httpContext),
+                    parsedCommentStatus, parsedCatalogStatus, parsedTargetType,
+                    reconsiderationOnly ?? false, limit ?? 50, commentCursor, catalogCursor),
+                cancellationToken));
+        });
+
+        group.MapPost("/reports/admin/comments/{reportId:guid}/review", async (
+            Guid reportId, ReviewCommentReportRequest request,
+            CommunityReportReviewHandlers reviews, IHostEnvironment environment,
+            HttpContext httpContext, CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            if (!TryParseEnum<CommentReportStatus>(request.Outcome, out var outcome))
+                return Results.Problem(detail: "Unknown comment report outcome.", statusCode: 400);
+            CommentModerationActionType? action = null;
+            CommentModerationReason? reason = null;
+            if (request.ModerationAction is not null)
+            {
+                if (!TryParseEnum<CommentModerationActionType>(request.ModerationAction, out var parsed))
+                    return Results.Problem(detail: "Unknown moderation action.", statusCode: 400);
+                action = parsed;
+            }
+            if (request.ModerationReason is not null)
+            {
+                if (!TryParseEnum<CommentModerationReason>(request.ModerationReason, out var parsed))
+                    return Results.Problem(detail: "Unknown moderation reason.", statusCode: 400);
+                reason = parsed;
+            }
+
+            return CatalogEndpointSupport.ToHttpResult(await reviews.HandleAsync(
+                new ReviewCommentReportCommand(
+                    CatalogEndpointSupport.DevelopmentAdmin(httpContext), reportId,
+                    outcome, request.DuplicateOfReportId, action, reason,
+                    request.ModerationDetails, request.ResolutionSummary, request.InternalNote),
+                cancellationToken));
+        });
+
+        group.MapPost("/reports/admin/catalog/{reportId:guid}/review", async (
+            Guid reportId, ReviewCatalogInformationReportRequest request,
+            CommunityReportReviewHandlers reviews, IHostEnvironment environment,
+            HttpContext httpContext, CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            if (!TryParseEnum<CatalogInformationReportStatus>(request.Outcome, out var outcome))
+                return Results.Problem(detail: "Unknown catalog report outcome.", statusCode: 400);
+
+            return CatalogEndpointSupport.ToHttpResult(await reviews.HandleAsync(
+                new ReviewCatalogInformationReportCommand(
+                    CatalogEndpointSupport.DevelopmentAdmin(httpContext), reportId,
+                    outcome, request.DuplicateOfReportId,
+                    request.ResolutionSummary, request.InternalNote),
+                cancellationToken));
+        });
+
+        group.MapGet("/reports/admin/comments/{reportId:guid}/history", async (
+            Guid reportId, string? cursor, int? limit, CommunityReportReviewHandlers reviews,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            return CatalogEndpointSupport.ToHttpResult(await reviews.HandleAsync(
+                new GetCommentReportReviewHistoryQuery(
+                    CatalogEndpointSupport.DevelopmentAdmin(httpContext), reportId,
+                    cursor, limit ?? 20),
+                cancellationToken));
+        });
+
+        group.MapGet("/reports/admin/catalog/{reportId:guid}/history", async (
+            Guid reportId, string? cursor, int? limit, CommunityReportReviewHandlers reviews,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            if (!CatalogEndpointSupport.WritesAllowed(environment))
+                return Results.NotFound();
+            return CatalogEndpointSupport.ToHttpResult(await reviews.HandleAsync(
+                new GetCatalogReportReviewHistoryQuery(
+                    CatalogEndpointSupport.DevelopmentAdmin(httpContext), reportId,
+                    cursor, limit ?? 20),
+                cancellationToken));
+        });
     }
+
+
+    private static bool TryParseEnum<TEnum>(string value, out TEnum parsed)
+        where TEnum : struct, Enum =>
+        Enum.TryParse(value, ignoreCase: true, out parsed) && Enum.IsDefined(parsed);
 
     /// <summary>Public reads run as Visitor; in Development they run as
     /// the development local user so "my score" and "my comments" work.</summary>

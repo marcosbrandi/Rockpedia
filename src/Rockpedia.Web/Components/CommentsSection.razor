@@ -49,7 +49,7 @@ else
             }
             else
             {
-                <MudText Typo="Typo.body2" Class="mt-1">@comment.Body</MudText>
+                <MudText Typo="Typo.body2" Class="mt-1"><SafeText Text="@comment.Body" /></MudText>
                 <MudStack Row="true" Spacing="1" Class="mt-1">
                     @if (Permissions.CanInteract && comment.IsMine)
                     {
@@ -58,6 +58,14 @@ else
                         <MudButton Size="Size.Small" Color="Color.Error"
                                    OnClick="() => DeleteAsync(comment, asAdmin: false)">
                             Delete
+                        </MudButton>
+                    }
+                    @if (Permissions.CanInteract && !comment.IsMine &&
+                         comment.ModerationState == "visible")
+                    {
+                        <MudButton Size="Size.Small" Color="Color.Warning"
+                                   OnClick="() => ToggleReport(comment.Id)">
+                            @(_reportingId == comment.Id ? "Cancel report" : "Report")
                         </MudButton>
                     }
                     @if (Permissions.CanEditCatalog)
@@ -85,6 +93,37 @@ else
                         }
                     }
                 </MudStack>
+                @if (_reportingId == comment.Id)
+                {
+                    <MudPaper Outlined="true" Class="pa-3 mt-2">
+                        <MudText Typo="Typo.subtitle2">Report this comment</MudText>
+                        <MudSelect T="string"
+                                   @bind-Value="_reportReason" Label="Reason"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense">
+                            <MudSelectItem Value="@("SpamOrAdvertising")">Spam or advertising</MudSelectItem>
+                            <MudSelectItem Value="@("HarassmentOrAbuse")">Harassment or abuse</MudSelectItem>
+                            <MudSelectItem Value="@("HateOrDiscrimination")">Hate or discrimination</MudSelectItem>
+                            <MudSelectItem Value="@("PersonalOrSensitiveInformation")">Personal or sensitive information</MudSelectItem>
+                            <MudSelectItem Value="@("OffTopicOrDisruptive")">Off-topic or disruptive</MudSelectItem>
+                            <MudSelectItem Value="@("CopyrightOrAttribution")">Copyright or attribution</MudSelectItem>
+                            <MudSelectItem Value="@("Other")">Other</MudSelectItem>
+                        </MudSelect>
+                        <MudTextField T="string" @bind-Value="_reportExplanation"
+                                      Label="Additional details (optional)" Lines="3"
+                                      MaxLength="2000" Counter="2000"
+                                      Variant="Variant.Outlined" Class="mt-2" />
+                        <MudStack Row="true" Spacing="2" Class="mt-2">
+                            <MudButton Size="Size.Small" Variant="Variant.Filled"
+                                       Color="Color.Warning"
+                                       Disabled="@_submittingReport"
+                                       OnClick="() => SubmitReportAsync(comment.Id)">
+                                Submit report
+                            </MudButton>
+                            <MudButton Size="Size.Small" Disabled="@_submittingReport"
+                                       OnClick="CancelReport">Cancel</MudButton>
+                        </MudStack>
+                    </MudPaper>
+                }
             }
         </MudPaper>
     }
@@ -114,6 +153,10 @@ else
     private string _newBody = "";
     private Guid? _editingId;
     private string _editBody = "";
+    private Guid? _reportingId;
+    private string _reportReason = "Other";
+    private string _reportExplanation = "";
+    private bool _submittingReport;
 
     protected override void OnInitialized() => Permissions.Changed += Refresh;
 
@@ -156,6 +199,49 @@ else
     }
 
     private void CancelEdit() => _editingId = null;
+
+    private void ToggleReport(Guid commentId)
+    {
+        if (_reportingId == commentId)
+        {
+            CancelReport();
+            return;
+        }
+
+        _reportingId = commentId;
+        _reportReason = "Other";
+        _reportExplanation = "";
+    }
+
+    private void CancelReport()
+    {
+        _reportingId = null;
+        _reportExplanation = "";
+        _submittingReport = false;
+    }
+
+    private async Task SubmitReportAsync(Guid commentId)
+    {
+        if (_submittingReport) return;
+
+        _submittingReport = true;
+        try
+        {
+            await Api.PostAsync<System.Text.Json.JsonElement>(
+                $"/api/community/comments/{commentId}/reports",
+                new { reason = _reportReason, explanation = _reportExplanation });
+            CancelReport();
+            Snackbar.Add("Comment report submitted for moderation.", Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _submittingReport = false;
+        }
+    }
 
     private async Task SaveEditAsync(Guid commentId)
     {

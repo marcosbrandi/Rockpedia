@@ -1,10 +1,44 @@
 # Community comments and catalog information reports
 
-**Status:** Owner-approved user capabilities; persistence and workflow details below are architectural recommendations, not approved schema or implementation.  
+**Status:** Reconciled with owner-approved P2-17 decisions (2026-12-12). This document is a design reference; implementation is being delivered in vertical slices.  
 **Date:** 2026-12-06  
 **Target branch:** `foundation/architecture`
 
 This document defines the boundary between public community comments, reports about comments, and reports that shared encyclopedia information may be incorrect. These are separate concepts even if the application later shares parts of their administration UI.
+
+## Owner-approved P2-17 implementation baseline (2026-12-12)
+
+The following supersedes conflicting earlier proposals in this document and in its sections 4, 6–10:
+
+- Comment body: trimmed plain text, maximum 2,000 characters; preserve line breaks; auto-link at most three validated URLs. No user-supplied HTML/Markdown rendering.
+- Catalog-report explanation: maximum 2,000 characters; optional suggested correction: 2,000; optional details: 1,000; administrator resolution summary: 2,000.
+- Comments: newest-first by default, optional oldest-first, 20 per page using keyset/cursor pagination ordered by `(CreatedAt, Id)`. The public API returns `{ items, nextCursor, hasMore }`; cursors are opaque and bound to the selected ordering. Edited comments display an edited marker.
+- A user has one current comment per target. Author edit/delete is supported, but a moderated comment retains the author's slot until an administrator restores or releases it. Author deletion and moderator removal are distinct lifecycle facts.
+- Comment moderation states: `Visible`, `Hidden`, `Removed`; moderation actions retain reason categories, actor, timestamp and history.
+- Comment-report states: `Submitted`, `UnderReview`, `ActionTaken`, `NoAction`, `Duplicate`, `Closed`. `ActionTaken` requires a linked explicit moderation action; submission alone never hides/removes a comment.
+- Catalog-information-report states: `Submitted`, `UnderReview`, `AcceptedForCorrection`, `Corrected`, `NotSubstantiated`, `Duplicate`, `UnableToVerify`, `OutOfScope`, `Closed`. `Corrected` is allowed only after the separate catalog edit succeeds.
+- Keep comment reports and catalog information reports as separate domain concepts and typed relational targets. Duplicate submissions are retained and linked; no public report counts or reporter identities.
+- “My reports” is private to the reporter and shows status and resolution feedback. Internal notes and other reporters' data remain private. In-app notifications only; no email notifications or formal appeal in V1. One reconsideration request may be submitted with new evidence.
+- Configurable rate limits: comments 5/hour and 20/day; reports 3/hour and 10/day, with additional new-account caps. Enforce server-side.
+- Preserve report/moderation history and audit integrity through account lifecycle and retention handling; do not cascade-delete report history with targets.
+
+Target coverage for catalog reports follows the recording-aware domain: Artist, Person, Title, Song, LineUp, LineUpMember, TitleCredit, SongCredit, Release, ReleaseMedium, Track, Recording and RecordingVersion. `TitleFormat` is not a report target. Use typed nullable foreign keys plus an exactly-one-target constraint (or separate typed report tables if justified); never use an unconstrained polymorphic ID.
+
+These are owner decisions, not open proposals. Physical EF mapping, migration, application contracts, authorization, UI and tests still require implementation and verification. Where this baseline conflicts with older text below, this baseline wins.
+
+### Current API pagination and field-locator behavior
+
+- Comment pages contain 20 items. Their opaque cursors are bound to target type/ID, caller local-user ID, effective hidden-comment visibility and sort direction. A cursor reused in a different context is rejected.
+- `GET /api/community/reports/mine` returns independent 20-item keyset pages for comment reports and catalog reports. Clients pass `commentCursor` and `catalogCursor` independently; each response includes its own next cursor and `hasMore` flag.
+- Reporter cursors are bound to report kind and reporter local-user ID. They cannot be reused across users or between comment/catalog report lists.
+- Catalog report `FieldKey`, when supplied, must match the allowlist for the selected target type. It remains a locator hint only; it never authorizes or performs a catalog edit. An Application regression test verifies every allowlisted key maps to a real public property on its corresponding one of 13 target domain types and excludes system/audit fields such as IDs, timestamps, deletion/status and merge metadata. Matching is case-insensitive so API camelCase keys remain accepted.
+- Administrative report queues are bounded (maximum 100 per category). Both typed Admin review-history endpoints now use oldest-first keyset pagination (default 20, maximum 100) and return `{ items, nextCursor, hasMore }`. Cursors are opaque and bound to report kind, report ID and administrator actor ID; reuse across reports, report types or administrators is rejected.
+- API integration coverage now exercises comment-report submission, administrator review, reconsideration reopening, and cursor-paged review history; it also exercises catalog-report submission, review acceptance and cursor-paged catalog history. Production-mode tests assert both typed history endpoints remain fail-closed.
+- Community write/report/review endpoints remain disabled outside Development until authenticated local-user and administrator claims are integrated with Auth-Gateway. The Development actors are test scaffolding, not production authorization.
+
+
+
+---
 
 ## 1. Three distinct concepts
 
@@ -149,7 +183,7 @@ The owner-approved capabilities are established; the relational design and lifec
 
 ## 7. Recommended operational workflows for V1 (proposal, not owner-approved)
 
-The following defaults make the feature usable without turning user reports into a public discussion forum. They are recommendations for owner review, not finalized product requirements.
+The following operational recommendations are retained as historical context only. The owner-approved P2-17 baseline above takes precedence wherever there is a conflict.
 
 ### 7.1 Catalog information report
 
@@ -226,7 +260,7 @@ These are pragmatic starting values, not approved limits. Store plain text in V1
 - On account deletion/disablement, preserve audit integrity while applying the product's future privacy/retention policy. Whether reporter identity is anonymized, retained under legal basis or deleted remains an explicit policy decision; do not silently cascade-delete report history.
 - No public appeal, email notification or automatic threshold-based moderation is recommended for V1.
 
-## 8. Suggested initial status models (proposal, not owner-approved)
+## 8. Historical status proposal (superseded by the owner-approved P2-17 baseline above)
 
 Keep report lifecycle states separate from reasons and from administrator actions.
 
@@ -264,7 +298,7 @@ The user-facing entry point should exist wherever a user can inspect a meaningfu
 
 Source/Evidence reporting may be added when those records and their public presentation are finalized. This list is target-coverage guidance, not a claim that all those entities or screens are already implemented. The persistence design should use explicit nullable FK columns and a CHECK constraint for exactly one target, or a set of separate report tables if the final schema shows the single-table form has become unwieldy. Never use an unconstrained polymorphic ID.
 
-## 10. Decisions deliberately left open
+## 10. Historical design questions (reconcile against P2-17 before implementation)
 
 The following must be settled before implementation:
 1. Owner approval of reason lists, status vocabularies and transition rules.

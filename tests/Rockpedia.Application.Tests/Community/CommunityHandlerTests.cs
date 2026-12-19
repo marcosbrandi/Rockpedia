@@ -31,7 +31,7 @@ public sealed class CommunityHandlerTests
         _commands = new CommunityCommandHandlers(
             _store, _titles, _artists, _songs, _titleTypes, _unitOfWork,
             new FixedTimeProvider(Now));
-        _queries = new CommunityQueryHandlers(_store, _titles, _titleTypes, _songs);
+        _queries = new CommunityQueryHandlers(_store, _titles, _titleTypes, _songs, new TestCursorProtector());
 
         _user = LocalUser.Create("https://issuer.example", "user-1", "Marcos", Now);
         _store.Users.Add(_user);
@@ -160,7 +160,7 @@ public sealed class CommunityHandlerTests
     }
 
     [Fact]
-    public async Task Comment_AuthorEdits_AdminHides_PublicListExcludesHidden()
+    public async Task Comment_AuthorEdits_PublicListIncludesVisibleComment()
     {
         var added = await _commands.HandleAsync(
             new AddCommentCommand(_userActor, "title", _title.Id, "Essential."),
@@ -177,25 +177,105 @@ public sealed class CommunityHandlerTests
         Assert.Equal(UseCaseStatus.Forbidden, forbiddenEdit.Status);
 
         var admin = ActorContext.Admin("admin-1", Guid.CreateVersion7());
-        var hidden = await _commands.HandleAsync(
-            new HideCommentCommand(admin, commentId), CancellationToken.None);
-        Assert.Equal("hidden", hidden.Value!.ModerationState);
-        Assert.Contains(
-            _unitOfWork.Committed, entry => entry.Operation == "moderate_hide");
-
         var publicList = await _queries.HandleAsync(
             new ListCommentsQuery(null, "title", _title.Id), CancellationToken.None);
-        Assert.Empty(publicList.Value!);
+        Assert.Single(publicList.Value!.Items);
+        Assert.Equal("visible", publicList.Value!.Items[0].ModerationState);
 
         var authorList = await _queries.HandleAsync(
             new ListCommentsQuery(_userActor, "title", _title.Id),
             CancellationToken.None);
-        Assert.Single(authorList.Value!);
+        Assert.Single(authorList.Value!.Items);
 
         var adminList = await _queries.HandleAsync(
             new ListCommentsQuery(admin, "title", _title.Id, IncludeHidden: true),
             CancellationToken.None);
-        Assert.Single(adminList.Value!);
+        Assert.Single(adminList.Value!.Items);
+    }
+
+    [Fact]
+    public async Task Comment_ListUsesTwentyItemKeysetPagesAndSupportsOldestFirst()
+    {
+        for (var index = 0; index < 25; index++)
+        {
+            _store.Comments.Add(Comment.Create(
+                Guid.CreateVersion7(), CommentTargetType.Title, _title.Id,
+                $"Comment {index}", Now.AddSeconds(index)));
+        }
+
+        var newest = await _queries.HandleAsync(
+            new ListCommentsQuery(null, "title", _title.Id), CancellationToken.None);
+        Assert.True(newest.IsSuccess);
+        Assert.Equal(20, newest.Value!.Items.Count);
+        Assert.True(newest.Value.HasMore);
+        Assert.NotNull(newest.Value.NextCursor);
+        Assert.Equal("Comment 24", newest.Value.Items[0].Body);
+
+        var next = await _queries.HandleAsync(
+            new ListCommentsQuery(null, "title", _title.Id, Cursor: newest.Value.NextCursor),
+            CancellationToken.None);
+        Assert.True(next.IsSuccess);
+        Assert.Equal(5, next.Value!.Items.Count);
+        Assert.False(next.Value.HasMore);
+        Assert.Null(next.Value.NextCursor);
+        Assert.Empty(newest.Value.Items.Select(item => item.Id)
+            .Intersect(next.Value.Items.Select(item => item.Id)));
+
+        var oldest = await _queries.HandleAsync(
+            new ListCommentsQuery(null, "title", _title.Id, OldestFirst: true),
+            CancellationToken.None);
+        Assert.True(oldest.IsSuccess);
+        Assert.Equal("Comment 0", oldest.Value!.Items[0].Body);
+
+        var invalidCursor = await _queries.HandleAsync(
+            new ListCommentsQuery(null, "title", _title.Id, Cursor: "not-a-cursor"),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, invalidCursor.Status);
+
+        var mismatchedOrdering = await _queries.HandleAsync(
+            new ListCommentsQuery(null, "title", _title.Id,
+                Cursor: newest.Value.NextCursor, OldestFirst: true),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, mismatchedOrdering.Status);
+
+        var mismatchedTarget = await _queries.HandleAsync(
+            new ListCommentsQuery(null, "song", Guid.CreateVersion7(),
+                Cursor: newest.Value.NextCursor),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, mismatchedTarget.Status);
+
+        var otherUser = ActorContext.User(
+            Guid.CreateVersion7(), "another-user", Guid.CreateVersion7());
+        var mismatchedUser = await _queries.HandleAsync(
+            new ListCommentsQuery(otherUser, "title", _title.Id,
+                Cursor: newest.Value.NextCursor),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, mismatchedUser.Status);
+
+        var admin = ActorContext.Admin("admin-1", Guid.CreateVersion7());
+        var mismatchedVisibility = await _queries.HandleAsync(
+            new ListCommentsQuery(admin, "title", _title.Id,
+                IncludeHidden: true, Cursor: newest.Value.NextCursor),
+            CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, mismatchedVisibility.Status);
+    }
+
+    [Fact]
+    public async Task Comment_AdminCannotUseAuthorDeleteCommand()
+    {
+        var added = await _commands.HandleAsync(
+            new AddCommentCommand(_userActor, "title", _title.Id, "Needs moderation."),
+            CancellationToken.None);
+        Assert.True(added.IsSuccess);
+
+        var admin = ActorContext.Admin("admin-1", Guid.CreateVersion7());
+        var removed = await _commands.HandleAsync(
+            new DeleteCommentCommand(admin, added.Value!.Id),
+            CancellationToken.None);
+
+        Assert.Equal(UseCaseStatus.Forbidden, removed.Status);
+        Assert.Equal("visible", _store.Comments.Single().ModerationState.ToString().ToLowerInvariant());
+        Assert.False(_store.Comments.Single().IsDeleted);
     }
 
     [Fact]
@@ -303,15 +383,32 @@ public sealed class CommunityHandlerTests
 
         public void AddComment(Comment comment) => Comments.Add(comment);
 
-        public Task<IReadOnlyList<CommentRow>> ListCommentsAsync(
-            CommentTargetType targetType, Guid targetId, bool includeHidden,
-            CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<CommentRow>>(Comments
-                .Where(comment => !comment.IsDeleted &&
-                                  comment.TargetType == targetType &&
-                                  comment.TargetId == targetId)
-                .Select(comment => new CommentRow(comment, "Marcos"))
-                .ToList());
+        public Task<CommentPageRows> ListCommentsPageAsync(
+            CommentTargetType targetType, Guid targetId, Guid? callerUserId, bool includeHidden,
+            DateTimeOffset? cursorCreatedAt, Guid? cursorId, bool oldestFirst, int pageSize,
+            CancellationToken cancellationToken)
+        {
+            var query = Comments.Where(comment => !comment.IsDeleted &&
+                comment.TargetType == targetType && comment.TargetId == targetId);
+            if (!includeHidden)
+                query = query.Where(comment =>
+                    comment.ModerationState == CommentModerationState.Visible ||
+                    (callerUserId.HasValue && comment.AuthorUserId == callerUserId.Value));
+            if (cursorCreatedAt.HasValue && cursorId.HasValue)
+                query = oldestFirst
+                    ? query.Where(comment => comment.CreatedAt > cursorCreatedAt.Value ||
+                        (comment.CreatedAt == cursorCreatedAt.Value && comment.Id.CompareTo(cursorId.Value) > 0))
+                    : query.Where(comment => comment.CreatedAt < cursorCreatedAt.Value ||
+                        (comment.CreatedAt == cursorCreatedAt.Value && comment.Id.CompareTo(cursorId.Value) < 0));
+            var ordered = oldestFirst
+                ? query.OrderBy(comment => comment.CreatedAt).ThenBy(comment => comment.Id)
+                : query.OrderByDescending(comment => comment.CreatedAt).ThenByDescending(comment => comment.Id);
+            var rows = ordered.Take(pageSize + 1).ToList();
+            var hasMore = rows.Count > pageSize;
+            if (hasMore) rows.RemoveAt(rows.Count - 1);
+            return Task.FromResult(new CommentPageRows(
+                rows.Select(comment => new CommentRow(comment, "Marcos")).ToList(), hasMore));
+        }
     }
 
     private sealed class FakeTitleStore : ITitleStore

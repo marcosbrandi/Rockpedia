@@ -1,0 +1,369 @@
+@page "/admin/community-reports"
+@inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
+@inject ISnackbar Snackbar
+
+<PageTitle>Community reports - Rockpedia</PageTitle>
+<MudText Typo="Typo.h4" GutterBottom="true">Community reports</MudText>
+
+@if (!Permissions.CanEditCatalog)
+{
+    <MudAlert Severity="Severity.Info">Report review is available to administrators in Development only.</MudAlert>
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else if (_queue is null)
+{
+    <MudProgressCircular Indeterminate="true" />
+}
+else
+{
+    <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Class="mb-3">
+        <MudSelect T="string" Label="Comment status" @bind-Value="_commentStatus" Clearable="true" Dense="true" Style="min-width:180px">
+            <MudSelectItem Value="@("Submitted")">Submitted</MudSelectItem>
+            <MudSelectItem Value="@("UnderReview")">Under review</MudSelectItem>
+            <MudSelectItem Value="@("ActionTaken")">Action taken</MudSelectItem>
+            <MudSelectItem Value="@("NoAction")">No action</MudSelectItem>
+            <MudSelectItem Value="@("duplicate")">Duplicate</MudSelectItem>
+            <MudSelectItem Value="@("closed")">Closed</MudSelectItem>
+        </MudSelect>
+        <MudSelect T="string" Label="Catalog status" @bind-Value="_catalogStatus" Clearable="true" Dense="true" Style="min-width:200px">
+            <MudSelectItem Value="@("Submitted")">Submitted</MudSelectItem>
+            <MudSelectItem Value="@("UnderReview")">Under review</MudSelectItem>
+            <MudSelectItem Value="@("AcceptedForCorrection")">Accepted for correction</MudSelectItem>
+            <MudSelectItem Value="@("corrected")">Corrected</MudSelectItem>
+            <MudSelectItem Value="@("NotSubstantiated")">Not substantiated</MudSelectItem>
+            <MudSelectItem Value="@("duplicate")">Duplicate</MudSelectItem>
+            <MudSelectItem Value="@("UnableToVerify")">Unable to verify</MudSelectItem>
+            <MudSelectItem Value="@("OutOfScope")">Out of scope</MudSelectItem>
+            <MudSelectItem Value="@("closed")">Closed</MudSelectItem>
+        </MudSelect>
+        <MudSelect T="string" Label="Catalog target" @bind-Value="_targetType" Clearable="true" Dense="true" Style="min-width:160px">
+            @foreach (var target in TargetTypes) { <MudSelectItem Value="@target">@target</MudSelectItem> }
+        </MudSelect>
+        <MudCheckBox T="bool" @bind-Value="_reconsiderationOnly" Label="Reconsiderations only" />
+        <MudButton Variant="Variant.Filled" OnClick="LoadAsync">Apply filters</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="ResetFilters">Reset</MudButton>
+    </MudStack>
+
+    <MudTabs Rounded="true">
+        <MudTabPanel Text="@($"Comment reports ({_queue.CommentReports.Count})")">
+            @foreach (var report in _queue.CommentReports)
+            {
+                <MudPaper Outlined="true" Class="pa-3 my-2">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                        <MudText Typo="Typo.subtitle2">Comment · @report.Id</MudText>
+                        <MudChip T="string" Size="Size.Small">@report.Status</MudChip>
+                    </MudStack>
+                    <MudText Typo="Typo.caption">Reporter @report.ReporterUserId · Comment @report.CommentId · @report.CreatedAt.ToLocalTime()</MudText>
+                    <MudText>Reason: @report.Reason</MudText>
+                    @if (!string.IsNullOrWhiteSpace(report.Explanation)) { <SafeText Text="@report.Explanation" /> }
+                    @if (!string.IsNullOrWhiteSpace(report.ReconsiderationEvidence))
+                    {
+                        <MudAlert Severity="Severity.Warning" Class="my-2">Reconsideration @report.ReconsiderationRequestedAt: <SafeText Text="@report.ReconsiderationEvidence" /></MudAlert>
+                    }
+                    <MudStack Row="true" Wrap="Wrap.Wrap" Class="mt-2">
+                        <MudButton Size="Size.Small" OnClick="@(() => OpenReview("comment", report.Id))">Review</MudButton>
+                        <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="@(() => LoadHistoryAsync("comment", report.Id))">History</MudButton>
+                    </MudStack>
+                </MudPaper>
+            }
+            @if (_queue.HasMoreCommentReports)
+            {
+                <MudButton Variant="Variant.Outlined" Disabled="@_commentLoadingMore" OnClick="LoadMoreCommentsAsync">Load more comments</MudButton>
+            }
+        </MudTabPanel>
+        <MudTabPanel Text="@($"Catalog reports ({_queue.CatalogReports.Count})")">
+            @foreach (var report in _queue.CatalogReports)
+            {
+                <MudPaper Outlined="true" Class="pa-3 my-2">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                        <MudText Typo="Typo.subtitle2">@report.TargetType · @report.TargetId</MudText>
+                        <MudChip T="string" Size="Size.Small">@report.Status</MudChip>
+                    </MudStack>
+                    <MudText Typo="Typo.caption">Reporter @report.ReporterUserId · @report.CreatedAt.ToLocalTime()</MudText>
+                    <MudText>Reason: @report.Reason · Field: @(report.FieldKey ?? "—")</MudText>
+                    <SafeText Text="@report.Explanation" />
+                    @if (!string.IsNullOrWhiteSpace(report.SuggestedCorrection)) { <MudText>Suggested: <SafeText Text="@report.SuggestedCorrection" /></MudText> }
+                    @if (!string.IsNullOrWhiteSpace(report.Details)) { <MudText>Details: <SafeText Text="@report.Details" /></MudText> }
+                    @if (!string.IsNullOrWhiteSpace(report.ReconsiderationEvidence))
+                    {
+                        <MudAlert Severity="Severity.Warning" Class="my-2">Reconsideration @report.ReconsiderationRequestedAt: <SafeText Text="@report.ReconsiderationEvidence" /></MudAlert>
+                    }
+                    <MudStack Row="true" Wrap="Wrap.Wrap" Class="mt-2">
+                        <MudButton Size="Size.Small" OnClick="@(() => OpenReview("catalog", report.Id))">Review</MudButton>
+                        <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="@(() => LoadHistoryAsync("catalog", report.Id))">History</MudButton>
+                    </MudStack>
+                </MudPaper>
+            }
+            @if (_queue.HasMoreCatalogReports)
+            {
+                <MudButton Variant="Variant.Outlined" Disabled="@_catalogLoadingMore" OnClick="LoadMoreCatalogAsync">Load more catalog reports</MudButton>
+            }
+        </MudTabPanel>
+    </MudTabs>
+
+    @if (_reviewKind is not null)
+    {
+        <MudPaper Outlined="true" Class="pa-4 mt-4">
+            <MudText Typo="Typo.h6">Review @_reviewKind report</MudText>
+            <MudSelect T="string" Label="Outcome" @bind-Value="_outcome" Dense="true" Variant="Variant.Outlined">
+                @if (_reviewKind == "comment")
+                {
+                    <MudSelectItem Value="@("UnderReview")">Under review</MudSelectItem>
+                    <MudSelectItem Value="@("ActionTaken")">Action taken</MudSelectItem>
+                    <MudSelectItem Value="@("NoAction")">No action</MudSelectItem>
+                    <MudSelectItem Value="@("Duplicate")">Duplicate</MudSelectItem>
+                    <MudSelectItem Value="@("Closed")">Closed</MudSelectItem>
+                }
+                else
+                {
+                    <MudSelectItem Value="@("UnderReview")">Under review</MudSelectItem>
+                    <MudSelectItem Value="@("AcceptedForCorrection")">Accepted for correction</MudSelectItem>
+                    <MudSelectItem Value="@("NotSubstantiated")">Not substantiated</MudSelectItem>
+                    <MudSelectItem Value="@("Duplicate")">Duplicate</MudSelectItem>
+                    <MudSelectItem Value="@("UnableToVerify")">Unable to verify</MudSelectItem>
+                    <MudSelectItem Value="@("OutOfScope")">Out of scope</MudSelectItem>
+                    <MudSelectItem Value="@("Closed")">Closed</MudSelectItem>
+                }
+            </MudSelect>
+            @if (_reviewKind == "comment" && _outcome == "ActionTaken")
+            {
+                <MudSelect T="string" Label="Moderation action" @bind-Value="_moderationAction" Dense="true">
+                    <MudSelectItem Value="@("Hide")">Hide</MudSelectItem>
+                    <MudSelectItem Value="@("Remove")">Remove</MudSelectItem>
+                    <MudSelectItem Value="@("Restore")">Restore</MudSelectItem>
+                </MudSelect>
+                <MudSelect T="string" Label="Moderation reason" @bind-Value="_moderationReason" Dense="true">
+                    @foreach (var reason in CommentReasons) { <MudSelectItem Value="@reason">@reason</MudSelectItem> }
+                </MudSelect>
+                <MudTextField T="string" Label="Moderation details" @bind-Value="_moderationDetails" MaxLength="1000" />
+            }
+            @if (_outcome == "Duplicate")
+            {
+                <MudTextField T="string" Label="Primary report ID (GUID)" @bind-Value="_duplicateOfReportId" />
+            }
+            <MudTextField T="string" Label="Resolution summary (reporter-visible)" @bind-Value="_resolutionSummary" Lines="2" MaxLength="2000" />
+            <MudTextField T="string" Label="Internal note (Admin only)" @bind-Value="_internalNote" Lines="2" MaxLength="2000" />
+            <MudStack Row="true" Class="mt-2">
+                <MudButton Color="Color.Primary" Disabled="_saving" OnClick="SubmitReviewAsync">Save review</MudButton>
+                <MudButton Variant="Variant.Text" Disabled="_saving" OnClick="CloseReview">Cancel</MudButton>
+            </MudStack>
+        </MudPaper>
+    }
+
+    @if (_history is not null)
+    {
+        <MudPaper Outlined="true" Class="pa-4 mt-4">
+            <MudText Typo="Typo.h6">Review history</MudText>
+            @foreach (var item in _history)
+            {
+                <MudDivider Class="my-2" />
+                <MudText Typo="Typo.subtitle2">@item.FromStatus → @item.ToStatus · @item.CreatedAt.ToLocalTime()</MudText>
+                <MudText Typo="Typo.caption">By @item.ActorId</MudText>
+                @if (!string.IsNullOrWhiteSpace(item.ResolutionSummary)) { <MudText>Resolution: <SafeText Text="@item.ResolutionSummary" /></MudText> }
+                @if (!string.IsNullOrWhiteSpace(item.InternalNote)) { <MudAlert Severity="Severity.Info">Internal: <SafeText Text="@item.InternalNote" /></MudAlert> }
+            }
+            @if (_historyHasMore)
+            {
+                <MudButton Variant="Variant.Outlined" Disabled="_historyLoading" OnClick="LoadMoreHistoryAsync">Load more</MudButton>
+            }
+            <MudButton Variant="Variant.Text" OnClick="CloseHistory">Close</MudButton>
+        </MudPaper>
+    }
+}
+
+@code {
+    private static readonly string[] TargetTypes = ["Artist", "Person", "Title", "Song", "LineUp", "LineUpMember", "TitleCredit", "SongCredit", "Release", "ReleaseMedium", "Track", "Recording", "RecordingVersion"];
+    private static readonly string[] CommentReasons = ["SpamOrAdvertising", "HarassmentOrAbuse", "HateOrDiscrimination", "PersonalOrSensitiveInformation", "OffTopicOrDisruptive", "CopyrightOrAttribution", "Other"];
+    private AdminQueueDto? _queue;
+    private List<ReviewHistoryRow>? _history;
+    private string? _historyEndpoint;
+    private string? _historyCursor;
+    private bool _historyHasMore;
+    private bool _historyLoading;
+    private int _historyVersion;
+    private string? _error;
+    private string? _commentStatus;
+    private string? _catalogStatus;
+    private string? _targetType;
+    private bool _reconsiderationOnly;
+    private string? _reviewKind;
+    private Guid? _reviewId;
+    private string _outcome = "UnderReview";
+    private string _moderationAction = "Hide";
+    private string _moderationReason = "Other";
+    private string? _moderationDetails;
+    private string? _duplicateOfReportId;
+    private string? _resolutionSummary;
+    private string? _internalNote;
+    private bool _saving;
+    private bool _commentLoadingMore;
+    private bool _catalogLoadingMore;
+    private int _queueVersion;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Permissions.CanEditCatalog) await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var version = ++_queueVersion;
+        try
+        {
+            _error = null;
+            var query = BuildQueueQuery();
+            _queue = await Api.GetAsync<AdminQueueDto>("/api/community/reports/admin?" + query);
+            if (version != _queueVersion) return;
+        }
+        catch (Exception ex) { if (version == _queueVersion) _error = ex.Message; }
+    }
+
+    private string BuildQueueQuery(string? commentCursor = null, string? catalogCursor = null)
+    {
+        var query = new List<string> { "limit=50" };
+        if (!string.IsNullOrWhiteSpace(_commentStatus)) query.Add("commentStatus=" + Uri.EscapeDataString(_commentStatus));
+        if (!string.IsNullOrWhiteSpace(_catalogStatus)) query.Add("catalogStatus=" + Uri.EscapeDataString(_catalogStatus));
+        if (!string.IsNullOrWhiteSpace(_targetType)) query.Add("targetType=" + Uri.EscapeDataString(_targetType));
+        if (_reconsiderationOnly) query.Add("reconsiderationOnly=true");
+        if (!string.IsNullOrWhiteSpace(commentCursor)) query.Add("commentCursor=" + Uri.EscapeDataString(commentCursor));
+        if (!string.IsNullOrWhiteSpace(catalogCursor)) query.Add("catalogCursor=" + Uri.EscapeDataString(catalogCursor));
+        return string.Join("&", query);
+    }
+
+    private async Task LoadMoreCommentsAsync()
+    {
+        if (_commentLoadingMore || _queue?.HasMoreCommentReports != true || string.IsNullOrWhiteSpace(_queue.NextCommentCursor)) return;
+        var version = _queueVersion; _commentLoadingMore = true;
+        try
+        {
+            var page = await Api.GetAsync<AdminQueueDto>("/api/community/reports/admin?" + BuildQueueQuery(commentCursor: _queue.NextCommentCursor));
+            if (version != _queueVersion || page is null) return;
+            _queue = _queue with { CommentReports = _queue.CommentReports.Concat(page.CommentReports).ToArray(), NextCommentCursor = page.NextCommentCursor, HasMoreCommentReports = page.HasMoreCommentReports };
+        }
+        catch (Exception ex) { if (version == _queueVersion) Snackbar.Add(ex.Message, Severity.Error); }
+        finally { _commentLoadingMore = false; }
+    }
+
+    private async Task LoadMoreCatalogAsync()
+    {
+        if (_catalogLoadingMore || _queue?.HasMoreCatalogReports != true || string.IsNullOrWhiteSpace(_queue.NextCatalogCursor)) return;
+        var version = _queueVersion; _catalogLoadingMore = true;
+        try
+        {
+            var page = await Api.GetAsync<AdminQueueDto>("/api/community/reports/admin?" + BuildQueueQuery(catalogCursor: _queue.NextCatalogCursor));
+            if (version != _queueVersion || page is null) return;
+            _queue = _queue with { CatalogReports = _queue.CatalogReports.Concat(page.CatalogReports).ToArray(), NextCatalogCursor = page.NextCatalogCursor, HasMoreCatalogReports = page.HasMoreCatalogReports };
+        }
+        catch (Exception ex) { if (version == _queueVersion) Snackbar.Add(ex.Message, Severity.Error); }
+        finally { _catalogLoadingMore = false; }
+    }
+
+    private void ResetFilters()
+    {
+        ++_queueVersion;
+        _commentStatus = _catalogStatus = _targetType = null;
+        _reconsiderationOnly = false;
+        _ = LoadAsync();
+    }
+
+    private void OpenReview(string kind, Guid id)
+    {
+        _reviewKind = kind;
+        _reviewId = id;
+        _outcome = "UnderReview";
+        _moderationAction = "Hide";
+        _moderationReason = "Other";
+        _moderationDetails = _duplicateOfReportId = _resolutionSummary = _internalNote = null;
+    }
+
+    private void CloseReview() { _reviewKind = null; _reviewId = null; }
+
+    private async Task SubmitReviewAsync()
+    {
+        if (_saving || _reviewKind is null || _reviewId is not { } id) return;
+        Guid? duplicateId = null;
+        if (!string.IsNullOrWhiteSpace(_duplicateOfReportId))
+        {
+            if (!Guid.TryParse(_duplicateOfReportId, out var parsed))
+            {
+                Snackbar.Add("Primary report ID must be a valid GUID.", Severity.Error);
+                return;
+            }
+            duplicateId = parsed;
+        }
+        _saving = true;
+        try
+        {
+            var endpoint = _reviewKind == "comment"
+                ? $"/api/community/reports/admin/comments/{id}/review"
+                : $"/api/community/reports/admin/catalog/{id}/review";
+            object body = _reviewKind == "comment"
+                ? new { outcome = _outcome, duplicateOfReportId = duplicateId, moderationAction = _outcome == "ActionTaken" ? _moderationAction : null, moderationReason = _outcome == "ActionTaken" ? _moderationReason : null, moderationDetails = _moderationDetails, resolutionSummary = _resolutionSummary, internalNote = _internalNote }
+                : new { outcome = _outcome, duplicateOfReportId = duplicateId, resolutionSummary = _resolutionSummary, internalNote = _internalNote };
+            await Api.PostAsync<System.Text.Json.JsonElement>(endpoint, body);
+            Snackbar.Add("Report review saved.", Severity.Success);
+            CloseReview();
+            await LoadAsync();
+        }
+        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+        finally { _saving = false; }
+    }
+
+    private async Task LoadHistoryAsync(string kind, Guid id)
+    {
+        var version = ++_historyVersion;
+        _historyEndpoint = kind == "comment"
+            ? $"/api/community/reports/admin/comments/{id}/history"
+            : $"/api/community/reports/admin/catalog/{id}/history";
+        _history = null;
+        _historyCursor = null;
+        _historyHasMore = false;
+        _historyLoading = true;
+        try
+        {
+            var page = await Api.GetAsync<HistoryPageDto>(_historyEndpoint);
+            if (version != _historyVersion) return;
+            _history = page?.Items.ToList() ?? [];
+            _historyCursor = page?.NextCursor;
+            _historyHasMore = page?.HasMore == true && !string.IsNullOrEmpty(_historyCursor);
+        }
+        catch (Exception ex) { if (version == _historyVersion) Snackbar.Add(ex.Message, Severity.Error); }
+        finally { if (version == _historyVersion) _historyLoading = false; }
+    }
+
+    private async Task LoadMoreHistoryAsync()
+    {
+        if (_historyLoading || !_historyHasMore || _historyEndpoint is null || _historyCursor is null) return;
+        var version = _historyVersion;
+        var endpoint = _historyEndpoint + "?cursor=" + Uri.EscapeDataString(_historyCursor);
+        _historyLoading = true;
+        try
+        {
+            var page = await Api.GetAsync<HistoryPageDto>(endpoint);
+            if (version != _historyVersion || page is null) return;
+            _history?.AddRange(page.Items);
+            _historyCursor = page.NextCursor;
+            _historyHasMore = page.HasMore && !string.IsNullOrEmpty(_historyCursor);
+        }
+        catch (Exception ex) { if (version == _historyVersion) Snackbar.Add(ex.Message, Severity.Error); }
+        finally { if (version == _historyVersion) _historyLoading = false; }
+    }
+
+    private void CloseHistory()
+    {
+        ++_historyVersion;
+        _history = null;
+        _historyEndpoint = _historyCursor = null;
+        _historyHasMore = _historyLoading = false;
+    }
+
+    private sealed record AdminQueueDto(IReadOnlyList<AdminCommentReportDto> CommentReports, string? NextCommentCursor, bool HasMoreCommentReports, IReadOnlyList<AdminCatalogReportDto> CatalogReports, string? NextCatalogCursor, bool HasMoreCatalogReports);
+    private sealed record AdminCommentReportDto(Guid Id, Guid ReporterUserId, Guid CommentId, string Reason, string? Explanation, string Status, string? ResolutionSummary, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, DateTimeOffset? ReconsiderationRequestedAt, string? ReconsiderationEvidence);
+    private sealed record AdminCatalogReportDto(Guid Id, Guid ReporterUserId, string TargetType, Guid TargetId, string Reason, string? FieldKey, string Explanation, string? SuggestedCorrection, string? Details, string Status, string? ResolutionSummary, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, DateTimeOffset? ReconsiderationRequestedAt, string? ReconsiderationEvidence);
+    private sealed record HistoryPageDto(IReadOnlyList<ReviewHistoryRow> Items, string? NextCursor, bool HasMore);
+    private sealed record ReviewHistoryRow(Guid Id, string FromStatus, string ToStatus, string ActorId, string? ResolutionSummary, string? InternalNote, DateTimeOffset CreatedAt);
+}

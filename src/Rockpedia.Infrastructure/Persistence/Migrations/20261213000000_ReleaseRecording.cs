@@ -277,18 +277,6 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     table.PrimaryKey("pk_tracks", x => x.id);
                     table.CheckConstraint("ck_tracks_position", "position > 0");
                     table.ForeignKey(
-                        name: "fk_tracks_release_media_release_medium_id_release_id",
-                        columns: x => new { x.release_medium_id, x.release_id },
-                        principalTable: "release_media",
-                        principalColumns: new[] { "id", "release_id" },
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "fk_tracks_release_titles_release_id_title_id",
-                        columns: x => new { x.release_id, x.title_id },
-                        principalTable: "release_titles",
-                        principalColumns: new[] { "release_id", "title_id" },
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
                         name: "fk_tracks_recording_versions_recording_version_id",
                         column: x => x.recording_version_id,
                         principalTable: "recording_versions",
@@ -439,6 +427,26 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                 name: "ix_tracks_recording_version_id",
                 table: "tracks",
                 column: "recording_version_id");
+
+            // PostgreSQL requires referenced unique indexes to exist before
+            // a foreign key is added. The composite unique indexes above are
+            // created after all tables, so add these cross-table constraints
+            // only after their target indexes are in place.
+            migrationBuilder.AddForeignKey(
+                name: "fk_tracks_release_media_release_medium_id_release_id",
+                table: "tracks",
+                columns: new[] { "release_medium_id", "release_id" },
+                principalTable: "release_media",
+                principalColumns: new[] { "id", "release_id" },
+                onDelete: ReferentialAction.Restrict);
+
+            migrationBuilder.AddForeignKey(
+                name: "fk_tracks_release_titles_release_id_title_id",
+                table: "tracks",
+                columns: new[] { "release_id", "title_id" },
+                principalTable: "release_titles",
+                principalColumns: new[] { "release_id", "title_id" },
+                onDelete: ReferentialAction.Restrict);
 
             migrationBuilder.CreateIndex(
                 name: "ux_track_artists_track_artist",

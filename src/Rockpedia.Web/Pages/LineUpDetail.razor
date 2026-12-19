@@ -85,6 +85,8 @@ else
 
 <RecordHistory EntityType="LineUp" EntityId="@Id" />
 
+<CatalogReportForm TargetType="LineUp" TargetId="@Id" FieldKeys="@(new[] { "ArtistId", "Name", "Differentiator", "StartDate", "EndDate" })" />
+
 @code {
     private const int PageSize = 20;
 

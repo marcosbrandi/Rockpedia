@@ -35,14 +35,13 @@ else
     }
     <MudText Typo="Typo.h6" Class="mt-6">Tracklist</MudText>
     <MudSimpleTable Hover="true">
-        <thead><tr><th>#</th><th>Song</th><th>Report</th></tr></thead>
+        <thead><tr><th>#</th><th>Song</th></tr></thead>
         <tbody>
         @foreach (var entry in _tracklist.OrderBy(t => t.DefaultPosition))
         {
             <tr>
                 <td>@entry.DefaultPosition</td>
                 <td><MudLink Href="@($"/songs/{entry.SongId}")">@SongName(entry.SongId)</MudLink></td>
-                <td><CatalogReportForm TargetType="Track" TargetId="@entry.Id" FieldKeys="@(new[] { "ReleaseMediumId", "ReleaseId", "TitleId", "RecordingVersionId", "Position" })" /></td>
             </tr>
         }
         </tbody>

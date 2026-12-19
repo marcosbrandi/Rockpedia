@@ -816,10 +816,11 @@ public sealed class CatalogEndpointTests
         Assert.Equal(HttpStatusCode.OK, hideResponse.StatusCode);
 
         var comments = await client.GetFromJsonAsync<JsonElement>(
-            $"/api/community/comments?targetType=title&targetId={titleId}");
-        // The author still sees their own hidden comment.
+            $"/api/community/comments?targetType=title&targetId={titleId}&cursor={Uri.EscapeDataString(publicCommentCursor!)}");
+        // The author still sees their own hidden comment on the continuation page.
         var commentPage = comments.GetProperty("items");
-        Assert.Equal(1, commentPage.GetArrayLength());
+        Assert.Single(commentPage.EnumerateArray());
+        Assert.Equal(commentId, commentPage[0].GetProperty("id").GetGuid());
         Assert.Equal("hidden", commentPage[0].GetProperty("moderationState").GetString());
         Assert.False(comments.GetProperty("hasMore").GetBoolean());
     }

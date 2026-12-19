@@ -158,6 +158,11 @@ else
                 @if (!string.IsNullOrWhiteSpace(item.ResolutionSummary)) { <MudText>Resolution: <SafeText Text="@item.ResolutionSummary" /></MudText> }
                 @if (!string.IsNullOrWhiteSpace(item.InternalNote)) { <MudAlert Severity="Severity.Info">Internal: <SafeText Text="@item.InternalNote" /></MudAlert> }
             }
+            @if (_historyHasMore)
+            {
+                <MudButton Variant="Variant.Outlined" Disabled="_historyLoading" OnClick="LoadMoreHistoryAsync">Load more</MudButton>
+            }
+            <MudButton Variant="Variant.Text" OnClick="CloseHistory">Close</MudButton>
         </MudPaper>
     }
 }
@@ -167,6 +172,11 @@ else
     private static readonly string[] CommentReasons = ["SpamOrAdvertising", "HarassmentOrAbuse", "HateOrDiscrimination", "PersonalOrSensitiveInformation", "OffTopicOrDisruptive", "CopyrightOrAttribution", "Other"];
     private AdminQueueDto? _queue;
     private List<ReviewHistoryRow>? _history;
+    private string? _historyEndpoint;
+    private string? _historyCursor;
+    private bool _historyHasMore;
+    private bool _historyLoading;
+    private int _historyVersion;
     private string? _error;
     private string? _commentStatus;
     private string? _catalogStatus;
@@ -255,15 +265,50 @@ else
 
     private async Task LoadHistoryAsync(string kind, Guid id)
     {
+        var version = ++_historyVersion;
+        _historyEndpoint = kind == "comment"
+            ? $"/api/community/reports/admin/comments/{id}/history"
+            : $"/api/community/reports/admin/catalog/{id}/history";
+        _history = null;
+        _historyCursor = null;
+        _historyHasMore = false;
+        _historyLoading = true;
         try
         {
-            var endpoint = kind == "comment"
-                ? $"/api/community/reports/admin/comments/{id}/history"
-                : $"/api/community/reports/admin/catalog/{id}/history";
-            var page = await Api.GetAsync<HistoryPageDto>(endpoint);
+            var page = await Api.GetAsync<HistoryPageDto>(_historyEndpoint);
+            if (version != _historyVersion) return;
             _history = page?.Items.ToList() ?? [];
+            _historyCursor = page?.NextCursor;
+            _historyHasMore = page?.HasMore == true && !string.IsNullOrEmpty(_historyCursor);
         }
-        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+        catch (Exception ex) { if (version == _historyVersion) Snackbar.Add(ex.Message, Severity.Error); }
+        finally { if (version == _historyVersion) _historyLoading = false; }
+    }
+
+    private async Task LoadMoreHistoryAsync()
+    {
+        if (_historyLoading || !_historyHasMore || _historyEndpoint is null || _historyCursor is null) return;
+        var version = _historyVersion;
+        var endpoint = _historyEndpoint + "?cursor=" + Uri.EscapeDataString(_historyCursor);
+        _historyLoading = true;
+        try
+        {
+            var page = await Api.GetAsync<HistoryPageDto>(endpoint);
+            if (version != _historyVersion || page is null) return;
+            _history?.AddRange(page.Items);
+            _historyCursor = page.NextCursor;
+            _historyHasMore = page.HasMore && !string.IsNullOrEmpty(_historyCursor);
+        }
+        catch (Exception ex) { if (version == _historyVersion) Snackbar.Add(ex.Message, Severity.Error); }
+        finally { if (version == _historyVersion) _historyLoading = false; }
+    }
+
+    private void CloseHistory()
+    {
+        ++_historyVersion;
+        _history = null;
+        _historyEndpoint = _historyCursor = null;
+        _historyHasMore = _historyLoading = false;
     }
 
     private sealed record AdminQueueDto(IReadOnlyList<AdminCommentReportDto> CommentReports, IReadOnlyList<AdminCatalogReportDto> CatalogReports);

@@ -358,7 +358,7 @@ public static class CommunityEndpoints
 
         group.MapGet("/reports/admin", async (
             string? commentStatus, string? catalogStatus, string? targetType,
-            bool? reconsiderationOnly, int? limit,
+            bool? reconsiderationOnly, int? limit, string? commentCursor, string? catalogCursor,
             CommunityReportReviewHandlers reviews, IHostEnvironment environment,
             HttpContext httpContext, CancellationToken cancellationToken) =>
         {
@@ -390,7 +390,7 @@ public static class CommunityEndpoints
                 new ListAdminCommunityReportsQuery(
                     CatalogEndpointSupport.DevelopmentAdmin(httpContext),
                     parsedCommentStatus, parsedCatalogStatus, parsedTargetType,
-                    reconsiderationOnly ?? false, limit ?? 50),
+                    reconsiderationOnly ?? false, limit ?? 50, commentCursor, catalogCursor),
                 cancellationToken));
         });
 

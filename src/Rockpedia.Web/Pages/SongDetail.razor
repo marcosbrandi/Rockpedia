@@ -21,7 +21,7 @@ else
     }
     <MudText Typo="Typo.h6" Class="mt-6">Credits</MudText>
     <MudSimpleTable Hover="true">
-        <thead><tr><th>Person</th><th>Role</th><th>Credited as</th><th>Detail</th><th>Sources</th></tr></thead>
+        <thead><tr><th>Person</th><th>Role</th><th>Credited as</th><th>Detail</th><th>Sources</th><th>Report</th></tr></thead>
         <tbody>
         @foreach (var credit in _credits)
         {
@@ -31,6 +31,7 @@ else
                 <td>@credit.CreditedAs</td>
                 <td>@credit.CreditDetail</td>
                 <td><EvidenceSection TargetType="song_credit" TargetId="@credit.Id" /></td>
+                <td><CatalogReportForm TargetType="SongCredit" TargetId="@credit.Id" FieldKeys="@(new[] { "SongId", "PersonId", "RoleId", "CreditedAs", "CreditDetail", "DisplayOrder" })" /></td>
             </tr>
         }
         </tbody>

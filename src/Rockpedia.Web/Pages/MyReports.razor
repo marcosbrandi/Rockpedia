@@ -123,6 +123,12 @@ else
                             Suggested correction: <SafeText Text="@report.SuggestedCorrection" />
                         </MudText>
                     }
+                    @if (!string.IsNullOrWhiteSpace(report.Details))
+                    {
+                        <MudText Typo="Typo.body2" Class="mt-1">
+                            Additional details: <SafeText Text="@report.Details" />
+                        </MudText>
+                    }
                     @if (!string.IsNullOrWhiteSpace(report.ResolutionSummary))
                     {
                         <MudAlert Severity="Severity.Info" Class="mt-2">

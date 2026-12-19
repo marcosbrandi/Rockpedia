@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -669,6 +670,23 @@ public sealed class CatalogEndpointTests
         var secondCommentPage = await secondCommentPageResponse.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(1, secondCommentPage.GetProperty("items").GetArrayLength());
         Assert.False(secondCommentPage.GetProperty("hasMore").GetBoolean());
+
+        // A correctly protected cursor positioned before every stored comment
+        // must return an empty terminal page, not a validation error.
+        var dataProtection = factory.Services.GetRequiredService<IDataProtectionProvider>();
+        var commentProtector = dataProtection.CreateProtector("community-comment-list-v2");
+        var decodedCursor = commentProtector.Unprotect(publicCommentCursor!);
+        var cursorParts = decodedCursor.Split('|');
+        Assert.Equal(8, cursorParts.Length);
+        cursorParts[6] = "0";
+        var validEmptyPageCursor = commentProtector.Protect(string.Join('|', cursorParts));
+        var emptyCommentPageResponse = await client.GetAsync(
+            $"/api/community/comments?targetType=title&targetId={titleId}&cursor={Uri.EscapeDataString(validEmptyPageCursor)}");
+        Assert.Equal(HttpStatusCode.OK, emptyCommentPageResponse.StatusCode);
+        var emptyCommentPage = await emptyCommentPageResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Empty(emptyCommentPage.GetProperty("items").EnumerateArray());
+        Assert.False(emptyCommentPage.GetProperty("hasMore").GetBoolean());
+        Assert.Null(emptyCommentPage.GetProperty("nextCursor").GetString());
 
         var wrongCommentOrder = await client.GetAsync(
             $"/api/community/comments?targetType=title&targetId={titleId}&oldestFirst=true&cursor={Uri.EscapeDataString(publicCommentCursor!)}");

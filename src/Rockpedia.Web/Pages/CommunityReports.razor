@@ -22,22 +22,22 @@ else
 {
     <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Class="mb-3">
         <MudSelect T="string" Label="Comment status" @bind-Value="_commentStatus" Clearable="true" Dense="true" Style="min-width:180px">
-            <MudSelectItem Value="@("submitted")">Submitted</MudSelectItem>
-            <MudSelectItem Value="@("under_review")">Under review</MudSelectItem>
-            <MudSelectItem Value="@("action_taken")">Action taken</MudSelectItem>
-            <MudSelectItem Value="@("no_action")">No action</MudSelectItem>
+            <MudSelectItem Value="@("Submitted")">Submitted</MudSelectItem>
+            <MudSelectItem Value="@("UnderReview")">Under review</MudSelectItem>
+            <MudSelectItem Value="@("ActionTaken")">Action taken</MudSelectItem>
+            <MudSelectItem Value="@("NoAction")">No action</MudSelectItem>
             <MudSelectItem Value="@("duplicate")">Duplicate</MudSelectItem>
             <MudSelectItem Value="@("closed")">Closed</MudSelectItem>
         </MudSelect>
         <MudSelect T="string" Label="Catalog status" @bind-Value="_catalogStatus" Clearable="true" Dense="true" Style="min-width:200px">
-            <MudSelectItem Value="@("submitted")">Submitted</MudSelectItem>
-            <MudSelectItem Value="@("under_review")">Under review</MudSelectItem>
-            <MudSelectItem Value="@("accepted_for_correction")">Accepted for correction</MudSelectItem>
+            <MudSelectItem Value="@("Submitted")">Submitted</MudSelectItem>
+            <MudSelectItem Value="@("UnderReview")">Under review</MudSelectItem>
+            <MudSelectItem Value="@("AcceptedForCorrection")">Accepted for correction</MudSelectItem>
             <MudSelectItem Value="@("corrected")">Corrected</MudSelectItem>
-            <MudSelectItem Value="@("not_substantiated")">Not substantiated</MudSelectItem>
+            <MudSelectItem Value="@("NotSubstantiated")">Not substantiated</MudSelectItem>
             <MudSelectItem Value="@("duplicate")">Duplicate</MudSelectItem>
-            <MudSelectItem Value="@("unable_to_verify")">Unable to verify</MudSelectItem>
-            <MudSelectItem Value="@("out_of_scope")">Out of scope</MudSelectItem>
+            <MudSelectItem Value="@("UnableToVerify")">Unable to verify</MudSelectItem>
+            <MudSelectItem Value="@("OutOfScope")">Out of scope</MudSelectItem>
             <MudSelectItem Value="@("closed")">Closed</MudSelectItem>
         </MudSelect>
         <MudSelect T="string" Label="Catalog target" @bind-Value="_targetType" Clearable="true" Dense="true" Style="min-width:160px">

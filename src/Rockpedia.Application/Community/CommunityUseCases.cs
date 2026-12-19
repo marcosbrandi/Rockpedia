@@ -775,7 +775,7 @@ public sealed class CommunityQueryHandlers(
         if (!string.IsNullOrWhiteSpace(query.Cursor))
         {
             if (!TryDecodeCommentCursor(
-                    query.Cursor, out var decodedCreatedAt, out var decodedId,
+                    cursorProtector, query.Cursor, out var decodedCreatedAt, out var decodedId,
                     out var cursorTargetType, out var cursorTargetId,
                     out var cursorCallerUserId, out var cursorIncludesHidden,
                     out var cursorOldestFirst) ||

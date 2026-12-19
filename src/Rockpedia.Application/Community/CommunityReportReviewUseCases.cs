@@ -94,6 +94,13 @@ internal static class AdminQueueCursor
         } catch (FormatException) { return false; } catch (ArgumentException) { return false; }
     }
     private static string Token(string value) => Convert.ToBase64String(Encoding.UTF8.GetBytes(value)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+    private static string Decode(string value)
+    {
+        var normalized = value.Replace('-', '+').Replace('_', '/');
+        normalized = normalized.PadRight(normalized.Length + (4 - normalized.Length % 4) % 4, '=');
+        return Encoding.UTF8.GetString(Convert.FromBase64String(normalized));
+    }
+
 }
 
 internal static class AdminReviewHistoryCursor
@@ -249,7 +256,7 @@ public sealed class CommunityReportReviewHandlers(
             return UseCaseResult<AdminCatalogReportReviewHistoryPage>.ValidationFailed(
                 "Limit must be between 1 and 100.");
         if (!AdminReviewHistoryCursor.TryDecode(
-                query.Cursor, "catalog", query.ReportId, query.Actor.ActorId,
+                cursorProtector, query.Cursor, "catalog", query.ReportId, query.Actor.ActorId,
                 out var cursorCreatedAt, out var cursorId))
             return UseCaseResult<AdminCatalogReportReviewHistoryPage>.ValidationFailed(
                 "The review-history cursor is invalid for this administrator, report or history type.");

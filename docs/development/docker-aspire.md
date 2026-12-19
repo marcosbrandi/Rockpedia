@@ -50,10 +50,17 @@ The GitHub Actions workflow `.github/workflows/validate-dev-scaffold.yml` restor
 | Resource | Responsibility |
 |---|---|
 | `postgres` | Local PostgreSQL server; data persisted in a Docker volume |
-| `rockpedia-api` | ASP.NET Core API, connected to the `rockpedia` database resource |
+| `rockpedia-api` | ASP.NET Core API, connected to the `rockpedia` database resource; Data Protection key ring persisted in a dedicated Docker volume |
 | `rockpedia-web` | Static Blazor WebAssembly hosting and same-origin API reverse proxy |
 
 The current AppHost is intentionally standalone. The exact shared PostgreSQL composition and per-application database-user provisioning must be reconciled with the integrated AppHost design before claiming full compliance with the shared-database ADR. The current scaffold must not be used as evidence that least-privilege database users have already been provisioned.
+
+
+### Cursor-protection key storage
+
+The API protects community pagination cursors with ASP.NET Core Data Protection. In local Aspire development, the AppHost mounts the named Docker volume `rockpedia-api-data-protection-keys` at `/var/lib/rockpedia/data-protection-keys` and sets `DataProtection:KeysPath` to that path. This keeps issued cursors valid when the API container is replaced or restarted. Do not delete this volume during routine development cleanup if retaining cursor continuity matters.
+
+Outside Development, `DataProtection:KeysPath` is mandatory. HML/PRD must provide durable storage shared by all API replicas, restrict access to the key directory, and define backup/recovery and key-at-rest protection. The deployment topology and secret/key management remain part of the deferred shared hosting design; this local Docker volume is not a production storage recommendation.
 
 ## Health checks and verification
 

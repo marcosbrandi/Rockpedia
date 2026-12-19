@@ -3617,3 +3617,5 @@ This entry supersedes the earlier P2-17 UI status above for the implementation d
 - Stabilized `DashboardLiveTests.BurstOfNotifications_CoalescesIntoOneBroadcast` by making the notification burst synchronous rather than inserting `Task.Delay(20)` between notifications. The prior delays allowed scheduler pauses to exceed the debounce quiet period and made the test flaky.
 - Remaining work includes production Auth-Gateway identity/role enforcement, broader safe-link rendering in all report/admin surfaces, in-app notifications, complete admin-history pagination, HTTP/PostgreSQL integration and concurrency coverage, browser/E2E validation, and atomic catalog correction with verified AuditEvent integration. These gaps mean a green CI does not by itself make PR #65 merge-ready.
 - No merge, deployment, production migration, cross-repository change or branch deletion was performed. Preserve the Draft PR and historical branches; merge requires explicit owner authorization.
+
+- Workflow #663 (run 50488942832) passed all three jobs on exact head `e2cd118e13927fe681ae7667946cac4dbc7ec758`, validating admin history pagination. PR #65 remains Draft and unmerged.

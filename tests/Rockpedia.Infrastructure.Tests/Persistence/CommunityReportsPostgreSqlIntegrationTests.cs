@@ -251,8 +251,8 @@ public sealed class CommunityReportsPostgreSqlIntegrationTests
             nameof(CatalogInformationReport),
             reportId,
             "review",
-            BeforeJson: "{\\"status\\":\\"submitted\\"}",
-            AfterJson: "{\\"status\\":\\"under_review\\"}",
+            BeforeJson: """{"status":"submitted"}""",
+            AfterJson: """{"status":"under_review"}""",
             AuditOutcome.Succeeded,
             FailureReason: null);
 

@@ -555,7 +555,7 @@ public sealed class CatalogEndpointTests
         Assert.False(string.IsNullOrWhiteSpace(catalogCursor));
 
         var dataProtection = factory.Services.GetRequiredService<IDataProtectionProvider>();
-        var emptyCommentQueueCursor = CursorAtStart(dataProtection, "community-admin-queue-v1", commentCursor!, 4);
+        var emptyCommentQueueCursor = CursorAtEnd(dataProtection, "community-admin-queue-v1", commentCursor!, 4);
         var emptyCommentQueueResponse = await client.GetAsync(
             $"/api/community/reports/admin?limit=1&commentCursor={Uri.EscapeDataString(emptyCommentQueueCursor)}");
         Assert.Equal(HttpStatusCode.OK, emptyCommentQueueResponse.StatusCode);
@@ -564,7 +564,7 @@ public sealed class CatalogEndpointTests
         Assert.False(emptyCommentQueue.GetProperty("hasMoreCommentReports").GetBoolean());
         Assert.Null(emptyCommentQueue.GetProperty("nextCommentCursor").GetString());
 
-        var emptyCatalogQueueCursor = CursorAtStart(dataProtection, "community-admin-queue-v1", catalogCursor!, 4);
+        var emptyCatalogQueueCursor = CursorAtEnd(dataProtection, "community-admin-queue-v1", catalogCursor!, 4);
         var emptyCatalogQueueResponse = await client.GetAsync(
             $"/api/community/reports/admin?limit=1&catalogCursor={Uri.EscapeDataString(emptyCatalogQueueCursor)}");
         Assert.Equal(HttpStatusCode.OK, emptyCatalogQueueResponse.StatusCode);
@@ -761,7 +761,7 @@ public sealed class CatalogEndpointTests
         Assert.True(firstHistory.GetProperty("hasMore").GetBoolean());
         var historyCursor = firstHistory.GetProperty("nextCursor").GetString();
         Assert.False(string.IsNullOrWhiteSpace(historyCursor));
-        var emptyHistoryCursor = CursorAtStart(
+        var emptyHistoryCursor = CursorAtEnd(
             dataProtection, "community-admin-review-history-v1", historyCursor!, 4);
         var emptyHistoryResponse = await client.GetAsync(
             $"/api/community/reports/admin/comments/{reportId}/history?limit=1&cursor={Uri.EscapeDataString(emptyHistoryCursor)}");
@@ -872,7 +872,7 @@ public sealed class CatalogEndpointTests
         Assert.True(catalogHistoryFirst.GetProperty("hasMore").GetBoolean());
         var catalogHistoryCursor = catalogHistoryFirst.GetProperty("nextCursor").GetString();
         Assert.False(string.IsNullOrWhiteSpace(catalogHistoryCursor));
-        var emptyCatalogHistoryCursor = CursorAtStart(
+        var emptyCatalogHistoryCursor = CursorAtEnd(
             dataProtection, "community-admin-review-history-v1", catalogHistoryCursor!, 4);
         var emptyCatalogHistoryResponse = await client.GetAsync(
             $"/api/community/reports/admin/catalog/{catalogReportId}/history?limit=1&cursor={Uri.EscapeDataString(emptyCatalogHistoryCursor)}");

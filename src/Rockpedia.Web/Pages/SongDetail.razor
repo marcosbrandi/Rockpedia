@@ -59,6 +59,8 @@ else
     <SongsEditor />
 </AdminModeSection>
 
+<CatalogReportForm TargetType="Song" TargetId="@Id" FieldKeys="@(new[] { "Name", "Description" })" />
+
 @code {
     [Parameter] public Guid Id { get; set; }
     private SongDto? _song;

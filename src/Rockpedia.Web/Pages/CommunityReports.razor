@@ -70,6 +70,10 @@ else
                     </MudStack>
                 </MudPaper>
             }
+            @if (_queue.HasMoreCommentReports)
+            {
+                <MudButton Variant="Variant.Outlined" Disabled="@_commentLoadingMore" OnClick="LoadMoreCommentsAsync">Load more comments</MudButton>
+            }
         </MudTabPanel>
         <MudTabPanel Text="@($"Catalog reports ({_queue.CatalogReports.Count})")">
             @foreach (var report in _queue.CatalogReports)
@@ -93,6 +97,10 @@ else
                         <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="@(() => LoadHistoryAsync("catalog", report.Id))">History</MudButton>
                     </MudStack>
                 </MudPaper>
+            }
+            @if (_queue.HasMoreCatalogReports)
+            {
+                <MudButton Variant="Variant.Outlined" Disabled="@_catalogLoadingMore" OnClick="LoadMoreCatalogAsync">Load more catalog reports</MudButton>
             }
         </MudTabPanel>
     </MudTabs>
@@ -192,6 +200,9 @@ else
     private string? _resolutionSummary;
     private string? _internalNote;
     private bool _saving;
+    private bool _commentLoadingMore;
+    private bool _catalogLoadingMore;
+    private int _queueVersion;
 
     protected override async Task OnInitializedAsync()
     {
@@ -200,21 +211,60 @@ else
 
     private async Task LoadAsync()
     {
+        var version = ++_queueVersion;
         try
         {
             _error = null;
-            var query = new List<string> { "limit=100" };
-            if (!string.IsNullOrWhiteSpace(_commentStatus)) query.Add("commentStatus=" + Uri.EscapeDataString(_commentStatus));
-            if (!string.IsNullOrWhiteSpace(_catalogStatus)) query.Add("catalogStatus=" + Uri.EscapeDataString(_catalogStatus));
-            if (!string.IsNullOrWhiteSpace(_targetType)) query.Add("targetType=" + Uri.EscapeDataString(_targetType));
-            if (_reconsiderationOnly) query.Add("reconsiderationOnly=true");
-            _queue = await Api.GetAsync<AdminQueueDto>("/api/community/reports/admin?" + string.Join("&", query));
+            var query = BuildQueueQuery();
+            _queue = await Api.GetAsync<AdminQueueDto>("/api/community/reports/admin?" + query);
+            if (version != _queueVersion) return;
         }
-        catch (Exception ex) { _error = ex.Message; }
+        catch (Exception ex) { if (version == _queueVersion) _error = ex.Message; }
+    }
+
+    private string BuildQueueQuery(string? commentCursor = null, string? catalogCursor = null)
+    {
+        var query = new List<string> { "limit=50" };
+        if (!string.IsNullOrWhiteSpace(_commentStatus)) query.Add("commentStatus=" + Uri.EscapeDataString(_commentStatus));
+        if (!string.IsNullOrWhiteSpace(_catalogStatus)) query.Add("catalogStatus=" + Uri.EscapeDataString(_catalogStatus));
+        if (!string.IsNullOrWhiteSpace(_targetType)) query.Add("targetType=" + Uri.EscapeDataString(_targetType));
+        if (_reconsiderationOnly) query.Add("reconsiderationOnly=true");
+        if (!string.IsNullOrWhiteSpace(commentCursor)) query.Add("commentCursor=" + Uri.EscapeDataString(commentCursor));
+        if (!string.IsNullOrWhiteSpace(catalogCursor)) query.Add("catalogCursor=" + Uri.EscapeDataString(catalogCursor));
+        return string.Join("&", query);
+    }
+
+    private async Task LoadMoreCommentsAsync()
+    {
+        if (_commentLoadingMore || _queue?.HasMoreCommentReports != true || string.IsNullOrWhiteSpace(_queue.NextCommentCursor)) return;
+        var version = _queueVersion; _commentLoadingMore = true;
+        try
+        {
+            var page = await Api.GetAsync<AdminQueueDto>("/api/community/reports/admin?" + BuildQueueQuery(commentCursor: _queue.NextCommentCursor));
+            if (version != _queueVersion || page is null) return;
+            _queue = _queue with { CommentReports = _queue.CommentReports.Concat(page.CommentReports).ToArray(), NextCommentCursor = page.NextCommentCursor, HasMoreCommentReports = page.HasMoreCommentReports };
+        }
+        catch (Exception ex) { if (version == _queueVersion) Snackbar.Add(ex.Message, Severity.Error); }
+        finally { _commentLoadingMore = false; }
+    }
+
+    private async Task LoadMoreCatalogAsync()
+    {
+        if (_catalogLoadingMore || _queue?.HasMoreCatalogReports != true || string.IsNullOrWhiteSpace(_queue.NextCatalogCursor)) return;
+        var version = _queueVersion; _catalogLoadingMore = true;
+        try
+        {
+            var page = await Api.GetAsync<AdminQueueDto>("/api/community/reports/admin?" + BuildQueueQuery(catalogCursor: _queue.NextCatalogCursor));
+            if (version != _queueVersion || page is null) return;
+            _queue = _queue with { CatalogReports = _queue.CatalogReports.Concat(page.CatalogReports).ToArray(), NextCatalogCursor = page.NextCatalogCursor, HasMoreCatalogReports = page.HasMoreCatalogReports };
+        }
+        catch (Exception ex) { if (version == _queueVersion) Snackbar.Add(ex.Message, Severity.Error); }
+        finally { _catalogLoadingMore = false; }
     }
 
     private void ResetFilters()
     {
+        ++_queueVersion;
         _commentStatus = _catalogStatus = _targetType = null;
         _reconsiderationOnly = false;
         _ = LoadAsync();
@@ -311,7 +361,7 @@ else
         _historyHasMore = _historyLoading = false;
     }
 
-    private sealed record AdminQueueDto(IReadOnlyList<AdminCommentReportDto> CommentReports, IReadOnlyList<AdminCatalogReportDto> CatalogReports);
+    private sealed record AdminQueueDto(IReadOnlyList<AdminCommentReportDto> CommentReports, string? NextCommentCursor, bool HasMoreCommentReports, IReadOnlyList<AdminCatalogReportDto> CatalogReports, string? NextCatalogCursor, bool HasMoreCatalogReports);
     private sealed record AdminCommentReportDto(Guid Id, Guid ReporterUserId, Guid CommentId, string Reason, string? Explanation, string Status, string? ResolutionSummary, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, DateTimeOffset? ReconsiderationRequestedAt, string? ReconsiderationEvidence);
     private sealed record AdminCatalogReportDto(Guid Id, Guid ReporterUserId, string TargetType, Guid TargetId, string Reason, string? FieldKey, string Explanation, string? SuggestedCorrection, string? Details, string Status, string? ResolutionSummary, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, DateTimeOffset? ReconsiderationRequestedAt, string? ReconsiderationEvidence);
     private sealed record HistoryPageDto(IReadOnlyList<ReviewHistoryRow> Items, string? NextCursor, bool HasMore);

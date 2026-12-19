@@ -65,6 +65,8 @@ else
     <RecordingsEditor />
 </AdminModeSection>
 
+<CatalogReportForm TargetType="Recording" TargetId="@Id" FieldKeys="@(new[] { "SongId", "DisplayName", "RecordingDate", "RecordingLocation" })" />
+
 @code {
     [Parameter] public Guid Id { get; set; }
     private RecordingDto? _recording;

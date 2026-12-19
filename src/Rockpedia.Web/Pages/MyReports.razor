@@ -58,7 +58,7 @@ else
                     @if (!string.IsNullOrWhiteSpace(report.ReconsiderationEvidence))
                     {
                         <MudAlert Severity="Severity.Info" Class="mt-2">
-                            Reconsideration submitted @report.ReconsiderationRequestedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm").
+                            Reconsideration submitted @(report.ReconsiderationRequestedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")).
                             Evidence: <SafeText Text="@report.ReconsiderationEvidence" />
                         </MudAlert>
                     }
@@ -132,7 +132,7 @@ else
                     @if (!string.IsNullOrWhiteSpace(report.ReconsiderationEvidence))
                     {
                         <MudAlert Severity="Severity.Info" Class="mt-2">
-                            Reconsideration submitted @report.ReconsiderationRequestedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm").
+                            Reconsideration submitted @(report.ReconsiderationRequestedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")).
                             Evidence: <SafeText Text="@report.ReconsiderationEvidence" />
                         </MudAlert>
                     }

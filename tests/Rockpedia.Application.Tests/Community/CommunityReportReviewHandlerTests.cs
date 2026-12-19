@@ -204,6 +204,46 @@ public sealed class CommunityReportReviewHandlerTests
     }
 
     [Fact]
+    public async Task AdminQueues_UseIndependentBoundedCursorsAndRejectFilterOrActorReuse()
+    {
+        var userId = Guid.CreateVersion7();
+        var comments = Enumerable.Range(0, 3).Select(i => CommentReport.Create(
+            userId, Guid.CreateVersion7(), CommentReportReason.Other, null, Now.AddMinutes(i))).ToArray();
+        var catalog = Enumerable.Range(0, 3).Select(i => CatalogInformationReport.Create(
+            userId, CatalogReportTargetType.Title, Guid.CreateVersion7(), CatalogInformationReportReason.Other,
+            null, $"Catalog {i}", null, null, Now.AddMinutes(i))).ToArray();
+        _store.CommentReports.AddRange(comments);
+        _store.CatalogReports.AddRange(catalog);
+
+        var first = await _handlers.HandleAsync(new ListAdminCommunityReportsQuery(
+            _admin, null, null, null, false, 1), CancellationToken.None);
+        Assert.True(first.IsSuccess);
+        Assert.Single(first.Value!.CommentReports);
+        Assert.Single(first.Value.CatalogReports);
+        Assert.True(first.Value.HasMoreCommentReports);
+        Assert.True(first.Value.HasMoreCatalogReports);
+        Assert.NotNull(first.Value.NextCommentCursor);
+        Assert.NotNull(first.Value.NextCatalogCursor);
+
+        var second = await _handlers.HandleAsync(new ListAdminCommunityReportsQuery(
+            _admin, null, null, null, false, 1, first.Value.NextCommentCursor, first.Value.NextCatalogCursor), CancellationToken.None);
+        Assert.True(second.IsSuccess);
+        Assert.NotEqual(first.Value.CommentReports[0].Id, second.Value!.CommentReports[0].Id);
+        Assert.NotEqual(first.Value.CatalogReports[0].Id, second.Value.CatalogReports[0].Id);
+
+        var wrongFilter = await _handlers.HandleAsync(new ListAdminCommunityReportsQuery(
+            _admin, CommentReportStatus.Closed, null, null, false, 1, first.Value.NextCommentCursor), CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, wrongFilter.Status);
+        var wrongActor = await _handlers.HandleAsync(new ListAdminCommunityReportsQuery(
+            ActorContext.Admin("admin:other", Guid.CreateVersion7()), null, null, null, false, 1,
+            first.Value.NextCommentCursor), CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, wrongActor.Status);
+        var wrongQueue = await _handlers.HandleAsync(new ListAdminCommunityReportsQuery(
+            _admin, null, null, null, false, 1, null, first.Value.NextCommentCursor), CancellationToken.None);
+        Assert.Equal(UseCaseStatus.ValidationFailed, wrongQueue.Status);
+    }
+
+    [Fact]
     public async Task ActionTaken_CreatesModerationAndReviewHistoryAndRedactsAuditText()
     {
         var reporterId = Guid.CreateVersion7();
@@ -405,28 +445,33 @@ public sealed class CommunityReportReviewHandlerTests
             Guid commentId, CancellationToken cancellationToken) =>
             Task.FromResult(Comments.FirstOrDefault(x => x.Id == commentId));
 
-        public Task<IReadOnlyList<CommentReport>> ListCommentReportsForReviewAsync(
-            CommentReportStatus? status, bool reconsiderationOnly, int limit,
-            CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<CommentReport>>(CommentReports
-                .Where(x => status is null
-                    ? x.Status is CommentReportStatus.Submitted or CommentReportStatus.UnderReview
-                    : x.Status == status)
-                .Where(x => !reconsiderationOnly || x.ReconsiderationRequestedAt is not null)
-                .OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).Take(limit).ToArray());
+        public Task<CommunityReportPageRows<CommentReport>> ListCommentReportsForReviewPageAsync(
+            CommentReportStatus? status, bool reconsiderationOnly, DateTimeOffset? cursorCreatedAt,
+            Guid? cursorId, int pageSize, CancellationToken cancellationToken)
+        {
+            var query = CommentReports.AsEnumerable().Where(x => status is null
+                ? x.Status is CommentReportStatus.Submitted or CommentReportStatus.UnderReview
+                : x.Status == status).Where(x => !reconsiderationOnly || x.ReconsiderationRequestedAt is not null);
+            if (cursorCreatedAt.HasValue && cursorId.HasValue)
+                query = query.Where(x => x.CreatedAt > cursorCreatedAt.Value || (x.CreatedAt == cursorCreatedAt.Value && x.Id.CompareTo(cursorId.Value) > 0));
+            var rows = query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).Take(pageSize + 1).ToArray();
+            return Task.FromResult(new CommunityReportPageRows<CommentReport>(rows.Take(pageSize).ToArray(), rows.Length > pageSize));
+        }
 
-        public Task<IReadOnlyList<CatalogInformationReport>> ListCatalogReportsForReviewAsync(
+        public Task<CommunityReportPageRows<CatalogInformationReport>> ListCatalogReportsForReviewPageAsync(
             CatalogInformationReportStatus? status, CatalogReportTargetType? targetType,
-            bool reconsiderationOnly, int limit, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<CatalogInformationReport>>(CatalogReports
-                .Where(x => status is null
-                    ? x.Status is CatalogInformationReportStatus.Submitted or
-                        CatalogInformationReportStatus.UnderReview or
-                        CatalogInformationReportStatus.AcceptedForCorrection
-                    : x.Status == status)
-                .Where(x => targetType is null || x.TargetType == targetType)
-                .Where(x => !reconsiderationOnly || x.ReconsiderationRequestedAt is not null)
-                .OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).Take(limit).ToArray());
+            bool reconsiderationOnly, DateTimeOffset? cursorCreatedAt, Guid? cursorId,
+            int pageSize, CancellationToken cancellationToken)
+        {
+            var query = CatalogReports.AsEnumerable().Where(x => status is null
+                ? x.Status is CatalogInformationReportStatus.Submitted or CatalogInformationReportStatus.UnderReview or CatalogInformationReportStatus.AcceptedForCorrection
+                : x.Status == status).Where(x => targetType is null || x.TargetType == targetType)
+                .Where(x => !reconsiderationOnly || x.ReconsiderationRequestedAt is not null);
+            if (cursorCreatedAt.HasValue && cursorId.HasValue)
+                query = query.Where(x => x.CreatedAt > cursorCreatedAt.Value || (x.CreatedAt == cursorCreatedAt.Value && x.Id.CompareTo(cursorId.Value) > 0));
+            var rows = query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).Take(pageSize + 1).ToArray();
+            return Task.FromResult(new CommunityReportPageRows<CatalogInformationReport>(rows.Take(pageSize).ToArray(), rows.Length > pageSize));
+        }
 
         public void AddModerationAction(CommentModerationAction action) => ModerationActions.Add(action);
         public void AddCommentReviewAction(CommentReportReviewAction action) => CommentHistory.Add(action);

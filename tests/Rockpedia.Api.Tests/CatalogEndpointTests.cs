@@ -604,6 +604,7 @@ public sealed class CatalogEndpointTests
         await using var factory = new CatalogApiFactory("Development");
         await factory.EnsureCatalogCreatedAsync();
         var client = factory.CreateClient();
+        var dataProtection = factory.Services.GetRequiredService<IDataProtectionProvider>();
 
         var artistResponse = await client.PostAsJsonAsync(
             "/api/catalog/artists", new { name = "Black Sabbath" });

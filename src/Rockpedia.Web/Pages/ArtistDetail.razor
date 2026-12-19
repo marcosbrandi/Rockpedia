@@ -135,6 +135,8 @@ else
     <ArtistsEditor />
 </AdminModeSection>
 
+<CatalogReportForm TargetType="Artist" TargetId="@Id" FieldKeys="@(new[] { "Name", "OriginCountryCode", "OriginCity", "FormedDate", "EndedDate", "Biography" })" />
+
 @code {
     private const int PageSize = 20;
 

@@ -1,0 +1,304 @@
+# RockPedia — Roadmap Mestre
+
+# RockPedia — quadro mestre de fases, entregas, percentuais e fila
+
+> **Painel central do projeto.** Atualizado em 2026-12-19 a partir do estado do branch `master`, PRs merged, arquivos, migrations, endpoints, páginas e documentação do repositório. Percentuais são estimativas de conclusão de escopo funcional, não métricas automáticas de código. Itens em PR Draft não contam como entregues no master.
+
+## 1. Resumo executivo
+
+| Indicador | Estimativa | Leitura |
+|---|---:|---|
+| Escopo funcional do produto implementado no master | **~68%** | A maior parte do catálogo, consultas, UI administrativa, proveniência, imagens, ratings, coleção e dashboard base já existe. Faltam refinamentos do catálogo, integrações e fluxos operacionais. |
+| Catálogo central (domínio + CRUD + consultas) | **~85%** | Núcleo amplo implementado; ainda é necessário auditar lacunas reais, especialmente localização geográfica e consistência final. |
+| Preparação para execução local real | **~55%** | AppHost, Dockerfiles, PostgreSQL, health checks e CI existem; primeiro ciclo completo Aspire/browser/API/DB ainda não está comprovado. |
+| Prontidão para produção | **~25%** | Auth-Gateway/roles reais, configuração operacional, topologia HML/PRD, segredos, key management e validação runtime ainda são gates. |
+| Próxima atividade recomendada | **RP-001 — auditoria objetiva de fechamento do catálogo** | Não iniciar correções antes de identificar gaps concretos e evitar reimplementar o que já foi entregue. |
+
+**Como interpretar os números:** percentuais arredondados, estimados por entregáveis de cada fase. O percentual global usa pesos por importância/escopo das fases e não é a média simples dos percentuais. Será recalibrado quando cada fase tiver critérios de aceite e subtarefas verificáveis. Não representa “percentual de código escrito”.
+
+## 2. Fases do produto — progresso detalhado
+
+### Fase 0 — Fundação técnica e arquitetura
+<badge color="success">85% — majoritariamente implementada</badge>
+
+**Entregue no master**
+- .NET 11 / C# 15, Clean Architecture e Vertical Slices.
+- Solução modular com Domain, Application, Infrastructure, API, Contracts/UI e AppHost.
+- PostgreSQL + EF Core e migrations.
+- Blazor WebAssembly + MudBlazor.
+- Dockerfiles para API e Web; AppHost Aspire para orquestração de desenvolvimento.
+- GitHub Actions com build, testes e Docker build.
+- Padrão de auditoria de alterações e concorrência otimista em operações relevantes.
+- Padrões de UI e referências visuais documentados (PRs #67–#69).
+- Configuração Codespaces aprovada/merged como opção de workspace, sem alegar runtime validado.
+
+**Pendente**
+- Executar e registrar o primeiro ciclo completo Aspire: PostgreSQL saudável, API, Web, proxy same-origin, browser e persistência após restart.
+- Confirmar a composição definitiva do PostgreSQL e usuários isolados conforme arquitetura compartilhada.
+- Resolver os pontos de integração operacional com os serviços externos na fase de segurança/operação.
+
+**Critério para 100%:** runtime local validado com evidência, persistência e fluxos principais testados; não basta CI compilar imagens.
+
+### Fase 1 — Catálogo principal e CRUD administrativo
+<badge color="success">85% — núcleo amplo implementado; fechamento pendente</badge>
+
+**Entregue no master**
+- Entidades e persistência para Artist, Person, Title, Song, TitleSong, TitleType, Release, ReleaseFormat/Medium, Recording/RecordingVersion e estruturas de créditos/membership/Line-up.
+- CRUD administrativo e páginas/editoras MudBlazor para Artist, Person, Title, Song, Release, Recording, Title Types, Release Formats e Sources.
+- Estados de publicação e leitura administrativa de registros Draft/Archived.
+- Créditos de Person em Title e Song, com papéis explícitos.
+- Artist membership e Line-ups, com datas e papéis.
+- Associação explícita opcional de Title a um único Line-up, com validação de Artist compatível.
+- Merge de registros com prévia/redirect e preservação de referências.
+- Regras de domínio, auditoria e testes de integração em slices relevantes.
+- Histórico de implementação inclui PRs #10–#18, #20–#21, #25, #45 e #48.
+
+**Pendente / precisa auditoria**
+- Verificar lacunas entre decisões finais do Documento da Verdade e implementação efetiva.
+- Rever consistência de relações e regras de publicação/arquivamento, incluindo casos de borda.
+- Confirmar se todos os campos e relações definidos para o domínio estão expostos nas telas administrativas.
+- Localização de Artist/Person por país/região/cidade não aparece como catálogo geográfico implementado no master; precisa de definição e implementação própria.
+- Não presumir que a auditoria significa reconstruir CRUDs já existentes.
+
+**Critério para 100%:** checklist de entidades/relações/invariantes aprovado, CRUD administrativo completo e testes cobrindo as regras essenciais.
+
+### Fase 2 — Fontes, evidências e dados de referência
+<badge color="success">80% — proveniência implementada; geografia pendente</badge>
+
+**Entregue no master**
+- Entidades Source e Evidence, persistência, migration, endpoints e telas administrativas.
+- Referências e evidências opcionais associadas a fatos catalográficos, com áreas de referências/evidências nas telas.
+- Modelo de proveniência e critérios documentados; manutenção manual não é bloqueada pela ausência de evidência.
+- PR #22 implementou Sources/Evidence.
+
+**Pendente**
+- Revisar se os vínculos de evidência cobrem todos os fatos/relacionamentos que exigem rastreabilidade.
+- Melhorar/confirmar experiência de consulta e edição de evidências nos casos de créditos, membership e datas.
+- Criar/normalizar Country, Region e City conforme decisão de domínio, especialmente nascimento/falecimento e origem, com migração, API, UI e dados de referência.
+- Definir importação/manutenção do catálogo geográfico e política de aliases/nomes históricos.
+
+**Critério para 100%:** cobertura de proveniência validada e dados geográficos normalizados nas entidades aplicáveis.
+
+### Fase 3 — Imagens e mídia
+<badge color="success">90% — funcionalidade principal implementada</badge>
+
+**Entregue no master**
+- Entidade CatalogImage, armazenamento em disco local por identidade da entidade, metadados e endpoints.
+- Imagem principal para Artist, Person e Title.
+- Galeria com múltiplas imagens, ordenação e legendas.
+- Componentes de exibição e edição MudBlazor.
+- Validações e testes de storage/handlers.
+- PRs #24 e #30.
+
+**Pendente**
+- Validar runtime real de upload/download e persistência no ambiente Aspire.
+- Confirmar política de backup, retenção e operação para armazenamento em HML/PRD.
+- Confirmar o fluxo final de imagens sugeridas por ingestão/agent e aprovação administrativa, sem confundir isso com o CRUD manual já entregue.
+
+**Critério para 100%:** upload, leitura, ordenação, substituição e persistência validados em runtime; política de operação documentada.
+
+### Fase 4 — Consulta, busca e navegação
+<badge color="success">90% — recursos centrais implementados</badge>
+
+**Entregue no master**
+- Listas e detalhes para entidades centrais, com filtros e paginação conforme cada slice.
+- Busca global server-side de Artist, Person, Title e Song, incluindo aliases e regras de visibilidade — PR #53.
+- Artist Discography e Songbook — PR #39.
+- Person Discography e Songbook — PR #45.
+- Line-up Discography e Songbook — PR #48.
+- Paginação independente e server-side para as consultas acima.
+- Filtros multi-genre no Dashboard e rankings — PR #56.
+- Regras para canonical Song, deduplicação, créditos explícitos e contexto de aparições em Titles.
+
+**Pendente**
+- Auditoria de consistência entre filtros, paginação, ordenação e links de navegação em todas as telas.
+- Revisão de UX e validação visual/runtime; CI não substitui teste no browser.
+- Corrigir apenas gaps comprovados pela auditoria.
+
+**Critério para 100%:** fluxos de busca e navegação validados no browser, com critérios de aceite e regressões cobertas.
+
+### Fase 5 — Coleção, ratings e participação do usuário
+<badge color="success">75% — ratings e coleção implementados; acesso real e comunidade ainda têm gates</badge>
+
+**Entregue no master**
+- Rating de Title e Song como identidades independentes, nota inteira 1–5.
+- Coleção pessoal de Titles, com página de consulta/manutenção.
+- Comentários comunitários e componentes de interação na base do produto.
+- Top 10 de Artist/Title/Song, médias e contagem de votos.
+- Configuração administrativa de limites de votação e preview de rankings.
+- PRs #19 e #62; funcionalidades de ranking e filtros complementadas por #56.
+
+**Pendente**
+- Validar experiência completa com identidade real, porque Auth-Gateway e autorização por usuário ainda não estão integrados.
+- Auditar observações privadas da coleção e regras de propriedade do usuário.
+- Validar que User só altera seus dados pessoais e nunca o catálogo compartilhado.
+- Comentários/denúncias e moderação têm trabalho adicional na PR #65, mas essa PR está estacionada e não integra o master.
+
+**Critério para 100%:** fluxos pessoais validados com identidade/roles reais, isolamento por usuário e regras de autorização testadas.
+
+### Fase 6 — Dashboard e estatísticas
+<badge color="success">80% — dashboard funcional existente; redesign adiado</badge>
+
+**Entregue no master**
+- Dashboard com agregações server-side e rankings — PR #23.
+- Atualização em tempo real via SignalR — PR #29.
+- Filtros multi-genre e opções OR/AND/incluir subgêneros — PR #56.
+- Rankings de Artist, Title e Song e configuração de thresholds — PR #62.
+
+**Pendente / decisão de prioridade**
+- Redesign visual adicional, componente de dashboard e perfil conforme Issue #66.
+- Validação visual/runtime com dados reais.
+- Ajustes de indicadores e drill-down conforme evolução do catálogo.
+
+**Importante:** não é correto dizer que o Dashboard ainda não existe. A base funcional está no master. O redesign da Issue #66 está adiado por decisão do responsável.
+
+### Fase 7 — Ingestão inteligente e agentes
+<badge color="warning">45% — fundação técnica existe; fluxo governado incompleto</badge>
+
+**Entregue no master**
+- Definições de agentes em Markdown versionadas no repositório.
+- Tela administrativa de Agents.
+- Arquivos de pesquisa de Artist, Person, Song e Title.
+- Botão/fluxo inicial de ingestão com retorno para revisão.
+- Estrutura de Source/Evidence que pode sustentar a proveniência das propostas.
+- PRs #27 e #28.
+
+**Pendente**
+- Fechar workflow completo e auditável de critérios → pesquisa → resolução de identidade/duplicidade → validação → proposta → aprovação → promoção transacional.
+- Garantir evidência por afirmação, conflitos explícitos, idempotência e concorrência.
+- Integrar e validar a execução real via AI-Gateway.
+- Ampliar ingestão de Artist/Person e, depois, Titles/Songs/créditos conforme critérios específicos.
+- Garantir que agentes nunca gravem diretamente no catálogo sem aprovação administrativa.
+
+**Dependência:** a implementação avançada só deve avançar depois do fechamento do CRUD e domínio convencional, conforme decisão registrada. A existência da tela e do botão não significa que o workflow RockCatalog-inspired esteja completo.
+
+### Fase 8 — Integrações externas
+<badge color="warning">10% — definições e fronteiras documentadas; integração funcional pendente</badge>
+
+**Auth-Gateway**
+- Decisão arquitetural e contrato de integração documentados.
+- Ainda falta integração runtime, validação de tokens/issuer/subject, mapeamento local e roles Admin/User/Visitor.
+
+**MusicHub**
+- Projeto independente e escopo aprovados: descoberta determinística de provedores e links externos por Song.
+- RockPedia mantém o catálogo canônico e apresenta ícones/links dos provedores.
+- Ainda falta contrato consumidor, associação de IDs externos e UI no RockPedia.
+- Não incluir playlists, OAuth de usuário, bibliotecas pessoais ou playback no escopo do MusicHub.
+
+**AI-Gateway**
+- Serviço independente que fornece capacidades de IA aos agentes específicos do RockPedia.
+- A integração runtime e orquestração ainda precisam ser concluídas.
+
+**Sentinel**
+- Direção futura documentada: monitoramento de Title e Release.
+- Contrato, sincronização, webhooks, UI e integração ainda não implementados.
+
+### Fase 9 — Segurança, runtime e produção
+<badge color="danger">25% — principal gate de disponibilização</badge>
+
+**Entregue**
+- CI de build, testes e construção das imagens Docker.
+- Health endpoints e scaffold Docker/Aspire.
+- Auditoria de alterações e logs de acesso/telas administrativas.
+- Política documentada de não usar o scaffold Development como configuração de produção.
+
+**Pendente**
+- Integração Auth-Gateway e autorização real por roles/ownership.
+- Runtime completo validado em ambiente local.
+- Gestão de secrets, Data Protection/key ring durável e compartilhado quando aplicável.
+- Definição conjunta de HML/PRD, domínio, TLS, proxy, registry, CI/CD e observabilidade.
+- Estratégia de backups, migrations controladas e recuperação.
+- Testes E2E/browser e revisão de segurança operacional.
+- Nenhuma implantação de produção é presumida ou autorizada.
+
+## 3. Fila priorizada de atividades
+
+| Ordem | ID | Atividade | Fase | Status | Estimativa de esforço |
+|---:|---|---|---:|---|---|
+| 1 | RP-001 | Auditoria de fechamento do domínio/CRUD: matriz entidade × campos × relações × regras × API × UI × testes | 1 | Próxima atividade | Média |
+| 2 | RP-002 | Normalização geográfica Country/Region/City para Artist/Person e dados biográficos | 2 | Pendente | Média |
+| 3 | RP-003 | Fechar gaps de Sources/Evidence e vínculos a fatos/relacionamentos | 2 | Parcial | Média |
+| 4 | RP-004 | Validação runtime de imagens/galeria e política de armazenamento | 3 | Parcial | Pequena/média |
+| 5 | RP-005 | Auditoria browser de busca, filtros, detalhes, Discography e Songbook | 4 | Parcial | Média |
+| 6 | RP-006 | Auditoria da Collection e isolamento de dados pessoais | 5 | Parcial | Média |
+| 7 | RP-007 | Contrato RockPedia–MusicHub: IDs externos, consulta e links dos provedores | 8 | Na fila | Média |
+| 8 | RP-008 | Fechamento do workflow de ingestão e integração AI-Gateway | 7 | Parcial / condicionado | Grande |
+| 9 | RP-009 | Integração Auth-Gateway e autorização real | 9 | Pendente | Grande |
+| 10 | RP-010 | Runtime integrado e preparação HML/PRD com arquitetura compartilhada | 9 | Pendente | Grande |
+| 11 | RP-011 | Integração futura com Sentinel para Title/Release | 8 | Planejamento | Grande |
+| 12 | RP-012 | Redesign visual do Dashboard — Issue #66 | 6 | Adiado | Média |
+
+A ordem acima é a proposta atual. Você pode reordenar por ID, mover atividades para outra fase ou inserir novas entregas.
+
+## 4. Trabalho estacionado ou adiado — não contabilizar como fila ativa
+
+| Item | Estado | Observação |
+|---|---|---|
+| PR #65 — comentários e denúncias | **Estacionada / Draft / não merged** | Implementação e CI existem na branch da PR, mas não contam como entregues no master. Não retomar sem nova prioridade explícita. |
+| Issue #71 — conclusão de moderação | **Backlog / sem execução ativa** | Relacionada à PR #65. Preservar pendências, não puxar para a fila principal. |
+| Issue #66 — redesign do Dashboard | **Adiada** | Dashboard funcional já existe; somente a evolução visual adicional está adiada. |
+| Codespaces runtime | **Adiado para validação pontual** | Configuração/documentação existe; não afirmar que ambiente foi executado com sucesso. |
+
+## 5. Entregas relevantes já incorporadas ao master
+
+| PR | Entrega | Situação |
+|---:|---|---|
+| #10–#14 | Domínio, persistência, use cases e API inicial do catálogo | Merged |
+| #15–#18 | Person/credits, genres, releases/recordings e UI CRUD | Merged |
+| #19 | Ratings, coleção pessoal e comentários — base inicial | Merged |
+| #20–#22 | Leituras administrativas, campos descritivos e Sources/Evidence | Merged |
+| #23 | Dashboard com agregações server-side | Merged |
+| #24–#26 | Imagens, merge de registros, auditoria e logs de acesso | Merged |
+| #27–#28 | Definições de agentes e ingestão inicial com revisão | Merged |
+| #29–#30 | Dashboard ao vivo e galeria de imagens | Merged |
+| #39, #45, #48 | Discography/Songbook de Artist, Person e Line-up | Merged |
+| #53 | Busca global de catálogo | Merged |
+| #56 | Filtros multi-genre no Dashboard | Merged |
+| #62 | Song ratings e configurações de ranking | Merged |
+| #64 | Configuração Codespaces | Merged |
+| #67–#69 | Padrão e referências de UI MudBlazor | Merged |
+
+PRs documentais não devem ser confundidas com novas features de produto. PR #65 permanece Draft e não está na tabela de entregas incorporadas.
+
+## 6. Regras de medição e governança
+
+1. Percentual só aumenta quando um entregável verificável é concluído; documentação ou CI de build isoladamente não fecha funcionalidade.
+2. Funcionalidade em PR aberta/Draft não conta como concluída no master.
+3. Cada atividade deve ter critérios de aceite e evidência: merge, testes, CI no SHA exato e, quando aplicável, runtime/browser.
+4. **Build verde não significa runtime validado.** Runtime local não significa prontidão de produção.
+5. Uma atividade principal por vez; não abrir frentes paralelas sem necessidade.
+6. Não retomar PR #65 nem Issue #71 sem nova priorização explícita.
+7. Não executar redesign do Dashboard (#66) enquanto estiver adiado.
+8. Nenhum merge, deploy, migração de produção ou alteração em Auth-Gateway, AI-Gateway, MusicHub ou Sentinel é autorizado por este quadro.
+9. Ao concluir ou reordenar uma atividade, atualizar este Issue antes de iniciar a seguinte.
+
+## 7. Como alterar a fila
+
+Basta orientar em linguagem natural:
+- “RP-007 passa para a primeira posição.”
+- “Quero concluir a geografia antes de fechar o catálogo.”
+- “Adie a integração Sentinel.”
+- “Aumente a prioridade da ingestão inteligente.”
+- “Divida RP-001 em etapas menores.”
+
+O quadro será atualizado e passará a ser a referência para os próximos passos.
+
+## 8. Referências
+
+- Repositório: https://github.com/marcosbrandi/RockPedia
+- Memória do projeto: `PROJECT_MEMORY.md`
+- Documento da Verdade: `docs/architecture/domain-closure-proposal.md`
+- Arquitetura: `docs/architecture/target-architecture.md`
+- Ingestão: `docs/architecture/intelligent-catalog-ingestion.md`
+- Fontes e evidências: `docs/architecture/source-evidence-model.md`
+- Desenvolvimento local: `docs/development/docker-aspire.md`
+- PR #65: https://github.com/marcosbrandi/RockPedia/pull/65
+- Issue #66: https://github.com/marcosbrandi/RockPedia/issues/66
+- Issue #71: https://github.com/marcosbrandi/RockPedia/issues/71
+
+
+---
+
+## Histórico de atualização
+
+- 2026-12-19: versão inicial consolidada a partir da Issue #72. Próxima atividade proposta: RP-001. Percentuais são estimativas iniciais e devem ser recalibrados com critérios de aceite e evidências.

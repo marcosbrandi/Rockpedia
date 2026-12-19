@@ -3570,3 +3570,15 @@ PR #64 remains Draft/open and unmerged. Its proposed Codespaces setup is intende
 - Owner policy: Codespaces are deferred and used only for important runtime/integration/visual validation; normal development remains GitHub branches/PRs and GitHub Actions. At most one active Codespace, smallest suitable machine, 15-minute idle timeout, no prebuilds, stop promptly and delete when no longer needed.
 - No Codespace has been created or runtime-validated. No screenshots are available from this configuration. CI and runtime validation remain separate gates.
 - This work is workspace configuration/documentation only. It does not merge PR #64 or authorize changes to the AI-Gateway repository, implementation of runtime integration, deployment or production use.
+
+
+## Roadmap Mestre e atualização contínua (2026-12-19)
+
+- Documento canônico de acompanhamento: `docs/project-roadmap.md`.
+- Issue de acompanhamento: https://github.com/marcosbrandi/RockPedia/issues/72.
+- O roadmap contém fases, atividades concluídas/parciais/pendentes/adiadas, percentuais por atividade e fase, total geral ponderado e fila priorizada.
+- **Regra permanente:** ao concluir cada atividade, atualizar `docs/project-roadmap.md` e Issue #72 antes de iniciar a próxima. Atualizar percentuais da atividade, fase e total geral; registrar evidência concreta (PR/commit merged, CI no SHA exato, testes e validação runtime quando aplicável), data, status e próxima atividade.
+- Ao reordenar, dividir, adiar ou cancelar atividade por decisão do responsável, atualizar o roadmap e Issue #72 imediatamente, preservando histórico e justificativa.
+- Não contar código em PR aberta/Draft como concluído no master. Distinguir implementação, validação local/runtime e prontidão para produção.
+- Não retomar PR #65 / Issue #71 nem Issue #66 enquanto estacionadas/adiadas, salvo orientação explícita.
+- Percentuais iniciais são estimativas de escopo, não métricas de código; recalibrar com critérios de aceite verificáveis conforme as auditorias avancem.

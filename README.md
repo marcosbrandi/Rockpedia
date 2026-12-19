@@ -4,6 +4,27 @@
 
 Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Rock and Heavy Metal bands — not a new-releases catalog. This repository is undergoing a deliberate architectural redesign; legacy implementation material is retained only as reference and must not be mistaken for the current target.
 
+## Project progress overview
+
+**Estimated overall progress: 68%.** Phase estimates are provisional and reflect delivered scope on the canonical project baseline; open PRs and unvalidated runtime work are not treated as completed.
+
+| Phase | Progress |
+|---|---:|
+| Technical foundation and architecture | 85% |
+| Main catalog and administrative CRUD | 85% |
+| Sources, evidence and reference data | 80% |
+| Images and media | 90% |
+| Search, discovery and navigation | 90% |
+| User collection, ratings and participation | 75% |
+| Dashboard and statistics | 80% |
+| Intelligent ingestion and agents | 45% |
+| External integrations | 10% |
+| Security, runtime and production | 25% |
+
+Detailed activities, evidence, priorities and acceptance criteria: [Project roadmap](docs/project-roadmap.md).
+
+---
+
 ## Current architecture
 
 The accepted target is documented in [Target architecture](docs/architecture/target-architecture.md).

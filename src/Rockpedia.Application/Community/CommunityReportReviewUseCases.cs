@@ -32,7 +32,9 @@ public sealed record ListAdminCommunityReportsQuery(
     CatalogInformationReportStatus? CatalogStatus,
     CatalogReportTargetType? CatalogTargetType,
     bool ReconsiderationOnly,
-    int Limit = 50);
+    int Limit = 50,
+    string? CommentCursor = null,
+    string? CatalogCursor = null);
 
 public sealed record AdminCommentReportRow(
     Guid Id, Guid ReporterUserId, Guid CommentId, string Reason,
@@ -71,6 +73,28 @@ public sealed record AdminCommentReportReviewHistoryPage(
     IReadOnlyList<AdminCommentReportReviewHistoryRow> Items, string? NextCursor, bool HasMore);
 public sealed record AdminCatalogReportReviewHistoryPage(
     IReadOnlyList<AdminCatalogReportReviewHistoryRow> Items, string? NextCursor, bool HasMore);
+
+internal static class AdminQueueCursor
+{
+    public static string Encode(string kind, string actorId, string context, DateTimeOffset createdAt, Guid id)
+    {
+        var payload = $"v1|{kind}|{Token(actorId)}|{Token(context)}|{createdAt.UtcTicks.ToString(CultureInfo.InvariantCulture)}|{id:D}";
+        return Token(payload);
+    }
+    public static bool TryDecode(string? cursor, string kind, string actorId, string context, out DateTimeOffset? createdAt, out Guid? id)
+    {
+        createdAt = null; id = null;
+        if (string.IsNullOrWhiteSpace(cursor)) return true;
+        if (cursor.Length > 2048) return false;
+        try {
+            var parts = Decode(cursor).Split('|');
+            if (parts.Length != 6 || parts[0] != "v1" || parts[1] != kind || Decode(parts[2]) != actorId || Decode(parts[3]) != context || !long.TryParse(parts[4], NumberStyles.None, CultureInfo.InvariantCulture, out var ticks) || ticks < DateTimeOffset.MinValue.UtcTicks || ticks > DateTimeOffset.MaxValue.UtcTicks || !Guid.TryParse(parts[5], out var cursorId)) return false;
+            createdAt = new DateTimeOffset(ticks, TimeSpan.Zero); id = cursorId; return true;
+        } catch (FormatException) { return false; } catch (ArgumentException) { return false; }
+    }
+    private static string Token(string value) => Convert.ToBase64String(Encoding.UTF8.GetBytes(value)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+    private static string Decode(string value) { var normalized = value.Replace('-', '+').Replace('_', '/'); normalized = normalized.PadRight(normalized.Length + (4 - normalized.Length % 4) % 4, '='); return Encoding.UTF8.GetString(Convert.FromBase64String(normalized)); }
+}
 
 internal static class AdminReviewHistoryCursor
 {
@@ -139,7 +163,11 @@ public sealed record AdminCatalogReportReviewHistoryRow(
 
 public sealed record AdminCommunityReportsResult(
     IReadOnlyList<AdminCommentReportRow> CommentReports,
-    IReadOnlyList<AdminCatalogInformationReportRow> CatalogReports);
+    string? NextCommentCursor,
+    bool HasMoreCommentReports,
+    IReadOnlyList<AdminCatalogInformationReportRow> CatalogReports,
+    string? NextCatalogCursor,
+    bool HasMoreCatalogReports);
 
 /// <summary>
 /// Persistence boundary for administrator report review. All methods return
@@ -150,11 +178,13 @@ public interface ICommunityReportReviewStore
     Task<CommentReport?> FindCommentReportForReviewAsync(Guid reportId, CancellationToken cancellationToken);
     Task<CatalogInformationReport?> FindCatalogReportForReviewAsync(Guid reportId, CancellationToken cancellationToken);
     Task<Comment?> FindCommentForModerationAsync(Guid commentId, CancellationToken cancellationToken);
-    Task<IReadOnlyList<CommentReport>> ListCommentReportsForReviewAsync(
-        CommentReportStatus? status, bool reconsiderationOnly, int limit, CancellationToken cancellationToken);
-    Task<IReadOnlyList<CatalogInformationReport>> ListCatalogReportsForReviewAsync(
+    Task<CommunityReportPageRows<CommentReport>> ListCommentReportsForReviewPageAsync(
+        CommentReportStatus? status, bool reconsiderationOnly, DateTimeOffset? cursorCreatedAt,
+        Guid? cursorId, int pageSize, CancellationToken cancellationToken);
+    Task<CommunityReportPageRows<CatalogInformationReport>> ListCatalogReportsForReviewPageAsync(
         CatalogInformationReportStatus? status, CatalogReportTargetType? targetType,
-        bool reconsiderationOnly, int limit, CancellationToken cancellationToken);
+        bool reconsiderationOnly, DateTimeOffset? cursorCreatedAt, Guid? cursorId,
+        int pageSize, CancellationToken cancellationToken);
     void AddModerationAction(CommentModerationAction action);
     void AddCommentReviewAction(CommentReportReviewAction action);
     void AddCatalogReviewAction(CatalogInformationReportReviewAction action);
@@ -292,14 +322,16 @@ public sealed class CommunityReportReviewHandlers(
         if (query.Limit is < 1 or > 100)
             return UseCaseResult<AdminCommunityReportsResult>.ValidationFailed("Limit must be between 1 and 100.");
 
-        var comments = await store.ListCommentReportsForReviewAsync(
-            query.CommentStatus, query.ReconsiderationOnly, query.Limit, cancellationToken);
-        var catalog = await store.ListCatalogReportsForReviewAsync(
-            query.CatalogStatus, query.CatalogTargetType, query.ReconsiderationOnly,
-            query.Limit, cancellationToken);
-        return UseCaseResult<AdminCommunityReportsResult>.Success(new(
-            comments.Select(AdminCommentReportRow.From).ToArray(),
-            catalog.Select(AdminCatalogInformationReportRow.From).ToArray()));
+        var commentContext = $"{query.CommentStatus?.ToStorageValue() ?? "default"}|{query.ReconsiderationOnly}";
+        var catalogContext = $"{query.CatalogStatus?.ToStorageValue() ?? "default"}|{query.CatalogTargetType?.ToString() ?? "all"}|{query.ReconsiderationOnly}";
+        if (!AdminQueueCursor.TryDecode(query.CommentCursor, "comments", query.Actor.ActorId, commentContext, out var commentAt, out var commentId) ||
+            !AdminQueueCursor.TryDecode(query.CatalogCursor, "catalog", query.Actor.ActorId, catalogContext, out var catalogAt, out var catalogId))
+            return UseCaseResult<AdminCommunityReportsResult>.ValidationFailed("The queue cursor is invalid for this administrator, queue or filter context.");
+        var comments = await store.ListCommentReportsForReviewPageAsync(query.CommentStatus, query.ReconsiderationOnly, commentAt, commentId, query.Limit, cancellationToken);
+        var catalog = await store.ListCatalogReportsForReviewPageAsync(query.CatalogStatus, query.CatalogTargetType, query.ReconsiderationOnly, catalogAt, catalogId, query.Limit, cancellationToken);
+        var nextComment = comments.HasMore && comments.Items.Count > 0 ? AdminQueueCursor.Encode("comments", query.Actor.ActorId, commentContext, comments.Items[^1].CreatedAt, comments.Items[^1].Id) : null;
+        var nextCatalog = catalog.HasMore && catalog.Items.Count > 0 ? AdminQueueCursor.Encode("catalog", query.Actor.ActorId, catalogContext, catalog.Items[^1].CreatedAt, catalog.Items[^1].Id) : null;
+        return UseCaseResult<AdminCommunityReportsResult>.Success(new(comments.Items.Select(AdminCommentReportRow.From).ToArray(), nextComment, comments.HasMore, catalog.Items.Select(AdminCatalogInformationReportRow.From).ToArray(), nextCatalog, catalog.HasMore));
     }
 
     public async Task<UseCaseResult<AdminCommentReportRow>> HandleAsync(

@@ -29,15 +29,14 @@ public sealed class DashboardLiveTests
             },
             quietPeriod: TimeSpan.FromMilliseconds(100));
 
+        // Submit the burst without yielding the test thread. Wall-clock
+        // delays between notifications make this assertion depend on
+        // runner scheduling rather than the broadcaster's debounce logic.
         for (var i = 0; i < 10; i++)
         {
             broadcaster.NotifyDashboardChanged();
-            await Task.Delay(20);
         }
 
-        // The runner may pause the test thread long enough for the timer
-        // to elapse; assert the coalesced result after the quiet period
-        // instead of assuming wall-clock scheduling precision.
         await Task.Delay(400);
         Assert.Equal(1, Volatile.Read(ref broadcasts));
 

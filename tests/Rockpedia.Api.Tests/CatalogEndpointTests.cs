@@ -489,13 +489,17 @@ public sealed class CatalogEndpointTests
 
         var artistId = await CreateArtistAsync("Queue pagination artist A");
         var secondArtistId = await CreateArtistAsync("Queue pagination artist B");
+        var publishFirstArtist = await client.PostAsync($"/api/catalog/artists/{artistId}/publish", content: null);
+        Assert.Equal(HttpStatusCode.OK, publishFirstArtist.StatusCode);
+        var publishSecondArtist = await client.PostAsync($"/api/catalog/artists/{secondArtistId}/publish", content: null);
+        Assert.Equal(HttpStatusCode.OK, publishSecondArtist.StatusCode);
+
         var catalogReportIds = new[]
         {
             await SubmitCatalogReportAsync(artistId, "First catalog queue item."),
             await SubmitCatalogReportAsync(secondArtistId, "Second catalog queue item."),
         };
 
-        await client.PostAsync($"/api/catalog/artists/{artistId}/publish", content: null);
         var titleTypes = await client.GetFromJsonAsync<JsonElement>("/api/catalog/title-types");
         var albumTypeId = titleTypes.EnumerateArray().Single(x => x.GetProperty("code").GetString() == "album").GetProperty("id").GetGuid();
         var titleResponse = await client.PostAsJsonAsync("/api/catalog/titles", new

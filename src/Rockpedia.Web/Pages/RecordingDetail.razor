@@ -29,7 +29,7 @@ else
     </MudStack>
     <MudText Typo="Typo.h6" Class="mt-6">Versions</MudText>
     <MudSimpleTable Hover="true">
-        <thead><tr><th>Name</th><th>Kind</th><th>Default</th></tr></thead>
+        <thead><tr><th>Name</th><th>Kind</th><th>Default</th><th>Report</th></tr></thead>
         <tbody>
         @foreach (var version in _versions)
         {
@@ -37,6 +37,7 @@ else
                 <td>@version.Name</td>
                 <td>@version.Kind</td>
                 <td>@(version.IsDefault ? "Default" : "")</td>
+                <td><CatalogReportForm TargetType="RecordingVersion" TargetId="@version.Id" FieldKeys="@(new[] { "RecordingId", "Name", "Kind", "IsDefault" })" /></td>
             </tr>
         }
         </tbody>

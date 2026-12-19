@@ -65,6 +65,8 @@ else
     <ReleasesEditor />
 </AdminModeSection>
 
+<CatalogReportForm TargetType="Release" TargetId="@Id" FieldKeys="@(new[] { "EditionName", "ReleaseDate", "CountryCode", "RecordLabel", "CatalogNumber", "Barcode" })" />
+
 @code {
     [Parameter] public Guid Id { get; set; }
     private ReleaseDto? _release;

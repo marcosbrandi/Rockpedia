@@ -21,6 +21,7 @@ namespace Rockpedia.Api.Tests;
 /// </summary>
 public sealed class CatalogEndpointTests
 {
+    private static string TamperCursor(string cursor) => cursor + "x";
     private sealed class CatalogApiFactory(string environment) : WebApplicationFactory<Program>
     {
         private readonly string _databaseName = Guid.CreateVersion7().ToString();

@@ -704,7 +704,6 @@ public sealed class CatalogEndpointTests
 
         // A correctly protected cursor positioned before every stored comment
         // must return an empty terminal page, not a validation error.
-        var dataProtection = factory.Services.GetRequiredService<IDataProtectionProvider>();
         var commentProtector = dataProtection.CreateProtector("community-comment-list-v2");
         var decodedCursor = commentProtector.Unprotect(publicCommentCursor!);
         var cursorParts = decodedCursor.Split('|');

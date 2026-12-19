@@ -47,7 +47,7 @@ else
             <MudText Typo="Typo.subtitle1"><MudLink Href="@($"/line-ups/{lineUp.Id}")">@lineUp.DisplayName</MudLink></MudText>
             <MudText Typo="Typo.caption">@lineUp.StartDate – @lineUp.EndDate</MudText>
             <MudSimpleTable Dense="true">
-                <thead><tr><th>Member</th><th>Period</th><th>Sources</th></tr></thead>
+                <thead><tr><th>Member</th><th>Period</th><th>Sources</th><th>Report</th></tr></thead>
                 <tbody>
                 @foreach (var member in MembersOf(lineUp.Id))
                 {
@@ -55,6 +55,7 @@ else
                         <td><MudLink Href="@($"/persons/{member.PersonId}")">@member.PersonBirthName</MudLink> @if (member.PersonStatus is not null and not "published") { <StatusChip Status="@member.PersonStatus" /> }</td>
                         <td>@member.StartDate – @member.EndDate</td>
                         <td><EvidenceSection TargetType="line_up_member" TargetId="@member.Id" /></td>
+                        <td><CatalogReportForm TargetType="LineUpMember" TargetId="@member.Id" FieldKeys="@(new[] { "LineUpId", "PersonId", "StartDate", "EndDate" })" /></td>
                     </tr>
                 }
                 </tbody>

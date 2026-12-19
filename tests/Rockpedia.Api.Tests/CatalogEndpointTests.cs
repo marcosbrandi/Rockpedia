@@ -24,12 +24,12 @@ public sealed class CatalogEndpointTests
 {
     private static string TamperCursor(string cursor) => cursor + "x";
 
-    private static string CursorAtStart(
+    private static string CursorAtEnd(
         IDataProtectionProvider provider, string purpose, string cursor, int timestampPart)
     {
         var protector = provider.CreateProtector(purpose);
         var parts = protector.Unprotect(cursor).Split('|');
-        parts[timestampPart] = "0";
+        parts[timestampPart] = DateTimeOffset.MaxValue.UtcTicks.ToString(System.Globalization.CultureInfo.InvariantCulture);
         return protector.Protect(string.Join('|', parts));
     }
 

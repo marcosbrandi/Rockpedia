@@ -628,6 +628,13 @@ public sealed class CatalogEndpointTests
         var report = await reportResponse.Content.ReadFromJsonAsync<JsonElement>();
         var reportId = report.GetProperty("id").GetGuid();
 
+        var reporterReportsBeforeReview = await client.GetAsync("/api/community/reports/mine");
+        Assert.Equal(HttpStatusCode.OK, reporterReportsBeforeReview.StatusCode);
+        var reporterReportsBeforeReviewBody = await reporterReportsBeforeReview.Content.ReadFromJsonAsync<JsonElement>();
+        var ownCommentReports = reporterReportsBeforeReviewBody.GetProperty("commentReports");
+        Assert.Contains(ownCommentReports.EnumerateArray(), item => item.GetProperty("id").GetGuid() == reportId);
+        Assert.Empty(reporterReportsBeforeReviewBody.GetProperty("catalogReports").EnumerateArray());
+
         var startReview = await client.PostAsJsonAsync(
             $"/api/community/reports/admin/comments/{reportId}/review",
             new
@@ -686,6 +693,12 @@ public sealed class CatalogEndpointTests
             });
         Assert.Equal(HttpStatusCode.OK, reopenedReviewResponse.StatusCode);
 
+        var reporterReportsAfterReconsideration = await client.GetFromJsonAsync<JsonElement>("/api/community/reports/mine");
+        var reconsideredCommentReport = reporterReportsAfterReconsideration.GetProperty("commentReports")
+            .EnumerateArray().Single(item => item.GetProperty("id").GetGuid() == reportId);
+        Assert.Equal("Additional context for reconsideration.",
+            reconsideredCommentReport.GetProperty("reconsiderationEvidence").GetString());
+
         var secondHistoryResponse = await client.GetAsync(
             $"/api/community/reports/admin/comments/{reportId}/history?limit=1&cursor={Uri.EscapeDataString(historyCursor!)}");
         Assert.Equal(HttpStatusCode.OK, secondHistoryResponse.StatusCode);
@@ -720,6 +733,12 @@ public sealed class CatalogEndpointTests
             $"Expected catalog report submission to return 201 Created, but got {(int)catalogReportResponse.StatusCode} {catalogReportResponse.StatusCode}. Response: {catalogReportResponseBody}");
         var catalogReport = await catalogReportResponse.Content.ReadFromJsonAsync<JsonElement>();
         var catalogReportId = catalogReport.GetProperty("id").GetGuid();
+
+        var reporterCatalogReports = await client.GetFromJsonAsync<JsonElement>("/api/community/reports/mine");
+        var ownCatalogReport = reporterCatalogReports.GetProperty("catalogReports")
+            .EnumerateArray().Single(item => item.GetProperty("id").GetGuid() == catalogReportId);
+        Assert.Equal("The origin country is incorrect.", ownCatalogReport.GetProperty("explanation").GetString());
+        Assert.Equal("United Kingdom", ownCatalogReport.GetProperty("suggestedCorrection").GetString());
 
         var catalogStartReview = await client.PostAsJsonAsync(
             $"/api/community/reports/admin/catalog/{catalogReportId}/review",

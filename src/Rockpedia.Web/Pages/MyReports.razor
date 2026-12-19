@@ -55,6 +55,37 @@ else
                             Resolution: <SafeText Text="@report.ResolutionSummary" />
                         </MudAlert>
                     }
+                    @if (!string.IsNullOrWhiteSpace(report.ReconsiderationEvidence))
+                    {
+                        <MudAlert Severity="Severity.Info" Class="mt-2">
+                            Reconsideration submitted @report.ReconsiderationRequestedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm").
+                            Evidence: <SafeText Text="@report.ReconsiderationEvidence" />
+                        </MudAlert>
+                    }
+                    @if (CanRequestReconsideration(report.Status, report.ReconsiderationRequestedAt))
+                    {
+                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" Size="Size.Small"
+                                   Class="mt-2" OnClick="@(() => BeginReconsideration("comment", report.Id))">
+                            Request reconsideration
+                        </MudButton>
+                    }
+                    @if (IsReconsiderationOpen("comment", report.Id))
+                    {
+                        <MudPaper Outlined="true" Class="pa-3 mt-2">
+                            <MudText Typo="Typo.subtitle2">New evidence</MudText>
+                            <MudText Typo="Typo.body2">Explain what new information should be considered. One reconsideration request is allowed per report.</MudText>
+                            <MudTextField T="string" @bind-Value="_reconsiderationEvidence" Lines="3"
+                                          MaxLength="2000" Counter="2000" FullWidth="true"
+                                          Variant="Variant.Outlined" />
+                            <MudStack Row="true" Class="mt-2">
+                                <MudButton Color="Color.Warning" Variant="Variant.Filled"
+                                           Disabled="_submittingReconsideration || string.IsNullOrWhiteSpace(_reconsiderationEvidence)"
+                                           OnClick="SubmitReconsiderationAsync">Submit request</MudButton>
+                                <MudButton Variant="Variant.Text" Disabled="_submittingReconsideration"
+                                           OnClick="CancelReconsideration">Cancel</MudButton>
+                            </MudStack>
+                        </MudPaper>
+                    }
                 </MudPaper>
             }
             @if (_reports.HasMoreCommentReports)
@@ -98,6 +129,37 @@ else
                             Resolution: <SafeText Text="@report.ResolutionSummary" />
                         </MudAlert>
                     }
+                    @if (!string.IsNullOrWhiteSpace(report.ReconsiderationEvidence))
+                    {
+                        <MudAlert Severity="Severity.Info" Class="mt-2">
+                            Reconsideration submitted @report.ReconsiderationRequestedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm").
+                            Evidence: <SafeText Text="@report.ReconsiderationEvidence" />
+                        </MudAlert>
+                    }
+                    @if (CanRequestReconsideration(report.Status, report.ReconsiderationRequestedAt))
+                    {
+                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" Size="Size.Small"
+                                   Class="mt-2" OnClick="@(() => BeginReconsideration("catalog", report.Id))">
+                            Request reconsideration
+                        </MudButton>
+                    }
+                    @if (IsReconsiderationOpen("catalog", report.Id))
+                    {
+                        <MudPaper Outlined="true" Class="pa-3 mt-2">
+                            <MudText Typo="Typo.subtitle2">New evidence</MudText>
+                            <MudText Typo="Typo.body2">Explain what new information should be considered. One reconsideration request is allowed per report.</MudText>
+                            <MudTextField T="string" @bind-Value="_reconsiderationEvidence" Lines="3"
+                                          MaxLength="2000" Counter="2000" FullWidth="true"
+                                          Variant="Variant.Outlined" />
+                            <MudStack Row="true" Class="mt-2">
+                                <MudButton Color="Color.Warning" Variant="Variant.Filled"
+                                           Disabled="_submittingReconsideration || string.IsNullOrWhiteSpace(_reconsiderationEvidence)"
+                                           OnClick="SubmitReconsiderationAsync">Submit request</MudButton>
+                                <MudButton Variant="Variant.Text" Disabled="_submittingReconsideration"
+                                           OnClick="CancelReconsideration">Cancel</MudButton>
+                            </MudStack>
+                        </MudPaper>
+                    }
                 </MudPaper>
             }
             @if (_reports.HasMoreCatalogReports)
@@ -113,6 +175,10 @@ else
     private MyCommunityReportsDto? _reports;
     private string? _error;
     private bool _loadingMore;
+    private string? _reconsiderationKind;
+    private Guid? _reconsiderationReportId;
+    private string _reconsiderationEvidence = "";
+    private bool _submittingReconsideration;
 
     protected override void OnInitialized() => Permissions.Changed += Refresh;
     protected override async Task OnInitializedAsync() => await LoadAsync();
@@ -168,6 +234,64 @@ else
         }
         catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
         finally { _loadingMore = false; }
+    }
+
+    private static bool CanRequestReconsideration(
+        string status, DateTimeOffset? reconsiderationRequestedAt)
+    {
+        if (reconsiderationRequestedAt is not null) return false;
+        return status.ToLowerInvariant() switch
+        {
+            "action_taken" or "no_action" or "duplicate" or "closed" or
+            "corrected" or "not_substantiated" or "unable_to_verify" or "out_of_scope" => true,
+            _ => false
+        };
+    }
+
+    private bool IsReconsiderationOpen(string kind, Guid reportId) =>
+        _reconsiderationKind == kind && _reconsiderationReportId == reportId;
+
+    private void BeginReconsideration(string kind, Guid reportId)
+    {
+        _reconsiderationKind = kind;
+        _reconsiderationReportId = reportId;
+        _reconsiderationEvidence = "";
+    }
+
+    private void CancelReconsideration()
+    {
+        _reconsiderationKind = null;
+        _reconsiderationReportId = null;
+        _reconsiderationEvidence = "";
+    }
+
+    private async Task SubmitReconsiderationAsync()
+    {
+        if (_submittingReconsideration || _reconsiderationReportId is not { } reportId ||
+            string.IsNullOrWhiteSpace(_reconsiderationEvidence))
+            return;
+
+        var kind = _reconsiderationKind;
+        var endpoint = kind == "comment"
+            ? $"/api/community/reports/comments/{reportId}/reconsideration"
+            : $"/api/community/reports/catalog/{reportId}/reconsideration";
+        _submittingReconsideration = true;
+        try
+        {
+            await Api.PostAsync<System.Text.Json.JsonElement>(
+                endpoint, new { newEvidence = _reconsiderationEvidence });
+            CancelReconsideration();
+            Snackbar.Add("Reconsideration request submitted.", Severity.Success);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _submittingReconsideration = false;
+        }
     }
 
     private static Color StatusColor(string status) => status.ToLowerInvariant() switch

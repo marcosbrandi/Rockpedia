@@ -3619,3 +3619,13 @@ This entry supersedes the earlier P2-17 UI status above for the implementation d
 - No merge, deployment, production migration, cross-repository change or branch deletion was performed. Preserve the Draft PR and historical branches; merge requires explicit owner authorization.
 
 - Workflow #663 (run 50488942832) passed all three jobs on exact head `e2cd118e13927fe681ae7667946cac4dbc7ec758`, validating admin history pagination. PR #65 remains Draft and unmerged.
+
+
+## P2-17 — PostgreSQL concurrency validation (2026-12-19)
+
+- Added `ConcurrentReportReview_RejectsStaleUpdateWithoutAppendingAudit` to `CommunityReportsPostgreSqlIntegrationTests`. The test applies the real migration chain, seeds a reporter/Artist/catalog report, and loads the same report through two independent `CatalogDbContext` instances.
+- The first review mutation commits through `CatalogUnitOfWork`; the second stale mutation is translated from EF Core's PostgreSQL concurrency exception to `ConcurrencyConflictException`. A fresh context verifies the persisted status reflects only the first mutation and exactly one audit event exists.
+- Exact implementation/test head `b9ab29db1a8974b9435ba87f429ff9270550e74a` passed workflow #691 (run `50497405081`) 3/3: `dotnet-build`, `dotnet-test` with PostgreSQL, and `docker-build`.
+- Issue #71's focused P0 concurrency acceptance item is checked off. Broader concurrent catalog-edit/report resolution coverage remains part of atomic correction.
+- Next implementation focus: define an explicit Admin-supplied, typed catalog correction command. Do not treat the reporter's free-text `SuggestedCorrection` as executable input. Catalog mutation, report transition to `Corrected`, immutable review history, and the verified catalog-edit AuditEvent must share one `CatalogUnitOfWork` transaction.
+- PR #65 remains Draft/open/unmerged. Production Auth-Gateway authorization, notifications, browser/E2E coverage and other merge-gate work remain open; no merge, deployment or production migration was performed.

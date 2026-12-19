@@ -553,6 +553,10 @@ public sealed class CatalogEndpointTests
         Assert.Equal(HttpStatusCode.BadRequest, wrongFilter.StatusCode);
         var wrongQueue = await client.GetAsync($"/api/community/reports/admin?limit=1&catalogCursor={Uri.EscapeDataString(commentCursor!)}");
         Assert.Equal(HttpStatusCode.BadRequest, wrongQueue.StatusCode);
+        var malformedCursor = await client.GetAsync("/api/community/reports/admin?limit=1&commentCursor=not-a-valid-cursor");
+        Assert.Equal(HttpStatusCode.BadRequest, malformedCursor.StatusCode);
+        var malformedCatalogCursor = await client.GetAsync("/api/community/reports/admin?limit=1&catalogCursor=%%%");
+        Assert.Equal(HttpStatusCode.BadRequest, malformedCatalogCursor.StatusCode);
     }
 
     [Fact]

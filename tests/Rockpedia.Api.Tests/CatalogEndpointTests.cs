@@ -23,6 +23,16 @@ namespace Rockpedia.Api.Tests;
 public sealed class CatalogEndpointTests
 {
     private static string TamperCursor(string cursor) => cursor + "x";
+
+    private static string CursorAtStart(
+        IDataProtectionProvider provider, string purpose, string cursor, int timestampPart)
+    {
+        var protector = provider.CreateProtector(purpose);
+        var parts = protector.Unprotect(cursor).Split('|');
+        parts[timestampPart] = "0";
+        return protector.Protect(string.Join('|', parts));
+    }
+
     private sealed class CatalogApiFactory(string environment) : WebApplicationFactory<Program>
     {
         private readonly string _databaseName = Guid.CreateVersion7().ToString();
@@ -543,6 +553,26 @@ public sealed class CatalogEndpointTests
         var catalogCursor = first.GetProperty("nextCatalogCursor").GetString();
         Assert.False(string.IsNullOrWhiteSpace(commentCursor));
         Assert.False(string.IsNullOrWhiteSpace(catalogCursor));
+
+        var dataProtection = factory.Services.GetRequiredService<IDataProtectionProvider>();
+        var emptyCommentQueueCursor = CursorAtStart(dataProtection, "community-admin-queue-v1", commentCursor!, 4);
+        var emptyCommentQueueResponse = await client.GetAsync(
+            $"/api/community/reports/admin?limit=1&commentCursor={Uri.EscapeDataString(emptyCommentQueueCursor)}");
+        Assert.Equal(HttpStatusCode.OK, emptyCommentQueueResponse.StatusCode);
+        var emptyCommentQueue = await emptyCommentQueueResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Empty(emptyCommentQueue.GetProperty("commentReports").EnumerateArray());
+        Assert.False(emptyCommentQueue.GetProperty("hasMoreCommentReports").GetBoolean());
+        Assert.Null(emptyCommentQueue.GetProperty("nextCommentCursor").GetString());
+
+        var emptyCatalogQueueCursor = CursorAtStart(dataProtection, "community-admin-queue-v1", catalogCursor!, 4);
+        var emptyCatalogQueueResponse = await client.GetAsync(
+            $"/api/community/reports/admin?limit=1&catalogCursor={Uri.EscapeDataString(emptyCatalogQueueCursor)}");
+        Assert.Equal(HttpStatusCode.OK, emptyCatalogQueueResponse.StatusCode);
+        var emptyCatalogQueue = await emptyCatalogQueueResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Empty(emptyCatalogQueue.GetProperty("catalogReports").EnumerateArray());
+        Assert.False(emptyCatalogQueue.GetProperty("hasMoreCatalogReports").GetBoolean());
+        Assert.Null(emptyCatalogQueue.GetProperty("nextCatalogCursor").GetString());
+
         var tamperedCommentQueueCursor = await client.GetAsync($"/api/community/reports/admin?limit=1&commentCursor={Uri.EscapeDataString(TamperCursor(commentCursor!))}");
         Assert.Equal(HttpStatusCode.BadRequest, tamperedCommentQueueCursor.StatusCode);
         var tamperedCatalogQueueCursor = await client.GetAsync($"/api/community/reports/admin?limit=1&catalogCursor={Uri.EscapeDataString(TamperCursor(catalogCursor!))}");
@@ -731,6 +761,16 @@ public sealed class CatalogEndpointTests
         Assert.True(firstHistory.GetProperty("hasMore").GetBoolean());
         var historyCursor = firstHistory.GetProperty("nextCursor").GetString();
         Assert.False(string.IsNullOrWhiteSpace(historyCursor));
+        var emptyHistoryCursor = CursorAtStart(
+            dataProtection, "community-admin-review-history-v1", historyCursor!, 4);
+        var emptyHistoryResponse = await client.GetAsync(
+            $"/api/community/reports/admin/comments/{reportId}/history?limit=1&cursor={Uri.EscapeDataString(emptyHistoryCursor)}");
+        Assert.Equal(HttpStatusCode.OK, emptyHistoryResponse.StatusCode);
+        var emptyHistory = await emptyHistoryResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Empty(emptyHistory.GetProperty("items").EnumerateArray());
+        Assert.False(emptyHistory.GetProperty("hasMore").GetBoolean());
+        Assert.Null(emptyHistory.GetProperty("nextCursor").GetString());
+
         var tamperedHistoryCursor = await client.GetAsync($"/api/community/reports/admin/comments/{reportId}/history?limit=1&cursor={Uri.EscapeDataString(TamperCursor(historyCursor!))}");
         Assert.Equal(HttpStatusCode.BadRequest, tamperedHistoryCursor.StatusCode);
 
@@ -832,6 +872,16 @@ public sealed class CatalogEndpointTests
         Assert.True(catalogHistoryFirst.GetProperty("hasMore").GetBoolean());
         var catalogHistoryCursor = catalogHistoryFirst.GetProperty("nextCursor").GetString();
         Assert.False(string.IsNullOrWhiteSpace(catalogHistoryCursor));
+        var emptyCatalogHistoryCursor = CursorAtStart(
+            dataProtection, "community-admin-review-history-v1", catalogHistoryCursor!, 4);
+        var emptyCatalogHistoryResponse = await client.GetAsync(
+            $"/api/community/reports/admin/catalog/{catalogReportId}/history?limit=1&cursor={Uri.EscapeDataString(emptyCatalogHistoryCursor)}");
+        Assert.Equal(HttpStatusCode.OK, emptyCatalogHistoryResponse.StatusCode);
+        var emptyCatalogHistory = await emptyCatalogHistoryResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Empty(emptyCatalogHistory.GetProperty("items").EnumerateArray());
+        Assert.False(emptyCatalogHistory.GetProperty("hasMore").GetBoolean());
+        Assert.Null(emptyCatalogHistory.GetProperty("nextCursor").GetString());
+
         var tamperedCatalogHistoryCursor = await client.GetAsync($"/api/community/reports/admin/catalog/{catalogReportId}/history?limit=1&cursor={Uri.EscapeDataString(TamperCursor(catalogHistoryCursor!))}");
         Assert.Equal(HttpStatusCode.BadRequest, tamperedCatalogHistoryCursor.StatusCode);
 

@@ -635,6 +635,38 @@ public sealed class CatalogEndpointTests
         Assert.Contains(ownCommentReports.EnumerateArray(), item => item.GetProperty("id").GetGuid() == reportId);
         Assert.Empty(reporterReportsBeforeReviewBody.GetProperty("catalogReports").EnumerateArray());
 
+        // Exercise the public comment-list cursor through HTTP, including its
+        // target, ordering and visibility context binding.
+        for (var index = 0; index < 20; index++)
+        {
+            var additionalComment = await client.PostAsJsonAsync("/api/community/comments",
+                new { targetType = "title", targetId = titleId, body = $"Pagination comment {index}." });
+            Assert.Equal(HttpStatusCode.Created, additionalComment.StatusCode);
+        }
+
+        var firstCommentPageResponse = await client.GetAsync(
+            $"/api/community/comments?targetType=title&targetId={titleId}");
+        Assert.Equal(HttpStatusCode.OK, firstCommentPageResponse.StatusCode);
+        var firstCommentPage = await firstCommentPageResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(20, firstCommentPage.GetProperty("items").GetArrayLength());
+        Assert.True(firstCommentPage.GetProperty("hasMore").GetBoolean());
+        var publicCommentCursor = firstCommentPage.GetProperty("nextCursor").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(publicCommentCursor));
+
+        var secondCommentPageResponse = await client.GetAsync(
+            $"/api/community/comments?targetType=title&targetId={titleId}&cursor={Uri.EscapeDataString(publicCommentCursor!)}");
+        Assert.Equal(HttpStatusCode.OK, secondCommentPageResponse.StatusCode);
+        var secondCommentPage = await secondCommentPageResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(1, secondCommentPage.GetProperty("items").GetArrayLength());
+        Assert.False(secondCommentPage.GetProperty("hasMore").GetBoolean());
+
+        var wrongCommentOrder = await client.GetAsync(
+            $"/api/community/comments?targetType=title&targetId={titleId}&oldestFirst=true&cursor={Uri.EscapeDataString(publicCommentCursor!)}");
+        Assert.Equal(HttpStatusCode.BadRequest, wrongCommentOrder.StatusCode);
+        var wrongCommentVisibility = await client.GetAsync(
+            $"/api/community/comments?targetType=title&targetId={titleId}&includeHidden=true&cursor={Uri.EscapeDataString(publicCommentCursor!)}");
+        Assert.Equal(HttpStatusCode.BadRequest, wrongCommentVisibility.StatusCode);
+
         var startReview = await client.PostAsJsonAsync(
             $"/api/community/reports/admin/comments/{reportId}/review",
             new

@@ -158,37 +158,30 @@ public sealed class CommunityReportStore(CatalogDbContext dbContext) : ICommunit
         Guid commentId, CancellationToken cancellationToken) =>
         dbContext.Comments.FirstOrDefaultAsync(x => x.Id == commentId, cancellationToken);
 
-    public async Task<IReadOnlyList<CommentReport>> ListCommentReportsForReviewAsync(
-        CommentReportStatus? status, bool reconsiderationOnly, int limit,
-        CancellationToken cancellationToken)
+    public async Task<CommunityReportPageRows<CommentReport>> ListCommentReportsForReviewPageAsync(
+        CommentReportStatus? status, bool reconsiderationOnly, DateTimeOffset? cursorCreatedAt,
+        Guid? cursorId, int pageSize, CancellationToken cancellationToken)
     {
         var query = dbContext.CommentReports.AsNoTracking().AsQueryable();
-        if (status is not null)
-            query = query.Where(x => x.Status == status);
-        else
-            query = query.Where(x =>
-                x.Status == CommentReportStatus.Submitted ||
-                x.Status == CommentReportStatus.UnderReview);
+        if (status is not null) query = query.Where(x => x.Status == status);
+        else query = query.Where(x => x.Status == CommentReportStatus.Submitted || x.Status == CommentReportStatus.UnderReview);
         if (reconsiderationOnly) query = query.Where(x => x.ReconsiderationRequestedAt != null);
-        return await query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
-            .Take(limit).ToListAsync(cancellationToken);
+        if (cursorCreatedAt.HasValue && cursorId.HasValue)
+            query = query.Where(x => x.CreatedAt > cursorCreatedAt.Value || (x.CreatedAt == cursorCreatedAt.Value && x.Id.CompareTo(cursorId.Value) > 0));
+        var rows = await query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).Take(pageSize + 1).ToListAsync(cancellationToken);
+        return new CommunityReportPageRows<CommentReport>(rows.Take(pageSize).ToArray(), rows.Count > pageSize);
     }
 
-    public async Task<IReadOnlyList<CatalogInformationReport>> ListCatalogReportsForReviewAsync(
+    public async Task<CommunityReportPageRows<CatalogInformationReport>> ListCatalogReportsForReviewPageAsync(
         CatalogInformationReportStatus? status, CatalogReportTargetType? targetType,
-        bool reconsiderationOnly, int limit, CancellationToken cancellationToken)
+        bool reconsiderationOnly, DateTimeOffset? cursorCreatedAt, Guid? cursorId,
+        int pageSize, CancellationToken cancellationToken)
     {
         var query = dbContext.CatalogInformationReports.AsNoTracking().AsQueryable();
-        if (status is not null)
-            query = query.Where(x => x.Status == status);
-        else
-            query = query.Where(x =>
-                x.Status == CatalogInformationReportStatus.Submitted ||
-                x.Status == CatalogInformationReportStatus.UnderReview ||
-                x.Status == CatalogInformationReportStatus.AcceptedForCorrection);
+        if (status is not null) query = query.Where(x => x.Status == status);
+        else query = query.Where(x => x.Status == CatalogInformationReportStatus.Submitted || x.Status == CatalogInformationReportStatus.UnderReview || x.Status == CatalogInformationReportStatus.AcceptedForCorrection);
         if (reconsiderationOnly) query = query.Where(x => x.ReconsiderationRequestedAt != null);
         if (targetType is not null)
-        {
             query = targetType.Value switch
             {
                 CatalogReportTargetType.Artist => query.Where(x => x.ArtistId != null),
@@ -206,10 +199,10 @@ public sealed class CommunityReportStore(CatalogDbContext dbContext) : ICommunit
                 CatalogReportTargetType.RecordingVersion => query.Where(x => x.RecordingVersionId != null),
                 _ => query.Where(_ => false),
             };
-        }
-
-        return await query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
-            .Take(limit).ToListAsync(cancellationToken);
+        if (cursorCreatedAt.HasValue && cursorId.HasValue)
+            query = query.Where(x => x.CreatedAt > cursorCreatedAt.Value || (x.CreatedAt == cursorCreatedAt.Value && x.Id.CompareTo(cursorId.Value) > 0));
+        var rows = await query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).Take(pageSize + 1).ToListAsync(cancellationToken);
+        return new CommunityReportPageRows<CatalogInformationReport>(rows.Take(pageSize).ToArray(), rows.Count > pageSize);
     }
 
     public void AddModerationAction(CommentModerationAction action) =>

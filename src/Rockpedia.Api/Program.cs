@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
@@ -9,11 +10,26 @@ using Rockpedia.Api.Endpoints.Catalog;
 using Rockpedia.Application;
 using Rockpedia.Application.Dashboard;
 using Rockpedia.Application.Ingestion;
+using Rockpedia.Application.Common;
+using Rockpedia.Api.Security;
 using Rockpedia.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+
+var dataProtectionKeysPath = builder.Configuration["DataProtection:KeysPath"];
+if (string.IsNullOrWhiteSpace(dataProtectionKeysPath))
+{
+    if (!builder.Environment.IsDevelopment())
+        throw new InvalidOperationException("DataProtection:KeysPath must point to persistent shared storage outside Development.");
+    dataProtectionKeysPath = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "data-protection-keys");
+}
+Directory.CreateDirectory(dataProtectionKeysPath);
+builder.Services.AddDataProtection()
+    .SetApplicationName("RockPedia")
+    .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysPath));
+builder.Services.AddSingleton<ICursorProtector, DataProtectionCursorProtector>();
 
 // Community abuse protection. Until Auth-Gateway supplies a trustworthy
 // authenticated subject, these policies partition by the socket peer IP.

@@ -33,6 +33,9 @@ public sealed class CatalogEndpointTests
                 "ConnectionStrings__rockpedia",
                 "Host=localhost;Database=rockpedia;Username=test;Password=test");
             Environment.SetEnvironmentVariable(
+                "DataProtection__KeysPath",
+                Path.Combine(Path.GetTempPath(), _databaseName + "-keys"));
+            Environment.SetEnvironmentVariable(
                 "Images__StoragePath",
                 Path.Combine(Path.GetTempPath(), _databaseName + "-images"));
             Environment.SetEnvironmentVariable(

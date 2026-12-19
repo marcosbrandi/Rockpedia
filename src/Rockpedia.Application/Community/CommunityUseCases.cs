@@ -684,7 +684,8 @@ public sealed class CommunityQueryHandlers(
     ICommunityStore communityStore,
     ITitleStore titleStore,
     ITitleTypeStore titleTypeStore,
-    ISongStore songStore)
+    ISongStore songStore,
+    ICursorProtector cursorProtector)
 {
     public async Task<UseCaseResult<TitleRatingSummaryResult>> HandleAsync(
         GetTitleRatingSummaryQuery query, CancellationToken cancellationToken)
@@ -797,7 +798,7 @@ public sealed class CommunityQueryHandlers(
             .ToList();
         var nextCursor = page.HasMore && page.Items.Count > 0
             ? EncodeCommentCursor(
-                page.Items[^1].Comment.CreatedAt, page.Items[^1].Comment.Id,
+                cursorProtector, page.Items[^1].Comment.CreatedAt, page.Items[^1].Comment.Id,
                 targetType, query.TargetId, callerUserId, includeHidden, query.OldestFirst)
             : null;
         return UseCaseResult<CommentPageResult>.Success(
@@ -805,7 +806,7 @@ public sealed class CommunityQueryHandlers(
     }
 
     private static string EncodeCommentCursor(
-        DateTimeOffset createdAt, Guid id, CommentTargetType targetType,
+        ICursorProtector protector, DateTimeOffset createdAt, Guid id, CommentTargetType targetType,
         Guid targetId, Guid? callerUserId, bool includeHidden, bool oldestFirst)
     {
         var payload = string.Join('|',
@@ -813,12 +814,11 @@ public sealed class CommunityQueryHandlers(
             callerUserId?.ToString("D") ?? "-",
             includeHidden ? "h" : "p", oldestFirst ? "o" : "n",
             createdAt.UtcTicks.ToString(CultureInfo.InvariantCulture), id.ToString("D"));
-        return Convert.ToBase64String(Encoding.UTF8.GetBytes(payload))
-            .TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        return protector.Protect("community-comment-list-v2", payload);
     }
 
     private static bool TryDecodeCommentCursor(
-        string cursor, out DateTimeOffset createdAt, out Guid id,
+        ICursorProtector protector, string cursor, out DateTimeOffset createdAt, out Guid id,
         out CommentTargetType targetType, out Guid targetId,
         out Guid? callerUserId, out bool includeHidden, out bool oldestFirst)
     {
@@ -831,10 +831,8 @@ public sealed class CommunityQueryHandlers(
         oldestFirst = false;
         try
         {
-            var normalized = cursor.Replace('-', '+').Replace('_', '/');
-            normalized = normalized.PadRight(
-                normalized.Length + (4 - normalized.Length % 4) % 4, '=');
-            var payload = Encoding.UTF8.GetString(Convert.FromBase64String(normalized));
+            if (!protector.TryUnprotect("community-comment-list-v2", cursor, out var payload))
+                return false;
             var parts = payload.Split('|');
             if (parts.Length != 8 || parts[0] != "v2" ||
                 !Enum.TryParse(parts[1], ignoreCase: false, out targetType) ||

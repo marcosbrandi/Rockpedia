@@ -76,40 +76,39 @@ public sealed record AdminCatalogReportReviewHistoryPage(
 
 internal static class AdminQueueCursor
 {
-    public static string Encode(string kind, string actorId, string context, DateTimeOffset createdAt, Guid id)
+    public static string Encode(ICursorProtector protector, string kind, string actorId, string context, DateTimeOffset createdAt, Guid id)
     {
         var payload = $"v1|{kind}|{Token(actorId)}|{Token(context)}|{createdAt.UtcTicks.ToString(CultureInfo.InvariantCulture)}|{id:D}";
-        return Token(payload);
+        return protector.Protect("community-admin-queue-v1", payload);
     }
-    public static bool TryDecode(string? cursor, string kind, string actorId, string context, out DateTimeOffset? createdAt, out Guid? id)
+    public static bool TryDecode(ICursorProtector protector, string? cursor, string kind, string actorId, string context, out DateTimeOffset? createdAt, out Guid? id)
     {
         createdAt = null; id = null;
         if (string.IsNullOrWhiteSpace(cursor)) return true;
         if (cursor.Length > 2048) return false;
         try {
-            var parts = Decode(cursor).Split('|');
+            if (!protector.TryUnprotect("community-admin-queue-v1", cursor, out var payload)) return false;
+            var parts = payload.Split('|');
             if (parts.Length != 6 || parts[0] != "v1" || parts[1] != kind || Decode(parts[2]) != actorId || Decode(parts[3]) != context || !long.TryParse(parts[4], NumberStyles.None, CultureInfo.InvariantCulture, out var ticks) || ticks < DateTimeOffset.MinValue.UtcTicks || ticks > DateTimeOffset.MaxValue.UtcTicks || !Guid.TryParse(parts[5], out var cursorId)) return false;
             createdAt = new DateTimeOffset(ticks, TimeSpan.Zero); id = cursorId; return true;
         } catch (FormatException) { return false; } catch (ArgumentException) { return false; }
     }
     private static string Token(string value) => Convert.ToBase64String(Encoding.UTF8.GetBytes(value)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-    private static string Decode(string value) { var normalized = value.Replace('-', '+').Replace('_', '/'); normalized = normalized.PadRight(normalized.Length + (4 - normalized.Length % 4) % 4, '='); return Encoding.UTF8.GetString(Convert.FromBase64String(normalized)); }
 }
 
 internal static class AdminReviewHistoryCursor
 {
     public static string Encode(
-        string kind, Guid reportId, string actorId, DateTimeOffset createdAt, Guid id)
+        ICursorProtector protector, string kind, Guid reportId, string actorId, DateTimeOffset createdAt, Guid id)
     {
         var actorToken = Convert.ToBase64String(Encoding.UTF8.GetBytes(actorId))
             .TrimEnd('=').Replace('+', '-').Replace('/', '_');
         var payload = $"v1|{kind}|{reportId:D}|{actorToken}|{createdAt.UtcTicks.ToString(CultureInfo.InvariantCulture)}|{id:D}";
-        return Convert.ToBase64String(Encoding.UTF8.GetBytes(payload))
-            .TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        return protector.Protect("community-admin-review-history-v1", payload);
     }
 
     public static bool TryDecode(
-        string? cursor, string kind, Guid reportId, string actorId,
+        ICursorProtector protector, string? cursor, string kind, Guid reportId, string actorId,
         out DateTimeOffset? createdAt, out Guid? id)
     {
         createdAt = null;
@@ -118,10 +117,9 @@ internal static class AdminReviewHistoryCursor
         if (cursor.Length > 1024) return false;
         try
         {
-            var normalized = cursor.Replace('-', '+').Replace('_', '/');
-            normalized = normalized.PadRight(
-                normalized.Length + (4 - normalized.Length % 4) % 4, '=');
-            var parts = Encoding.UTF8.GetString(Convert.FromBase64String(normalized)).Split('|');
+            if (!protector.TryUnprotect("community-admin-review-history-v1", cursor, out var payload))
+                return false;
+            var parts = payload.Split('|');
             if (parts.Length != 6 || parts[0] != "v1" || parts[1] != kind ||
                 !Guid.TryParse(parts[2], out var cursorReportId) || cursorReportId != reportId)
                 return false;
@@ -210,7 +208,8 @@ public sealed record ModeratedCommentResult(
 public sealed class CommunityReportReviewHandlers(
     ICommunityReportReviewStore store,
     ICatalogUnitOfWork unitOfWork,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    ICursorProtector cursorProtector)
 {
     public async Task<UseCaseResult<AdminCommentReportReviewHistoryPage>> HandleAsync(
         GetCommentReportReviewHistoryQuery query, CancellationToken cancellationToken)
@@ -222,7 +221,7 @@ public sealed class CommunityReportReviewHandlers(
             return UseCaseResult<AdminCommentReportReviewHistoryPage>.ValidationFailed(
                 "Limit must be between 1 and 100.");
         if (!AdminReviewHistoryCursor.TryDecode(
-                query.Cursor, "comment", query.ReportId, query.Actor.ActorId,
+                cursorProtector, query.Cursor, "comment", query.ReportId, query.Actor.ActorId,
                 out var cursorCreatedAt, out var cursorId))
             return UseCaseResult<AdminCommentReportReviewHistoryPage>.ValidationFailed(
                 "The review-history cursor is invalid for this administrator, report or history type.");
@@ -233,7 +232,7 @@ public sealed class CommunityReportReviewHandlers(
             query.ReportId, cursorCreatedAt, cursorId, query.Limit, cancellationToken);
         var items = page.Items.Select(AdminCommentReportReviewHistoryRow.From).ToArray();
         var next = page.HasMore && page.Items.Count > 0
-            ? AdminReviewHistoryCursor.Encode("comment", query.ReportId, query.Actor.ActorId,
+            ? AdminReviewHistoryCursor.Encode(cursorProtector, "comment", query.ReportId, query.Actor.ActorId,
                 page.Items[^1].CreatedAt, page.Items[^1].Id)
             : null;
         return UseCaseResult<AdminCommentReportReviewHistoryPage>.Success(
@@ -261,7 +260,7 @@ public sealed class CommunityReportReviewHandlers(
             query.ReportId, cursorCreatedAt, cursorId, query.Limit, cancellationToken);
         var items = page.Items.Select(AdminCatalogReportReviewHistoryRow.From).ToArray();
         var next = page.HasMore && page.Items.Count > 0
-            ? AdminReviewHistoryCursor.Encode("catalog", query.ReportId, query.Actor.ActorId,
+            ? AdminReviewHistoryCursor.Encode(cursorProtector, "catalog", query.ReportId, query.Actor.ActorId,
                 page.Items[^1].CreatedAt, page.Items[^1].Id)
             : null;
         return UseCaseResult<AdminCatalogReportReviewHistoryPage>.Success(
@@ -324,13 +323,13 @@ public sealed class CommunityReportReviewHandlers(
 
         var commentContext = $"{query.CommentStatus?.ToStorageValue() ?? "default"}|{query.ReconsiderationOnly}";
         var catalogContext = $"{query.CatalogStatus?.ToStorageValue() ?? "default"}|{query.CatalogTargetType?.ToString() ?? "all"}|{query.ReconsiderationOnly}";
-        if (!AdminQueueCursor.TryDecode(query.CommentCursor, "comments", query.Actor.ActorId, commentContext, out var commentAt, out var commentId) ||
-            !AdminQueueCursor.TryDecode(query.CatalogCursor, "catalog", query.Actor.ActorId, catalogContext, out var catalogAt, out var catalogId))
+        if (!AdminQueueCursor.TryDecode(cursorProtector, query.CommentCursor, "comments", query.Actor.ActorId, commentContext, out var commentAt, out var commentId) ||
+            !AdminQueueCursor.TryDecode(cursorProtector, query.CatalogCursor, "catalog", query.Actor.ActorId, catalogContext, out var catalogAt, out var catalogId))
             return UseCaseResult<AdminCommunityReportsResult>.ValidationFailed("The queue cursor is invalid for this administrator, queue or filter context.");
         var comments = await store.ListCommentReportsForReviewPageAsync(query.CommentStatus, query.ReconsiderationOnly, commentAt, commentId, query.Limit, cancellationToken);
         var catalog = await store.ListCatalogReportsForReviewPageAsync(query.CatalogStatus, query.CatalogTargetType, query.ReconsiderationOnly, catalogAt, catalogId, query.Limit, cancellationToken);
-        var nextComment = comments.HasMore && comments.Items.Count > 0 ? AdminQueueCursor.Encode("comments", query.Actor.ActorId, commentContext, comments.Items[^1].CreatedAt, comments.Items[^1].Id) : null;
-        var nextCatalog = catalog.HasMore && catalog.Items.Count > 0 ? AdminQueueCursor.Encode("catalog", query.Actor.ActorId, catalogContext, catalog.Items[^1].CreatedAt, catalog.Items[^1].Id) : null;
+        var nextComment = comments.HasMore && comments.Items.Count > 0 ? AdminQueueCursor.Encode(cursorProtector, "comments", query.Actor.ActorId, commentContext, comments.Items[^1].CreatedAt, comments.Items[^1].Id) : null;
+        var nextCatalog = catalog.HasMore && catalog.Items.Count > 0 ? AdminQueueCursor.Encode(cursorProtector, "catalog", query.Actor.ActorId, catalogContext, catalog.Items[^1].CreatedAt, catalog.Items[^1].Id) : null;
         return UseCaseResult<AdminCommunityReportsResult>.Success(new(comments.Items.Select(AdminCommentReportRow.From).ToArray(), nextComment, comments.HasMore, catalog.Items.Select(AdminCatalogInformationReportRow.From).ToArray(), nextCatalog, catalog.HasMore));
     }
 

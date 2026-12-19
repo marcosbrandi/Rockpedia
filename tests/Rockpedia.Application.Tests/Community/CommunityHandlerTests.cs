@@ -31,7 +31,7 @@ public sealed class CommunityHandlerTests
         _commands = new CommunityCommandHandlers(
             _store, _titles, _artists, _songs, _titleTypes, _unitOfWork,
             new FixedTimeProvider(Now));
-        _queries = new CommunityQueryHandlers(_store, _titles, _titleTypes, _songs);
+        _queries = new CommunityQueryHandlers(_store, _titles, _titleTypes, _songs, new TestCursorProtector());
 
         _user = LocalUser.Create("https://issuer.example", "user-1", "Marcos", Now);
         _store.Users.Add(_user);

@@ -21,7 +21,7 @@ public sealed class CommunityReportReviewHandlerTests
     public CommunityReportReviewHandlerTests()
     {
         _handlers = new CommunityReportReviewHandlers(
-            _store, _unitOfWork, new FixedTimeProvider(Now));
+            _store, _unitOfWork, new FixedTimeProvider(Now), new TestCursorProtector());
     }
 
     [Fact]

@@ -461,6 +461,97 @@ public sealed class CatalogEndpointTests
     }
 
     [Fact]
+    public async Task CommunityReportAdminQueues_ExposeIndependentHttpCursorsBoundToFilters()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        async Task<Guid> CreateArtistAsync(string name)
+        {
+            var response = await client.PostAsJsonAsync("/api/catalog/artists", new { name });
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            var artist = await response.Content.ReadFromJsonAsync<JsonElement>();
+            return artist.GetProperty("id").GetGuid();
+        }
+
+        async Task<Guid> SubmitCatalogReportAsync(Guid artistId, string explanation)
+        {
+            var response = await client.PostAsJsonAsync("/api/community/catalog-reports", new
+            {
+                targetType = "Artist", targetId = artistId, reason = "IncorrectInformation",
+                fieldKey = "originCountryCode", explanation, suggestedCorrection = "United Kingdom", details = (string?)null,
+            });
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            var report = await response.Content.ReadFromJsonAsync<JsonElement>();
+            return report.GetProperty("id").GetGuid();
+        }
+
+        var artistId = await CreateArtistAsync("Queue pagination artist A");
+        var secondArtistId = await CreateArtistAsync("Queue pagination artist B");
+        var catalogReportIds = new[]
+        {
+            await SubmitCatalogReportAsync(artistId, "First catalog queue item."),
+            await SubmitCatalogReportAsync(secondArtistId, "Second catalog queue item."),
+        };
+
+        await client.PostAsync($"/api/catalog/artists/{artistId}/publish", content: null);
+        var titleTypes = await client.GetFromJsonAsync<JsonElement>("/api/catalog/title-types");
+        var albumTypeId = titleTypes.EnumerateArray().Single(x => x.GetProperty("code").GetString() == "album").GetProperty("id").GetGuid();
+        var titleResponse = await client.PostAsJsonAsync("/api/catalog/titles", new
+        {
+            artistId, titleTypeId = albumTypeId, name = "Queue pagination title",
+        });
+        Assert.Equal(HttpStatusCode.Created, titleResponse.StatusCode);
+        var titleId = (await titleResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        await client.PostAsync($"/api/catalog/titles/{titleId}/publish", content: null);
+
+        var commentReportIds = new List<Guid>();
+        for (var index = 0; index < 2; index++)
+        {
+            var commentResponse = await client.PostAsJsonAsync("/api/community/comments", new
+            {
+                targetType = "title", targetId = titleId, body = $"Queue comment {index}",
+            });
+            Assert.Equal(HttpStatusCode.Created, commentResponse.StatusCode);
+            var commentId = (await commentResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+            var reportResponse = await client.PostAsJsonAsync($"/api/community/comments/{commentId}/reports", new
+            {
+                reason = "Other", explanation = $"Comment queue item {index}.",
+            });
+            Assert.Equal(HttpStatusCode.Created, reportResponse.StatusCode);
+            commentReportIds.Add((await reportResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid());
+        }
+
+        var firstResponse = await client.GetAsync("/api/community/reports/admin?limit=1");
+        Assert.Equal(HttpStatusCode.OK, firstResponse.StatusCode);
+        var first = await firstResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Single(first.GetProperty("commentReports").EnumerateArray());
+        Assert.Single(first.GetProperty("catalogReports").EnumerateArray());
+        Assert.True(first.GetProperty("hasMoreCommentReports").GetBoolean());
+        Assert.True(first.GetProperty("hasMoreCatalogReports").GetBoolean());
+        var commentCursor = first.GetProperty("nextCommentCursor").GetString();
+        var catalogCursor = first.GetProperty("nextCatalogCursor").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(commentCursor));
+        Assert.False(string.IsNullOrWhiteSpace(catalogCursor));
+
+        var secondResponse = await client.GetAsync($"/api/community/reports/admin?limit=1&commentCursor={Uri.EscapeDataString(commentCursor!)}&catalogCursor={Uri.EscapeDataString(catalogCursor!)}");
+        Assert.Equal(HttpStatusCode.OK, secondResponse.StatusCode);
+        var second = await secondResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Single(second.GetProperty("commentReports").EnumerateArray());
+        Assert.Single(second.GetProperty("catalogReports").EnumerateArray());
+        Assert.False(second.GetProperty("hasMoreCommentReports").GetBoolean());
+        Assert.False(second.GetProperty("hasMoreCatalogReports").GetBoolean());
+        Assert.NotEqual(first.GetProperty("commentReports")[0].GetProperty("id").GetGuid(), second.GetProperty("commentReports")[0].GetProperty("id").GetGuid());
+        Assert.NotEqual(first.GetProperty("catalogReports")[0].GetProperty("id").GetGuid(), second.GetProperty("catalogReports")[0].GetProperty("id").GetGuid());
+
+        var wrongFilter = await client.GetAsync($"/api/community/reports/admin?limit=1&catalogStatus=UnderReview&catalogCursor={Uri.EscapeDataString(catalogCursor!)}");
+        Assert.Equal(HttpStatusCode.BadRequest, wrongFilter.StatusCode);
+        var wrongQueue = await client.GetAsync($"/api/community/reports/admin?limit=1&catalogCursor={Uri.EscapeDataString(commentCursor!)}");
+        Assert.Equal(HttpStatusCode.BadRequest, wrongQueue.StatusCode);
+    }
+
+    [Fact]
     public async Task Community_DevelopmentUserRatesCollectsAndComments()
     {
         await using var factory = new CatalogApiFactory("Development");

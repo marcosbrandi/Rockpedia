@@ -4959,7 +4959,11 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<System.DateTimeOffset>("UpdatedAt").HasColumnType("timestamp with time zone").HasColumnName("updated_at_utc");
                     b.Property<uint>("xmin").IsConcurrencyToken().ValueGeneratedOnAddOrUpdate().HasColumnType("xid").HasColumnName("xmin");
                     b.HasKey("Id");
+                    b.HasIndex("ArtistId").HasDatabaseName("ix_catalog_references_artist_id");
+                    b.HasIndex("PersonId").HasDatabaseName("ix_catalog_references_person_id");
+                    b.HasIndex("SongId").HasDatabaseName("ix_catalog_references_song_id");
                     b.HasIndex("SourceId").HasDatabaseName("ix_catalog_references_source_id");
+                    b.HasIndex("TitleId").HasDatabaseName("ix_catalog_references_title_id");
                     b.HasIndex("SourceId", "ArtistId").IsUnique()
                         .HasDatabaseName("ux_catalog_references_source_artist")
                         .HasFilter("is_deleted = false AND artist_id IS NOT NULL");

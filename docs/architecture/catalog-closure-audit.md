@@ -65,3 +65,18 @@ Base: master e registro de decisões do proprietário. Evidências abaixo são l
 
 ### Próxima passagem
 Confrontar os fluxos de associação/edição, testes e decisões vigentes; consolidar gaps em tarefas priorizadas, sem alterar o domínio por inferência. Auditoria continua aberta.
+
+## Passagem 4 — associações e edição
+
+Leitura estática adicional do master; não houve execução de testes.
+
+| Fluxo | Evidência | Resultado |
+|---|---|---|
+| Title → LineUp | src/Rockpedia.Application/Titles/TitleUseCases.cs, SetTitleLineUpCommand | Admin pode associar ou limpar; rejeita LineUp inexistente ou de outro Artist. Operação auditada. |
+| Title → Song | src/Rockpedia.Application/TitleSongs/TitleSongUseCases.cs; src/Rockpedia.Domain/Catalog/TitleSong.cs | Inclusão, alteração de posição, soft-delete e restauração. Posição positiva, lacunas permitidas. Leitura pública condicionada a Title Published. Unicidade de par e posição deve ser confirmada na configuração EF e nos testes. |
+| LineUp | src/Rockpedia.Domain/Catalog/LineUp.cs; src/Rockpedia.Domain/Catalog/Credits.cs | Formação tem período e diferenciador; membro tem período próprio e múltiplas associações de papel. Inconsistência cronológica definitiva é aviso, não bloqueio. |
+| Person → Artist | src/Rockpedia.Application/Persons/PersonUseCases.cs | Comandos distintos para vincular, desvincular e substituir vínculo; não equivalem à criação conjunta do solo. |
+| Song | src/Rockpedia.Application/Songs/SongUseCases.cs | Composição independente, sem Artist próprio no contrato examinado. Confrontar com decisão vigente de atribuição autoral antes de propor alteração. |
+
+### Próximo passo da auditoria
+Verificar configurações EF e testes de unicidade/restore de TitleSong, membros e créditos; confrontar a atribuição de Song com a decisão vigente e examinar os editores das associações. Não marcar RP-001 concluída antes dessa verificação.

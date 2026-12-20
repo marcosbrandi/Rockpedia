@@ -23,8 +23,7 @@ public partial class _20261220120000_CatalogReferences : Migration
                 locator = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
                 is_deleted = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
                 created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                updated_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false)
+                updated_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
             },
             constraints: table =>
             {

@@ -43,7 +43,8 @@ public sealed record ActivateSourceCommand(ActorContext Actor, Guid SourceId);
 public sealed record DeactivateSourceCommand(ActorContext Actor, Guid SourceId);
 public sealed record SoftDeleteSourceCommand(ActorContext Actor, Guid SourceId);
 public sealed record RestoreSourceCommand(ActorContext Actor, Guid SourceId);
-public sealed record ListSourcesQuery(ActorContext? Actor, string? Search);
+public sealed record ListSourcesQuery(
+    ActorContext? Actor, string? Search, bool IncludeDeleted = false);
 public sealed record GetSourceQuery(ActorContext? Actor, Guid SourceId);
 
 public sealed record AddEvidenceCommand(
@@ -54,8 +55,9 @@ public sealed record UpdateEvidenceCommand(
 public sealed record SoftDeleteEvidenceCommand(ActorContext Actor, Guid EvidenceId);
 public sealed record RestoreEvidenceCommand(ActorContext Actor, Guid EvidenceId);
 public sealed record ListEvidenceByTargetQuery(
-    ActorContext? Actor, string TargetType, Guid TargetId);
-public sealed record ListEvidenceBySourceQuery(ActorContext? Actor, Guid SourceId);
+    ActorContext? Actor, string TargetType, Guid TargetId, bool IncludeDeleted = false);
+public sealed record ListEvidenceBySourceQuery(
+    ActorContext? Actor, Guid SourceId, bool IncludeDeleted = false);
 
 /// <summary>Evidence joined with its source, as read from persistence.</summary>
 public sealed record EvidenceRow(Evidence Evidence, Source Source);
@@ -66,17 +68,19 @@ public interface ISourceStore
         Guid sourceId, bool includeDeleted, CancellationToken cancellationToken);
     void AddSource(Source source);
     Task<IReadOnlyList<Source>> ListSourcesAsync(
-        bool includeInactive, string? search, CancellationToken cancellationToken);
+        bool includeInactive, string? search, CancellationToken cancellationToken,
+        bool includeDeleted = false);
 
     Task<Evidence?> FindEvidenceByIdAsync(
         Guid evidenceId, bool includeDeleted, CancellationToken cancellationToken);
     void AddEvidence(Evidence evidence);
     Task<IReadOnlyList<EvidenceRow>> ListEvidenceByTargetAsync(
         EvidenceTargetType targetType, Guid targetId,
-        bool includeInactiveSources, CancellationToken cancellationToken);
+        bool includeInactiveSources, CancellationToken cancellationToken,
+        bool includeDeleted = false);
     Task<IReadOnlyList<EvidenceRow>> ListEvidenceBySourceAsync(
         Guid sourceId, bool includeUnpublishedTargets,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken, bool includeDeleted = false);
 
     /// <summary>True when the fact exists and is not soft-deleted. For
     /// non-Admin reads the fact's parent record must also be Published,
@@ -368,7 +372,8 @@ public sealed class SourceQueryHandlers(ISourceStore sourceStore)
     {
         var items = await sourceStore.ListSourcesAsync(
             includeInactive: query.Actor?.IsAdmin == true, query.Search,
-            cancellationToken);
+            cancellationToken,
+            includeDeleted: query.Actor?.IsAdmin == true && query.IncludeDeleted);
         return UseCaseResult<IReadOnlyList<SourceResult>>.Success(
             items.Select(SourceResult.From).ToList());
     }
@@ -416,7 +421,7 @@ public sealed class SourceQueryHandlers(ISourceStore sourceStore)
 
         var rows = await sourceStore.ListEvidenceByTargetAsync(
             targetType, query.TargetId, includeInactiveSources: isAdmin,
-            cancellationToken);
+            cancellationToken, includeDeleted: isAdmin && query.IncludeDeleted);
         return UseCaseResult<IReadOnlyList<EvidenceResult>>.Success(
             rows.Select(row => EvidenceResult.From(row.Evidence, row.Source))
                 .ToList());
@@ -427,7 +432,7 @@ public sealed class SourceQueryHandlers(ISourceStore sourceStore)
     {
         var isAdmin = query.Actor?.IsAdmin == true;
         var source = await sourceStore.FindSourceByIdAsync(
-            query.SourceId, includeDeleted: false, cancellationToken);
+            query.SourceId, includeDeleted: isAdmin && query.IncludeDeleted, cancellationToken);
         if (source is null || (!source.IsActive && !isAdmin))
         {
             return UseCaseResult<IReadOnlyList<EvidenceResult>>.NotFound(
@@ -435,7 +440,8 @@ public sealed class SourceQueryHandlers(ISourceStore sourceStore)
         }
 
         var rows = await sourceStore.ListEvidenceBySourceAsync(
-            query.SourceId, includeUnpublishedTargets: isAdmin, cancellationToken);
+            query.SourceId, includeUnpublishedTargets: isAdmin, cancellationToken,
+            includeDeleted: isAdmin && query.IncludeDeleted);
         return UseCaseResult<IReadOnlyList<EvidenceResult>>.Success(
             rows.Select(row => EvidenceResult.From(row.Evidence, row.Source))
                 .ToList());

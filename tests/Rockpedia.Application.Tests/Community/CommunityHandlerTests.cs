@@ -381,8 +381,11 @@ public sealed class CommunityHandlerTests
         public void Add(TitleType titleType) => TitleTypes.Add(titleType);
 
         public Task<IReadOnlyList<TitleType>> ListAsync(
-            bool includeInactive, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<TitleType>>(TitleTypes);
+            bool includeInactive, CancellationToken cancellationToken,
+            bool includeDeleted = false) =>
+            Task.FromResult<IReadOnlyList<TitleType>>(TitleTypes
+                .Where(titleType => includeDeleted || !titleType.IsDeleted)
+                .ToList());
     }
 
     private sealed class FakeUnitOfWork : ICatalogUnitOfWork

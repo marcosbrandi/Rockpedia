@@ -44,9 +44,11 @@ public sealed record AddRoleAliasCommand(
     bool OverrideCanonicalCollision = false);
 public sealed record SoftDeleteRoleAliasCommand(ActorContext Actor, Guid RoleAliasId);
 public sealed record RestoreRoleAliasCommand(ActorContext Actor, Guid RoleAliasId);
-public sealed record ListRolesQuery(ActorContext? Actor, string? Context = null);
+public sealed record ListRolesQuery(
+    ActorContext? Actor, string? Context = null, bool IncludeDeleted = false);
 public sealed record GetRoleQuery(ActorContext? Actor, Guid RoleId);
-public sealed record ListRoleAliasesQuery(ActorContext? Actor, Guid RoleId);
+public sealed record ListRoleAliasesQuery(
+    ActorContext? Actor, Guid RoleId, bool IncludeDeleted = false);
 
 public interface IRoleStore
 {
@@ -54,7 +56,7 @@ public interface IRoleStore
         Guid roleId, bool includeDeleted, CancellationToken cancellationToken);
     void Add(Role role);
     Task<IReadOnlyList<Role>> ListAsync(
-        bool includeInactive, CancellationToken cancellationToken);
+        bool includeInactive, CancellationToken cancellationToken, bool includeDeleted = false);
     Task<Role?> FindLiveByNormalizedNameAsync(
         string normalizedName, CancellationToken cancellationToken);
     Task<Role?> FindLiveBySlugAsync(string slug, CancellationToken cancellationToken);
@@ -70,7 +72,7 @@ public interface IRoleStore
         Guid roleAliasId, bool includeDeleted, CancellationToken cancellationToken);
     void AddAlias(RoleAlias alias);
     Task<IReadOnlyList<RoleAlias>> ListAliasesAsync(
-        Guid roleId, CancellationToken cancellationToken);
+        Guid roleId, CancellationToken cancellationToken, bool includeDeleted = false);
 
     /// <summary>Live aliases with this normalized form on other Roles (Q7 ambiguity).</summary>
     Task<int> CountLiveAliasesWithNormalizedAsync(
@@ -387,7 +389,7 @@ public sealed class RoleCommandHandlers(
                 alias.NormalizedAlias, cancellationToken);
             if (existingAliases.Any(item => item.Id != alias.Id &&
                     item.NormalizedAlias == alias.NormalizedAlias) ||
-                canonicalConflict is not null && canonicalConflict.Id != alias.RoleId)
+                (canonicalConflict is not null && canonicalConflict.Id != alias.RoleId))
             {
                 return UseCaseResult<RoleAliasResult>.Conflict(
                     "A live alias or canonical role name already uses this normalized value.");
@@ -492,7 +494,8 @@ public sealed class RoleQueryHandlers(IRoleStore roleStore)
         }
 
         var roles = await roleStore.ListAsync(
-            includeInactive: query.Actor?.IsAdmin == true, cancellationToken);
+            includeInactive: query.Actor?.IsAdmin == true, cancellationToken,
+            includeDeleted: query.Actor?.IsAdmin == true && query.IncludeDeleted);
         var allContexts = await roleStore.ListAllContextsAsync(cancellationToken);
         var contextsByRole = allContexts
             .GroupBy(context => context.RoleId)
@@ -535,7 +538,9 @@ public sealed class RoleQueryHandlers(IRoleStore roleStore)
                 "Role not found.");
         }
 
-        var aliases = await roleStore.ListAliasesAsync(query.RoleId, cancellationToken);
+        var aliases = await roleStore.ListAliasesAsync(
+            query.RoleId, cancellationToken,
+            includeDeleted: query.Actor?.IsAdmin == true && query.IncludeDeleted);
         var results = new List<RoleAliasResult>();
         foreach (var alias in aliases)
         {

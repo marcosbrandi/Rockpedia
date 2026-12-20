@@ -22,10 +22,10 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 - Validates restore conflicts for canonical names, aliases and catalog codes; Evidence restoration requires its Source and target fact to be live.
 - PR CI run [50677809561](https://github.com/marcosbrandi/RockPedia/actions/runs/50677809561): `dotnet-test`, `dotnet-build` and `docker-build` passed on head `5fcb1732e4a0bb7260ec86500903617a2937dce1`.
 - Squash-merged to master as `257d6e2d8c102ef37f55ca54692849f8e3f830a0`; issue #76 closed automatically.
-- Post-merge master CI run [50678145310](https://github.com/marcosbrandi/RockPedia/actions/runs/50678145310) was queued at the time of this documentation update; its result is tracked separately.
+- Post-merge master CI run [50678145310](https://github.com/marcosbrandi/RockPedia/actions/runs/50678145310): `dotnet-test`, `dotnet-build` and `docker-build` all passed.
 - Application, API and infrastructure tests cover deleted-record visibility, authorization boundaries, restore conflicts and Evidence lifecycle. No migration was required.
 
-Delivery is incorporated in master. The post-merge CI must pass before the master validation is considered complete. Phase percentages remain unchanged.
+Delivery is incorporated in master and post-merge master CI is green. Phase percentages remain unchanged.
 
 ## 1. Resumo executivo
 

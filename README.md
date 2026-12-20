@@ -21,7 +21,7 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 | External integrations | 10% |
 | Security, runtime and production | 25% |
 
-Pending implementation: #74 (solo artist creation), proposed in an open feature branch; not counted as delivered.
+In review: #74 (solo artist creation), implemented on an open feature branch; PostgreSQL-backed CI passed, pending PR review and merge. Not counted as delivered.
 
 Detailed activities, evidence, priorities and acceptance criteria: [Project roadmap](docs/project-roadmap.md).
 

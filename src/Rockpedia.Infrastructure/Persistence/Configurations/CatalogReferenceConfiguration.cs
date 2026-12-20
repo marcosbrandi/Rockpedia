@@ -39,9 +39,17 @@ internal sealed class CatalogReferenceConfiguration : IEntityTypeConfiguration<C
         builder.HasOne<Title>().WithMany().HasForeignKey(x => x.TitleId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Song>().WithMany().HasForeignKey(x => x.SongId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(x => x.SourceId).HasDatabaseName("ix_catalog_references_source_id");
-        builder.HasIndex(x => x.ArtistId).HasDatabaseName("ix_catalog_references_artist_id");
-        builder.HasIndex(x => x.PersonId).HasDatabaseName("ix_catalog_references_person_id");
-        builder.HasIndex(x => x.TitleId).HasDatabaseName("ix_catalog_references_title_id");
-        builder.HasIndex(x => x.SongId).HasDatabaseName("ix_catalog_references_song_id");
+        builder.HasIndex(x => new { x.SourceId, x.ArtistId }).IsUnique()
+            .HasFilter("is_deleted = false AND artist_id IS NOT NULL")
+            .HasDatabaseName("ux_catalog_references_source_artist");
+        builder.HasIndex(x => new { x.SourceId, x.PersonId }).IsUnique()
+            .HasFilter("is_deleted = false AND person_id IS NOT NULL")
+            .HasDatabaseName("ux_catalog_references_source_person");
+        builder.HasIndex(x => new { x.SourceId, x.TitleId }).IsUnique()
+            .HasFilter("is_deleted = false AND title_id IS NOT NULL")
+            .HasDatabaseName("ux_catalog_references_source_title");
+        builder.HasIndex(x => new { x.SourceId, x.SongId }).IsUnique()
+            .HasFilter("is_deleted = false AND song_id IS NOT NULL")
+            .HasDatabaseName("ux_catalog_references_source_song");
     }
 }

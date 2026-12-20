@@ -1,6 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Rockpedia.Application.CatalogReferences;
+using Rockpedia.Application.Common;
 using Rockpedia.Domain.Catalog;
+using Rockpedia.Infrastructure.Catalog;
 using Rockpedia.Infrastructure.Persistence;
 
 namespace Rockpedia.Infrastructure.Tests;
@@ -71,6 +74,24 @@ public sealed class CatalogReferencePostgresTests
                 CatalogReference.Create(source.Id, "artist", artist.Id, "replacement", null, now.AddMinutes(2)));
             await db.SaveChangesAsync();
             Assert.Equal(5, await db.CatalogReferences.CountAsync());
+
+            var auditSource = Source.Create("Audited reference source", SourceType.Book,
+                "Audit publisher", 2026, null, now.AddMinutes(3));
+            db.Sources.Add(auditSource);
+            await db.SaveChangesAsync();
+
+            var actor = ActorContext.Admin("postgres-reference-test", Guid.CreateVersion7());
+            var commands = new CatalogReferenceCommandHandlers(
+                new CatalogReferenceStore(db), new CatalogUnitOfWork(db), TimeProvider.System);
+            var auditedCreate = await commands.HandleAsync(
+                new CreateCatalogReferenceCommand(actor, auditSource.Id,
+                    "artist", artist.Id, "Audit pipeline integration", "page 3"),
+                CancellationToken.None);
+            Assert.True(auditedCreate.IsSuccess);
+            Assert.Contains(await db.AuditEvents.ToListAsync(),
+                audit => audit.EntityType == nameof(CatalogReference) &&
+                         audit.EntityId == auditedCreate.Value!.Id &&
+                         audit.Operation == "create");
 
             const string invalidConstraintSql = """
                 INSERT INTO catalog_references

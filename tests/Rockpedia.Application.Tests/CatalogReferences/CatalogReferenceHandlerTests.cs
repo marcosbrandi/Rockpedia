@@ -79,10 +79,21 @@ public sealed class CatalogReferenceHandlerTests
         var first = await CreateAsync();
         await _commands.HandleAsync(new DeleteCatalogReferenceCommand(_admin, first.Id), CancellationToken.None);
         _source.Deactivate(Now);
-
-        var blocked = await _commands.HandleAsync(
+        var inactiveSource = await _commands.HandleAsync(
             new RestoreCatalogReferenceCommand(_admin, first.Id), CancellationToken.None);
-        Assert.Equal(UseCaseStatus.Conflict, blocked.Status);
+        Assert.Equal(UseCaseStatus.Conflict, inactiveSource.Status);
+
+        _source.Activate(Now.AddMinutes(1));
+        _source.SoftDelete(Now.AddMinutes(2));
+        var deletedSource = await _commands.HandleAsync(
+            new RestoreCatalogReferenceCommand(_admin, first.Id), CancellationToken.None);
+        Assert.Equal(UseCaseStatus.Conflict, deletedSource.Status);
+
+        _source.Restore(Now.AddMinutes(3));
+        _store.VisibleTargets.Remove(("artist", _targetId));
+        var deletedTarget = await _commands.HandleAsync(
+            new RestoreCatalogReferenceCommand(_admin, first.Id), CancellationToken.None);
+        Assert.Equal(UseCaseStatus.Conflict, deletedTarget.Status);
     }
 
     [Fact]

@@ -207,6 +207,11 @@ public sealed record SourceDto(Guid Id, string Title, string Type,
     string? AuthorOrPublisher, int? Year, string? Url, bool IsActive,
     bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
 
+public sealed record CatalogReferenceDto(Guid Id, Guid SourceId, string SourceTitle,
+    string SourceType, string? SourceAuthorOrPublisher, int? SourceYear, string? SourceUrl,
+    string TargetType, Guid TargetId, string? Note, string? Locator, bool IsDeleted,
+    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+
 public sealed record EvidenceDto(Guid Id, Guid SourceId, string SourceTitle,
     string SourceType, string? SourceAuthorOrPublisher, int? SourceYear,
     string? SourceUrl, bool SourceIsActive, string TargetType, Guid TargetId,

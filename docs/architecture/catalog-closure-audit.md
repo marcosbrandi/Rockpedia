@@ -205,3 +205,17 @@ A inspeção de `CatalogApiClient` demonstrou que o cliente injeta automaticamen
 - O cliente só adiciona o parâmetro quando a URL começa com `/api/catalog/`, a permissão administrativa está ativa e o chamador não desabilitou explicitamente a inclusão.
 
 **Correção:** as conclusões das passagens 11 e 12 que atribuíam a ausência de `includeUnpublished=true` nas chamadas dos componentes à invisibilidade administrativa de Sources/Evidence e imagens de entidades não publicadas estavam incorretas. Esses itens devem ser retirados do backlog como bugs confirmados. A auditoria não demonstrou, por essa via, falha de visibilidade para Admin. Permanecem válidos os demais achados dessas passagens que não dependem dessa premissa: documentação de Source/Evidence desatualizada, ausência de bibliografia geral, lacunas de edição/restauração da UI de Evidence (separadas da visibilidade) e auditoria/histórico.
+
+
+
+## Passagem 16 — Source/Evidence: ciclo de vida e cobertura da UI
+
+Base: leitura estática dos componentes, endpoints, handlers e `SourceStore`; sem execução de testes.
+
+- **Source:** `SourcesEditor` permite criar, editar metadados, ativar/desativar, soft-delete e restaurar. O `SourceStore.ListSourcesAsync` sempre filtra `!IsDeleted`, inclusive para Admin. Como o editor seleciona fontes somente a partir dessa listagem, o botão Restore não permite recuperar uma Source já soft-deleted. É o mesmo gap de recuperação administrativa dos cinco catálogos auxiliares, agora também confirmado para Source.
+- **Evidence:** `EvidenceSection` permite adicionar e soft-delete; não expõe edição de Note/Locator nem restauração. Entretanto, a API tem `PUT /api/catalog/evidence/{id}` (UpdateEvidence) e `POST /api/catalog/evidence/{id}/restore`; a ausência é da UI, não do contrato API.
+- **Evidence list:** `SourceStore.ListEvidenceByTargetAsync` filtra `!IsDeleted`; assim, Evidence soft-deleted também não aparece na lista do alvo para ser restaurada. A API oferece restore por ID, mas a UI não apresenta uma lista administrativa de excluídos nem ação Restore.
+- **SourceEvidence editor:** a tabela “Evidence citing this source” em SourcesEditor é somente leitura, o que é adequado como resumo, mas não substitui a edição contextual do EvidenceSection.
+- **Referências gerais:** a decisão/documentação de domínio prevê área/tab References em Artist, Person, Title e Song, além de bibliografia geral independente da Evidence ligada a uma afirmação. Não foram encontrados tabs/componentes de referências gerais nas páginas de detalhe examinadas anteriormente. O modelo implementado atualmente liga Evidence a LineUpMember, TitleCredit, SongCredit, RecordingCredit e PersonActivityPeriod; isso não cobre referência bibliográfica genérica diretamente à entidade Artist/Person/Title/Song.
+- **Correção de documentação:** `source-evidence-model.md` ainda afirma que schema e implementação permanecem abertos e que não há entidades/endpoints/UI, embora Source/Evidence, migration, API e UI estejam implementados. O documento precisa ser reescrito/reconciliado com o modelo real e as decisões posteriores, preservando apenas as questões realmente abertas.
+- **RP-001 backlog:** (1) recuperação administrativa de Source/Evidence excluídos; (2) UI para editar Note/Locator e restaurar Evidence; (3) referências bibliográficas gerais nas quatro entidades; (4) atualizar documentação Source/Evidence. Não há evidência de execução de testes nesta passagem.

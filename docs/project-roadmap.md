@@ -352,3 +352,8 @@ Imagens: upload múltiplo, metadados, ordenação, primary e soft-delete estão 
 
 ### RP-001 — passagem 13 (2026-12-20)
 Auditoria dos catálogos auxiliares: Gêneros, Roles, TitleTypes e PersonActivityTypes têm operações de soft-delete/restauração no editor, mas seus stores sempre excluem `IsDeleted` das listagens, inclusive para Admin. Assim, o botão Restore existe, porém não há como localizar na UI o registro já excluído. Registrar correção transversal: criar visualização administrativa de excluídos ou endpoint de recuperação, mantendo removidos ocultos ao público. ReleaseFormats tem editor CRUD equivalente, mas o comportamento do store ainda precisa de confirmação. Sem execução de testes, sem alteração de código e sem mudança de percentuais. Ver [auditoria RP-001](architecture/catalog-closure-audit.md).
+
+
+
+### RP-001 — passagem 14 (2026-12-20)
+Confirmação final do catálogo auxiliar: ReleaseFormat também filtra `IsDeleted` em sua listagem administrativa. O gap de recuperação aplica-se aos cinco catálogos Genre, Role, TitleType, PersonActivityType e ReleaseFormat. O `CatalogApiClient` já injeta `includeUnpublished=true` para Admin, então não classificar a ausência explícita do parâmetro nos editores como falha; o problema é que os stores nunca incluem linhas soft-deleted. Aliases de Genre/Role apresentam a mesma limitação de recuperação. Propor uma solução transversal de consulta/restauração administrativa e testes de regressão. Sem código alterado, testes executados ou mudança de percentuais. Ver [auditoria RP-001](architecture/catalog-closure-audit.md).

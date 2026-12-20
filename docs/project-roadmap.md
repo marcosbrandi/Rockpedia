@@ -365,3 +365,7 @@ Revisão da premissa de visibilidade: `CatalogApiClient` injeta automaticamente 
 
 ### RP-001 — passagem 16 (2026-12-20)
 Source/Evidence: Source também não pode ser restaurada pela UI após soft-delete, pois `SourceStore.ListSourcesAsync` filtra `IsDeleted`; Evidence removida não aparece na listagem do alvo. A API já oferece update e restore de Evidence, mas `EvidenceSection` só adiciona/exclui, sem editar Note/Locator ou restaurar. Não foram encontrados tabs de bibliografia geral em Artist/Person/Title/Song; Evidence de relações não substitui References genéricas da entidade. `source-evidence-model.md` está materialmente desatualizado e precisa refletir a implementação existente. Registrados quatro itens no backlog RP-001. Sem código alterado/testes executados/percentual alterado.
+
+
+### RP-001 — passagem 17: backlog consolidado (2026-12-20)
+A auditoria estática dos fluxos centrais e catálogos auxiliares foi consolidada em [catalog-closure-audit.md](architecture/catalog-closure-audit.md). Prioridades propostas: fluxo atômico Person + solo Artist; dois bugs em ReleasesEditor; recuperação administrativa de soft-deleted nos catálogos e Source/Evidence; edição/restauração de Evidence; References bibliográficas gerais; edição de períodos de Line-up/membros; paginação reutilizável; testes com PostgreSQL real. Artist Type permanece decisão de domínio aberta e geografia segue RP-002. A documentação Source/Evidence foi reconciliada com a implementação existente. RP-001 continua em andamento; sem testes/runtime executados e sem alteração dos percentuais.

@@ -21,7 +21,7 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 | External integrations | 10% |
 | Security, runtime and production | 25% |
 
-Delivered: #74 (atomic Person + solo Artist creation) merged in PR #84; PostgreSQL-backed CI passed. Overall and phase estimates remain unchanged pending broader phase recalibration.
+Delivered: #74 (atomic Person + solo Artist creation, PR #84) and #75 (Release date and Track editing, PR #86); CI passed for both. Overall and phase estimates remain unchanged pending broader phase recalibration.
 
 Detailed activities, evidence, priorities and acceptance criteria: [Project roadmap](docs/project-roadmap.md).
 

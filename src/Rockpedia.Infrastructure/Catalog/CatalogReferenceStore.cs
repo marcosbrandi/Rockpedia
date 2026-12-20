@@ -40,7 +40,7 @@ public sealed class CatalogReferenceStore(CatalogDbContext db) : ICatalogReferen
         query = ApplyTarget(query, targetType, targetId);
         var rows = await (from reference in query
             join source in db.Sources.AsNoTracking() on reference.SourceId equals source.Id
-            where !source.IsDeleted && (isAdmin || source.IsActive)
+            where (!source.IsDeleted || (isAdmin && includeDeleted)) && (isAdmin || source.IsActive)
             orderby source.Title, reference.CreatedAt, reference.Id
             select new CatalogReferenceRow(reference, source)).ToListAsync(ct);
         return rows;

@@ -361,3 +361,7 @@ Confirmação final do catálogo auxiliar: ReleaseFormat também filtra `IsDelet
 
 ### RP-001 — passagem 15 (2026-12-20)
 Revisão da premissa de visibilidade: `CatalogApiClient` injeta automaticamente `includeUnpublished=true` para Admin nas leituras de Sources, Evidence e imagens (GetListAsync/GetAsync/TryGetAsync). Portanto, os supostos bugs de visibilidade registrados nas passagens 11 e 12 não se confirmam e foram retirados do backlog de bugs. Permanecem as lacunas independentes: documentação Source/Evidence desatualizada, bibliografia geral ausente e UI de Evidence sem edição/restauração (sujeitas a revisão específica). Auditoria e roadmap registram a correção; sem alteração de código, testes executados ou mudança de percentuais.
+
+
+### RP-001 — passagem 16 (2026-12-20)
+Source/Evidence: Source também não pode ser restaurada pela UI após soft-delete, pois `SourceStore.ListSourcesAsync` filtra `IsDeleted`; Evidence removida não aparece na listagem do alvo. A API já oferece update e restore de Evidence, mas `EvidenceSection` só adiciona/exclui, sem editar Note/Locator ou restaurar. Não foram encontrados tabs de bibliografia geral em Artist/Person/Title/Song; Evidence de relações não substitui References genéricas da entidade. `source-evidence-model.md` está materialmente desatualizado e precisa refletir a implementação existente. Registrados quatro itens no backlog RP-001. Sem código alterado/testes executados/percentual alterado.

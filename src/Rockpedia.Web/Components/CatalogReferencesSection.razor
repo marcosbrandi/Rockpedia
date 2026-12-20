@@ -91,8 +91,16 @@
     private string _editNote = "";
     private bool _includeDeleted;
     private string? _error;
+    private (string Type, Guid Id)? _loadedTarget;
 
-    protected override async Task OnInitializedAsync() => await LoadAsync();
+    protected override async Task OnParametersSetAsync()
+    {
+        var target = (TargetType, TargetId);
+        if (_loadedTarget == target) return;
+        _loadedTarget = target;
+        _editingId = null;
+        await LoadAsync();
+    }
 
     private async Task LoadAsync()
     {

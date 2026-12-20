@@ -164,3 +164,18 @@ Base: leitura estática dos editores, handlers, endpoints, entidades, configura�
 - **Histórico:** `RecordHistory` é exibido somente para Admin e chama o endpoint por entidade. O endpoint `/api/catalog/audit/history/{entityType}/{entityId}` é explicitamente Development-only e sempre usa DevelopmentAdmin; o argumento includeUnpublished=false enviado pelo componente é irrelevante para essa rota, não representando vazamento nem bloqueio.
 - **Auditoria transversal:** existe explorer de eventos, detalhe, integridade, exportação e access logs com estatísticas/reveal, conforme endpoint. A auditoria por registro apresenta até 25 eventos, mas a UI não oferece paginação nem link para carregar histórico adicional; o link para explorer existe. Registrar como melhoria de UX se o volume de eventos exigir, não bloqueio imediato.
 - **Conclusão parcial:** gestão de imagem e histórico possuem implementação substancial; gap de visibilidade de imagem em Draft é concreto. RP-001 segue aberta para consolidar gaps de UI e validar runtime.
+
+
+
+## Passagem 13 — catálogos auxiliares e recuperação de registros
+
+Base: leitura estática dos editores, handlers, endpoints e stores no branch da auditoria; sem execução de testes ou validação browser.
+
+- **Gêneros:** editor cobre criação, nome, descrição, ordem, hierarquia, ativação/desativação, soft-delete/restauração e aliases (incluindo restauração de alias). O store lista registros não excluídos e inclui inativos para Admin, mas sempre filtra `IsDeleted`; portanto, um gênero soft-deleted não aparece na lista que alimenta o botão Restore. O mesmo problema atinge aliases excluídos, pois a listagem de aliases não expõe os removidos.
+- **Roles:** editor cobre nome, categoria, descrição, ordem, ativação/desativação, soft-delete/restauração, contextos e aliases. `RoleStore.ListAsync` também filtra `!IsDeleted`; a lista de aliases não inclui os excluídos. Os botões Restore existem, mas não há caminho de UI para selecionar os registros excluídos.
+- **TitleTypes:** editor cobre criação, nome, elegibilidade para coleção/rating, ativação/desativação, soft-delete/restauração. `TitleTypeStore.ListAsync` filtra `!IsDeleted`, inclusive para Admin; restauração de um TitleType excluído não é alcançável pela lista atual.
+- **ActivityTypes:** editor cobre criação, renomeação, ativação/desativação, soft-delete/restauração. `PersonActivityStore.ListTypesAsync` filtra `!IsDeleted`; a UI não oferece listagem separada de excluídos, logo o botão Restore não é alcançável para um registro já excluído.
+- **ReleaseFormats:** editor e página pública foram encontrados; o editor tem criação, renomeação, ordenação, ativação/desativação, soft-delete/restauração. O comportamento do store de listagem ainda precisa de confirmação específica antes de classificar a mesma falha como confirmada.
+- **Padrão transversal:** nos quatro catálogos confirmados, Admin recebe inativos, mas não excluídos. O controle Restore na tela não basta: é necessário um modo/lista administrativa de excluídos (ou endpoint específico) que permita localizar o registro e então restaurá-lo. Não expor removidos ao público.
+- **Testes:** os testes de API encontrados verificam leitura e dados seed desses catálogos; não foi identificada evidência suficiente de testes de UI para o ciclo soft-delete → localizar excluído → restore. Verificar também conflitos de slug/código e restrições relacionais em testes PostgreSQL.
+- **Conclusão:** o CRUD auxiliar está funcionalmente amplo, porém há um gap real de recuperação administrativa em Genre, Role, TitleType e PersonActivityType. ReleaseFormat permanece sob verificação. RP-001 continua aberta; nenhum código/teste foi alterado ou executado nesta passagem.

@@ -383,6 +383,13 @@ public sealed class RoleCommandHandlers(
 
         if (operation == "restore")
         {
+            if (await roleStore.FindByIdAsync(
+                    alias.RoleId, includeDeleted: false, cancellationToken) is null)
+            {
+                return UseCaseResult<RoleAliasResult>.Conflict(
+                    "Restore the parent role before restoring this alias.");
+            }
+
             var existingAliases = await roleStore.ListAliasesAsync(
                 alias.RoleId, cancellationToken);
             var canonicalConflict = await roleStore.FindLiveByNormalizedNameAsync(
@@ -531,7 +538,9 @@ public sealed class RoleQueryHandlers(IRoleStore roleStore)
         ListRoleAliasesQuery query, CancellationToken cancellationToken)
     {
         var role = await roleStore.FindByIdAsync(
-            query.RoleId, includeDeleted: false, cancellationToken);
+            query.RoleId,
+            includeDeleted: query.Actor?.IsAdmin == true && query.IncludeDeleted,
+            cancellationToken);
         if (role is null || (query.Actor?.IsAdmin != true && !role.IsActive))
         {
             return UseCaseResult<IReadOnlyList<RoleAliasResult>>.NotFound(

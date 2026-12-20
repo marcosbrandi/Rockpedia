@@ -661,6 +661,13 @@ public sealed class GenreCommandHandlers(
 
         if (operation == "restore")
         {
+            if (await genreStore.FindByIdAsync(
+                    alias.GenreId, includeDeleted: false, cancellationToken) is null)
+            {
+                return UseCaseResult<GenreAliasResult>.Conflict(
+                    "Restore the parent genre before restoring this alias.");
+            }
+
             var existingAliases = await genreStore.ListAliasesAsync(
                 alias.GenreId, cancellationToken);
             var canonicalConflict = await genreStore.FindLiveByNormalizedNameAsync(
@@ -798,7 +805,9 @@ public sealed class GenreQueryHandlers(
         ListGenreAliasesQuery query, CancellationToken cancellationToken)
     {
         var genre = await genreStore.FindByIdAsync(
-            query.GenreId, includeDeleted: false, cancellationToken);
+            query.GenreId,
+            includeDeleted: query.Actor?.IsAdmin == true && query.IncludeDeleted,
+            cancellationToken);
         if (genre is null || (query.Actor?.IsAdmin != true && !genre.IsActive))
         {
             return UseCaseResult<IReadOnlyList<GenreAliasResult>>.NotFound(

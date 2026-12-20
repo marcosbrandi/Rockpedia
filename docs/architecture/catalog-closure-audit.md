@@ -80,3 +80,11 @@ Leitura estática adicional do master; não houve execução de testes.
 
 ### Próximo passo da auditoria
 Verificar configurações EF e testes de unicidade/restore de TitleSong, membros e créditos; confrontar a atribuição de Song com a decisão vigente e examinar os editores das associações. Não marcar RP-001 concluída antes dessa verificação.
+
+## Passagem 5 — persistência e atribuição
+
+- TitleSongConfiguration: FK restritivas, check de posição positiva e índices únicos parciais para (TitleId, SongId) e (TitleId, DefaultPosition), apenas linhas não excluídas. Restauração pode conflitar com outra associação ativa; verificar tradução de conflito em teste.
+- PersonCreditConfigurations: índices únicos parciais para membro por LineUp/Person, papel por membro, papel padrão por Person e Role, aliases por proprietário; vínculo Person/Artist único entre registros ativos. Créditos de Title e Song possuem índices únicos parciais por alvo/pessoa/papel/detalhe.
+- Song sem Artist próprio no contrato examinado é coerente com o modelo vigente de composição canônica; a referência histórica a Artist original não deve ser aplicada automaticamente. Créditos de pessoas e papéis pertencem a SongCredit; performances e artistas são tratados em Recording/Track. Não propor ArtistId obrigatório em Song por inferência.
+- PersonCreditIntegrationTests contém cenários nomeados para fluxo de créditos e visibilidade, colisão de aliases, períodos/papéis padrão e vínculo Person/Artist um-para-um. Os nomes dos testes não comprovam execução nem cobertura de todas as restrições.
+- Próximo: examinar testes de associação e editores Razor, confirmar conflitos de restauração e cobertura de autorização, consolidar backlog de correções. Nenhum teste executado nesta passagem.

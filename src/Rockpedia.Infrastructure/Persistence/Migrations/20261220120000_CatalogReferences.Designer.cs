@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Rockpedia.Infrastructure.Persistence;
 
-#nullable disable
+#nullable enable
 
 namespace Rockpedia.Infrastructure.Persistence.Migrations
 {

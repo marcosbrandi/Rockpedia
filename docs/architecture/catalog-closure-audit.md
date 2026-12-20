@@ -219,3 +219,28 @@ Base: leitura estática dos componentes, endpoints, handlers e `SourceStore`; se
 - **Referências gerais:** a decisão/documentação de domínio prevê área/tab References em Artist, Person, Title e Song, além de bibliografia geral independente da Evidence ligada a uma afirmação. Não foram encontrados tabs/componentes de referências gerais nas páginas de detalhe examinadas anteriormente. O modelo implementado atualmente liga Evidence a LineUpMember, TitleCredit, SongCredit, RecordingCredit e PersonActivityPeriod; isso não cobre referência bibliográfica genérica diretamente à entidade Artist/Person/Title/Song.
 - **Correção de documentação:** `source-evidence-model.md` ainda afirma que schema e implementação permanecem abertos e que não há entidades/endpoints/UI, embora Source/Evidence, migration, API e UI estejam implementados. O documento precisa ser reescrito/reconciliado com o modelo real e as decisões posteriores, preservando apenas as questões realmente abertas.
 - **RP-001 backlog:** (1) recuperação administrativa de Source/Evidence excluídos; (2) UI para editar Note/Locator e restaurar Evidence; (3) referências bibliográficas gerais nas quatro entidades; (4) atualizar documentação Source/Evidence. Não há evidência de execução de testes nesta passagem.
+
+
+## Passagem 17 — consolidação do backlog RP-001
+
+A auditoria estática dos principais fluxos e catálogos foi consolidada. A lista abaixo separa correções de implementação, decisões ainda abertas e validações que não podem ser concluídas apenas por leitura de código.
+
+| Prioridade proposta | Item | Evidência / impacto | Natureza |
+|---|---|---|---|
+| Alta | Criar Person + solo Artist atomicamente pelo fluxo aprovado “Solo Artist?” | Ausente no editor/fluxo de criação Person examinado | Gap funcional |
+| Alta | Corrigir pré-preenchimento da data de Release e Song ao editar Track | Dois defeitos identificados em ReleasesEditor (passagem 9) | Bug de UI |
+| Alta | Recuperação administrativa de registros soft-deleted | Genre, Role, TitleType, PersonActivityType, ReleaseFormat e Source não podem ser localizados para Restore; Evidence excluída também não aparece na listagem do alvo | Gap transversal de CRUD |
+| Alta | UI Evidence: editar Note/Locator e restaurar | API já possui Update/Restore; EvidenceSection não oferece controles | Gap de UI |
+| Alta | Referências bibliográficas gerais em Artist, Person, Title e Song | Previstas no produto/documento, mas não encontradas nas páginas; não confundir com Evidence de uma relação | Feature ausente |
+| Alta | Editar períodos de Line-up e membros existentes | Controles de edição não foram encontrados no fluxo ArtistsEditor examinado; confirmar se existe outro caminho antes de implementar | Gap de UI a confirmar |
+| Média/alta | Paginação reutilizável nas listas principais | Artists, Persons, Titles, Songs e Releases consultam page=1/pageSize=50 sem navegação identificada | Gap transversal de UX |
+| Média/alta | Testes PostgreSQL para constraints e conflitos de restore | Fluxos de integração usam InMemory; não comprovam índices/constraints reais nem SQLSTATE 23505 | Gap de validação |
+| Média | Reconciliar `source-evidence-model.md` | Documento descrevia implementação como inexistente; seção 10 adicionada para registrar estado real e limites | Documentação |
+| Média | Revisar cobertura de ciclo de vida dos catálogos/aliases | UI possui botões Restore, mas listagens não retornam soft-deleted; testes específicos não localizados | Testes/regressão |
+| Baixa | Reduzir N+1 ao carregar tracklist em TitlesEditor | Consulta sequencial para resolver nome de cada Song | Eficiência |
+| Decisão pendente | Definir se Artist exige campo persistido Type | O conceito musical é claro, mas o registro não fecha enum/catálogo/atributo | Decisão de domínio; não inferir |
+| RP-002 | Normalizar Country/Region/City | Localizações ainda textuais/código | Fora da RP-001 |
+
+**Correções de conclusões anteriores:** (a) não há bug de visibilidade Admin em Sources/Evidence/imagens por falta de query explícita; CatalogApiClient injeta includeUnpublished automaticamente (passagem 15); (b) ReleaseFormat e Source compartilham o gap de recuperação soft-deleted (passagens 14 e 16).
+
+**Limites desta consolidação:** auditoria estática, sem testes executados, browser, PostgreSQL real ou validação Aspire. Prioridades são proposta técnica para ordenar o trabalho, não autorização para implementar automaticamente. RP-001 permanece aberta até validar critérios de aceite e resolver/reclassificar os itens prioritários.

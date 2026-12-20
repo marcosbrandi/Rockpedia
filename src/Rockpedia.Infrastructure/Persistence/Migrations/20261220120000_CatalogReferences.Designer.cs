@@ -4961,11 +4961,19 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                     b.Property<System.DateTimeOffset>("UpdatedAt").HasColumnType("timestamp with time zone").HasColumnName("updated_at_utc");
                     b.Property<uint>("xmin").IsConcurrencyToken().ValueGeneratedOnAddOrUpdate().HasColumnType("xid").HasColumnName("xmin");
                     b.HasKey("Id");
-                    b.HasIndex("ArtistId").HasDatabaseName("ix_catalog_references_artist_id");
-                    b.HasIndex("PersonId").HasDatabaseName("ix_catalog_references_person_id");
-                    b.HasIndex("SongId").HasDatabaseName("ix_catalog_references_song_id");
                     b.HasIndex("SourceId").HasDatabaseName("ix_catalog_references_source_id");
-                    b.HasIndex("TitleId").HasDatabaseName("ix_catalog_references_title_id");
+                    b.HasIndex("SourceId", "ArtistId").IsUnique()
+                        .HasDatabaseName("ux_catalog_references_source_artist")
+                        .HasFilter("is_deleted = false AND artist_id IS NOT NULL");
+                    b.HasIndex("SourceId", "PersonId").IsUnique()
+                        .HasDatabaseName("ux_catalog_references_source_person")
+                        .HasFilter("is_deleted = false AND person_id IS NOT NULL");
+                    b.HasIndex("SourceId", "TitleId").IsUnique()
+                        .HasDatabaseName("ux_catalog_references_source_title")
+                        .HasFilter("is_deleted = false AND title_id IS NOT NULL");
+                    b.HasIndex("SourceId", "SongId").IsUnique()
+                        .HasDatabaseName("ux_catalog_references_source_song")
+                        .HasFilter("is_deleted = false AND song_id IS NOT NULL");
                     b.ToTable("catalog_references", t =>
                         {
                             t.HasCheckConstraint("ck_catalog_references_exactly_one_target", "(CASE WHEN artist_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN person_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN title_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN song_id IS NOT NULL THEN 1 ELSE 0 END) = 1");

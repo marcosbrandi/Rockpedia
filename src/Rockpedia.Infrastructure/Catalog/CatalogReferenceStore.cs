@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Rockpedia.Application.CatalogReferences;
 using Rockpedia.Domain.Catalog;
+using Rockpedia.Domain.Common;
 using Rockpedia.Infrastructure.Persistence;
 
 namespace Rockpedia.Infrastructure.Catalog;

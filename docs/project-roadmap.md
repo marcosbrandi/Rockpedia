@@ -357,3 +357,7 @@ Auditoria dos catálogos auxiliares: Gêneros, Roles, TitleTypes e PersonActivit
 
 ### RP-001 — passagem 14 (2026-12-20)
 Confirmação final do catálogo auxiliar: ReleaseFormat também filtra `IsDeleted` em sua listagem administrativa. O gap de recuperação aplica-se aos cinco catálogos Genre, Role, TitleType, PersonActivityType e ReleaseFormat. O `CatalogApiClient` já injeta `includeUnpublished=true` para Admin, então não classificar a ausência explícita do parâmetro nos editores como falha; o problema é que os stores nunca incluem linhas soft-deleted. Aliases de Genre/Role apresentam a mesma limitação de recuperação. Propor uma solução transversal de consulta/restauração administrativa e testes de regressão. Sem código alterado, testes executados ou mudança de percentuais. Ver [auditoria RP-001](architecture/catalog-closure-audit.md).
+
+
+### RP-001 — passagem 15 (2026-12-20)
+Revisão da premissa de visibilidade: `CatalogApiClient` injeta automaticamente `includeUnpublished=true` para Admin nas leituras de Sources, Evidence e imagens (GetListAsync/GetAsync/TryGetAsync). Portanto, os supostos bugs de visibilidade registrados nas passagens 11 e 12 não se confirmam e foram retirados do backlog de bugs. Permanecem as lacunas independentes: documentação Source/Evidence desatualizada, bibliografia geral ausente e UI de Evidence sem edição/restauração (sujeitas a revisão específica). Auditoria e roadmap registram a correção; sem alteração de código, testes executados ou mudança de percentuais.

@@ -10,20 +10,22 @@ This project owns its scope, architecture, priorities, roadmap, acceptance crite
 
 After each completed activity, update this roadmap and its tracking issue. Keep the master README's compact phase/percentage table and roadmap link synchronized with this document; do not duplicate task details there. Update the README through a PR, respecting branch protection. Percentages remain estimates, not production-readiness claims.
 
-## Current delivery under review
+## Latest completed delivery
 
 ### RP-001.3 — Issue #76: administrative recovery and Evidence editing
 
-**Status: In review — PR #88. Not delivered in master.**
+**Status: Merged in master — PR #88; issue #76 closed.**
 
 - Adds explicit Admin-only `includeDeleted` filters for Genre, Role, TitleType, PersonActivityType, ReleaseFormat, Source and Evidence, including Genre/Role aliases. Default listings continue to hide soft-deleted records.
 - Adds deleted-record visibility and restore controls to the corresponding MudBlazor administration editors.
 - Exposes Evidence Note/Locator editing and restoration from the Evidence section.
 - Validates restore conflicts for canonical names, aliases and catalog codes; Evidence restoration requires its Source and target fact to be live.
-- CI run [50677139582](https://github.com/marcosbrandi/RockPedia/actions/runs/50677139582): `dotnet-test`, `dotnet-build` and `docker-build` passed.
+- PR CI run [50677809561](https://github.com/marcosbrandi/RockPedia/actions/runs/50677809561): `dotnet-test`, `dotnet-build` and `docker-build` passed on head `5fcb1732e4a0bb7260ec86500903617a2937dce1`.
+- Squash-merged to master as `257d6e2d8c102ef37f55ca54692849f8e3f830a0`; issue #76 closed automatically.
+- Post-merge master CI run [50678145310](https://github.com/marcosbrandi/RockPedia/actions/runs/50678145310) was queued at the time of this documentation update; its result is tracked separately.
 - Application, API and infrastructure tests cover deleted-record visibility, authorization boundaries, restore conflicts and Evidence lifecycle. No migration was required.
 
-The issue and roadmap will be marked delivered only after PR #88 is merged and the resulting master CI is green. Phase percentages remain unchanged.
+Delivery is incorporated in master. The post-merge CI must pass before the master validation is considered complete. Phase percentages remain unchanged.
 
 ## 1. Resumo executivo
 

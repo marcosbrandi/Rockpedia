@@ -344,3 +344,7 @@ Revisados os editores Title e Song: CRUD, lifecycle/merge, créditos, gêneros, 
 
 ### RP-001 — passagem 11 (2026-12-20)
 A revisão de Source/Evidence encontrou implementação já existente (entities/migration/API/UI) com FKs tipadas para cinco fatos, mas a documentação source-evidence-model.md está desatualizada. Há falhas de visibilidade Admin: SourcesEditor e EvidenceSection não enviam includeUnpublished=true, então leem como Visitor em Development e ocultam fontes inativas/evidências ligadas a fatos não publicados. A UI de Evidence não permite editar Note/Locator nem restaurar links. Falta ainda a bibliografia geral prevista para Artist, Person, Title e Song; Evidence de uma afirmação não substitui referência geral da entidade. Registrar reconciliação documental e gaps na fila RP-001.
+
+
+### RP-001 — passagem 12 (2026-12-20)
+Imagens: upload múltiplo, metadados, ordenação, primary e soft-delete estão implementados. Identificado gap consistente de visibilidade: PrimaryImage, PrimaryImageEditor e ImageGallery não enviam includeUnpublished=true nas consultas de metadata/gallery, embora as URLs de conteúdo o façam; Admin não visualiza imagens de entidades Draft/Archived em Development. RecordHistory e explorer/access-log endpoints são Development-only/Admin; não há problema de permissão identificado nessa leitura. Auditoria e roadmap atualizados; RP-001 permanece aberta.

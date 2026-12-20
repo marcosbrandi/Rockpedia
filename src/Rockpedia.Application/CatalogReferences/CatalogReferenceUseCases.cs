@@ -58,21 +58,30 @@ public sealed class CatalogReferenceCommandHandlers(
         CreateCatalogReferenceCommand command, CancellationToken ct)
     {
         if (!command.Actor.IsAdmin)
-            return UseCaseResult<CatalogReferenceResult>.Forbidden("Only an Admin can manage catalog references.");
+            return await FailAsync<CatalogReferenceResult>(command.Actor, command.TargetId,
+                "create", "Forbidden: Admin required.", UseCaseResult<CatalogReferenceResult>.Forbidden(
+                    "Only an Admin can manage catalog references."), ct);
 
         var source = await store.FindSourceAsync(command.SourceId, ct);
         if (source is null || !source.IsActive)
-            return UseCaseResult<CatalogReferenceResult>.ValidationFailed("Choose an active source.");
+            return await FailAsync<CatalogReferenceResult>(command.Actor, command.TargetId,
+                "create", "Choose an active source.", UseCaseResult<CatalogReferenceResult>.ValidationFailed(
+                    "Choose an active source."), ct);
 
         if (!await store.TargetIsVisibleAsync(command.TargetType, command.TargetId, true, ct))
-            return UseCaseResult<CatalogReferenceResult>.NotFound("Catalog target not found.");
+            return await FailAsync<CatalogReferenceResult>(command.Actor, command.TargetId,
+                "create", "Catalog target not found.", UseCaseResult<CatalogReferenceResult>.NotFound(
+                    "Catalog target not found."), ct);
 
         var existing = await store.FindBySourceAndTargetAsync(
             command.SourceId, command.TargetType, command.TargetId, true, ct);
         if (existing is not null)
         {
             if (!existing.Reference.IsDeleted)
-                return UseCaseResult<CatalogReferenceResult>.Conflict("This source is already linked to the catalog item.");
+                return await FailAsync<CatalogReferenceResult>(command.Actor, command.TargetId,
+                    "create", "This source is already linked to the catalog item.",
+                    UseCaseResult<CatalogReferenceResult>.Conflict(
+                        "This source is already linked to the catalog item."), ct);
             var before = CatalogReferenceSnapshot.Serialize(existing.Reference);
             existing.Reference.Restore(timeProvider.GetUtcNow());
             return await CatalogUseCaseSupport.CommitAsync(
@@ -85,7 +94,11 @@ public sealed class CatalogReferenceCommandHandlers(
         CatalogReference reference;
         try { reference = CatalogReference.Create(command.SourceId, command.TargetType, command.TargetId,
             command.Note, command.Locator, timeProvider.GetUtcNow()); }
-        catch (DomainException ex) { return UseCaseResult<CatalogReferenceResult>.ValidationFailed(ex.Message); }
+        catch (DomainException ex)
+        {
+            return await FailAsync<CatalogReferenceResult>(command.Actor, command.TargetId,
+                "create", ex.Message, UseCaseResult<CatalogReferenceResult>.ValidationFailed(ex.Message), ct);
+        }
 
         store.Add(reference);
         return await CatalogUseCaseSupport.CommitAsync(
@@ -109,28 +122,57 @@ public sealed class CatalogReferenceCommandHandlers(
         MutateAsync(command.Actor, command.ReferenceId, "restore",
             (item, now) => item.Restore(now), ct);
 
+
+    private async Task<UseCaseResult<T>> FailAsync<T>(
+        ActorContext actor, Guid entityId, string operation, string reason,
+        UseCaseResult<T> result, CancellationToken ct)
+    {
+        await CatalogUseCaseSupport.RecordFailureAsync(
+            unitOfWork, actor, timeProvider.GetUtcNow(), nameof(CatalogReference),
+            entityId, operation, reason, ct);
+        return result;
+    }
+
     private async Task<UseCaseResult<CatalogReferenceResult>> MutateAsync(
         ActorContext actor, Guid id, string operation,
         Action<CatalogReference, DateTimeOffset> mutate, CancellationToken ct)
     {
         if (!actor.IsAdmin)
-            return UseCaseResult<CatalogReferenceResult>.Forbidden("Only an Admin can manage catalog references.");
+            return await FailAsync<CatalogReferenceResult>(actor, id, operation,
+                "Forbidden: Admin required.", UseCaseResult<CatalogReferenceResult>.Forbidden(
+                    "Only an Admin can manage catalog references."), ct);
         var row = await store.FindAsync(id, true, ct);
-        if (row is null) return UseCaseResult<CatalogReferenceResult>.NotFound("Catalog reference not found.");
+        if (row is null)
+            return await FailAsync<CatalogReferenceResult>(actor, id, operation,
+                "Catalog reference not found.", UseCaseResult<CatalogReferenceResult>.NotFound(
+                    "Catalog reference not found."), ct);
         if (operation == "restore")
         {
             if (row.Source.IsDeleted || !row.Source.IsActive)
-                return UseCaseResult<CatalogReferenceResult>.Conflict("Restore and activate the source before restoring this reference.");
+                return await FailAsync<CatalogReferenceResult>(actor, id, operation,
+                    "Restore and activate the source before restoring this reference.",
+                    UseCaseResult<CatalogReferenceResult>.Conflict(
+                        "Restore and activate the source before restoring this reference."), ct);
             if (!await store.TargetIsVisibleAsync(row.Reference.TargetType, row.Reference.TargetId, true, ct))
-                return UseCaseResult<CatalogReferenceResult>.Conflict("Restore the referenced catalog item first.");
+                return await FailAsync<CatalogReferenceResult>(actor, id, operation,
+                    "Restore the referenced catalog item first.",
+                    UseCaseResult<CatalogReferenceResult>.Conflict(
+                        "Restore the referenced catalog item first."), ct);
             var duplicate = await store.FindBySourceAndTargetAsync(
                 row.Reference.SourceId, row.Reference.TargetType, row.Reference.TargetId, false, ct);
             if (duplicate is not null && duplicate.Reference.Id != id)
-                return UseCaseResult<CatalogReferenceResult>.Conflict("An active reference already exists for this source and item.");
+                return await FailAsync<CatalogReferenceResult>(actor, id, operation,
+                    "An active reference already exists for this source and item.",
+                    UseCaseResult<CatalogReferenceResult>.Conflict(
+                        "An active reference already exists for this source and item."), ct);
         }
         var before = CatalogReferenceSnapshot.Serialize(row.Reference);
         try { mutate(row.Reference, timeProvider.GetUtcNow()); }
-        catch (DomainException ex) { return UseCaseResult<CatalogReferenceResult>.ValidationFailed(ex.Message); }
+        catch (DomainException ex)
+        {
+            return await FailAsync<CatalogReferenceResult>(actor, id, operation, ex.Message,
+                UseCaseResult<CatalogReferenceResult>.ValidationFailed(ex.Message), ct);
+        }
         return await CatalogUseCaseSupport.CommitAsync(
             unitOfWork, actor, timeProvider.GetUtcNow(), nameof(CatalogReference), id,
             operation, before, CatalogReferenceSnapshot.Serialize(row.Reference),

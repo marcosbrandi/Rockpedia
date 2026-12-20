@@ -32,6 +32,10 @@ public sealed class CatalogReferenceHandlerTests
             new CreateCatalogReferenceCommand(_visitor, _source.Id, "artist", _targetId, null, null),
             CancellationToken.None);
         Assert.Equal(UseCaseStatus.Forbidden, denied.Status);
+        Assert.Contains(_unitOfWork.Committed,
+            entry => entry.EntityType == nameof(CatalogReference) &&
+                     entry.Outcome == AuditOutcome.Failed &&
+                     entry.Operation == "create");
 
         var created = await CreateAsync();
         Assert.Equal("artist", created.TargetType);
@@ -185,7 +189,10 @@ public sealed class CatalogReferenceHandlerTests
             Committed.Add(auditEntry);
             return Task.CompletedTask;
         }
-        public Task RecordFailedAttemptAsync(AuditEntry auditEntry, CancellationToken ct) =>
-            Task.CompletedTask;
+        public Task RecordFailedAttemptAsync(AuditEntry auditEntry, CancellationToken ct)
+        {
+            Committed.Add(auditEntry);
+            return Task.CompletedTask;
+        }
     }
 }

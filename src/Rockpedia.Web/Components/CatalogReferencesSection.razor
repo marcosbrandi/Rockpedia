@@ -16,7 +16,11 @@
                 }
                 else { <MudText Typo="Typo.body2">@item.SourceTitle</MudText> }
                 <MudText Typo="Typo.caption">(@item.SourceType@AuthorYear(item))</MudText>
-                @if (!item.SourceIsActive)
+                @if (item.SourceIsDeleted)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Error">deleted source</MudChip>
+                }
+                else if (!item.SourceIsActive)
                 {
                     <MudChip T="string" Size="Size.Small" Color="Color.Warning">inactive source</MudChip>
                 }

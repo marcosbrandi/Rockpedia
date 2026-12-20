@@ -1251,4 +1251,89 @@ public sealed class CatalogEndpointTests
         var get = await client.GetAsync($"/api/catalog/ingestion/runs/{runId}");
         Assert.Equal(HttpStatusCode.NotFound, get.StatusCode);
     }
+
+    [Fact]
+    public async Task CatalogReferences_AdminLifecycleAndPublicVisibility()
+    {
+        await using var factory = new CatalogApiFactory("Development");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var artistResponse = await client.PostAsJsonAsync(
+            "/api/catalog/artists", new { name = "Reference Lifecycle Artist" });
+        Assert.Equal(HttpStatusCode.Created, artistResponse.StatusCode);
+        var artist = await artistResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var artistId = artist.GetProperty("id").GetGuid();
+
+        var sourceResponse = await client.PostAsJsonAsync(
+            "/api/catalog/sources",
+            new { title = "Reference Lifecycle Source", type = "book",
+                authorOrPublisher = "Publisher", year = 2026, url = (string?)null });
+        Assert.Equal(HttpStatusCode.Created, sourceResponse.StatusCode);
+        var source = await sourceResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var sourceId = source.GetProperty("id").GetGuid();
+
+        var targetQuery = $"targetType=artist&targetId={artistId}";
+        var hiddenDraft = await client.GetAsync($"/api/catalog/references?{targetQuery}");
+        Assert.Equal(HttpStatusCode.NotFound, hiddenDraft.StatusCode);
+
+        var create = await client.PostAsJsonAsync(
+            "/api/catalog/references",
+            new { sourceId, targetType = "artist", targetId = artistId,
+                note = "Supports the artist history", locator = "page 12" });
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        var reference = await create.Content.ReadFromJsonAsync<JsonElement>();
+        var referenceId = reference.GetProperty("id").GetGuid();
+        Assert.True(reference.GetProperty("sourceIsActive").GetBoolean());
+
+        var duplicate = await client.PostAsJsonAsync(
+            "/api/catalog/references",
+            new { sourceId, targetType = "artist", targetId = artistId,
+                note = (string?)null, locator = (string?)null });
+        Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
+
+        var adminDraft = await client.GetAsync(
+            $"/api/catalog/references?{targetQuery}&includeUnpublished=true");
+        Assert.Equal(HttpStatusCode.OK, adminDraft.StatusCode);
+        Assert.Equal(1, (await adminDraft.Content.ReadFromJsonAsync<JsonElement>()).GetArrayLength());
+
+        var publish = await client.PostAsync($"/api/catalog/artists/{artistId}/publish", content: null);
+        Assert.Equal(HttpStatusCode.OK, publish.StatusCode);
+        var publicRead = await client.GetAsync($"/api/catalog/references?{targetQuery}");
+        Assert.Equal(HttpStatusCode.OK, publicRead.StatusCode);
+        Assert.Equal(1, (await publicRead.Content.ReadFromJsonAsync<JsonElement>()).GetArrayLength());
+
+        var delete = await client.DeleteAsync($"/api/catalog/references/{referenceId}");
+        Assert.Equal(HttpStatusCode.OK, delete.StatusCode);
+        var publicAfterDelete = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/catalog/references?{targetQuery}");
+        Assert.Empty(publicAfterDelete.EnumerateArray());
+
+        var adminDeleted = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/catalog/references?{targetQuery}&includeUnpublished=true&includeDeleted=true");
+        Assert.True(adminDeleted[0].GetProperty("isDeleted").GetBoolean());
+
+        var restore = await client.PostAsync(
+            $"/api/catalog/references/{referenceId}/restore", content: null);
+        Assert.Equal(HttpStatusCode.OK, restore.StatusCode);
+        var publicAfterRestore = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/catalog/references?{targetQuery}");
+        Assert.Single(publicAfterRestore.EnumerateArray());
+    }
+
+    [Fact]
+    public async Task CatalogReferences_WritesFailClosedOutsideDevelopment()
+    {
+        await using var factory = new CatalogApiFactory("Production");
+        await factory.EnsureCatalogCreatedAsync();
+        var client = factory.CreateClient();
+
+        var response = await client.PostAsJsonAsync(
+            "/api/catalog/references",
+            new { sourceId = Guid.CreateVersion7(), targetType = "artist",
+                targetId = Guid.CreateVersion7(), note = (string?)null, locator = (string?)null });
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+
 }

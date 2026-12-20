@@ -52,9 +52,9 @@ public sealed class CatalogReferencePostgresTests
                 .Single(item => item.Key == "20261220120000_CatalogReferences").Value;
             var migration = migrationsAssembly.CreateMigration(
                 migrationType, db.Database.ProviderName!);
-            var commands = db.GetService<IMigrationsSqlGenerator>()
+            var migrationCommands = db.GetService<IMigrationsSqlGenerator>()
                 .Generate(migration.UpOperations, db.Model);
-            foreach (var command in commands)
+            foreach (var command in migrationCommands)
                 await db.Database.ExecuteSqlRawAsync(command.CommandText);
 
             var now = DateTimeOffset.UtcNow;

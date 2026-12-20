@@ -104,23 +104,23 @@ public sealed class CatalogUnitOfWork(
 
         foreach (var auditEntry in auditEntries)
         {
-        var auditEvent = AuditEvent.Create(
-            sequence: (lastEvent?.Sequence ?? 0) + 1,
-            auditEntry.OccurredAtUtc,
-            auditEntry.Actor.ActorType,
-            auditEntry.Actor.ActorId,
-            auditEntry.Actor.CorrelationId,
-            auditEntry.EntityType,
-            auditEntry.EntityId,
-            auditEntry.Operation,
-            auditEntry.BeforeJson,
-            auditEntry.AfterJson,
-            auditEntry.Outcome,
-            auditEntry.FailureReason,
-            previousHash: lastEvent?.RowHash ?? AuditEvent.GenesisHash);
+            var auditEvent = AuditEvent.Create(
+                sequence: (lastEvent?.Sequence ?? 0) + 1,
+                auditEntry.OccurredAtUtc,
+                auditEntry.Actor.ActorType,
+                auditEntry.Actor.ActorId,
+                auditEntry.Actor.CorrelationId,
+                auditEntry.EntityType,
+                auditEntry.EntityId,
+                auditEntry.Operation,
+                auditEntry.BeforeJson,
+                auditEntry.AfterJson,
+                auditEntry.Outcome,
+                auditEntry.FailureReason,
+                previousHash: lastEvent?.RowHash ?? AuditEvent.GenesisHash);
 
-        dbContext.AuditEvents.Add(auditEvent);
-        lastEvent = auditEvent;
+            dbContext.AuditEvents.Add(auditEvent);
+            lastEvent = auditEvent;
         }
     }
 }

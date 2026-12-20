@@ -340,3 +340,7 @@ A revisão estática de Release/Recording confirmou aderência ao modelo aprovad
 
 ### RP-001 — passagem 10 (2026-12-20)
 Revisados os editores Title e Song: CRUD, lifecycle/merge, créditos, gêneros, imagem e tracklist estão cobertos; Title respeita o vínculo com exatamente um Artist e aguarda render para preencher a data. Nenhuma nova divergência de domínio foi encontrada. Registrado N+1 no editor Title ao carregar nome de cada Song da tracklist em chamadas sequenciais; melhoria de eficiência, não bloqueio funcional. Permanecem os gaps de paginação, testes PostgreSQL/restore e bugs no ReleasesEditor. Ainda falta consolidar endpoints/contratos e áreas transversais antes de fechar RP-001.
+
+
+### RP-001 — passagem 11 (2026-12-20)
+A revisão de Source/Evidence encontrou implementação já existente (entities/migration/API/UI) com FKs tipadas para cinco fatos, mas a documentação source-evidence-model.md está desatualizada. Há falhas de visibilidade Admin: SourcesEditor e EvidenceSection não enviam includeUnpublished=true, então leem como Visitor em Development e ocultam fontes inativas/evidências ligadas a fatos não publicados. A UI de Evidence não permite editar Note/Locator nem restaurar links. Falta ainda a bibliografia geral prevista para Artist, Person, Title e Song; Evidence de uma afirmação não substitui referência geral da entidade. Registrar reconciliação documental e gaps na fila RP-001.

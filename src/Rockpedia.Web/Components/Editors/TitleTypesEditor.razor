@@ -13,6 +13,7 @@
 </MudPaper>
 
 @if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+<MudCheckBox T="bool" Value="_includeDeleted" ValueChanged="OnIncludeDeletedChanged" Label="Show deleted records" />
 <MudSimpleTable Hover="true">
     <thead>
         <tr><th>Code</th><th>Name</th><th>Active</th><th>Collection</th><th>Rating</th><th></th></tr>
@@ -23,7 +24,7 @@
         <tr>
             <td>@type.Code</td>
             <td>@type.Name</td>
-            <td>@(type.IsActive ? "Yes" : "No")</td>
+            <td>@(type.IsDeleted ? "Deleted" : type.IsActive ? "Yes" : "No")</td>
             <td>@(type.IsCollectionEligible ? "Yes" : "No")</td>
             <td>@(type.IsRatingEligible ? "Yes" : "No")</td>
             <td><MudButton Size="Size.Small" OnClick="() => Select(type)">Edit</MudButton></td>
@@ -61,6 +62,7 @@
     private string _editName = "";
     private bool _collectionEligible;
     private bool _ratingEligible;
+    private bool _includeDeleted;
     private string? _error;
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
@@ -68,8 +70,14 @@
     private async Task LoadAsync()
     {
         _error = null;
-        try { _items = await Api.GetListAsync<TitleTypeDto>("/api/catalog/title-types"); }
+        try { _items = await Api.GetListAsync<TitleTypeDto>($"/api/catalog/title-types?includeDeleted={_includeDeleted.ToString().ToLowerInvariant()}"); }
         catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task OnIncludeDeletedChanged(bool value)
+    {
+        _includeDeleted = value;
+        await LoadAsync();
     }
 
     private async Task CreateAsync()

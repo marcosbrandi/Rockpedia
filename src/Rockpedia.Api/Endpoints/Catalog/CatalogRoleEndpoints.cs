@@ -20,12 +20,12 @@ public static class CatalogRoleEndpoints
         var group = app.MapGroup("/api/catalog/roles").WithTags("Catalog Roles");
 
         group.MapGet("/", async (
-            string? context, RoleQueryHandlers handlers, bool? includeUnpublished,
+            string? context, RoleQueryHandlers handlers, bool? includeUnpublished, bool? includeDeleted,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new ListRolesQuery(
-                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), context),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), context, includeDeleted == true),
                 cancellationToken)));
 
         group.MapGet("/{roleId:guid}", async (
@@ -146,12 +146,12 @@ public static class CatalogRoleEndpoints
                     cancellationToken)));
 
         group.MapGet("/{roleId:guid}/aliases", async (
-            Guid roleId, RoleQueryHandlers handlers, bool? includeUnpublished,
+            Guid roleId, RoleQueryHandlers handlers, bool? includeUnpublished, bool? includeDeleted,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new ListRoleAliasesQuery(
-                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), roleId),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), roleId, includeDeleted == true),
                 cancellationToken)));
 
         group.MapPost("/{roleId:guid}/aliases", async (

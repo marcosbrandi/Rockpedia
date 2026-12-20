@@ -54,9 +54,9 @@ public sealed record RestoreTitleGenreCommand(ActorContext Actor, Guid TitleGenr
 public sealed record AddSongGenreCommand(ActorContext Actor, Guid SongId, Guid GenreId);
 public sealed record SoftDeleteSongGenreCommand(ActorContext Actor, Guid SongGenreId);
 public sealed record RestoreSongGenreCommand(ActorContext Actor, Guid SongGenreId);
-public sealed record ListGenresQuery(ActorContext? Actor);
+public sealed record ListGenresQuery(ActorContext? Actor, bool IncludeDeleted = false);
 public sealed record GetGenreQuery(ActorContext? Actor, Guid GenreId);
-public sealed record ListGenreAliasesQuery(ActorContext? Actor, Guid GenreId);
+public sealed record ListGenreAliasesQuery(ActorContext? Actor, Guid GenreId, bool IncludeDeleted = false);
 public sealed record ListTitleGenresQuery(ActorContext? Actor, Guid TitleId);
 public sealed record ListSongGenresQuery(ActorContext? Actor, Guid SongId);
 
@@ -66,7 +66,7 @@ public interface IGenreStore
         Guid genreId, bool includeDeleted, CancellationToken cancellationToken);
     void Add(Genre genre);
     Task<IReadOnlyList<Genre>> ListAsync(
-        bool includeInactive, CancellationToken cancellationToken);
+        bool includeInactive, CancellationToken cancellationToken, bool includeDeleted = false);
     Task<Genre?> FindLiveByNormalizedNameAsync(
         string normalizedName, CancellationToken cancellationToken);
     Task<Genre?> FindLiveBySlugAsync(string slug, CancellationToken cancellationToken);
@@ -76,7 +76,7 @@ public interface IGenreStore
         Guid genreAliasId, bool includeDeleted, CancellationToken cancellationToken);
     void AddAlias(GenreAlias alias);
     Task<IReadOnlyList<GenreAlias>> ListAliasesAsync(
-        Guid genreId, CancellationToken cancellationToken);
+        Guid genreId, CancellationToken cancellationToken, bool includeDeleted = false);
 
     /// <summary>Live aliases with this normalized form on other Genres (ambiguity).</summary>
     Task<int> CountLiveAliasesWithNormalizedAsync(
@@ -599,6 +599,28 @@ public sealed class GenreCommandHandlers(
             return UseCaseResult<GenreResult>.NotFound("Genre not found.");
         }
 
+        if (operation == "restore")
+        {
+            var nameConflict = await genreStore.FindLiveByNormalizedNameAsync(
+                genre.NormalizedCanonicalName, cancellationToken);
+            var slugConflict = await genreStore.FindLiveBySlugAsync(
+                genre.Slug, cancellationToken);
+            if ((nameConflict is not null && nameConflict.Id != genre.Id) ||
+                (slugConflict is not null && slugConflict.Id != genre.Id))
+            {
+                return UseCaseResult<GenreResult>.Conflict(
+                    "A live genre with the same canonical name or slug already exists.");
+            }
+
+            if (genre.ParentGenreId is not null &&
+                await genreStore.FindByIdAsync(
+                    genre.ParentGenreId.Value, includeDeleted: false, cancellationToken) is null)
+            {
+                return UseCaseResult<GenreResult>.Conflict(
+                    "Restore the parent genre before restoring this subgenre.");
+            }
+        }
+
         var beforeJson = GenreSnapshot.Serialize(genre);
         try
         {
@@ -635,6 +657,28 @@ public sealed class GenreCommandHandlers(
         if (alias is null)
         {
             return UseCaseResult<GenreAliasResult>.NotFound("Genre alias not found.");
+        }
+
+        if (operation == "restore")
+        {
+            if (await genreStore.FindByIdAsync(
+                    alias.GenreId, includeDeleted: false, cancellationToken) is null)
+            {
+                return UseCaseResult<GenreAliasResult>.Conflict(
+                    "Restore the parent genre before restoring this alias.");
+            }
+
+            var existingAliases = await genreStore.ListAliasesAsync(
+                alias.GenreId, cancellationToken);
+            var canonicalConflict = await genreStore.FindLiveByNormalizedNameAsync(
+                alias.NormalizedAlias, cancellationToken);
+            if (existingAliases.Any(item => item.Id != alias.Id &&
+                    item.NormalizedAlias == alias.NormalizedAlias) ||
+                (canonicalConflict is not null && canonicalConflict.Id != alias.GenreId))
+            {
+                return UseCaseResult<GenreAliasResult>.Conflict(
+                    "A live alias or canonical genre name already uses this normalized value.");
+            }
         }
 
         var beforeJson = GenreSnapshot.Serialize(alias);
@@ -738,7 +782,8 @@ public sealed class GenreQueryHandlers(
         ListGenresQuery query, CancellationToken cancellationToken)
     {
         var genres = await genreStore.ListAsync(
-            includeInactive: query.Actor?.IsAdmin == true, cancellationToken);
+            includeInactive: query.Actor?.IsAdmin == true, cancellationToken,
+            includeDeleted: query.Actor?.IsAdmin == true && query.IncludeDeleted);
         return UseCaseResult<IReadOnlyList<GenreResult>>.Success(
             genres.Select(GenreResult.From).ToList());
     }
@@ -760,14 +805,18 @@ public sealed class GenreQueryHandlers(
         ListGenreAliasesQuery query, CancellationToken cancellationToken)
     {
         var genre = await genreStore.FindByIdAsync(
-            query.GenreId, includeDeleted: false, cancellationToken);
+            query.GenreId,
+            includeDeleted: query.Actor?.IsAdmin == true && query.IncludeDeleted,
+            cancellationToken);
         if (genre is null || (query.Actor?.IsAdmin != true && !genre.IsActive))
         {
             return UseCaseResult<IReadOnlyList<GenreAliasResult>>.NotFound(
                 "Genre not found.");
         }
 
-        var aliases = await genreStore.ListAliasesAsync(query.GenreId, cancellationToken);
+        var aliases = await genreStore.ListAliasesAsync(
+            query.GenreId, cancellationToken,
+            includeDeleted: query.Actor?.IsAdmin == true && query.IncludeDeleted);
         var results = new List<GenreAliasResult>();
         foreach (var alias in aliases)
         {

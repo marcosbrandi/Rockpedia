@@ -29,6 +29,7 @@
     <MudButton Variant="Variant.Outlined" OnClick="LoadAsync">Load roles</MudButton>
 </MudStack>
 @if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+<MudCheckBox T="bool" Value="_includeDeleted" ValueChanged="OnIncludeDeletedChanged" Label="Show deleted records" />
 <MudSimpleTable Hover="true">
     <thead><tr><th>Name</th><th>Category</th><th>Contexts</th><th>Active</th><th></th></tr></thead>
     <tbody>
@@ -38,7 +39,7 @@
             <td>@role.CanonicalName</td>
             <td>@role.Category</td>
             <td>@string.Join(", ", role.Contexts)</td>
-            <td>@(role.IsActive ? "Yes" : "No")</td>
+            <td>@(role.IsDeleted ? "Deleted" : role.IsActive ? "Yes" : "No")</td>
             <td><MudButton Size="Size.Small" OnClick="() => SelectAsync(role)">Edit</MudButton></td>
         </tr>
     }
@@ -96,10 +97,16 @@
                 <tr>
                     <td>@alias.Alias@(alias.IsAmbiguous ? " — ambiguous" : "")</td>
                     <td>
-                        <MudButton Size="Size.Small" Color="Color.Error"
-                                   OnClick="() => DeleteAliasAsync(alias)">Delete</MudButton>
-                        <MudButton Size="Size.Small"
-                                   OnClick="() => RestoreAliasAsync(alias)">Restore</MudButton>
+                        @if (alias.IsDeleted)
+                        {
+                            <MudButton Size="Size.Small" Color="Color.Success"
+                                       OnClick="() => RestoreAliasAsync(alias)">Restore</MudButton>
+                        }
+                        else
+                        {
+                            <MudButton Size="Size.Small" Color="Color.Error"
+                                       OnClick="() => DeleteAliasAsync(alias)">Delete</MudButton>
+                        }
                     </td>
                 </tr>
             }
@@ -136,6 +143,7 @@
     private string _aliasText = "";
     private string _aliasNote = "";
     private bool _aliasOverride;
+    private bool _includeDeleted;
     private string? _error;
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
@@ -145,12 +153,22 @@
         _error = null;
         try
         {
-            var url = _contextFilter is null
-                ? "/api/catalog/roles"
-                : $"/api/catalog/roles?context={_contextFilter}";
+            var query = _contextFilter is null ? "" : $"context={_contextFilter}&";
+            var url = $"/api/catalog/roles?{query}includeDeleted={_includeDeleted.ToString().ToLowerInvariant()}";
             _items = await Api.GetListAsync<RoleDto>(url);
         }
         catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task OnIncludeDeletedChanged(bool value)
+    {
+        _includeDeleted = value;
+        await LoadAsync();
+        if (_selected is not null)
+        {
+            var selected = _items.FirstOrDefault(item => item.Id == _selected.Id);
+            if (selected is not null) await SelectAsync(selected);
+        }
     }
 
     private async Task CreateAsync()
@@ -182,7 +200,7 @@
         try
         {
             _aliases = await Api.GetListAsync<RoleAliasDto>(
-                $"/api/catalog/roles/{role.Id}/aliases");
+                $"/api/catalog/roles/{role.Id}/aliases?includeDeleted={_includeDeleted.ToString().ToLowerInvariant()}");
         }
         catch (Exception ex) { _error = ex.Message; }
     }

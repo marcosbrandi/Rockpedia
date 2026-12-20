@@ -14,11 +14,11 @@ public static class CatalogTitleTypeEndpoints
         var group = app.MapGroup("/api/catalog/title-types").WithTags("Catalog Title Types");
 
         group.MapGet("/", async (
-            TitleTypeQueryHandlers handlers, bool? includeUnpublished,
+            TitleTypeQueryHandlers handlers, bool? includeUnpublished, bool? includeDeleted,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new ListTitleTypesQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished)),
+                new ListTitleTypesQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), includeDeleted == true),
                 cancellationToken)));
 
         group.MapPost("/", async (

@@ -16,9 +16,10 @@ public sealed class GenreStore(CatalogDbContext dbContext) : IGenreStore
     public void Add(Genre genre) => dbContext.Genres.Add(genre);
 
     public async Task<IReadOnlyList<Genre>> ListAsync(
-        bool includeInactive, CancellationToken cancellationToken)
+        bool includeInactive, CancellationToken cancellationToken, bool includeDeleted = false)
     {
-        var query = dbContext.Genres.AsNoTracking().Where(genre => !genre.IsDeleted);
+        var query = dbContext.Genres.AsNoTracking();
+        if (!includeDeleted) query = query.Where(genre => !genre.IsDeleted);
         if (!includeInactive)
         {
             query = query.Where(genre => genre.IsActive);
@@ -60,9 +61,9 @@ public sealed class GenreStore(CatalogDbContext dbContext) : IGenreStore
     public void AddAlias(GenreAlias alias) => dbContext.GenreAliases.Add(alias);
 
     public async Task<IReadOnlyList<GenreAlias>> ListAliasesAsync(
-        Guid genreId, CancellationToken cancellationToken) =>
+        Guid genreId, CancellationToken cancellationToken, bool includeDeleted = false) =>
         await dbContext.GenreAliases.AsNoTracking()
-            .Where(alias => alias.GenreId == genreId && !alias.IsDeleted)
+            .Where(alias => alias.GenreId == genreId && (includeDeleted || !alias.IsDeleted))
             .OrderBy(alias => alias.Alias)
             .ThenBy(alias => alias.Id)
             .ToListAsync(cancellationToken);

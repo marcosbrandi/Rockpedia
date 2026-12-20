@@ -46,7 +46,8 @@ public sealed record SoftDeletePersonActivityTypeCommand(
     ActorContext Actor, Guid ActivityTypeId);
 public sealed record RestorePersonActivityTypeCommand(
     ActorContext Actor, Guid ActivityTypeId);
-public sealed record ListPersonActivityTypesQuery(ActorContext? Actor);
+public sealed record ListPersonActivityTypesQuery(
+    ActorContext? Actor, bool IncludeDeleted = false);
 
 public sealed record AddPersonActivityPeriodCommand(
     ActorContext Actor, Guid PersonId, Guid? ActivityTypeId,
@@ -74,7 +75,7 @@ public interface IPersonActivityStore
         Guid activityTypeId, bool includeDeleted, CancellationToken cancellationToken);
     void AddType(PersonActivityType type);
     Task<IReadOnlyList<PersonActivityType>> ListTypesAsync(
-        bool includeInactive, CancellationToken cancellationToken);
+        bool includeInactive, CancellationToken cancellationToken, bool includeDeleted = false);
     Task<PersonActivityPeriod?> FindPeriodByIdAsync(
         Guid periodId, bool includeDeleted, CancellationToken cancellationToken);
     void AddPeriod(PersonActivityPeriod period);
@@ -404,6 +405,19 @@ public sealed class PersonActivityCommandHandlers(
                 "Activity type not found.");
         }
 
+        if (operation == "restore")
+        {
+            var conflict = (await activityStore.ListTypesAsync(
+                    includeInactive: true, cancellationToken))
+                .FirstOrDefault(item => item.Id != type.Id &&
+                    string.Equals(item.Code, type.Code, StringComparison.OrdinalIgnoreCase));
+            if (conflict is not null)
+            {
+                return UseCaseResult<PersonActivityTypeResult>.Conflict(
+                    "A live activity type with the same code already exists.");
+            }
+        }
+
         var beforeJson = PersonActivitySnapshot.Serialize(type);
         try
         {
@@ -469,7 +483,8 @@ public sealed class PersonActivityQueryHandlers(
         ListPersonActivityTypesQuery query, CancellationToken cancellationToken)
     {
         var types = await activityStore.ListTypesAsync(
-            includeInactive: query.Actor?.IsAdmin == true, cancellationToken);
+            includeInactive: query.Actor?.IsAdmin == true, cancellationToken,
+            includeDeleted: query.Actor?.IsAdmin == true && query.IncludeDeleted);
         return UseCaseResult<IReadOnlyList<PersonActivityTypeResult>>.Success(
             types.Select(PersonActivityTypeResult.From).ToList());
     }

@@ -25,14 +25,14 @@ public static class CatalogSourceEndpoints
         var evidence = app.MapGroup("/api/catalog/evidence").WithTags("Catalog Evidence");
 
         sources.MapGet("/", async (
-            SourceQueryHandlers handlers, string? search, bool? includeUnpublished,
+            SourceQueryHandlers handlers, string? search, bool? includeUnpublished, bool? includeDeleted,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new ListSourcesQuery(
                     CatalogEndpointSupport.ReadActor(
                         httpContext, environment, includeUnpublished),
-                    search),
+                    search, includeDeleted == true),
                 cancellationToken)));
 
         sources.MapGet("/{sourceId:guid}", async (
@@ -47,14 +47,14 @@ public static class CatalogSourceEndpoints
                 cancellationToken)));
 
         sources.MapGet("/{sourceId:guid}/evidence", async (
-            Guid sourceId, SourceQueryHandlers handlers, bool? includeUnpublished,
+            Guid sourceId, SourceQueryHandlers handlers, bool? includeUnpublished, bool? includeDeleted,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new ListEvidenceBySourceQuery(
                     CatalogEndpointSupport.ReadActor(
                         httpContext, environment, includeUnpublished),
-                    sourceId),
+                    sourceId, includeDeleted == true),
                 cancellationToken)));
 
         sources.MapPost("/", async (
@@ -131,13 +131,13 @@ public static class CatalogSourceEndpoints
 
         evidence.MapGet("/", async (
             SourceQueryHandlers handlers, string targetType, Guid targetId,
-            bool? includeUnpublished, IHostEnvironment environment,
+            bool? includeUnpublished, bool? includeDeleted, IHostEnvironment environment,
             HttpContext httpContext, CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new ListEvidenceByTargetQuery(
                     CatalogEndpointSupport.ReadActor(
                         httpContext, environment, includeUnpublished),
-                    targetType, targetId),
+                    targetType, targetId, includeDeleted == true),
                 cancellationToken)));
 
         evidence.MapPost("/", async (

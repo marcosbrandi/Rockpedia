@@ -172,10 +172,10 @@ public sealed class ReleaseStore(CatalogDbContext dbContext) : IReleaseStore
     public void AddFormat(ReleaseFormat format) => dbContext.ReleaseFormats.Add(format);
 
     public async Task<IReadOnlyList<ReleaseFormat>> ListFormatsAsync(
-        bool includeInactive, CancellationToken cancellationToken)
+        bool includeInactive, CancellationToken cancellationToken, bool includeDeleted = false)
     {
-        var query = dbContext.ReleaseFormats.AsNoTracking()
-            .Where(format => !format.IsDeleted);
+        var query = dbContext.ReleaseFormats.AsNoTracking();
+        if (!includeDeleted) query = query.Where(format => !format.IsDeleted);
         if (!includeInactive)
         {
             query = query.Where(format => format.IsActive);

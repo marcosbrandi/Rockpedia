@@ -21,11 +21,11 @@ public static class CatalogGenreEndpoints
         var group = app.MapGroup("/api/catalog/genres").WithTags("Catalog Genres");
 
         group.MapGet("/", async (
-            GenreQueryHandlers handlers, bool? includeUnpublished,
+            GenreQueryHandlers handlers, bool? includeUnpublished, bool? includeDeleted,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new ListGenresQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished)),
+                new ListGenresQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), includeDeleted == true),
                 cancellationToken)));
 
         group.MapGet("/{genreId:guid}", async (
@@ -137,11 +137,11 @@ public static class CatalogGenreEndpoints
                     cancellationToken)));
 
         group.MapGet("/{genreId:guid}/aliases", async (
-            Guid genreId, GenreQueryHandlers handlers, bool? includeUnpublished,
+            Guid genreId, GenreQueryHandlers handlers, bool? includeUnpublished, bool? includeDeleted,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new ListGenreAliasesQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), genreId),
+                new ListGenreAliasesQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), genreId, includeDeleted == true),
                 cancellationToken)));
 
         group.MapPost("/{genreId:guid}/aliases", async (

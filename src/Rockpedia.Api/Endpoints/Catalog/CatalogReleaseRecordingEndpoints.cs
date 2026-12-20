@@ -384,11 +384,11 @@ public static class CatalogReleaseRecordingEndpoints
 
         group.MapGet("/", async (
             ReleaseQueryHandlers handlers,
-            bool? includeUnpublished,
+            bool? includeUnpublished, bool? includeDeleted,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
-                new ListReleaseFormatsQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished)),
+                new ListReleaseFormatsQuery(CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), includeDeleted == true),
                 cancellationToken)));
 
         group.MapPost("/", async (

@@ -202,10 +202,10 @@ public sealed class TitleTypeStore(CatalogDbContext dbContext) : ITitleTypeStore
     public void Add(TitleType titleType) => dbContext.TitleTypes.Add(titleType);
 
     public async Task<IReadOnlyList<TitleType>> ListAsync(
-        bool includeInactive, CancellationToken cancellationToken)
+        bool includeInactive, CancellationToken cancellationToken, bool includeDeleted = false)
     {
-        var query = dbContext.TitleTypes.AsNoTracking()
-            .Where(titleType => !titleType.IsDeleted);
+        var query = dbContext.TitleTypes.AsNoTracking();
+        if (!includeDeleted) query = query.Where(titleType => !titleType.IsDeleted);
         if (!includeInactive)
         {
             query = query.Where(titleType => titleType.IsActive);

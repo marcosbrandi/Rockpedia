@@ -14,6 +14,7 @@
 </MudPaper>
 
 @if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+<MudCheckBox T="bool" Value="_includeDeleted" ValueChanged="OnIncludeDeletedChanged" Label="Show deleted records" />
 <MudSimpleTable Hover="true">
     <thead><tr><th>Code</th><th>Name</th><th>Order</th><th>Active</th><th></th></tr></thead>
     <tbody>
@@ -23,7 +24,7 @@
             <td>@format.Code</td>
             <td>@format.Name</td>
             <td>@format.DisplayOrder</td>
-            <td>@(format.IsActive ? "Yes" : "No")</td>
+            <td>@(format.IsDeleted ? "Deleted" : format.IsActive ? "Yes" : "No")</td>
             <td><MudButton Size="Size.Small" OnClick="() => Select(format)">Edit</MudButton></td>
         </tr>
     }
@@ -58,6 +59,7 @@
     private ReleaseFormatDto? _selected;
     private string _editName = "";
     private int _editOrder;
+    private bool _includeDeleted;
     private string? _error;
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
@@ -65,8 +67,14 @@
     private async Task LoadAsync()
     {
         _error = null;
-        try { _items = await Api.GetListAsync<ReleaseFormatDto>("/api/catalog/release-formats"); }
+        try { _items = await Api.GetListAsync<ReleaseFormatDto>($"/api/catalog/release-formats?includeDeleted={_includeDeleted.ToString().ToLowerInvariant()}"); }
         catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task OnIncludeDeletedChanged(bool value)
+    {
+        _includeDeleted = value;
+        await LoadAsync();
     }
 
     private async Task CreateAsync()

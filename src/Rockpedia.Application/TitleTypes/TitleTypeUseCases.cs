@@ -24,7 +24,7 @@ public sealed record ActivateTitleTypeCommand(ActorContext Actor, Guid TitleType
 public sealed record DeactivateTitleTypeCommand(ActorContext Actor, Guid TitleTypeId);
 public sealed record SoftDeleteTitleTypeCommand(ActorContext Actor, Guid TitleTypeId);
 public sealed record RestoreTitleTypeCommand(ActorContext Actor, Guid TitleTypeId);
-public sealed record ListTitleTypesQuery(ActorContext? Actor);
+public sealed record ListTitleTypesQuery(ActorContext? Actor, bool IncludeDeleted = false);
 
 public interface ITitleTypeStore
 {
@@ -32,7 +32,7 @@ public interface ITitleTypeStore
         Guid titleTypeId, bool includeDeleted, CancellationToken cancellationToken);
     void Add(TitleType titleType);
     Task<IReadOnlyList<TitleType>> ListAsync(
-        bool includeInactive, CancellationToken cancellationToken);
+        bool includeInactive, CancellationToken cancellationToken, bool includeDeleted = false);
 }
 
 internal static class TitleTypeSnapshot
@@ -136,6 +136,19 @@ public sealed class TitleTypeCommandHandlers(
             return UseCaseResult<TitleTypeResult>.NotFound("Title type not found.");
         }
 
+        if (operation == "restore")
+        {
+            var conflict = (await titleTypeStore.ListAsync(
+                    includeInactive: true, cancellationToken))
+                .FirstOrDefault(item => item.Id != titleType.Id &&
+                    string.Equals(item.Code, titleType.Code, StringComparison.OrdinalIgnoreCase));
+            if (conflict is not null)
+            {
+                return UseCaseResult<TitleTypeResult>.Conflict(
+                    "A live title type with the same code already exists.");
+            }
+        }
+
         var beforeJson = TitleTypeSnapshot.Serialize(titleType);
         try
         {
@@ -163,7 +176,8 @@ public sealed class TitleTypeQueryHandlers(ITitleTypeStore titleTypeStore)
         ListTitleTypesQuery query, CancellationToken cancellationToken)
     {
         var items = await titleTypeStore.ListAsync(
-            includeInactive: query.Actor?.IsAdmin == true, cancellationToken);
+            includeInactive: query.Actor?.IsAdmin == true, cancellationToken,
+            includeDeleted: query.Actor?.IsAdmin == true && query.IncludeDeleted);
         return UseCaseResult<IReadOnlyList<TitleTypeResult>>.Success(
             items.Select(TitleTypeResult.From).ToList());
     }

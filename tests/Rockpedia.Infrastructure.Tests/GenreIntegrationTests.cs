@@ -28,6 +28,100 @@ public sealed class GenreIntegrationTests
             .Options);
 
     [Fact]
+    public async Task AdminCanListDeletedGenresAndRestoreRejectsCanonicalCollisions()
+    {
+        await using var dbContext = CreateContext();
+        await dbContext.Database.EnsureCreatedAsync();
+        var store = new GenreStore(dbContext);
+        var unitOfWork = new CatalogUnitOfWork(dbContext);
+        var commands = new GenreCommandHandlers(
+            store, new TitleStore(dbContext), new SongStore(dbContext),
+            unitOfWork, TimeProvider.System);
+        var queries = new GenreQueryHandlers(
+            store, new TitleStore(dbContext), new SongStore(dbContext));
+
+        var deleted = await commands.HandleAsync(
+            new CreateGenreCommand(Admin, "Restorable Genre", null, null, 900),
+            CancellationToken.None);
+        Assert.True(deleted.IsSuccess);
+        await commands.HandleAsync(
+            new SoftDeleteGenreCommand(Admin, deleted.Value!.Id), CancellationToken.None);
+
+        var adminDefault = await queries.HandleAsync(
+            new ListGenresQuery(Admin), CancellationToken.None);
+        Assert.DoesNotContain(adminDefault.Value!, item => item.Id == deleted.Value.Id);
+
+        var adminIncludingDeleted = await queries.HandleAsync(
+            new ListGenresQuery(Admin, IncludeDeleted: true), CancellationToken.None);
+        Assert.Contains(adminIncludingDeleted.Value!, item =>
+            item.Id == deleted.Value.Id && item.IsDeleted);
+
+        var visitorIncludingDeleted = await queries.HandleAsync(
+            new ListGenresQuery(null, IncludeDeleted: true), CancellationToken.None);
+        Assert.DoesNotContain(visitorIncludingDeleted.Value!, item =>
+            item.Id == deleted.Value.Id);
+
+        var replacement = await commands.HandleAsync(
+            new CreateGenreCommand(Admin, "Restorable Genre", null, null, 901),
+            CancellationToken.None);
+        Assert.True(replacement.IsSuccess);
+
+        var restoreConflict = await commands.HandleAsync(
+            new RestoreGenreCommand(Admin, deleted.Value.Id), CancellationToken.None);
+        Assert.Equal(Rockpedia.Application.Common.UseCaseStatus.Conflict,
+            restoreConflict.Status);
+    }
+
+    [Fact]
+    public async Task DeletedGenreAliasesCanBeListedAndRestoreRejectsDuplicateAlias()
+    {
+        await using var dbContext = CreateContext();
+        await dbContext.Database.EnsureCreatedAsync();
+        var store = new GenreStore(dbContext);
+        var unitOfWork = new CatalogUnitOfWork(dbContext);
+        var commands = new GenreCommandHandlers(
+            store, new TitleStore(dbContext), new SongStore(dbContext),
+            unitOfWork, TimeProvider.System);
+        var queries = new GenreQueryHandlers(
+            store, new TitleStore(dbContext), new SongStore(dbContext));
+
+        var genre = await commands.HandleAsync(
+            new CreateGenreCommand(Admin, "Alias Parent", null, null, 910),
+            CancellationToken.None);
+        Assert.True(genre.IsSuccess);
+
+        var oldAlias = await commands.HandleAsync(
+            new AddGenreAliasCommand(
+                Admin, genre.Value!.Id, "Alt Name", "synonym", null),
+            CancellationToken.None);
+        Assert.True(oldAlias.IsSuccess);
+        await commands.HandleAsync(
+            new SoftDeleteGenreAliasCommand(Admin, oldAlias.Value!.Id),
+            CancellationToken.None);
+
+        var replacementAlias = await commands.HandleAsync(
+            new AddGenreAliasCommand(
+                Admin, genre.Value.Id, "Alt Name", "synonym", null),
+            CancellationToken.None);
+        Assert.True(replacementAlias.IsSuccess);
+
+        var defaultAliases = await queries.HandleAsync(
+            new ListGenreAliasesQuery(Admin, genre.Value.Id), CancellationToken.None);
+        Assert.DoesNotContain(defaultAliases.Value!, item => item.Id == oldAlias.Value.Id);
+
+        var includingDeleted = await queries.HandleAsync(
+            new ListGenreAliasesQuery(Admin, genre.Value.Id, IncludeDeleted: true),
+            CancellationToken.None);
+        Assert.Contains(includingDeleted.Value!, item =>
+            item.Id == oldAlias.Value.Id && item.IsDeleted);
+
+        var restoreConflict = await commands.HandleAsync(
+            new RestoreGenreAliasCommand(Admin, oldAlias.Value.Id), CancellationToken.None);
+        Assert.Equal(Rockpedia.Application.Common.UseCaseStatus.Conflict,
+            restoreConflict.Status);
+    }
+
+    [Fact]
     public async Task GenreTaxonomy_TaggingAndSearchFiltering()
     {
         await using var dbContext = CreateContext();

@@ -316,3 +316,7 @@ O quadro será atualizado e passará a ser a referência para os próximos passo
 ### RP-001 — atualização da auditoria de associações
 
 Leitura estática adicional registrada em [auditoria do catálogo](architecture/catalog-closure-audit.md). Confirmados o vínculo opcional Title–LineUp com validação de Artist, e operações de TitleSong para posição, exclusão lógica e restauração. Ainda verificar índices EF, testes e editores, além da decisão vigente sobre atribuição de Song. Não houve execução de testes; percentuais mantidos até fechamento da auditoria. RP-001 permanece em andamento.
+
+### RP-001 — persistência e atribuição
+
+A auditoria confirmou índices parciais de unicidade de TitleSong, membros, papéis e créditos, e restrições de posição. Song sem Artist próprio é coerente com o modelo vigente de composição canônica. Resta verificar editores, cobertura de testes e restauração com conflito. Ver [auditoria](architecture/catalog-closure-audit.md). Sem execução de testes; percentuais mantidos.

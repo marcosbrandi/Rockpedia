@@ -49,8 +49,8 @@
             @if (_editingId == item.Id)
             {
                 <MudStack Row="true" Spacing="1">
-                    <MudTextField @bind-Value="_editLocator" Label="Locator" Dense="true" />
-                    <MudTextField @bind-Value="_editNote" Label="Note" Dense="true" />
+                    <MudTextField @bind-Value="_editLocator" Label="Locator" />
+                    <MudTextField @bind-Value="_editNote" Label="Note" />
                     <MudIconButton Icon="@Icons.Material.Filled.Save" Color="Color.Success"
                                    OnClick="() => SaveEditAsync(item)" />
                     <MudIconButton Icon="@Icons.Material.Filled.Cancel" OnClick="() => _editingId = null" />
@@ -68,8 +68,8 @@
                         <MudSelectItem T="Guid?" Value="@source.Id">@source.Title</MudSelectItem>
                     }
                 </MudSelect>
-                <MudTextField @bind-Value="_locator" Label="Locator" Dense="true" />
-                <MudTextField @bind-Value="_note" Label="Note" Dense="true" />
+                <MudTextField @bind-Value="_locator" Label="Locator" />
+                <MudTextField @bind-Value="_note" Label="Note" />
                 <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="AddAsync">Add reference</MudButton>
             </MudStack>
         }

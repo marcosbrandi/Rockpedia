@@ -389,4 +389,4 @@ Priorizar #74–#77; confirmar #78 antes de implementar; #79–#81 na sequência
 
 
 ### RP-001.1 — #74 (2026-12-20)
-Implementação proposta no branch `feature/74-person-solo-artist`: criação de Person e Artist solo em uma única unidade de trabalho, com dois eventos de auditoria encadeados. Editor oferece opção Solo artist e nome artístico; vínculo existente permanece disponível. Testes de aplicação adicionados. Aguardando CI e validação de transação com PostgreSQL real; não contabilizado como entregue no master. Percentuais inalterados.
+Implementação no branch `feature/74-person-solo-artist`: criação de Person e Artist solo em uma única unidade de trabalho, com dois eventos de auditoria encadeados. Editor oferece opção Solo artist e nome artístico; vínculo existente permanece disponível. Testes de aplicação e persistência adicionados. CI executada com PostgreSQL 17 real: testes, builds .NET e builds Docker aprovados (run 50674209987). O teste injeta falha na inclusão da Person e confirma rollback de Artist, Person e auditoria. PR #84 continua aberto em Draft, aguardando revisão; não contabilizado como entregue no master. Percentuais inalterados.

@@ -310,3 +310,5 @@ O quadro será atualizado e passará a ser a referência para os próximos passo
 - 2026-12-19: versão inicial consolidada a partir da Issue #72. Próxima atividade proposta: RP-001. Percentuais são estimativas iniciais e devem ser recalibrados com critérios de aceite e evidências.
 
 - 2026-12-20: RP-001 iniciada; matriz preliminar em [catalog-closure-audit.md](architecture/catalog-closure-audit.md). Auditoria estática parcial, sem validação runtime; demais verificações pendentes.
+
+- 2026-12-20: RP-001, passagem estática adicional: identificado gap no fluxo de criação atômica de solo Artist + Person; paginação de Artists e ausência de tipo em Artist sob avaliação. Invariantes de Recording parcialmente verificadas no código. Auditoria segue em andamento; sem alteração de percentuais.

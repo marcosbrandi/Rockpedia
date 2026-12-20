@@ -31,8 +31,12 @@ public sealed class CatalogUnitOfWork(
     private readonly IDashboardChangeNotifier _dashboardChangeNotifier =
         dashboardChangeNotifier ?? NullDashboardChangeNotifier.Instance;
 
-    public async Task CommitAsync(AuditEntry auditEntry, CancellationToken cancellationToken)
+    public Task CommitAsync(AuditEntry auditEntry, CancellationToken cancellationToken) =>
+        CommitAsync(new[] { auditEntry }, cancellationToken);
+
+    public async Task CommitAsync(IReadOnlyList<AuditEntry> auditEntries, CancellationToken cancellationToken)
     {
+        if (auditEntries.Count == 0) throw new ArgumentException("Audit entries are required.", nameof(auditEntries));
         try
         {
             if (dbContext.Database.IsNpgsql())
@@ -43,13 +47,13 @@ public sealed class CatalogUnitOfWork(
                     "SELECT pg_advisory_xact_lock({0})",
                     [AuditChainLockKey],
                     cancellationToken);
-                await AppendAuditEventAsync(auditEntry, cancellationToken);
+                await AppendAuditEventsAsync(auditEntries, cancellationToken);
                 await dbContext.SaveChangesAsync(cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
             }
             else
             {
-                await AppendAuditEventAsync(auditEntry, cancellationToken);
+                await AppendAuditEventsAsync(auditEntries, cancellationToken);
                 await dbContext.SaveChangesAsync(cancellationToken);
             }
         }
@@ -65,7 +69,7 @@ public sealed class CatalogUnitOfWork(
                 "The operation conflicts with an existing record (uniqueness constraint).");
         }
 
-        if (auditEntry.Outcome == AuditOutcome.Succeeded)
+        if (auditEntries.Any(entry => entry.Outcome == AuditOutcome.Succeeded))
         {
             try
             {
@@ -89,8 +93,8 @@ public sealed class CatalogUnitOfWork(
         await CommitAsync(auditEntry, cancellationToken);
     }
 
-    private async Task AppendAuditEventAsync(
-        AuditEntry auditEntry,
+    private async Task AppendAuditEventsAsync(
+        IReadOnlyList<AuditEntry> auditEntries,
         CancellationToken cancellationToken)
     {
         var lastEvent = await dbContext.AuditEvents
@@ -98,6 +102,8 @@ public sealed class CatalogUnitOfWork(
             .OrderByDescending(auditEvent => auditEvent.Sequence)
             .FirstOrDefaultAsync(cancellationToken);
 
+        foreach (var auditEntry in auditEntries)
+        {
         var auditEvent = AuditEvent.Create(
             sequence: (lastEvent?.Sequence ?? 0) + 1,
             auditEntry.OccurredAtUtc,
@@ -114,5 +120,7 @@ public sealed class CatalogUnitOfWork(
             previousHash: lastEvent?.RowHash ?? AuditEvent.GenesisHash);
 
         dbContext.AuditEvents.Add(auditEvent);
+        lastEvent = auditEvent;
+        }
     }
 }

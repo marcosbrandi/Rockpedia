@@ -62,11 +62,11 @@ public sealed class CatalogReferencePostgresTests
                 "Test publisher", 2026, null, now);
             var artist = Artist.Create("Reference Test Artist", now);
             var person = Person.Create("Reference Test Person", null, now);
-            var titleType = TitleType.CreateFromSeed(TitleType.Seeds.Single(x => x.Code == "album"), now);
+            var titleType = await db.TitleTypes.SingleAsync(x => x.Code == "album");
             var title = Title.Create(artist.Id, titleType.Id, "Reference Test Title", now);
             var song = Song.Create("Reference Test Song", now);
 
-            db.AddRange(source, artist, person, titleType, title, song);
+            db.AddRange(source, artist, person, title, song);
             await db.SaveChangesAsync();
 
             db.CatalogReferences.AddRange(

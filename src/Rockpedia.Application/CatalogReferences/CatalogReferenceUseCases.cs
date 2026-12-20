@@ -7,13 +7,13 @@ namespace Rockpedia.Application.CatalogReferences;
 
 public sealed record CatalogReferenceResult(
     Guid Id, Guid SourceId, string SourceTitle, string SourceType,
-    string? SourceAuthorOrPublisher, int? SourceYear, string? SourceUrl, bool SourceIsActive,
+    string? SourceAuthorOrPublisher, int? SourceYear, string? SourceUrl, bool SourceIsActive, bool SourceIsDeleted,
     string TargetType, Guid TargetId, string? Note, string? Locator,
     bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt)
 {
     public static CatalogReferenceResult From(CatalogReference reference, Source source) => new(
         reference.Id, source.Id, source.Title, source.Type.ToStorageValue(),
-        source.AuthorOrPublisher, source.Year, source.Url, source.IsActive, reference.TargetType,
+        source.AuthorOrPublisher, source.Year, source.Url, source.IsActive, source.IsDeleted, reference.TargetType,
         reference.TargetId, reference.Note, reference.Locator, reference.IsDeleted,
         reference.CreatedAt, reference.UpdatedAt);
 }

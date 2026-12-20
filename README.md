@@ -25,6 +25,8 @@ Delivered: #74 (atomic Person + solo Artist creation, PR #84) and #75 (Release d
 
 Delivered: #76 (administrative recovery of soft-deleted catalog records and Evidence editing, PR #88); PR and post-merge master CI passed all jobs. Overall and phase estimates remain unchanged pending broader phase recalibration.
 
+Delivered: #77 (bibliographic references for Artist, Person, Title and Song, PR #90); PR and post-merge master CI passed all jobs, including PostgreSQL-backed tests. Overall and phase estimates remain unchanged pending broader phase recalibration.
+
 Detailed activities, evidence, priorities and acceptance criteria: [Project roadmap](docs/project-roadmap.md).
 
 ---

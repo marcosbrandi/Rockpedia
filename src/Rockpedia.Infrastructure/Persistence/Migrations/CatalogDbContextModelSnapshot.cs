@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Rockpedia.Infrastructure.Persistence;
 
-#nullable disable
+#nullable enable
 
 namespace Rockpedia.Infrastructure.Persistence.Migrations
 {
@@ -4943,6 +4943,53 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_sources_type", "type IN ('book', 'website', 'liner_notes', 'interview', 'other')");
                             t.HasCheckConstraint("ck_sources_year", "year IS NULL OR year BETWEEN 1000 AND 2100");
                         });
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.CatalogReference", b =>
+                {
+                    b.Property<System.Guid>("Id").HasColumnType("uuid").HasColumnName("id");
+                    b.Property<System.Guid?>("ArtistId").HasColumnType("uuid").HasColumnName("artist_id");
+                    b.Property<System.DateTimeOffset>("CreatedAt").HasColumnType("timestamp with time zone").HasColumnName("created_at_utc");
+                    b.Property<bool>("IsDeleted").ValueGeneratedOnAdd().HasColumnType("boolean").HasDefaultValue(false).HasColumnName("is_deleted");
+                    b.Property<string>("Locator").HasMaxLength(200).HasColumnType("character varying(200)").HasColumnName("locator");
+                    b.Property<string>("Note").HasMaxLength(1000).HasColumnType("character varying(1000)").HasColumnName("note");
+                    b.Property<System.Guid?>("PersonId").HasColumnType("uuid").HasColumnName("person_id");
+                    b.Property<System.Guid?>("SongId").HasColumnType("uuid").HasColumnName("song_id");
+                    b.Property<System.Guid>("SourceId").HasColumnType("uuid").HasColumnName("source_id");
+                    b.Property<System.Guid?>("TitleId").HasColumnType("uuid").HasColumnName("title_id");
+                    b.Property<System.DateTimeOffset>("UpdatedAt").HasColumnType("timestamp with time zone").HasColumnName("updated_at_utc");
+                    b.Property<uint>("xmin").IsConcurrencyToken().ValueGeneratedOnAddOrUpdate().HasColumnType("xid").HasColumnName("xmin");
+                    b.HasKey("Id");
+                    b.HasIndex("ArtistId");
+                    b.HasIndex("PersonId");
+                    b.HasIndex("SongId");
+                    b.HasIndex("SourceId").HasDatabaseName("ix_catalog_references_source_id");
+                    b.HasIndex("TitleId");
+                    b.HasIndex("SourceId", "ArtistId").IsUnique()
+                        .HasDatabaseName("ux_catalog_references_source_artist")
+                        .HasFilter("is_deleted = false AND artist_id IS NOT NULL");
+                    b.HasIndex("SourceId", "PersonId").IsUnique()
+                        .HasDatabaseName("ux_catalog_references_source_person")
+                        .HasFilter("is_deleted = false AND person_id IS NOT NULL");
+                    b.HasIndex("SourceId", "TitleId").IsUnique()
+                        .HasDatabaseName("ux_catalog_references_source_title")
+                        .HasFilter("is_deleted = false AND title_id IS NOT NULL");
+                    b.HasIndex("SourceId", "SongId").IsUnique()
+                        .HasDatabaseName("ux_catalog_references_source_song")
+                        .HasFilter("is_deleted = false AND song_id IS NOT NULL");
+                    b.ToTable("catalog_references", t =>
+                        {
+                            t.HasCheckConstraint("ck_catalog_references_exactly_one_target", "(CASE WHEN artist_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN person_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN title_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN song_id IS NOT NULL THEN 1 ELSE 0 END) = 1");
+                            t.HasCheckConstraint("ck_catalog_references_locator_length", "locator IS NULL OR char_length(locator) BETWEEN 1 AND 200");
+                            t.HasCheckConstraint("ck_catalog_references_note_length", "note IS NULL OR char_length(note) BETWEEN 1 AND 1000");
+                        });
+                });
+            modelBuilder.Entity("Rockpedia.Domain.Catalog.CatalogReference", b =>
+                {
+                    b.HasOne("Rockpedia.Domain.Catalog.Artist", null).WithMany().HasForeignKey("ArtistId").OnDelete(DeleteBehavior.Restrict);
+                    b.HasOne("Rockpedia.Domain.Catalog.Person", null).WithMany().HasForeignKey("PersonId").OnDelete(DeleteBehavior.Restrict);
+                    b.HasOne("Rockpedia.Domain.Catalog.Song", null).WithMany().HasForeignKey("SongId").OnDelete(DeleteBehavior.Restrict);
+                    b.HasOne("Rockpedia.Domain.Catalog.Source", null).WithMany().HasForeignKey("SourceId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("Rockpedia.Domain.Catalog.Title", null).WithMany().HasForeignKey("TitleId").OnDelete(DeleteBehavior.Restrict);
                 });
             modelBuilder.Entity("Rockpedia.Domain.Catalog.Evidence", b =>
                 {

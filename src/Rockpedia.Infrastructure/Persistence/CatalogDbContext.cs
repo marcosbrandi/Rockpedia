@@ -103,6 +103,8 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<Evidence> Evidence => Set<Evidence>();
 
+    public DbSet<CatalogReference> CatalogReferences => Set<CatalogReference>();
+
     public DbSet<CatalogImage> CatalogImages => Set<CatalogImage>();
 
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();

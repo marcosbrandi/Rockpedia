@@ -73,6 +73,7 @@ public sealed class CatalogDbContextTests
         Assert.Equal("comments", TableName(context, typeof(Comment)));
         Assert.Equal("sources", TableName(context, typeof(Source)));
         Assert.Equal("evidence", TableName(context, typeof(Evidence)));
+        Assert.Equal("catalog_references", TableName(context, typeof(CatalogReference)));
         Assert.Equal(
             "catalog_images", TableName(context, typeof(CatalogImage)));
         Assert.Null(Schema(context, typeof(Artist)));
@@ -161,6 +162,31 @@ public sealed class CatalogDbContextTests
             "is_default AND NOT is_deleted",
             Index(context, typeof(RecordingVersion),
                 "ux_recording_versions_default").GetFilter());
+        Assert.Equal(
+            "is_deleted = false AND artist_id IS NOT NULL",
+            Index(context, typeof(CatalogReference),
+                "ux_catalog_references_source_artist").GetFilter());
+        Assert.Equal(
+            "is_deleted = false AND person_id IS NOT NULL",
+            Index(context, typeof(CatalogReference),
+                "ux_catalog_references_source_person").GetFilter());
+        Assert.Equal(
+            "is_deleted = false AND title_id IS NOT NULL",
+            Index(context, typeof(CatalogReference),
+                "ux_catalog_references_source_title").GetFilter());
+        Assert.Equal(
+            "is_deleted = false AND song_id IS NOT NULL",
+            Index(context, typeof(CatalogReference),
+                "ux_catalog_references_source_song").GetFilter());
+        Assert.All(
+            new[]
+            {
+                "ux_catalog_references_source_artist",
+                "ux_catalog_references_source_person",
+                "ux_catalog_references_source_title",
+                "ux_catalog_references_source_song",
+            },
+            name => Assert.True(Index(context, typeof(CatalogReference), name).IsUnique));
         Assert.Equal(
             "NOT is_deleted",
             Index(context, typeof(Track), "ux_tracks_medium_position").GetFilter());

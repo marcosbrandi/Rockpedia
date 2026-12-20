@@ -2,6 +2,7 @@ using System.Text.Json;
 using Rockpedia.Application.Artists;
 using Rockpedia.Application.Common;
 using Rockpedia.Domain.Catalog;
+using Rockpedia.Domain.Auditing;
 using Rockpedia.Domain.Common;
 
 namespace Rockpedia.Application.Persons;
@@ -29,7 +30,7 @@ public sealed record CreatePersonCommand(
     ActorContext Actor, string BirthName, Guid? ArtistId = null,
     PartialDateInput? BirthDate = null, string? BirthPlace = null,
     PartialDateInput? DeathDate = null, string? DeathPlace = null,
-    string? Biography = null);
+    string? Biography = null, string? SoloArtistName = null);
 public sealed record RenamePersonCommand(ActorContext Actor, Guid PersonId, string BirthName);
 public sealed record UpdatePersonDetailsCommand(
     ActorContext Actor, Guid PersonId,
@@ -106,6 +107,12 @@ public sealed class PersonCommandHandlers(
                 "Only an Admin can create catalog records.");
         }
 
+        if (command.ArtistId is not null && command.SoloArtistName is not null)
+        {
+            return UseCaseResult<PersonResult>.ValidationFailed(
+                "Choose an existing artist or create a solo artist, not both.");
+        }
+
         if (command.ArtistId is not null)
         {
             var linkError = await ValidateLinkTargetAsync(
@@ -117,10 +124,15 @@ public sealed class PersonCommandHandlers(
         }
 
         Person person;
+        Artist? soloArtist = null;
         try
         {
+            if (command.SoloArtistName is not null)
+            {
+                soloArtist = Artist.Create(command.SoloArtistName, timeProvider.GetUtcNow());
+            }
             person = Person.Create(
-                command.BirthName, command.ArtistId, timeProvider.GetUtcNow(),
+                command.BirthName, soloArtist?.Id ?? command.ArtistId, timeProvider.GetUtcNow(),
                 command.BirthDate?.ToPartialDate(), command.BirthPlace,
                 command.DeathDate?.ToPartialDate(), command.DeathPlace,
                 command.Biography);
@@ -128,6 +140,34 @@ public sealed class PersonCommandHandlers(
         catch (DomainException exception)
         {
             return UseCaseResult<PersonResult>.ValidationFailed(exception.Message);
+        }
+
+        if (soloArtist is not null)
+        {
+            artistStore.Add(soloArtist);
+            personStore.Add(person);
+            var now = timeProvider.GetUtcNow();
+            try
+            {
+                await unitOfWork.CommitAsync(new[]
+                {
+                    new AuditEntry(command.Actor, now, nameof(Artist), soloArtist.Id,
+                        "create", null, ArtistSnapshot.Serialize(soloArtist),
+                        AuditOutcome.Succeeded, null),
+                    new AuditEntry(command.Actor, now, nameof(Person), person.Id,
+                        "create", null, PersonSnapshot.Serialize(person),
+                        AuditOutcome.Succeeded, null)
+                }, cancellationToken);
+            }
+            catch (ConcurrencyConflictException exception)
+            {
+                return UseCaseResult<PersonResult>.Conflict(exception.Message);
+            }
+            catch (CatalogConflictException exception)
+            {
+                return UseCaseResult<PersonResult>.Conflict(exception.Message);
+            }
+            return UseCaseResult<PersonResult>.Success(PersonResult.From(person));
         }
 
         personStore.Add(person);

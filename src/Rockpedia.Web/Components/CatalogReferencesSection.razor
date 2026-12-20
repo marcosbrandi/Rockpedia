@@ -95,9 +95,9 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        var target = (TargetType, TargetId);
-        if (_loadedTarget == target) return;
-        _loadedTarget = target;
+        if (_loadedTarget is { } loaded &&
+            loaded.Type == TargetType && loaded.Id == TargetId) return;
+        _loadedTarget = (TargetType, TargetId);
         _editingId = null;
         await LoadAsync();
     }

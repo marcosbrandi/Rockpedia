@@ -312,3 +312,7 @@ O quadro será atualizado e passará a ser a referência para os próximos passo
 - 2026-12-20: RP-001 iniciada; matriz preliminar em [catalog-closure-audit.md](architecture/catalog-closure-audit.md). Auditoria estática parcial, sem validação runtime; demais verificações pendentes.
 
 - 2026-12-20: RP-001, passagem estática adicional: identificado gap no fluxo de criação atômica de solo Artist + Person; paginação de Artists e ausência de tipo em Artist sob avaliação. Invariantes de Recording parcialmente verificadas no código. Auditoria segue em andamento; sem alteração de percentuais.
+
+### RP-001 — atualização da auditoria de associações
+
+Leitura estática adicional registrada em [auditoria do catálogo](architecture/catalog-closure-audit.md). Confirmados o vínculo opcional Title–LineUp com validação de Artist, e operações de TitleSong para posição, exclusão lógica e restauração. Ainda verificar índices EF, testes e editores, além da decisão vigente sobre atribuição de Song. Não houve execução de testes; percentuais mantidos até fechamento da auditoria. RP-001 permanece em andamento.

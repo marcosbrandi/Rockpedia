@@ -332,3 +332,7 @@ O editor de Artist cobre a manutenção de Line-ups, membros e múltiplos papéi
 
 ### RP-001 — passagem 8 (2026-12-20)
 O editor Person cobre os campos biográficos, aliases, vínculo com Artist existente, períodos de atividade e múltiplos DefaultRoles. Continua ausente o checkbox para criação atômica Person + solo Artist exigido pela decisão aprovada. A normalização de localização permanece RP-002. Foi ampliado o achado de paginação: páginas e editores de Artists, Persons, Titles, Songs e Releases consultam sempre page=1&pageSize=50, sem navegação de página nos arquivos examinados. Tratar como correção transversal/reutilizável de UX, confirmar no browser. RP-001 segue aberta e sem alteração de percentuais.
+
+
+### RP-001 — passagem 9 (2026-12-20)
+A revisão estática de Release/Recording confirmou aderência ao modelo aprovado e boa cobertura de regras no teste de fluxo, mas esse teste usa EF Core InMemory e não prova constraints PostgreSQL nem cenários de restauração. Foram identificados dois defeitos de UI no ReleasesEditor: possível perda de preenchimento da data ao selecionar Release (referência do componente antes da renderização) e ausência de pré-seleção da Song ao editar Track, obrigando recarregar versões manualmente. Ambos registrados como correções candidatas, ainda sem alteração de código. RP-001 permanece aberta.

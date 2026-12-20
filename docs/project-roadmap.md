@@ -2,7 +2,7 @@
 
 # RockPedia — quadro mestre de fases, entregas, percentuais e fila
 
-> **Painel central do projeto.** Atualizado em 2026-12-19 a partir do estado do branch `master`, PRs merged, arquivos, migrations, endpoints, páginas e documentação do repositório. Percentuais são estimativas de conclusão de escopo funcional, não métricas automáticas de código. Itens em PR Draft não contam como entregues no master.
+> **Painel central do projeto.** Atualizado em 2026-12-20 a partir do estado do branch `master`, PRs merged, arquivos, migrations, endpoints, páginas e documentação do repositório. Percentuais são estimativas de conclusão de escopo funcional, não métricas automáticas de código. Itens em PR Draft não contam como entregues no master.
 
 ## Project autonomy and README synchronization
 
@@ -389,4 +389,4 @@ Priorizar #74–#77; confirmar #78 antes de implementar; #79–#81 na sequência
 
 
 ### RP-001.1 — #74 (2026-12-20)
-Implementação no branch `feature/74-person-solo-artist`: criação de Person e Artist solo em uma única unidade de trabalho, com dois eventos de auditoria encadeados. Editor oferece opção Solo artist e nome artístico; vínculo existente permanece disponível. Testes de aplicação e persistência adicionados. CI executada com PostgreSQL 17 real: testes, builds .NET e builds Docker aprovados (run 50674209987). O teste injeta falha na inclusão da Person e confirma rollback de Artist, Person e auditoria. PR #84 continua aberto em Draft, aguardando revisão; não contabilizado como entregue no master. Percentuais inalterados.
+Implementação em `feature/74-person-solo-artist`, merged em `master` pelo PR #84 (squash commit `123dce72e6a624133ab64b36c3ea419b199b4fec`). Criação de Person e Artist solo em uma única unidade de trabalho, com dois eventos de auditoria encadeados; editor oferece opção Solo artist e nome artístico, mantendo o vínculo com Artist existente. Testes de aplicação, persistência e rollback com PostgreSQL 17 real. CI do head final `d1f6d5f6d2dfe344c2923fb8395fc18a1aed99b6` aprovada nos três jobs: `dotnet-test`, `dotnet-build` e `docker-build` (run 50674523579). Issue #74 fechada automaticamente pelo merge. Percentuais globais e de fase mantidos, pois a entrega isolada não justifica recalibração sem reavaliar os critérios da fase.

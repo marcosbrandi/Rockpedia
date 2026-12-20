@@ -52,3 +52,16 @@ Base: master e registro de decisões do proprietário. Evidências abaixo são l
 - Conferir cobertura dos testes de API, persistência e UI para os fluxos de catálogo e listar lacunas por prioridade.
 - Verificar filtros e paginação: a página Artists examinada solicita page=1&pageSize=50; verificar se existe navegação para demais páginas.
 - Validar runtime e experiência visual em atividade própria; não inferir sucesso a partir da leitura.
+
+## Passagem 3 — invariantes verificadas e gaps
+
+- **Person/solo — gap de fluxo a confirmar no conjunto da UI:** CreatePersonCommand recebe ArtistId opcional e cria somente Person; o editor examinado oferece seleção de Artist existente, não criação conjunta de solo. Não foi identificado nesse caminho o checkbox de criação atômica exigido pelo registro de decisões. Não confundir link existente com criação conjunta. Prioridade alta para fechamento do CRUD.
+- **Artist/Type — gap de modelagem a reconciliar:** Artist e seu contrato de criação examinados não possuem tipo. Confirmar a decisão vigente no registro antes de definir enum ou catálogo; não implementar por inferência.
+- **Recording — evidência positiva:** CreateRecording cria versão padrão na mesma transação; publicação e republicação exigem pelo menos um artista. Configuração EF define índice único filtrado para no máximo uma versão padrão ativa. A garantia de pelo menos uma versão depende dos casos de uso. Ainda falta execução dos testes.
+- **Geografia — encaminhar para RP-002:** Artist usa código de país e cidade textual; Person usa locais textuais. Não duplicar a implementação na RP-001.
+- **Listagem — gap de UX observado:** Artists.razor carrega page=1 e pageSize=50, exibe total e não apresenta controle de paginação nesse arquivo. Verificar demais listagens e filtros antes de definir correção.
+- **Autorização — limite:** handlers examinados verificam Actor.IsAdmin; isso não comprova integração real de identidade ou segurança de ponta a ponta (RP-009).
+- **Testes:** existem projetos de domínio, aplicação, API e infraestrutura, inclusive ReleaseRecordingTests e ReleaseRecordingIntegrationTests. Existência de arquivos não comprova execução nem cobertura integral.
+
+### Próxima passagem
+Confrontar os fluxos de associação/edição, testes e decisões vigentes; consolidar gaps em tarefas priorizadas, sem alterar o domínio por inferência. Auditoria continua aberta.

@@ -23,7 +23,7 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 
 Delivered: #74 (atomic Person + solo Artist creation, PR #84) and #75 (Release date and Track editing, PR #86); CI passed for both. Overall and phase estimates remain unchanged pending broader phase recalibration.
 
-Delivered: #76 (administrative recovery of soft-deleted catalog records and Evidence editing, PR #88); all CI jobs passed before merge and master CI is running. Overall and phase estimates remain unchanged pending broader phase recalibration.
+Delivered: #76 (administrative recovery of soft-deleted catalog records and Evidence editing, PR #88); PR and post-merge master CI passed all jobs. Overall and phase estimates remain unchanged pending broader phase recalibration.
 
 Detailed activities, evidence, priorities and acceptance criteria: [Project roadmap](docs/project-roadmap.md).
 

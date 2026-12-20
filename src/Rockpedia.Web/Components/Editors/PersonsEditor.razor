@@ -6,8 +6,16 @@
 <MudPaper Class="pa-4 mb-4" Elevation="1">
     <MudText Typo="Typo.h6">New person</MudText>
     <MudTextField @bind-Value="_newBirthName" Label="Birth name" />
-    <EntityPicker Label="Linked solo artist (optional)" SearchUrl="/api/catalog/artists"
-                  @bind-Value="_newArtistId" Clearable="true" />
+    <MudCheckBox T="bool" @bind-Value="_createSoloArtist" Label="Solo artist?" />
+    @if (_createSoloArtist)
+    {
+        <MudTextField @bind-Value="_newSoloArtistName" Label="Artist / stage name" />
+    }
+    else
+    {
+        <EntityPicker Label="Linked solo artist (optional)" SearchUrl="/api/catalog/artists"
+                      @bind-Value="_newArtistId" Clearable="true" />
+    }
     <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateAsync">Create draft</MudButton>
 </MudPaper>
 
@@ -175,6 +183,8 @@
     private string _term = "";
     private string _newBirthName = "";
     private Guid? _newArtistId;
+    private bool _createSoloArtist;
+    private string _newSoloArtistName = "";
     private List<PersonDto> _items = [];
     private PersonDto? _selected;
     private string _editBirthName = "";
@@ -236,10 +246,14 @@
         PersonDto? created = null;
         var ok = await Actions.RunAsync("Person draft created.", async () =>
             created = await Api.PostAsync<PersonDto>("/api/catalog/persons",
-                new { birthName = _newBirthName, artistId = _newArtistId }));
+                new { birthName = _newBirthName, artistId = _createSoloArtist ? null : _newArtistId,
+                    soloArtistName = _createSoloArtist ? _newSoloArtistName : null }));
         if (ok && created is not null)
         {
             _newBirthName = "";
+            _newArtistId = null;
+            _createSoloArtist = false;
+            _newSoloArtistName = "";
             await SelectAsync(created);
             await LoadAsync();
         }

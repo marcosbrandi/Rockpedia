@@ -55,7 +55,7 @@
                               Status="@_selected.Status" IsDeleted="_selected.IsDeleted"
                               Label="Release" OnChanged="LoadAsync" />
         </MudStack>
-        <PartialDateFields @ref="_editReleaseDate" Label="Release date" />
+        <PartialDateFields @key="_selected.Id" InitialDate="_selected.ReleaseDate" @ref="_editReleaseDate" Label="Release date" />
 
         <MudText Typo="Typo.h6" Class="mt-6">Titles in this release</MudText>
         <MudStack Row="true" Class="flex-wrap">
@@ -160,7 +160,7 @@
                     }
                 </MudSelect>
                 <EntityPicker Label="Song (to find recordings)" SearchUrl="/api/catalog/songs"
-                              @bind-Value="_trackSongId" />
+                              Value="_trackSongId" ValueChanged="OnTrackSongChangedAsync" />
                 <MudButton Variant="Variant.Outlined" OnClick="LoadVersionsAsync">
                     Load recording versions
                 </MudButton>
@@ -305,7 +305,6 @@
         _editRecordLabel = release.RecordLabel ?? "";
         _editCatalogNumber = release.CatalogNumber ?? "";
         _editBarcode = release.Barcode ?? "";
-        _editReleaseDate?.Set(release.ReleaseDate);
         await ReloadSelectedAsync();
     }
 
@@ -441,14 +440,28 @@
         _editingTrack = null;
     }
 
-    private void EditTrack(TrackDto track)
+    private async Task EditTrack(TrackDto track)
     {
         _editingTrack = track;
         _trackMedium = null;
         _trackTitleId = track.TitleId;
-        _trackVersionId = track.RecordingVersionId;
+        _trackSongId = track.SongId;
+        _trackVersionId = null;
         _trackPosition = track.Position;
         _trackVersions = [];
+        await LoadVersionsAsync();
+        if (_trackVersions.Any(version => version.Id == track.RecordingVersionId))
+        {
+            _trackVersionId = track.RecordingVersionId;
+        }
+    }
+
+    private async Task OnTrackSongChangedAsync(Guid? songId)
+    {
+        _trackSongId = songId;
+        _trackVersionId = null;
+        _trackVersions = [];
+        await LoadVersionsAsync();
     }
 
     private void SelectTrack(TrackDto track) => _selectedTrack = track;

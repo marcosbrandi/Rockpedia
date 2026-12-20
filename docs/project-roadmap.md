@@ -348,3 +348,7 @@ A revisão de Source/Evidence encontrou implementação já existente (entities/
 
 ### RP-001 — passagem 12 (2026-12-20)
 Imagens: upload múltiplo, metadados, ordenação, primary e soft-delete estão implementados. Identificado gap consistente de visibilidade: PrimaryImage, PrimaryImageEditor e ImageGallery não enviam includeUnpublished=true nas consultas de metadata/gallery, embora as URLs de conteúdo o façam; Admin não visualiza imagens de entidades Draft/Archived em Development. RecordHistory e explorer/access-log endpoints são Development-only/Admin; não há problema de permissão identificado nessa leitura. Auditoria e roadmap atualizados; RP-001 permanece aberta.
+
+
+### RP-001 — passagem 13 (2026-12-20)
+Auditoria dos catálogos auxiliares: Gêneros, Roles, TitleTypes e PersonActivityTypes têm operações de soft-delete/restauração no editor, mas seus stores sempre excluem `IsDeleted` das listagens, inclusive para Admin. Assim, o botão Restore existe, porém não há como localizar na UI o registro já excluído. Registrar correção transversal: criar visualização administrativa de excluídos ou endpoint de recuperação, mantendo removidos ocultos ao público. ReleaseFormats tem editor CRUD equivalente, mas o comportamento do store ainda precisa de confirmação. Sem execução de testes, sem alteração de código e sem mudança de percentuais. Ver [auditoria RP-001](architecture/catalog-closure-audit.md).

@@ -320,3 +320,7 @@ Leitura estática adicional registrada em [auditoria do catálogo](architecture/
 ### RP-001 — persistência e atribuição
 
 A auditoria confirmou índices parciais de unicidade de TitleSong, membros, papéis e créditos, e restrições de posição. Song sem Artist próprio é coerente com o modelo vigente de composição canônica. Resta verificar editores, cobertura de testes e restauração com conflito. Ver [auditoria](architecture/catalog-closure-audit.md). Sem execução de testes; percentuais mantidos.
+
+
+### RP-001 — passagem 6 (2026-12-20)
+A auditoria da tracklist confirmou os controles de edição e os índices únicos parciais no PostgreSQL. A cobertura localizada, porém, é insuficiente para provar os casos de duplicidade, colisão de posição, exclusão lógica e restauração: o teste de fluxo usa EF Core InMemory, que não executa as constraints relacionais, e o teste de metadados apenas inspeciona o modelo. O tratamento de SQLSTATE 23505 existe no UnitOfWork, mas não foi encontrada evidência de teste PostgreSQL para ele. Registrar cobertura relacional como gap da RP-001; sem alterar percentuais ou iniciar RP-002.

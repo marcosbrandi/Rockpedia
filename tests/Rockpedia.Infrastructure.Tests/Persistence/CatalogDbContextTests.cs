@@ -178,6 +178,15 @@ public sealed class CatalogDbContextTests
             "is_deleted = false AND song_id IS NOT NULL",
             Index(context, typeof(CatalogReference),
                 "ux_catalog_references_source_song").GetFilter());
+        Assert.All(
+            new[]
+            {
+                "ux_catalog_references_source_artist",
+                "ux_catalog_references_source_person",
+                "ux_catalog_references_source_title",
+                "ux_catalog_references_source_song",
+            },
+            name => Assert.True(Index(context, typeof(CatalogReference), name).IsUnique));
         Assert.Equal(
             "NOT is_deleted",
             Index(context, typeof(Track), "ux_tracks_medium_position").GetFilter());

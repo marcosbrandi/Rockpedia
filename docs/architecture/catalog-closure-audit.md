@@ -192,3 +192,16 @@ Complemento/correção da passagem 13 após inspeção de `CatalogApiClient` e `
 - **Aliases:** as listas de aliases de Genre e Role também não expõem aliases soft-deleted, embora haja botões Restore para aliases retornados pela lista. Verificar se os stores/consultas podem oferecer modo administrativo de recuperação.
 - **Testes:** a busca estática não localizou testes específicos que cubram a recuperação pela UI de Genre, Role, TitleType, PersonActivityType ou ReleaseFormat. A ausência de teste encontrado não prova ausência de qualquer teste indireto; manter como lacuna de evidência até revisão de cobertura completa.
 - **RP-001:** registrar como uma única correção transversal de recuperação administrativa, evitando cinco soluções divergentes. Não alterar código, percentuais ou prioridades sem consolidar o backlog final.
+
+
+
+## Passagem 15 — revisão das conclusões de visibilidade (correção das passagens 11 e 12)
+
+A inspeção de `CatalogApiClient` demonstrou que o cliente injeta automaticamente `includeUnpublished=true` em leituras `/api/catalog/*` quando `CatalogPermissions.CanEditCatalog` está ativo. Os componentes revisados usam esse cliente:
+
+- `SourcesEditor` e `EvidenceSection`: usam `Api.GetListAsync`, cujo parâmetro `includeUnpublished` é true por padrão.
+- `PrimaryImage`: usa `Api.TryGetAsync`, que chama `WithUnpublished(url, true)`.
+- `PrimaryImageEditor` e `ImageGallery`: usam `Api.GetListAsync`, também com inclusão padrão.
+- O cliente só adiciona o parâmetro quando a URL começa com `/api/catalog/`, a permissão administrativa está ativa e o chamador não desabilitou explicitamente a inclusão.
+
+**Correção:** as conclusões das passagens 11 e 12 que atribuíam a ausência de `includeUnpublished=true` nas chamadas dos componentes à invisibilidade administrativa de Sources/Evidence e imagens de entidades não publicadas estavam incorretas. Esses itens devem ser retirados do backlog como bugs confirmados. A auditoria não demonstrou, por essa via, falha de visibilidade para Admin. Permanecem válidos os demais achados dessas passagens que não dependem dessa premissa: documentação de Source/Evidence desatualizada, ausência de bibliografia geral, lacunas de edição/restauração da UI de Evidence (separadas da visibilidade) e auditoria/histórico.

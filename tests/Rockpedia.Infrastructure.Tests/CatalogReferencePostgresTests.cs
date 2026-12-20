@@ -72,16 +72,17 @@ public sealed class CatalogReferencePostgresTests
             await db.SaveChangesAsync();
             Assert.Equal(5, await db.CatalogReferences.CountAsync());
 
-            var invalidConstraintSql = $"""
+            const string invalidConstraintSql = """
                 INSERT INTO catalog_references
                     (id, source_id, artist_id, person_id, title_id, song_id, note, locator,
                      is_deleted, created_at_utc, updated_at_utc)
                 VALUES
-                    ('{Guid.CreateVersion7()}', '{source.Id}', NULL, NULL, NULL, NULL,
+                    ({0}, {1}, NULL, NULL, NULL, NULL,
                      NULL, NULL, false, now(), now())
                 """;
-            await Assert.ThrowsAsync<PostgresException>(
-                () => db.Database.ExecuteSqlRawAsync(invalidConstraintSql));
+            await Assert.ThrowsAsync<PostgresException>(() =>
+                db.Database.ExecuteSqlRawAsync(
+                    invalidConstraintSql, Guid.CreateVersion7(), source.Id));
         }
         finally
         {

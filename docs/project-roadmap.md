@@ -369,3 +369,20 @@ Source/Evidence: Source também não pode ser restaurada pela UI após soft-dele
 
 ### RP-001 — passagem 17: backlog consolidado (2026-12-20)
 A auditoria estática dos fluxos centrais e catálogos auxiliares foi consolidada em [catalog-closure-audit.md](architecture/catalog-closure-audit.md). Prioridades propostas: fluxo atômico Person + solo Artist; dois bugs em ReleasesEditor; recuperação administrativa de soft-deleted nos catálogos e Source/Evidence; edição/restauração de Evidence; References bibliográficas gerais; edição de períodos de Line-up/membros; paginação reutilizável; testes com PostgreSQL real. Artist Type permanece decisão de domínio aberta e geografia segue RP-002. A documentação Source/Evidence foi reconciliada com a implementação existente. RP-001 continua em andamento; sem testes/runtime executados e sem alteração dos percentuais.
+
+
+### RP-001 — fila executável (2026-12-20)
+A auditoria foi desdobrada em issues independentes, com escopo e critérios de aceite:
+
+- [#74 — Person + Artist solo](https://github.com/marcosbrandi/Rockpedia/issues/74)
+- [#75 — Release e Track](https://github.com/marcosbrandi/Rockpedia/issues/75)
+- [#76 — Recuperação de catálogos e Evidence](https://github.com/marcosbrandi/Rockpedia/issues/76)
+- [#77 — Referências bibliográficas](https://github.com/marcosbrandi/Rockpedia/issues/77)
+- [#78 — Períodos de Line-up](https://github.com/marcosbrandi/Rockpedia/issues/78)
+- [#79 — Paginação](https://github.com/marcosbrandi/Rockpedia/issues/79)
+- [#80 — Integração PostgreSQL](https://github.com/marcosbrandi/Rockpedia/issues/80)
+- [#81 — Ciclo de vida e aliases](https://github.com/marcosbrandi/Rockpedia/issues/81)
+- [#82 — Performance da tracklist](https://github.com/marcosbrandi/Rockpedia/issues/82)
+- [#83 — Decisão Artist Type](https://github.com/marcosbrandi/Rockpedia/issues/83)
+
+Priorizar #74–#77; confirmar #78 antes de implementar; #79–#81 na sequência. #82 depende de medição; #83 é decisão de domínio. RP-002 (geografia) permanece separado. Sem implementação ou validação runtime nesta passagem; percentuais inalterados.

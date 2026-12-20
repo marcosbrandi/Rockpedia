@@ -6,7 +6,7 @@ public sealed record CreatePersonRequest(
     string BirthName, Guid? ArtistId = null,
     PartialDateRequest? BirthDate = null, string? BirthPlace = null,
     PartialDateRequest? DeathDate = null, string? DeathPlace = null,
-    string? Biography = null);
+    string? Biography = null, string? SoloArtistName = null);
 public sealed record RenamePersonRequest(string BirthName);
 public sealed record UpdatePersonDetailsRequest(
     PartialDateRequest? BirthDate = null, string? BirthPlace = null,
@@ -70,7 +70,7 @@ public static class CatalogPersonEndpoints
                             request.BirthName, request.ArtistId,
                             request.BirthDate?.ToInput(), request.BirthPlace,
                             request.DeathDate?.ToInput(), request.DeathPlace,
-                            request.Biography),
+                            request.Biography, request.SoloArtistName),
                         cancellationToken),
                     successStatusCode: 201));
 

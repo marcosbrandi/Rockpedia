@@ -143,6 +143,7 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
     app.MapCatalogReleaseRecordingEndpoints();
     app.MapCommunityEndpoints();
     app.MapCatalogSourceEndpoints();
+    app.MapCatalogReferenceEndpoints();
     app.MapDashboardEndpoints();
     app.MapCatalogImageEndpoints();
     app.MapCatalogMergeEndpoints();

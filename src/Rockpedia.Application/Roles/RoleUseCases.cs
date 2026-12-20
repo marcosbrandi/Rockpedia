@@ -379,6 +379,21 @@ public sealed class RoleCommandHandlers(
             return UseCaseResult<RoleAliasResult>.NotFound("Role alias not found.");
         }
 
+        if (operation == "restore")
+        {
+            var existingAliases = await roleStore.ListAliasesAsync(
+                alias.RoleId, cancellationToken);
+            var canonicalConflict = await roleStore.FindLiveByNormalizedNameAsync(
+                alias.NormalizedAlias, cancellationToken);
+            if (existingAliases.Any(item => item.Id != alias.Id &&
+                    item.NormalizedAlias == alias.NormalizedAlias) ||
+                canonicalConflict is not null)
+            {
+                return UseCaseResult<RoleAliasResult>.Conflict(
+                    "A live alias or canonical role name already uses this normalized value.");
+            }
+        }
+
         var beforeJson = RoleSnapshot.Serialize(alias);
         try
         {
@@ -418,6 +433,20 @@ public sealed class RoleCommandHandlers(
                 unitOfWork, actor, timeProvider.GetUtcNow(), nameof(Role), roleId,
                 operation, "Role not found.", cancellationToken);
             return UseCaseResult<RoleResult>.NotFound("Role not found.");
+        }
+
+        if (operation == "restore")
+        {
+            var nameConflict = await roleStore.FindLiveByNormalizedNameAsync(
+                role.NormalizedCanonicalName, cancellationToken);
+            var slugConflict = await roleStore.FindLiveBySlugAsync(
+                role.Slug, cancellationToken);
+            if ((nameConflict is not null && nameConflict.Id != role.Id) ||
+                (slugConflict is not null && slugConflict.Id != role.Id))
+            {
+                return UseCaseResult<RoleResult>.Conflict(
+                    "A live role with the same canonical name or slug already exists.");
+            }
         }
 
         var beforeJson = RoleSnapshot.Serialize(role);

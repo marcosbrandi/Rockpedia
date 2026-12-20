@@ -136,6 +136,19 @@ public sealed class TitleTypeCommandHandlers(
             return UseCaseResult<TitleTypeResult>.NotFound("Title type not found.");
         }
 
+        if (operation == "restore")
+        {
+            var conflict = (await titleTypeStore.ListAsync(
+                    includeInactive: true, cancellationToken))
+                .FirstOrDefault(item => item.Id != titleType.Id &&
+                    string.Equals(item.Code, titleType.Code, StringComparison.OrdinalIgnoreCase));
+            if (conflict is not null)
+            {
+                return UseCaseResult<TitleTypeResult>.Conflict(
+                    "A live title type with the same code already exists.");
+            }
+        }
+
         var beforeJson = TitleTypeSnapshot.Serialize(titleType);
         try
         {

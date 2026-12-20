@@ -361,12 +361,12 @@ public static class CatalogPersonEndpoints
         var types = app.MapGroup("/api/catalog/person-activity-types")
             .WithTags("Catalog Persons");
         types.MapGet("/", async (
-            PersonActivityQueryHandlers handlers, bool? includeUnpublished,
+            PersonActivityQueryHandlers handlers, bool? includeUnpublished, bool? includeDeleted,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new ListPersonActivityTypesQuery(
-                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished)),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), includeDeleted == true),
                 cancellationToken)));
         types.MapPost("/", async (
             CreatePersonActivityTypeRequest request,

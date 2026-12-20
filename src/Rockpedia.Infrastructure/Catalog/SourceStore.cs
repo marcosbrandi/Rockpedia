@@ -17,10 +17,11 @@ public sealed class SourceStore(CatalogDbContext dbContext) : ISourceStore
     public void AddSource(Source source) => dbContext.Sources.Add(source);
 
     public async Task<IReadOnlyList<Source>> ListSourcesAsync(
-        bool includeInactive, string? search, CancellationToken cancellationToken)
+        bool includeInactive, string? search, CancellationToken cancellationToken,
+        bool includeDeleted = false)
     {
-        var query = dbContext.Sources.AsNoTracking()
-            .Where(source => !source.IsDeleted);
+        var query = dbContext.Sources.AsNoTracking();
+        if (!includeDeleted) query = query.Where(source => !source.IsDeleted);
         if (!includeInactive)
         {
             query = query.Where(source => source.IsActive);
@@ -52,10 +53,11 @@ public sealed class SourceStore(CatalogDbContext dbContext) : ISourceStore
 
     public async Task<IReadOnlyList<EvidenceRow>> ListEvidenceByTargetAsync(
         EvidenceTargetType targetType, Guid targetId,
-        bool includeInactiveSources, CancellationToken cancellationToken)
+        bool includeInactiveSources, CancellationToken cancellationToken,
+        bool includeDeleted = false)
     {
-        var query = dbContext.Evidence.AsNoTracking()
-            .Where(evidence => !evidence.IsDeleted);
+        var query = dbContext.Evidence.AsNoTracking();
+        if (!includeDeleted) query = query.Where(evidence => !evidence.IsDeleted);
         query = targetType switch
         {
             EvidenceTargetType.LineUpMember =>
@@ -72,18 +74,20 @@ public sealed class SourceStore(CatalogDbContext dbContext) : ISourceStore
                 $"Unknown evidence target type '{targetType}'."),
         };
 
-        return await JoinSourcesAsync(query, includeInactiveSources, cancellationToken);
+        return await JoinSourcesAsync(query, includeInactiveSources, cancellationToken,
+            includeDeletedSources: includeDeleted);
     }
 
     public async Task<IReadOnlyList<EvidenceRow>> ListEvidenceBySourceAsync(
         Guid sourceId, bool includeUnpublishedTargets,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, bool includeDeleted = false)
     {
+        var evidenceQuery = dbContext.Evidence.AsNoTracking()
+            .Where(evidence => evidence.SourceId == sourceId);
+        if (!includeDeleted) evidenceQuery = evidenceQuery.Where(evidence => !evidence.IsDeleted);
         var rows = await JoinSourcesAsync(
-            dbContext.Evidence.AsNoTracking()
-                .Where(evidence => !evidence.IsDeleted &&
-                                   evidence.SourceId == sourceId),
-            includeInactiveSources: true, cancellationToken);
+            evidenceQuery, includeInactiveSources: true, cancellationToken,
+            includeDeletedSources: includeDeleted);
         if (includeUnpublishedTargets)
         {
             return rows;
@@ -158,13 +162,13 @@ public sealed class SourceStore(CatalogDbContext dbContext) : ISourceStore
 
     private async Task<IReadOnlyList<EvidenceRow>> JoinSourcesAsync(
         IQueryable<Evidence> query, bool includeInactiveSources,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, bool includeDeletedSources = false)
     {
         var rows = await (
             from evidence in query
             join source in dbContext.Sources.AsNoTracking()
                 on evidence.SourceId equals source.Id
-            where !source.IsDeleted &&
+            where (includeDeletedSources || !source.IsDeleted) &&
                   (includeInactiveSources || source.IsActive)
             orderby source.Title, evidence.CreatedAt, evidence.Id
             select new EvidenceRow(evidence, source))

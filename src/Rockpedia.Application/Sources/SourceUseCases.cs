@@ -322,6 +322,23 @@ public sealed class SourceCommandHandlers(
             return UseCaseResult<EvidenceResult>.NotFound("Source not found.");
         }
 
+        if (operation == "restore")
+        {
+            if (source.IsDeleted)
+            {
+                return UseCaseResult<EvidenceResult>.Conflict(
+                    "Restore the source before restoring its evidence.");
+            }
+
+            if (!await sourceStore.TargetIsVisibleAsync(
+                    evidence.TargetType, evidence.TargetId, isAdmin: true,
+                    cancellationToken))
+            {
+                return UseCaseResult<EvidenceResult>.Conflict(
+                    "Restore the referenced catalog fact before restoring this evidence.");
+            }
+        }
+
         var beforeJson = SourceSnapshot.Serialize(evidence);
         try
         {

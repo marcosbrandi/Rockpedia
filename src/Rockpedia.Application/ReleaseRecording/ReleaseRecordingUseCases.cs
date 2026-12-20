@@ -146,7 +146,8 @@ public sealed record SoftDeleteReleaseFormatCommand(
     ActorContext Actor, Guid ReleaseFormatId);
 public sealed record RestoreReleaseFormatCommand(
     ActorContext Actor, Guid ReleaseFormatId);
-public sealed record ListReleaseFormatsQuery(ActorContext? Actor);
+public sealed record ListReleaseFormatsQuery(
+    ActorContext? Actor, bool IncludeDeleted = false);
 
 public sealed record CreateReleaseCommand(
     ActorContext Actor, string? EditionName, PartialDateInput? ReleaseDate,
@@ -244,7 +245,7 @@ public interface IReleaseStore
         string code, CancellationToken cancellationToken);
     void AddFormat(ReleaseFormat format);
     Task<IReadOnlyList<ReleaseFormat>> ListFormatsAsync(
-        bool includeInactive, CancellationToken cancellationToken);
+        bool includeInactive, CancellationToken cancellationToken, bool includeDeleted = false);
     Task<ReleaseMedium?> FindMediumByIdAsync(
         Guid mediumId, bool includeDeleted, CancellationToken cancellationToken);
     void AddMedium(ReleaseMedium medium);
@@ -2125,7 +2126,8 @@ public sealed class ReleaseQueryHandlers(
         ListReleaseFormatsQuery query, CancellationToken cancellationToken)
     {
         var formats = await releaseStore.ListFormatsAsync(
-            includeInactive: query.Actor?.IsAdmin == true, cancellationToken);
+            includeInactive: query.Actor?.IsAdmin == true, cancellationToken,
+            includeDeleted: query.Actor?.IsAdmin == true && query.IncludeDeleted);
         return UseCaseResult<IReadOnlyList<ReleaseFormatResult>>.Success(
             formats.Select(ReleaseFormatResult.From).ToList());
     }

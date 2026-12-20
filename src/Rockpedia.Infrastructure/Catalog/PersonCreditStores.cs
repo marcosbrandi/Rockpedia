@@ -69,9 +69,10 @@ public sealed class RoleStore(CatalogDbContext dbContext) : IRoleStore
     public void Add(Role role) => dbContext.Roles.Add(role);
 
     public async Task<IReadOnlyList<Role>> ListAsync(
-        bool includeInactive, CancellationToken cancellationToken)
+        bool includeInactive, CancellationToken cancellationToken, bool includeDeleted = false)
     {
-        var query = dbContext.Roles.AsNoTracking().Where(role => !role.IsDeleted);
+        var query = dbContext.Roles.AsNoTracking();
+        if (!includeDeleted) query = query.Where(role => !role.IsDeleted);
         if (!includeInactive)
         {
             query = query.Where(role => role.IsActive);
@@ -130,9 +131,9 @@ public sealed class RoleStore(CatalogDbContext dbContext) : IRoleStore
     public void AddAlias(RoleAlias alias) => dbContext.RoleAliases.Add(alias);
 
     public async Task<IReadOnlyList<RoleAlias>> ListAliasesAsync(
-        Guid roleId, CancellationToken cancellationToken) =>
+        Guid roleId, CancellationToken cancellationToken, bool includeDeleted = false) =>
         await dbContext.RoleAliases.AsNoTracking()
-            .Where(alias => alias.RoleId == roleId && !alias.IsDeleted)
+            .Where(alias => alias.RoleId == roleId && (includeDeleted || !alias.IsDeleted))
             .OrderBy(alias => alias.Alias)
             .ThenBy(alias => alias.Id)
             .ToListAsync(cancellationToken);
@@ -234,10 +235,10 @@ public sealed class PersonActivityStore(CatalogDbContext dbContext)
         dbContext.PersonActivityTypes.Add(type);
 
     public async Task<IReadOnlyList<PersonActivityType>> ListTypesAsync(
-        bool includeInactive, CancellationToken cancellationToken)
+        bool includeInactive, CancellationToken cancellationToken, bool includeDeleted = false)
     {
-        var query = dbContext.PersonActivityTypes.AsNoTracking()
-            .Where(type => !type.IsDeleted);
+        var query = dbContext.PersonActivityTypes.AsNoTracking();
+        if (!includeDeleted) query = query.Where(type => !type.IsDeleted);
         if (!includeInactive)
         {
             query = query.Where(type => type.IsActive);

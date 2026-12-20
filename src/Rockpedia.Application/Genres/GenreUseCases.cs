@@ -599,6 +599,28 @@ public sealed class GenreCommandHandlers(
             return UseCaseResult<GenreResult>.NotFound("Genre not found.");
         }
 
+        if (operation == "restore")
+        {
+            var nameConflict = await genreStore.FindLiveByNormalizedNameAsync(
+                genre.NormalizedCanonicalName, cancellationToken);
+            var slugConflict = await genreStore.FindLiveBySlugAsync(
+                genre.Slug, cancellationToken);
+            if ((nameConflict is not null && nameConflict.Id != genre.Id) ||
+                (slugConflict is not null && slugConflict.Id != genre.Id))
+            {
+                return UseCaseResult<GenreResult>.Conflict(
+                    "A live genre with the same canonical name or slug already exists.");
+            }
+
+            if (genre.ParentGenreId is not null &&
+                await genreStore.FindByIdAsync(
+                    genre.ParentGenreId.Value, includeDeleted: false, cancellationToken) is null)
+            {
+                return UseCaseResult<GenreResult>.Conflict(
+                    "Restore the parent genre before restoring this subgenre.");
+            }
+        }
+
         var beforeJson = GenreSnapshot.Serialize(genre);
         try
         {
@@ -635,6 +657,21 @@ public sealed class GenreCommandHandlers(
         if (alias is null)
         {
             return UseCaseResult<GenreAliasResult>.NotFound("Genre alias not found.");
+        }
+
+        if (operation == "restore")
+        {
+            var existingAliases = await genreStore.ListAliasesAsync(
+                alias.GenreId, cancellationToken);
+            var canonicalConflict = await genreStore.FindLiveByNormalizedNameAsync(
+                alias.NormalizedAlias, cancellationToken);
+            if (existingAliases.Any(item => item.Id != alias.Id &&
+                    item.NormalizedAlias == alias.NormalizedAlias) ||
+                canonicalConflict is not null)
+            {
+                return UseCaseResult<GenreAliasResult>.Conflict(
+                    "A live alias or canonical genre name already uses this normalized value.");
+            }
         }
 
         var beforeJson = GenreSnapshot.Serialize(alias);

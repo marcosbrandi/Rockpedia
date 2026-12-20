@@ -404,6 +404,19 @@ public sealed class PersonActivityCommandHandlers(
                 "Activity type not found.");
         }
 
+        if (operation == "restore")
+        {
+            var conflict = (await activityStore.ListTypesAsync(
+                    includeInactive: true, cancellationToken))
+                .FirstOrDefault(item => item.Id != type.Id &&
+                    string.Equals(item.Code, type.Code, StringComparison.OrdinalIgnoreCase));
+            if (conflict is not null)
+            {
+                return UseCaseResult<PersonActivityTypeResult>.Conflict(
+                    "A live activity type with the same code already exists.");
+            }
+        }
+
         var beforeJson = PersonActivitySnapshot.Serialize(type);
         try
         {

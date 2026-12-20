@@ -221,7 +221,7 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 
 | Ordem | ID | Atividade | Fase | Status | Estimativa de esforço |
 |---:|---|---|---:|---|---|
-| 1 | RP-001 | Auditoria de fechamento do domínio/CRUD: matriz entidade × campos × relações × regras × API × UI × testes | 1 | Próxima atividade | Média |
+| 1 | RP-001 | Auditoria de fechamento do domínio/CRUD: matriz entidade × campos × relações × regras × API × UI × testes | 1 | Em andamento | Média |
 | 2 | RP-002 | Normalização geográfica Country/Region/City para Artist/Person e dados biográficos | 2 | Pendente | Média |
 | 3 | RP-003 | Fechar gaps de Sources/Evidence e vínculos a fatos/relacionamentos | 2 | Parcial | Média |
 | 4 | RP-004 | Validação runtime de imagens/galeria e política de armazenamento | 3 | Parcial | Pequena/média |
@@ -308,3 +308,5 @@ O quadro será atualizado e passará a ser a referência para os próximos passo
 ## Histórico de atualização
 
 - 2026-12-19: versão inicial consolidada a partir da Issue #72. Próxima atividade proposta: RP-001. Percentuais são estimativas iniciais e devem ser recalibrados com critérios de aceite e evidências.
+
+- 2026-12-20: RP-001 iniciada; matriz preliminar em [catalog-closure-audit.md](architecture/catalog-closure-audit.md). Auditoria estática parcial, sem validação runtime; demais verificações pendentes.

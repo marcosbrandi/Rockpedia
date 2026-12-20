@@ -60,6 +60,22 @@ jobs:
 
   dotnet-test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: rockpedia
+          POSTGRES_PASSWORD: rockpedia_test
+          POSTGRES_DB: rockpedia_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rockpedia -d rockpedia_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      ROCKPEDIA_TEST_POSTGRES: Host=localhost;Port=5432;Database=rockpedia_test;Username=rockpedia;Password=rockpedia_test
     steps:
       - uses: actions/checkout@v4
 

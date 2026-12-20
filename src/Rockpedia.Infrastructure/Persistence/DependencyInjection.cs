@@ -24,6 +24,7 @@ using Rockpedia.Application.TitleSongs;
 using Rockpedia.Application.TitleTypes;
 using Rockpedia.Application.Common;
 using Rockpedia.Application.CatalogSearch;
+using Rockpedia.Application.CatalogReferences;
 using Rockpedia.Infrastructure.Catalog;
 using Rockpedia.Infrastructure.Ingestion;
 using Rockpedia.Infrastructure.Storage;
@@ -71,6 +72,7 @@ public static class DependencyInjection
         services.AddScoped<IReleaseStore, ReleaseStore>();
         services.AddScoped<ICommunityStore, CommunityStore>();
         services.AddScoped<ISourceStore, SourceStore>();
+        services.AddScoped<ICatalogReferenceStore, CatalogReferenceStore>();
         services.AddScoped<IDashboardStore, DashboardStore>();
         services.AddScoped<IRankingThresholdTierStore, RankingThresholdTierStore>();
         services.AddScoped<IImageStore, ImageStore>();

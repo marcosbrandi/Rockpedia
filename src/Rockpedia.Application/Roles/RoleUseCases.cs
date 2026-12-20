@@ -387,7 +387,7 @@ public sealed class RoleCommandHandlers(
                 alias.NormalizedAlias, cancellationToken);
             if (existingAliases.Any(item => item.Id != alias.Id &&
                     item.NormalizedAlias == alias.NormalizedAlias) ||
-                canonicalConflict is not null)
+                canonicalConflict is not null && canonicalConflict.Id != alias.RoleId)
             {
                 return UseCaseResult<RoleAliasResult>.Conflict(
                     "A live alias or canonical role name already uses this normalized value.");

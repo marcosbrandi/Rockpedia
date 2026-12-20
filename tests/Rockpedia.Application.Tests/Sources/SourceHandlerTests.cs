@@ -148,6 +148,72 @@ public sealed class SourceHandlerTests
     }
 
     [Fact]
+    public async Task SoftDeletedEvidenceAndSource_AreVisibleOnlyToAdminWhenRequested_AndRestorable()
+    {
+        var source = await CreateSourceAsync();
+        var added = await _commands.HandleAsync(
+            new AddEvidenceCommand(
+                _admin, source.Id, "title_credit", _creditId, "original note", "page 4"),
+            CancellationToken.None);
+        Assert.True(added.IsSuccess);
+
+        var deletedEvidence = await _commands.HandleAsync(
+            new SoftDeleteEvidenceCommand(_admin, added.Value!.Id),
+            CancellationToken.None);
+        Assert.True(deletedEvidence.IsSuccess);
+
+        var hiddenByDefault = await _queries.HandleAsync(
+            new ListEvidenceByTargetQuery(_admin, "title_credit", _creditId),
+            CancellationToken.None);
+        Assert.Empty(hiddenByDefault.Value!);
+
+        var visitorCannotRequestDeleted = await _queries.HandleAsync(
+            new ListEvidenceByTargetQuery(
+                _visitor, "title_credit", _creditId, IncludeDeleted: true),
+            CancellationToken.None);
+        Assert.Empty(visitorCannotRequestDeleted.Value!);
+
+        var adminCanRequestDeleted = await _queries.HandleAsync(
+            new ListEvidenceByTargetQuery(
+                _admin, "title_credit", _creditId, IncludeDeleted: true),
+            CancellationToken.None);
+        var deletedRow = Assert.Single(adminCanRequestDeleted.Value!);
+        Assert.True(deletedRow.IsDeleted);
+
+        await _commands.HandleAsync(
+            new SoftDeleteSourceCommand(_admin, source.Id), CancellationToken.None);
+        var sourceRestoreBlocked = await _commands.HandleAsync(
+            new RestoreEvidenceCommand(_admin, added.Value.Id), CancellationToken.None);
+        Assert.Equal(UseCaseStatus.Conflict, sourceRestoreBlocked.Status);
+
+        var sourceRestore = await _commands.HandleAsync(
+            new RestoreSourceCommand(_admin, source.Id), CancellationToken.None);
+        Assert.True(sourceRestore.IsSuccess);
+
+        var restored = await _commands.HandleAsync(
+            new RestoreEvidenceCommand(_admin, added.Value.Id), CancellationToken.None);
+        Assert.True(restored.IsSuccess);
+
+        var updated = await _commands.HandleAsync(
+            new UpdateEvidenceCommand(
+                _admin, added.Value.Id, "updated note", "booklet page 5"),
+            CancellationToken.None);
+        Assert.True(updated.IsSuccess);
+        Assert.Equal("updated note", updated.Value!.Note);
+        Assert.Equal("booklet page 5", updated.Value.Locator);
+
+        await _commands.HandleAsync(
+            new SoftDeleteSourceCommand(_admin, source.Id), CancellationToken.None);
+        var sourceDefault = await _queries.HandleAsync(
+            new ListSourcesQuery(_admin, null), CancellationToken.None);
+        Assert.Empty(sourceDefault.Value!);
+        var sourceIncludingDeleted = await _queries.HandleAsync(
+            new ListSourcesQuery(_admin, null, IncludeDeleted: true),
+            CancellationToken.None);
+        Assert.Single(sourceIncludingDeleted.Value!);
+    }
+
+    [Fact]
     public async Task EvidenceForUnpublishedTarget_NotFoundForVisitor()
     {
         var source = await CreateSourceAsync();
@@ -209,9 +275,10 @@ public sealed class SourceHandlerTests
         public void AddSource(Source source) => Sources.Add(source);
 
         public Task<IReadOnlyList<Source>> ListSourcesAsync(
-            bool includeInactive, string? search, CancellationToken cancellationToken) =>
+            bool includeInactive, string? search, CancellationToken cancellationToken,
+            bool includeDeleted = false) =>
             Task.FromResult<IReadOnlyList<Source>>(Sources
-                .Where(source => !source.IsDeleted &&
+                .Where(source => (includeDeleted || !source.IsDeleted) &&
                                  (includeInactive || source.IsActive))
                 .ToList());
 
@@ -224,22 +291,23 @@ public sealed class SourceHandlerTests
 
         public Task<IReadOnlyList<EvidenceRow>> ListEvidenceByTargetAsync(
             EvidenceTargetType targetType, Guid targetId,
-            bool includeInactiveSources, CancellationToken cancellationToken) =>
+            bool includeInactiveSources, CancellationToken cancellationToken,
+            bool includeDeleted = false) =>
             Task.FromResult<IReadOnlyList<EvidenceRow>>(Rows(
                 Evidence.Where(evidence =>
                     evidence.TargetType == targetType &&
                     evidence.TargetId == targetId),
-                includeInactiveSources));
+                includeInactiveSources, includeDeleted));
 
         public Task<IReadOnlyList<EvidenceRow>> ListEvidenceBySourceAsync(
             Guid sourceId, bool includeUnpublishedTargets,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken, bool includeDeleted = false) =>
             Task.FromResult<IReadOnlyList<EvidenceRow>>(Rows(
                 Evidence.Where(evidence => evidence.SourceId == sourceId)
                     .Where(evidence => includeUnpublishedTargets ||
                         VisibleTargets.Contains(
                             (evidence.TargetType, evidence.TargetId))),
-                includeInactiveSources: true));
+                includeInactiveSources: true, includeDeleted: includeDeleted));
 
         public Task<bool> TargetIsVisibleAsync(
             EvidenceTargetType targetType, Guid targetId, bool isAdmin,
@@ -249,11 +317,12 @@ public sealed class SourceHandlerTests
                 (isAdmin && AdminOnlyTargets.Contains((targetType, targetId))));
 
         private List<EvidenceRow> Rows(
-            IEnumerable<Evidence> evidence, bool includeInactiveSources) =>
+            IEnumerable<Evidence> evidence, bool includeInactiveSources,
+            bool includeDeleted = false) =>
             evidence
-                .Where(item => !item.IsDeleted)
+                .Where(item => includeDeleted || !item.IsDeleted)
                 .Join(Sources.Where(source =>
-                        !source.IsDeleted &&
+                        (includeDeleted || !source.IsDeleted) &&
                         (includeInactiveSources || source.IsActive)),
                     item => item.SourceId, source => source.Id,
                     (item, source) => new EvidenceRow(item, source))

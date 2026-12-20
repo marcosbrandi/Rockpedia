@@ -6,6 +6,12 @@
 @if (_items.Count > 0 || Permissions.CanEditCatalog)
 {
     <MudStack Spacing="1">
+        @if (Permissions.CanEditCatalog)
+        {
+            <MudCheckBox T="bool" Value="_includeDeleted"
+                         ValueChanged="OnIncludeDeletedChanged"
+                         Label="Show deleted evidence" />
+        }
         @foreach (var item in _items)
         {
             <MudText Typo="Typo.caption">
@@ -26,15 +32,43 @@
                 {
                     <MudChip T="string" Size="Size.Small" Color="Color.Warning">inactive source</MudChip>
                 }
+                @if (item.IsDeleted)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Error">deleted</MudChip>
+                }
                 @if (Permissions.CanEditCatalog)
                 {
-                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small"
-                                   OnClick="() => DeleteAsync(item)" />
+                    @if (item.IsDeleted)
+                    {
+                        <MudIconButton Icon="@Icons.Material.Filled.Restore"
+                                       Size="Size.Small" Color="Color.Success"
+                                       OnClick="() => RestoreAsync(item)" />
+                    }
+                    else
+                    {
+                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                       Size="Size.Small"
+                                       OnClick="() => BeginEdit(item)" />
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                       Size="Size.Small"
+                                       OnClick="() => DeleteAsync(item)" />
+                    }
                 }
             </MudText>
             @if (item.Note is not null)
             {
                 <MudText Typo="Typo.caption" Class="ml-4">@item.Note</MudText>
+            }
+            @if (_editingId == item.Id)
+            {
+                <MudStack Row="true" Spacing="1" Class="ml-4">
+                    <MudTextField @bind-Value="_editLocator" Label="Locator" />
+                    <MudTextField @bind-Value="_editNote" Label="Note" />
+                    <MudButton Size="Size.Small" Variant="Variant.Filled"
+                               OnClick="() => SaveEditAsync(item)">Save</MudButton>
+                    <MudButton Size="Size.Small" Variant="Variant.Text"
+                               OnClick="CancelEdit">Cancel</MudButton>
+                </MudStack>
             }
         }
         @if (Permissions.CanEditCatalog)
@@ -68,8 +102,12 @@
     private List<EvidenceDto> _items = [];
     private List<SourceDto> _sources = [];
     private Guid? _sourceId;
+    private Guid? _editingId;
     private string _locator = "";
     private string _note = "";
+    private string _editLocator = "";
+    private string _editNote = "";
+    private bool _includeDeleted;
     private string? _error;
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
@@ -80,14 +118,44 @@
         try
         {
             _items = await Api.GetListAsync<EvidenceDto>(
-                $"/api/catalog/evidence?targetType={TargetType}&targetId={TargetId}");
+                $"/api/catalog/evidence?targetType={TargetType}&targetId={TargetId}&includeDeleted={_includeDeleted.ToString().ToLowerInvariant()}");
             if (Permissions.CanEditCatalog)
             {
                 _sources = (await Api.GetListAsync<SourceDto>("/api/catalog/sources"))
-                    .Where(s => s.IsActive).ToList();
+                    .Where(s => s.IsActive && !s.IsDeleted).ToList();
             }
         }
         catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task OnIncludeDeletedChanged(bool value)
+    {
+        _includeDeleted = value;
+        _editingId = null;
+        await LoadAsync();
+    }
+
+    private void BeginEdit(EvidenceDto item)
+    {
+        _editingId = item.Id;
+        _editLocator = item.Locator ?? "";
+        _editNote = item.Note ?? "";
+    }
+
+    private void CancelEdit() => _editingId = null;
+
+    private async Task SaveEditAsync(EvidenceDto item)
+    {
+        if (await Actions.RunAsync("Evidence updated.", () =>
+                Api.PutAsync<EvidenceDto>($"/api/catalog/evidence/{item.Id}", new
+                {
+                    locator = string.IsNullOrWhiteSpace(_editLocator) ? null : _editLocator,
+                    note = string.IsNullOrWhiteSpace(_editNote) ? null : _editNote
+                })))
+        {
+            _editingId = null;
+            await LoadAsync();
+        }
     }
 
     private async Task AddAsync()
@@ -124,6 +192,15 @@
 
         if (await Actions.RunAsync("Evidence deleted.",
                 () => Api.DeleteAsync($"/api/catalog/evidence/{item.Id}")))
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task RestoreAsync(EvidenceDto item)
+    {
+        if (await Actions.RunAsync("Evidence restored.",
+                () => Api.PostAsync<object>($"/api/catalog/evidence/{item.Id}/restore")))
         {
             await LoadAsync();
         }

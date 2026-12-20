@@ -20,6 +20,7 @@
 </MudPaper>
 
 @if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
+<MudCheckBox T="bool" Value="_includeDeleted" ValueChanged="OnIncludeDeletedChanged" Label="Show deleted records" />
 <MudSimpleTable Hover="true">
     <thead><tr><th>Name</th><th>Parent</th><th>Active</th><th></th></tr></thead>
     <tbody>
@@ -28,7 +29,7 @@
         <tr>
             <td>@genre.CanonicalName</td>
             <td>@ParentName(genre.ParentGenreId)</td>
-            <td>@(genre.IsActive ? "Yes" : "No")</td>
+            <td>@(genre.IsDeleted ? "Deleted" : genre.IsActive ? "Yes" : "No")</td>
             <td><MudButton Size="Size.Small" OnClick="() => SelectAsync(genre)">Edit</MudButton></td>
         </tr>
     }
@@ -71,10 +72,16 @@
                 <tr>
                     <td>@alias.Alias (@alias.AliasType)@(alias.IsAmbiguous ? " — ambiguous" : "")</td>
                     <td>
-                        <MudButton Size="Size.Small" Color="Color.Error"
-                                   OnClick="() => DeleteAliasAsync(alias)">Delete</MudButton>
-                        <MudButton Size="Size.Small"
-                                   OnClick="() => RestoreAliasAsync(alias)">Restore</MudButton>
+                        @if (alias.IsDeleted)
+                        {
+                            <MudButton Size="Size.Small" Color="Color.Success"
+                                       OnClick="() => RestoreAliasAsync(alias)">Restore</MudButton>
+                        }
+                        else
+                        {
+                            <MudButton Size="Size.Small" Color="Color.Error"
+                                       OnClick="() => DeleteAliasAsync(alias)">Delete</MudButton>
+                        }
                     </td>
                 </tr>
             }
@@ -114,6 +121,7 @@
     private string _aliasType = "synonym";
     private string _aliasNote = "";
     private bool _aliasOverride;
+    private bool _includeDeleted;
     private string? _error;
 
     private IEnumerable<GenreDto> Roots => _items.Where(g => g.ParentGenreId is null);
@@ -126,8 +134,19 @@
     private async Task LoadAsync()
     {
         _error = null;
-        try { _items = await Api.GetListAsync<GenreDto>("/api/catalog/genres"); }
+        try { _items = await Api.GetListAsync<GenreDto>($"/api/catalog/genres?includeDeleted={_includeDeleted.ToString().ToLowerInvariant()}"); }
         catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task OnIncludeDeletedChanged(bool value)
+    {
+        _includeDeleted = value;
+        await LoadAsync();
+        if (_selected is not null)
+        {
+            var selected = _items.FirstOrDefault(item => item.Id == _selected.Id);
+            if (selected is not null) await SelectAsync(selected);
+        }
     }
 
     private async Task CreateAsync()
@@ -159,7 +178,7 @@
         try
         {
             _aliases = await Api.GetListAsync<GenreAliasDto>(
-                $"/api/catalog/genres/{genre.Id}/aliases");
+                $"/api/catalog/genres/{genre.Id}/aliases?includeDeleted={_includeDeleted.ToString().ToLowerInvariant()}");
         }
         catch (Exception ex) { _error = ex.Message; }
     }

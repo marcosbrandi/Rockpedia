@@ -667,7 +667,7 @@ public sealed class GenreCommandHandlers(
                 alias.NormalizedAlias, cancellationToken);
             if (existingAliases.Any(item => item.Id != alias.Id &&
                     item.NormalizedAlias == alias.NormalizedAlias) ||
-                canonicalConflict is not null)
+                canonicalConflict is not null && canonicalConflict.Id != alias.GenreId)
             {
                 return UseCaseResult<GenreAliasResult>.Conflict(
                     "A live alias or canonical genre name already uses this normalized value.");

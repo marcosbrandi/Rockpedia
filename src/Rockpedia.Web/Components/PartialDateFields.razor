@@ -12,6 +12,9 @@
 
 @code {
     [Parameter] public string Label { get; set; } = "Date";
+    [Parameter] public PartialDateDto? InitialDate { get; set; }
+
+    protected override void OnInitialized() => Set(InitialDate);
     public string Value { get; set; } = "";
     public string Precision { get; set; } = "exact";
 

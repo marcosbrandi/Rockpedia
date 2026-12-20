@@ -42,7 +42,11 @@ public partial class _20261220120000_CatalogReferences : Migration
                 table.ForeignKey("FK_catalog_references_titles_title_id", x => x.title_id, "titles", "id", onDelete: ReferentialAction.Restrict);
             });
 
+        migrationBuilder.CreateIndex("ix_catalog_references_artist_id", "catalog_references", "artist_id");
+        migrationBuilder.CreateIndex("ix_catalog_references_person_id", "catalog_references", "person_id");
+        migrationBuilder.CreateIndex("ix_catalog_references_song_id", "catalog_references", "song_id");
         migrationBuilder.CreateIndex("ix_catalog_references_source_id", "catalog_references", "source_id");
+        migrationBuilder.CreateIndex("ix_catalog_references_title_id", "catalog_references", "title_id");
         migrationBuilder.CreateIndex("ux_catalog_references_source_artist", "catalog_references",
             new[] { "source_id", "artist_id" }, unique: true,
             filter: "is_deleted = false AND artist_id IS NOT NULL");

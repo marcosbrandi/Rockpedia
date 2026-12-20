@@ -29,3 +29,26 @@ Base examinada: master e registro de decisões em docs/architecture/domain-closu
 3. Registrar testes existentes, lacunas e evidências por SHA.
 4. Separar correções necessárias de itens já previstos em RP-002 e seguintes.
 5. Atualizar roadmap e Issue #72 antes de iniciar outra atividade.
+
+## Passagem 2 — confronto estático de domínio, contratos e UI
+
+Base: master e registro de decisões do proprietário. Evidências abaixo são leitura de código, não execução.
+
+| Área | Evidência | Avaliação |
+|---|---|---|
+| Artist | Domain/Catalog/Artist.cs; Application/Artists/ArtistContracts.cs; Web/Components/Editors/ArtistsEditor.razor | Nome, origem, datas parciais e biografia no domínio/contrato. Não há campo de tipo no Artist examinado: confrontar decisão vigente antes de propor alteração. |
+| Person | Domain/Catalog/Person.cs; Application/Persons/PersonUseCases.cs; Web/Components/Editors/PersonsEditor.razor | Vínculo opcional com Artist; comandos de link/unlink/replace. UI de criação oferece seleção de artista existente. Validar separadamente criação atômica do solo. |
+| Title | Domain/Catalog/Title.cs; Web/Components/Editors/TitlesEditor.razor | Um Artist e um TitleType; LineUp opcional do mesmo Artist; data original distinta da edição. |
+| Song | Domain/Catalog/Song.cs; Application/Songs/SongUseCases.cs; Web/Components/Editors/SongsEditor.razor | Composição independente, descrição, ciclo de vida; não confundir com Recording. |
+| TitleSong | Domain/Catalog/TitleSong.cs | Associação com posição padrão; unicidade de par e posição atribuída a persistência/use case. Não equivale a tracklist de Release. |
+| Recording/Release | Domain/Catalog/ReleaseRecording.cs; Application/ReleaseRecording/ReleaseRecordingUseCases.cs; Api/Endpoints/Catalog/CatalogReleaseRecordingEndpoints.cs | Classes Recording, RecordingArtist, RecordingVersion, RecordingCredit, ReleaseFormat, Release, ReleaseTitle, ReleaseMedium, Track e TrackArtist; comandos de versões e créditos identificados. |
+| LineUp | Domain/Catalog/LineUp.cs; Domain/Catalog/Credits.cs | Formação por artista e membros com períodos; membro oficial não equivale a crédito. |
+| TitleType | Domain/Catalog/TitleType.cs | Catálogo administrado com elegibilidade de coleção e rating, desativação em vez de lifecycle de publicação. |
+
+### Lacunas a verificar antes de encerrar
+- Conferir o contrato de tipo de Artist com o registro de decisões; ausência de propriedade no domínio examinado é evidência de implementação, não autorização para mudar o modelo.
+- Conferir criação atômica de Person + solo Artist, inclusive UI e rollback.
+- Conferir invariantes de publicação de Recording, versão padrão e restrições de unicidade no banco.
+- Conferir cobertura dos testes de API, persistência e UI para os fluxos de catálogo e listar lacunas por prioridade.
+- Verificar filtros e paginação: a página Artists examinada solicita page=1&pageSize=50; verificar se existe navegação para demais páginas.
+- Validar runtime e experiência visual em atividade própria; não inferir sucesso a partir da leitura.

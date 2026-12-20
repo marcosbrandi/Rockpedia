@@ -10,6 +10,21 @@ This project owns its scope, architecture, priorities, roadmap, acceptance crite
 
 After each completed activity, update this roadmap and its tracking issue. Keep the master README's compact phase/percentage table and roadmap link synchronized with this document; do not duplicate task details there. Update the README through a PR, respecting branch protection. Percentages remain estimates, not production-readiness claims.
 
+## Current delivery under review
+
+### RP-001.3 — Issue #76: administrative recovery and Evidence editing
+
+**Status: In review — PR #88. Not delivered in master.**
+
+- Adds explicit Admin-only `includeDeleted` filters for Genre, Role, TitleType, PersonActivityType, ReleaseFormat, Source and Evidence, including Genre/Role aliases. Default listings continue to hide soft-deleted records.
+- Adds deleted-record visibility and restore controls to the corresponding MudBlazor administration editors.
+- Exposes Evidence Note/Locator editing and restoration from the Evidence section.
+- Validates restore conflicts for canonical names, aliases and catalog codes; Evidence restoration requires its Source and target fact to be live.
+- CI run [50677139582](https://github.com/marcosbrandi/RockPedia/actions/runs/50677139582): `dotnet-test`, `dotnet-build` and `docker-build` passed.
+- Application, API and infrastructure tests cover deleted-record visibility, authorization boundaries, restore conflicts and Evidence lifecycle. No migration was required.
+
+The issue and roadmap will be marked delivered only after PR #88 is merged and the resulting master CI is green. Phase percentages remain unchanged.
+
 ## 1. Resumo executivo
 
 | Indicador | Estimativa | Leitura |

@@ -1,5 +1,6 @@
 using Rockpedia.Application.CatalogReferences;
 using Rockpedia.Application.Common;
+using Rockpedia.Domain.Auditing;
 using Rockpedia.Domain.Catalog;
 
 namespace Rockpedia.Application.Tests.CatalogReferences;

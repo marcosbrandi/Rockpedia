@@ -179,3 +179,16 @@ Base: leitura estática dos editores, handlers, endpoints e stores no branch da 
 - **Padrão transversal:** nos quatro catálogos confirmados, Admin recebe inativos, mas não excluídos. O controle Restore na tela não basta: é necessário um modo/lista administrativa de excluídos (ou endpoint específico) que permita localizar o registro e então restaurá-lo. Não expor removidos ao público.
 - **Testes:** os testes de API encontrados verificam leitura e dados seed desses catálogos; não foi identificada evidência suficiente de testes de UI para o ciclo soft-delete → localizar excluído → restore. Verificar também conflitos de slug/código e restrições relacionais em testes PostgreSQL.
 - **Conclusão:** o CRUD auxiliar está funcionalmente amplo, porém há um gap real de recuperação administrativa em Genre, Role, TitleType e PersonActivityType. ReleaseFormat permanece sob verificação. RP-001 continua aberta; nenhum código/teste foi alterado ou executado nesta passagem.
+
+
+
+## Passagem 14 — confirmação de ReleaseFormats e escopo do filtro administrativo
+
+Complemento/correção da passagem 13 após inspeção de `CatalogApiClient` e `ReleaseRecordingStores`:
+
+- **ReleaseFormats confirmado:** `ReleaseRecordingStore.ListFormatsAsync` filtra `!IsDeleted` sempre, inclusive quando `includeInactive=true`; o handler inclui inativos para Admin, mas não excluídos. O botão Restore do editor, portanto, também não permite recuperar um ReleaseFormat já soft-deleted.
+- **Conclusão transversal definitiva:** os cinco catálogos auxiliares examinados — Genre, Role, TitleType, PersonActivityType e ReleaseFormat — têm o mesmo padrão: a listagem administrativa pode incluir inativos, mas os stores filtram registros soft-deleted. O editor oferece Restore, mas não há fluxo para localizar esses registros excluídos.
+- **Precisão sobre visibilidade:** `CatalogApiClient` adiciona automaticamente `includeUnpublished=true` às leituras `/api/catalog/*` quando `CatalogPermissions.CanEditCatalog` está ativo. Portanto, a ausência explícita desse parâmetro nos editores não é, por si só, um defeito para os catálogos administrados. O gap aqui é especificamente a exclusão permanente das linhas soft-deleted nas consultas de listagem, não a visibilidade dos registros inativos.
+- **Aliases:** as listas de aliases de Genre e Role também não expõem aliases soft-deleted, embora haja botões Restore para aliases retornados pela lista. Verificar se os stores/consultas podem oferecer modo administrativo de recuperação.
+- **Testes:** a busca estática não localizou testes específicos que cubram a recuperação pela UI de Genre, Role, TitleType, PersonActivityType ou ReleaseFormat. A ausência de teste encontrado não prova ausência de qualquer teste indireto; manter como lacuna de evidência até revisão de cobertura completa.
+- **RP-001:** registrar como uma única correção transversal de recuperação administrativa, evitando cinco soluções divergentes. Não alterar código, percentuais ou prioridades sem consolidar o backlog final.

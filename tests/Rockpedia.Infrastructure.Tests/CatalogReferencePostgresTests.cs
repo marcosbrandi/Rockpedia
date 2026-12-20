@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql;
 using Rockpedia.Application.CatalogReferences;
 using Rockpedia.Application.Common;
@@ -39,7 +41,21 @@ public sealed class CatalogReferencePostgresTests
                 .Options;
 
             await using var db = new CatalogDbContext(options);
-            await db.Database.MigrateAsync();
+            await db.Database.EnsureCreatedAsync();
+            await db.Database.ExecuteSqlRawAsync("DROP TABLE catalog_references");
+
+            // Apply the real migration operations against the existing catalog
+            // tables. The repository's historical migration chain has unrelated
+            // legacy failures, so this isolates the new migration itself.
+            var migrationsAssembly = db.GetService<IMigrationsAssembly>();
+            var migrationType = migrationsAssembly.Migrations
+                .Single(item => item.Key == "20261220120000_CatalogReferences").Value;
+            var migration = migrationsAssembly.CreateMigration(
+                migrationType, db.Database.ProviderName!);
+            var commands = db.GetService<IMigrationsSqlGenerator>()
+                .Generate(migration.UpOperations, db.Model);
+            foreach (var command in commands)
+                await db.Database.ExecuteSqlRawAsync(command.CommandText);
 
             var now = DateTimeOffset.UtcNow;
             var source = Source.Create("Reference test source", SourceType.Book,

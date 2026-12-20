@@ -16,6 +16,10 @@
                 }
                 else { <MudText Typo="Typo.body2">@item.SourceTitle</MudText> }
                 <MudText Typo="Typo.caption">(@item.SourceType@AuthorYear(item))</MudText>
+                @if (!item.SourceIsActive)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Warning">inactive source</MudChip>
+                }
                 @if (item.Locator is not null) { <MudText Typo="Typo.caption">— @item.Locator</MudText> }
                 @if (item.IsDeleted)
                 {
@@ -92,7 +96,7 @@
         try
         {
             _items = await Api.GetListAsync<CatalogReferenceDto>(
-                $"/api/catalog/references?targetType={TargetType}&targetId={TargetId}&includeDeleted={_includeDeleted.ToString().ToLowerInvariant()}");
+                $"/api/catalog/references?targetType={TargetType}&targetId={TargetId}&includeUnpublished={Permissions.CanEditCatalog.ToString().ToLowerInvariant()}&includeDeleted={_includeDeleted.ToString().ToLowerInvariant()}");
             if (Permissions.CanEditCatalog)
                 _sources = (await Api.GetListAsync<SourceDto>("/api/catalog/sources"))
                     .Where(x => x.IsActive && !x.IsDeleted).ToList();

@@ -336,3 +336,7 @@ O editor Person cobre os campos biográficos, aliases, vínculo com Artist exist
 
 ### RP-001 — passagem 9 (2026-12-20)
 A revisão estática de Release/Recording confirmou aderência ao modelo aprovado e boa cobertura de regras no teste de fluxo, mas esse teste usa EF Core InMemory e não prova constraints PostgreSQL nem cenários de restauração. Foram identificados dois defeitos de UI no ReleasesEditor: possível perda de preenchimento da data ao selecionar Release (referência do componente antes da renderização) e ausência de pré-seleção da Song ao editar Track, obrigando recarregar versões manualmente. Ambos registrados como correções candidatas, ainda sem alteração de código. RP-001 permanece aberta.
+
+
+### RP-001 — passagem 10 (2026-12-20)
+Revisados os editores Title e Song: CRUD, lifecycle/merge, créditos, gêneros, imagem e tracklist estão cobertos; Title respeita o vínculo com exatamente um Artist e aguarda render para preencher a data. Nenhuma nova divergência de domínio foi encontrada. Registrado N+1 no editor Title ao carregar nome de cada Song da tracklist em chamadas sequenciais; melhoria de eficiência, não bloqueio funcional. Permanecem os gaps de paginação, testes PostgreSQL/restore e bugs no ReleasesEditor. Ainda falta consolidar endpoints/contratos e áreas transversais antes de fechar RP-001.

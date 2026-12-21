@@ -100,12 +100,16 @@ public sealed class TitleSongPostgresTests
                     actor, title.Value.Id, firstSong.Value.Id, 2),
                 CancellationToken.None);
             Assert.Equal(UseCaseStatus.Conflict, duplicateSong.Status);
+            // A failed unit of work is request-scoped; discard its pending
+            // tracked changes before simulating the next request.
+            db.ChangeTracker.Clear();
 
             var duplicatePosition = await trackCommands.HandleAsync(
                 new AddTitleSongCommand(
                     actor, title.Value.Id, secondSong.Value!.Id, 1),
                 CancellationToken.None);
             Assert.Equal(UseCaseStatus.Conflict, duplicatePosition.Status);
+            db.ChangeTracker.Clear();
 
             Assert.True((await trackCommands.HandleAsync(
                 new SoftDeleteTitleSongCommand(actor, firstTrack.Value!.Id),

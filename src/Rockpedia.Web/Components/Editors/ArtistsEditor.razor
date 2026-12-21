@@ -118,6 +118,7 @@
                     <MudButton Size="Size.Small" OnClick="() => RenameLineUpAsync(lineUp)">Rename</MudButton>
                     <MudTextField @bind-Value="_lineUpDifferentiators[lineUp.Id]" Label="Differentiator" />
                     <MudButton Size="Size.Small" OnClick="() => SetDifferentiatorAsync(lineUp)">Set differentiator</MudButton>
+                    <MudButton Size="Size.Small" OnClick="() => EditLineUpPeriod(lineUp)">Edit period</MudButton>
                 </MudStack>
                 <MudSimpleTable Dense="true">
                     <thead><tr><th>Member</th><th>Period</th><th>Roles</th><th></th></tr></thead>
@@ -126,9 +127,10 @@
                     {
                         <tr>
                             <td>@member.PersonBirthName</td>
-                            <td>@member.StartDate – @member.EndDate</td>
+                            <td>@member.StartDate – @member.EndDate @if (member.HasChronologyWarning) { <MudText Color="Color.Warning" Typo="Typo.caption">Chronology warning</MudText> }</td>
                             <td>@string.Join(", ", member.RoleIds.Select(RoleName))</td>
                             <td>
+                                <MudButton Size="Size.Small" OnClick="() => EditMemberPeriod(member)">Edit period</MudButton>
                                 <MudButton Size="Size.Small" Color="Color.Error"
                                            OnClick="() => DeleteMemberAsync(member)">Delete</MudButton>
                                 <MudButton Size="Size.Small"
@@ -162,6 +164,18 @@
                     <MudButton Variant="Variant.Outlined" OnClick="AddMemberRoleAsync">Add role</MudButton>
                     <MudButton Variant="Variant.Outlined" Color="Color.Error"
                                OnClick="RemoveMemberRoleAsync">Remove role</MudButton>
+                </MudStack>
+            </MudPaper>
+        }
+        @if (_periodLineUp is not null || _periodMember is not null)
+        {
+            <MudPaper Class="pa-3 my-2" Elevation="1">
+                <MudText Typo="Typo.subtitle1">@(_periodLineUp is not null ? "Edit line-up period" : "Edit member period")</MudText>
+                <PartialDateFields @ref="_periodStart" Label="Start" />
+                <PartialDateFields @ref="_periodEnd" Label="End" />
+                <MudStack Row="true">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SavePeriodAsync">Save period</MudButton>
+                    <MudButton OnClick="CancelPeriod">Cancel</MudButton>
                 </MudStack>
             </MudPaper>
         }
@@ -209,6 +223,61 @@
     private PartialDateFields? _lineUpStart;
     private PartialDateFields? _lineUpEnd;
     private string? _error;
+    private LineUpDto? _periodLineUp;
+    private LineUpMemberDto? _periodMember;
+    private PartialDateFields? _periodStart;
+    private PartialDateFields? _periodEnd;
+    private bool _initializePeriod;
+
+    private void EditLineUpPeriod(LineUpDto lineUp)
+    {
+        _periodLineUp = lineUp;
+        _periodMember = null;
+        _initializePeriod = true;
+    }
+
+    private void EditMemberPeriod(LineUpMemberDto member)
+    {
+        _periodLineUp = null;
+        _periodMember = member;
+        _initializePeriod = true;
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!_initializePeriod) return;
+        _initializePeriod = false;
+        _periodStart?.Set(_periodLineUp?.StartDate ?? _periodMember?.StartDate);
+        _periodEnd?.Set(_periodLineUp?.EndDate ?? _periodMember?.EndDate);
+        StateHasChanged();
+    }
+
+    private void CancelPeriod()
+    {
+        _periodLineUp = null;
+        _periodMember = null;
+        _initializePeriod = false;
+    }
+
+    private async Task SavePeriodAsync()
+    {
+        var url = _periodLineUp is not null
+            ? $"/api/catalog/line-ups/{_periodLineUp.Id}/dates"
+            : _periodMember is not null
+                ? $"/api/catalog/line-up-members/{_periodMember.Id}/dates"
+                : null;
+        if (url is null) return;
+        if (await Actions.RunAsync("Period saved.", () =>
+                Api.PutAsync<object>(url, new
+                {
+                    startDate = _periodStart?.ToRequest(),
+                    endDate = _periodEnd?.ToRequest()
+                })))
+        {
+            CancelPeriod();
+            await ReloadSelectedAsync();
+        }
+    }
 
     private List<LineUpMemberDto> MembersOf(Guid lineUpId) =>
         _members.TryGetValue(lineUpId, out var members) ? members : [];

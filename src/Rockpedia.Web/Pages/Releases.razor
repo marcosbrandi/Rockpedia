@@ -5,7 +5,7 @@
 <MudText Typo="Typo.h4" GutterBottom="true">Releases</MudText>
 <MudStack Row="true" Spacing="2" Class="mb-4">
     <MudTextField @bind-Value="_term" Label="Search edition name" Immediate="true" />
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadAsync">Search</MudButton>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SearchAsync">Search</MudButton>
 </MudStack>
 @if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
 else if (_items is null) { <MudProgressCircular Indeterminate="true" /> }
@@ -25,7 +25,7 @@ else
         }
         </tbody>
     </MudSimpleTable>
-    <MudText Typo="Typo.caption">@_total releases</MudText>
+    <CatalogPagination Page="@_page" PageSize="@PageSize" Total="@_total" PageChanged="ChangePageAsync" />
 }
 
 <AdminModeSection Title="releases">
@@ -36,9 +36,25 @@ else
     private string _term = "";
     private List<ReleaseDto>? _items;
     private int _total;
+    private int _page = 1;
+    private const int PageSize = 50;
+    private string _appliedTerm = "";
     private string? _error;
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task SearchAsync()
+    {
+        _page = 1;
+        _appliedTerm = _term;
+        await LoadAsync();
+    }
+
+    private async Task ChangePageAsync(int page)
+    {
+        _page = page;
+        await LoadAsync();
+    }
 
     private async Task LoadAsync()
     {
@@ -46,7 +62,7 @@ else
         try
         {
             var page = await Api.GetAsync<PagedResult<ReleaseDto>>(
-                $"/api/catalog/releases?searchTerm={Uri.EscapeDataString(_term)}&page=1&pageSize=50");
+                $"/api/catalog/releases?searchTerm={Uri.EscapeDataString(_appliedTerm)}&page={_page}&pageSize={PageSize}");
             _items = page?.Items ?? [];
             _total = page?.TotalCount ?? 0;
         }

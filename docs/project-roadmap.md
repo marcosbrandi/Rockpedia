@@ -12,6 +12,15 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 
 ## Latest completed delivery
 
+### RP-001.6 — Issue #79: reusable catalog pagination
+
+**Status: Merged in master — PR #94; issue #79 closed.**
+
+- Added reusable `CatalogPagination` and enabled navigation on Artists, Persons, Titles, Songs and Releases.
+- Search starts again at page 1; applied search and genre filters remain stable while navigating; total count comes from the paged API response.
+- PR exact-head CI run [50792405312](https://github.com/marcosbrandi/RockPedia/actions/runs/50792405312) passed. Squash merge `358350c5a825ac493a102fd290c1d80ff7ff6b11`.
+- Post-merge master CI run [50793160964](https://github.com/marcosbrandi/RockPedia/actions/runs/50793160964) is pending. Browser/runtime validation remains pending; RP-001 remains open and phase/global estimates unchanged.
+
 ### RP-001.5 — Issue #78: Line-up and member periods
 
 **Status: Merged in master — PR #92; issue #78 closed.**
@@ -437,3 +446,7 @@ Correções incorporadas em `master` pelo PR #86 (squash commit `3b58040233e7711
 
 ### RP-001.4 — #77 (2026-12-20)
 Referências bibliográficas gerais incorporadas à `master` pelo PR #90 (squash commit `b7a281acc7a9d47e21335a6a32c427dcda8c85f0`). `CatalogReference` vincula `Source` a exatamente um Artist, Person, Title ou Song por quatro FKs tipadas e check constraint; inclui Note/Locator opcionais, soft delete, concorrência otimista, CRUD administrativo auditado e componente References reutilizado nas quatro páginas de detalhe. Mantida a distinção entre referência bibliográfica geral e `Evidence` de fatos/relacionamentos. Migration `CatalogReferences` adicionada. CI do PR run [50687902813](https://github.com/marcosbrandi/RockPedia/actions/runs/50687902813) aprovada nos três jobs; 286 testes passaram, sem falhas ou skips, incluindo integração PostgreSQL. CI pós-merge master run [50688320835](https://github.com/marcosbrandi/RockPedia/actions/runs/50688320835) aprovada nos três jobs. Issue #77 fechada. Percentuais globais e de fase mantidos.
+
+
+### RP-001.6 — #79 (2026-12-21)
+Pagination reutilizável incorporada à `master` pelo PR #94 (squash commit `358350c5a825ac493a102fd290c1d80ff7ff6b11`). Componente `CatalogPagination` aplicado a Artists, Persons, Titles, Songs e Releases; busca reinicia na página 1 e os critérios aplicados de busca/gênero permanecem estáveis durante a navegação; total usa `TotalCount` da API paginada. CI exata da PR run [50792405312](https://github.com/marcosbrandi/Rockpedia/actions/runs/50792405312) aprovada. CI pós-merge master run [50793160964](https://github.com/marcosbrandi/Rockpedia/actions/runs/50793160964) ainda pendente. Issue #79 fechada. Validação browser/runtime pendente; percentuais globais e de fase mantidos.

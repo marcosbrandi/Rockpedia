@@ -3586,3 +3586,12 @@ PR #64 remains Draft/open and unmerged. Its proposed Codespaces setup is intende
 ## RP-001.5 closeout (2026-12-21)
 
 PR #92 (issue #78, Line-up and member period editing) squash-merged to master as `086bebfdd7d6bfdddeea452854f5b3df647528f`. Post-merge CI [50777471522](https://github.com/marcosbrandi/RockPedia/actions/runs/50777471522) succeeded. Issue #72 updated; RP-001 remains open. No phase percentage change or runtime validation implied.
+
+
+## RP-001.6 catalog pagination — 2026-12-21
+
+- PR #94 merged to `master` by squash as `358350c5a825ac493a102fd290c1d80ff7ff6b11`; issue #79 closed.
+- Added reusable `CatalogPagination` and enabled it on Artists, Persons, Titles, Songs and Releases. Search resets to page 1; applied search and genre criteria remain stable during page navigation; API `TotalCount` drives page count.
+- Exact-head PR CI run `50792405312` passed. Post-merge master CI run `50793160964` was still in progress at the time of this update; do not claim post-merge validation until it succeeds.
+- Browser/runtime validation remains pending. RP-001 remains open; no phase/global percentage recalibration was made.
+- Documentation synchronization is in PR, not yet merged. Next RP-001 queue: #80 PostgreSQL integration tests, then #81 lifecycle/aliases; #82 requires query measurement; #83 remains a domain decision.

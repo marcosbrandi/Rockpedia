@@ -1,0 +1,15 @@
+<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="my-2">
+    <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Title="Previous page" Disabled="@(Page <= 1)" OnClick="PreviousAsync" />
+    <MudText Typo="Typo.caption">Page @Page of @PageCount · @Total results</MudText>
+    <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Title="Next page" Disabled="@(Page >= PageCount)" OnClick="NextAsync" />
+</MudStack>
+
+@code {
+    [Parameter] public int Page { get; set; } = 1;
+    [Parameter] public int PageSize { get; set; } = 50;
+    [Parameter] public int Total { get; set; }
+    [Parameter] public EventCallback<int> PageChanged { get; set; }
+    private int PageCount => Math.Max(1, (Total + PageSize - 1) / PageSize);
+    private Task PreviousAsync() => Page > 1 ? PageChanged.InvokeAsync(Page - 1) : Task.CompletedTask;
+    private Task NextAsync() => Page < PageCount ? PageChanged.InvokeAsync(Page + 1) : Task.CompletedTask;
+}

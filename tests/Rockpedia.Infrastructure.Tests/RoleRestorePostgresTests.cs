@@ -59,19 +59,8 @@ public sealed class RoleRestorePostgresTests
                 CancellationToken.None);
             Assert.True(deletedRole.IsSuccess);
 
-            var deletedAlias = await commands.HandleAsync(
-                new AddRoleAliasCommand(
-                    actor, deletedRole.Value!.Id, "Postgres Restore Alias", null),
-                CancellationToken.None);
-            Assert.True(deletedAlias.IsSuccess);
-
-            var deleteAlias = await commands.HandleAsync(
-                new SoftDeleteRoleAliasCommand(actor, deletedAlias.Value!.Id),
-                CancellationToken.None);
-            Assert.True(deleteAlias.IsSuccess);
-
             var deleteRole = await commands.HandleAsync(
-                new SoftDeleteRoleCommand(actor, deletedRole.Value.Id),
+                new SoftDeleteRoleCommand(actor, deletedRole.Value!.Id),
                 CancellationToken.None);
             Assert.True(deleteRole.IsSuccess);
 
@@ -86,14 +75,31 @@ public sealed class RoleRestorePostgresTests
                 CancellationToken.None);
             Assert.Equal(UseCaseStatus.Conflict, roleConflict.Status);
 
+            // Alias uniqueness is scoped to one Role, so keep its parent
+            // live and create the replacement under that same parent.
+            var aliasOwner = await commands.HandleAsync(
+                new CreateRoleCommand(
+                    actor, "Postgres Alias Owner", "performance", null, 903),
+                CancellationToken.None);
+            Assert.True(aliasOwner.IsSuccess);
+
+            var deletedAlias = await commands.HandleAsync(
+                new AddRoleAliasCommand(
+                    actor, aliasOwner.Value!.Id, "Postgres Restore Alias", null),
+                CancellationToken.None);
+            Assert.True(deletedAlias.IsSuccess);
+
+            var deleteAlias = await commands.HandleAsync(
+                new SoftDeleteRoleAliasCommand(actor, deletedAlias.Value!.Id),
+                CancellationToken.None);
+            Assert.True(deleteAlias.IsSuccess);
+
             var replacementAlias = await commands.HandleAsync(
                 new AddRoleAliasCommand(
-                    actor, replacementRole.Value!.Id,
-                    "Postgres Restore Alias", null),
+                    actor, aliasOwner.Value.Id, "Postgres Restore Alias", null),
                 CancellationToken.None);
             Assert.True(replacementAlias.IsSuccess);
 
-            // The parent must be live before its alias can be restored.
             var aliasConflict = await commands.HandleAsync(
                 new RestoreRoleAliasCommand(actor, deletedAlias.Value.Id),
                 CancellationToken.None);

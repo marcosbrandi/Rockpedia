@@ -12,6 +12,20 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 
 ## Latest completed delivery
 
+### RP-001.4 — Issue #77: bibliographic references for catalog entities
+
+**Status: Merged in master — PR #90; issue #77 closed.**
+
+- Adds the reusable `CatalogReference` resource linking a bibliographic `Source` to exactly one root catalog entity: Artist, Person, Title or Song. Persistence uses four nullable typed foreign keys with a database check constraint enforcing exactly one target; no persisted polymorphic `EntityType + EntityId` pair.
+- Adds optional Note and Locator, soft deletion, optimistic concurrency (`xmin`), administrative CRUD/auditing and reusable MudBlazor References sections on the four entity detail pages.
+- Keeps general bibliographic references distinct from `Evidence`, which continues to describe provenance for a specific catalog fact or relationship. References remain optional and do not block catalog CRUD or publication.
+- Adds the `CatalogReferences` migration and application/API/infrastructure coverage for all four target types, authorization and visibility, active-link uniqueness, soft delete/reuse behavior, database constraints and audit records.
+- PR CI run [50687902813](https://github.com/marcosbrandi/RockPedia/actions/runs/50687902813): `dotnet-test`, `dotnet-build` and `docker-build` passed. The test suite reported 286 passed, zero failed and zero skipped, including PostgreSQL-backed integration tests.
+- Squash-merged to master as `b7a281acc7a9d47e21335a6a32c427dcda8c85f0`; issue #77 closed.
+- Post-merge master CI run [50688320835](https://github.com/marcosbrandi/RockPedia/actions/runs/50688320835): `dotnet-test`, `dotnet-build` and `docker-build` all passed.
+
+Delivery is incorporated in master and post-merge master CI is green. Phase percentages remain unchanged.
+
 ### RP-001.3 — Issue #76: administrative recovery and Evidence editing
 
 **Status: Merged in master — PR #88; issue #76 closed.**
@@ -411,3 +425,7 @@ Implementação em `feature/74-person-solo-artist`, merged em `master` pelo PR #
 
 ### RP-001.2 — #75 (2026-12-20)
 Correções incorporadas em `master` pelo PR #86 (squash commit `3b58040233e771108fda8c249fe69d815191ec5b`). O editor de Release inicializa a data a partir do registro selecionado; o editor de Track preenche a Song e carrega suas RecordingVersions antes de selecionar a versão existente, limpando/recarregando as opções quando a Song muda. CI do head final `2429737023b394491756e44c080c7946e468e1ca` aprovada nos três jobs: `dotnet-test`, `dotnet-build` e `docker-build` (run 50675569247). Issue #75 fechada automaticamente pelo merge. CI pós-merge da master em execução no run 50675824988; validar antes de marcar a entrega como integralmente confirmada na master. Percentuais globais e de fase mantidos.
+
+
+### RP-001.4 — #77 (2026-12-20)
+Referências bibliográficas gerais incorporadas à `master` pelo PR #90 (squash commit `b7a281acc7a9d47e21335a6a32c427dcda8c85f0`). `CatalogReference` vincula `Source` a exatamente um Artist, Person, Title ou Song por quatro FKs tipadas e check constraint; inclui Note/Locator opcionais, soft delete, concorrência otimista, CRUD administrativo auditado e componente References reutilizado nas quatro páginas de detalhe. Mantida a distinção entre referência bibliográfica geral e `Evidence` de fatos/relacionamentos. Migration `CatalogReferences` adicionada. CI do PR run [50687902813](https://github.com/marcosbrandi/RockPedia/actions/runs/50687902813) aprovada nos três jobs; 286 testes passaram, sem falhas ou skips, incluindo integração PostgreSQL. CI pós-merge master run [50688320835](https://github.com/marcosbrandi/RockPedia/actions/runs/50688320835) aprovada nos três jobs. Issue #77 fechada. Percentuais globais e de fase mantidos.

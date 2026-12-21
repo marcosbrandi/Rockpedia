@@ -29,6 +29,8 @@ Delivered: #77 (bibliographic references for Artist, Person, Title and Song, PR 
 
 Delivered: #78 (Line-up and member period editing, PR #92); PR and post-merge master CI passed. Phase estimates remain unchanged.
 
+Delivered: #79 (reusable pagination for Artists, Persons, Titles, Songs and Releases, PR #94); PR CI passed. Post-merge master CI is pending. Phase estimates remain unchanged.
+
 Detailed activities, evidence, priorities and acceptance criteria: [Project roadmap](docs/project-roadmap.md).
 
 ---

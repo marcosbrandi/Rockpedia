@@ -3582,3 +3582,7 @@ PR #64 remains Draft/open and unmerged. Its proposed Codespaces setup is intende
 - Não contar código em PR aberta/Draft como concluído no master. Distinguir implementação, validação local/runtime e prontidão para produção.
 - Não retomar PR #65 / Issue #71 nem Issue #66 enquanto estacionadas/adiadas, salvo orientação explícita.
 - Percentuais iniciais são estimativas de escopo, não métricas de código; recalibrar com critérios de aceite verificáveis conforme as auditorias avancem.
+
+## RP-001.5 closeout (2026-12-21)
+
+PR #92 (issue #78, Line-up and member period editing) squash-merged to master as `086bebfdd7d6bfdddeea452854f5b3df647528f`. Post-merge CI [50777471522](https://github.com/marcosbrandi/RockPedia/actions/runs/50777471522) succeeded. Issue #72 updated; RP-001 remains open. No phase percentage change or runtime validation implied.

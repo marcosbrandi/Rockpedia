@@ -27,6 +27,8 @@ Delivered: #76 (administrative recovery of soft-deleted catalog records and Evid
 
 Delivered: #77 (bibliographic references for Artist, Person, Title and Song, PR #90); PR and post-merge master CI passed all jobs, including PostgreSQL-backed tests. Overall and phase estimates remain unchanged pending broader phase recalibration.
 
+Delivered: #78 (Line-up and member period editing, PR #92); PR and post-merge master CI passed. Phase estimates remain unchanged.
+
 Detailed activities, evidence, priorities and acceptance criteria: [Project roadmap](docs/project-roadmap.md).
 
 ---

@@ -12,6 +12,14 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 
 ## Latest completed delivery
 
+### RP-001.5 — Issue #78: Line-up and member periods
+
+**Status: Merged in master — PR #92; issue #78 closed.**
+
+- Administrative editing of Line-up and member periods delivered, with interval validation and no automatic template propagation.
+- PR CI passed; squash merge `086bebfdd7d6bfdddeea452854f5b3df647528f`. Post-merge master CI [50777471522](https://github.com/marcosbrandi/RockPedia/actions/runs/50777471522) succeeded.
+- RP-001 audit remains open; phase and global estimates unchanged. Runtime validation remains pending.
+
 ### RP-001.4 — Issue #77: bibliographic references for catalog entities
 
 **Status: Merged in master — PR #90; issue #77 closed.**

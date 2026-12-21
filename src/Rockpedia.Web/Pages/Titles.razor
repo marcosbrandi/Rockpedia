@@ -5,7 +5,7 @@
 <MudText Typo="Typo.h4" GutterBottom="true">Titles</MudText>
 <MudStack Row="true" Spacing="2" Class="mb-2">
     <MudTextField @bind-Value="_term" Label="Search titles" Immediate="true" />
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadAsync">Search</MudButton>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SearchAsync">Search</MudButton>
 </MudStack>
 <MudText Typo="Typo.subtitle2">Filter by genre</MudText>
 <MudStack Row="true" Class="flex-wrap mb-2">
@@ -36,7 +36,7 @@ else
         }
         </tbody>
     </MudSimpleTable>
-    <MudText Typo="Typo.caption">@_total titles</MudText>
+    <CatalogPagination Page="@_page" PageSize="@PageSize" Total="@_total" PageChanged="ChangePageAsync" />
 }
 
 <AdminModeSection Title="titles">
@@ -47,10 +47,16 @@ else
     private string _term = "";
     private List<GenreDto> _genres = [];
     private readonly HashSet<Guid> _selected = [];
+    private HashSet<Guid> _appliedGenres = [];
+    private bool _appliedMatchAll;
+    private bool _appliedIncludeSubgenres = true;
     private bool _matchAll;
     private bool _includeSubgenres = true;
     private List<TitleDto>? _items;
     private int _total;
+    private int _page = 1;
+    private const int PageSize = 50;
+    private string _appliedTerm = "";
     private string? _error;
 
     protected override async Task OnInitializedAsync()
@@ -65,15 +71,31 @@ else
         if (selected) _selected.Add(id); else _selected.Remove(id);
     }
 
+    private async Task SearchAsync()
+    {
+        _page = 1;
+        _appliedTerm = _term;
+        _appliedGenres = [.. _selected];
+        _appliedMatchAll = _matchAll;
+        _appliedIncludeSubgenres = _includeSubgenres;
+        await LoadAsync();
+    }
+
+    private async Task ChangePageAsync(int page)
+    {
+        _page = page;
+        await LoadAsync();
+    }
+
     private async Task LoadAsync()
     {
         _error = null;
         try
         {
-            var genreQuery = string.Concat(_selected.Select(id => $"&genreIds={id}"));
+            var genreQuery = string.Concat(_appliedGenres.Select(id => $"&genreIds={id}"));
             var page = await Api.GetAsync<PagedResult<TitleDto>>(
-                $"/api/catalog/titles?searchTerm={Uri.EscapeDataString(_term)}&page=1&pageSize=50" +
-                $"&matchAllGenres={_matchAll}&includeSubgenres={_includeSubgenres}{genreQuery}");
+                $"/api/catalog/titles?searchTerm={Uri.EscapeDataString(_appliedTerm)}&page={_page}&pageSize={PageSize}" +
+                $"&matchAllGenres={_appliedMatchAll}&includeSubgenres={_appliedIncludeSubgenres}{genreQuery}");
             _items = page?.Items ?? [];
             _total = page?.TotalCount ?? 0;
         }

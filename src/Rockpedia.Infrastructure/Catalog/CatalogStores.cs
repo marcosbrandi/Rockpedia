@@ -189,7 +189,7 @@ public sealed class TitleSongStore(CatalogDbContext dbContext) : ITitleSongStore
                 on titleSong.SongId equals song.Id into songGroup
             from song in songGroup.DefaultIfEmpty()
             join survivorCandidate in dbContext.Songs.AsNoTracking()
-                on song.MergedIntoId equals survivorCandidate.Id into survivorGroup
+                on (song == null ? (Guid?)null : song.MergedIntoId) equals (Guid?)survivorCandidate.Id into survivorGroup
             from survivor in survivorGroup.DefaultIfEmpty()
             where titleSong.TitleId == titleId && !titleSong.IsDeleted
             orderby titleSong.DefaultPosition, titleSong.Id

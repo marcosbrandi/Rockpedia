@@ -51,7 +51,7 @@ The accepted target is documented in [Target architecture](docs/architecture/tar
 - An expandable, filterable statistics dashboard as the home page, with drill-down to catalog records.
 - Clean Architecture dependency boundaries and vertical slices.
 - Auth-Gateway as the shared identity and authentication platform.
-- AI-Gateway as the shared AI capability service used by RockPedia-specific intelligent agents.
+- AI-Gateway as the shared AI capability service used by Rockpedia-specific intelligent agents.
 - MusicHub as an independent music-provider discovery service, supplying provider availability and external links for catalog Songs.
 - Sentinel as a future monitoring/integration service for selected Title and Release data; not yet integrated.
 - No custom JavaScript by default.
@@ -61,23 +61,23 @@ HML and PRD hosting, domains, reverse proxy, TLS, registry, CI/CD and deployment
 
 ## Project ecosystem and integrations
 
-RockPedia is an independent product within a broader ecosystem of cooperating services. Each repository has its own scope, roadmap and release authority. The relationships below describe intended responsibilities; they do not imply that every integration is already implemented or that one project governs another.
+Rockpedia is an independent product within a broader ecosystem of cooperating services. Each repository has its own scope, roadmap and release authority. The relationships below describe intended responsibilities; they do not imply that every integration is already implemented or that one project governs another.
 
-| Project | Relationship to RockPedia | Responsibility and boundary | Status |
+| Project | Relationship to Rockpedia | Responsibility and boundary | Status |
 |---|---|---|---|
-| [Auth-Gateway](https://github.com/marcosbrandi/Auth-Gateway) | Identity provider | Central authentication and identity platform. RockPedia will delegate authentication to Auth-Gateway and consume validated identity/role information; RockPedia remains responsible for its own application authorization and catalog rules. | Architecture and contract defined; runtime integration pending. |
-| [AI-Gateway](https://github.com/marcosbrandi/AI-Gateway) | AI infrastructure provider | Supplies AI capabilities to RockPedia's own intelligent catalog-ingestion agents. Agent criteria, catalog governance, research workflow and approval remain RockPedia responsibilities. AI-Gateway is not the owner of RockPedia's domain or catalog. | Integration and runtime orchestration pending. |
-| [MusicHub](https://github.com/marcosbrandi/MusicHub) | Music discovery/provider service | Deterministically discovers music providers and external destinations for Songs. RockPedia retains its canonical catalog and presents provider links; MusicHub does not own RockPedia records, user collections or playback. | Independent project; consumer contract, external ID mapping and RockPedia UI integration pending. |
-| [Sentinel](https://github.com/marcosbrandi/Sentinel) | Future monitoring integration | Intended to monitor selected Title and Release information and report relevant changes to RockPedia. | Future direction only; contract and integration not implemented. |
-| [RockCatalog](https://github.com/marcosbrandi/RockCatalog) | Reference project, not a runtime dependency | Provides workflow concepts and prior experience for criteria-driven research, orchestration, evidence, duplicate resolution and controlled catalog promotion. RockPedia adapts those concepts to its own domain and architecture. | Reference/design input; no runtime dependency. |
+| [Auth-Gateway](https://github.com/marcosbrandi/Auth-Gateway) | Identity provider | Central authentication and identity platform. Rockpedia will delegate authentication to Auth-Gateway and consume validated identity/role information; Rockpedia remains responsible for its own application authorization and catalog rules. | Architecture and contract defined; runtime integration pending. |
+| [AI-Gateway](https://github.com/marcosbrandi/AI-Gateway) | AI infrastructure provider | Supplies AI capabilities to Rockpedia's own intelligent catalog-ingestion agents. Agent criteria, catalog governance, research workflow and approval remain Rockpedia responsibilities. AI-Gateway is not the owner of Rockpedia's domain or catalog. | Integration and runtime orchestration pending. |
+| [MusicHub](https://github.com/marcosbrandi/MusicHub) | Music discovery/provider service | Deterministically discovers music providers and external destinations for Songs. Rockpedia retains its canonical catalog and presents provider links; MusicHub does not own Rockpedia records, user collections or playback. | Independent project; consumer contract, external ID mapping and Rockpedia UI integration pending. |
+| [Sentinel](https://github.com/marcosbrandi/Sentinel) | Future monitoring integration | Intended to monitor selected Title and Release information and report relevant changes to Rockpedia. | Future direction only; contract and integration not implemented. |
+| [RockCatalog](https://github.com/marcosbrandi/RockCatalog) | Reference project, not a runtime dependency | Provides workflow concepts and prior experience for criteria-driven research, orchestration, evidence, duplicate resolution and controlled catalog promotion. Rockpedia adapts those concepts to its own domain and architecture. | Reference/design input; no runtime dependency. |
 
 ### Shared ecosystem principles
 
 - These projects are independently scoped and maintained. A shared ecosystem does not make one repository the governance authority for another.
 - Integration contracts, versions, dependencies and operational decisions must be explicit and coordinated by the respective project owners.
-- RockPedia remains the system of record for its canonical rock catalog, catalog evidence, user collections, ratings and community interactions.
-- Authentication is delegated to Auth-Gateway; RockPedia still enforces its own Admin/User/Visitor permissions and resource ownership.
-- AI-Gateway provides AI infrastructure only. RockPedia owns agent criteria, prompts, research policy, proposal review and final approval.
+- Rockpedia remains the system of record for its canonical rock catalog, catalog evidence, user collections, ratings and community interactions.
+- Authentication is delegated to Auth-Gateway; Rockpedia still enforces its own Admin/User/Visitor permissions and resource ownership.
+- AI-Gateway provides AI infrastructure only. Rockpedia owns agent criteria, prompts, research policy, proposal review and final approval.
 - MusicHub is a deterministic discovery integration, not an AI agent, streaming player, playlist manager or personal music library.
 - Sentinel is not a current dependency and must not be represented as an implemented integration.
 - Shared HML/PRD hosting, domains, TLS, reverse proxy, registry, CI/CD and observability are coordinated across the relevant projects; each project's functional scope and release decisions remain independent.
@@ -96,8 +96,8 @@ Note: these files are not yet on this branch (`foundation/architecture`); use th
 
 The supported development workflow is Docker + .NET Aspire, with GitHub Actions for routine build/test validation. GitHub Codespaces is reserved for occasional runtime, integration and visual checks.
 
-- [GitHub Codespaces setup guide](docs/development/github-codespaces.md) — deferred, on-demand shared workspace for RockPedia, Auth-Gateway, MusicHub and AI-Gateway, with repository-scoped permissions.
-- [Docker + Aspire development guide](docs/development/docker-aspire.md) — canonical RockPedia service orchestration and runtime validation.
+- [GitHub Codespaces setup guide](docs/development/github-codespaces.md) — deferred, on-demand shared workspace for Rockpedia, Auth-Gateway, MusicHub and AI-Gateway, with repository-scoped permissions.
+- [Docker + Aspire development guide](docs/development/docker-aspire.md) — canonical Rockpedia service orchestration and runtime validation.
 
 ### Run in GitHub Codespaces (tutorial)
 
@@ -112,12 +112,12 @@ Use Codespaces sparingly — on the free plan, compute and storage quota are lim
    ```
 
    Equivalent without the Aspire CLI: `dotnet run --project src/Rockpedia.AppHost`.
-4. Open the Aspire dashboard URL printed in the terminal to watch PostgreSQL, API and Web become healthy, then open RockPedia Web from the **Ports** tab. Ports are assigned dynamically by Aspire/Codespaces — use the URLs printed in the terminal and the **Ports** tab, not fixed port numbers. Keep forwarded ports **Private**.
+4. Open the Aspire dashboard URL printed in the terminal to watch PostgreSQL, API and Web become healthy, then open Rockpedia Web from the **Ports** tab. Ports are assigned dynamically by Aspire/Codespaces — use the URLs printed in the terminal and the **Ports** tab, not fixed port numbers. Keep forwarded ports **Private**.
 5. Stop the application with **Ctrl+C** in the terminal. Then stop the Codespace itself (**Codespaces → Stop codespace**, or at [github.com/codespaces](https://github.com/codespaces)) — closing the browser tab does not necessarily stop compute billing.
 
 Full details, sibling-repository setup and security boundaries: [GitHub Codespaces setup guide](docs/development/github-codespaces.md).
 
-The Aspire AppHost and Dockerfiles are an initial development scaffold. Local development uses Aspire only; the legacy `docker-compose.local.yml` was removed. The scaffold is dev-only: the AppHost forces the API into the Development environment, where unauthenticated mutations are reachable until Auth-Gateway integration lands. Do not promote this configuration to HML/PRD. GitHub Actions run [#25](https://github.com/marcosbrandi/RockPedia/actions/runs/47653062694) passed on exact commit `95914f5c2dd3e5388037103bad02433b587fb3d9`: API, Web and AppHost .NET builds and both API/Web Docker image builds succeeded. This is build-only evidence. Container startup, browser/API routing, PostgreSQL runtime readiness and persistence still require the final local validation described in the development guide.
+The Aspire AppHost and Dockerfiles are an initial development scaffold. Local development uses Aspire only; the legacy `docker-compose.local.yml` was removed. The scaffold is dev-only: the AppHost forces the API into the Development environment, where unauthenticated mutations are reachable until Auth-Gateway integration lands. Do not promote this configuration to HML/PRD. GitHub Actions run [#25](https://github.com/marcosbrandi/Rockpedia/actions/runs/47653062694) passed on exact commit `95914f5c2dd3e5388037103bad02433b587fb3d9`: API, Web and AppHost .NET builds and both API/Web Docker image builds succeeded. This is build-only evidence. Container startup, browser/API routing, PostgreSQL runtime readiness and persistence still require the final local validation described in the development guide.
 
 ## Domain decision authority
 

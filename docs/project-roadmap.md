@@ -466,4 +466,11 @@ PR #96 added PostgreSQL-backed coverage for Role/RoleAlias restoration conflicts
 - Post-merge master CI run [50939914198](https://github.com/marcosbrandi/Rockpedia/actions/runs/50939914198) passed.
 - Issue #80 is closed. No phase/global percentage recalibration is implied; browser/runtime validation remains pending.
 
-RP-001 remains open. The next audit items are #81 lifecycle/aliases, #82 tracklist performance (measurement first), and #83 Artist Type domain decision.
+RP-001 remains open. Issue #81 lifecycle/aliases is complete; #82 tracklist performance still requires a reproducible PostgreSQL-backed baseline before optimization; #83 Artist Type is resolved at the domain-decision level.
+
+
+### RP-001.10 — Issue #83: Artist Type decision (2026-12-22)
+
+The owner decided that each Artist has exactly one `Type`, represented by a code-defined enum rather than an administrable catalog. The initial values are `Band`, `SoloArtist` and `Project`. `Duo` and `Trio` are not separate values because member count is not an identity category; the generic `Group` value is omitted as redundant.
+
+The decision is documentation-only. It does not add a persisted property, EF Core mapping, database column, migration, API or UI. If/when implementation is authorized, existing Artist records require an explicitly reviewed backfill/default strategy; no values may be inferred silently. Issue #83 can be closed after this decision record is merged. RP-001 remains open. Issue #82 remains measurement-first; no optimization or runtime benchmark is claimed.

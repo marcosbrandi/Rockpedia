@@ -50,11 +50,37 @@ The accepted target is documented in [Target architecture](docs/architecture/tar
 - MudBlazor as the UI component standard.
 - An expandable, filterable statistics dashboard as the home page, with drill-down to catalog records.
 - Clean Architecture dependency boundaries and vertical slices.
-- Auth-Gateway as the external identity platform.
+- Auth-Gateway as the shared identity and authentication platform.
+- AI-Gateway as the shared AI capability service used by RockPedia-specific intelligent agents.
+- MusicHub as an independent music-provider discovery service, supplying provider availability and external links for catalog Songs.
+- Sentinel as a future monitoring/integration service for selected Title and Release data; not yet integrated.
 - No custom JavaScript by default.
 - Docker + .NET Aspire for all local development workloads.
 
 HML and PRD hosting, domains, reverse proxy, TLS, registry, CI/CD and deployment topology are intentionally deferred to the shared architecture across the related projects.
+
+## Project ecosystem and integrations
+
+RockPedia is an independent product within a broader ecosystem of cooperating services. Each repository has its own scope, roadmap and release authority. The relationships below describe intended responsibilities; they do not imply that every integration is already implemented or that one project governs another.
+
+| Project | Relationship to RockPedia | Responsibility and boundary | Status |
+|---|---|---|---|
+| [Auth-Gateway](https://github.com/marcosbrandi/Auth-Gateway) | Identity provider | Central authentication and identity platform. RockPedia will delegate authentication to Auth-Gateway and consume validated identity/role information; RockPedia remains responsible for its own application authorization and catalog rules. | Architecture and contract defined; runtime integration pending. |
+| [AI-Gateway](https://github.com/marcosbrandi/AI-Gateway) | AI infrastructure provider | Supplies AI capabilities to RockPedia's own intelligent catalog-ingestion agents. Agent criteria, catalog governance, research workflow and approval remain RockPedia responsibilities. AI-Gateway is not the owner of RockPedia's domain or catalog. | Integration and runtime orchestration pending. |
+| [MusicHub](https://github.com/marcosbrandi/MusicHub) | Music discovery/provider service | Deterministically discovers music providers and external destinations for Songs. RockPedia retains its canonical catalog and presents provider links; MusicHub does not own RockPedia records, user collections or playback. | Independent project; consumer contract, external ID mapping and RockPedia UI integration pending. |
+| [Sentinel](https://github.com/marcosbrandi/Sentinel) | Future monitoring integration | Intended to monitor selected Title and Release information and report relevant changes to RockPedia. | Future direction only; contract and integration not implemented. |
+| [RockCatalog](https://github.com/marcosbrandi/RockCatalog) | Reference project, not a runtime dependency | Provides workflow concepts and prior experience for criteria-driven research, orchestration, evidence, duplicate resolution and controlled catalog promotion. RockPedia adapts those concepts to its own domain and architecture. | Reference/design input; no runtime dependency. |
+
+### Shared ecosystem principles
+
+- These projects are independently scoped and maintained. A shared ecosystem does not make one repository the governance authority for another.
+- Integration contracts, versions, dependencies and operational decisions must be explicit and coordinated by the respective project owners.
+- RockPedia remains the system of record for its canonical rock catalog, catalog evidence, user collections, ratings and community interactions.
+- Authentication is delegated to Auth-Gateway; RockPedia still enforces its own Admin/User/Visitor permissions and resource ownership.
+- AI-Gateway provides AI infrastructure only. RockPedia owns agent criteria, prompts, research policy, proposal review and final approval.
+- MusicHub is a deterministic discovery integration, not an AI agent, streaming player, playlist manager or personal music library.
+- Sentinel is not a current dependency and must not be represented as an implemented integration.
+- Shared HML/PRD hosting, domains, TLS, reverse proxy, registry, CI/CD and observability are coordinated across the relevant projects; each project's functional scope and release decisions remain independent.
 
 ## Logo and brand assets
 

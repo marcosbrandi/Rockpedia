@@ -1,8 +1,12 @@
-# RockPedia — Roadmap Mestre
+# RockPedia — Master Roadmap
 
-# RockPedia — quadro mestre de fases, entregas, percentuais e fila
+# RockPedia — Master phase, delivery, progress and backlog overview
 
-> **Painel central do projeto.** Atualizado em 2026-12-20 a partir do estado do branch `master`, PRs merged, arquivos, migrations, endpoints, páginas e documentação do repositório. Percentuais são estimativas de conclusão de escopo funcional, não métricas automáticas de código. Itens em PR Draft não contam como entregues no master.
+> **Project control panel.** Updated on 2026-12-20 based on the `master` branch, merged PRs, files, migrations, endpoints, pages and repository documentation. Percentages estimate functional scope completion, not automated code metrics. Draft PRs do not count as delivered on master.
+
+## Repository language policy
+
+All repository artifacts must be written in English. Conversation language is independent of repository language. Preserve explicitly localized user-facing content and proper names. Historical records must be translated without losing decisions or evidence.
 
 ## Project autonomy and README synchronization
 
@@ -58,7 +62,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 
 Delivery is incorporated in master and post-merge master CI is green. Phase percentages remain unchanged.
 
-## 1. Resumo executivo
+## 1. Executive summary
 
 | Indicador | Estimativa | Leitura |
 |---|---:|---|
@@ -70,9 +74,9 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 
 **Como interpretar os números:** percentuais arredondados, estimados por entregáveis de cada fase. O percentual global usa pesos por importância/escopo das fases e não é a média simples dos percentuais. Será recalibrado quando cada fase tiver critérios de aceite e subtarefas verificáveis. Não representa “percentual de código escrito”.
 
-## 2. Fases do produto — progresso detalhado
+## 2. Product phases — detailed progress
 
-### Fase 0 — Fundação técnica e arquitetura
+### Phase 0 — Technical foundation and architecture
 <badge color="success">85% — majoritariamente implementada</badge>
 
 **Entregue no master**
@@ -93,7 +97,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 
 **Critério para 100%:** runtime local validado com evidência, persistência e fluxos principais testados; não basta CI compilar imagens.
 
-### Fase 1 — Catálogo principal e CRUD administrativo
+### Phase 1 — Main catalog and administrative CRUD
 <badge color="success">85% — núcleo amplo implementado; fechamento pendente</badge>
 
 **Entregue no master**
@@ -116,7 +120,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 
 **Critério para 100%:** checklist de entidades/relações/invariantes aprovado, CRUD administrativo completo e testes cobrindo as regras essenciais.
 
-### Fase 2 — Fontes, evidências e dados de referência
+### Phase 2 — Sources, evidence and reference data
 <badge color="success">80% — proveniência implementada; geografia pendente</badge>
 
 **Entregue no master**
@@ -133,7 +137,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 
 **Critério para 100%:** cobertura de proveniência validada e dados geográficos normalizados nas entidades aplicáveis.
 
-### Fase 3 — Imagens e mídia
+### Phase 3 — Images and media
 <badge color="success">90% — funcionalidade principal implementada</badge>
 
 **Entregue no master**
@@ -151,7 +155,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 
 **Critério para 100%:** upload, leitura, ordenação, substituição e persistência validados em runtime; política de operação documentada.
 
-### Fase 4 — Consulta, busca e navegação
+### Phase 4 — Query, search and navigation
 <badge color="success">90% — recursos centrais implementados</badge>
 
 **Entregue no master**
@@ -171,7 +175,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 
 **Critério para 100%:** fluxos de busca e navegação validados no browser, com critérios de aceite e regressões cobertas.
 
-### Fase 5 — Coleção, ratings e participação do usuário
+### Phase 5 — Collection, ratings and user participation
 <badge color="success">75% — ratings e coleção implementados; acesso real e comunidade ainda têm gates</badge>
 
 **Entregue no master**
@@ -190,7 +194,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 
 **Critério para 100%:** fluxos pessoais validados com identidade/roles reais, isolamento por usuário e regras de autorização testadas.
 
-### Fase 6 — Dashboard e estatísticas
+### Phase 6 — Dashboard and statistics
 <badge color="success">80% — dashboard funcional existente; redesign adiado</badge>
 
 **Entregue no master**
@@ -206,7 +210,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 
 **Importante:** não é correto dizer que o Dashboard ainda não existe. A base funcional está no master. O redesign da Issue #66 está adiado por decisão do responsável.
 
-### Fase 7 — Ingestão inteligente e agentes
+### Phase 7 — Intelligent ingestion and agents
 <badge color="warning">45% — fundação técnica existe; fluxo governado incompleto</badge>
 
 **Entregue no master**
@@ -226,7 +230,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 
 **Dependência:** a implementação avançada só deve avançar depois do fechamento do CRUD e domínio convencional, conforme decisão registrada. A existência da tela e do botão não significa que o workflow RockCatalog-inspired esteja completo.
 
-### Fase 8 — Integrações externas
+### Phase 8 — External integrations
 <badge color="warning">10% — definições e fronteiras documentadas; integração funcional pendente</badge>
 
 **Auth-Gateway**
@@ -247,7 +251,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 - Direção futura documentada: monitoramento de Title e Release.
 - Contrato, sincronização, webhooks, UI e integração ainda não implementados.
 
-### Fase 9 — Segurança, runtime e produção
+### Phase 9 — Security, runtime and production
 <badge color="danger">25% — principal gate de disponibilização</badge>
 
 **Entregue**
@@ -265,7 +269,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 - Testes E2E/browser e revisão de segurança operacional.
 - Nenhuma implantação de produção é presumida ou autorizada.
 
-## 3. Fila priorizada de atividades
+## 3. Prioritized activity backlog
 
 | Ordem | ID | Atividade | Fase | Status | Estimativa de esforço |
 |---:|---|---|---:|---|---|
@@ -284,7 +288,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 
 A ordem acima é a proposta atual. Você pode reordenar por ID, mover atividades para outra fase ou inserir novas entregas.
 
-## 4. Trabalho estacionado ou adiado — não contabilizar como fila ativa
+## 4. Parked or deferred work — excluded from the active backlog
 
 | Item | Estado | Observação |
 |---|---|---|
@@ -293,7 +297,7 @@ A ordem acima é a proposta atual. Você pode reordenar por ID, mover atividades
 | Issue #66 — redesign do Dashboard | **Adiada** | Dashboard funcional já existe; somente a evolução visual adicional está adiada. |
 | Codespaces runtime | **Adiado para validação pontual** | Configuração/documentação existe; não afirmar que ambiente foi executado com sucesso. |
 
-## 5. Entregas relevantes já incorporadas ao master
+## 5. Relevant deliveries already merged into master
 
 | PR | Entrega | Situação |
 |---:|---|---|
@@ -314,7 +318,7 @@ A ordem acima é a proposta atual. Você pode reordenar por ID, mover atividades
 
 PRs documentais não devem ser confundidas com novas features de produto. PR #65 permanece Draft e não está na tabela de entregas incorporadas.
 
-## 6. Regras de medição e governança
+## 6. Measurement and governance rules
 
 1. Percentual só aumenta quando um entregável verificável é concluído; documentação ou CI de build isoladamente não fecha funcionalidade.
 2. Funcionalidade em PR aberta/Draft não conta como concluída no master.
@@ -326,7 +330,7 @@ PRs documentais não devem ser confundidas com novas features de produto. PR #65
 8. Nenhum merge, deploy, migração de produção ou alteração em Auth-Gateway, AI-Gateway, MusicHub ou Sentinel é autorizado por este quadro.
 9. Ao concluir ou reordenar uma atividade, atualizar este Issue antes de iniciar a seguinte.
 
-## 7. Como alterar a fila
+## 7. How to change the backlog
 
 Basta orientar em linguagem natural:
 - “RP-007 passa para a primeira posição.”
@@ -337,7 +341,7 @@ Basta orientar em linguagem natural:
 
 O quadro será atualizado e passará a ser a referência para os próximos passos.
 
-## 8. Referências
+## 8. References
 
 - Repositório: https://github.com/marcosbrandi/RockPedia
 - Memória do projeto: `PROJECT_MEMORY.md`
@@ -353,7 +357,7 @@ O quadro será atualizado e passará a ser a referência para os próximos passo
 
 ---
 
-## Histórico de atualização
+## Update history
 
 - 2026-12-19: versão inicial consolidada a partir da Issue #72. Próxima atividade proposta: RP-001. Percentuais são estimativas iniciais e devem ser recalibrados com critérios de aceite e evidências.
 

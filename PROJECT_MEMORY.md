@@ -3660,3 +3660,29 @@ Preserved from draft PR #70 for historical traceability. The following statuses 
 - A dedicated branch `docs/project-memory-sync-2026-12-18` is used for this update. This is documentation-only; it does not rebase or rewrite PR #63 or PR #65, merge either PR, or modify `master`.
 - The GitHub connector available during this audit supports repository/file operations but did not expose a direct branch-rebase operation. Do not simulate a rebase by force-moving refs or manually recreating commit history. Reconcile branches through a normal Git rebase/merge workflow with full diff and exact-head validation.
 - No branches were deleted. No PR was merged. No changes were made to Auth-Gateway, AI-Gateway, Sentinel, or MusicHub.
+
+## Rockpedia ecosystem membership — owner-confirmed (2026-12-22)
+
+This repository is an active component of the **Rockpedia ecosystem**. The
+complete active component set is:
+
+- **Rockpedia** — central catalog/product.
+- **Auth-Gateway** — shared authentication component.
+- **MusicHub** — reusable music-provider integration and discovery component.
+- **AI-Gateway** — AI gateway component.
+- **Sentinel** — marketplace-monitoring component.
+
+This is an ecosystem-membership statement, not a claim that every component
+has a direct runtime dependency on every other component. Each repository
+retains its own product scope and authoritative project decisions; cross-repo
+dependencies and integration contracts must be explicit and verified.
+
+**Out of scope:** Forge is not part of the Rockpedia ecosystem or this
+ecosystem-governance scope. A possible future adaptation of Forge to shared
+practices would require a separate decision and does not make it a current
+member. Historical/reference repositories RockLibV2, RockLib-V1, RockLibNew
+and RockCatalog are not active ecosystem components.
+
+When consulting or updating cross-repository context, use this exact
+five-repository membership list. Do not infer membership from architectural
+similarity, shared tooling, or historical lineage.

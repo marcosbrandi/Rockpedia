@@ -181,12 +181,28 @@ public sealed class TitleSongStore(CatalogDbContext dbContext) : ITitleSongStore
 
     public void Add(TitleSong titleSong) => dbContext.TitleSongs.Add(titleSong);
 
-    public async Task<IReadOnlyList<TitleSong>> ListByTitleAsync(
-        Guid titleId, CancellationToken cancellationToken) =>
-        await dbContext.TitleSongs.AsNoTracking()
-            .Where(titleSong => titleSong.TitleId == titleId && !titleSong.IsDeleted)
-            .OrderBy(titleSong => titleSong.DefaultPosition)
-            .ThenBy(titleSong => titleSong.Id)
+    public async Task<IReadOnlyList<TitleSongResult>> ListByTitleAsync(
+        Guid titleId, bool includeUnpublishedSongs, CancellationToken cancellationToken) =>
+        await (
+            from titleSong in dbContext.TitleSongs.AsNoTracking()
+            join song in dbContext.Songs.AsNoTracking()
+                on titleSong.SongId equals song.Id into songGroup
+            from song in songGroup.DefaultIfEmpty()
+            join survivorCandidate in dbContext.Songs.AsNoTracking()
+                on song.MergedIntoId equals survivorCandidate.Id into survivorGroup
+            from survivor in survivorGroup.DefaultIfEmpty()
+            where titleSong.TitleId == titleId && !titleSong.IsDeleted
+            orderby titleSong.DefaultPosition, titleSong.Id
+            select new TitleSongResult(
+                titleSong.Id, titleSong.TitleId, titleSong.SongId,
+                titleSong.DefaultPosition, titleSong.IsDeleted,
+                titleSong.CreatedAt, titleSong.UpdatedAt,
+                song != null &&
+                ((!song.IsDeleted &&
+                  (includeUnpublishedSongs || song.Status == CatalogStatus.Published)) ||
+                 (song.MergedIntoId != null && survivor != null && !survivor.IsDeleted &&
+                  (includeUnpublishedSongs || survivor.Status == CatalogStatus.Published)))
+                    ? song.Name : null))
             .ToListAsync(cancellationToken);
 }
 

@@ -1115,3 +1115,18 @@ and administered catalog with `is_active`) — proposal accepted; (6)
 (step 3.2), with `other` ineligible; (7) the physical lifecycle-state column
 is named `status` everywhere. See `PROJECT_MEMORY.md`, "Slice-2 owner
 answers — 2026-12-12".
+
+
+## Artist Type owner decision — 2026-12-22
+
+The owner decided that an Artist has exactly one `Type`, represented by a code-defined enum rather than an administrable catalog entity.
+
+Initial enum values:
+
+- `Band` — a band or group identity, regardless of the number of members.
+- `SoloArtist` — an individual musical identity.
+- `Project` — a distinct musical project identity, including projects with variable or unconventional line-ups.
+
+`Duo` and `Trio` are not separate values because member count does not define a distinct Artist identity type. `Group` is also omitted as a redundant generic category. The initial list is intentionally limited to these three values and may be extended by a future owner decision.
+
+This decision settles the domain representation only. It does not add an `Artist.Type` property, EF Core mapping, database column, migration, API contract, endpoint or UI. When implementation is authorized, the field must be persisted as the enum and existing Artist rows must receive an explicitly reviewed backfill/default strategy; no classification should be inferred silently from Artist names or line-ups. No database migration is currently required because the property does not yet exist.

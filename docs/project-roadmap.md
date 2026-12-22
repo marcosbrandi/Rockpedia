@@ -64,393 +64,389 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 
 ## 1. Executive summary
 
-| Indicador | Estimativa | Leitura |
+| Indicator | Estimate | Interpretation |
 |---|---:|---|
-| Escopo funcional do produto implementado no master | **~68%** | A maior parte do catálogo, consultas, UI administrativa, proveniência, imagens, ratings, coleção e dashboard base já existe. Faltam refinamentos do catálogo, integrações e fluxos operacionais. |
-| Catálogo central (domínio + CRUD + consultas) | **~85%** | Núcleo amplo implementado; ainda é necessário auditar lacunas reais, especialmente localização geográfica e consistência final. |
-| Preparação para execução local real | **~55%** | AppHost, Dockerfiles, PostgreSQL, health checks e CI existem; primeiro ciclo completo Aspire/browser/API/DB ainda não está comprovado. |
-| Prontidão para produção | **~25%** | Auth-Gateway/roles reais, configuração operacional, topologia HML/PRD, segredos, key management e validação runtime ainda são gates. |
-| Próxima atividade recomendada | **RP-001 — auditoria objetiva de fechamento do catálogo** | Não iniciar correções antes de identificar gaps concretos e evitar reimplementar o que já foi entregue. |
+| Product functional scope implemented on master | **~68%** | Most of the catalog, queries, administrative UI, provenance, images, ratings, collection and base dashboard already exist. Catalog refinements, integrations and operational workflows remain. |
+| Core catalog (domain + CRUD + queries) | **~85%** | A broad core is implemented; actual gaps still need to be audited, especially geographic location and final consistency. |
+| Readiness for actual local execution | **~55%** | AppHost, Dockerfiles, PostgreSQL, health checks and CI exist; the first complete Aspire/browser/API/database cycle has not yet been demonstrated. |
+| Production readiness | **~25%** | Auth-Gateway/real roles, operational configuration, HML/PRD topology, secrets, key management and runtime validation remain release gates. |
+| Next recommended activity | **RP-001 — objective catalog-closure audit** | Do not start fixes before identifying concrete gaps and avoid reimplementing what has already been delivered. |
 
-**Como interpretar os números:** percentuais arredondados, estimados por entregáveis de cada fase. O percentual global usa pesos por importância/escopo das fases e não é a média simples dos percentuais. Será recalibrado quando cada fase tiver critérios de aceite e subtarefas verificáveis. Não representa “percentual de código escrito”.
+**How to interpret the numbers:** percentages are rounded estimates based on each phase's deliverables. The overall percentage uses weights based on phase importance/scope and is not a simple average of phase percentages. It will be recalibrated when each phase has verifiable acceptance criteria and subtasks. It does not represent a “percentage of code written.”
 
 ## 2. Product phases — detailed progress
 
 ### Phase 0 — Technical foundation and architecture
-<badge color="success">85% — majoritariamente implementada</badge>
+<badge color="success">85% — largely implemented</badge>
 
-**Entregue no master**
-- .NET 11 / C# 15, Clean Architecture e Vertical Slices.
-- Solução modular com Domain, Application, Infrastructure, API, Contracts/UI e AppHost.
-- PostgreSQL + EF Core e migrations.
+**Delivered on master**
+- .NET 11 / C# 15, Clean Architecture and Vertical Slices.
+- Modular solution with Domain, Application, Infrastructure, API, Contracts/UI and AppHost.
+- PostgreSQL + EF Core and migrations.
 - Blazor WebAssembly + MudBlazor.
-- Dockerfiles para API e Web; AppHost Aspire para orquestração de desenvolvimento.
-- GitHub Actions com build, testes e Docker build.
-- Padrão de auditoria de alterações e concorrência otimista em operações relevantes.
-- Padrões de UI e referências visuais documentados (PRs #67–#69).
-- Configuração Codespaces aprovada/merged como opção de workspace, sem alegar runtime validado.
+- Dockerfiles for API and Web; Aspire AppHost for development orchestration.
+- GitHub Actions for build, tests and Docker build.
+- Change-audit and optimistic-concurrency patterns in relevant operations.
+- UI standards and visual references documented (PRs #67–#69).
+- Codespaces configuration approved/merged as a workspace option, without claiming that runtime has been validated.
 
-**Pendente**
-- Executar e registrar o primeiro ciclo completo Aspire: PostgreSQL saudável, API, Web, proxy same-origin, browser e persistência após restart.
-- Confirmar a composição definitiva do PostgreSQL e usuários isolados conforme arquitetura compartilhada.
-- Resolver os pontos de integração operacional com os serviços externos na fase de segurança/operação.
+**Pending**
+- Execute and record the first complete Aspire cycle: healthy PostgreSQL, API, Web, same-origin proxy, browser and persistence after restart.
+- Confirm the final PostgreSQL composition and isolated users in accordance with the shared architecture.
+- Resolve operational integration points with external services in the security/operations phase.
 
-**Critério para 100%:** runtime local validado com evidência, persistência e fluxos principais testados; não basta CI compilar imagens.
+**100% criterion:** local runtime validated with evidence, persistence and main workflows tested; CI successfully building images is not sufficient.
 
 ### Phase 1 — Main catalog and administrative CRUD
-<badge color="success">85% — núcleo amplo implementado; fechamento pendente</badge>
+<badge color="success">85% — broad core implemented; closure pending</badge>
 
-**Entregue no master**
-- Entidades e persistência para Artist, Person, Title, Song, TitleSong, TitleType, Release, ReleaseFormat/Medium, Recording/RecordingVersion e estruturas de créditos/membership/Line-up.
-- CRUD administrativo e páginas/editoras MudBlazor para Artist, Person, Title, Song, Release, Recording, Title Types, Release Formats e Sources.
-- Estados de publicação e leitura administrativa de registros Draft/Archived.
-- Créditos de Person em Title e Song, com papéis explícitos.
-- Artist membership e Line-ups, com datas e papéis.
-- Associação explícita opcional de Title a um único Line-up, com validação de Artist compatível.
-- Merge de registros com prévia/redirect e preservação de referências.
-- Regras de domínio, auditoria e testes de integração em slices relevantes.
-- Histórico de implementação inclui PRs #10–#18, #20–#21, #25, #45 e #48.
+**Delivered on master**
+- Entities and persistence for Artist, Person, Title, Song, TitleSong, TitleType, Release, ReleaseFormat/Medium, Recording/RecordingVersion and credit/membership/Line-up structures.
+- Administrative CRUD and MudBlazor pages/editors for Artist, Person, Title, Song, Release, Recording, Title Types, Release Formats and Sources.
+- Publication states and administrative access to Draft/Archived records.
+- Person credits on Title and Song, with explicit roles.
+- Artist membership and Line-ups, with dates and roles.
+- Optional explicit association of a Title with a single Line-up, with compatible-Artist validation.
+- Record merging with preview/redirect and reference preservation.
+- Domain rules, auditing and integration tests in relevant slices.
+- Implementation history includes PRs #10–#18, #20–#21, #25, #45 and #48.
 
-**Pendente / precisa auditoria**
-- Verificar lacunas entre decisões finais do Documento da Verdade e implementação efetiva.
-- Rever consistência de relações e regras de publicação/arquivamento, incluindo casos de borda.
-- Confirmar se todos os campos e relações definidos para o domínio estão expostos nas telas administrativas.
-- Localização de Artist/Person por país/região/cidade não aparece como catálogo geográfico implementado no master; precisa de definição e implementação própria.
-- Não presumir que a auditoria significa reconstruir CRUDs já existentes.
+**Pending / requires audit**
+- Check for gaps between the final Truth Document decisions and the actual implementation.
+- Review relationship consistency and publication/archive rules, including edge cases.
+- Confirm that all domain-defined fields and relationships are exposed in administrative screens.
+- Artist/Person location by country/region/city does not appear to exist as an implemented geographic catalog on master; it requires its own definition and implementation.
+- Do not assume that the audit means rebuilding existing CRUD functionality.
 
-**Critério para 100%:** checklist de entidades/relações/invariantes aprovado, CRUD administrativo completo e testes cobrindo as regras essenciais.
+**100% criterion:** approved entity/relationship/invariant checklist, complete administrative CRUD and tests covering essential rules.
 
 ### Phase 2 — Sources, evidence and reference data
-<badge color="success">80% — proveniência implementada; geografia pendente</badge>
+<badge color="success">80% — provenance implemented; geography pending</badge>
 
-**Entregue no master**
-- Entidades Source e Evidence, persistência, migration, endpoints e telas administrativas.
-- Referências e evidências opcionais associadas a fatos catalográficos, com áreas de referências/evidências nas telas.
-- Modelo de proveniência e critérios documentados; manutenção manual não é bloqueada pela ausência de evidência.
-- PR #22 implementou Sources/Evidence.
+**Delivered on master**
+- Source and Evidence entities, persistence, migration, endpoints and administrative screens.
+- Optional references and evidence associated with catalog facts, with reference/evidence sections in the UI.
+- Provenance model and criteria documented; manual maintenance is not blocked by missing evidence.
+- PR #22 implemented Sources/Evidence.
 
-**Pendente**
-- Revisar se os vínculos de evidência cobrem todos os fatos/relacionamentos que exigem rastreabilidade.
-- Melhorar/confirmar experiência de consulta e edição de evidências nos casos de créditos, membership e datas.
-- Criar/normalizar Country, Region e City conforme decisão de domínio, especialmente nascimento/falecimento e origem, com migração, API, UI e dados de referência.
-- Definir importação/manutenção do catálogo geográfico e política de aliases/nomes históricos.
+**Pending**
+- Review whether evidence links cover all facts/relationships that require traceability.
+- Improve/confirm the evidence browsing and editing experience for credits, membership and dates.
+- Create/normalize Country, Region and City according to the domain decision, especially for birth/death and origin, including migration, API, UI and reference data.
+- Define geographic-catalog import/maintenance and the policy for aliases/historical names.
 
-**Critério para 100%:** cobertura de proveniência validada e dados geográficos normalizados nas entidades aplicáveis.
+**100% criterion:** validated provenance coverage and normalized geographic data in applicable entities.
 
 ### Phase 3 — Images and media
-<badge color="success">90% — funcionalidade principal implementada</badge>
+<badge color="success">90% — main functionality implemented</badge>
 
-**Entregue no master**
-- Entidade CatalogImage, armazenamento em disco local por identidade da entidade, metadados e endpoints.
-- Imagem principal para Artist, Person e Title.
-- Galeria com múltiplas imagens, ordenação e legendas.
-- Componentes de exibição e edição MudBlazor.
-- Validações e testes de storage/handlers.
-- PRs #24 e #30.
+**Delivered on master**
+- CatalogImage entity, local disk storage keyed by entity identity, metadata and endpoints.
+- Primary image for Artist, Person and Title.
+- Multi-image gallery, ordering and captions.
+- MudBlazor display and editing components.
+- Storage/handler validations and tests.
+- PRs #24 and #30.
 
-**Pendente**
-- Validar runtime real de upload/download e persistência no ambiente Aspire.
-- Confirmar política de backup, retenção e operação para armazenamento em HML/PRD.
-- Confirmar o fluxo final de imagens sugeridas por ingestão/agent e aprovação administrativa, sem confundir isso com o CRUD manual já entregue.
+**Pending**
+- Validate actual upload/download runtime and persistence in the Aspire environment.
+- Confirm backup, retention and operational policy for storage in HML/PRD.
+- Confirm the final workflow for images suggested by ingestion/agents and administrative approval, without confusing it with the manual CRUD already delivered.
 
-**Critério para 100%:** upload, leitura, ordenação, substituição e persistência validados em runtime; política de operação documentada.
+**100% criterion:** upload, read, ordering, replacement and persistence validated at runtime; operational policy documented.
 
 ### Phase 4 — Query, search and navigation
-<badge color="success">90% — recursos centrais implementados</badge>
+<badge color="success">90% — core capabilities implemented</badge>
 
-**Entregue no master**
-- Listas e detalhes para entidades centrais, com filtros e paginação conforme cada slice.
-- Busca global server-side de Artist, Person, Title e Song, incluindo aliases e regras de visibilidade — PR #53.
-- Artist Discography e Songbook — PR #39.
-- Person Discography e Songbook — PR #45.
-- Line-up Discography e Songbook — PR #48.
-- Paginação independente e server-side para as consultas acima.
-- Filtros multi-genre no Dashboard e rankings — PR #56.
-- Regras para canonical Song, deduplicação, créditos explícitos e contexto de aparições em Titles.
+**Delivered on master**
+- Lists and details for core entities, with filters and pagination according to each slice.
+- Server-side global search for Artist, Person, Title and Song, including aliases and visibility rules — PR #53.
+- Artist Discography and Songbook — PR #39.
+- Person Discography and Songbook — PR #45.
+- Line-up Discography and Songbook — PR #48.
+- Independent server-side pagination for the queries above.
+- Multi-genre filters on Dashboard and rankings — PR #56.
+- Rules for canonical Song, deduplication, explicit credits and context of appearances in Titles.
 
-**Pendente**
-- Auditoria de consistência entre filtros, paginação, ordenação e links de navegação em todas as telas.
-- Revisão de UX e validação visual/runtime; CI não substitui teste no browser.
-- Corrigir apenas gaps comprovados pela auditoria.
+**Pending**
+- Audit consistency among filters, pagination, sorting and navigation links across all screens.
+- UX review and visual/runtime validation; CI does not replace browser testing.
+- Fix only gaps confirmed by the audit.
 
-**Critério para 100%:** fluxos de busca e navegação validados no browser, com critérios de aceite e regressões cobertas.
+**100% criterion:** search and navigation workflows validated in the browser, with acceptance criteria and regression coverage.
 
 ### Phase 5 — Collection, ratings and user participation
-<badge color="success">75% — ratings e coleção implementados; acesso real e comunidade ainda têm gates</badge>
+<badge color="success">75% — ratings and collection implemented; real access and community still have gates</badge>
 
-**Entregue no master**
-- Rating de Title e Song como identidades independentes, nota inteira 1–5.
-- Coleção pessoal de Titles, com página de consulta/manutenção.
-- Comentários comunitários e componentes de interação na base do produto.
-- Top 10 de Artist/Title/Song, médias e contagem de votos.
-- Configuração administrativa de limites de votação e preview de rankings.
-- PRs #19 e #62; funcionalidades de ranking e filtros complementadas por #56.
+**Delivered on master**
+- Title and Song ratings as independent identities, integer score 1–5.
+- Personal Title collection, with a browsing/maintenance page.
+- Community comments and interaction components in the product foundation.
+- Top 10 for Artist/Title/Song, averages and vote counts.
+- Administrative configuration of voting thresholds and ranking preview.
+- PRs #19 and #62; ranking and filter capabilities complemented by #56.
 
-**Pendente**
-- Validar experiência completa com identidade real, porque Auth-Gateway e autorização por usuário ainda não estão integrados.
-- Auditar observações privadas da coleção e regras de propriedade do usuário.
-- Validar que User só altera seus dados pessoais e nunca o catálogo compartilhado.
-- Comentários/denúncias e moderação têm trabalho adicional na PR #65, mas essa PR está estacionada e não integra o master.
+**Pending**
+- Validate the complete experience with real identity, because Auth-Gateway and per-user authorization are not yet integrated.
+- Audit private collection notes and user-ownership rules.
+- Validate that User can only modify their own data and never the shared catalog.
+- Comments/reports and moderation have additional work in PR #65, but that PR is parked and is not part of master.
 
-**Critério para 100%:** fluxos pessoais validados com identidade/roles reais, isolamento por usuário e regras de autorização testadas.
+**100% criterion:** personal workflows validated with real identity/roles, per-user isolation and tested authorization rules.
 
 ### Phase 6 — Dashboard and statistics
-<badge color="success">80% — dashboard funcional existente; redesign adiado</badge>
+<badge color="success">80% — functional dashboard exists; redesign deferred</badge>
 
-**Entregue no master**
-- Dashboard com agregações server-side e rankings — PR #23.
-- Atualização em tempo real via SignalR — PR #29.
-- Filtros multi-genre e opções OR/AND/incluir subgêneros — PR #56.
-- Rankings de Artist, Title e Song e configuração de thresholds — PR #62.
+**Delivered on master**
+- Dashboard with server-side aggregations and rankings — PR #23.
+- Real-time updates through SignalR — PR #29.
+- Multi-genre filters and OR/AND/include-subgenres options — PR #56.
+- Artist, Title and Song rankings and threshold configuration — PR #62.
 
-**Pendente / decisão de prioridade**
-- Redesign visual adicional, componente de dashboard e perfil conforme Issue #66.
-- Validação visual/runtime com dados reais.
-- Ajustes de indicadores e drill-down conforme evolução do catálogo.
+**Pending / prioritization decision**
+- Additional visual redesign, dashboard component and profile according to Issue #66.
+- Visual/runtime validation with real data.
+- Indicator and drill-down adjustments as the catalog evolves.
 
-**Importante:** não é correto dizer que o Dashboard ainda não existe. A base funcional está no master. O redesign da Issue #66 está adiado por decisão do responsável.
+**Important:** it is incorrect to say that the Dashboard does not yet exist. Its functional foundation is on master. The redesign in Issue #66 is deferred by the project owner's decision.
 
 ### Phase 7 — Intelligent ingestion and agents
-<badge color="warning">45% — fundação técnica existe; fluxo governado incompleto</badge>
+<badge color="warning">45% — technical foundation exists; governed workflow incomplete</badge>
 
-**Entregue no master**
-- Definições de agentes em Markdown versionadas no repositório.
-- Tela administrativa de Agents.
-- Arquivos de pesquisa de Artist, Person, Song e Title.
-- Botão/fluxo inicial de ingestão com retorno para revisão.
-- Estrutura de Source/Evidence que pode sustentar a proveniência das propostas.
-- PRs #27 e #28.
+**Delivered on master**
+- Agent definitions versioned in Markdown in the repository.
+- Administrative Agents screen.
+- Research files for Artist, Person, Song and Title.
+- Initial ingestion button/workflow with return for review.
+- Source/Evidence structure that can support proposal provenance.
+- PRs #27 and #28.
 
-**Pendente**
-- Fechar workflow completo e auditável de critérios → pesquisa → resolução de identidade/duplicidade → validação → proposta → aprovação → promoção transacional.
-- Garantir evidência por afirmação, conflitos explícitos, idempotência e concorrência.
-- Integrar e validar a execução real via AI-Gateway.
-- Ampliar ingestão de Artist/Person e, depois, Titles/Songs/créditos conforme critérios específicos.
-- Garantir que agentes nunca gravem diretamente no catálogo sem aprovação administrativa.
+**Pending**
+- Complete the auditable workflow: criteria → research → identity/duplicate resolution → validation → proposal → approval → transactional promotion.
+- Ensure evidence per assertion, explicit conflicts, idempotency and concurrency handling.
+- Integrate and validate actual execution through AI-Gateway.
+- Expand Artist/Person ingestion and then Titles/Songs/credits according to specific criteria.
+- Ensure agents never write directly to the catalog without administrative approval.
 
-**Dependência:** a implementação avançada só deve avançar depois do fechamento do CRUD e domínio convencional, conforme decisão registrada. A existência da tela e do botão não significa que o workflow RockCatalog-inspired esteja completo.
+**Dependency:** advanced implementation should only proceed after conventional CRUD and domain closure, as recorded in the decision. The existence of the screen and button does not mean the RockCatalog-inspired workflow is complete.
 
 ### Phase 8 — External integrations
-<badge color="warning">10% — definições e fronteiras documentadas; integração funcional pendente</badge>
+<badge color="warning">10% — definitions and boundaries documented; functional integration pending</badge>
 
 **Auth-Gateway**
-- Decisão arquitetural e contrato de integração documentados.
-- Ainda falta integração runtime, validação de tokens/issuer/subject, mapeamento local e roles Admin/User/Visitor.
+- Architectural decision and integration contract documented.
+- Runtime integration, token/issuer/subject validation, local mapping and Admin/User/Visitor roles are still pending.
 
 **MusicHub**
-- Projeto independente e escopo aprovados: descoberta determinística de provedores e links externos por Song.
-- Rockpedia mantém o catálogo canônico e apresenta ícones/links dos provedores.
-- Ainda falta contrato consumidor, associação de IDs externos e UI no Rockpedia.
-- Não incluir playlists, OAuth de usuário, bibliotecas pessoais ou playback no escopo do MusicHub.
+- Independent project and approved scope: deterministic provider discovery and external links per Song.
+- Rockpedia retains the canonical catalog and displays provider icons/links.
+- Consumer contract, external ID association and UI in Rockpedia are still pending.
+- Do not include playlists, user OAuth, personal libraries or playback in MusicHub scope.
 
 **AI-Gateway**
-- Serviço independente que fornece capacidades de IA aos agentes específicos do Rockpedia.
-- A integração runtime e orquestração ainda precisam ser concluídas.
+- Independent service providing AI capabilities to Rockpedia-specific agents.
+- Runtime integration and orchestration still need to be completed.
 
 **Sentinel**
-- Direção futura documentada: monitoramento de Title e Release.
-- Contrato, sincronização, webhooks, UI e integração ainda não implementados.
+- Future direction documented: monitoring of Title and Release.
+- Contract, synchronization, webhooks, UI and integration have not yet been implemented.
 
 ### Phase 9 — Security, runtime and production
-<badge color="danger">25% — principal gate de disponibilização</badge>
+<badge color="danger">25% — main release gate</badge>
 
-**Entregue**
-- CI de build, testes e construção das imagens Docker.
-- Health endpoints e scaffold Docker/Aspire.
-- Auditoria de alterações e logs de acesso/telas administrativas.
-- Política documentada de não usar o scaffold Development como configuração de produção.
+**Delivered**
+- CI for build, tests and Docker image construction.
+- Health endpoints and Docker/Aspire scaffold.
+- Change auditing and access logs/administrative screens.
+- Documented policy not to use the Development scaffold as production configuration.
 
-**Pendente**
-- Integração Auth-Gateway e autorização real por roles/ownership.
-- Runtime completo validado em ambiente local.
-- Gestão de secrets, Data Protection/key ring durável e compartilhado quando aplicável.
-- Definição conjunta de HML/PRD, domínio, TLS, proxy, registry, CI/CD e observabilidade.
-- Estratégia de backups, migrations controladas e recuperação.
-- Testes E2E/browser e revisão de segurança operacional.
-- Nenhuma implantação de produção é presumida ou autorizada.
+**Pending**
+- Auth-Gateway integration and real authorization by roles/ownership.
+- Complete runtime validated in a local environment.
+- Secrets management, durable/shared Data Protection key ring where applicable.
+- Joint definition of HML/PRD, domain, TLS, proxy, registry, CI/CD and observability.
+- Backup strategy, controlled migrations and recovery.
+- E2E/browser tests and operational security review.
+- No production deployment is assumed or authorized.
 
 ## 3. Prioritized activity backlog
 
-| Ordem | ID | Atividade | Fase | Status | Estimativa de esforço |
+| Order | ID | Activity | Phase | Status | Effort estimate |
 |---:|---|---|---:|---|---|
-| 1 | RP-001 | Auditoria de fechamento do domínio/CRUD: matriz entidade × campos × relações × regras × API × UI × testes | 1 | Em andamento | Média |
-| 2 | RP-002 | Normalização geográfica Country/Region/City para Artist/Person e dados biográficos | 2 | Pendente | Média |
-| 3 | RP-003 | Fechar gaps de Sources/Evidence e vínculos a fatos/relacionamentos | 2 | Parcial | Média |
-| 4 | RP-004 | Validação runtime de imagens/galeria e política de armazenamento | 3 | Parcial | Pequena/média |
-| 5 | RP-005 | Auditoria browser de busca, filtros, detalhes, Discography e Songbook | 4 | Parcial | Média |
-| 6 | RP-006 | Auditoria da Collection e isolamento de dados pessoais | 5 | Parcial | Média |
-| 7 | RP-007 | Contrato Rockpedia–MusicHub: IDs externos, consulta e links dos provedores | 8 | Na fila | Média |
-| 8 | RP-008 | Fechamento do workflow de ingestão e integração AI-Gateway | 7 | Parcial / condicionado | Grande |
-| 9 | RP-009 | Integração Auth-Gateway e autorização real | 9 | Pendente | Grande |
-| 10 | RP-010 | Runtime integrado e preparação HML/PRD com arquitetura compartilhada | 9 | Pendente | Grande |
-| 11 | RP-011 | Integração futura com Sentinel para Title/Release | 8 | Planejamento | Grande |
-| 12 | RP-012 | Redesign visual do Dashboard — Issue #66 | 6 | Adiado | Média |
+| 1 | RP-001 | Domain/CRUD closure audit: entity × fields × relationships × rules × API × UI × tests matrix | 1 | In progress | Medium |
+| 2 | RP-002 | Country/Region/City geographic normalization for Artist/Person and biographical data | 2 | Pending | Medium |
+| 3 | RP-003 | Close Sources/Evidence gaps and links to facts/relationships | 2 | Partial | Medium |
+| 4 | RP-004 | Runtime validation of images/gallery and storage policy | 3 | Partial | Small/medium |
+| 5 | RP-005 | Browser audit of search, filters, details, Discography and Songbook | 4 | Partial | Medium |
+| 6 | RP-006 | Collection audit and personal-data isolation | 5 | Partial | Medium |
+| 7 | RP-007 | Rockpedia–MusicHub contract: external IDs, lookup and provider links | 8 | Queued | Medium |
+| 8 | RP-008 | Complete ingestion workflow and AI-Gateway integration | 7 | Partial / conditional | Large |
+| 9 | RP-009 | Auth-Gateway integration and real authorization | 9 | Pending | Large |
+| 10 | RP-010 | Integrated runtime and HML/PRD preparation with shared architecture | 9 | Pending | Large |
+| 11 | RP-011 | Future Sentinel integration for Title/Release | 8 | Planned | Large |
+| 12 | RP-012 | Dashboard visual redesign — Issue #66 | 6 | Deferred | Medium |
 
-A ordem acima é a proposta atual. Você pode reordenar por ID, mover atividades para outra fase ou inserir novas entregas.
+The order above is the current proposal. You may reorder by ID, move activities to another phase or add new deliverables.
 
 ## 4. Parked or deferred work — excluded from the active backlog
 
-| Item | Estado | Observação |
+| Item | Status | Notes |
 |---|---|---|
-| PR #65 — comentários e denúncias | **Estacionada / Draft / não merged** | Implementação e CI existem na branch da PR, mas não contam como entregues no master. Não retomar sem nova prioridade explícita. |
-| Issue #71 — conclusão de moderação | **Backlog / sem execução ativa** | Relacionada à PR #65. Preservar pendências, não puxar para a fila principal. |
-| Issue #66 — redesign do Dashboard | **Adiada** | Dashboard funcional já existe; somente a evolução visual adicional está adiada. |
-| Codespaces runtime | **Adiado para validação pontual** | Configuração/documentação existe; não afirmar que ambiente foi executado com sucesso. |
+| PR #65 — comments and reports | **Parked / Draft / not merged** | Implementation and CI exist on the PR branch, but they do not count as delivered on master. Do not resume without explicit reprioritization. |
+| Issue #71 — moderation completion | **Backlog / no active work** | Related to PR #65. Preserve the pending work; do not move it into the main queue. |
+| Issue #66 — Dashboard redesign | **Deferred** | The functional Dashboard already exists; only the additional visual evolution is deferred. |
+| Codespaces runtime | **Deferred for targeted validation** | Configuration/documentation exists; do not claim that the environment was successfully executed. |
 
 ## 5. Relevant deliveries already merged into master
 
-| PR | Entrega | Situação |
+| PR | Delivery | Status |
 |---:|---|---|
-| #10–#14 | Domínio, persistência, use cases e API inicial do catálogo | Merged |
-| #15–#18 | Person/credits, genres, releases/recordings e UI CRUD | Merged |
-| #19 | Ratings, coleção pessoal e comentários — base inicial | Merged |
-| #20–#22 | Leituras administrativas, campos descritivos e Sources/Evidence | Merged |
-| #23 | Dashboard com agregações server-side | Merged |
-| #24–#26 | Imagens, merge de registros, auditoria e logs de acesso | Merged |
-| #27–#28 | Definições de agentes e ingestão inicial com revisão | Merged |
-| #29–#30 | Dashboard ao vivo e galeria de imagens | Merged |
-| #39, #45, #48 | Discography/Songbook de Artist, Person e Line-up | Merged |
-| #53 | Busca global de catálogo | Merged |
-| #56 | Filtros multi-genre no Dashboard | Merged |
-| #62 | Song ratings e configurações de ranking | Merged |
-| #64 | Configuração Codespaces | Merged |
-| #67–#69 | Padrão e referências de UI MudBlazor | Merged |
+| #10–#14 | Domain, persistence, use cases and initial catalog API | Merged |
+| #15–#18 | Person/credits, genres, releases/recordings and CRUD UI | Merged |
+| #19 | Ratings, personal collection and comments — initial foundation | Merged |
+| #20–#22 | Administrative reads, descriptive fields and Sources/Evidence | Merged |
+| #23 | Dashboard with server-side aggregations | Merged |
+| #24–#26 | Images, record merging, auditing and access logs | Merged |
+| #27–#28 | Agent definitions and initial ingestion with review | Merged |
+| #29–#30 | Live Dashboard and image gallery | Merged |
+| #39, #45, #48 | Artist, Person and Line-up Discography/Songbook | Merged |
+| #53 | Global catalog search | Merged |
+| #56 | Dashboard multi-genre filters | Merged |
+| #62 | Song ratings and ranking settings | Merged |
+| #64 | Codespaces configuration | Merged |
+| #67–#69 | MudBlazor UI standards and references | Merged |
 
-PRs documentais não devem ser confundidas com novas features de produto. PR #65 permanece Draft e não está na tabela de entregas incorporadas.
+Documentation PRs must not be confused with new product features. PR #65 remains Draft and is not included in the merged-deliveries table.
 
 ## 6. Measurement and governance rules
 
-1. Percentual só aumenta quando um entregável verificável é concluído; documentação ou CI de build isoladamente não fecha funcionalidade.
-2. Funcionalidade em PR aberta/Draft não conta como concluída no master.
-3. Cada atividade deve ter critérios de aceite e evidência: merge, testes, CI no SHA exato e, quando aplicável, runtime/browser.
-4. **Build verde não significa runtime validado.** Runtime local não significa prontidão de produção.
-5. Uma atividade principal por vez; não abrir frentes paralelas sem necessidade.
-6. Não retomar PR #65 nem Issue #71 sem nova priorização explícita.
-7. Não executar redesign do Dashboard (#66) enquanto estiver adiado.
-8. Nenhum merge, deploy, migração de produção ou alteração em Auth-Gateway, AI-Gateway, MusicHub ou Sentinel é autorizado por este quadro.
-9. Ao concluir ou reordenar uma atividade, atualizar este Issue antes de iniciar a seguinte.
+1. A percentage only increases when a verifiable deliverable is completed; documentation or build CI alone does not close functionality.
+2. Functionality in an open/Draft PR does not count as completed on master.
+3. Each activity must have acceptance criteria and evidence: merge, tests, CI on the exact SHA and, where applicable, runtime/browser validation.
+4. **A green build does not mean runtime has been validated.** Local runtime does not mean production readiness.
+5. One main activity at a time; do not open parallel workstreams without need.
+6. Do not resume PR #65 or Issue #71 without explicit reprioritization.
+7. Do not execute the Dashboard redesign (#66) while it remains deferred.
+8. This roadmap does not authorize any merge, deployment, production migration or change in Auth-Gateway, AI-Gateway, MusicHub or Sentinel.
+9. When an activity is completed or reordered, update this Issue before starting the next one.
 
 ## 7. How to change the backlog
 
-Basta orientar em linguagem natural:
-- “RP-007 passa para a primeira posição.”
-- “Quero concluir a geografia antes de fechar o catálogo.”
-- “Adie a integração Sentinel.”
-- “Aumente a prioridade da ingestão inteligente.”
-- “Divida RP-001 em etapas menores.”
+Give instructions in natural language:
+- “Move RP-007 to the first position.”
+- “I want to complete geography before closing the catalog.”
+- “Defer the Sentinel integration.”
+- “Increase the priority of intelligent ingestion.”
+- “Split RP-001 into smaller steps.”
 
-O quadro será atualizado e passará a ser a referência para os próximos passos.
+The board will be updated and will become the reference for the next steps.
 
 ## 8. References
 
-- Repositório: https://github.com/marcosbrandi/Rockpedia
-- Memória do projeto: `PROJECT_MEMORY.md`
-- Documento da Verdade: `docs/architecture/domain-closure-proposal.md`
-- Arquitetura: `docs/architecture/target-architecture.md`
-- Ingestão: `docs/architecture/intelligent-catalog-ingestion.md`
-- Fontes e evidências: `docs/architecture/source-evidence-model.md`
-- Desenvolvimento local: `docs/development/docker-aspire.md`
+- Repository: https://github.com/marcosbrandi/Rockpedia
+- Project memory: `PROJECT_MEMORY.md`
+- Truth Document: `docs/architecture/domain-closure-proposal.md`
+- Architecture: `docs/architecture/target-architecture.md`
+- Ingestion: `docs/architecture/intelligent-catalog-ingestion.md`
+- Sources and evidence: `docs/architecture/source-evidence-model.md`
+- Local development: `docs/development/docker-aspire.md`
 - PR #65: https://github.com/marcosbrandi/Rockpedia/pull/65
 - Issue #66: https://github.com/marcosbrandi/Rockpedia/issues/66
 - Issue #71: https://github.com/marcosbrandi/Rockpedia/issues/71
-
 
 ---
 
 ## Update history
 
-- 2026-12-19: versão inicial consolidada a partir da Issue #72. Próxima atividade proposta: RP-001. Percentuais são estimativas iniciais e devem ser recalibrados com critérios de aceite e evidências.
+- 2026-12-19: Initial version consolidated from Issue #72. Proposed next activity: RP-001. Percentages are initial estimates and should be recalibrated using acceptance criteria and evidence.
+- 2026-12-20: RP-001 started; preliminary matrix in [catalog-closure-audit.md](architecture/catalog-closure-audit.md). Partial static audit, with no runtime validation; remaining checks pending.
+- 2026-12-20: RP-001, additional static pass: a gap was identified in the atomic creation flow for a solo Artist + Person; Artist pagination and the absence of an Artist type were under review. Recording invariants were partially verified in code. Audit remains in progress; no percentage changes.
 
-- 2026-12-20: RP-001 iniciada; matriz preliminar em [catalog-closure-audit.md](architecture/catalog-closure-audit.md). Auditoria estática parcial, sem validação runtime; demais verificações pendentes.
+### RP-001 — relationship audit update
 
-- 2026-12-20: RP-001, passagem estática adicional: identificado gap no fluxo de criação atômica de solo Artist + Person; paginação de Artists e ausência de tipo em Artist sob avaliação. Invariantes de Recording parcialmente verificadas no código. Auditoria segue em andamento; sem alteração de percentuais.
+Additional static review recorded in the [catalog audit](architecture/catalog-closure-audit.md). The optional Title–LineUp association with Artist validation, and TitleSong operations for position, soft deletion and restoration, were confirmed. EF indexes, tests and editors still need verification, along with the current decision on Song attribution. No tests were run; percentages remain unchanged until the audit is closed. RP-001 remains in progress.
 
-### RP-001 — atualização da auditoria de associações
+### RP-001 — persistence and attribution
 
-Leitura estática adicional registrada em [auditoria do catálogo](architecture/catalog-closure-audit.md). Confirmados o vínculo opcional Title–LineUp com validação de Artist, e operações de TitleSong para posição, exclusão lógica e restauração. Ainda verificar índices EF, testes e editores, além da decisão vigente sobre atribuição de Song. Não houve execução de testes; percentuais mantidos até fechamento da auditoria. RP-001 permanece em andamento.
+The audit confirmed partial unique indexes for TitleSong, members, roles and credits, as well as position constraints. A Song without its own Artist is consistent with the current canonical-composition model. Editors, test coverage and restoration-conflict handling still need verification. See the [audit](architecture/catalog-closure-audit.md). No tests were run; percentages remain unchanged.
 
-### RP-001 — persistência e atribuição
+### RP-001 — pass 6 (2026-12-20)
 
-A auditoria confirmou índices parciais de unicidade de TitleSong, membros, papéis e créditos, e restrições de posição. Song sem Artist próprio é coerente com o modelo vigente de composição canônica. Resta verificar editores, cobertura de testes e restauração com conflito. Ver [auditoria](architecture/catalog-closure-audit.md). Sem execução de testes; percentuais mantidos.
+The tracklist audit confirmed the editing controls and partial unique indexes in PostgreSQL. However, the located test coverage is insufficient to prove duplicate, position-collision, soft-delete and restoration cases: the workflow test uses EF Core InMemory, which does not execute relational constraints, and the metadata test only inspects the model. SQLSTATE 23505 handling exists in the UnitOfWork, but no PostgreSQL test evidence was found for it. Record relational test coverage as an RP-001 gap; do not change percentages or start RP-002.
 
+### RP-001 — pass 7 (2026-12-20)
 
-### RP-001 — passagem 6 (2026-12-20)
-A auditoria da tracklist confirmou os controles de edição e os índices únicos parciais no PostgreSQL. A cobertura localizada, porém, é insuficiente para provar os casos de duplicidade, colisão de posição, exclusão lógica e restauração: o teste de fluxo usa EF Core InMemory, que não executa as constraints relacionais, e o teste de metadados apenas inspeciona o modelo. O tratamento de SQLSTATE 23505 existe no UnitOfWork, mas não foi encontrada evidência de teste PostgreSQL para ele. Registrar cobertura relacional como gap da RP-001; sem alterar percentuais ou iniciar RP-002.
+The Artist editor covers Line-up, member and multiple-role maintenance; Person DefaultRoles also has a dedicated UI and test, correctly preserving its suggestion-only nature. Controls were observed for creating/renaming/disambiguating a Line-up and adding/deleting/restoring a member, but no visible controls were found for editing existing periods. This is a UI gap to confirm against other workflows. The credits test covers duplicate membership, incompatible roles, Title/Song credits and auditing, but uses InMemory and does not validate PostgreSQL constraints. The decision record requires atomic Person + solo Artist creation, which is absent from the examined CRUD flow. “Artist type” remains unresolved: the record describes band/solo/project as identities but does not clearly settle a persisted Type field; no change will be inferred.
 
+### RP-001 — pass 8 (2026-12-20)
 
-### RP-001 — passagem 7 (2026-12-20)
-O editor de Artist cobre a manutenção de Line-ups, membros e múltiplos papéis; Person DefaultRoles também tem UI e teste dedicado, mantendo corretamente o caráter de sugestão. Foram observados controles de criação/renomeação/diferenciador de Line-up e adição/exclusão/restauração de membro, mas não controles visíveis para editar períodos já cadastrados. Isso é gap de UI a confirmar contra outros fluxos. O teste de créditos cobre membership duplicado, papéis incompatíveis, Title/Song credits e auditoria, mas usa InMemory e não valida constraints PostgreSQL. O registro de decisões exige criação atômica Person + solo Artist, ausente no fluxo CRUD examinado. “Artist type” continua pendente de esclarecimento: o registro descreve banda/solo/projeto como identidades, mas não fecha claramente um campo persistido Type; nenhuma alteração será inferida.
+The Person editor covers biographical fields, aliases, association with an existing Artist, activity periods and multiple DefaultRoles. The checkbox for atomic Person + solo Artist creation required by the approved decision is still missing. Location normalization remains in RP-002. The pagination finding was expanded: the Artists, Persons, Titles, Songs and Releases pages/editors always query page=1&pageSize=50, with no page navigation in the examined files. Treat this as a reusable, cross-cutting UX correction and confirm it in the browser. RP-001 remains open with no percentage changes.
 
+### RP-001 — pass 9 (2026-12-20)
 
-### RP-001 — passagem 8 (2026-12-20)
-O editor Person cobre os campos biográficos, aliases, vínculo com Artist existente, períodos de atividade e múltiplos DefaultRoles. Continua ausente o checkbox para criação atômica Person + solo Artist exigido pela decisão aprovada. A normalização de localização permanece RP-002. Foi ampliado o achado de paginação: páginas e editores de Artists, Persons, Titles, Songs e Releases consultam sempre page=1&pageSize=50, sem navegação de página nos arquivos examinados. Tratar como correção transversal/reutilizável de UX, confirmar no browser. RP-001 segue aberta e sem alteração de percentuais.
+Static review of Release/Recording confirmed alignment with the approved model and good rule coverage in the workflow test, but that test uses EF Core InMemory and does not prove PostgreSQL constraints or restoration scenarios. Two UI defects were identified in ReleasesEditor: the date may fail to populate when selecting a Release (component reference used before rendering), and the Song is not preselected when editing a Track, forcing manual reloading of versions. Both were recorded as candidate fixes, with no code changes yet. RP-001 remains open.
 
+### RP-001 — pass 10 (2026-12-20)
 
-### RP-001 — passagem 9 (2026-12-20)
-A revisão estática de Release/Recording confirmou aderência ao modelo aprovado e boa cobertura de regras no teste de fluxo, mas esse teste usa EF Core InMemory e não prova constraints PostgreSQL nem cenários de restauração. Foram identificados dois defeitos de UI no ReleasesEditor: possível perda de preenchimento da data ao selecionar Release (referência do componente antes da renderização) e ausência de pré-seleção da Song ao editar Track, obrigando recarregar versões manualmente. Ambos registrados como correções candidatas, ainda sem alteração de código. RP-001 permanece aberta.
+The Title and Song editors were reviewed: CRUD, lifecycle/merge, credits, genres, image and tracklist are covered; Title respects the association with exactly one Artist and waits for rendering to populate the date. No new domain divergence was found. An N+1 issue was recorded in the Title editor when loading each tracklist Song name through sequential calls; this is an efficiency improvement, not a functional blocker. Pagination gaps, PostgreSQL/restore tests and ReleasesEditor bugs remain. Endpoints/contracts and cross-cutting areas still need consolidation before RP-001 can close.
 
+### RP-001 — pass 11 (2026-12-20)
 
-### RP-001 — passagem 10 (2026-12-20)
-Revisados os editores Title e Song: CRUD, lifecycle/merge, créditos, gêneros, imagem e tracklist estão cobertos; Title respeita o vínculo com exatamente um Artist e aguarda render para preencher a data. Nenhuma nova divergência de domínio foi encontrada. Registrado N+1 no editor Title ao carregar nome de cada Song da tracklist em chamadas sequenciais; melhoria de eficiência, não bloqueio funcional. Permanecem os gaps de paginação, testes PostgreSQL/restore e bugs no ReleasesEditor. Ainda falta consolidar endpoints/contratos e áreas transversais antes de fechar RP-001.
+The Source/Evidence review found an existing implementation (entities/migration/API/UI) with typed foreign keys for five facts, but `source-evidence-model.md` is outdated. Admin visibility failures were identified: SourcesEditor and EvidenceSection do not send `includeUnpublished=true`, so in Development they read as Visitor and hide inactive sources/evidence linked to unpublished facts. The Evidence UI does not allow editing Note/Locator or restoring links. General bibliography for Artist, Person, Title and Song is also missing; Evidence for an assertion does not replace a general entity reference. Record documentation reconciliation and gaps in the RP-001 queue.
 
+### RP-001 — pass 12 (2026-12-20)
 
-### RP-001 — passagem 11 (2026-12-20)
-A revisão de Source/Evidence encontrou implementação já existente (entities/migration/API/UI) com FKs tipadas para cinco fatos, mas a documentação source-evidence-model.md está desatualizada. Há falhas de visibilidade Admin: SourcesEditor e EvidenceSection não enviam includeUnpublished=true, então leem como Visitor em Development e ocultam fontes inativas/evidências ligadas a fatos não publicados. A UI de Evidence não permite editar Note/Locator nem restaurar links. Falta ainda a bibliografia geral prevista para Artist, Person, Title e Song; Evidence de uma afirmação não substitui referência geral da entidade. Registrar reconciliação documental e gaps na fila RP-001.
+Images: multiple upload, metadata, ordering, primary selection and soft delete are implemented. A consistent visibility gap was identified: PrimaryImage, PrimaryImageEditor and ImageGallery do not send `includeUnpublished=true` in metadata/gallery queries, although content URLs do; Admin cannot view images of Draft/Archived entities in Development. RecordHistory and explorer/access-log endpoints are Development-only/Admin; no permission issue was identified in this review. Audit and roadmap updated; RP-001 remains open.
 
+### RP-001 — pass 13 (2026-12-20)
 
-### RP-001 — passagem 12 (2026-12-20)
-Imagens: upload múltiplo, metadados, ordenação, primary e soft-delete estão implementados. Identificado gap consistente de visibilidade: PrimaryImage, PrimaryImageEditor e ImageGallery não enviam includeUnpublished=true nas consultas de metadata/gallery, embora as URLs de conteúdo o façam; Admin não visualiza imagens de entidades Draft/Archived em Development. RecordHistory e explorer/access-log endpoints são Development-only/Admin; não há problema de permissão identificado nessa leitura. Auditoria e roadmap atualizados; RP-001 permanece aberta.
+Auxiliary catalog audit: Genres, Roles, TitleTypes and PersonActivityTypes have soft-delete/restore operations in the editor, but their stores always exclude `IsDeleted` from listings, including for Admin. Therefore, the Restore button exists, but the deleted record cannot be found in the UI. Record a cross-cutting fix: create an administrative deleted-record view or recovery endpoint, while keeping deleted records hidden from the public. ReleaseFormats has an equivalent CRUD editor, but store behavior still needs confirmation. No tests executed, no code changes and no percentage changes. See the [RP-001 audit](architecture/catalog-closure-audit.md).
 
+### RP-001 — pass 14 (2026-12-20)
 
-### RP-001 — passagem 13 (2026-12-20)
-Auditoria dos catálogos auxiliares: Gêneros, Roles, TitleTypes e PersonActivityTypes têm operações de soft-delete/restauração no editor, mas seus stores sempre excluem `IsDeleted` das listagens, inclusive para Admin. Assim, o botão Restore existe, porém não há como localizar na UI o registro já excluído. Registrar correção transversal: criar visualização administrativa de excluídos ou endpoint de recuperação, mantendo removidos ocultos ao público. ReleaseFormats tem editor CRUD equivalente, mas o comportamento do store ainda precisa de confirmação. Sem execução de testes, sem alteração de código e sem mudança de percentuais. Ver [auditoria RP-001](architecture/catalog-closure-audit.md).
+Final confirmation for the auxiliary catalog: ReleaseFormat also filters `IsDeleted` from its administrative listing. The recovery gap applies to all five catalogs: Genre, Role, TitleType, PersonActivityType and ReleaseFormat. `CatalogApiClient` already injects `includeUnpublished=true` for Admin, so the lack of an explicit parameter in editors must not be classified as a defect; the problem is that the stores never include soft-deleted rows. Genre/Role aliases have the same recovery limitation. Propose a cross-cutting administrative query/recovery solution and regression tests. No code changes, tests or percentage changes. See the [RP-001 audit](architecture/catalog-closure-audit.md).
 
+### RP-001 — pass 15 (2026-12-20)
 
+Visibility premise review: `CatalogApiClient` automatically injects `includeUnpublished=true` for Admin when reading Sources, Evidence and images (`GetListAsync`/`GetAsync`/`TryGetAsync`). Therefore, the alleged visibility bugs recorded in passes 11 and 12 are not confirmed and were removed from the bug backlog. Independent gaps remain: outdated Source/Evidence documentation, missing general bibliography and Evidence UI without edit/restore (subject to specific review). Audit and roadmap record the correction; no code changes, tests or percentage changes.
 
-### RP-001 — passagem 14 (2026-12-20)
-Confirmação final do catálogo auxiliar: ReleaseFormat também filtra `IsDeleted` em sua listagem administrativa. O gap de recuperação aplica-se aos cinco catálogos Genre, Role, TitleType, PersonActivityType e ReleaseFormat. O `CatalogApiClient` já injeta `includeUnpublished=true` para Admin, então não classificar a ausência explícita do parâmetro nos editores como falha; o problema é que os stores nunca incluem linhas soft-deleted. Aliases de Genre/Role apresentam a mesma limitação de recuperação. Propor uma solução transversal de consulta/restauração administrativa e testes de regressão. Sem código alterado, testes executados ou mudança de percentuais. Ver [auditoria RP-001](architecture/catalog-closure-audit.md).
+### RP-001 — pass 16 (2026-12-20)
 
+Source/Evidence: Source also cannot be restored through the UI after soft deletion because `SourceStore.ListSourcesAsync` filters `IsDeleted`; deleted Evidence does not appear in the target's listing. The API already provides Evidence update and restore, but `EvidenceSection` only adds/deletes and does not edit Note/Locator or restore. No general bibliography tabs were found on Artist/Person/Title/Song; relationship Evidence does not replace generic entity References. `source-evidence-model.md` is materially outdated and must reflect the existing implementation. Four items were recorded in the RP-001 backlog. No code changes, tests or percentage changes.
 
-### RP-001 — passagem 15 (2026-12-20)
-Revisão da premissa de visibilidade: `CatalogApiClient` injeta automaticamente `includeUnpublished=true` para Admin nas leituras de Sources, Evidence e imagens (GetListAsync/GetAsync/TryGetAsync). Portanto, os supostos bugs de visibilidade registrados nas passagens 11 e 12 não se confirmam e foram retirados do backlog de bugs. Permanecem as lacunas independentes: documentação Source/Evidence desatualizada, bibliografia geral ausente e UI de Evidence sem edição/restauração (sujeitas a revisão específica). Auditoria e roadmap registram a correção; sem alteração de código, testes executados ou mudança de percentuais.
+### RP-001 — pass 17: consolidated backlog (2026-12-20)
 
+The static audit of core workflows and auxiliary catalogs was consolidated in [catalog-closure-audit.md](architecture/catalog-closure-audit.md). Proposed priorities: atomic Person + solo Artist flow; two ReleasesEditor bugs; administrative recovery of soft-deleted catalog and Source/Evidence records; Evidence editing/restoration; general bibliographic References; editing Line-up/member periods; reusable pagination; PostgreSQL-backed tests. Artist Type remains an open domain decision and geography remains in RP-002. Source/Evidence documentation was reconciled with the existing implementation. RP-001 remains in progress; no tests/runtime were executed and percentages remain unchanged.
 
-### RP-001 — passagem 16 (2026-12-20)
-Source/Evidence: Source também não pode ser restaurada pela UI após soft-delete, pois `SourceStore.ListSourcesAsync` filtra `IsDeleted`; Evidence removida não aparece na listagem do alvo. A API já oferece update e restore de Evidence, mas `EvidenceSection` só adiciona/exclui, sem editar Note/Locator ou restaurar. Não foram encontrados tabs de bibliografia geral em Artist/Person/Title/Song; Evidence de relações não substitui References genéricas da entidade. `source-evidence-model.md` está materialmente desatualizado e precisa refletir a implementação existente. Registrados quatro itens no backlog RP-001. Sem código alterado/testes executados/percentual alterado.
+### RP-001 — executable queue (2026-12-20)
 
+The audit was split into independent issues with scope and acceptance criteria:
 
-### RP-001 — passagem 17: backlog consolidado (2026-12-20)
-A auditoria estática dos fluxos centrais e catálogos auxiliares foi consolidada em [catalog-closure-audit.md](architecture/catalog-closure-audit.md). Prioridades propostas: fluxo atômico Person + solo Artist; dois bugs em ReleasesEditor; recuperação administrativa de soft-deleted nos catálogos e Source/Evidence; edição/restauração de Evidence; References bibliográficas gerais; edição de períodos de Line-up/membros; paginação reutilizável; testes com PostgreSQL real. Artist Type permanece decisão de domínio aberta e geografia segue RP-002. A documentação Source/Evidence foi reconciliada com a implementação existente. RP-001 continua em andamento; sem testes/runtime executados e sem alteração dos percentuais.
+- [#74 — Person + solo Artist](https://github.com/marcosbrandi/Rockpedia/issues/74)
+- [#75 — Release and Track](https://github.com/marcosbrandi/Rockpedia/issues/75)
+- [#76 — Catalog and Evidence recovery](https://github.com/marcosbrandi/Rockpedia/issues/76)
+- [#77 — Bibliographic references](https://github.com/marcosbrandi/Rockpedia/issues/77)
+- [#78 — Line-up periods](https://github.com/marcosbrandi/Rockpedia/issues/78)
+- [#79 — Pagination](https://github.com/marcosbrandi/Rockpedia/issues/79)
+- [#80 — PostgreSQL integration](https://github.com/marcosbrandi/Rockpedia/issues/80)
+- [#81 — Lifecycle and aliases](https://github.com/marcosbrandi/Rockpedia/issues/81)
+- [#82 — Tracklist performance](https://github.com/marcosbrandi/Rockpedia/issues/82)
+- [#83 — Artist Type decision](https://github.com/marcosbrandi/Rockpedia/issues/83)
 
-
-### RP-001 — fila executável (2026-12-20)
-A auditoria foi desdobrada em issues independentes, com escopo e critérios de aceite:
-
-- [#74 — Person + Artist solo](https://github.com/marcosbrandi/Rockpedia/issues/74)
-- [#75 — Release e Track](https://github.com/marcosbrandi/Rockpedia/issues/75)
-- [#76 — Recuperação de catálogos e Evidence](https://github.com/marcosbrandi/Rockpedia/issues/76)
-- [#77 — Referências bibliográficas](https://github.com/marcosbrandi/Rockpedia/issues/77)
-- [#78 — Períodos de Line-up](https://github.com/marcosbrandi/Rockpedia/issues/78)
-- [#79 — Paginação](https://github.com/marcosbrandi/Rockpedia/issues/79)
-- [#80 — Integração PostgreSQL](https://github.com/marcosbrandi/Rockpedia/issues/80)
-- [#81 — Ciclo de vida e aliases](https://github.com/marcosbrandi/Rockpedia/issues/81)
-- [#82 — Performance da tracklist](https://github.com/marcosbrandi/Rockpedia/issues/82)
-- [#83 — Decisão Artist Type](https://github.com/marcosbrandi/Rockpedia/issues/83)
-
-Priorizar #74–#77; confirmar #78 antes de implementar; #79–#81 na sequência. #82 depende de medição; #83 é decisão de domínio. RP-002 (geografia) permanece separado. Sem implementação ou validação runtime nesta passagem; percentuais inalterados.
-
+Prioritize #74–#77; confirm #78 before implementation; then #79–#81. #82 depends on measurement; #83 is a domain decision. RP-002 (geography) remains separate. No implementation or runtime validation in this pass; percentages unchanged.
 
 ### RP-001.1 — #74 (2026-12-20)
-Implementação em `feature/74-person-solo-artist`, merged em `master` pelo PR #84 (squash commit `123dce72e6a624133ab64b36c3ea419b199b4fec`). Criação de Person e Artist solo em uma única unidade de trabalho, com dois eventos de auditoria encadeados; editor oferece opção Solo artist e nome artístico, mantendo o vínculo com Artist existente. Testes de aplicação, persistência e rollback com PostgreSQL 17 real. CI do head final `d1f6d5f6d2dfe344c2923fb8395fc18a1aed99b6` aprovada nos três jobs: `dotnet-test`, `dotnet-build` e `docker-build` (run 50674523579). Issue #74 fechada automaticamente pelo merge. Percentuais globais e de fase mantidos, pois a entrega isolada não justifica recalibração sem reavaliar os critérios da fase.
 
+Implemented in `feature/74-person-solo-artist`, merged into `master` through PR #84 (squash commit `123dce72e6a624133ab64b36c3ea419b199b4fec`). Person and solo Artist are created within a single unit of work, with two linked audit events; the editor offers a Solo artist option and stage name while retaining the option to link to an existing Artist. Application, persistence and rollback tests use real PostgreSQL 17. CI for final head `d1f6d5f6d2dfe344c2923fb8395fc18a1aed99b6` passed all three jobs: `dotnet-test`, `dotnet-build` and `docker-build` (run 50674523579). Issue #74 was automatically closed by the merge. Global and phase percentages were unchanged because this isolated delivery does not justify recalibration without reassessing phase criteria.
 
 ### RP-001.2 — #75 (2026-12-20)
-Correções incorporadas em `master` pelo PR #86 (squash commit `3b58040233e771108fda8c249fe69d815191ec5b`). O editor de Release inicializa a data a partir do registro selecionado; o editor de Track preenche a Song e carrega suas RecordingVersions antes de selecionar a versão existente, limpando/recarregando as opções quando a Song muda. CI do head final `2429737023b394491756e44c080c7946e468e1ca` aprovada nos três jobs: `dotnet-test`, `dotnet-build` e `docker-build` (run 50675569247). Issue #75 fechada automaticamente pelo merge. CI pós-merge da master em execução no run 50675824988; validar antes de marcar a entrega como integralmente confirmada na master. Percentuais globais e de fase mantidos.
 
+Fixes incorporated into `master` through PR #86 (squash commit `3b58040233e771108fda8c249fe69d815191ec5b`). The Release editor initializes the date from the selected record; the Track editor sets the Song and loads its RecordingVersions before selecting the existing version, clearing/reloading options when the Song changes. CI for final head `2429737023b394491756e44c080c7946e468e1ca` passed all three jobs: `dotnet-test`, `dotnet-build` and `docker-build` (run 50675569247). Issue #75 was automatically closed by the merge. Post-merge master CI was running in run 50675824988; validate it before marking the delivery as fully confirmed on master. Global and phase percentages were unchanged.
 
 ### RP-001.4 — #77 (2026-12-20)
-Referências bibliográficas gerais incorporadas à `master` pelo PR #90 (squash commit `b7a281acc7a9d47e21335a6a32c427dcda8c85f0`). `CatalogReference` vincula `Source` a exatamente um Artist, Person, Title ou Song por quatro FKs tipadas e check constraint; inclui Note/Locator opcionais, soft delete, concorrência otimista, CRUD administrativo auditado e componente References reutilizado nas quatro páginas de detalhe. Mantida a distinção entre referência bibliográfica geral e `Evidence` de fatos/relacionamentos. Migration `CatalogReferences` adicionada. CI do PR run [50687902813](https://github.com/marcosbrandi/Rockpedia/actions/runs/50687902813) aprovada nos três jobs; 286 testes passaram, sem falhas ou skips, incluindo integração PostgreSQL. CI pós-merge master run [50688320835](https://github.com/marcosbrandi/Rockpedia/actions/runs/50688320835) aprovada nos três jobs. Issue #77 fechada. Percentuais globais e de fase mantidos.
 
+General bibliographic references incorporated into `master` through PR #90 (squash commit `b7a281acc7a9d47e21335a6a32c427dcda8c85f0`). `CatalogReference` links `Source` to exactly one Artist, Person, Title or Song through four typed foreign keys and a check constraint; it includes optional Note/Locator, soft delete, optimistic concurrency, audited administrative CRUD and a reusable References component on the four detail pages. The distinction between general bibliographic references and `Evidence` for facts/relationships is preserved. The `CatalogReferences` migration was added. PR CI run [50687902813](https://github.com/marcosbrandi/Rockpedia/actions/runs/50687902813) passed all three jobs; 286 tests passed, with no failures or skips, including PostgreSQL integration. Post-merge master CI run [50688320835](https://github.com/marcosbrandi/Rockpedia/actions/runs/50688320835) passed all three jobs. Issue #77 closed. Global and phase percentages unchanged.
 
 ### RP-001.6 — #79 (2026-12-21)
-Pagination reutilizável incorporada à `master` pelo PR #94 (squash commit `358350c5a825ac493a102fd290c1d80ff7ff6b11`). Componente `CatalogPagination` aplicado a Artists, Persons, Titles, Songs e Releases; busca reinicia na página 1 e os critérios aplicados de busca/gênero permanecem estáveis durante a navegação; total usa `TotalCount` da API paginada. CI exata da PR run [50792405312](https://github.com/marcosbrandi/Rockpedia/actions/runs/50792405312) aprovada. CI pós-merge master run [50793160964](https://github.com/marcosbrandi/Rockpedia/actions/runs/50793160964) ainda pendente. Issue #79 fechada. Validação browser/runtime pendente; percentuais globais e de fase mantidos.
+
+Reusable pagination incorporated into `master` through PR #94 (squash commit `358350c5a825ac493a102fd290c1d80ff7ff6b11`). The `CatalogPagination` component was applied to Artists, Persons, Titles, Songs and Releases; search restarts at page 1 and applied search/genre criteria remain stable during navigation; the total uses `TotalCount` from the paginated API. Exact PR CI run [50792405312](https://github.com/marcosbrandi/Rockpedia/actions/runs/50792405312) passed. Post-merge master CI run [50793160964](https://github.com/marcosbrandi/Rockpedia/actions/runs/50793160964) is still pending. Issue #79 closed. Browser/runtime validation remains pending; global and phase percentages unchanged.

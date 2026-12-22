@@ -3600,3 +3600,17 @@ PR #92 (issue #78, Line-up and member period editing) squash-merged to master as
 ## Repository language policy (2026-12-21)
 
 All repository artifacts must be written in English, including source code, comments, documentation, roadmaps, project memory, commit messages, issues and pull requests. This policy applies to all repositories in the project ecosystem (Rockpedia, Auth-Gateway, MusicHub and AI-Gateway). The owner may communicate in any language; the conversation language does not change the repository language. Preserve proper names and user-facing localized content where explicitly required. Correct non-English repository documentation without losing historical decisions or evidence.
+
+
+## RP-001.7 PostgreSQL integration — 2026-12-22
+
+- PR #96 merged as `eec883b47cc4eb239a1a6198cc38ae6d35d25a04`; PR #97 merged as `1d410a6926b38996848070a0d4a9a1ecaca4e082`.
+- Real PostgreSQL tests cover Role/RoleAlias and Genre/GenreAlias restoration conflicts, partial-unique-index enforcement, and TitleSong uniqueness, soft-delete/reuse and restoration behavior.
+- Exact-head PR CI for #97 passed in run [50879961871](https://github.com/marcosbrandi/Rockpedia/actions/runs/50879961871). Post-merge master CI passed in run [50939914198](https://github.com/marcosbrandi/Rockpedia/actions/runs/50939914198).
+- Issue #80 is closed. No phase/global percentage recalibration is implied; browser/runtime validation remains pending.
+- The push workflow path filter was corrected so test-only changes under `tests/**` and changes to `Rockpedia.slnx` trigger post-merge validation.
+- RP-001 remains open. Next audit items are #81 lifecycle/aliases, #82 tracklist performance (measurement first), and #83 Artist Type domain decision.
+
+## RP-001.6 post-merge validation correction — 2026-12-22
+
+The post-merge master workflow for pagination, run [50793160964](https://github.com/marcosbrandi/Rockpedia/actions/runs/50793160964), completed successfully. This supersedes the earlier pending status recorded above. Browser/runtime validation remains pending.

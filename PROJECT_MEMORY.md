@@ -3595,3 +3595,9 @@ PR #92 (issue #78, Line-up and member period editing) squash-merged to master as
 - Exact-head PR CI run `50792405312` passed. Post-merge master CI run `50793160964` was still in progress at the time of this update; do not claim post-merge validation until it succeeds.
 - Browser/runtime validation remains pending. RP-001 remains open; no phase/global percentage recalibration was made.
 - Documentation synchronization is in PR, not yet merged. Next RP-001 queue: #80 PostgreSQL integration tests, then #81 lifecycle/aliases; #82 requires query measurement; #83 remains a domain decision.
+
+## RP-001.7 PostgreSQL integration — 2026-12-21
+
+- PR #96 merged as `eec883b47cc4eb239a1a6198cc38ae6d35d25a04`; PR #97 merged as `1d410a6926b38996848070a0d4a9a1ecaca4e082`.
+- Real PostgreSQL coverage includes Role/RoleAlias, Genre/GenreAlias and TitleSong constraints and restore conflicts. PR #97 exact-head CI run 50879961871 passed after test state isolation fix.
+- Post-merge CI run 50939914198 pending; issue #80 remains open until verified. Next #81, then #82 measurement and #83 domain decision. Runtime validation remains pending.

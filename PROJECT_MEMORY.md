@@ -3660,3 +3660,19 @@ Preserved from draft PR #70 for historical traceability. The following statuses 
 - A dedicated branch `docs/project-memory-sync-2026-12-18` is used for this update. This is documentation-only; it does not rebase or rewrite PR #63 or PR #65, merge either PR, or modify `master`.
 - The GitHub connector available during this audit supports repository/file operations but did not expose a direct branch-rebase operation. Do not simulate a rebase by force-moving refs or manually recreating commit history. Reconcile branches through a normal Git rebase/merge workflow with full diff and exact-head validation.
 - No branches were deleted. No PR was merged. No changes were made to Auth-Gateway, AI-Gateway, Sentinel, or MusicHub.
+
+
+## Mandatory query-efficiency standard — no N+1; batch by default
+
+This is a repository-wide engineering rule for every feature, maintenance change, and integration.
+
+- Prefer collection-level/batch API contracts and set-based database reads (joins, projections, grouped aggregates, and bounded key-set lookups) whenever loading related collections.
+- Audit both HTTP/API request fan-out in UI/components and SQL command fan-out in Application handlers, repositories, Infrastructure stores, and ORM queries. A single endpoint is not batched if its handler still performs one database read per child.
+- Do not perform per-item network or database I/O inside loops, LINQ projections, callbacks, or nested handlers when the same data can be loaded in a bounded number of batch operations.
+- Never disguise N+1 by parallelizing per-item calls with Task.WhenAll; request/query counts must remain bounded as collection size grows.
+- Do not classify legitimate single-entity lookups or processing of already-loaded in-memory data as N+1; confirm that repeated operations actually perform I/O.
+- Preserve deterministic ordering, soft-delete/restore behavior, authorization, publication visibility, merge semantics, and all existing domain rules.
+- Add tests or instrumentation proving HTTP request counts and SQL command counts remain bounded as related-row counts grow. Keep these measures distinct; use relational/PostgreSQL-backed tests where query translation or execution matters.
+- Capture baseline and post-fix measurements for representative collection sizes when runtime measurement is feasible. Static inspection alone is not runtime performance evidence.
+- During component integration and source assimilation, inspect inherited code and contracts for N+1 before adopting them. Fix repeated I/O in the repository that owns it; do not only hide it at the caller.
+- Before closing a feature or integration task, perform and record a focused N+1 scan across the relevant UI, API, Application, and Infrastructure paths.

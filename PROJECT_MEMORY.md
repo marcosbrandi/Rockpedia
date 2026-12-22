@@ -3675,6 +3675,21 @@ Preserved from draft PR #70 for historical traceability. The following statuses 
 - The GitHub connector available during this audit supports repository/file operations but did not expose a direct branch-rebase operation. Do not simulate a rebase by force-moving refs or manually recreating commit history. Reconcile branches through a normal Git rebase/merge workflow with full diff and exact-head validation.
 - No branches were deleted. No PR was merged. No changes were made to Auth-Gateway, AI-Gateway, Sentinel, or MusicHub.
 
+
+## Mandatory query-efficiency standard — no N+1
+
+This rule applies to every repository, branch, feature and service that contributes to RockPedia, including the consolidated repository and all source/reference repositories used during assimilation.
+
+- Prefer collection-level/batch read contracts and set-based database queries (EF Core projections, joins, grouped aggregates, and bounded IN queries) whenever loading related collections.
+- Review both HTTP/API request fan-out in UI/components and database-command fan-out in Application handlers, Infrastructure stores/repositories, and ORM queries. A single HTTP endpoint is not considered batched if its handler still performs one database read per child.
+- Do not perform per-item network or database reads inside loops, LINQ projections, callbacks, or nested handlers when the same data can be loaded in a bounded number of batch queries.
+- Never disguise N+1 by parallelizing per-item calls with Task.WhenAll; request/query count must remain bounded as collection size grows.
+- Do not classify a legitimate single-entity lookup or processing of already-loaded in-memory data as N+1. Confirm that the repeated operation actually performs I/O.
+- Preserve deterministic ordering, soft-delete/restore behavior, authorization, publication visibility, merge semantics, and all existing domain rules when introducing batch projections.
+- Add tests/instrumentation showing HTTP request counts and SQL command counts remain bounded as related-row counts grow. Keep these two measures distinct; use relational/PostgreSQL-backed tests where translation or query behavior matters.
+- Capture baseline and post-fix measurements for representative collection sizes when runtime measurement is feasible. Never claim runtime performance evidence from static inspection alone.
+- Apply the same audit during source-repository assimilation: identify inherited N+1 patterns before copying code, fix them in maintained implementation branches, and record why reference-only code is intentionally left unchanged.
+- Before closing a feature or consolidation task, perform a focused N+1 scan across its UI, API, Application, and Infrastructure paths and record confirmed cases and false positives.
 ## Rockpedia ecosystem membership — owner-confirmed (2026-12-22)
 
 This repository is an active component of the **Rockpedia ecosystem**. The

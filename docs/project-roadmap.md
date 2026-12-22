@@ -474,3 +474,8 @@ RP-001 remains open. Issue #81 lifecycle/aliases is complete; #82 tracklist perf
 The owner decided that each Artist has exactly one `Type`, represented by a code-defined enum rather than an administrable catalog. The initial values are `Band`, `SoloArtist` and `Project`. `Duo` and `Trio` are not separate values because member count is not an identity category; the generic `Group` value is omitted as redundant.
 
 The decision is documentation-only. It does not add a persisted property, EF Core mapping, database column, migration, API or UI. If/when implementation is authorized, existing Artist records require an explicitly reviewed backfill/default strategy; no values may be inferred silently. Issue #83 can be closed after this decision record is merged. RP-001 remains open. Issue #82 remains measurement-first; no optimization or runtime benchmark is claimed.
+
+
+### Historical reconciliation closeout — 2026-12-22
+
+PR #108 preserved the historical audit from draft #70 in `PROJECT_MEMORY.md` and merged as `57d1917a7c6f6cb0b42d00fe2d73cbd0ec6a12a8`. Exact-head CI [51145100180](https://github.com/marcosbrandi/Rockpedia/actions/runs/51145100180) passed all three jobs. No push-triggered run was found for the merge SHA at the time of checking. PR #70 was closed as superseded; #65 remains parked. No moderation code was merged. No phase or global percentage change.

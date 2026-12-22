@@ -1,6 +1,6 @@
-# RockPedia — Master Roadmap
+# Rockpedia — Master Roadmap
 
-# RockPedia — Master phase, delivery, progress and backlog overview
+# Rockpedia — Master phase, delivery, progress and backlog overview
 
 > **Project control panel.** Updated on 2026-12-20 based on the `master` branch, merged PRs, files, migrations, endpoints, pages and repository documentation. Percentages estimate functional scope completion, not automated code metrics. Draft PRs do not count as delivered on master.
 
@@ -22,15 +22,15 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 
 - Added reusable `CatalogPagination` and enabled navigation on Artists, Persons, Titles, Songs and Releases.
 - Search starts again at page 1; applied search and genre filters remain stable while navigating; total count comes from the paged API response.
-- PR exact-head CI run [50792405312](https://github.com/marcosbrandi/RockPedia/actions/runs/50792405312) passed. Squash merge `358350c5a825ac493a102fd290c1d80ff7ff6b11`.
-- Post-merge master CI run [50793160964](https://github.com/marcosbrandi/RockPedia/actions/runs/50793160964) is pending. Browser/runtime validation remains pending; RP-001 remains open and phase/global estimates unchanged.
+- PR exact-head CI run [50792405312](https://github.com/marcosbrandi/Rockpedia/actions/runs/50792405312) passed. Squash merge `358350c5a825ac493a102fd290c1d80ff7ff6b11`.
+- Post-merge master CI run [50793160964](https://github.com/marcosbrandi/Rockpedia/actions/runs/50793160964) is pending. Browser/runtime validation remains pending; RP-001 remains open and phase/global estimates unchanged.
 
 ### RP-001.5 — Issue #78: Line-up and member periods
 
 **Status: Merged in master — PR #92; issue #78 closed.**
 
 - Administrative editing of Line-up and member periods delivered, with interval validation and no automatic template propagation.
-- PR CI passed; squash merge `086bebfdd7d6bfdddeea452854f5b3df647528f`. Post-merge master CI [50777471522](https://github.com/marcosbrandi/RockPedia/actions/runs/50777471522) succeeded.
+- PR CI passed; squash merge `086bebfdd7d6bfdddeea452854f5b3df647528f`. Post-merge master CI [50777471522](https://github.com/marcosbrandi/Rockpedia/actions/runs/50777471522) succeeded.
 - RP-001 audit remains open; phase and global estimates unchanged. Runtime validation remains pending.
 
 ### RP-001.4 — Issue #77: bibliographic references for catalog entities
@@ -41,9 +41,9 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 - Adds optional Note and Locator, soft deletion, optimistic concurrency (`xmin`), administrative CRUD/auditing and reusable MudBlazor References sections on the four entity detail pages.
 - Keeps general bibliographic references distinct from `Evidence`, which continues to describe provenance for a specific catalog fact or relationship. References remain optional and do not block catalog CRUD or publication.
 - Adds the `CatalogReferences` migration and application/API/infrastructure coverage for all four target types, authorization and visibility, active-link uniqueness, soft delete/reuse behavior, database constraints and audit records.
-- PR CI run [50687902813](https://github.com/marcosbrandi/RockPedia/actions/runs/50687902813): `dotnet-test`, `dotnet-build` and `docker-build` passed. The test suite reported 286 passed, zero failed and zero skipped, including PostgreSQL-backed integration tests.
+- PR CI run [50687902813](https://github.com/marcosbrandi/Rockpedia/actions/runs/50687902813): `dotnet-test`, `dotnet-build` and `docker-build` passed. The test suite reported 286 passed, zero failed and zero skipped, including PostgreSQL-backed integration tests.
 - Squash-merged to master as `b7a281acc7a9d47e21335a6a32c427dcda8c85f0`; issue #77 closed.
-- Post-merge master CI run [50688320835](https://github.com/marcosbrandi/RockPedia/actions/runs/50688320835): `dotnet-test`, `dotnet-build` and `docker-build` all passed.
+- Post-merge master CI run [50688320835](https://github.com/marcosbrandi/Rockpedia/actions/runs/50688320835): `dotnet-test`, `dotnet-build` and `docker-build` all passed.
 
 Delivery is incorporated in master and post-merge master CI is green. Phase percentages remain unchanged.
 
@@ -55,9 +55,9 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 - Adds deleted-record visibility and restore controls to the corresponding MudBlazor administration editors.
 - Exposes Evidence Note/Locator editing and restoration from the Evidence section.
 - Validates restore conflicts for canonical names, aliases and catalog codes; Evidence restoration requires its Source and target fact to be live.
-- PR CI run [50677809561](https://github.com/marcosbrandi/RockPedia/actions/runs/50677809561): `dotnet-test`, `dotnet-build` and `docker-build` passed on head `5fcb1732e4a0bb7260ec86500903617a2937dce1`.
+- PR CI run [50677809561](https://github.com/marcosbrandi/Rockpedia/actions/runs/50677809561): `dotnet-test`, `dotnet-build` and `docker-build` passed on head `5fcb1732e4a0bb7260ec86500903617a2937dce1`.
 - Squash-merged to master as `257d6e2d8c102ef37f55ca54692849f8e3f830a0`; issue #76 closed automatically.
-- Post-merge master CI run [50678145310](https://github.com/marcosbrandi/RockPedia/actions/runs/50678145310): `dotnet-test`, `dotnet-build` and `docker-build` all passed.
+- Post-merge master CI run [50678145310](https://github.com/marcosbrandi/Rockpedia/actions/runs/50678145310): `dotnet-test`, `dotnet-build` and `docker-build` all passed.
 - Application, API and infrastructure tests cover deleted-record visibility, authorization boundaries, restore conflicts and Evidence lifecycle. No migration was required.
 
 Delivery is incorporated in master and post-merge master CI is green. Phase percentages remain unchanged.
@@ -239,12 +239,12 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 
 **MusicHub**
 - Projeto independente e escopo aprovados: descoberta determinística de provedores e links externos por Song.
-- RockPedia mantém o catálogo canônico e apresenta ícones/links dos provedores.
-- Ainda falta contrato consumidor, associação de IDs externos e UI no RockPedia.
+- Rockpedia mantém o catálogo canônico e apresenta ícones/links dos provedores.
+- Ainda falta contrato consumidor, associação de IDs externos e UI no Rockpedia.
 - Não incluir playlists, OAuth de usuário, bibliotecas pessoais ou playback no escopo do MusicHub.
 
 **AI-Gateway**
-- Serviço independente que fornece capacidades de IA aos agentes específicos do RockPedia.
+- Serviço independente que fornece capacidades de IA aos agentes específicos do Rockpedia.
 - A integração runtime e orquestração ainda precisam ser concluídas.
 
 **Sentinel**
@@ -279,7 +279,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 | 4 | RP-004 | Validação runtime de imagens/galeria e política de armazenamento | 3 | Parcial | Pequena/média |
 | 5 | RP-005 | Auditoria browser de busca, filtros, detalhes, Discography e Songbook | 4 | Parcial | Média |
 | 6 | RP-006 | Auditoria da Collection e isolamento de dados pessoais | 5 | Parcial | Média |
-| 7 | RP-007 | Contrato RockPedia–MusicHub: IDs externos, consulta e links dos provedores | 8 | Na fila | Média |
+| 7 | RP-007 | Contrato Rockpedia–MusicHub: IDs externos, consulta e links dos provedores | 8 | Na fila | Média |
 | 8 | RP-008 | Fechamento do workflow de ingestão e integração AI-Gateway | 7 | Parcial / condicionado | Grande |
 | 9 | RP-009 | Integração Auth-Gateway e autorização real | 9 | Pendente | Grande |
 | 10 | RP-010 | Runtime integrado e preparação HML/PRD com arquitetura compartilhada | 9 | Pendente | Grande |
@@ -343,16 +343,16 @@ O quadro será atualizado e passará a ser a referência para os próximos passo
 
 ## 8. References
 
-- Repositório: https://github.com/marcosbrandi/RockPedia
+- Repositório: https://github.com/marcosbrandi/Rockpedia
 - Memória do projeto: `PROJECT_MEMORY.md`
 - Documento da Verdade: `docs/architecture/domain-closure-proposal.md`
 - Arquitetura: `docs/architecture/target-architecture.md`
 - Ingestão: `docs/architecture/intelligent-catalog-ingestion.md`
 - Fontes e evidências: `docs/architecture/source-evidence-model.md`
 - Desenvolvimento local: `docs/development/docker-aspire.md`
-- PR #65: https://github.com/marcosbrandi/RockPedia/pull/65
-- Issue #66: https://github.com/marcosbrandi/RockPedia/issues/66
-- Issue #71: https://github.com/marcosbrandi/RockPedia/issues/71
+- PR #65: https://github.com/marcosbrandi/Rockpedia/pull/65
+- Issue #66: https://github.com/marcosbrandi/Rockpedia/issues/66
+- Issue #71: https://github.com/marcosbrandi/Rockpedia/issues/71
 
 
 ---
@@ -449,7 +449,7 @@ Correções incorporadas em `master` pelo PR #86 (squash commit `3b58040233e7711
 
 
 ### RP-001.4 — #77 (2026-12-20)
-Referências bibliográficas gerais incorporadas à `master` pelo PR #90 (squash commit `b7a281acc7a9d47e21335a6a32c427dcda8c85f0`). `CatalogReference` vincula `Source` a exatamente um Artist, Person, Title ou Song por quatro FKs tipadas e check constraint; inclui Note/Locator opcionais, soft delete, concorrência otimista, CRUD administrativo auditado e componente References reutilizado nas quatro páginas de detalhe. Mantida a distinção entre referência bibliográfica geral e `Evidence` de fatos/relacionamentos. Migration `CatalogReferences` adicionada. CI do PR run [50687902813](https://github.com/marcosbrandi/RockPedia/actions/runs/50687902813) aprovada nos três jobs; 286 testes passaram, sem falhas ou skips, incluindo integração PostgreSQL. CI pós-merge master run [50688320835](https://github.com/marcosbrandi/RockPedia/actions/runs/50688320835) aprovada nos três jobs. Issue #77 fechada. Percentuais globais e de fase mantidos.
+Referências bibliográficas gerais incorporadas à `master` pelo PR #90 (squash commit `b7a281acc7a9d47e21335a6a32c427dcda8c85f0`). `CatalogReference` vincula `Source` a exatamente um Artist, Person, Title ou Song por quatro FKs tipadas e check constraint; inclui Note/Locator opcionais, soft delete, concorrência otimista, CRUD administrativo auditado e componente References reutilizado nas quatro páginas de detalhe. Mantida a distinção entre referência bibliográfica geral e `Evidence` de fatos/relacionamentos. Migration `CatalogReferences` adicionada. CI do PR run [50687902813](https://github.com/marcosbrandi/Rockpedia/actions/runs/50687902813) aprovada nos três jobs; 286 testes passaram, sem falhas ou skips, incluindo integração PostgreSQL. CI pós-merge master run [50688320835](https://github.com/marcosbrandi/Rockpedia/actions/runs/50688320835) aprovada nos três jobs. Issue #77 fechada. Percentuais globais e de fase mantidos.
 
 
 ### RP-001.6 — #79 (2026-12-21)

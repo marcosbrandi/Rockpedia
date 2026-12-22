@@ -3623,3 +3623,40 @@ The post-merge master workflow for pagination, run [50793160964](https://github.
 - The decision is recorded in `docs/architecture/domain-closure-proposal.md` and `docs/project-roadmap.md`.
 - This is documentation-only. No `Artist.Type` property, EF mapping, database column, migration, API or UI was introduced. A future implementation requires an owner-reviewed backfill/default strategy for existing Artist records; do not infer types automatically.
 - Issue #82 remains open and measurement-first. Its static N+1 evidence is not a runtime benchmark and does not authorize optimization.
+
+
+## Historical repository reconciliation — audit of 2026-12-18
+
+Preserved from draft PR #70 for historical traceability. The following statuses describe the audit date, not current project state. PR #63 was subsequently closed as superseded; PR #65 remains parked pending explicit authorization. No moderation implementation is incorporated by this documentation.
+
+### PR #63 — ranking documentation synchronization
+
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/63
+- Branch: `docs/record-ranking-settings-merge-2026-12-16`.
+- Head at audit: `ce04346dd550a1bfd4c326d5c9dddc5888052d26`.
+- The PR changes only `PROJECT_MEMORY.md` (17 additions, 1 deletion), recording the actual PR #62 merge and its validation evidence.
+- Exact-head workflow run `49935019917` passed.
+- At audit, the PR remained open and GitHub reported it as non-mergeable (`dirty`) because it was based on the pre-merge history and was 24 commits behind current `master`. Its useful documentation was incorporated into this memory update branch; do not merge the stale PR as-is.
+
+### PR #65 — comment and catalog information reports
+
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/65
+- Branch: `feature/comment-reports-2026-12-17`.
+- Head at audit: `be3ffc38ac5a3f598d8903b852404ac463d7c3fd`.
+- Draft PR; 119 commits on the branch, 30 changed files, 4,699 additions and 157 deletions. GitHub reported the PR as non-mergeable (`dirty`) and 24 commits behind current `master`.
+- The feature includes comment reports, catalog-information reports, moderation/review history, reporter-scoped private reads, administrator review flows, reconsideration, cursor-based comment pagination, PostgreSQL constraints and indexes, and application/API tests.
+- Exact-head CI evidence was not found for `be3ffc38ac5a3f598d8903b852404ac463d7c3fd`. Workflow run #619 failed on the older commit `7dad80652bf415d9e01f32688c52a0b4ee07f0d9`; that run is not evidence about the current PR head. Earlier workflow #613 passed on `5d22ae2b65978ee3feea6c8bbf21a908026e16b8`, also not the current head.
+- The earlier #619 test compilation errors involved treating `CommentPageResult` as a collection rather than using `.Items`; the inspected current test source uses `.Items`, but this does not replace exact-head CI.
+- No formal review submissions or inline review threads were present at audit time.
+- PR #65 also changes `PROJECT_MEMORY.md` with 133 additions. That branch contains a chronological sequence of P2-17 progress snapshots; several earlier entries describe implementation stages that later commits supersede, and its header still says 2026-12-16. Preserve that chronology as historical evidence, but do not merge the branch's memory file wholesale without reconciling the stale header, the stale PR #62 status, and the final PR #65 state against this current repository memory.
+- Remaining validation/review areas include rate limiting/abuse controls, notification expectations, MudBlazor user/admin workflows, end-to-end coverage, migration integrity, relational constraints, audit behavior, and privacy boundaries. Do not merge until the branch is reconciled with current `master`, exact-head CI passes, and code review is complete.
+
+### 2026-12-18 repository reconciliation decisions
+
+- Current canonical branch is `master`; the old `main` branch is historical and was 738 commits behind `master` with no unique commits at the audit. Do not delete it without a separate reference/dependency check and explicit approval.
+- The repository README is current and reflects the .NET 11, Blazor WebAssembly, MudBlazor, PostgreSQL, Clean Architecture and Aspire direction. `STATUS.md` is intentionally historical; do not rewrite it merely because it is not the live status source.
+- The repository memory itself had stale PR #62 status and a 2026-12-16 header; this update corrects those facts and records the PR #63/#65 state.
+- The 24 commits on `master` since the shared base `d0ca9a8` include Codespaces/workspace documentation and configuration, shared MudBlazor styling, dashboard-template references, and related documentation. The initial file-level comparison did not show overlap between these commits and PR #65 implementation files; the shared `PROJECT_MEMORY.md` requires deliberate reconciliation.
+- A dedicated branch `docs/project-memory-sync-2026-12-18` is used for this update. This is documentation-only; it does not rebase or rewrite PR #63 or PR #65, merge either PR, or modify `master`.
+- The GitHub connector available during this audit supports repository/file operations but did not expose a direct branch-rebase operation. Do not simulate a rebase by force-moving refs or manually recreating commit history. Reconcile branches through a normal Git rebase/merge workflow with full diff and exact-head validation.
+- No branches were deleted. No PR was merged. No changes were made to Auth-Gateway, AI-Gateway, Sentinel, or MusicHub.

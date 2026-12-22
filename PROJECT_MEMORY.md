@@ -3614,3 +3614,12 @@ All repository artifacts must be written in English, including source code, comm
 ## RP-001.6 post-merge validation correction — 2026-12-22
 
 The post-merge master workflow for pagination, run [50793160964](https://github.com/marcosbrandi/Rockpedia/actions/runs/50793160964), completed successfully. This supersedes the earlier pending status recorded above. Browser/runtime validation remains pending.
+
+
+## RP-001.10 — Artist Type owner decision (2026-12-22)
+
+- Issue #83 is resolved at the domain-decision level: `Artist` has exactly one `Type`, represented by a code-defined enum, not an administrable catalog entity.
+- Initial enum values: `Band`, `SoloArtist` and `Project`. `Duo` and `Trio` are excluded because member count is not an identity category; generic `Group` is omitted as redundant.
+- The decision is recorded in `docs/architecture/domain-closure-proposal.md` and `docs/project-roadmap.md`.
+- This is documentation-only. No `Artist.Type` property, EF mapping, database column, migration, API or UI was introduced. A future implementation requires an owner-reviewed backfill/default strategy for existing Artist records; do not infer types automatically.
+- Issue #82 remains open and measurement-first. Its static N+1 evidence is not a runtime benchmark and does not authorize optimization.

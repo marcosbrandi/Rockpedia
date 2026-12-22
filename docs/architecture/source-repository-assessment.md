@@ -98,17 +98,24 @@ At the start of this foundation work, the default branch was changed to `master`
 - [Rockpedia](https://github.com/marcosbrandi/Rockpedia)
 
 
-## Mandatory query-efficiency standard — no N+1
+## Cross-repository N+1 audit — 2026-12-22
 
-This rule applies to every repository, branch, feature and service that contributes to RockPedia, including the consolidated repository and all source/reference repositories used during assimilation.
+The audit is source-level and limited to the relevant data-access paths inspected. It does not claim runtime query-count measurements.
 
-- Prefer collection-level/batch read contracts and set-based database queries (EF Core projections, joins, grouped aggregates, and bounded IN queries) whenever loading related collections.
-- Review both HTTP/API request fan-out in UI/components and database-command fan-out in Application handlers, Infrastructure stores/repositories, and ORM queries. A single HTTP endpoint is not considered batched if its handler still performs one database read per child.
-- Do not perform per-item network or database reads inside loops, LINQ projections, callbacks, or nested handlers when the same data can be loaded in a bounded number of batch queries.
-- Never disguise N+1 by parallelizing per-item calls with Task.WhenAll; request/query count must remain bounded as collection size grows.
-- Do not classify a legitimate single-entity lookup or processing of already-loaded in-memory data as N+1. Confirm that the repeated operation actually performs I/O.
-- Preserve deterministic ordering, soft-delete/restore behavior, authorization, publication visibility, merge semantics, and all existing domain rules when introducing batch projections.
-- Add tests/instrumentation showing HTTP request counts and SQL command counts remain bounded as related-row counts grow. Keep these two measures distinct; use relational/PostgreSQL-backed tests where translation or query behavior matters.
-- Capture baseline and post-fix measurements for representative collection sizes when runtime measurement is feasible. Never claim runtime performance evidence from static inspection alone.
-- Apply the same audit during source-repository assimilation: identify inherited N+1 patterns before copying code, fix them in maintained implementation branches, and record why reference-only code is intentionally left unchanged.
-- Before closing a feature or consolidation task, perform a focused N+1 scan across its UI, API, Application, and Infrastructure paths and record confirmed cases and false positives.
+| Repository | Paths inspected | Findings | Disposition |
+|---|---|---|---|
+| RockLibV2 (base engineering reference) | User handlers, generic EF repository, UserList page and code-behind | No collection-shaped N+1 found in the inspected paths. GetAllUsers performs one GetAllAsync and maps already-loaded users in memory; individual CRUD lookups are single-entity operations. The generic GetAllAsync is unpaged, which is a scalability concern but not N+1. | No N+1 correction identified in this pass; avoid copying unbounded list patterns without evaluating paging/projection. |
+| RockLib-V1 | ApplicationDbContext and available UI/API/domain paths | No collection query/use-case loop was found in the inspected source. The repository is a small Identity/Person prototype. | No N+1 correction identified. |
+| RockLibNew | Blazor Server/SharedUI weather sample and MAUI host | The sample materializes forecast data once and maps it in memory; no per-item I/O was found. | No N+1 correction identified. |
+| RockCatalog (conceptual reference) | API Artist endpoint, active ArtistQueryService registration, ArtistQueryService, MusicianQueryService, MusicianQueryRepository and PersonDetailService | Confirmed N+1 in ArtistQueryService: it materialized all Artists, then executed Memberships.Count once per Artist inside an in-memory projection. MusicianQueryService uses a fixed number of queries and joined page projection; PersonDetailService batches artist lookup by distinct IDs. | A targeted fix was opened as RockCatalog PR #1. Keep RockCatalog a conceptual reference; do not import its implementation wholesale. |
+| Rockpedia (consolidated target) | UI, API, Application and Infrastructure paths | See the active no-N+1 tracking issue #110 and tracklist fix PR #111. The current audit has confirmed UI request fan-out and several backend query-handler/store fan-outs. | The consolidated target is the authoritative implementation; apply the mandatory no-N+1 standard to every new slice and all inherited patterns. |
+
+### RockCatalog PR #1 — targeted reference correction
+
+PR #1 moves the membership count into the IQueryable Artist projection, so EF Core can translate it as a correlated scalar subquery and materialize the Artist list in one database command instead of one membership count per Artist. A regression test covers several Artists with different membership counts, including zero. The test uses the repository's existing EF InMemory provider, so it validates result correctness but does not itself count SQL commands. CI/runtime validation is pending; the PR remains draft and unmerged.
+
+### Cross-repository scan limitations
+
+- RockLibV2, RockLib-V1 and RockLibNew are legacy/reference inputs, not independently active Rockpedia implementation targets. No N+1 was confirmed in the inspected paths; this is not a claim that every file or every branch was exhaustively proven free of N+1.
+- RockCatalog is used as a conceptual reference for future ingestion/domain ideas. The small targeted PR corrects a confirmed query anti-pattern but does not authorize copying its architecture or implementing deferred ingestion features in Rockpedia.
+- The consolidated Rockpedia scan remains open. Every confirmed issue must be validated against the implementation branch and fixed with tests; static inspection is not a runtime benchmark.

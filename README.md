@@ -35,6 +35,10 @@ Detailed activities, evidence, priorities and acceptance criteria: [Project road
 
 ---
 
+## Repository language policy
+
+All code, comments, documentation, roadmaps, project memory, commit messages, issues and pull requests must be written in English. This applies across the project ecosystem. Conversation language is independent of repository language. Explicitly localized user-facing content and proper names are exceptions.
+
 ## Current architecture
 
 The accepted target is documented in [Target architecture](docs/architecture/target-architecture.md).

@@ -10,6 +10,8 @@ on:
       - ".dockerignore"
       - "global.json"
       - "src/**"
+      - "tests/**"
+      - "Rockpedia.slnx"
       - ".github/workflows/validate-dev-scaffold.yml"
   pull_request:
     branches:

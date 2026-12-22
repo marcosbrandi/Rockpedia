@@ -1,0 +1,53 @@
+name: Cleanup merged source branches
+
+on:
+  workflow_run:
+    workflows:
+      - Validate Rockpedia development scaffold
+    types:
+      - completed
+    branches:
+      - master
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  cleanup:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'master'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete finalized merged source branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          MERGE_SHA: ${{ github.event.workflow_run.head_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          gh api "repos/${REPOSITORY}/commits/${MERGE_SHA}/pulls" \
+            --jq '.[] | select(.merged_at != null and .base.ref == "master" and .head.repo.full_name == env.REPOSITORY and .head.ref != "master") | [.head.ref, .head.sha, (.number | tostring)] | @tsv' |
+          while IFS=$'\t' read -r branch expected_sha pr_number; do
+            [[ -n "${branch}" ]] || continue
+            encoded_branch="${branch//\//%2F}"
+            ref="repos/${REPOSITORY}/git/ref/heads/${encoded_branch}"
+
+            current_sha="$(gh api "${ref}" --jq '.object.sha' 2>/dev/null || true)"
+            if [[ -z "${current_sha}" ]]; then
+              echo "Branch ${branch} for PR #${pr_number} is already absent; skipping."
+              continue
+            fi
+
+            if [[ "${current_sha}" != "${expected_sha}" ]]; then
+              echo "Branch ${branch} for PR #${pr_number} has advanced since merge; preserving it."
+              continue
+            fi
+
+            gh api --method DELETE "repos/${REPOSITORY}/git/refs/heads/${encoded_branch}"
+            echo "Deleted ${branch} after successful post-merge validation (PR #${pr_number})."
+          done

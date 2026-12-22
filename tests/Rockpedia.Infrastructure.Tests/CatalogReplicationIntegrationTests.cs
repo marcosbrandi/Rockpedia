@@ -105,6 +105,25 @@ public sealed class CatalogReplicationIntegrationTests
             new ListTitleSongsQuery(null, title.Value.Id), CancellationToken.None);
         Assert.Single(publicTracks.Value!);
         Assert.Equal(1, publicTracks.Value![0].DefaultPosition);
+        Assert.Equal("War Pigs", publicTracks.Value![0].SongName);
+
+        var draftSong = await songCommands.HandleAsync(
+            new CreateSongCommand(Admin, "Draft Track Hidden From Visitors"), CancellationToken.None);
+        Assert.True(draftSong.IsSuccess);
+        var draftTrack = await titleSongCommands.HandleAsync(
+            new AddTitleSongCommand(Admin, title.Value.Id, draftSong.Value!.Id, 2),
+            CancellationToken.None);
+        Assert.True(draftTrack.IsSuccess);
+
+        publicTracks = await titleSongQueries.HandleAsync(
+            new ListTitleSongsQuery(null, title.Value.Id), CancellationToken.None);
+        Assert.Equal(2, publicTracks.Value!.Count);
+        Assert.Null(publicTracks.Value.Single(item => item.SongId == draftSong.Value.Id).SongName);
+
+        var adminTracks = await titleSongQueries.HandleAsync(
+            new ListTitleSongsQuery(Admin, title.Value.Id), CancellationToken.None);
+        Assert.Equal("Draft Track Hidden From Visitors",
+            adminTracks.Value!.Single(item => item.SongId == draftSong.Value.Id).SongName);
 
         var publicTitles = await titleQueries.HandleAsync(
             new SearchTitlesQuery(null, "Paranoid", artist.Value.Id, 1, 10),

@@ -86,7 +86,7 @@ A documentation-only relational design proposal was added:
 - A report is not a direct edit and must never automatically mutate canonical Artist/Person/Title/Song or related catalog data.
 - This is distinct from reporting an inappropriate community comment. The report purposes and target/review semantics must remain distinguishable even if the administrative interface later shares infrastructure.
 - Exact payload (field/relationship, explanation, suggested correction, optional supporting Source/URL), duplicate handling, lifecycle/statuses, user-visible tracking, notifications, rate limits, retention/audit and implementation design remain open.
-- No Auth-Gateway contract changes: reports use the existing authenticated local user context and RockPedia Administrator authorization.
+- No Auth-Gateway contract changes: reports use the existing authenticated local user context and Rockpedia Administrator authorization.
 - No schema, entity, endpoint, API contract, UI, notification or report-management implementation was created.
 
 Documentation updated on `foundation/architecture`:
@@ -131,7 +131,7 @@ Reference comparison rechecked for this decision:
 - Legacy Rockpedia `Rating.cs` (blob `ac814e597ebab53870dce90ac148b1e6d9797c9c`) has a nullable `Review` field attached to a Release-based Rating. This is useful prior art only; the target deliberately separates comments from ratings and attaches them to Artist/Title/Song.
 - RockCatalog's current model is a musician/calendar research domain and provides no relevant public catalog-comment model.
 - RockLib-V1, RockLibNew and RockLibV2 provide no applicable Artist/Title/Song community-comment model in the inspected source.
-- Auth-Gateway remains the identity authority; RockPedia derives local author/permission context. This capability does not alter OIDC, BFF, session, token, issuer or consumer contracts, so no Auth-Gateway documentation update is required.
+- Auth-Gateway remains the identity authority; Rockpedia derives local author/permission context. This capability does not alter OIDC, BFF, session, token, issuer or consumer contracts, so no Auth-Gateway documentation update is required.
 
 Documentation updated on `foundation/architecture`:
 - `docs/architecture/product-concept-assessment.md`
@@ -144,14 +144,14 @@ Documentation updated on `foundation/architecture`:
 
 - Shared encyclopedia/catalog CRUD is restricted to Administrators. This includes Artist, Person, Title, Song, Line-up/membership, credits, bibliographic Source and Evidence records.
 - Ordinary users may browse, vote on eligible Titles and Songs, and maintain only their own personal collections. Their collection CRUD and ratings do not grant write access to shared catalog data.
-- Only Administrators may refine the normative research criteria and workflow documents in the version-controlled Markdown files in the RockPedia repository. Changes are reviewable through Git history/pull requests. This does not imply an in-app Markdown editor; ordinary users cannot modify criteria.
+- Only Administrators may refine the normative research criteria and workflow documents in the version-controlled Markdown files in the Rockpedia repository. Changes are reviewable through Git history/pull requests. This does not imply an in-app Markdown editor; ordinary users cannot modify criteria.
 - Future criteria-driven intelligent ingestion is an administrator-operated catalog-maintenance capability. Agents may research and prepare proposals, but cannot write canonical records directly; explicit authorized approval precedes promotion.
 - Research executions/proposals should retain the exact criteria version or commit used, preserving the decision basis after later criteria refinements.
 - Administrator access to private user collections/ratings is not implied by catalog administration.
 
 ## Historical memory header (2026-12-06; superseded by the current header at the top of this file)
 
-## RockPedia target-model consistency correction — 2026-12-06
+## Rockpedia target-model consistency correction — 2026-12-06
 
 A focused consistency pass reconciled the current target model across `docs/architecture/domain-model.md`, `docs/architecture/artist-membership-and-credits.md` and `docs/architecture/domain-closure-proposal.md`:
 - Legacy `TitleSong` is historical source behavior only. Target V1 uses `Title → TitleFormat → TitleFormatSong → Song`; `TitleFormatSong` has no sequence, and concrete order belongs to `Track` on a `Release` that belongs to one `TitleFormat`.
@@ -169,12 +169,12 @@ Documentation commits on `foundation/architecture` during this correction:
 - `36ea8044f97ed681b56e2639381578ffbcc926df` — domain-model membership and V1 Song semantics.
 - `bb8746308fc640ad07b0be3e8329989d36ead31c` — domain-closure rating/collection/Release/Recording alignment.
 
-## RockPedia — historical Line-up and membership temporal proposal — 2026-12-06
+## Rockpedia — historical Line-up and membership temporal proposal — 2026-12-06
 
 Continued domain closure after rechecking both repositories' live memories, branches, PRs and reference source repositories. Auth-Gateway remains a separate identity authority; this work changes no issuer, OIDC, BFF, session, refresh, logout or consumer contract, so no Auth-Gateway change is required.
 
 Live reference verification:
-- RockCatalog `master` remains at `d4fbf8b98e532498581caff42cda0a959439a5cd`. `PersonArtistMembership.cs` contains only PersonId, ArtistId and CreatedAt; there is no membership interval. `Person.cs` stores birth/death dates as strings with unknown-date sentinels; RockPedia must not copy this temporal representation.
+- RockCatalog `master` remains at `d4fbf8b98e532498581caff42cda0a959439a5cd`. `PersonArtistMembership.cs` contains only PersonId, ArtistId and CreatedAt; there is no membership interval. `Person.cs` stores birth/death dates as strings with unknown-date sentinels; Rockpedia must not copy this temporal representation.
 - Legacy Rockpedia `master` remains at `59385ba709e2c174f0254b5de54997b30b2c2c23`. Artist and Title have no Line-up or membership history. Its Title date uses nullable Year/Month/Day, useful as prior art for partial dates but not a complete temporal model.
 - RockLib-V1 `master` remains at `dc92d1fd03206a682fc482a251f56b7a4822f2df`; Person has DateTime? BirthDate but no membership/formation periods.
 - RockLibV2 `main` `8bb5cbe761bf97774e813548df4014ba49a3115b`, RockLibNew `master` `ccccbec3e6a325b3dd05259f8e934a5450e81a25`, and AI-Gateway `main` `b501f75a924e857982564e590e13c7a4aad9a9cb` were branch-head checked; no relevant temporal membership implementation was found or needed for this domain pass.
@@ -193,7 +193,7 @@ Updated `docs/architecture/domain-model.md` and `docs/architecture/domain-closur
 
 Reference-source observations reconfirm prior assessment; no source repository was modified. No application code, EF entity, mapping, migration, endpoint, UI or ingestion component was added.
 
-## RockPedia — contextual Role proposal and domain decision matrix — 2026-12-06
+## Rockpedia — contextual Role proposal and domain decision matrix — 2026-12-06
 
 The domain-definition pass continued after the successful validation run for commit `d4ccef7`. Current documentation changes on `foundation/architecture`:
 - `docs/architecture/artist-membership-and-credits.md`: added a proposed starter Role vocabulary by context (LineUpMemberRole, TitleCredit, SongCredit), with explicit applicability validation. Candidate roles include core performers/instruments, composer/lyricist, arranger, producer/co-producer and recording/mixing/mastering engineer. This is a proposal, not an owner-approved exhaustive taxonomy; add roles based on actual catalog needs. Role is contextual, never a global Person attribute. Persistence shape remains open.
@@ -209,7 +209,7 @@ Relevant documentation commits in this pass:
 
 ## Cross-repository working rule
 
-Before work in either Auth-Gateway or RockPedia, consult the latest `PROJECT_MEMORY.md` from both repositories. Auth-Gateway is actively evolving and its current memory must be checked before any RockPedia authentication/identity/OIDC/BFF/session/logout integration work. Auth-Gateway work affecting consumer contracts must also consult RockPedia's memory. Verify live branches, PRs and exact-SHA CI rather than treating memory statements as proof of current implementation. For shared-contract changes, update both repository memories and relevant docs on their owning branches; reconcile cross-project status at closeout. The root `AGENTS.md` makes this mandatory.
+Before work in either Auth-Gateway or Rockpedia, consult the latest `PROJECT_MEMORY.md` from both repositories. Auth-Gateway is actively evolving and its current memory must be checked before any Rockpedia authentication/identity/OIDC/BFF/session/logout integration work. Auth-Gateway work affecting consumer contracts must also consult Rockpedia's memory. Verify live branches, PRs and exact-SHA CI rather than treating memory statements as proof of current implementation. For shared-contract changes, update both repository memories and relevant docs on their owning branches; reconcile cross-project status at closeout. The root `AGENTS.md` makes this mandatory.
 
 ## Governing rule — memory follows the work across branches
 
@@ -302,20 +302,20 @@ The reference assessment is at `docs/architecture/reference-project-assessment.m
 
 ## Owner clarification — intelligent catalog ingestion direction (2026-12-06)
 
-The owner clarified the implementation sequence: RockCatalog-inspired intelligent catalog ingestion is a **future phase**, to be undertaken only after RockPedia's complete product/domain structure, database, application architecture, UI and conventional CRUD operations have been defined and the app is ready for normal CRUD use.
+The owner clarified the implementation sequence: RockCatalog-inspired intelligent catalog ingestion is a **future phase**, to be undertaken only after Rockpedia's complete product/domain structure, database, application architecture, UI and conventional CRUD operations have been defined and the app is ready for normal CRUD use.
 
 Required sequence:
 1. Complete product/domain definition and relationships.
 2. Define technical architecture, persistence/database schema, APIs and contracts.
 3. Define UI and operational workflows.
 4. Implement and validate conventional CRUD so the application is operational on its finalized core model.
-5. Only then design and implement criteria-driven intelligent ingestion, using RockCatalog as the principal reference and adapting its concepts to the finalized RockPedia domain.
+5. Only then design and implement criteria-driven intelligent ingestion, using RockCatalog as the principal reference and adapting its concepts to the finalized Rockpedia domain.
 
 This supersedes any interpretation that intelligent ingestion should be implemented as an immediate first milestone or before CRUD. The strategic direction remains accepted: intelligent ingestion is intended to become the default onboarding paradigm for canonical catalog data in the future; CRUD remains useful for corrections and exceptional maintenance. Until the later phase, do not create ingestion-specific entities, migrations, endpoints, agents, queues, proposal stores or UI, and do not let speculative ingestion requirements prematurely determine the core schema or architecture.
 
 This is a sequencing clarification only. No implementation was performed. Detailed ingestion design remains deferred until the CRUD-ready milestone.
 
-## RockPedia domain continuation — Person, Line-up, Role and credits (2026-12-06)
+## Rockpedia domain continuation — Person, Line-up, Role and credits (2026-12-06)
 
 The current domain-design continuation focuses on the boundaries between Person, Artist, official membership, Line-up, Role, TitleCredit and SongCredit. The focused source review rechecked RockLib-V1's Person model and RockCatalog's Person, PersonArtistMembership and PersonRole entities.
 
@@ -393,7 +393,7 @@ The `foundation/architecture` branch contains an initial development scaffold:
 - Docker + Aspire development guide and updated .NET 11 SDK/project configuration.
 - Build-only GitHub Actions validation.
 
-Workflow [#25](https://github.com/marcosbrandi/RockPedia/actions/runs/47653062694) passed on exact commit `95914f5c2dd3e5388037103bad02433b587fb3d9`. Documentation-only workflow [#31](https://github.com/marcosbrandi/RockPedia/actions/runs/47653775961) subsequently passed both build jobs on exact commit `70ad2b227c037bc55d75e751c8850f41d4a5abaa`. Workflow [#32](https://github.com/marcosbrandi/RockPedia/actions/runs/47654739018) subsequently completed successfully on exact commit `233d471a3d9ac75c280c7e13f234f318e4e4a265`. Workflows #33–#37, triggered by later documentation commits, were still in progress at the latest check; no pass is claimed for those commits or for the current head. These are build/image-build checks only; they do not validate runtime startup, browser/API routing, PostgreSQL persistence, authentication or production readiness. These are build/image-build checks only; they do not validate runtime startup, browser/API routing, PostgreSQL persistence, authentication or production readiness. Do not attribute a successful run to a later SHA unless that exact SHA is tested.
+Workflow [#25](https://github.com/marcosbrandi/Rockpedia/actions/runs/47653062694) passed on exact commit `95914f5c2dd3e5388037103bad02433b587fb3d9`. Documentation-only workflow [#31](https://github.com/marcosbrandi/Rockpedia/actions/runs/47653775961) subsequently passed both build jobs on exact commit `70ad2b227c037bc55d75e751c8850f41d4a5abaa`. Workflow [#32](https://github.com/marcosbrandi/Rockpedia/actions/runs/47654739018) subsequently completed successfully on exact commit `233d471a3d9ac75c280c7e13f234f318e4e4a265`. Workflows #33–#37, triggered by later documentation commits, were still in progress at the latest check; no pass is claimed for those commits or for the current head. These are build/image-build checks only; they do not validate runtime startup, browser/API routing, PostgreSQL persistence, authentication or production readiness. These are build/image-build checks only; they do not validate runtime startup, browser/API routing, PostgreSQL persistence, authentication or production readiness. Do not attribute a successful run to a later SHA unless that exact SHA is tested.
 
 Still requiring final local validation:
 
@@ -475,19 +475,19 @@ The deep source assessment is in docs/architecture/reference-project-assessment.
 
 Key findings:
 - RockCatalog is a birthday-calendar and musician eligibility/research system, not a general discography catalog. It has Artist, Person, a timeless Person–Artist Membership, global PersonRole, CalendarItem, ResearchSubject/ResearchFinding JSONB, and DB-resident agent knowledge/run entities.
-- Its eligibility criterion (official Artist member + at least one officially released studio recording) aligns with RockPedia's approved studio-only boundary for band/project membership. It must not be applied to all contributor credits: producers, engineers, composers and other contributors may have TitleCredit/SongCredit without Artist membership.
-- Preserve the canonical one-Person-across-many-Artists principle. Refine its timeless membership pair: RockPedia's membership design must be able to represent periods/returns, relationship-specific roles and provenance as needed. Its global PersonRole is not a membership role or a work credit.
-- Research/audit/evidence discipline and the Research → Audit → Review → explicit approval → Promotion gate are useful prior art. L2/L3 research is a candidate future capability, not an adopted RockPedia feature.
+- Its eligibility criterion (official Artist member + at least one officially released studio recording) aligns with Rockpedia's approved studio-only boundary for band/project membership. It must not be applied to all contributor credits: producers, engineers, composers and other contributors may have TitleCredit/SongCredit without Artist membership.
+- Preserve the canonical one-Person-across-many-Artists principle. Refine its timeless membership pair: Rockpedia's membership design must be able to represent periods/returns, relationship-specific roles and provenance as needed. Its global PersonRole is not a membership role or a work credit.
+- Research/audit/evidence discipline and the Research → Audit → Review → explicit approval → Promotion gate are useful prior art. L2/L3 research is a candidate future capability, not an adopted Rockpedia feature.
 - RockCatalog has no Title, Song, Release, Track, Recording, TitleCredit or SongCredit catalog implementation. Its JSON research findings are not substitutes for normalized catalog entities.
-- Its .NET 10 / Blazor WASM / Minimal API / EF Core / PostgreSQL / Aspire implementation is historical reference only; RockPedia remains on its accepted .NET 11 / C# 15 architecture. Do not copy the inefficient all-People in-memory search, N+1 artist counts, string-based date/calendar model, hard-coded local CORS or DB-resident agent/pgvector architecture by default.
+- Its .NET 10 / Blazor WASM / Minimal API / EF Core / PostgreSQL / Aspire implementation is historical reference only; Rockpedia remains on its accepted .NET 11 / C# 15 architecture. Do not copy the inefficient all-People in-memory search, N+1 artist counts, string-based date/calendar model, hard-coded local CORS or DB-resident agent/pgvector architecture by default.
 - Its latest commit reports 83 passing tests and a clean build, but no GitHub Actions workflow files were present in the inspected tree; README's 64-test count is stale relative to the commit message. Tests use EF Core InMemory, not PostgreSQL-backed integration tests.
 
-No RockCatalog source was modified. No RockPedia domain decision, entity, migration, endpoint or UI was changed as a result of the assessment. The assessment is reference knowledge only; future design work must compare it with current owner-approved RockPedia decisions and inspect the live RockCatalog source again.
+No RockCatalog source was modified. No Rockpedia domain decision, entity, migration, endpoint or UI was changed as a result of the assessment. The assessment is reference knowledge only; future design work must compare it with current owner-approved Rockpedia decisions and inspect the live RockCatalog source again.
 
 
 ## Owner decision — intelligent catalog ingestion is the default input paradigm (2026-12-06)
 
-The owner clarified that RockCatalog's most important contribution is its criteria-driven, intelligent method of adding new Artists and People. RockPedia must not use ordinary CRUD as the default onboarding path. The default input paradigm for canonical catalog data is intelligent ingestion: an administrator defines the target and criteria; the system researches candidate data, checks canonical records and duplicates, validates eligibility and evidence, prepares a reviewable proposal, and promotes approved changes through a controlled application workflow. CRUD remains available for targeted corrections and exceptional maintenance, not as the primary onboarding mechanism.
+The owner clarified that RockCatalog's most important contribution is its criteria-driven, intelligent method of adding new Artists and People. Rockpedia must not use ordinary CRUD as the default onboarding path. The default input paradigm for canonical catalog data is intelligent ingestion: an administrator defines the target and criteria; the system researches candidate data, checks canonical records and duplicates, validates eligibility and evidence, prepares a reviewable proposal, and promotes approved changes through a controlled application workflow. CRUD remains available for targeted corrections and exceptional maintenance, not as the primary onboarding mechanism.
 
 This is the principal product/architecture direction for the future catalog-ingestion capability and is recorded in:
 - `docs/architecture/intelligent-catalog-ingestion.md` — owner-approved direction, lifecycle, safeguards, RockCatalog patterns to reuse/avoid and open design work.
@@ -503,7 +503,7 @@ Key concepts to adapt from RockCatalog:
 - reviewable proposal/diff and explicit approval before canonical promotion;
 - controlled, idempotent promotion and post-promotion audit.
 
-The pattern is intended to extend to future Title, Song, credit and membership ingestion with entity-specific criteria. RockCatalog's official-member + officially released studio-recording criterion applies to Artist membership eligibility under RockPedia's approved studio-only V1 scope, not to all contributors: producers, engineers, composers and lyricists can have valid work credits without Artist membership.
+The pattern is intended to extend to future Title, Song, credit and membership ingestion with entity-specific criteria. RockCatalog's official-member + officially released studio-recording criterion applies to Artist membership eligibility under Rockpedia's approved studio-only V1 scope, not to all contributors: producers, engineers, composers and lyricists can have valid work credits without Artist membership.
 
 This is an owner-approved default product direction, not implementation authorization or a finished technical design. Criteria schema/versioning, source integrations/provenance, orchestration runtime, proposal persistence, approval permissions, concurrency/idempotency, audit/rollback and the exact first milestone remain to be designed. No ingestion entities, migrations, endpoints, agents, queue infrastructure or UI were created. Reconsult the live RockCatalog implementation before detailed design; do not copy its full infrastructure or stale/archived agent definitions by default.
 
@@ -580,10 +580,10 @@ The later owner clarification remains authoritative over the older wording in th
 Documentation-only work was performed on `foundation/architecture`; no application code, entities, EF mappings, migrations, endpoints, CRUD UI or ingestion infrastructure were created. No shared Auth-Gateway contract or identity behavior was changed.
 
 Live branch refs checked during this task:
-- RockPedia `foundation/architecture` was at `bdf60353c3c9260d7310dd3c6a030c10da600ace` immediately before this memory update. PR #4 remains Draft/open; no merge or branch consolidation was performed.
-- RockPedia `master` and `main` remain at `59385ba709e2c174f0254b5de54997b30b2c2c23`; the three Copilot branches remain separate and unreconciled.
+- Rockpedia `foundation/architecture` was at `bdf60353c3c9260d7310dd3c6a030c10da600ace` immediately before this memory update. PR #4 remains Draft/open; no merge or branch consolidation was performed.
+- Rockpedia `master` and `main` remain at `59385ba709e2c174f0254b5de54997b30b2c2c23`; the three Copilot branches remain separate and unreconciled.
 - Auth-Gateway live `foundation/identity-architecture` head was `ea3e6c80eeb9a011cbe852404667917de5b9d030`; live `poc/openiddict-dotnet11` head was `1d302509c5e69659e1092ddd7f514bb27d3dec29`; `poc/openiddict-dotnet10` remains historical at `fa1a2ddefe979c9453bdb2b7ee101b95bbb4647a`. Auth-Gateway was consulted; no shared contract changed, so no Auth-Gateway write was required.
-- RockPedia workflow #62 passed on exact SHA `567151af6677c7726a5a4c60805b2007544f4a93`. This is earlier scaffold/build validation only and does not validate the later documentation commits. Recheck CI for the final memory commit before claiming validation.
+- Rockpedia workflow #62 passed on exact SHA `567151af6677c7726a5a4c60805b2007544f4a93`. This is earlier scaffold/build validation only and does not validate the later documentation commits. Recheck CI for the final memory commit before claiming validation.
 
 
 ### Documentation verification addendum
@@ -645,11 +645,11 @@ No Auth-Gateway contract or identity behavior changed. Auth-Gateway memory was c
 
 ### Exact branch/PR/CI closeout before this memory update
 
-- RockPedia `foundation/architecture` head before this memory update: `b1e5061a2acd7fbcee4db8b1034eed929cbf59a0`.
+- Rockpedia `foundation/architecture` head before this memory update: `b1e5061a2acd7fbcee4db8b1034eed929cbf59a0`.
 - PR #4 remains Draft/open against `master`; merged=false.
 - Workflow #83 on earlier exact SHA `33f6630edd02b556f86f339af2c5a4269029b4bb` completed successfully. It does not validate the subsequent Songbook commits.
 - Workflow on exact SHA `b1e5061a2acd7fbcee4db8b1034eed929cbf59a0` was queued/in progress at closeout (run #47663556084); no pass is claimed.
-- RockPedia `master`/`main` remain at `59385ba709e2c174f0254b5de54997b30b2c2c23`; Copilot branches remain separate and unreconciled.
+- Rockpedia `master`/`main` remain at `59385ba709e2c174f0254b5de54997b30b2c2c23`; Copilot branches remain separate and unreconciled.
 
 
 ### CI follow-up after Songbook memory sync
@@ -694,14 +694,14 @@ This is a refinement of the previous proposal that Line-up Songbook included all
 
 ### Reference-source recheck
 
-- Legacy Rockpedia `Title` has one ArtistId; `TitleSong` joins Title and Song; `Release` belongs to Title and combines ReleaseType with Format; `Track` joins Release and Song with edition-specific track number. This legacy implementation has no Line-up or formation-to-Song attribution model. RockPedia's current TitleFormatSong and proposed TitleLineUpSong are refinements, not direct copies.
+- Legacy Rockpedia `Title` has one ArtistId; `TitleSong` joins Title and Song; `Release` belongs to Title and combines ReleaseType with Format; `Track` joins Release and Song with edition-specific track number. This legacy implementation has no Line-up or formation-to-Song attribution model. Rockpedia's current TitleFormatSong and proposed TitleLineUpSong are refinements, not direct copies.
 - RockCatalog's `Membership` is only a PersonId/ArtistId pair with CreatedAt; it has no formation periods or Title/Song associations. It does not resolve Title–Line-up cardinality or Song scope.
 - RockLib-V1's Person remains a basic biography model with no Line-up/work relationships. The prior RockLibNew/RockLibV2 review remains relevant to shared UI and Clean Architecture + Vertical Slices, but those projects do not provide a music-catalog formation attribution model.
 - Auth-Gateway memory was consulted at blob `91cc660bc0328778c2229fcf61ad5d3e6f2a616a`; live `foundation/identity-architecture` is `ea3e6c80eeb9a011cbe852404667917de5b9d030`, with Draft/open PR #1 against master. No identity/OIDC/BFF/session/logout contract was changed, so Auth-Gateway docs/memory were not modified.
 
 ### Exact branch and validation state before this memory reconciliation
 
-- RockPedia `foundation/architecture` head before this memory update: `a1824e2ebc904f587e56f9a08ac148bec81d6699`.
+- Rockpedia `foundation/architecture` head before this memory update: `a1824e2ebc904f587e56f9a08ac148bec81d6699`.
 - PR #4 remains Draft/open against `master`; merged=false.
 - Workflow #47664773803 for exact SHA `a1824e2ebc904f587e56f9a08ac148bec81d6699` was in progress at recheck. Earlier exact-SHA runs for preceding commits were also in progress or completed; none validates a later memory commit. No CI pass is claimed for this update.
 - Auth-Gateway `foundation/identity-architecture` remains `ea3e6c80eeb9a011cbe852404667917de5b9d030`; PR #1 remains Draft/open against `master`.
@@ -745,11 +745,11 @@ Updated on foundation/architecture:
 - docs/architecture/title-release-song-recording.md (supersession note)
 - PROJECT_MEMORY.md
 
-RockPedia branch head before this memory update: d34915cc2b675b10a4657a212e55cdaa92f6444c. PR #4 remains Draft/open against master, merged=false. Workflow #47664947848 was in progress for exact SHA d34915cc2b675b10a4657a212e55cdaa92f6444c; no pass is claimed for this work or the following memory commit. Auth-Gateway identity architecture was rechecked and remains unchanged; no shared authentication contract was affected. No reference repository or other branch was modified.
+Rockpedia branch head before this memory update: d34915cc2b675b10a4657a212e55cdaa92f6444c. PR #4 remains Draft/open against master, merged=false. Workflow #47664947848 was in progress for exact SHA d34915cc2b675b10a4657a212e55cdaa92f6444c; no pass is claimed for this work or the following memory commit. Auth-Gateway identity architecture was rechecked and remains unchanged; no shared authentication contract was affected. No reference repository or other branch was modified.
 
 ## Owner clarification — UI component and home dashboard standard (2026-12-06)
 
-The owner reinforced the RockPedia UI direction:
+The owner reinforced the Rockpedia UI direction:
 - MudBlazor is the standard component library for the application UI.
 - The home page is a statistics Dashboard, not a static landing page.
 - The Dashboard must support expansion and filtering and be designed to accommodate additional indicators and supported filter dimensions over time.
@@ -760,13 +760,13 @@ The owner reinforced the RockPedia UI direction:
 
 This is a UI/product direction only. It does not authorize implementation of dashboard components, API endpoints, query models, persistence, or CRUD before the relevant domain and architecture design gates are complete. Auth-Gateway is unaffected; no shared identity or consumer contract changed.
 
-At the time of recording, RockPedia `foundation/architecture` head was `0d0e26f472c9f44e2560bf4d6aa30af9b906a348`; PR #4 remained Draft/open against `master`. This update is branch-local and must not be described as integrated into the default branch.
+At the time of recording, Rockpedia `foundation/architecture` head was `0d0e26f472c9f44e2560bf4d6aa30af9b906a348`; PR #4 remained Draft/open against `master`. This update is branch-local and must not be described as integrated into the default branch.
 
 ## Owner clarification — live Dashboard data (2026-12-06)
 
 The owner requires the home Dashboard to reflect relevant database updates live/near-real-time: once a catalog update is committed, connected Dashboard clients should update without manual page refresh or reliance on periodic polling. This applies to affected statistical indicators and chart breakdowns and complements the accepted expandable/filterable Dashboard and drill-down behavior.
 
-The owner cited SQL Server SqlTableDependency + SignalR as a conceptual example. RockPedia's accepted persistence target is PostgreSQL, so SqlTableDependency itself is not applicable. Recommended design direction (not implementation-approved): durable transactional change/outbox capture, PostgreSQL LISTEN/NOTIFY as a low-latency wake-up signal, server-side dispatch through SignalR, and targeted API aggregate re-queries by Blazor clients. SignalR messages should invalidate/identify affected metrics rather than be treated as authoritative aggregate snapshots. Initial connection/reconnection must reload current aggregates; batching/debouncing and duplicate handling are needed for bulk changes.
+The owner cited SQL Server SqlTableDependency + SignalR as a conceptual example. Rockpedia's accepted persistence target is PostgreSQL, so SqlTableDependency itself is not applicable. Recommended design direction (not implementation-approved): durable transactional change/outbox capture, PostgreSQL LISTEN/NOTIFY as a low-latency wake-up signal, server-side dispatch through SignalR, and targeted API aggregate re-queries by Blazor clients. SignalR messages should invalidate/identify affected metrics rather than be treated as authoritative aggregate snapshots. Initial connection/reconnection must reload current aggregates; batching/debouncing and duplicate handling are needed for bulk changes.
 
 Owner decision: updates made outside Rockpedia application write paths (including direct SQL, maintenance jobs and external database writers) should also trigger Dashboard refresh. PostgreSQL database triggers are the preferred future change-capture mechanism because they cover all database writers, not only application commands. Implementation is deliberately deferred to a later phase; do not create triggers, outbox tables, notification infrastructure, SignalR hubs, endpoints or UI during the current domain/CRUD foundation work. When that phase begins, define durable transactional capture, post-commit notification, batching/duplicate handling, retry/recovery, multi-instance coordination and authorization. This records a product/architecture direction only; no implementation or schema has been created. No Auth-Gateway contract or behavior is affected.
 
@@ -813,7 +813,7 @@ Source recheck for this decision:
 
 No application code, entities, EF mappings, migrations, API contracts/endpoints, UI or rating persistence were implemented. No database/schema decision beyond the approved domain identity/cardinality is implied.
 
-At the start of this documentation update, RockPedia `foundation/architecture` was at `4650b0d8e76710323c86ba98c63a122e36e21946`; the sequential documentation commits advanced it through `db416a8`, `384bf4c`, `90940db`, `e8cdb4b` and `b272fc9`. PR [#4](https://github.com/marcosbrandi/RockPedia/pull/4) remains Draft/open against `master`. No push-triggered workflow run was reported for the pre-memory documentation head `4650b0d8e76710323c86ba98c63a122e36e21946`; no CI pass is claimed for these documentation commits.
+At the start of this documentation update, Rockpedia `foundation/architecture` was at `4650b0d8e76710323c86ba98c63a122e36e21946`; the sequential documentation commits advanced it through `db416a8`, `384bf4c`, `90940db`, `e8cdb4b` and `b272fc9`. PR [#4](https://github.com/marcosbrandi/Rockpedia/pull/4) remains Draft/open against `master`. No push-triggered workflow run was reported for the pre-memory documentation head `4650b0d8e76710323c86ba98c63a122e36e21946`; no CI pass is claimed for these documentation commits.
 
 
 ## Owner decision — optional musical genre tags (2026-12-06)
@@ -867,7 +867,7 @@ Updated on foundation/architecture (documentation only):
 - docs/architecture/ratings-and-collection-proposal.md — owner-approved arithmetic-average rankings, mandatory vote counts and derived Artist aggregate.
 - README.md — link to the new document.
 
-No application code, EF entity, migration, endpoint, API contract, ranking persistence/cache or UI was implemented. Intelligent ingestion remains deferred until the conventional CRUD application is operational. PR #4 remains Draft/open against master; no merge/deployment occurred. At task start RockPedia foundation/architecture was db0fa684ea7b32c2c21980269f6acf689b8dc432, PR #4 head matched it, and workflow #139 was still in progress on that exact SHA. Final documentation SHA and CI must be checked before handoff.
+No application code, EF entity, migration, endpoint, API contract, ranking persistence/cache or UI was implemented. Intelligent ingestion remains deferred until the conventional CRUD application is operational. PR #4 remains Draft/open against master; no merge/deployment occurred. At task start Rockpedia foundation/architecture was db0fa684ea7b32c2c21980269f6acf689b8dc432, PR #4 head matched it, and workflow #139 was still in progress on that exact SHA. Final documentation SHA and CI must be checked before handoff.
 
 
 ## Owner clarification — Top 10 rating criterion and vote count (2026-12-06)
@@ -881,7 +881,7 @@ Updated documentation on `foundation/architecture` only: `docs/architecture/cata
 
 ## Source and Evidence domain proposal (2026-12-06)
 
-Continued domain definition on `foundation/architecture`. Rechecked live Auth-Gateway memory/branch, RockPedia branch/PR/CI and relevant source projects before work. Auth-Gateway `foundation/identity-architecture` was at `d64c3d0525a5d95e89d655f1d2da98c59784baee`; latest Auth-Gateway memory blob `32ce8c300967c0091cb583ce075ed181a0af91fe` was consulted. This work changes no shared identity/OIDC/BFF/session contract; no Auth-Gateway update is required.
+Continued domain definition on `foundation/architecture`. Rechecked live Auth-Gateway memory/branch, Rockpedia branch/PR/CI and relevant source projects before work. Auth-Gateway `foundation/identity-architecture` was at `d64c3d0525a5d95e89d655f1d2da98c59784baee`; latest Auth-Gateway memory blob `32ce8c300967c0091cb583ce075ed181a0af91fe` was consulted. This work changes no shared identity/OIDC/BFF/session contract; no Auth-Gateway update is required.
 
 ### Reference findings rechecked
 
@@ -889,7 +889,7 @@ Continued domain definition on `foundation/architecture`. Rechecked live Auth-Ga
 - `src/RockCatalog.Domain/Entities/Research.cs` blob `9c4cba25929d76f1577efdd08ebdf75cdc7e9afa` confirms ResearchSubject plus ResearchFinding(SubjectId, Kind, JSONB Payload, Status). It is a flexible research record, not a strongly typed FK to a canonical LineUpMember/TitleCredit/SongCredit.
 - RockCatalog research-result snapshots demonstrate recording source references, access dates, claim summaries, contradictory claims and explicit Needs Review outcomes. This is useful governance/evidence prior art, not an adopted canonical schema.
 - RockCatalog's PersonArtistMembership remains an atemporal PersonId/ArtistId pair without dates, role context or source FK; legacy Rockpedia has no structured provenance for historical memberships or musical credits. RockLib-V1 Person likewise has no provenance relationship.
-- No reference repository supplies a complete typed evidence model for RockPedia's formation/date/credit assertions. The proposal therefore preserves RockCatalog's traceability/conflict-handling principle while improving referential integrity.
+- No reference repository supplies a complete typed evidence model for Rockpedia's formation/date/credit assertions. The proposal therefore preserves RockCatalog's traceability/conflict-handling principle while improving referential integrity.
 
 ### Proposed Source/Evidence semantics (not owner-approved schema)
 
@@ -953,7 +953,7 @@ These confirm the assessment's distinction between prior implementation and the 
 Cross-repository impact: no Auth-Gateway identity/OIDC/BFF/session/token contract is changed. Auth-Gateway memory was consulted on `foundation/identity-architecture`; no Auth-Gateway write is required.
 
 Branch/PR/CI closeout at the time of this update:
-- RockPedia branch: `foundation/architecture`.
+- Rockpedia branch: `foundation/architecture`.
 - PR #4 remains Draft/open against `master`; no merge or deployment.
 - Previous exact-SHA workflow passed for `f80c71753b4835921fe783c08947f839bc87afcb` (build and Docker image build only).
 - The new relational proposal and subsequent documentation/memory commits have not yet been validated by CI. Recheck the exact final SHA before claiming validation.
@@ -1003,7 +1003,7 @@ Documentation updated on `foundation/architecture`:
 This is domain/product approval only. No physical schema, EF entity/mapping, migration, API contract/endpoint, UI, ranking implementation or intelligent-ingestion component was created. No Auth-Gateway identity/OIDC/BFF/session/token contract changes; Auth-Gateway `PROJECT_MEMORY.md` and `foundation/identity-architecture` were consulted, and no Auth-Gateway update is required.
 
 Live closeout before this memory update:
-- RockPedia `foundation/architecture` head: `28b4d40f53b20a3d61d13b72f555159f4f4eec91`.
+- Rockpedia `foundation/architecture` head: `28b4d40f53b20a3d61d13b72f555159f4f4eec91`.
 - PR #4 remains Draft/open against `master`, with its head matching the branch.
 - No workflow run was returned for this exact SHA at the time of the check. Earlier workflow #173 (run `47687287711`) passed on the prior SHA `dd181a3a1642100cea4a55315160e20fbdd7b4a4`; that result does not validate the newer documentation commits.
 - No merge, deployment, schema or migration occurred.
@@ -1026,7 +1026,7 @@ Reference projects were rechecked live: legacy Rockpedia tree 59385ba709e2c174f0
 No Auth-Gateway contract change is involved. Auth-Gateway PROJECT_MEMORY.md and foundation/identity-architecture were rechecked; no Auth-Gateway update is required.
 
 Branch-local closeout before this memory update:
-- RockPedia branch: foundation/architecture.
+- Rockpedia branch: foundation/architecture.
 - Prior branch head before this work: bc71f3bf48cf53b9cb3fe5e1d1c60118363abc05.
 - PR #4 remains Draft/open against master; no merge.
 - No workflow run was returned for the prior exact head. The current documentation changes likewise require exact-SHA CI evidence; do not reuse earlier passing workflow results as validation.
@@ -1034,7 +1034,7 @@ Branch-local closeout before this memory update:
 
 
 Final verification for Genre multi-select decision:
-- RockPedia `foundation/architecture` head immediately before this memory closeout: `48d47c64d8020cc851472469b27ebb2b41139f26`.
+- Rockpedia `foundation/architecture` head immediately before this memory closeout: `48d47c64d8020cc851472469b27ebb2b41139f26`.
 - PR #4 remains Draft/open against `master`, and its head matched that SHA.
 - No GitHub workflow run was returned for that exact SHA. Documentation consistency was checked by re-fetching the changed files; CI remains unverified for this head.
 - The domain-closure Genre section title was reconciled to show both Title and Song tagging as confirmed. `docs/architecture/catalog-search-and-rankings.md` status now records OR/AND as approved with OR default.
@@ -1043,10 +1043,10 @@ Final verification for Genre multi-select decision:
 ## Owner clarification — configurable ranking thresholds and Top 10 preview (2026-12-06)
 
 The owner approved a configurable minimum-vote policy for all three Top 10 rankings, based on both:
-- Number of registered RockPedia users.
+- Number of registered Rockpedia users.
 - Global number of current ratings across canonical Titles and Songs.
 
-Administrators will manage ordered threshold tiers in **Administration → Settings → Rankings**. Each tier has minimum registered users, minimum global current votes and the resulting minimum VoteCount per item; both community thresholds must be met. Exact tier values/defaults remain open. Global votes count current Title and Song Rating records once each, not vote-history events, comments, reports or collection entries. The denominator is the RockPedia-local registered-user population, not all Auth-Gateway identities.
+Administrators will manage ordered threshold tiers in **Administration → Settings → Rankings**. Each tier has minimum registered users, minimum global current votes and the resulting minimum VoteCount per item; both community thresholds must be met. Exact tier values/defaults remain open. Global votes count current Title and Song Rating records once each, not vote-history events, comments, reports or collection entries. The denominator is the Rockpedia-local registered-user population, not all Auth-Gateway identities.
 
 The same Settings page must preview the Artist, Title and Song Top 10 results using unsaved edits. Preview must reuse the same server-side ranking query logic as public rankings, show AverageScore and exact VoteCount, explain effective thresholds and excluded-item counts, compare saved/current versus proposed results (entries, exits and position changes), and never persist until explicit Save Settings. If fewer than ten items qualify, do not relax the threshold to fill the list. Artist VoteCount remains pooled current Title votes after active filters; Song votes are excluded.
 
@@ -1055,7 +1055,7 @@ Exact tier values and tie-break policy remain open. Documentation-only update on
 
 ## Documentation closeout — ranking thresholds and preview (2026-12-06)
 
-Live closeout snapshot before this memory entry: RockPedia `foundation/architecture` at `dd98798f84d138cad6753d9b927c2743b12a2348`; PR #4 remains Draft/open against `master`, with its head matching the branch. No pull-request workflow run was returned for that exact SHA, so CI is unverified. The five ranking/workflow/memory documents were re-fetched after updates and contain the new requirements. Reference repositories were rechecked as part of the task; none was modified. Auth-Gateway `foundation/identity-architecture` and its `PROJECT_MEMORY.md` were consulted; no shared identity/OIDC/BFF/session contract is affected, so no Auth-Gateway write is required.
+Live closeout snapshot before this memory entry: Rockpedia `foundation/architecture` at `dd98798f84d138cad6753d9b927c2743b12a2348`; PR #4 remains Draft/open against `master`, with its head matching the branch. No pull-request workflow run was returned for that exact SHA, so CI is unverified. The five ranking/workflow/memory documents were re-fetched after updates and contain the new requirements. Reference repositories were rechecked as part of the task; none was modified. Auth-Gateway `foundation/identity-architecture` and its `PROJECT_MEMORY.md` were consulted; no shared identity/OIDC/BFF/session contract is affected, so no Auth-Gateway write is required.
 
 This work is documentation/product definition only. No application code, Settings entity, database schema/migration, API, ranking query implementation, UI or deployment was created. PR #4 was not merged or retargeted.
 
@@ -1073,7 +1073,7 @@ Use exactly the same ordering for public rankings and the unsaved Rankings Setti
 
 ## Documentation closeout — approved ranking tie-break (2026-12-06)
 
-Latest verified pre-closeout snapshot: RockPedia `foundation/architecture` HEAD `694b21ca83dfa32cb74f25bb9696f0734db1d4f5`; PR #4 is open, Draft=true, base `master`, head `foundation/architecture` (matching the branch). Exact-SHA pull-request workflow runs returned: 1. CI therefore remains unverified for this SHA. The five ranking/workflow/memory documents were re-fetched after their updates and include the approved tie-break order. Auth-Gateway `foundation/identity-architecture` and its project memory were consulted; no shared identity/OIDC/BFF/session contract changes, so no Auth-Gateway update is required.
+Latest verified pre-closeout snapshot: Rockpedia `foundation/architecture` HEAD `694b21ca83dfa32cb74f25bb9696f0734db1d4f5`; PR #4 is open, Draft=true, base `master`, head `foundation/architecture` (matching the branch). Exact-SHA pull-request workflow runs returned: 1. CI therefore remains unverified for this SHA. The five ranking/workflow/memory documents were re-fetched after their updates and include the approved tie-break order. Auth-Gateway `foundation/identity-architecture` and its project memory were consulted; no shared identity/OIDC/BFF/session contract changes, so no Auth-Gateway update is required.
 
 The owner-approved ranking order is unrounded AverageScore DESC, VoteCount DESC, case-insensitive canonical display name ASC, then stable unique ID ASC. The earlier owner-approved configurable threshold policy and unsaved Top 10 preview remain as recorded; initial threshold tier values have since been approved. Documentation only: no application code, schema, migration, endpoint, ranking implementation or UI was created. No merge, PR retargeting or deployment occurred.
 
@@ -1081,7 +1081,7 @@ The owner-approved ranking order is unrounded AverageScore DESC, VoteCount DESC,
 ## Owner approval — explanatory guidance for Rankings Settings (2026-12-06)
 
 The owner approved permanent explanatory guidance on **Administration → Settings → Rankings**. The page must explain:
-- The purpose of minimum participation thresholds and the two independent global indicators: RockPedia-local registered users and global current ratings across canonical Titles and Songs.
+- The purpose of minimum participation thresholds and the two independent global indicators: Rockpedia-local registered users and global current ratings across canonical Titles and Songs.
 - What counts as a current vote (one current Rating record; edits do not add votes) and what is excluded (rating-history events, comments, reports and collection entries).
 - The three values in each ordered tier: minimum registered users, minimum global current votes, and minimum contributing VoteCount per item.
 - Both community thresholds must be met; the highest qualifying tier applies. The page should guide Administrators to configure progressively increasing tiers.
@@ -1103,7 +1103,7 @@ Reference repositories were rechecked at live refs during this continuation (Roc
 
 The owner approved the previously proposed initial tier defaults for all three Top 10 rankings:
 
-| Tier | Minimum registered RockPedia users | Minimum global current Title + Song votes | Minimum contributing votes per ranked item |
+| Tier | Minimum registered Rockpedia users | Minimum global current Title + Song votes | Minimum contributing votes per ranked item |
 |---|---:|---:|---:|
 | 1 — Initial | 0 | 0 | 1 |
 | 2 | 50 | 100 | 2 |
@@ -1163,7 +1163,7 @@ The owner approved one reusable Role definition catalog with explicit applicabil
 
 This is a starter vocabulary, not an exhaustive/closed list. Roles may be reused across contexts only where explicitly allowed; invalid combinations must be rejected (e.g. Producer is not valid for LineUpMemberRole). Roles remain contextual to membership/credit, never permanent Person attributes. Do not create separate Role catalogs per context or a generic rules engine. The exact Role-to-context persistence representation remains a later schema/application design detail.
 
-Reference comparison: RockCatalog PersonRole (master, blob 6c2effd023026aede4809b846fa11dd7076e7809) attaches RoleKey/DisplayName/Instrument/Notes globally to Person. RockPedia deliberately does not copy that scope; its Roles are contextual. RockCatalog membership (master, blob f0b64dc7fe8e0a8eadf95f805a0979cbf25a1094) remains atemporal and does not change the already approved RockPedia LineUp/LineUpMember temporal model.
+Reference comparison: RockCatalog PersonRole (master, blob 6c2effd023026aede4809b846fa11dd7076e7809) attaches RoleKey/DisplayName/Instrument/Notes globally to Person. Rockpedia deliberately does not copy that scope; its Roles are contextual. RockCatalog membership (master, blob f0b64dc7fe8e0a8eadf95f805a0979cbf25a1094) remains atemporal and does not change the already approved Rockpedia LineUp/LineUpMember temporal model.
 
 This is a domain decision only. No EF entities/mappings, schema, seed data, migration, endpoint, API or UI was authorized. No shared Auth-Gateway identity/OIDC/BFF/session contract is affected; no Auth-Gateway update is required.
 
@@ -1176,7 +1176,7 @@ The owner confirmed the Person Songbook rule:
 
 This distinguishes general participation in a Title from documented song-specific participation. It closes the domain/query semantics only; no schema, EF mappings, migrations, endpoint, query implementation or UI was authorized. No shared Auth-Gateway identity/OIDC/BFF/session contract is affected; no Auth-Gateway update is required.
 
-Reference comparison revalidated: RockCatalog's `PersonRole` (`master`, blob `6c2effd023026aede4809b846fa11dd7076e7809`) is a global Person attribute and does not implement RockPedia's Title/Song credit semantics. Its membership entity (`master`, blob `f0b64dc7fe8e0a8eadf95f805a0979cbf25a1094`) is also simpler and atemporal. Legacy Rockpedia has no TitleCredit/SongCredit model at the inspected master ref; no implementation was copied from it.
+Reference comparison revalidated: RockCatalog's `PersonRole` (`master`, blob `6c2effd023026aede4809b846fa11dd7076e7809`) is a global Person attribute and does not implement Rockpedia's Title/Song credit semantics. Its membership entity (`master`, blob `f0b64dc7fe8e0a8eadf95f805a0979cbf25a1094`) is also simpler and atemporal. Legacy Rockpedia has no TitleCredit/SongCredit model at the inspected master ref; no implementation was copied from it.
 
 
 ## Owner decision — optional manual references and future Agent provenance (2026-12-06)
@@ -1229,12 +1229,12 @@ For the Artist, Person, Title and Song list views, the owner approved combining 
 - Search, filters, sorting and pagination remain in the list while a row is expanded. Expansion is presentation-only.
 - Use a MudBlazor table/data-grid expansion pattern where suitable; confirm exact component API and responsive behavior during UI implementation. A modal is not the primary entity-detail surface.
 
-Documented in `docs/architecture/product-workflows.md` on `foundation/architecture`. Product/UI behavior only: no component, route, API, schema, persistence or CRUD implementation was authorized. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; its memory was consulted and no update is required. Reference review: RockLibNew and RockLibV2 layouts/navigation are basic scaffolds rather than reusable patterns; RockCatalog has a separate list/detail example but does not establish this interaction. The owner-approved RockPedia interaction takes precedence.
+Documented in `docs/architecture/product-workflows.md` on `foundation/architecture`. Product/UI behavior only: no component, route, API, schema, persistence or CRUD implementation was authorized. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; its memory was consulted and no update is required. Reference review: RockLibNew and RockLibV2 layouts/navigation are basic scaffolds rather than reusable patterns; RockCatalog has a separate list/detail example but does not establish this interaction. The owner-approved Rockpedia interaction takes precedence.
 
 
 ## Owner decision — global expandable-list interaction standard (2026-12-06)
 
-The owner extended the previously approved Artist/Person/Title/Song list behavior into a default interaction standard for **all record lists throughout the RockPedia application**, including top-level catalog lists, related-record lists inside detail tabs, administrative lists and other user-facing record-list views wherever row expansion is meaningful:
+The owner extended the previously approved Artist/Person/Title/Song list behavior into a default interaction standard for **all record lists throughout the Rockpedia application**, including top-level catalog lists, related-record lists inside detail tabs, administrative lists and other user-facing record-list views wherever row expansion is meaningful:
 - At most one row may be expanded at a time within each list instance; expanding another collapses the prior row.
 - An explicit expand/details control displays a compact, context-appropriate, read-only summary of the record's primary information. The fields vary by list/record type, while the interaction remains consistent.
 - Selecting the record row or canonical name opens its dedicated detail page when one exists. Lists of records without a dedicated detail page follow their explicitly defined row action instead.
@@ -1257,7 +1257,7 @@ The owner approved using a Tag Box / multi-select control for selected filter fi
 - Multiple-selection combination semantics are defined per field according to its meaning. Existing Genre semantics remain: OR default, AND as an explicit alternative. Do not generalize Genre's OR/AND behavior to every other field without a separate decision.
 - Prefer a suitable MudBlazor multi-selection/tag presentation and verify exact component/responsive behavior during UI implementation; no custom JavaScript is implied.
 
-Recorded in `docs/architecture/product-workflows.md` on `foundation/architecture`. The existing `docs/architecture/catalog-search-and-rankings.md` already defines Genre multi-select OR/AND semantics. This is a UI/filter behavior decision only: no implementation, API contract, schema, persistence or authorization change was authorized. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; no Auth-Gateway memory update is required. Reference review: RockLibV2 and RockCatalog list examples do not establish this specific multi-select interaction; the owner-approved RockPedia standard takes precedence.
+Recorded in `docs/architecture/product-workflows.md` on `foundation/architecture`. The existing `docs/architecture/catalog-search-and-rankings.md` already defines Genre multi-select OR/AND semantics. This is a UI/filter behavior decision only: no implementation, API contract, schema, persistence or authorization change was authorized. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; no Auth-Gateway memory update is required. Reference review: RockLibV2 and RockCatalog list examples do not establish this specific multi-select interaction; the owner-approved Rockpedia standard takes precedence.
 
 ## Owner decision — global search experience (2026-12-06)
 
@@ -1273,32 +1273,32 @@ The owner approved the global search experience documented in `docs/architecture
 
 This is a product/navigation decision only. It does not authorize a specific search algorithm, database/index design, alias persistence model, API contract, route/component implementation or UI implementation. Existing role-based authorization remains unchanged; search does not grant catalog-edit permissions to ordinary users.
 
-The decision is documented on `foundation/architecture` in `docs/architecture/product-workflows.md`. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; its current `PROJECT_MEMORY.md` was consulted and no Auth-Gateway update is required. Reference-project context was checked against the existing assessment: RockLibNew/RockLibV2 navigation examples are scaffolds rather than a governing global-search pattern; the current owner-approved RockPedia workflow takes precedence. No reference repository was modified.
+The decision is documented on `foundation/architecture` in `docs/architecture/product-workflows.md`. Auth-Gateway identity/OIDC/BFF/session contracts are unaffected; its current `PROJECT_MEMORY.md` was consulted and no Auth-Gateway update is required. Reference-project context was checked against the existing assessment: RockLibNew/RockLibV2 navigation examples are scaffolds rather than a governing global-search pattern; the current owner-approved Rockpedia workflow takes precedence. No reference repository was modified.
 
 
 ## Owner decision — anonymous access and Auth-Gateway BFF from project start (2026-12-06)
 
 - Visitor is anonymous: no local account/profile/role is created for public browsing. Visitor access is read-only.
-- Authenticated ordinary users and Administrators use Auth-Gateway identity through a RockPedia-owned confidential BFF selected as the initial browser integration; no temporary public Blazor WASM OIDC client or parallel local password system.
-- Blazor WebAssembly receives no OAuth tokens. The BFF retains server-side token custody and establishes the RockPedia browser session. RockPedia maps validated `(iss, sub)` to its local ApplicationUser and owns local roles, permissions and user data.
+- Authenticated ordinary users and Administrators use Auth-Gateway identity through a Rockpedia-owned confidential BFF selected as the initial browser integration; no temporary public Blazor WASM OIDC client or parallel local password system.
+- Blazor WebAssembly receives no OAuth tokens. The BFF retains server-side token custody and establishes the Rockpedia browser session. Rockpedia maps validated `(iss, sub)` to its local ApplicationUser and owns local roles, permissions and user data.
 - The common MudBlazor application shell is shared. Admin sees applicable catalog CRUD/admin actions; User sees only ordinary-user actions (ratings, comments, personal collection and catalog-information reports); anonymous Visitor sees no write actions.
 - The MudBlazor template's upper-right user-administration icon is the admin-only entry point to user administration; it is distinct from Sign in/Register.
-- RockPedia provides Sign in and Register entry actions through the BFF/Auth-Gateway hosted flow. Public self-registration vs invitation/approval remains open and must be configured per RockPedia OIDC client; a Register entry point does not itself approve public registration.
-- Auth-Gateway's BFF public package/API and some protocol/session details remain Proposed. BFF architecture is selected for RockPedia, but package/API integration, real-browser Blazor, cookies/CSRF, client registration and end-to-end validation remain implementation gates.
+- Rockpedia provides Sign in and Register entry actions through the BFF/Auth-Gateway hosted flow. Public self-registration vs invitation/approval remains open and must be configured per Rockpedia OIDC client; a Register entry point does not itself approve public registration.
+- Auth-Gateway's BFF public package/API and some protocol/session details remain Proposed. BFF architecture is selected for Rockpedia, but package/API integration, real-browser Blazor, cookies/CSRF, client registration and end-to-end validation remain implementation gates.
 
 Documented on `foundation/architecture` in `docs/architecture/auth-gateway-integration-contract.md`, `docs/architecture/local-user-lifecycle.md` and `docs/architecture/product-workflows.md`. No code, schema, migration, package installation, OIDC client registration, endpoint or UI implementation was authorized. Auth-Gateway project memory was updated with the consumer-side selection; its package/API proposals remain unchanged.
 
 
 ## Owner-approved Auth-Gateway / BFF integration decision — 2026-12-06
 
-The owner selected the RockPedia-owned server-side BFF as the required browser authentication architecture from the beginning. This is an accepted RockPedia integration-pattern decision, not merely a recommendation. Blazor WebAssembly must not hold access/refresh/ID tokens or act as a public OIDC client. The RockPedia server/API host is the initial preferred BFF location; final topology and composition remain to be validated.
+The owner selected the Rockpedia-owned server-side BFF as the required browser authentication architecture from the beginning. This is an accepted Rockpedia integration-pattern decision, not merely a recommendation. Blazor WebAssembly must not hold access/refresh/ID tokens or act as a public OIDC client. The Rockpedia server/API host is the initial preferred BFF location; final topology and composition remain to be validated.
 
 - Auth-Gateway remains central identity/authentication authority and OIDC issuer.
-- RockPedia owns its local user profile, roles, permissions, business authorization and consumer BFF session.
+- Rockpedia owns its local user profile, roles, permissions, business authorization and consumer BFF session.
 - Local identity resolution uses the validated exact `(iss, sub)` pair; email is not an identity key and does not trigger automatic linking.
-- Auth-Gateway-hosted login is the intended credential/provider experience. RockPedia may expose sign-in/registration entry points through its BFF, but does not implement local-password authentication.
+- Auth-Gateway-hosted login is the intended credential/provider experience. Rockpedia may expose sign-in/registration entry points through its BFF, but does not implement local-password authentication.
 - Anonymous Visitor is not a persisted local user or role. Anonymous browsing is allowed; ratings, comments, personal collections and catalog-correction reports require an authenticated registered user.
-- The MudBlazor upper-right user-administration icon is the entry point for an Administrator-only RockPedia local user-administration area. It does not administer Auth-Gateway accounts or credentials.
+- The MudBlazor upper-right user-administration icon is the entry point for an Administrator-only Rockpedia local user-administration area. It does not administer Auth-Gateway accounts or credentials.
 - Same shell for anonymous, registered and administrator users; available navigation/actions are permission-dependent. Catalog CRUD is Administrator-only; ordinary users receive only their permitted community/personal actions.
 
 Recorded in:
@@ -1309,28 +1309,28 @@ Documentation commits on `foundation/architecture`:
 - Product workflows: `63c55847430d0873074bf488e9900367cb5eaa75`
 - Auth-Gateway integration contract: `5748bdef3868fbd0eb730f57ac1e9479d326fb08`
 
-The RockPedia branch head after these documentation commits is `5748bdef3868fbd0eb730f57ac1e9479d326fb08`; PR #4 remains Draft/open against `master`. No workflow run was found for the pre-update head; check CI for the new head separately. No application code, schema, migrations, endpoints, package installation, Auth-Gateway client registration or production rollout was authorized.
+The Rockpedia branch head after these documentation commits is `5748bdef3868fbd0eb730f57ac1e9479d326fb08`; PR #4 remains Draft/open against `master`. No workflow run was found for the pre-update head; check CI for the new head separately. No application code, schema, migrations, endpoints, package installation, Auth-Gateway client registration or production rollout was authorized.
 
-Remaining integration gates: validate the proposed `AuthGateway.Bff` public API in a compiled consumer sample; real-browser Blazor and antiforgery/cookie tests; exact OIDC client configuration/scopes/audience; durable BFF session/ticket storage and Data Protection; cookie/CSRF/topology; logout/revocation alignment. Auth-Gateway's public-registration policy for RockPedia remains open; BFF approval does not decide self-registration or local provisioning defaults.
+Remaining integration gates: validate the proposed `AuthGateway.Bff` public API in a compiled consumer sample; real-browser Blazor and antiforgery/cookie tests; exact OIDC client configuration/scopes/audience; durable BFF session/ticket storage and Data Protection; cookie/CSRF/topology; logout/revocation alignment. Auth-Gateway's public-registration policy for Rockpedia remains open; BFF approval does not decide self-registration or local provisioning defaults.
 
 
-## Owner decision — three RockPedia access roles and first Administrator bootstrap (2026-12-06)
+## Owner decision — three Rockpedia access roles and first Administrator bootstrap (2026-12-06)
 
-The owner confirmed three effective RockPedia access roles:
+The owner confirmed three effective Rockpedia access roles:
 
 - `Admin`: authenticated local profile with administrator permissions.
 - `User`: authenticated local profile with ordinary-user permissions.
 - `Visitor`: anonymous, read-only access. Visitors have no persisted local profile or role assignment.
 
-The first RockPedia Administrator is identified only by the configured `Bootstrap:AdminEmail` value in application configuration. During initial provisioning, if no local Administrator exists and the validated Auth-Gateway identity carries that configured email, RockPedia assigns `Admin`; other newly provisioned authenticated profiles receive `User`. Authentication and identity mapping still use the validated exact `(iss, sub)` pair. The email is a bootstrap selector, not an identity key; it must not be used to link or merge existing local accounts. After the first Administrator is established, ordinary sign-ins do not promote users by email. Visitor is never provisioned.
+The first Rockpedia Administrator is identified only by the configured `Bootstrap:AdminEmail` value in application configuration. During initial provisioning, if no local Administrator exists and the validated Auth-Gateway identity carries that configured email, Rockpedia assigns `Admin`; other newly provisioned authenticated profiles receive `User`. Authentication and identity mapping still use the validated exact `(iss, sub)` pair. The email is a bootstrap selector, not an identity key; it must not be used to link or merge existing local accounts. After the first Administrator is established, ordinary sign-ins do not promote users by email. Visitor is never provisioned.
 
-This is a RockPedia-local authorization/bootstrap rule. It does not change Auth-Gateway's generic identity, OIDC, client-access, registration or BFF contracts, so no Auth-Gateway documentation or memory update is required. No application code, schema, migration, endpoint, package installation, OIDC client registration or UI implementation was authorized.
+This is a Rockpedia-local authorization/bootstrap rule. It does not change Auth-Gateway's generic identity, OIDC, client-access, registration or BFF contracts, so no Auth-Gateway documentation or memory update is required. No application code, schema, migration, endpoint, package installation, OIDC client registration or UI implementation was authorized.
 
 Documented on `foundation/architecture`:
 - `docs/architecture/local-user-lifecycle.md` — commit `dd0e7efa486e40c24e0923ff28b7db27f6af1978`
 - `docs/architecture/product-workflows.md` — commit `cb75a42cdb66b17fe65c4edec6776ca56c737a72`
 
-At the time of this decision, RockPedia PR #4 remained Draft/open against `master`. The latest pre-change CI run checked was successful for commit `8a0ab5f374e88b80d7b6aed329e76fa3dfa8d600`; the new documentation commits require exact-head CI revalidation. No merge or deployment was performed.
+At the time of this decision, Rockpedia PR #4 remained Draft/open against `master`. The latest pre-change CI run checked was successful for commit `8a0ab5f374e88b80d7b6aed329e76fa3dfa8d600`; the new documentation commits require exact-head CI revalidation. No merge or deployment was performed.
 
 
 ## Owner decision register synchronization — 2026-12-08
@@ -1343,7 +1343,7 @@ Updated on `foundation/architecture` after consulting this repository's memory, 
 - Preserved earlier community decisions: ratings, personal collections/private observations, public comments, CommentReports and CatalogInformationReports are separate. Comment moderation is not editorial approval; reports do not directly edit catalog data.
 - Recorded universal change audit and separate access logging, including last-change display, actor identity for agents/processes, compound-operation correlation, rollback/failure distinctions, immutable application history, Admin query/export, IP/User-Agent/Referer/HTTP status and Auth-Gateway flow events, plus access statistics and configurable retention.
 - **Important reconciliation blocker:** this discussion approves Recording/RecordingVersion and ReleaseMedium relationships that conflict with older V1 domain text which deferred Recording and used TitleFormat. The new register marks this as P0 and explicitly prohibits implementation based on the stale statements until all affected docs are reconciled. The Release/Title cardinality also conflicts with earlier one-Title-per-Release recommendations.
-- No Auth-Gateway public identity/OIDC/BFF/session contract changed. The Auth-Gateway memory was consulted; RockPedia's local authorization policy remains RockPedia-owned. No update to Auth-Gateway is required by this domain-only change.
+- No Auth-Gateway public identity/OIDC/BFF/session contract changed. The Auth-Gateway memory was consulted; Rockpedia's local authorization policy remains Rockpedia-owned. No update to Auth-Gateway is required by this domain-only change.
 - Changes are documentation-only on `foundation/architecture`. PR #4 remains Draft/open against `master`; no merge or retarget was performed. No schema, migration, endpoint, contract, UI, agent runtime or production deployment was created.
 - CI evidence has not been re-run for the resulting documentation commit; prior build-only evidence must not be attributed to this new SHA.
 
@@ -2955,7 +2955,7 @@ or that branch-only work is integrated.
 - The PR search returned 31 PRs in total. The branch listing returned
   32 branches.
 
-### Complete RockPedia branch inventory
+### Complete Rockpedia branch inventory
 
 The following branch names and head SHAs were returned by GitHub:
 
@@ -3004,30 +3004,30 @@ its latest commits, PR relationship and exact-SHA checks.
  (`marcosbrandi/Auth-Gateway`):
 - Its `master` memory was consulted at blob
   `e96a70babed5c227987ed72cb9769a7866d461de`.
-- Preserve the consumer boundary already recorded there: RockPedia owns
+- Preserve the consumer boundary already recorded there: Rockpedia owns
   its confidential BFF, local profile, roles, permissions and browser
   session; Auth-Gateway owns central OIDC identity, issuer sessions,
-  grants, refresh and central revocation. RockPedia maps validated
+  grants, refresh and central revocation. Rockpedia maps validated
   `(iss, sub)`, never email, to its local user.
 - Auth-Gateway's BFF package/public API remains Proposed, not frozen or
   published. Existing POC evidence and closed Gate B do not authorize
   production readiness, package publication or production deployment.
 
-### RockPedia repository follow-up
+### Rockpedia repository follow-up
 
 1. PR #31 has been reviewed, authorized and merged; its documentation-only
    changes are now part of `master`.
-2. Refresh the RockPedia branch inventory, PR states, default-branch SHA and
+2. Refresh the Rockpedia branch inventory, PR states, default-branch SHA and
    exact-SHA CI evidence after subsequent merges.
 3. Continue the mandatory memory-maintenance policy above: update
-   `PROJECT_MEMORY.md` with every material RockPedia project change in the same
+   `PROJECT_MEMORY.md` with every material Rockpedia project change in the same
    branch/change set, preserving the distinction between planned,
    in-progress, implemented, validated and merged.
 
 
 ### Live-state refresh after documentation commits (2026-12-14)
 
-- RockPedia PR #31 was squash-merged on 2026-12-14 as
+- Rockpedia PR #31 was squash-merged on 2026-12-14 as
   `fd62443eb2bd00e8207f50630a278b549f222f2a`, after the exact PR head
   `7112d10ace51cc404e5f31ba345c9cc614047164` passed GitHub Actions run
   #435 (`Validate Rockpedia development scaffold`): docker-build,
@@ -3087,16 +3087,16 @@ snapshot without changing the historical audit entries above.
   `docs/auth-gateway-bff-contract-sync-rebased-2026-12-14`, and
   `docs/reconcile-pr36-live-state-2026-12-14`. These are documentation
   history/reconciliation branches, not evidence of active feature work.
-- PR #31's Sentinel entry remains only a future RockPedia product
+- PR #31's Sentinel entry remains only a future Rockpedia product
   integration decision: monitoring targets are exclusively `Title`
   and `Release`. Sentinel's own implementation, branches, PRs, CI and
   internal project status remain outside this repository's memory.
 - The Auth-Gateway BFF contract recorded by PR #36 is a compatibility
-  handoff only. RockPedia BFF implementation/adoption, package
+  handoff only. Rockpedia BFF implementation/adoption, package
   installation, client registration and production behavior are not
   implied by this documentation update.
 
-Next RockPedia work should resume from the repository's approved
+Next Rockpedia work should resume from the repository's approved
 implementation plan and current construction gate, not from historical
 feature branches merely because they still exist. Keep this memory
 updated in the same change set for every material project change.
@@ -3550,19 +3550,19 @@ A cloud development-container configuration is proposed on branch
 
 ## Codespaces PR #64 AI-Gateway scope and CI validation — 2026-12-17
 
-- Owner clarified that AI-Gateway must be represented as an integral RockPedia service dependency in the shared Codespaces workspace, while remaining independently developed, versioned and stored in its own repository.
-- PR #64 now includes AI-Gateway alongside Auth-Gateway and MusicHub in the optional sibling workspace and requests only `contents: write` and `pull_requests: write` for that repository. This is workspace access only; it does not implement or validate RockPedia ↔ AI-Gateway runtime integration, agent orchestration, deployment or authentication.
-- Cross-project roles remain distinct: Auth-Gateway centralizes identity/OIDC; MusicHub provides deterministic direct music-provider discovery; AI-Gateway supplies AI capabilities to RockPedia-specific catalog agents. AI agents are not a MusicHub capability.
+- Owner clarified that AI-Gateway must be represented as an integral Rockpedia service dependency in the shared Codespaces workspace, while remaining independently developed, versioned and stored in its own repository.
+- PR #64 now includes AI-Gateway alongside Auth-Gateway and MusicHub in the optional sibling workspace and requests only `contents: write` and `pull_requests: write` for that repository. This is workspace access only; it does not implement or validate Rockpedia ↔ AI-Gateway runtime integration, agent orchestration, deployment or authentication.
+- Cross-project roles remain distinct: Auth-Gateway centralizes identity/OIDC; MusicHub provides deterministic direct music-provider discovery; AI-Gateway supplies AI capabilities to Rockpedia-specific catalog agents. AI agents are not a MusicHub capability.
 - The PR head `05ba34e3b4bf1d9544c2549e4efc6cd37fbc72e6` passed workflow run `50043994014` (workflow #542): `dotnet-build`, `dotnet-test` and `docker-build` all succeeded (3/3). This is CI evidence for the exact head only; no Codespaces provisioning/runtime/browser/database validation has occurred.
-- A documentation review corrected the guide's permission list, removed an unsupported claim that all sibling repositories pin the same .NET SDK, and clarified that the RockPedia AppHost does not automatically start sibling services. The corrected documentation is on this branch; exact-head workflow run #543 (`50044357699`) for `db5f18cf1ac11c947373dfa32fc0936221718fe7` completed successfully with all three jobs passing.
+- A documentation review corrected the guide's permission list, removed an unsupported claim that all sibling repositories pin the same .NET SDK, and clarified that the Rockpedia AppHost does not automatically start sibling services. The corrected documentation is on this branch; exact-head workflow run #543 (`50044357699`) for `db5f18cf1ac11c947373dfa32fc0936221718fe7` completed successfully with all three jobs passing.
 - PR #64 remains Draft/open and unmerged. Codespaces use remains deferred under the owner's quota-conscious policy.
 
 ## Codespaces multi-repository scope and deferred-use policy — 2026-12-17
 
-PR #64 remains Draft/open and unmerged. Its proposed Codespaces setup is intended as a **single on-demand multi-root workspace**, anchored to RockPedia and able to clone the independent Auth-Gateway, MusicHub and AI-Gateway repositories as sibling folders.
+PR #64 remains Draft/open and unmerged. Its proposed Codespaces setup is intended as a **single on-demand multi-root workspace**, anchored to Rockpedia and able to clone the independent Auth-Gateway, MusicHub and AI-Gateway repositories as sibling folders.
 
-- The workspace models the ecosystem boundaries: Auth-Gateway is the central identity/OIDC service; MusicHub is the independent provider discovery/integration service used by RockPedia's direct discovery path; AI-Gateway is an independent AI capability service consumed by RockPedia's specialized catalog agents. AI agents remain RockPedia-specific and do not become a MusicHub capability.
-- AI-Gateway is an integral RockPedia service dependency, but its source repository, implementation lifecycle and versioning remain independent. This Codespaces change only provides workspace access; it does not implement, alter or validate the RockPedia ↔ AI-Gateway runtime contract, orchestration, deployment or authentication.
+- The workspace models the ecosystem boundaries: Auth-Gateway is the central identity/OIDC service; MusicHub is the independent provider discovery/integration service used by Rockpedia's direct discovery path; AI-Gateway is an independent AI capability service consumed by Rockpedia's specialized catalog agents. AI agents remain Rockpedia-specific and do not become a MusicHub capability.
+- AI-Gateway is an integral Rockpedia service dependency, but its source repository, implementation lifecycle and versioning remain independent. This Codespaces change only provides workspace access; it does not implement, alter or validate the Rockpedia ↔ AI-Gateway runtime contract, orchestration, deployment or authentication.
 - The devcontainer requests least-privilege additional Codespaces repository permissions for `marcosbrandi/Auth-Gateway`, `marcosbrandi/MusicHub` and `marcosbrandi/AI-Gateway`: `contents: write` and `pull_requests: write` only. GitHub requires the owner to review/authorize these permissions during creation of a new Codespace. No `write-all`, PAT or secret is introduced.
 - GitHub does not apply changed repository permissions to an existing Codespace, even after rebuild. A future Codespace must be created from a branch containing the merged configuration.
 - Documentation explains sibling clones, multi-root workspace use, separate Git histories/branches, per-repository SDK/tooling and independent Docker/Aspire/database lifecycles. Opening repositories together does not imply shared persistence or automatic service startup.
@@ -3575,7 +3575,7 @@ PR #64 remains Draft/open and unmerged. Its proposed Codespaces setup is intende
 ## Roadmap Mestre e atualização contínua (2026-12-19)
 
 - Documento canônico de acompanhamento: `docs/project-roadmap.md`.
-- Issue de acompanhamento: https://github.com/marcosbrandi/RockPedia/issues/72.
+- Issue de acompanhamento: https://github.com/marcosbrandi/Rockpedia/issues/72.
 - O roadmap contém fases, atividades concluídas/parciais/pendentes/adiadas, percentuais por atividade e fase, total geral ponderado e fila priorizada.
 - **Regra permanente:** ao concluir cada atividade, atualizar `docs/project-roadmap.md` e Issue #72 antes de iniciar a próxima. Atualizar percentuais da atividade, fase e total geral; registrar evidência concreta (PR/commit merged, CI no SHA exato, testes e validação runtime quando aplicável), data, status e próxima atividade.
 - Ao reordenar, dividir, adiar ou cancelar atividade por decisão do responsável, atualizar o roadmap e Issue #72 imediatamente, preservando histórico e justificativa.
@@ -3585,7 +3585,7 @@ PR #64 remains Draft/open and unmerged. Its proposed Codespaces setup is intende
 
 ## RP-001.5 closeout (2026-12-21)
 
-PR #92 (issue #78, Line-up and member period editing) squash-merged to master as `086bebfdd7d6bfdddeea452854f5b3df647528f`. Post-merge CI [50777471522](https://github.com/marcosbrandi/RockPedia/actions/runs/50777471522) succeeded. Issue #72 updated; RP-001 remains open. No phase percentage change or runtime validation implied.
+PR #92 (issue #78, Line-up and member period editing) squash-merged to master as `086bebfdd7d6bfdddeea452854f5b3df647528f`. Post-merge CI [50777471522](https://github.com/marcosbrandi/Rockpedia/actions/runs/50777471522) succeeded. Issue #72 updated; RP-001 remains open. No phase percentage change or runtime validation implied.
 
 
 ## RP-001.6 catalog pagination — 2026-12-21
@@ -3595,3 +3595,8 @@ PR #92 (issue #78, Line-up and member period editing) squash-merged to master as
 - Exact-head PR CI run `50792405312` passed. Post-merge master CI run `50793160964` was still in progress at the time of this update; do not claim post-merge validation until it succeeds.
 - Browser/runtime validation remains pending. RP-001 remains open; no phase/global percentage recalibration was made.
 - Documentation synchronization is in PR, not yet merged. Next RP-001 queue: #80 PostgreSQL integration tests, then #81 lifecycle/aliases; #82 requires query measurement; #83 remains a domain decision.
+
+
+## Repository language policy (2026-12-21)
+
+All repository artifacts must be written in English, including source code, comments, documentation, roadmaps, project memory, commit messages, issues and pull requests. This policy applies to all repositories in the project ecosystem (Rockpedia, Auth-Gateway, MusicHub and AI-Gateway). The owner may communicate in any language; the conversation language does not change the repository language. Preserve proper names and user-facing localized content where explicitly required. Correct non-English repository documentation without losing historical decisions or evidence.

@@ -3595,3 +3595,8 @@ PR #92 (issue #78, Line-up and member period editing) squash-merged to master as
 - Exact-head PR CI run `50792405312` passed. Post-merge master CI run `50793160964` was still in progress at the time of this update; do not claim post-merge validation until it succeeds.
 - Browser/runtime validation remains pending. RP-001 remains open; no phase/global percentage recalibration was made.
 - Documentation synchronization is in PR, not yet merged. Next RP-001 queue: #80 PostgreSQL integration tests, then #81 lifecycle/aliases; #82 requires query measurement; #83 remains a domain decision.
+
+
+## Repository language policy (2026-12-21)
+
+All repository artifacts must be written in English, including source code, comments, documentation, roadmaps, project memory, commit messages, issues and pull requests. This policy applies to all repositories in the project ecosystem (RockPedia, Auth-Gateway, MusicHub and AI-Gateway). The owner may communicate in any language; the conversation language does not change the repository language. Preserve proper names and user-facing localized content where explicitly required. Correct non-English repository documentation without losing historical decisions or evidence.

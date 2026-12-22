@@ -450,3 +450,20 @@ General bibliographic references incorporated into `master` through PR #90 (squa
 ### RP-001.6 — #79 (2026-12-21)
 
 Reusable pagination incorporated into `master` through PR #94 (squash commit `358350c5a825ac493a102fd290c1d80ff7ff6b11`). The `CatalogPagination` component was applied to Artists, Persons, Titles, Songs and Releases; search restarts at page 1 and applied search/genre criteria remain stable during navigation; the total uses `TotalCount` from the paginated API. Exact PR CI run [50792405312](https://github.com/marcosbrandi/Rockpedia/actions/runs/50792405312) passed. Post-merge master CI run [50793160964](https://github.com/marcosbrandi/Rockpedia/actions/runs/50793160964) is still pending. Issue #79 closed. Browser/runtime validation remains pending; global and phase percentages unchanged.
+
+
+### RP-001.6 — post-merge validation correction (2026-12-22)
+
+Post-merge master CI run [50793160964](https://github.com/marcosbrandi/Rockpedia/actions/runs/50793160964) completed successfully. This supersedes the earlier pending status recorded in the RP-001.6 entry. Browser/runtime validation remains pending; phase/global percentages remain unchanged.
+
+### RP-001.7 — Issue #80: PostgreSQL integration coverage (2026-12-22)
+
+PR #96 added PostgreSQL-backed coverage for Role/RoleAlias restoration conflicts and partial unique-index enforcement. PR #97 extended real PostgreSQL coverage to Genre/GenreAlias and TitleSong uniqueness, soft-delete/reuse and restoration behavior, and corrected the push workflow path filter so test-only changes under `tests/**` and changes to `Rockpedia.slnx` trigger post-merge validation.
+
+- PR #96 merged as `eec883b47cc4eb239a1a6198cc38ae6d35d25a04`.
+- PR #97 merged as `1d410a6926b38996848070a0d4a9a1ecaca4e082`.
+- Exact-head PR CI run [50879961871](https://github.com/marcosbrandi/Rockpedia/actions/runs/50879961871) passed all required jobs.
+- Post-merge master CI run [50939914198](https://github.com/marcosbrandi/Rockpedia/actions/runs/50939914198) passed.
+- Issue #80 is closed. No phase/global percentage recalibration is implied; browser/runtime validation remains pending.
+
+RP-001 remains open. The next audit items are #81 lifecycle/aliases, #82 tracklist performance (measurement first), and #83 Artist Type domain decision.

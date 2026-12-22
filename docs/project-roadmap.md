@@ -450,3 +450,7 @@ Referências bibliográficas gerais incorporadas à `master` pelo PR #90 (squash
 
 ### RP-001.6 — #79 (2026-12-21)
 Pagination reutilizável incorporada à `master` pelo PR #94 (squash commit `358350c5a825ac493a102fd290c1d80ff7ff6b11`). Componente `CatalogPagination` aplicado a Artists, Persons, Titles, Songs e Releases; busca reinicia na página 1 e os critérios aplicados de busca/gênero permanecem estáveis durante a navegação; total usa `TotalCount` da API paginada. CI exata da PR run [50792405312](https://github.com/marcosbrandi/Rockpedia/actions/runs/50792405312) aprovada. CI pós-merge master run [50793160964](https://github.com/marcosbrandi/Rockpedia/actions/runs/50793160964) ainda pendente. Issue #79 fechada. Validação browser/runtime pendente; percentuais globais e de fase mantidos.
+
+### RP-001.7 — #80 (2026-12-21)
+
+PRs #96 e #97 incorporadas à master. Testes PostgreSQL reais cobrem restauração de Role/RoleAlias e Genre/GenreAlias, além de unicidade, soft delete e restauração de TitleSong. CI exata da PR #97 passou no run 50879961871; merge `1d410a6926b38996848070a0d4a9a1ecaca4e082`. CI pós-merge run 50939914198 pendente. Issue #80 aguarda confirmação. Percentuais mantidos; validação runtime permanece pendente.

@@ -24,9 +24,17 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 - New main logo `assets/Rockpedia-logo2.png` in README and web app (`wwwroot/logo.png`, previously missing — broken app-bar logo), alternate variant in `assets/Rockpedia-logo.png` (PR #116).
 - README reconciled with this roadmap and current decisions (PR #119); percentages unchanged.
 
-### Exact merge-SHA validation for branch cleanup — in progress (2026-12-23)
+### Exact merge-SHA validation for branch cleanup — completed (2026-12-23)
 
-The adopted Repo-Governance v1.3.0 requires successful post-merge validation for each pull request's exact resulting merge SHA before its source branch becomes eligible for deletion. The current cleanup workflow instead checks only the latest successful validation on `master`, which does not prove validation of each candidate merge. A focused follow-up is in progress in [PR #125](https://github.com/marcosbrandi/Rockpedia/pull/125), on branch `fix/exact-merge-sha-branch-cleanup-2026-12-23`: automatic cleanup will be scoped to the PR associated with the triggering validation SHA, and the manual retroactive sweep will independently verify the exact merge SHA for every candidate. Deletion will require the source branch to remain exactly at that merged PR head, with no open PR; uncertain or advanced branches will be preserved. No product scope or phase percentages change.
+**Status: Merged and validated — [PR #125](https://github.com/marcosbrandi/Rockpedia/pull/125).**
+
+- Replaced the generic latest-successful-`master` validation gate with exact merge-SHA validation for each cleanup candidate.
+- Automatic cleanup is scoped to the merged PR whose `merge_commit_sha` matches the successful validation run's `head_sha`; the manual retroactive sweep independently verifies a successful `Validate Rockpedia development scaffold` push run for each candidate's exact merge SHA.
+- Deletion additionally requires a same-repository PR merged into `master`, no open PR on the source branch, an unprotected source branch, and a current source ref equal to the PR's recorded head SHA. Missing metadata, failed/missing validation, open PRs, or advanced branches are preserved.
+- Squash merge commit: `1fa0af094d1501d4eee7fb09d80bac5190c88892`.
+- Exact-SHA post-merge validation: [workflow run #51444478909](https://github.com/marcosbrandi/Rockpedia/actions/runs/51444478909) succeeded on the merge commit above.
+- Automated cleanup: [workflow run #51444917567](https://github.com/marcosbrandi/Rockpedia/actions/runs/51444917567) succeeded; the `Delete validated merged source branches` job succeeded and a subsequent branch lookup confirmed `fix/exact-merge-sha-branch-cleanup-2026-12-23` is absent.
+- No branch was manually deleted. Product scope and phase/global percentages are unchanged. This is workflow/governance delivery, not product functionality or runtime validation.
 
 ### RP-001.7 / #81 / #83 closeouts (2026-12-22)
 
@@ -338,7 +346,7 @@ The order above is the current proposal. You may reorder by ID, move activities 
 | #67–#69 | MudBlazor UI standards and references | Merged |
 | #84, #86, #88, #90, #92, #94 | RP-001 deliveries: solo Artist, Release/Track, recovery/Evidence, references, Line-up periods, pagination | Merged |
 | #96–#97 | PostgreSQL integration coverage (issue #80) | Merged |
-| #106, #118, #120 | Merged-branch cleanup workflow and corrections | Merged |
+| #106, #118, #120 | Merged-branch cleanup workflow and corrections | Merged |\n| #125 | Exact merge-SHA validation and workflow-driven branch cleanup | Merged |
 | #116 | New main logo (Rockpedia-logo2) in README and web app | Merged |
 | #119 | README reconciliation with roadmap/decisions | Merged |
 
@@ -384,7 +392,7 @@ The board will be updated and will become the reference for the next steps.
 
 ## Update history
 
-- 2026-12-23: Aligned with codebase/README at master `5a94b2a`: branch-cleanup workflow, new logo, RP-001.7/#81/#83 closeouts, open PRs #111/#112 and issues #82/#110 recorded; percentages unchanged (same basis as README table).
+- 2026-12-23: Aligned with codebase/README at master `1fa0af094d1501d4eee7fb09d80bac5190c88892`: branch-cleanup workflow, new logo, RP-001.7/#81/#83 closeouts, open PRs #111/#112 and issues #82/#110 recorded; percentages unchanged (same basis as README table).\n- 2026-12-23: Closed out PR #125 with exact merge-SHA post-merge validation run #51444478909 and automated cleanup run #51444917567; confirmed the source branch absent. No manual deletion, product-scope change, runtime validation or percentage recalibration.
 - 2026-12-19: Initial version consolidated from Issue #72. Proposed next activity: RP-001. Percentages are initial estimates and should be recalibrated using acceptance criteria and evidence.
 - 2026-12-20: RP-001 started; preliminary matrix in [catalog-closure-audit.md](architecture/catalog-closure-audit.md). Partial static audit, with no runtime validation; remaining checks pending.
 - 2026-12-20: RP-001, additional static pass: a gap was identified in the atomic creation flow for a solo Artist + Person; Artist pagination and the absence of an Artist type were under review. Recording invariants were partially verified in code. Audit remains in progress; no percentage changes.

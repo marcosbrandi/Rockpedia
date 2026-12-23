@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-16 (PRs #52/#53/#55 merged; dashboard multi-genre filter PR #56 implementation CI passed; merge pending)
+**Last updated:** 2026-12-23 (PR #125 merged; exact merge-SHA post-merge validation and automated branch cleanup verified)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3688,11 +3688,12 @@ five-repository membership list. Do not infer membership from architectural
 similarity, shared tooling, or historical lineage.
 
 
-## Exact merge-SHA branch cleanup correction — in progress (2026-12-23)
+## Exact merge-SHA branch cleanup correction — completed (2026-12-23)
 
 - Applicable shared baseline: Repo-Governance v1.3.0, exact governance commit `6658389af2e8bab1068c8750d64e3de2bc73277e`; normative documents: `docs/governance/BRANCH-LIFECYCLE.md` and `docs/governance/PROCESS-VERIFICATION.md` at that pinned commit.
-- Baseline inspected: Rockpedia `master` at `706d4b7026f8a38f2dae4383ca938ad8bed5c0ff`. The cleanup workflow blob was `ba18e9ecf592e7e87a4242c8e6bd0b037fe4524a`; it checked only the latest successful validation on `master`, not the exact merge SHA of each candidate PR. PR #106 previously implemented an exact-SHA check, but PR #118 replaced it with the generic latest-run gate while restoring retroactive cleanup; PR #120 later corrected source-ref handling.
-- Working branch: `fix/exact-merge-sha-branch-cleanup-2026-12-23`, created from the exact master SHA above. The proposed workflow keeps automatic and manual cleanup, but automatic runs process only the merged PR whose `merge_commit_sha` equals the triggering validation run's `head_sha`; manual sweeps verify a successful `Validate Rockpedia development scaffold` push run for each PR's exact merge SHA.
-- Deletion additionally requires the PR to be merged into `master` from this repository, no open PR on the source branch, an unprotected source branch, and the current source ref to equal the merged PR's recorded `head.sha`. Advanced, missing, or unverified branches are preserved. No generic latest-master-success fallback remains.
-- The workflow retains `actions: read`, `contents: write`, and `pull-requests: read`; the workflow-run path is fail-closed for missing SHA or unsuccessful validation.
-- PR #125 is open: https://github.com/marcosbrandi/Rockpedia/pull/125. Current PR head before this documentation sync: `5b7f625d79bd53a6c96c7625d5b5a5e63884eb86`; this sync creates a new head and requires exact-head CI to be rechecked. No branch has been manually deleted and no merge is authorized. After any authorized merge, verify post-merge validation on the exact merge SHA and the workflow-driven cleanup run/branch absence.
+- PR #125: https://github.com/marcosbrandi/Rockpedia/pull/125; source branch: `fix/exact-merge-sha-branch-cleanup-2026-12-23`; squash merge commit: `1fa0af094d1501d4eee7fb09d80bac5190c88892`.
+- The workflow now scopes automatic cleanup to the merged PR whose `merge_commit_sha` equals the successful validation run's `head_sha`. The manual retroactive sweep independently requires a successful `Validate Rockpedia development scaffold` push run for each candidate's exact merge SHA.
+- Deletion also requires the PR to be merged into `master` from this repository, no open PR on the source branch, an unprotected source branch, and the current source ref to equal the PR's recorded `head.sha`. Missing metadata, failed/missing exact-SHA validation, open PRs and advanced branches are preserved. No generic latest-master-success fallback remains.
+- Exact-SHA post-merge validation: workflow run #51444478909 succeeded on merge SHA `1fa0af094d1501d4eee7fb09d80bac5190c88892`.
+- Automated cleanup: workflow run #51444917567 succeeded; job `Delete validated merged source branches` succeeded. A subsequent branch lookup confirmed the source branch is absent.
+- No branch was manually deleted. This closes the workflow correction; it does not claim product functionality, browser/runtime validation, or production readiness.

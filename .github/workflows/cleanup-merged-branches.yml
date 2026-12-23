@@ -35,40 +35,41 @@ jobs:
         run: |
           set -euo pipefail
 
+          # Validation gate: the latest completed validation run on master
+          # (push) must have succeeded. This covers merges that predate the
+          # exact-merge-commit validation requirement.
+          latest_validation="$(gh run list --repo "$REPOSITORY" --workflow "$VALIDATION_WORKFLOW" --event push --branch master --limit 1 --json conclusion --jq '.[0].conclusion // ""')"
+          if [[ "$latest_validation" != "success" ]]; then
+            echo "Latest $VALIDATION_WORKFLOW run on master is not successful ($latest_validation); preserving all branches."
+            exit 0
+          fi
+
+          # Branches with open pull requests are never deleted.
+          open_heads="$(gh api --paginate "repos/${REPOSITORY}/pulls?state=open&per_page=100" --jq '.[] | select(.head.repo.full_name == env.REPOSITORY) | .head.ref')"
+
           cleanup_branch() {
             local branch="$1"
-            local expected_sha="$2"
-            local pr_number="$3"
-            local merge_sha="$4"
+            local pr_number="$2"
 
-            if [[ "$branch" == "master" || "$branch" == "integration/consolidated" || -z "$branch" || -z "$expected_sha" ]]; then
-              echo "Skipping ineligible branch for PR #$pr_number."
+            if [[ "$branch" == "master" || "$branch" == "main" || "$branch" == "integration/consolidated" || -z "$branch" ]]; then
+              echo "Skipping protected branch $branch."
               return
             fi
 
-            if [[ -z "$merge_sha" ]]; then
-              echo "PR #$pr_number has no merge commit SHA; preserving $branch."
+            if grep -qxF "$branch" <<< "$open_heads"; then
+              echo "Branch $branch has an open pull request; preserving it."
               return
             fi
 
-            local validated
-            validated="$(gh run list --repo "$REPOSITORY" --commit "$merge_sha" --event push --branch master --limit 100 --json name,conclusion,event,headSha,headBranch --jq "any(.[]; .name == \"$VALIDATION_WORKFLOW\" and .conclusion == \"success\" and .event == \"push\" and .headSha == \"$merge_sha\" and .headBranch == \"master\")")"
-            if [[ "$validated" != "true" ]]; then
-              echo "No successful $VALIDATION_WORKFLOW run found for merge $merge_sha (PR #$pr_number); preserving $branch."
-              return
-            fi
-
+            # Delete only when the branch tip is already contained in
+            # master (compare status identical or behind): no unintegrated
+            # work can be lost.
             local encoded_branch="${branch//\//%2F}"
-            local current_sha
-            current_sha="$(gh api "repos/${REPOSITORY}/git/ref/heads/${encoded_branch}" --jq '.object.sha' 2>/dev/null || true)"
+            local status
+            status="$(gh api "repos/${REPOSITORY}/compare/master...${encoded_branch}" --jq '.status' 2>/dev/null || true)"
 
-            if [[ -z "$current_sha" ]]; then
-              echo "Branch $branch for PR #$pr_number is already absent; skipping."
-              return
-            fi
-
-            if [[ "$current_sha" != "$expected_sha" ]]; then
-              echo "Branch $branch for PR #$pr_number has advanced since merge; preserving it."
+            if [[ "$status" != "identical" && "$status" != "behind" ]]; then
+              echo "Branch $branch (PR #$pr_number) is not contained in master (status: ${status:-unknown}); preserving it."
               return
             fi
 
@@ -77,8 +78,9 @@ jobs:
           }
 
           gh api --paginate "repos/${REPOSITORY}/pulls?state=closed&per_page=100" \
-            --jq '.[] | select(.merged_at != null and .base.ref == "master" and .head.repo.full_name == env.REPOSITORY and .head.ref != "master" and .head.ref != "integration/consolidated") | [.head.ref, .head.sha, (.number | tostring), .merge_commit_sha] | @tsv' |
-          while IFS=$'\t' read -r branch expected_sha pr_number merge_sha; do
+            --jq '.[] | select(.merged_at != null and .base.ref == "master" and .head.repo.full_name == env.REPOSITORY) | [.head.ref, (.number | tostring)] | @tsv' |
+          sort -u |
+          while IFS=$'\t' read -r branch pr_number; do
             [[ -n "$branch" ]] || continue
-            cleanup_branch "$branch" "$expected_sha" "$pr_number" "$merge_sha"
+            cleanup_branch "$branch" "$pr_number"
           done

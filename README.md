@@ -21,7 +21,7 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 | External integrations | 10% |
 | Security, runtime and production | 25% |
 
-Recent catalog work merged into `master` includes atomic Person/solo-Artist creation, Release/Track editing, soft-delete recovery, bibliographic references, Line-up member periods, reusable catalog pagination, PostgreSQL integration coverage and the Artist Type domain decision. PR #79 post-merge master CI is complete; browser/runtime validation remains a separate pending gate. See the [detailed project roadmap](docs/project-roadmap.md) for current evidence and the execution queue.
+Recent work merged into `master` also includes the merged-branch cleanup workflow and the new main logo. Recent catalog work merged into `master` includes atomic Person/solo-Artist creation, Release/Track editing, soft-delete recovery, bibliographic references, Line-up member periods, reusable catalog pagination, PostgreSQL integration coverage and the Artist Type domain decision. PR #79 post-merge master CI is complete; browser/runtime validation remains a separate pending gate. See the [detailed project roadmap](docs/project-roadmap.md) for current evidence and the execution queue.
 
 ---
 
@@ -103,7 +103,8 @@ The implementation gate is partially released: construction may proceed in owner
 ## Repository structure
 
 - `src/Rockpedia.AppHost`: local Aspire orchestration.
-- `src/Rockpedia.Api`: ASP.NET Core API and persistence.
+- `src/Rockpedia.Api`: ASP.NET Core Minimal API.
+- `src/Rockpedia.Domain` / `src/Rockpedia.Application` / `src/Rockpedia.Infrastructure`: domain model, use cases, and EF Core/PostgreSQL persistence.
 - `src/Rockpedia.Web`: Blazor WebAssembly client.
 - `src/Rockpedia.Shared.Models`: shared model types.
 - `src/Rockpedia.Shared.UI`: reusable Razor components.
@@ -114,7 +115,7 @@ The implementation gate is partially released: construction may proceed in owner
 - `docs/architecture/genre-classification.md`: optional, multi-valued controlled Genre tags for Titles and Songs; taxonomy owner-approved in step 3 (3.3, 2026-12-12).
 - `docs/architecture/catalog-search-and-rankings.md`: composable Genre-filtered catalog queries and Dashboard Top 10 Artist/Title/Song ranking semantics.
 - `docs/architecture/discography-and-songbook.md`: Discography and Songbook query semantics for Artists, People and Line-ups.
-- `docs/architecture/intelligent-catalog-ingestion.md`: owner-approved future direction for criteria-driven intelligent ingestion. Its implementation is explicitly deferred until the domain, database, UI and conventional CRUD application are complete and operational.
+- `docs/architecture/intelligent-catalog-ingestion.md`: owner-approved direction for criteria-driven intelligent ingestion. The agent-definition/ingestion foundation is implemented on master (PRs #27–#28); the complete governed workflow and AI-Gateway runtime integration remain pending (roadmap Phase 7, 45%).
 - `docs/decisions`: accepted and proposed architecture decisions.
 - `docs/development`: development workflows.
 

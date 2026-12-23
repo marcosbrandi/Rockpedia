@@ -346,7 +346,8 @@ The order above is the current proposal. You may reorder by ID, move activities 
 | #67–#69 | MudBlazor UI standards and references | Merged |
 | #84, #86, #88, #90, #92, #94 | RP-001 deliveries: solo Artist, Release/Track, recovery/Evidence, references, Line-up periods, pagination | Merged |
 | #96–#97 | PostgreSQL integration coverage (issue #80) | Merged |
-| #106, #118, #120 | Merged-branch cleanup workflow and corrections | Merged |\n| #125 | Exact merge-SHA validation and workflow-driven branch cleanup | Merged |
+| #106, #118, #120 | Merged-branch cleanup workflow and corrections | Merged |
+| #125 | Exact merge-SHA validation and workflow-driven branch cleanup | Merged |
 | #116 | New main logo (Rockpedia-logo2) in README and web app | Merged |
 | #119 | README reconciliation with roadmap/decisions | Merged |
 
@@ -392,7 +393,8 @@ The board will be updated and will become the reference for the next steps.
 
 ## Update history
 
-- 2026-12-23: Aligned with codebase/README at master `1fa0af094d1501d4eee7fb09d80bac5190c88892`: branch-cleanup workflow, new logo, RP-001.7/#81/#83 closeouts, open PRs #111/#112 and issues #82/#110 recorded; percentages unchanged (same basis as README table).\n- 2026-12-23: Closed out PR #125 with exact merge-SHA post-merge validation run #51444478909 and automated cleanup run #51444917567; confirmed the source branch absent. No manual deletion, product-scope change, runtime validation or percentage recalibration.
+- 2026-12-23: Aligned with codebase/README at master `1fa0af094d1501d4eee7fb09d80bac5190c88892`: branch-cleanup workflow, new logo, RP-001.7/#81/#83 closeouts, open PRs #111/#112 and issues #82/#110 recorded; percentages unchanged (same basis as README table).
+- 2026-12-23: Closed out PR #125 with exact merge-SHA post-merge validation run #51444478909 and automated cleanup run #51444917567; confirmed the source branch absent. No manual deletion, product-scope change, runtime validation or percentage recalibration.
 - 2026-12-19: Initial version consolidated from Issue #72. Proposed next activity: RP-001. Percentages are initial estimates and should be recalibrated using acceptance criteria and evidence.
 - 2026-12-20: RP-001 started; preliminary matrix in [catalog-closure-audit.md](architecture/catalog-closure-audit.md). Partial static audit, with no runtime validation; remaining checks pending.
 - 2026-12-20: RP-001, additional static pass: a gap was identified in the atomic creation flow for a solo Artist + Person; Artist pagination and the absence of an Artist type were under review. Recording invariants were partially verified in code. Audit remains in progress; no percentage changes.

@@ -24,6 +24,10 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 - New main logo `assets/Rockpedia-logo2.png` in README and web app (`wwwroot/logo.png`, previously missing — broken app-bar logo), alternate variant in `assets/Rockpedia-logo.png` (PR #116).
 - README reconciled with this roadmap and current decisions (PR #119); percentages unchanged.
 
+### Exact merge-SHA validation for branch cleanup — in progress (2026-12-23)
+
+The adopted Repo-Governance v1.3.0 requires successful post-merge validation for each pull request's exact resulting merge SHA before its source branch becomes eligible for deletion. The current cleanup workflow instead checks only the latest successful validation on `master`, which does not prove validation of each candidate merge. A focused follow-up is in progress in [PR #125](https://github.com/marcosbrandi/Rockpedia/pull/125), on branch `fix/exact-merge-sha-branch-cleanup-2026-12-23`: automatic cleanup will be scoped to the PR associated with the triggering validation SHA, and the manual retroactive sweep will independently verify the exact merge SHA for every candidate. Deletion will require the source branch to remain exactly at that merged PR head, with no open PR; uncertain or advanced branches will be preserved. No product scope or phase percentages change.
+
 ### RP-001.7 / #81 / #83 closeouts (2026-12-22)
 
 **Status: Merged in master — PRs #96, #97 and decision records; issues #80, #81, #83 closed.**

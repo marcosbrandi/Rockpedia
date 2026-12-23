@@ -24,7 +24,7 @@ jobs:
        github.event.workflow_run.head_branch == 'master')
     runs-on: ubuntu-latest
     steps:
-      - name: Delete finalized merged source branches
+      - name: Delete validated merged source branches
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -35,25 +35,45 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Validation gate: the latest completed validation run on master
-          # (push) must have succeeded. This covers merges that predate the
-          # exact-merge-commit validation requirement.
-          latest_validation="$(gh run list --repo "$REPOSITORY" --workflow "$VALIDATION_WORKFLOW" --event push --branch master --limit 1 --json conclusion --jq '.[0].conclusion // ""')"
-          if [[ "$latest_validation" != "success" ]]; then
-            echo "Latest $VALIDATION_WORKFLOW run on master is not successful ($latest_validation); preserving all branches."
-            exit 0
+          if [[ "$EVENT_NAME" == "workflow_run" ]]; then
+            if [[ -z "$MERGE_SHA" ]]; then
+              echo "The validation event has no head SHA; preserving all branches."
+              exit 1
+            fi
+          elif [[ "$EVENT_NAME" != "workflow_dispatch" ]]; then
+            echo "Unsupported event $EVENT_NAME; preserving all branches."
+            exit 1
           fi
 
-          # Branches with open pull requests are never deleted.
-          open_heads="$(gh api --paginate "repos/${REPOSITORY}/pulls?state=open&per_page=100" --jq '.[] | select(.head.repo.full_name == env.REPOSITORY) | .head.ref')"
+          # Never delete a branch that still has an open pull request.
+          open_heads="$(gh api --paginate "repos/${REPOSITORY}/pulls?state=open&per_page=100" \
+            --jq '.[] | select(.head.repo.full_name == env.REPOSITORY) | .head.ref')"
+
+          validation_succeeded() {
+            local merge_sha="$1"
+            local result
+
+            result="$(gh run list --repo "$REPOSITORY" \
+              --workflow "$VALIDATION_WORKFLOW" \
+              --commit "$merge_sha" \
+              --event push \
+              --branch master \
+              --limit 100 \
+              --json name,conclusion,event,headSha,headBranch \
+              --jq "any(.[]; .name == \"$VALIDATION_WORKFLOW\" and .conclusion == \"success\" and .event == \"push\" and .headSha == \"$merge_sha\" and .headBranch == \"master\")")"
+
+            [[ "$result" == "true" ]]
+          }
 
           cleanup_branch() {
             local branch="$1"
             local pr_number="$2"
             local head_sha="$3"
+            local merge_sha="$4"
 
-            if [[ "$branch" == "master" || "$branch" == "main" || "$branch" == "integration/consolidated" || -z "$branch" ]]; then
-              echo "Skipping protected branch $branch."
+            if [[ "$branch" == "master" || "$branch" == "main" || \
+                  "$branch" == "integration/consolidated" || -z "$branch" ]]; then
+              echo "Skipping protected branch $branch (PR #$pr_number)."
               return
             fi
 
@@ -62,39 +82,49 @@ jobs:
               return
             fi
 
-            # Delete only when the branch tip is already contained in
-            # master (compare status identical or behind): no unintegrated
-            # work can be lost.
-            local encoded_branch="${branch//\//%2F}"
+            if [[ -z "$merge_sha" || -z "$head_sha" ]]; then
+              echo "PR #$pr_number has incomplete merge/head SHA metadata; preserving $branch."
+              return
+            fi
+
+            if ! validation_succeeded "$merge_sha"; then
+              echo "No successful $VALIDATION_WORKFLOW run found for exact merge SHA $merge_sha (PR #$pr_number); preserving $branch."
+              return
+            fi
+
             local current_sha
-            current_sha="$(gh api "repos/${REPOSITORY}/git/ref/heads/${branch}" --jq '.object.sha' 2>/dev/null || true)"
+            current_sha="$(gh api "repos/${REPOSITORY}/git/ref/heads/$branch" --jq '.object.sha' 2>/dev/null || true)"
+
             if [[ -z "$current_sha" ]]; then
               echo "Branch $branch (PR #$pr_number) is already absent; skipping."
               return
             fi
-            # Squash/rebase merges leave the tip outside master ancestry;
-            # a tip equal to the merged PR head is integrated by definition.
-            if [[ "$current_sha" == "$head_sha" ]]; then
-              gh api --method DELETE "repos/${REPOSITORY}/git/refs/heads/${encoded_branch}"
-              echo "Deleted finalized branch $branch (PR #$pr_number, tip equals merged PR head)."
-              return
-            fi
-            local status
-            status="$(gh api "repos/${REPOSITORY}/compare/master...${branch}" --jq '.status' 2>/dev/null || true)"
 
-            if [[ "$status" != "identical" && "$status" != "behind" ]]; then
-              echo "Branch $branch (PR #$pr_number) is not contained in master (status: ${status:-unknown}); preserving it."
+            # Require the current source ref to remain exactly at the merged
+            # PR head. If it advanced, preserve it for a later validated PR
+            # or explicit review; never infer integration from a generic
+            # master validation or branch-ancestry comparison.
+            if [[ "$current_sha" != "$head_sha" ]]; then
+              echo "Branch $branch advanced beyond PR #$pr_number head; preserving it."
               return
             fi
 
+            local encoded_branch="${branch//\//%2F}"
             gh api --method DELETE "repos/${REPOSITORY}/git/refs/heads/${encoded_branch}"
-            echo "Deleted finalized branch $branch (PR #$pr_number)."
+            echo "Deleted finalized branch $branch (PR #$pr_number, merge SHA $merge_sha validated)."
           }
 
           gh api --paginate "repos/${REPOSITORY}/pulls?state=closed&per_page=100" \
-            --jq '.[] | select(.merged_at != null and .base.ref == "master" and .head.repo.full_name == env.REPOSITORY) | [.head.ref, (.number | tostring), .head.sha] | @tsv' |
-          sort -u |
-          while IFS=$'\t' read -r branch pr_number head_sha; do
+            --jq '.[] | select(.merged_at != null and .base.ref == "master" and .head.repo.full_name == env.REPOSITORY) | [.head.ref, (.number | tostring), .head.sha, .merge_commit_sha] | @tsv' |
+          while IFS=$'\t' read -r branch pr_number head_sha merge_sha; do
             [[ -n "$branch" ]] || continue
-            cleanup_branch "$branch" "$pr_number" "$head_sha"
+
+            # Automatic runs process only the PR whose merge produced the
+            # exact SHA validated by the triggering workflow run. Manual
+            # sweeps still validate each PR against its own merge SHA.
+            if [[ "$EVENT_NAME" == "workflow_run" && "$merge_sha" != "$MERGE_SHA" ]]; then
+              continue
+            fi
+
+            cleanup_branch "$branch" "$pr_number" "$head_sha" "$merge_sha"
           done

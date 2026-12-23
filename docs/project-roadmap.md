@@ -2,7 +2,7 @@
 
 # Rockpedia — Master phase, delivery, progress and backlog overview
 
-> **Project control panel.** Updated on 2026-12-20 based on the `master` branch, merged PRs, files, migrations, endpoints, pages and repository documentation. Percentages estimate functional scope completion, not automated code metrics. Draft PRs do not count as delivered on master.
+> **Project control panel.** Updated on 2026-12-23 based on the `master` branch, merged PRs, files, migrations, endpoints, pages and repository documentation. Percentages estimate functional scope completion, not automated code metrics. Draft PRs do not count as delivered on master.
 
 ## Repository language policy
 
@@ -15,6 +15,23 @@ This project owns its scope, architecture, priorities, roadmap, acceptance crite
 After each completed activity, update this roadmap and its tracking issue. Keep the master README's compact phase/percentage table and roadmap link synchronized with this document; do not duplicate task details there. Update the README through a PR, respecting branch protection. Percentages remain estimates, not production-readiness claims.
 
 ## Latest completed delivery
+
+### Branch cleanup workflow + new logo (2026-12-23)
+
+**Status: Merged in master — PRs #106, #116, #118, #119, #120.**
+
+- Retroactive cleanup of merged source branches (PR #106), corrected twice after live runs preserved the backlog: a branch is deleted when its tip equals the merged PR head or is contained in master, it has no open PR, and the latest master validation run succeeded (PRs #118, #120). Branch count dropped from 55 to 20; the remaining branches have no merged PR or carry unintegrated work.
+- New main logo `assets/Rockpedia-logo2.png` in README and web app (`wwwroot/logo.png`, previously missing — broken app-bar logo), alternate variant in `assets/Rockpedia-logo.png` (PR #116).
+- README reconciled with this roadmap and current decisions (PR #119); percentages unchanged.
+
+### RP-001.7 / #81 / #83 closeouts (2026-12-22)
+
+**Status: Merged in master — PRs #96, #97 and decision records; issues #80, #81, #83 closed.**
+
+- PostgreSQL-backed integration coverage for Role/Genre aliases and TitleSong constraints/restoration (PRs #96, #97).
+- Issue #81 lifecycle/aliases complete; issue #83 Artist Type decided as code-defined enum (`Band`, `SoloArtist`, `Project`), documentation-only, no persisted property yet.
+- RP-001 remains open: issue #82 (tracklist performance, measurement-first) and issue #110 (eliminate collection-shaped N+1 loading) are the open audit follow-ups. Open PRs #111 (draft, batch tracklist reads) and #112 (batch-query standard) do not count as delivered.
+
 
 ### RP-001.6 — Issue #79: reusable catalog pagination
 
@@ -315,6 +332,11 @@ The order above is the current proposal. You may reorder by ID, move activities 
 | #62 | Song ratings and ranking settings | Merged |
 | #64 | Codespaces configuration | Merged |
 | #67–#69 | MudBlazor UI standards and references | Merged |
+| #84, #86, #88, #90, #92, #94 | RP-001 deliveries: solo Artist, Release/Track, recovery/Evidence, references, Line-up periods, pagination | Merged |
+| #96–#97 | PostgreSQL integration coverage (issue #80) | Merged |
+| #106, #118, #120 | Merged-branch cleanup workflow and corrections | Merged |
+| #116 | New main logo (Rockpedia-logo2) in README and web app | Merged |
+| #119 | README reconciliation with roadmap/decisions | Merged |
 
 Documentation PRs must not be confused with new product features. PR #65 remains Draft and is not included in the merged-deliveries table.
 
@@ -358,6 +380,7 @@ The board will be updated and will become the reference for the next steps.
 
 ## Update history
 
+- 2026-12-23: Aligned with codebase/README at master `5a94b2a`: branch-cleanup workflow, new logo, RP-001.7/#81/#83 closeouts, open PRs #111/#112 and issues #82/#110 recorded; percentages unchanged (same basis as README table).
 - 2026-12-19: Initial version consolidated from Issue #72. Proposed next activity: RP-001. Percentages are initial estimates and should be recalibrated using acceptance criteria and evidence.
 - 2026-12-20: RP-001 started; preliminary matrix in [catalog-closure-audit.md](architecture/catalog-closure-audit.md). Partial static audit, with no runtime validation; remaining checks pending.
 - 2026-12-20: RP-001, additional static pass: a gap was identified in the atomic creation flow for a solo Artist + Person; Artist pagination and the absence of an Artist type were under review. Recording invariants were partially verified in code. Audit remains in progress; no percentage changes.

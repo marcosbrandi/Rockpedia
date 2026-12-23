@@ -1,4 +1,4 @@
-![Rockpedia](assets/rockpedia-logo-final.png)
+![Rockpedia](assets/Rockpedia-logo2.png)
 
 # Rockpedia
 
@@ -86,11 +86,10 @@ Rockpedia is an independent product within a broader ecosystem of cooperating se
 
 During the MudBlazor UI development phase, the Rockpedia logo and images are already available in the repository, on the `main` and `master` branches under `assets/`:
 
-- `assets/rockpedia-logo-final.png` — main logo: black Les Paul guitar, horizontal, with `ROCKPEDIA` in stone-carved lettering under the neck.
+- `assets/Rockpedia-logo2.png` — main logo (current): black Les Paul guitar with gold trim, horizontal, with metallic `ROCKPEDIA` lettering under the neck; also used by the web app (`src/Rockpedia.Web/wwwroot/logo.png`).
+- `assets/Rockpedia-logo.png` — alternate logo variant.
 - `assets/rockpedia-icon-1024.png` — square icon, guitar only.
 - `assets/rockpedia-favicon-512.png` — favicon.
-
-Note: these files are not yet on this branch (`foundation/architecture`); use the `main` branch paths, e.g. https://github.com/marcosbrandi/Rockpedia/blob/main/assets/rockpedia-logo-final.png, until they are merged here.
 
 ## Local development
 

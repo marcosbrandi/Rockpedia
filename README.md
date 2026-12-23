@@ -6,7 +6,7 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 
 ## Project progress overview
 
-**Estimated overall progress: 68%.** Phase estimates are provisional and reflect delivered scope on the canonical project baseline; open PRs and unvalidated runtime work are not treated as completed.
+**Estimated overall functional progress: 68%.** These estimates describe delivered product scope on `master`; they are not code-completion or production-readiness metrics. The detailed roadmap defines scope, evidence, dependencies and acceptance criteria.
 
 | Phase | Progress |
 |---|---:|
@@ -14,30 +14,20 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 | Main catalog and administrative CRUD | 85% |
 | Sources, evidence and reference data | 80% |
 | Images and media | 90% |
-| Search, discovery and navigation | 90% |
-| User collection, ratings and participation | 75% |
+| Query, search and navigation | 90% |
+| Collection, ratings and user participation | 75% |
 | Dashboard and statistics | 80% |
 | Intelligent ingestion and agents | 45% |
 | External integrations | 10% |
 | Security, runtime and production | 25% |
 
-Delivered: #74 (atomic Person + solo Artist creation, PR #84) and #75 (Release date and Track editing, PR #86); CI passed for both. Overall and phase estimates remain unchanged pending broader phase recalibration.
-
-Delivered: #76 (administrative recovery of soft-deleted catalog records and Evidence editing, PR #88); PR and post-merge master CI passed all jobs. Overall and phase estimates remain unchanged pending broader phase recalibration.
-
-Delivered: #77 (bibliographic references for Artist, Person, Title and Song, PR #90); PR and post-merge master CI passed all jobs, including PostgreSQL-backed tests. Overall and phase estimates remain unchanged pending broader phase recalibration.
-
-Delivered: #78 (Line-up and member period editing, PR #92); PR and post-merge master CI passed. Phase estimates remain unchanged.
-
-Delivered: #79 (reusable pagination for Artists, Persons, Titles, Songs and Releases, PR #94); PR CI passed. Post-merge master CI is pending. Phase estimates remain unchanged.
-
-Detailed activities, evidence, priorities and acceptance criteria: [Project roadmap](docs/project-roadmap.md).
+Recent catalog work merged into `master` includes atomic Person/solo-Artist creation, Release/Track editing, soft-delete recovery, bibliographic references, Line-up member periods, reusable catalog pagination, PostgreSQL integration coverage and the Artist Type domain decision. PR #79 post-merge master CI is complete; browser/runtime validation remains a separate pending gate. See the [detailed project roadmap](docs/project-roadmap.md) for current evidence and the execution queue.
 
 ---
 
 ## Repository language policy
 
-All code, comments, documentation, roadmaps, project memory, commit messages, issues and pull requests must be written in English. This applies across the project ecosystem. Conversation language is independent of repository language. Explicitly localized user-facing content and proper names are exceptions.
+All code, comments, documentation, roadmaps, project memory, commit messages, issues and pull requests in this repository must be written in English. Conversation language is independent of repository language. Explicitly localized user-facing content and proper names are exceptions.
 
 ## Current architecture
 
@@ -84,7 +74,7 @@ Rockpedia is an independent product within a broader ecosystem of cooperating se
 
 ## Logo and brand assets
 
-During the MudBlazor UI development phase, the Rockpedia logo and images are already available in the repository, on the `main` and `master` branches under `assets/`:
+The Rockpedia logo and image assets are available under `assets/` on the canonical `master` branch:
 
 - `assets/Rockpedia-logo2.png` — main logo (current): black Les Paul guitar with gold trim, horizontal, with metallic `ROCKPEDIA` lettering under the neck; also used by the web app (`src/Rockpedia.Web/wwwroot/logo.png`).
 - `assets/Rockpedia-logo.png` — alternate logo variant.
@@ -98,25 +88,9 @@ The supported development workflow is Docker + .NET Aspire, with GitHub Actions 
 - [GitHub Codespaces setup guide](docs/development/github-codespaces.md) — deferred, on-demand shared workspace for Rockpedia, Auth-Gateway, MusicHub and AI-Gateway, with repository-scoped permissions.
 - [Docker + Aspire development guide](docs/development/docker-aspire.md) — canonical Rockpedia service orchestration and runtime validation.
 
-### Run in GitHub Codespaces (tutorial)
+GitHub Codespaces remains a deferred, occasional workspace option because of free-tier compute and storage limits. The multi-repository setup is not the default development workflow and should not be treated as a validated runtime environment. Use the Docker + Aspire guide for the supported local workflow.
 
-Use Codespaces sparingly — on the free plan, compute and storage quota are limited. Keep at most one Codespace, stop it when the session ends, and delete it when it is no longer needed.
-
-1. On GitHub, open this repository (or the pull request) and select **Code → Codespaces → Create codespace on \<branch\>**. Review and authorize the additional repository permissions if prompted.
-2. Wait for provisioning, then confirm **Trust the folder** in VS Code web if asked.
-3. Open the integrated terminal (**Ctrl+`**) at `/workspaces/Rockpedia` and start the Aspire AppHost:
-
-   ```bash
-   dotnet tool run aspire -- run --apphost ./src/Rockpedia.AppHost/Rockpedia.AppHost.csproj
-   ```
-
-   Equivalent without the Aspire CLI: `dotnet run --project src/Rockpedia.AppHost`.
-4. Open the Aspire dashboard URL printed in the terminal to watch PostgreSQL, API and Web become healthy, then open Rockpedia Web from the **Ports** tab. Ports are assigned dynamically by Aspire/Codespaces — use the URLs printed in the terminal and the **Ports** tab, not fixed port numbers. Keep forwarded ports **Private**.
-5. Stop the application with **Ctrl+C** in the terminal. Then stop the Codespace itself (**Codespaces → Stop codespace**, or at [github.com/codespaces](https://github.com/codespaces)) — closing the browser tab does not necessarily stop compute billing.
-
-Full details, sibling-repository setup and security boundaries: [GitHub Codespaces setup guide](docs/development/github-codespaces.md).
-
-The Aspire AppHost and Dockerfiles are an initial development scaffold. Local development uses Aspire only; the legacy `docker-compose.local.yml` was removed. The scaffold is dev-only: the AppHost forces the API into the Development environment, where unauthenticated mutations are reachable until Auth-Gateway integration lands. Do not promote this configuration to HML/PRD. GitHub Actions run [#25](https://github.com/marcosbrandi/Rockpedia/actions/runs/47653062694) passed on exact commit `95914f5c2dd3e5388037103bad02433b587fb3d9`: API, Web and AppHost .NET builds and both API/Web Docker image builds succeeded. This is build-only evidence. Container startup, browser/API routing, PostgreSQL runtime readiness and persistence still require the final local validation described in the development guide.
+The Aspire AppHost and Dockerfiles are an initial development scaffold. Local development uses Aspire only; the legacy `docker-compose.local.yml` was removed. The scaffold is dev-only: the AppHost forces the API into the Development environment, where unauthenticated mutations are reachable until Auth-Gateway integration lands. Do not promote this configuration to HML/PRD. GitHub Actions build and test results are evidence for the exact commits on which they ran; they do not establish a successful local Aspire/browser/API/PostgreSQL runtime cycle. Check the repository's current Actions runs for the commit being reviewed. Container startup, browser/API routing, PostgreSQL readiness and persistence after restart remain part of the local validation gate.
 
 ## Domain decision authority
 

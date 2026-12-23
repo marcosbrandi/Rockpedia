@@ -3686,3 +3686,13 @@ and RockCatalog are not active ecosystem components.
 When consulting or updating cross-repository context, use this exact
 five-repository membership list. Do not infer membership from architectural
 similarity, shared tooling, or historical lineage.
+
+
+## Exact merge-SHA branch cleanup correction — in progress (2026-12-23)
+
+- Applicable shared baseline: Repo-Governance v1.3.0, exact governance commit `6658389af2e8bab1068c8750d64e3de2bc73277e`; normative documents: `docs/governance/BRANCH-LIFECYCLE.md` and `docs/governance/PROCESS-VERIFICATION.md` at that pinned commit.
+- Baseline inspected: Rockpedia `master` at `706d4b7026f8a38f2dae4383ca938ad8bed5c0ff`. The cleanup workflow blob was `ba18e9ecf592e7e87a4242c8e6bd0b037fe4524a`; it checked only the latest successful validation on `master`, not the exact merge SHA of each candidate PR. PR #106 previously implemented an exact-SHA check, but PR #118 replaced it with the generic latest-run gate while restoring retroactive cleanup; PR #120 later corrected source-ref handling.
+- Working branch: `fix/exact-merge-sha-branch-cleanup-2026-12-23`, created from the exact master SHA above. The proposed workflow keeps automatic and manual cleanup, but automatic runs process only the merged PR whose `merge_commit_sha` equals the triggering validation run's `head_sha`; manual sweeps verify a successful `Validate Rockpedia development scaffold` push run for each PR's exact merge SHA.
+- Deletion additionally requires the PR to be merged into `master` from this repository, no open PR on the source branch, an unprotected source branch, and the current source ref to equal the merged PR's recorded `head.sha`. Advanced, missing, or unverified branches are preserved. No generic latest-master-success fallback remains.
+- The workflow retains `actions: read`, `contents: write`, and `pull-requests: read`; the workflow-run path is fail-closed for missing SHA or unsuccessful validation.
+- Status: implementation and CI pending; no PR number assigned yet. No branch has been manually deleted and no merge is authorized. Record the PR/head SHA and exact-head CI outcome after opening the PR; after any authorized merge, verify post-merge validation on the exact merge SHA and the workflow-driven cleanup run/branch absence.

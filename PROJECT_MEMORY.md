@@ -3842,7 +3842,7 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 ## RP-001 / #110 — release tracklist database batching — 2026-12-24
 
 - Opened Draft PR [#127](https://github.com/marcosbrandi/Rockpedia/pull/127) on branch `fix/release-tracklist-batch-read`, based on master `feb97fa30ef5ea46cb49dfdb6c0e5f4da7dd849c`.
-- Current implementation head before the final test-fixture and memory synchronization: `59a6fdf14eb8757b31096a8ced3897088835b486`.
+- Implementation and PostgreSQL test-fixture code commit before this memory entry: `59a6fdf14eb8757b31096a8ced3897088835b486`.
 - The `ListTracksQuery` handler now uses a joined set-based projection for Track + RecordingVersion + Recording + Title and a second joined batch projection for TrackArtist + Artist. The previous per-track and per-artist reads are removed from this handler.
 - The query contract preserves track ordering, excludes soft-deleted Track/RecordingVersion/Recording/Title/Artist records, and applies public-vs-Admin publication visibility to Title, Recording and Artist.
 - Added `ReleaseTracklistBatchPostgresTests`: compares a one-track medium with a 23-track medium (20 ordinary tracks plus Draft Recording, Draft Title and unpublished Artist cases). It asserts a fixed four reader-command count for both public and Admin reads and verifies the visibility differences. The test uses the existing seeded ReleaseFormat and `ROCKPEDIA_TEST_POSTGRES`; exact-head CI is pending.

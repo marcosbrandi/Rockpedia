@@ -87,6 +87,12 @@ public sealed record TrackResult(
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
     string? RecordingStatus = null);
 
+public sealed record TrackReadRow(
+    Track Track, RecordingVersion Version, Recording Recording);
+
+public sealed record TrackArtistReadRow(
+    TrackArtist Association, Artist Artist);
+
 public sealed record CreateRecordingCommand(
     ActorContext Actor, Guid SongId, string? DisplayName,
     IReadOnlyList<Guid>? ArtistIds = null,
@@ -256,6 +262,11 @@ public interface IReleaseStore
     void AddTrack(Track track);
     Task<IReadOnlyList<Track>> ListTracksByMediumAsync(
         Guid mediumId, bool includeDeleted, CancellationToken cancellationToken);
+    Task<IReadOnlyList<TrackReadRow>> ListTrackReadRowsAsync(
+        Guid mediumId, bool includeUnpublished, CancellationToken cancellationToken);
+    Task<IReadOnlyList<TrackArtistReadRow>> ListTrackArtistReadRowsAsync(
+        IReadOnlyCollection<Guid> trackIds, bool includeUnpublished,
+        CancellationToken cancellationToken);
     Task<IReadOnlyList<Track>> ListTracksByReleaseAsync(
         Guid releaseId, CancellationToken cancellationToken);
     Task<TrackArtist?> FindTrackArtistAsync(
@@ -2239,53 +2250,30 @@ public sealed class ReleaseQueryHandlers(
                 "Release medium not found.");
         }
 
-        var tracks = await releaseStore.ListTracksByMediumAsync(
-            query.ReleaseMediumId, includeDeleted: false, cancellationToken);
-        var results = new List<TrackResult>();
-        foreach (var track in tracks)
+        var tracks = await releaseStore.ListTrackReadRowsAsync(
+            query.ReleaseMediumId, includeUnpublished: isAdmin, cancellationToken);
+        if (tracks.Count == 0)
         {
-            var version = await recordingStore.FindVersionByIdAsync(
-                track.RecordingVersionId, includeDeleted: false, cancellationToken);
-            if (version is null)
-            {
-                continue;
-            }
+            return UseCaseResult<IReadOnlyList<TrackResult>>.Success([]);
+        }
 
-            var recording = await recordingStore.FindByIdAsync(
-                version.RecordingId, includeDeleted: false, cancellationToken);
-            if (recording is null ||
-                (!isAdmin && recording.Status != CatalogStatus.Published))
-            {
-                continue;
-            }
+        var trackIds = tracks.Select(item => item.Track.Id).ToArray();
+        var artistRows = await releaseStore.ListTrackArtistReadRowsAsync(
+            trackIds, includeUnpublished: isAdmin, cancellationToken);
+        var artistsByTrack = artistRows
+            .GroupBy(item => item.Association.TrackId)
+            .ToDictionary(group => group.Key, group => group.ToList());
 
-            var title = await titleStore.FindByIdAsync(
-                track.TitleId, includeDeleted: false, cancellationToken);
-            if (title is null ||
-                (!isAdmin && title.Status != CatalogStatus.Published))
-            {
-                continue;
-            }
-
-            var associations = await releaseStore.ListTrackArtistsAsync(
-                [track.Id], cancellationToken);
-            var artistResults = new List<TrackArtistResult>();
-            foreach (var association in associations)
-            {
-                var artist = await artistStore.FindByIdAsync(
-                    association.ArtistId, includeDeleted: false, cancellationToken);
-                if (artist is null ||
-                    (!isAdmin && artist.Status != CatalogStatus.Published))
-                {
-                    continue;
-                }
-
-                artistResults.Add(
-                    ReleaseCommandHandlers.ToResult(association, artist));
-            }
+        var results = new List<TrackResult>(tracks.Count);
+        foreach (var item in tracks)
+        {
+            var artistResults = artistsByTrack.TryGetValue(item.Track.Id, out var rows)
+                ? rows.Select(row => ReleaseCommandHandlers.ToResult(
+                    row.Association, row.Artist)).ToList()
+                : [];
 
             results.Add(ReleaseCommandHandlers.ToResult(
-                track, version, recording, artistResults));
+                item.Track, item.Version, item.Recording, artistResults));
         }
 
         return UseCaseResult<IReadOnlyList<TrackResult>>.Success(results);

@@ -77,11 +77,13 @@ public sealed class ReleaseTracklistBatchPostgresTests
             var format = ReleaseFormat.Create("lp", "LP", 1, now);
             var medium = ReleaseMedium.Create(
                 release.Id, format.Id, 1, "Side A", now);
+            var smallMedium = ReleaseMedium.Create(
+                release.Id, format.Id, 2, "Side B", now);
 
             db.AddRange(
                 artist, unpublishedArtist, song, title, unpublishedTitle,
                 recording, version, unpublishedRecording, unpublishedVersion,
-                release, format, medium,
+                release, format, medium, smallMedium,
                 ReleaseTitle.Create(release.Id, title.Id, 1, now),
                 ReleaseTitle.Create(release.Id, unpublishedTitle.Id, 2, now));
 
@@ -92,6 +94,11 @@ public sealed class ReleaseTracklistBatchPostgresTests
                 db.Add(track);
                 db.Add(TrackArtist.Create(track.Id, artist.Id, 1, now));
             }
+
+            var smallTrack = Track.Create(
+                smallMedium.Id, release.Id, title.Id, version.Id, 1, now);
+            db.Add(smallTrack);
+            db.Add(TrackArtist.Create(smallTrack.Id, artist.Id, 1, now));
 
             var unpublishedRecordingTrack = Track.Create(
                 medium.Id, release.Id, title.Id, unpublishedVersion.Id, 21, now);
@@ -112,6 +119,14 @@ public sealed class ReleaseTracklistBatchPostgresTests
                 new RecordingStore(db),
                 new TitleStore(db),
                 new ArtistStore(db));
+
+            counter.Reset();
+            var singleTrackResult = await queries.HandleAsync(
+                new ListTracksQuery(null, smallMedium.Id), CancellationToken.None);
+
+            Assert.True(singleTrackResult.IsSuccess);
+            Assert.Single(singleTrackResult.Value!);
+            Assert.Equal(4, counter.ReaderCommands);
 
             counter.Reset();
             var publicResult = await queries.HandleAsync(

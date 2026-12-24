@@ -54,10 +54,9 @@ public sealed class IngestionDuplicateSearchPostgresTests
 
             var now = new DateTimeOffset(2026, 12, 23, 12, 0, 0, TimeSpan.Zero);
             var artist = Artist.Create("Ingestion Search Artist", now);
-            var albumType = TitleType.CreateFromSeed(
-                TitleType.Seeds.Single(seed => seed.Code == "album"), now);
+            var albumType = await db.TitleTypes.AsNoTracking()
+                .SingleAsync(titleType => titleType.Code == "album");
             db.Artists.Add(artist);
-            db.TitleTypes.Add(albumType);
             db.Titles.AddRange(
                 Title.Create(artist.Id, albumType.Id, "Moving Pictures", now),
                 Title.Create(artist.Id, albumType.Id, "Permanent Waves", now));

@@ -3839,3 +3839,12 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 - Changed file: `tests/Rockpedia.Browser.Tests/DashboardSseBrowserTests.cs`. No production code changed.
 - Initial PR CI identified a Playwright strict-mode failure because the text `Artists` matched both the navigation link and page heading. Corrected the browser test to target `AriaRole.Heading` explicitly. The correction is branch-local; rerun CI evidence is pending.
 - Scope is the broader navigation/disposal follow-up left open after PR #140. Functional roadmap percentages remain unchanged.
+## RP-001 / #110 — release tracklist database batching — 2026-12-24
+
+- Opened Draft PR [#127](https://github.com/marcosbrandi/Rockpedia/pull/127) on branch `fix/release-tracklist-batch-read`, based on master `feb97fa30ef5ea46cb49dfdb6c0e5f4da7dd849c`.
+- Current branch head before this memory synchronization: `d97084eee9cfd044c6d91e3d75df7aa6ddfca370`.
+- The `ListTracksQuery` handler now uses a joined set-based projection for Track + RecordingVersion + Recording + Title and a second joined batch projection for TrackArtist + Artist. The previous per-track and per-artist reads are removed from this handler.
+- The query contract preserves track ordering, excludes soft-deleted Track/RecordingVersion/Recording/Title/Artist records, and applies public-vs-Admin publication visibility to Title, Recording and Artist.
+- Added `ReleaseTracklistBatchPostgresTests`: 20 ordinary tracks plus Draft Recording, Draft Title and unpublished Artist cases. It asserts a fixed four reader-command count for both public and Admin reads and verifies the visibility differences. The test uses `ROCKPEDIA_TEST_POSTGRES`; exact CI execution is pending.
+- This is branch-only implementation, not integrated. No runtime benchmark beyond the explicit PostgreSQL query-count test is claimed. PRs #111 and #112 remain separate and open; no merge, rebase, branch deletion or status change was performed on them.
+- Next gates: inspect the full diff, obtain exact-head CI, correct any failures, then conduct technical review. Keep #110 open for the remaining UI/API and Application/Infrastructure N+1 findings and baseline/post-fix measurements. Roadmap percentages remain unchanged.

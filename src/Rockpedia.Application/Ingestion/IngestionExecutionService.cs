@@ -107,11 +107,18 @@ public sealed class IngestionExecutionService(
 
             await LogAsync("Validating the structured proposal…");
             var validated = IngestionProposalValidator.Validate(finalContent);
+            var duplicateIds = await DetectDuplicatesAsync(validated, cancellationToken);
             var now = timeProvider.GetUtcNow();
             foreach (var item in validated)
             {
-                var duplicateOf = item.DuplicateOfId ??
-                    await DetectDuplicateAsync(item, cancellationToken);
+                Guid? duplicateOf = item.DuplicateOfId;
+                var search = item.DuplicateOfId is null ? GetDuplicateSearch(item) : null;
+                if (duplicateOf is null && search is not null &&
+                    duplicateIds.TryGetValue((search.EntityType, search.Name), out var foundId))
+                {
+                    duplicateOf = foundId;
+                }
+
                 store.AddItem(IngestionProposalItem.Create(
                     runId, item.ClientRef, item.Kind, item.Summary, item.PayloadJson,
                     item.SourceTitle, item.SourceUrl, item.SourceAccessedDate,
@@ -148,8 +155,49 @@ public sealed class IngestionExecutionService(
         }
     }
 
-    private async Task<Guid?> DetectDuplicateAsync(
-        ValidatedProposalItem item, CancellationToken cancellationToken)
+    private async Task<IReadOnlyDictionary<(string EntityType, string SearchTerm), Guid>>
+        DetectDuplicatesAsync(
+            IReadOnlyList<ValidatedProposalItem> items,
+            CancellationToken cancellationToken)
+    {
+        var duplicateIds = new Dictionary<(string EntityType, string SearchTerm), Guid>();
+        var searches = items
+            .Where(item => item.DuplicateOfId is null)
+            .Select(GetDuplicateSearch)
+            .Where(search => search is not null)
+            .Select(search => search!)
+            .GroupBy(search => search.EntityType);
+
+        foreach (var group in searches)
+        {
+            // SearchCatalogAsync trims but otherwise preserves the original term.
+            // Keep case/diacritic variants separate because database Contains is
+            // case-sensitive; normalization is applied only to exact-match checks.
+            var terms = group.Select(search => search.Name)
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+            if (terms.Length == 0) continue;
+
+            var candidates = await store.SearchCatalogBatchAsync(
+                group.Key, terms, cancellationToken);
+            foreach (var term in terms)
+            {
+                var normalized = NameNormalization.Normalize(term);
+                var match = candidates
+                    .Where(candidate => string.Equals(
+                        candidate.SearchTerm, term, StringComparison.Ordinal))
+                    .Select(candidate => candidate.Match)
+                    .FirstOrDefault(candidate =>
+                        NameNormalization.Normalize(candidate.Name) == normalized);
+                if (match is not null)
+                    duplicateIds[(group.Key, term)] = match.Id;
+            }
+        }
+
+        return duplicateIds;
+    }
+
+    private static DuplicateSearch? GetDuplicateSearch(ValidatedProposalItem item)
     {
         var (entityType, name) = item.Kind switch
         {
@@ -162,11 +210,13 @@ public sealed class IngestionExecutionService(
                 IngestionProposalValidator.OptionalString(item.Payload, "name")),
             _ => (null, null),
         };
-        if (entityType is null || name is null) return null;
-        var matches = await store.SearchCatalogAsync(entityType, name, cancellationToken);
-        return matches.FirstOrDefault(m =>
-            NameNormalization.Normalize(m.Name) == NameNormalization.Normalize(name))?.Id;
+
+        return entityType is null || string.IsNullOrWhiteSpace(name)
+            ? null
+            : new DuplicateSearch(entityType, name.Trim());
     }
+
+    private sealed record DuplicateSearch(string EntityType, string Name);
 
     private async Task<string> ExecuteToolAsync(
         JsonObject call, Func<string, Task> log, CancellationToken cancellationToken)

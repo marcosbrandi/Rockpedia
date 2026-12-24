@@ -171,8 +171,8 @@ public sealed class IngestionExecutionService(
         foreach (var group in searches)
         {
             // SearchCatalogAsync trims but otherwise preserves the original term.
-            // Keep case/diacritic variants separate because database Contains is
-            // case-sensitive; normalization is applied only to exact-match checks.
+            // Keep raw variants separate because database Contains is case-sensitive
+            // and can be collation-sensitive; normalize only for exact-match checks.
             var terms = group.Select(search => search.Name)
                 .Distinct(StringComparer.Ordinal)
                 .ToArray();

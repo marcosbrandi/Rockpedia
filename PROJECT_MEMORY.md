@@ -3883,3 +3883,8 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 - Exact-head CI run [#51471341999](https://github.com/marcosbrandi/Rockpedia/actions/runs/51471341999) passed on `a6ba75e057d8894a6d1b548b657e3f43b4a01cb4`: `dotnet-build`, `dotnet-test` and `docker-build` all succeeded. The test logs confirm `ROCKPEDIA_TEST_POSTGRES` was configured and `Rockpedia.Infrastructure.Tests` completed 56 passed, 0 failed, 0 skipped; the PostgreSQL-backed tracklist test executed rather than taking its no-environment early return.
 - Technical review comment posted on PR #127 (review ID `6488913616`) against that exact head; no blocking issue was found in this scoped change. PR #127 remains Draft/open and unmerged. This is branch-only implementation, not integrated. No runtime benchmark beyond the explicit PostgreSQL query-count test is claimed.
 - PRs #111 and #112 remain separate and open; no merge, rebase, branch deletion or status change was performed on them. Next work remains the other UI/API and Application/Infrastructure N+1 findings and baseline/post-fix measurements. Roadmap percentages remain unchanged.
+## Evidence visibility batching — in review (2026-12-23)
+
+- Issue #110: draft PR #129 batches public evidence visibility checks by target type in SourceStore. Single-target and batch paths share the same visibility predicates. Ordering and deletion/publication rules are retained.
+- PostgreSQL test covers one versus fourteen evidence rows for a TitleCredit target type, public/admin visibility and empty results; exact-head CI and review are pending. Other target types require additional review and runtime baseline measurements remain outstanding.
+- No merge or roadmap percentage change is implied by this draft.

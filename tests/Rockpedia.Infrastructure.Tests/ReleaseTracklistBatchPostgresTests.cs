@@ -74,7 +74,7 @@ public sealed class ReleaseTracklistBatchPostgresTests
 
             var release = Release.Create("Batch Query Release", null, null, now);
             release.Publish(now);
-            var format = ReleaseFormat.Create("lp", "LP", 1, now);
+            var format = await db.ReleaseFormats.SingleAsync(item => item.Code == "lp");
             var medium = ReleaseMedium.Create(
                 release.Id, format.Id, 1, "Side A", now);
             var smallMedium = ReleaseMedium.Create(
@@ -83,7 +83,7 @@ public sealed class ReleaseTracklistBatchPostgresTests
             db.AddRange(
                 artist, unpublishedArtist, song, title, unpublishedTitle,
                 recording, version, unpublishedRecording, unpublishedVersion,
-                release, format, medium, smallMedium,
+                release, medium, smallMedium,
                 ReleaseTitle.Create(release.Id, title.Id, 1, now),
                 ReleaseTitle.Create(release.Id, unpublishedTitle.Id, 2, now));
 

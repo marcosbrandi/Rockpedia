@@ -1,6 +1,7 @@
 # Rockpedia — Persistent Project Memory
 
 **Last updated:** 2026-12-26 (PR #140 SSE lifecycle race coverage merged, post-merge validated and source branch automatically cleaned)
+**Last updated:** 2026-12-24 (PR #127 exact-head CI and technical review completed; implementation remains Draft/unmerged)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3845,6 +3846,7 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 - Implementation and PostgreSQL test-fixture code commit before this memory entry: `59a6fdf14eb8757b31096a8ced3897088835b486`.
 - The `ListTracksQuery` handler now uses a joined set-based projection for Track + RecordingVersion + Recording + Title and a second joined batch projection for TrackArtist + Artist. The previous per-track and per-artist reads are removed from this handler.
 - The query contract preserves track ordering, excludes soft-deleted Track/RecordingVersion/Recording/Title/Artist records, and applies public-vs-Admin publication visibility to Title, Recording and Artist.
-- Added `ReleaseTracklistBatchPostgresTests`: compares a one-track medium with a 23-track medium (20 ordinary tracks plus Draft Recording, Draft Title and unpublished Artist cases). It asserts a fixed four reader-command count for both public and Admin reads and verifies the visibility differences. The test uses the existing seeded ReleaseFormat and `ROCKPEDIA_TEST_POSTGRES`; exact-head CI is pending.
-- This is branch-only implementation, not integrated. No runtime benchmark beyond the explicit PostgreSQL query-count test is claimed. PRs #111 and #112 remain separate and open; no merge, rebase, branch deletion or status change was performed on them.
-- Next gates: inspect the full diff, obtain exact-head CI, correct any failures, then conduct technical review. Keep #110 open for the remaining UI/API and Application/Infrastructure N+1 findings and baseline/post-fix measurements. Roadmap percentages remain unchanged.
+- Added `ReleaseTracklistBatchPostgresTests`: compares a one-track medium with a 23-track medium (20 ordinary tracks plus Draft Recording, Draft Title and unpublished Artist cases). It asserts a fixed four reader-command count for both public and Admin reads and verifies the visibility differences. The test uses the existing seeded ReleaseFormat and `ROCKPEDIA_TEST_POSTGRES`.
+- Exact-head CI run [#51471341999](https://github.com/marcosbrandi/Rockpedia/actions/runs/51471341999) passed on `a6ba75e057d8894a6d1b548b657e3f43b4a01cb4`: `dotnet-build`, `dotnet-test` and `docker-build` all succeeded. The test logs confirm `ROCKPEDIA_TEST_POSTGRES` was configured and `Rockpedia.Infrastructure.Tests` completed 56 passed, 0 failed, 0 skipped; the PostgreSQL-backed tracklist test executed rather than taking its no-environment early return.
+- Technical review comment posted on PR #127 (review ID `6488913616`) against that exact head; no blocking issue was found in this scoped change. PR #127 remains Draft/open and unmerged. This is branch-only implementation, not integrated. No runtime benchmark beyond the explicit PostgreSQL query-count test is claimed.
+- PRs #111 and #112 remain separate and open; no merge, rebase, branch deletion or status change was performed on them. Next work remains the other UI/API and Application/Infrastructure N+1 findings and baseline/post-fix measurements. Roadmap percentages remain unchanged.

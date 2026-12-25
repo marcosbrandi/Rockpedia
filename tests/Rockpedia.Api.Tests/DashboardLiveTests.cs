@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.ServerSentEvents;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -78,6 +79,90 @@ public sealed class DashboardLiveTests
         Assert.False(string.IsNullOrWhiteSpace(
             negotiate.GetProperty("connectionId").GetString()));
         Assert.True(negotiate.GetProperty("availableTransports").GetArrayLength() > 0);
+    }
+
+    [Fact]
+    public async Task DashboardEvents_FansOutInvalidationsToAllConnectedClients()
+    {
+        await using var factory = new DashboardApiFactory();
+        using var client = factory.CreateClient();
+        using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+
+        using var response1 = await client.GetAsync(
+            "/api/events/dashboard",
+            HttpCompletionOption.ResponseHeadersRead,
+            cancellation.Token);
+        using var response2 = await client.GetAsync(
+            "/api/events/dashboard",
+            HttpCompletionOption.ResponseHeadersRead,
+            cancellation.Token);
+
+        Assert.Equal(HttpStatusCode.OK, response1.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response2.StatusCode);
+        Assert.Equal("text/event-stream", response1.Content.Headers.ContentType?.MediaType);
+        Assert.True(response1.Headers.CacheControl?.NoCache);
+        Assert.Contains("no", response1.Headers.GetValues("X-Accel-Buffering"));
+
+        await using var stream1 = await response1.Content.ReadAsStreamAsync(cancellation.Token);
+        await using var stream2 = await response2.Content.ReadAsStreamAsync(cancellation.Token);
+        await using var subscriber1 = SseParser.Create(stream1)
+            .EnumerateAsync(cancellation.Token)
+            .GetAsyncEnumerator(cancellation.Token);
+        await using var subscriber2 = SseParser.Create(stream2)
+            .EnumerateAsync(cancellation.Token)
+            .GetAsyncEnumerator(cancellation.Token);
+
+        var next1 = subscriber1.MoveNextAsync().AsTask();
+        var next2 = subscriber2.MoveNextAsync().AsTask();
+        var eventStream = factory.Services.GetRequiredService<DashboardEventStream>();
+        await WaitForSubscribersAsync(eventStream, 2, cancellation.Token);
+
+        var timestamp = DateTimeOffset.UtcNow;
+        eventStream.Publish(timestamp);
+
+        Assert.True(await next1.WaitAsync(TimeSpan.FromSeconds(3)));
+        Assert.True(await next2.WaitAsync(TimeSpan.FromSeconds(3)));
+        Assert.Equal(DashboardEventStream.ChangedEventName, subscriber1.Current.EventType);
+        Assert.Equal(DashboardEventStream.ChangedEventName, subscriber2.Current.EventType);
+        Assert.Equal(timestamp, JsonSerializer.Deserialize<DateTimeOffset>(subscriber1.Current.Data));
+        Assert.Equal(timestamp, JsonSerializer.Deserialize<DateTimeOffset>(subscriber2.Current.Data));
+    }
+
+    [Fact]
+    public async Task DashboardEventStream_CoalescesPendingInvalidationsForSlowSubscribers()
+    {
+        using var eventStream = new DashboardEventStream();
+        using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        await using var subscriber = eventStream
+            .Subscribe(cancellation.Token)
+            .GetAsyncEnumerator(cancellation.Token);
+
+        var next = subscriber.MoveNextAsync().AsTask();
+        await WaitForSubscribersAsync(eventStream, 1, cancellation.Token);
+
+        var first = DateTimeOffset.UtcNow;
+        var latest = first.AddSeconds(1);
+        eventStream.Publish(first);
+        eventStream.Publish(latest);
+
+        Assert.True(await next.WaitAsync(TimeSpan.FromSeconds(3)));
+        Assert.Equal(DashboardEventStream.ChangedEventName, subscriber.Current.EventType);
+        Assert.Equal(latest, subscriber.Current.Data);
+    }
+
+    private static async Task WaitForSubscribersAsync(
+        DashboardEventStream eventStream,
+        int expected,
+        CancellationToken cancellationToken)
+    {
+        var deadline = DateTimeOffset.UtcNow.AddSeconds(3);
+        while (eventStream.SubscriberCount < expected &&
+               DateTimeOffset.UtcNow < deadline)
+        {
+            await Task.Delay(10, cancellationToken);
+        }
+
+        Assert.Equal(expected, eventStream.SubscriberCount);
     }
 
     private sealed class DashboardApiFactory : WebApplicationFactory<Program>

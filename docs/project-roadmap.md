@@ -542,3 +542,8 @@ Draft PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134), branch `fea
 ### Dashboard SSE concurrency regression — 2026-12-25
 
 Added in-process regression tests for 128 concurrent subscriptions, fan-out and subscription cleanup, plus latest-value coalescing for a slow subscriber after 1,000 notifications. These are bounded functional tests, not a network load or memory benchmark. CI [run #51802240709](https://github.com/marcosbrandi/Rockpedia/actions/runs/51802240709) for head `987cbd280e88c67bbc0db596c2178947d5e45cde` was in progress at recording time. Long-duration resource measurements, HTTP connection load, lifecycle races and production topology remain open. PR #134 remains draft; no merge or deployment authorized. No progress percentage change.
+
+
+### Dashboard SSE — concurrent resource validation (2026-12-25)
+
+Draft PR #134 exact head `09d997e11195cdd5cad332538a2d3372630b69ec` passed [CI #51802840176](https://github.com/marcosbrandi/Rockpedia/actions/runs/51802840176), including all 299 solution tests and Docker/browser smoke. The workflow held 128 HTTP SSE clients (64 per API replica) for 60 seconds; all clients received connection and heartbeat events. Twelve Docker stats samples measured 63.52–69.76 MiB and peak sampled CPU 1.89% on replica 1, and 63.05–71.11 MiB and peak sampled CPU 0.50% on replica 2. The GitHub runner reported 15.61 GiB available. This supports low resource overhead in the CI topology but is not a Contabo/SmarterASP benchmark or a long-duration production soak. ADR-006 remains Proposed; outbox retention, monitoring, lifecycle races and provider-specific hosting behavior remain open. No roadmap percentage change.

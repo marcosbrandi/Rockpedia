@@ -57,8 +57,10 @@ public sealed class DashboardOutboxMaintenanceService(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        var interval = TimeSpan.FromMinutes(options.IntervalMinutes);
         while (!stoppingToken.IsCancellationRequested)
         {
+            var nextDelay = interval;
             try
             {
                 var deleted = await CleanupOnceAsync(stoppingToken);
@@ -73,13 +75,16 @@ public sealed class DashboardOutboxMaintenanceService(
             }
             catch (Exception exception)
             {
-                logger.LogError(exception, "Dashboard outbox cleanup failed; it will retry after {IntervalMinutes} minutes.",
-                    options.IntervalMinutes);
+                // A database may still be starting when the API host starts.
+                // Retry transient failures quickly rather than waiting a full cleanup interval.
+                nextDelay = TimeSpan.FromMinutes(1);
+                logger.LogError(exception, "Dashboard outbox cleanup failed; it will retry after {RetryMinutes} minute.",
+                    nextDelay.TotalMinutes);
             }
 
             try
             {
-                await Task.Delay(TimeSpan.FromMinutes(options.IntervalMinutes), _timeProvider, stoppingToken);
+                await Task.Delay(nextDelay, _timeProvider, stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {

@@ -61,8 +61,22 @@ The API exposes:
 
 - `GET /health/live`: process liveness.
 - `GET /health/ready`: database connectivity readiness.
+- `GET /health/dashboard-events`: per-replica PostgreSQL LISTEN status; returns 200 when connected, 503 when enabled but disconnected, or 200/Disabled when intentionally disabled or when the catalog database is not configured.
 
 The Web container exposes `/health/live` through Nginx.
+
+Dashboard event operations are configurable through environment variables (the standard .NET configuration mapping uses double underscores):
+
+| Setting | Default | Purpose |
+|---|---:|---|
+| `DashboardEvents__PostgresListenerEnabled` | `true` | Enable PostgreSQL LISTEN/NOTIFY per API replica. |
+| `DashboardEvents__OutboxCleanupEnabled` | `true` | Enable bounded outbox retention cleanup. |
+| `DashboardEvents__OutboxRetentionDays` | `30` | Retain outbox rows for this many days. |
+| `DashboardEvents__OutboxCleanupIntervalMinutes` | `360` | Cleanup interval (six hours). |
+| `DashboardEvents__OutboxCleanupBatchSize` | `1000` | Maximum rows selected per batch. |
+| `DashboardEvents__OutboxCleanupMaxBatchesPerRun` | `10` | Maximum batches per cycle (10,000 rows by default). |
+
+Cleanup uses the existing timestamp index and PostgreSQL `SKIP LOCKED` semantics. It does not apply migrations; the dashboard outbox migration must already be present. The listener health endpoint is per replica and should be included in the eventual host monitoring checks.
 
 During the final local validation stage, verify all of the following:
 

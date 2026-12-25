@@ -37,6 +37,7 @@ The accepted target is documented in [Target architecture](docs/architecture/tar
 - ASP.NET Core Minimal API.
 - PostgreSQL with Entity Framework Core.
 - Blazor WebAssembly.
+- A Rockpedia-only SSE dashboard invalidation prototype is integrated, including PostgreSQL outbox/LISTEN-NOTIFY fan-out and a validated 30-minute, 128-client CI soak; ADR-006 remains Proposed, SignalR remains available as rollback, and production-host validation is still pending.
 - MudBlazor as the UI component standard.
 - An expandable, filterable statistics dashboard as the home page, with drill-down to catalog records.
 - Clean Architecture dependency boundaries and vertical slices.

@@ -5,13 +5,12 @@ namespace Rockpedia.Api;
 /// <summary>
 /// Debounced bridge from <see cref="IDashboardChangeNotifier"/> (called
 /// by the catalog unit of work after every successful commit) to the
-/// live dashboard transports. Bursts of writes coalesce into a single
+/// SSE dashboard event stream. Bursts of writes coalesce into a single
 /// invalidation once notifications have been quiet for the quiet period
 /// (2 seconds by default), so bulk edits and ingestion promotion do not
 /// stampede connected dashboards into refetching per record. The
 /// broadcast delegate is injected so the debounce logic is testable
-/// without a transport; the host currently publishes to SSE and the
-/// existing SignalR hub during the migration prototype. Notification
+/// without a transport; the host publishes invalidations through SSE only. Notification
 /// and broadcast failures are swallowed: live updates are best-effort
 /// and must never fail or block a catalog write.
 /// </summary>

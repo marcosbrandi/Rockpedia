@@ -1,0 +1,113 @@
+name: Dashboard SSE soak
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Build API
+        run: docker build --file src/Rockpedia.Api/Dockerfile --tag rockpedia-api:soak .
+      - name: Start PostgreSQL and two API replicas
+        run: |
+          set -euo pipefail
+          docker network create rockpedia-soak
+          docker run -d --name rockpedia-soak-db --network rockpedia-soak --network-alias postgres \
+            -e POSTGRES_USER=rockpedia -e POSTGRES_PASSWORD=rockpedia_test -e POSTGRES_DB=rockpedia_test postgres:17.5
+          for i in {1..30}; do
+            if docker exec rockpedia-soak-db pg_isready -U rockpedia -d rockpedia_test; then break; fi
+            sleep 2
+          done
+          docker exec rockpedia-soak-db pg_isready -U rockpedia -d rockpedia_test
+          cs='Host=postgres;Port=5432;Database=rockpedia_test;Username=rockpedia;Password=rockpedia_test'
+          for n in 1 2; do
+            port=$((8081+n))
+            docker run -d --name "rockpedia-soak-api-$n" --network rockpedia-soak -p "127.0.0.1:$port:8080" \
+              -e ASPNETCORE_ENVIRONMENT=Development -e "ConnectionStrings__DefaultConnection=$cs" \
+              -e "ConnectionStrings__rockpedia-db=$cs" rockpedia-api:soak
+            for i in {1..30}; do
+              if curl -fsS "http://127.0.0.1:$port/health/live" >/dev/null; then break; fi
+              sleep 2
+            done
+            curl -fsS "http://127.0.0.1:$port/health/live" >/dev/null
+          done
+      - name: Exercise 128 streams for 30 minutes
+        run: |
+          python3 - <<'PY'
+          import http.client, threading, time, subprocess, sys
+          lock = threading.Lock()
+          stop = threading.Event()
+          states = [dict(connected=False, heartbeat=0, changes=0, error=None) for _ in range(128)]
+          def client(i):
+              conn = http.client.HTTPConnection('127.0.0.1', 8082 + i // 64, timeout=50)
+              try:
+                  conn.request('GET', '/api/events/dashboard', headers={'Accept': 'text/event-stream'})
+                  response = conn.getresponse()
+                  if response.status != 200 or not response.getheader('Content-Type', '').startswith('text/event-stream'):
+                      raise RuntimeError('invalid SSE response')
+                  while not stop.is_set():
+                      line = response.readline()
+                      if not line:
+                          raise RuntimeError('unexpected EOF')
+                      event = line.decode().strip()
+                      with lock:
+                          if event == 'event: connected': states[i]['connected'] = True
+                          elif event == 'event: heartbeat': states[i]['heartbeat'] = time.monotonic()
+                          elif event == 'event: DashboardChanged': states[i]['changes'] += 1
+              except Exception as exc:
+                  if not stop.is_set():
+                      with lock: states[i]['error'] = str(exc)
+              finally:
+                  conn.close()
+          for i in range(128):
+              threading.Thread(target=client, args=(i,), daemon=True).start()
+          def snapshot():
+              with lock: return [s.copy() for s in states]
+          def check():
+              s = snapshot()
+              if any(x['error'] for x in s):
+                  raise RuntimeError('stream failure: ' + str([x for x in s if x['error']][:5]))
+              return s
+          try:
+              deadline = time.monotonic() + 45
+              while time.monotonic() < deadline:
+                  s = check()
+                  if all(x['connected'] for x in s): break
+                  time.sleep(1)
+              else: raise RuntimeError('not all clients connected')
+              start = time.monotonic()
+              for minute in range(30):
+                  before = check()
+                  subprocess.run(['docker','exec','rockpedia-soak-db','psql','-U','rockpedia','-d','rockpedia_test',
+                                  '-v','ON_ERROR_STOP=1','-c',"SELECT pg_notify('rockpedia_dashboard_changes', 'soak')"],
+                                 check=True, stdout=subprocess.DEVNULL)
+                  deadline = time.monotonic() + 25
+                  while time.monotonic() < deadline:
+                      s = check()
+                      if all(x['changes'] > y['changes'] for x,y in zip(s,before)): break
+                      time.sleep(1)
+                  else: raise RuntimeError('notification not delivered to all clients')
+                  subprocess.run(['docker','stats','--no-stream','--format','{{.Name}} memory={{.MemUsage}} cpu={{.CPUPerc}}',
+                                  'rockpedia-soak-api-1','rockpedia-soak-api-2'], check=True)
+                  print('minute', minute + 1, 'all clients received notification', flush=True)
+                  while time.monotonic() < start + (minute + 1) * 60:
+                      check()
+                      time.sleep(2)
+              s = check()
+              if not all(x['heartbeat'] > start for x in s):
+                  raise RuntimeError('missing heartbeat')
+              print('PASS: 128 streams, 30 minutes, 30 notification rounds', flush=True)
+          finally:
+              stop.set()
+          PY
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f rockpedia-soak-api-1 rockpedia-soak-api-2 rockpedia-soak-db || true
+          docker network rm rockpedia-soak || true

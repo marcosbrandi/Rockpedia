@@ -238,7 +238,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 - Indicator and drill-down adjustments as the catalog evolves.
 
 **In progress — branch-local**
-- SSE transport simplification prototype — branch `feat/dashboard-sse-architecture-2026-12-25`; pending exact-head CI and browser/runtime validation. SignalR remains available during comparison; no phase percentage change is claimed.
+- SSE transport simplification prototype — branch `feat/dashboard-sse-architecture-2026-12-25`; PR #134. Initial exact-head CI run #862 found a missing immediate SSE connection handshake; the fix now emits a `connected` event. Revalidation run #865 is in progress on head `44c33a92911bc3a8e191ccd42b5bee9b53f2f4c6` (build and Docker jobs passed; tests pending). Browser/runtime validation remains outstanding. SignalR remains available during comparison; no phase percentage change is claimed.
 
 **Important:** it is incorrect to say that the Dashboard does not yet exist. Its functional foundation is on master. The redesign in Issue #66 is deferred by the project owner's decision.
 

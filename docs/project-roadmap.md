@@ -552,3 +552,14 @@ Draft PR #134 exact head `09d997e11195cdd5cad332538a2d3372630b69ec` passed [CI #
 ### Dashboard SSE prototype — merge and post-merge validation (2026-12-25)
 
 PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134) was merged into `master` as `b89cc2a5ff048cd8147f91a303212bd1197f61c4`. Exact-SHA post-merge CI [#51804812850](https://github.com/marcosbrandi/Rockpedia/actions/runs/51804812850) passed all three jobs. Automated cleanup [#51805401888](https://github.com/marcosbrandi/Rockpedia/actions/runs/51805401888) verified the exact merge SHA and deleted the source branch; a subsequent branch lookup confirmed its absence. The 128-client/60-second CI resource baseline is recorded in ADR-006 and project memory. This closes prototype integration and post-merge validation only; it does not mark ADR-006 Accepted, authorize production deployment or change roadmap percentages. Long-duration soak, provider-specific hosting behavior, outbox retention/cleanup, monitoring, lifecycle races and production topology remain open.
+
+
+### Dashboard SSE — outbox retention and listener health (2026-12-25)
+
+**Status: Implemented on open branch `feat/dashboard-outbox-operations`; exact-head CI and PR review pending. Not integrated.**
+
+- Added bounded PostgreSQL outbox cleanup with a configurable 30-day default retention, 1,000-row batches, at most 10 batches per six-hour cycle, and `FOR UPDATE SKIP LOCKED` to avoid blocking concurrent writers/maintenance.
+- Added per-replica listener health state and `GET /health/dashboard-events`; enabled-but-disconnected returns 503, connected returns 200, and intentionally disabled returns 200/Disabled. Existing liveness/readiness behavior is unchanged.
+- Added PostgreSQL integration coverage proving old outbox rows are removed and recent rows retained, plus listener-health state tests.
+- Exact branch head and CI evidence will be recorded after the branch's final validation. This branch is separate from Draft PR #137's soak workflow; neither branch is authorized to merge by this work.
+- Remaining gates: CI on the exact final SHA, PR review, provider-specific proxy/request-lifetime tests, production-host validation, external monitoring integration and broader lifecycle/navigation/disposal races. ADR-006 remains Proposed; SignalR remains available. No functional roadmap percentage change.

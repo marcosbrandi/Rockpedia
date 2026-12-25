@@ -16,16 +16,17 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 
 ## Latest completed delivery
 
-### Dashboard live-update SSE prototype — implementation and container validation (2026-12-25)
+### Dashboard live-update SSE prototype — browser reconnection validated (2026-12-25)
 
-**Status: Open draft PR #134; prototype and exact-head CI validated, not merged or production-ready.**
+**Status: Open draft PR #134; exact-head CI and browser reconnection validated, not merged or production-ready.**
 
-- Proposed ADR-006 selects SSE for one-way server-to-browser invalidations; HTTP remains authoritative for reads and commands. SignalR remains during comparison. The decision is still Proposed.
-- Exact implementation head `e2325b0cc3b15ddaee2cdcfd5f49cc13b8874473`, PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134).
-- Exact-head workflow [run #51790990230](https://github.com/marcosbrandi/Rockpedia/actions/runs/51790990230) succeeded: .NET build, all 296 tests (119 Domain, 86 Application, 55 Infrastructure, 36 API), API and Web Docker image builds, temporary PostgreSQL/API/Web startup, direct API SSE headers and handshake, Nginx-proxied initial event delivery, and container cleanup.
-- The CI smoke test confirms the initial SSE handshake and proxy flush only. Browser rendering, long-duration connections, interruption/reconnect under real browser/network conditions, lifecycle behavior and multi-instance fan-out remain unvalidated.
-- The implementation uses in-process fan-out and is single API process only. Durable event replay and cross-instance distribution remain production/scale-out gates. Do not remove SignalR or propagate the implementation to other repositories yet.
-- No phase or global percentage change: the work remains an open draft and browser/runtime acceptance criteria are outstanding.
+- Proposed ADR-006 selects SSE for one-way server-to-browser invalidations; HTTP remains authoritative for reads and commands. SignalR remains registered during comparison. ADR status remains Proposed until the multi-instance/durability and operational gates are resolved.
+- Current implementation head `c6c6ba37deeb69deac3beb9026a106b3dff764ff`, PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134).
+- Exact-current-head workflow [run #51792761003](https://github.com/marcosbrandi/Rockpedia/actions/runs/51792761003) succeeded: .NET build, full solution tests, API and Web Docker image builds, temporary PostgreSQL/API/Web startup, direct API SSE headers/handshake, Nginx-proxied SSE flush, Chromium browser test, and container cleanup. Intermediate run [#51792721203](https://github.com/marcosbrandi/Rockpedia/actions/runs/51792721203) also passed the same criteria on head `b55669a348f0681d5652baadaa1cfdab8acc5864`.
+- Chromium verified the dashboard's Live indicator disappears when the API container is paused (heartbeat delivery stops) and returns after the API resumes. This validates browser rendering, stale-stream detection and reconnect against a controlled API interruption on the exact current PR head.
+- The client now uses a connection-scoped cancellation token with a 45-second inactivity deadline. This cancels the pending SSE read/response before reconnect; a prior `Task.WaitAsync` timeout did not cancel the underlying read. The browser test uses API-container pause/resume rather than Playwright offline emulation, which did not interrupt the established stream.
+- Remaining gates: long-duration soak/resource behavior, full lifecycle/navigation/disposal races, durable transactional change capture, listener/process restart recovery, multi-instance fan-out, production hosting/proxy behavior and future user-specific event authorization. The current event broadcaster and subscriber registry remain in-process and single-API-process only.
+- Do not scale out, remove SignalR, mark ADR-006 Accepted, propagate implementation to other repositories, or claim production readiness yet. No phase/global percentage change; the PR remains Draft.
 
 
 ### Branch cleanup workflow + new logo (2026-12-23)

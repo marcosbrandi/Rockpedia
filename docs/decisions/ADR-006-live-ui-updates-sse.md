@@ -83,3 +83,10 @@ The same UI behavior is an owner-confirmed ecosystem requirement, but each repos
 ## Two-replica container smoke validation
 
 [CI run #51799113183](https://github.com/marcosbrandi/Rockpedia/actions/runs/51799113183), exact head `816f0efd97d29a32af29b61e8998c273ce3c851c`, passed all jobs. Two API containers connected to one PostgreSQL instance received a new SSE invalidation after a PostgreSQL NOTIFY. The smoke test uses a direct notification because its database is not migrated; transactional trigger/outbox behavior is covered separately by PostgreSQL integration tests. This does not establish long-duration resource behavior or production readiness.
+
+
+## Concurrent connection and resource validation
+
+Exact-head CI [run #51802840176](https://github.com/marcosbrandi/Rockpedia/actions/runs/51802840176), commit `09d997e11195cdd5cad332538a2d3372630b69ec`, passed all three jobs: .NET build, all 299 solution tests, and Docker/browser smoke. The Docker job held 128 simultaneous HTTP SSE clients for 60 seconds, split evenly across two API replicas. All 128 received connection events and heartbeats throughout the sample. Twelve Docker resource samples showed API replica 1 at 63.52–69.76 MiB and a peak sampled CPU of 1.89%; replica 2 at 63.05–71.11 MiB and a peak sampled CPU of 0.50%. The Docker host reported 15.61 GiB available to the runner.
+
+This establishes a low-resource functional baseline for 128 concurrent streams in the GitHub-hosted test environment. It is not a benchmark on Contabo, SmarterASP, or any production host; it does not establish long-duration soak behavior, resource ceilings, provider-specific request lifetime, or production readiness. The load and resource sample is now part of the CI workflow. Retention, monitoring, lifecycle races and production topology remain open. ADR-006 remains Proposed; SignalR remains available and no other repository has adopted this implementation.

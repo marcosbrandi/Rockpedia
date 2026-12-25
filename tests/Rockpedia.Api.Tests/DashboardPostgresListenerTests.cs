@@ -57,7 +57,7 @@ public sealed class DashboardPostgresListenerTests
                 await using (var transaction = await connection.BeginTransactionAsync(timeout.Token))
                 {
                     await using var update = new NpgsqlCommand(
-                        "UPDATE ranking_threshold_tiers SET \"order\" = \"order\"", connection, transaction);
+                        "UPDATE ranking_threshold_tiers SET tier_order = tier_order", connection, transaction);
                     await update.ExecuteNonQueryAsync(timeout.Token);
                     await transaction.RollbackAsync(timeout.Token);
                 }
@@ -67,7 +67,7 @@ public sealed class DashboardPostgresListenerTests
                 await using (var transaction = await connection.BeginTransactionAsync(timeout.Token))
                 {
                     await using var update = new NpgsqlCommand(
-                        "UPDATE ranking_threshold_tiers SET \"order\" = \"order\"; UPDATE genres SET id = id WHERE false",
+                        "UPDATE ranking_threshold_tiers SET tier_order = tier_order; UPDATE genres SET id = id WHERE false",
                         connection, transaction);
                     await update.ExecuteNonQueryAsync(timeout.Token);
                     await transaction.CommitAsync(timeout.Token);

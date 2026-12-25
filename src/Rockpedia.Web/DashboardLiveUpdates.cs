@@ -90,6 +90,10 @@ public sealed class DashboardLiveUpdates(HttpClient httpClient) : IAsyncDisposab
         {
             try
             {
+                // A connection-specific token lets an inactivity timeout cancel
+                // the pending SSE read and dispose the old response before retry.
+                using var connectionCancellation =
+                    CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 using var request = new HttpRequestMessage(
                     HttpMethod.Get,
                     new Uri(_httpClient.BaseAddress!, "api/events/dashboard"));
@@ -99,7 +103,7 @@ public sealed class DashboardLiveUpdates(HttpClient httpClient) : IAsyncDisposab
                 using var response = await _httpClient.SendAsync(
                     request,
                     HttpCompletionOption.ResponseHeadersRead,
-                    cancellationToken);
+                    connectionCancellation.Token);
                 response.EnsureSuccessStatusCode();
 
                 if (!string.Equals(
@@ -112,27 +116,28 @@ public sealed class DashboardLiveUpdates(HttpClient httpClient) : IAsyncDisposab
                 }
 
                 await using var stream =
-                    await response.Content.ReadAsStreamAsync(cancellationToken);
+                    await response.Content.ReadAsStreamAsync(connectionCancellation.Token);
                 await using var events = SseParser.Create(stream)
-                    .EnumerateAsync(cancellationToken)
-                    .GetAsyncEnumerator(cancellationToken);
+                    .EnumerateAsync(connectionCancellation.Token)
+                    .GetAsyncEnumerator(connectionCancellation.Token);
 
                 retryDelay = TimeSpan.FromSeconds(1);
                 NotifyChanged();
 
                 while (true)
                 {
+                    // Reset the inactivity deadline for every event. Canceling
+                    // this token interrupts MoveNextAsync itself; WaitAsync alone
+                    // would only stop awaiting it and leave the read pending.
+                    connectionCancellation.CancelAfter(StreamInactivityTimeout);
+
                     bool hasEvent;
                     try
                     {
-                        // Heartbeats are part of the connection contract. If no
-                        // event arrives for longer than two heartbeat intervals,
-                        // treat the stream as stale and enter normal reconnect.
-                        hasEvent = await events.MoveNextAsync().AsTask().WaitAsync(
-                            StreamInactivityTimeout,
-                            cancellationToken);
+                        hasEvent = await events.MoveNextAsync();
                     }
-                    catch (TimeoutException)
+                    catch (OperationCanceledException)
+                        when (!cancellationToken.IsCancellationRequested)
                     {
                         throw new IOException(
                             "The dashboard live-update stream became inactive.");

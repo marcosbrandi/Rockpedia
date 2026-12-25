@@ -153,6 +153,7 @@ jobs:
       - name: Verify dashboard SSE and browser reconnection
         env:
           ROCKPEDIA_BROWSER_BASE_URL: http://127.0.0.1:8081
+          ROCKPEDIA_API_CONTAINER: rockpedia-smoke-api
         run: dotnet test tests/Rockpedia.Browser.Tests/Rockpedia.Browser.Tests.csproj --configuration Release --no-build --filter "Category=BrowserSmoke"
 
       - name: Clean up smoke-test containers

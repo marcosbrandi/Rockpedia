@@ -10,6 +10,8 @@ namespace Rockpedia.Web;
 /// </summary>
 public sealed class DashboardLiveUpdates(HttpClient httpClient) : IAsyncDisposable
 {
+    private static readonly TimeSpan StreamInactivityTimeout = TimeSpan.FromSeconds(45);
+
     private readonly HttpClient _httpClient =
         httpClient ?? throw new ArgumentNullException(nameof(httpClient));
     private readonly SemaphoreSlim _lifecycle = new(1, 1);
@@ -111,24 +113,57 @@ public sealed class DashboardLiveUpdates(HttpClient httpClient) : IAsyncDisposab
 
                 await using var stream =
                     await response.Content.ReadAsStreamAsync(cancellationToken);
+                await using var events = SseParser.Create(stream)
+                    .EnumerateAsync(cancellationToken)
+                    .GetAsyncEnumerator(cancellationToken);
 
-                SetConnectionState(true);
                 retryDelay = TimeSpan.FromSeconds(1);
                 NotifyChanged();
 
-                await foreach (var item in SseParser.Create(stream)
-                    .EnumerateAsync(cancellationToken))
+                while (true)
                 {
+                    bool hasEvent;
+                    try
+                    {
+                        // Heartbeats are part of the connection contract. If no
+                        // event arrives for longer than two heartbeat intervals,
+                        // treat the stream as stale and enter normal reconnect.
+                        hasEvent = await events.MoveNextAsync().AsTask().WaitAsync(
+                            StreamInactivityTimeout,
+                            cancellationToken);
+                    }
+                    catch (TimeoutException)
+                    {
+                        throw new IOException(
+                            "The dashboard live-update stream became inactive.");
+                    }
+
+                    if (!hasEvent)
+                    {
+                        throw new IOException("The dashboard live-update stream ended.");
+                    }
+
+                    var item = events.Current;
                     if (string.Equals(
                         item.EventType,
-                        "DashboardChanged",
+                        DashboardEventStream.ConnectedEventName,
+                        StringComparison.Ordinal) ||
+                        string.Equals(
+                            item.EventType,
+                            DashboardEventStream.HeartbeatEventName,
+                            StringComparison.Ordinal))
+                    {
+                        SetConnectionState(true);
+                    }
+                    else if (string.Equals(
+                        item.EventType,
+                        DashboardEventStream.ChangedEventName,
                         StringComparison.Ordinal))
                     {
+                        SetConnectionState(true);
                         NotifyChanged();
                     }
                 }
-
-                throw new IOException("The dashboard live-update stream ended.");
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {

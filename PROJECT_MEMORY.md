@@ -3761,3 +3761,11 @@ Draft PR #134: exact head `816f0efd97d29a32af29b61e8998c273ce3c851c` passed [CI 
 ### Dashboard SSE concurrency regression — 2026-12-25
 
 Added in-process regression tests for 128 concurrent subscriptions, fan-out and subscription cleanup, plus latest-value coalescing for a slow subscriber after 1,000 notifications. These are bounded functional tests, not a network load or memory benchmark. CI [run #51802240709](https://github.com/marcosbrandi/Rockpedia/actions/runs/51802240709) for head `987cbd280e88c67bbc0db596c2178947d5e45cde` was in progress at recording time. Long-duration resource measurements, HTTP connection load, lifecycle races and production topology remain open. PR #134 remains draft; no merge or deployment authorized. No progress percentage change.
+
+
+## SSE 128-client resource validation — 2026-12-25
+
+- Draft PR #134, exact head `09d997e11195cdd5cad332538a2d3372630b69ec`, passed [CI #51802840176](https://github.com/marcosbrandi/Rockpedia/actions/runs/51802840176), all three jobs. The solution test job passed 299 tests (119 Domain, 86 Application, 55 Infrastructure, 39 API); Docker/browser smoke also passed.
+- The Docker job held 128 simultaneous HTTP SSE clients for 60 seconds, 64 per API replica. All 128 received the initial connection event and heartbeat. Twelve Docker stats samples: replica 1 memory 63.52–69.76 MiB, peak sampled CPU 1.89%; replica 2 memory 63.05–71.11 MiB, peak sampled CPU 0.50%. The GitHub runner reported 15.61 GiB available.
+- This is a measured functional/resource baseline on GitHub-hosted CI, not a provider-host benchmark. It supports viability for a modest VPS topology but does not prove Contabo or SmarterASP behavior, long-duration soak, production resource ceilings, or hosting-provider request limits.
+- PR #134 remains a prototype; ADR-006 remains Proposed. Outbox retention, operational monitoring, lifecycle races, provider-specific reverse-proxy/request lifetime and production topology remain open. SignalR remains registered for rollback. No production deployment, ecosystem rollout or roadmap percentage change is implied.

@@ -165,7 +165,9 @@ jobs:
             docker logs rockpedia-smoke-api-2
             exit 1
           fi
-          # Allow startup invalidations to settle before observing a new write.
+          # The smoke database has no catalog migrations. Exercise transport fan-out
+          # with a PostgreSQL notification; migration/rollback are covered by integration tests.
+          # Allow startup invalidations to settle before observing the notification.
           sleep 5
           curl --silent --show-error --no-buffer --max-time 25 \
             http://127.0.0.1:8082/api/events/dashboard > "$RUNNER_TEMP/replica-1.sse" &
@@ -184,7 +186,7 @@ jobs:
           grep -q '^event: connected' "$RUNNER_TEMP/replica-1.sse"
           grep -q '^event: connected' "$RUNNER_TEMP/replica-2.sse"
           docker exec rockpedia-smoke-postgres psql -U rockpedia -d rockpedia_test \
-            -v ON_ERROR_STOP=1 -c 'UPDATE genres SET id = id WHERE false'
+            -v ON_ERROR_STOP=1 -c "SELECT pg_notify('rockpedia_dashboard_changes', 'ci-replica-test')"
           for attempt in {1..15}; do
             if grep -q '^event: DashboardChanged' "$RUNNER_TEMP/replica-1.sse" &&
                grep -q '^event: DashboardChanged' "$RUNNER_TEMP/replica-2.sse"; then

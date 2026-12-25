@@ -73,6 +73,11 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
         }));
     builder.Services.AddSingleton<IDashboardChangeNotifier>(provider =>
         provider.GetRequiredService<Rockpedia.Api.DashboardChangeBroadcaster>());
+    if (builder.Configuration.GetValue("DashboardEvents:PostgresListenerEnabled", true))
+        builder.Services.AddHostedService(provider => new Rockpedia.Api.DashboardPostgresListener(
+            catalogConnectionString,
+            provider.GetRequiredService<IDashboardChangeNotifier>(),
+            provider.GetRequiredService<ILogger<Rockpedia.Api.DashboardPostgresListener>>()));
     builder.Services.AddSingleton<Rockpedia.Api.IngestionRunQueue>();
     builder.Services.AddSingleton<IIngestionRunQueue>(provider =>
         provider.GetRequiredService<Rockpedia.Api.IngestionRunQueue>());

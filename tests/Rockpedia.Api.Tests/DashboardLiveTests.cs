@@ -193,6 +193,7 @@ public sealed class DashboardLiveTests
             {
                 configuration.AddInMemoryCollection(new Dictionary<string, string?>
                 {
+                    ["DashboardEvents:PostgresListenerEnabled"] = "false",
                     ["ConnectionStrings:rockpedia"] =
                         "Host=localhost;Database=rockpedia;Username=test;Password=test",
                     ["ConnectionStrings:rockpedia-db"] =

@@ -38,6 +38,11 @@ builder.Services.AddDbContext<RockpediaDbContext>(options =>
 // rockpedia-db database. Registered only when its connection string is
 // present, so hosts without it keep serving the legacy surface alone.
 var catalogConnectionString = builder.Configuration.GetConnectionString("rockpedia-db");
+var dashboardListenerEnabled =
+    !string.IsNullOrWhiteSpace(catalogConnectionString) &&
+    builder.Configuration.GetValue("DashboardEvents:PostgresListenerEnabled", true);
+builder.Services.AddSingleton(new Rockpedia.Api.DashboardPostgresListenerHealth(dashboardListenerEnabled));
+
 if (!string.IsNullOrWhiteSpace(catalogConnectionString))
 {
     builder.Services.AddCatalogApplication();
@@ -54,9 +59,8 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
             builder.Configuration["Ingestion:LlmApiKey"],
             builder.Configuration["Ingestion:LlmModel"]));
     // Live dashboard: SSE is the primary server-to-browser invalidation
-    // transport; the existing SignalR hub remains available during the
-    // prototype for compatibility and comparison. Both transports carry
-    // only a timestamp, and clients refetch the public aggregate endpoint.
+    // transport; the existing SignalR hub remains available during
+    // comparison as a rollback path.
     builder.Services.AddSignalR();
     builder.Services.AddSingleton<Rockpedia.Api.DashboardEventStream>();
     builder.Services.AddSingleton<Rockpedia.Api.DashboardChangeBroadcaster>(provider =>
@@ -73,11 +77,29 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
         }));
     builder.Services.AddSingleton<IDashboardChangeNotifier>(provider =>
         provider.GetRequiredService<Rockpedia.Api.DashboardChangeBroadcaster>());
-    if (builder.Configuration.GetValue("DashboardEvents:PostgresListenerEnabled", true))
+
+    if (dashboardListenerEnabled)
         builder.Services.AddHostedService(provider => new Rockpedia.Api.DashboardPostgresListener(
             catalogConnectionString,
             provider.GetRequiredService<IDashboardChangeNotifier>(),
-            provider.GetRequiredService<ILogger<Rockpedia.Api.DashboardPostgresListener>>()));
+            provider.GetRequiredService<ILogger<Rockpedia.Api.DashboardPostgresListener>>(),
+            provider.GetRequiredService<Rockpedia.Api.DashboardPostgresListenerHealth>(),
+            provider.GetRequiredService<TimeProvider>()));
+
+    if (builder.Configuration.GetValue("DashboardEvents:OutboxCleanupEnabled", true))
+    {
+        var retentionDays = Math.Clamp(builder.Configuration.GetValue("DashboardEvents:OutboxRetentionDays", 30), 1, 3650);
+        var intervalMinutes = Math.Clamp(builder.Configuration.GetValue("DashboardEvents:OutboxCleanupIntervalMinutes", 360), 5, 1440);
+        var batchSize = Math.Clamp(builder.Configuration.GetValue("DashboardEvents:OutboxCleanupBatchSize", 1000), 100, 10000);
+        var maxBatches = Math.Clamp(builder.Configuration.GetValue("DashboardEvents:OutboxCleanupMaxBatchesPerRun", 10), 1, 100);
+        builder.Services.AddHostedService(provider => new Rockpedia.Api.DashboardOutboxMaintenanceService(
+            catalogConnectionString,
+            new Rockpedia.Api.DashboardOutboxMaintenanceOptions(
+                retentionDays, intervalMinutes, batchSize, maxBatches),
+            provider.GetRequiredService<ILogger<Rockpedia.Api.DashboardOutboxMaintenanceService>>(),
+            provider.GetRequiredService<TimeProvider>()));
+    }
+
     builder.Services.AddSingleton<Rockpedia.Api.IngestionRunQueue>();
     builder.Services.AddSingleton<IIngestionRunQueue>(provider =>
         provider.GetRequiredService<Rockpedia.Api.IngestionRunQueue>());

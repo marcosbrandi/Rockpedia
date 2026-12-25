@@ -185,11 +185,15 @@ jobs:
           done
           grep -q '^event: connected' "$RUNNER_TEMP/replica-1.sse"
           grep -q '^event: connected' "$RUNNER_TEMP/replica-2.sse"
+          sleep 3
+          before1=$(grep -c '^event: DashboardChanged' "$RUNNER_TEMP/replica-1.sse" || true)
+          before2=$(grep -c '^event: DashboardChanged' "$RUNNER_TEMP/replica-2.sse" || true)
           docker exec rockpedia-smoke-postgres psql -U rockpedia -d rockpedia_test \
             -v ON_ERROR_STOP=1 -c "SELECT pg_notify('rockpedia_dashboard_changes', 'ci-replica-test')"
           for attempt in {1..15}; do
-            if grep -q '^event: DashboardChanged' "$RUNNER_TEMP/replica-1.sse" &&
-               grep -q '^event: DashboardChanged' "$RUNNER_TEMP/replica-2.sse"; then
+            count1=$(grep -c '^event: DashboardChanged' "$RUNNER_TEMP/replica-1.sse" || true)
+            count2=$(grep -c '^event: DashboardChanged' "$RUNNER_TEMP/replica-2.sse" || true)
+            if [ "$count1" -gt "$before1" ] && [ "$count2" -gt "$before2" ]; then
               exit 0
             fi
             sleep 1

@@ -17,6 +17,13 @@ builder.Services.AddScoped(_ => new HttpClient
     Timeout = TimeSpan.FromSeconds(30)
 });
 
+builder.Services.AddScoped(_ => new DashboardLiveUpdates(
+    new HttpClient
+    {
+        BaseAddress = new Uri(builder.HostEnvironment.BaseAddress),
+        Timeout = Timeout.InfiniteTimeSpan
+    }));
+
 builder.Services.AddMudServices();
 builder.Services.AddScoped<CatalogApiClient>();
 builder.Services.AddScoped<AdminActions>();

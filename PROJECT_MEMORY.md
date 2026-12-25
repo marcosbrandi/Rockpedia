@@ -3778,3 +3778,13 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 - Automated branch cleanup [run #51805401888](https://github.com/marcosbrandi/Rockpedia/actions/runs/51805401888) succeeded. It verified the exact post-merge validation SHA and the source branch head, then deleted `feat/dashboard-sse-architecture-2026-12-25`. A subsequent branch lookup confirmed the source branch is absent. No manual deletion was performed.
 - Resource baseline remains the CI measurement: 128 clients for 60 seconds, 64 per API replica; replica 1 63.52–69.76 MiB and peak sampled CPU 1.89%; replica 2 63.05–71.11 MiB and peak sampled CPU 0.50%. This is not a Contabo/SmarterASP production-host benchmark.
 - ADR-006 remains Proposed. SignalR remains available; no production deployment, migration execution, SignalR removal or ecosystem rollout is implied. Long-duration soak, provider-specific request lifetime, outbox retention/cleanup, monitoring, lifecycle races and production topology remain open. No roadmap percentage change.
+
+
+## Dashboard SSE operational maintenance — branch implementation (2026-12-25)
+
+- Branch: `feat/dashboard-outbox-operations`, based on `master` at `c13f44e085dfc669ab6fb1013821fa86e06f7d07`. Work is branch-local and unmerged.
+- Added `DashboardOutboxMaintenanceService`: PostgreSQL cleanup retains 30 days by default, executes batches of 1,000 rows, caps each six-hour cycle at 10 batches, uses the existing `occurred_at_utc` index and `FOR UPDATE SKIP LOCKED`, and logs aggregate deletion counts. Settings are configurable and clamped to safe operational ranges; cleanup is independently disableable.
+- Added `DashboardPostgresListenerHealth` and per-replica state transitions for successful LISTEN, notification receipt, disconnect and retry failure. `GET /health/dashboard-events` reports connected/disconnected/disabled without exposing exception messages or connection data. Existing `/health/live` and `/health/ready` semantics are unchanged.
+- Added a PostgreSQL integration assertion that expired outbox rows are deleted while a recent row remains, and unit tests for listener-health state transitions and disabled state.
+- Updated ADR-006, the detailed roadmap, README and Docker/Aspire operations guide to describe the implementation, configuration and outstanding gates. No functional progress percentage change.
+- Validation is pending on the exact final branch head. Do not merge this branch or Draft PR #137 without separate owner authorization. ADR-006 remains Proposed; SignalR remains available; no production migration, deployment, or ecosystem rollout is authorized.

@@ -46,7 +46,7 @@ When the application must observe direct SQL writes, maintenance jobs, external 
 
 ## Acceptance criteria
 
-- The API returns text/event-stream and sends events only after the write notification is raised.
+- The API returns text/event-stream and immediately emits a connection event; domain invalidations are sent only after a write notification is raised.
 - Multiple connected clients receive the same invalidation.
 - A slow subscriber has a bounded queue and receives the newest pending invalidation rather than an unbounded backlog.
 - Disconnect cancels the subscription and releases its channel.

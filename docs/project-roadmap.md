@@ -567,12 +567,12 @@ PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134) was merged into `m
 
 ### Dashboard SSE — outbox retention, listener health and SignalR retirement (2026-12-25)
 
-**Status: Implemented on open Draft PR #138; exact-head validation of the latest removal/documentation changes is pending. Not integrated.**
+**Status: Implemented and validated on open Draft PR #138 at exact head `bd9825836069637e3c3731c114f4bd79d3e84c00`; not integrated into `master`.**
 
 - Added bounded PostgreSQL outbox cleanup with configurable retention, batch size, maximum batches and interval; transient failures retry after one minute.
 - Added per-replica PostgreSQL listener health and `GET /health/dashboard-events`, without changing existing liveness/readiness semantics.
 - Added PostgreSQL integration coverage for retention cleanup and unit coverage for listener-health state transitions.
 - Removed `DashboardHub`, `AddSignalR`, `MapHub`, the Web `Microsoft.AspNetCore.SignalR.Client` package and the SignalR-specific negotiation test. The dashboard live path is SSE-only on this branch.
-- The previous implementation head `5ce187a29d24813ac8636c7794aca682fc9ab884` passed [CI #51853347781](https://github.com/marcosbrandi/Rockpedia/actions/runs/51853347781). SignalR-retirement and final documentation commits are newer and must pass their own exact-head CI before this branch is considered validated.
+- The previous implementation head `5ce187a29d24813ac8636c7794aca682fc9ab884` passed [CI #51853347781](https://github.com/marcosbrandi/Rockpedia/actions/runs/51853347781). The SignalR-retirement and final documentation changes passed exact-head CI [#51855509215](https://github.com/marcosbrandi/Rockpedia/actions/runs/51855509215) on `bd9825836069637e3c3731c114f4bd79d3e84c00`, including .NET tests/build and Docker/browser smoke.
 - The owner explicitly decided that no Contabo VPS or SmarterASP validation will be performed in this phase. Provider-specific request-lifetime/proxy checks are deferred until a concrete deployment/provider is selected and are not current blockers.
 - ADR-006 now records the Accepted ecosystem-wide SSE-only decision. This branch does not authorize production deployment or merge; PR #138 remains Draft. External monitoring and broader lifecycle/navigation/disposal race coverage remain production-readiness follow-ups. No functional roadmap percentage change.

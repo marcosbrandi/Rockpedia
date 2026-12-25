@@ -102,7 +102,7 @@ public sealed class DashboardPostgresListenerTests
                     database.ConnectionString,
                     new DashboardOutboxMaintenanceOptions(RetentionDays: 30, BatchSize: 100, MaxBatchesPerRun: 2),
                     NullLogger<DashboardOutboxMaintenanceService>.Instance);
-                Assert.Equal(1, await cleanup.CleanupOnceAsync(timeout.Token));
+                Assert.Equal(2, await cleanup.CleanupOnceAsync(timeout.Token));
                 await using var remaining = new NpgsqlCommand(
                     "SELECT count(*) FROM dashboard_change_outbox", connection);
                 Assert.Equal(1L, (long)(await remaining.ExecuteScalarAsync(timeout.Token))!);

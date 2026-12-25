@@ -14,6 +14,7 @@ namespace Rockpedia.Api;
 public sealed class DashboardEventStream : IDisposable
 {
     public const string ChangedEventName = "DashboardChanged";
+    public const string ConnectedEventName = "connected";
     public const string HeartbeatEventName = "heartbeat";
 
     private static readonly TimeSpan DefaultHeartbeatInterval = TimeSpan.FromSeconds(20);
@@ -74,6 +75,15 @@ public sealed class DashboardEventStream : IDisposable
 
         try
         {
+            // Flush the HTTP response immediately so clients can establish the
+            // stream without waiting for the first domain change or heartbeat.
+            yield return new SseItem<DateTimeOffset>(
+                _timeProvider.GetUtcNow(),
+                ConnectedEventName)
+            {
+                ReconnectionInterval = DefaultReconnectInterval
+            };
+
             var waitForData = channel.Reader.WaitToReadAsync(cancellationToken).AsTask();
 
             while (!cancellationToken.IsCancellationRequested)

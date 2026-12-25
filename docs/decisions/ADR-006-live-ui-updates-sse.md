@@ -1,6 +1,6 @@
 # ADR-006: Live UI updates with Server-Sent Events
 
-- Status: Proposed — browser reconnection prototype validated; multi-instance and operational gates remain
+- Status: Proposed — browser reconnection, two-replica delivery and a 30-minute CI soak validated; production and operational gates remain
 - Date: 2026-12-25
 - Scope: Rockpedia dashboard; candidate reference pattern for the Rockpedia ecosystem
 
@@ -66,7 +66,7 @@ Exact-head CI [run #51797100958](https://github.com/marcosbrandi/Rockpedia/actio
 - No custom JavaScript is introduced.
 - Exact-head CI validates .NET build, all tests, both container images, direct API SSE response headers/handshake, and prompt delivery of the initial `connected` event through Nginx with buffering disabled.
 - Exact-head CI now validates browser rendering and reconnect after a controlled API interruption: the test pauses the API container (stopping heartbeat delivery while the browser and Web/Nginx container remain active), verifies the Live indicator disappears, resumes the API and verifies Live returns. Current exact-head evidence: [run #51792761003](https://github.com/marcosbrandi/Rockpedia/actions/runs/51792761003), commit `c6c6ba37deeb69deac3beb9026a106b3dff764ff`.
-- Long-duration soak/resource behavior, full lifecycle/navigation/disposal races, durable outbox capture, listener/process restart recovery and multi-instance delivery remain required gates before SignalR is removed or the decision is marked Accepted.
+- A 30-minute CI soak passed with 128 concurrent HTTP SSE streams across two API replicas and 30 PostgreSQL notification rounds; all clients received every round without stream errors. This establishes a bounded CI soak baseline, not provider-host or production readiness. Full lifecycle/navigation/disposal race coverage, outbox retention/cleanup, listener health and operational monitoring, provider-specific reverse-proxy/request-lifetime behavior, production-host validation, and authorization for future user-specific streams remain open before SignalR is removed or the decision is marked Accepted.
 
 ## Ecosystem adoption
 
@@ -97,3 +97,12 @@ This establishes a low-resource functional baseline for 128 concurrent streams i
 PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134) was merged by squash into `master` as `b89cc2a5ff048cd8147f91a303212bd1197f61c4` after the 128-client resource baseline and exact-head validation were successful. Post-merge [CI run #51804812850](https://github.com/marcosbrandi/Rockpedia/actions/runs/51804812850) passed all three jobs on the exact merge SHA. Automated branch cleanup [run #51805401888](https://github.com/marcosbrandi/Rockpedia/actions/runs/51805401888) succeeded and deleted the merged source branch after verifying the exact merge SHA and source-head relationship.
 
 This integrates the Rockpedia prototype only. ADR-006 remains Proposed; SignalR remains registered as a rollback path. Production deployment, SignalR removal, other-repository adoption and a production-ready claim remain unauthorized. Long-duration soak, provider-specific request lifetime, outbox retention/cleanup, monitoring, lifecycle races and production topology remain open.
+
+
+## 30-minute, 128-client soak validation
+
+Draft PR [#137](https://github.com/marcosbrandi/Rockpedia/pull/137), exact head `10f57f143ae0f2eb5d79e8b726809d9e7b4b1cee`, passed [soak run #51839572772](https://github.com/marcosbrandi/Rockpedia/actions/runs/51839572772) and exact-head PR CI [#51839588060](https://github.com/marcosbrandi/Rockpedia/actions/runs/51839588060). The soak job built the API image, started PostgreSQL and two API replicas, and held 128 HTTP SSE streams (64 per replica) for 30 minutes. All 128 streams remained connected and received all 30 PostgreSQL `NOTIFY` rounds through the actual `rockpedia_dashboard_changes` listener channel; the job reported no stream errors and confirmed heartbeat delivery. The solution test job passed 299 tests (119 Domain, 86 Application, 55 Infrastructure, 39 API).
+
+Thirty Docker resource samples per replica showed memory between 62.16 and 81.05 MiB (replica 1) and 61.57 and 89.24 MiB (replica 2), with peak sampled CPU of 0.17% and 0.20%, respectively. The GitHub runner exposed approximately 15.33 GiB to Docker. These are observations from this CI environment, not resource ceilings or a Contabo/SmarterASP benchmark.
+
+The soak injects PostgreSQL notifications directly; it validates listener-to-replica-to-SSE fan-out, while trigger/outbox transaction, rollback and listener-restart behavior are covered by separate PostgreSQL integration tests. The 30-minute result closes this bounded validation item only. It does not validate production proxy behavior, long-term retention, monitoring, low-memory VPS limits or provider request-duration policies. ADR-006 remains Proposed, SignalR remains available, and no production deployment or ecosystem rollout is authorized.

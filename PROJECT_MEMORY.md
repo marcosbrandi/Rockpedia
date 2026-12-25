@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-25 (dashboard SSE prototype and shared-hosting topology proposal in progress)
+**Last updated:** 2026-12-25 (SSE-only ecosystem decision accepted; SignalR retirement in PR #138)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 

@@ -45,36 +45,32 @@ public sealed class DashboardLiveUpdates(HttpClient httpClient) : IAsyncDisposab
 
     public async Task StopAsync()
     {
-        Task? runTask;
         await _lifecycle.WaitAsync();
         try
         {
-            _cancellation?.Cancel();
-            runTask = _runTask;
-        }
-        finally
-        {
-            _lifecycle.Release();
-        }
+            if (_disposed)
+            {
+                return;
+            }
 
-        if (runTask is not null)
-        {
+            _cancellation?.Cancel();
             try
             {
-                await runTask;
+                if (_runTask is not null)
+                {
+                    await _runTask;
+                }
             }
             catch (OperationCanceledException)
             {
                 // Expected when the dashboard leaves the page.
             }
-        }
-
-        await _lifecycle.WaitAsync();
-        try
-        {
-            _cancellation?.Dispose();
-            _cancellation = null;
-            _runTask = null;
+            finally
+            {
+                _cancellation?.Dispose();
+                _cancellation = null;
+                _runTask = null;
+            }
         }
         finally
         {
@@ -201,14 +197,40 @@ public sealed class DashboardLiveUpdates(HttpClient httpClient) : IAsyncDisposab
 
     public async ValueTask DisposeAsync()
     {
-        if (_disposed)
+        await _lifecycle.WaitAsync();
+        try
         {
-            return;
-        }
+            if (_disposed)
+            {
+                return;
+            }
 
-        await StopAsync();
-        _disposed = true;
-        _httpClient.Dispose();
-        _lifecycle.Dispose();
+            // Mark disposed before releasing the lifecycle gate so a concurrent
+            // StartAsync cannot create a new stream while resources are closing.
+            _disposed = true;
+            _cancellation?.Cancel();
+            try
+            {
+                if (_runTask is not null)
+                {
+                    await _runTask;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // Expected during disposal.
+            }
+            finally
+            {
+                _cancellation?.Dispose();
+                _cancellation = null;
+                _runTask = null;
+                _httpClient.Dispose();
+            }
+        }
+        finally
+        {
+            _lifecycle.Release();
+        }
     }
 }

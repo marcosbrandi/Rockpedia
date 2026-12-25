@@ -3751,3 +3751,8 @@ This entry supersedes earlier pending browser-validation notes in this file.
 - Transactional PostgreSQL triggers capture dashboard-relevant writes in an outbox, coalesced per transaction. Each API replica listens on its own connection; after LISTEN is active, startup/reconnect unconditionally invalidates local snapshots. This avoids assuming sequence allocation order equals commit order. Browser clients refetch authoritative snapshots.
 - PostgreSQL integration tests cover two independent listeners, rollback, transaction coalescing and a restarted listener after a missed change. This is not a full multi-host deployment test. Retention, monitoring, long-duration resource behavior, lifecycle races and production topology remain open.
 - ADR-006 remains proposed; SignalR remains available. No ecosystem rollout, production deployment, merge or roadmap percentage change is implied. Documentation synchronization follows the implementation validation.
+
+
+## Two-replica SSE smoke validation (2026-12-25)
+
+Draft PR #134: exact head `816f0efd97d29a32af29b61e8998c273ce3c851c` passed [CI #51799113183](https://github.com/marcosbrandi/Rockpedia/actions/runs/51799113183). Two API containers received a new SSE invalidation after a direct PostgreSQL notification. Transactional outbox behavior is covered separately by integration tests. No production readiness, merge or deployment is implied. Long-duration resource behavior and lifecycle races remain open.

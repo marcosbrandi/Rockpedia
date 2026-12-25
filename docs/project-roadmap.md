@@ -532,3 +532,8 @@ The decision is documentation-only. It does not add a persisted property, EF Cor
 ### Historical reconciliation closeout — 2026-12-22
 
 PR #108 preserved the historical audit from draft #70 in `PROJECT_MEMORY.md` and merged as `57d1917a7c6f6cb0b42d00fe2d73cbd0ec6a12a8`. Exact-head CI [51145100180](https://github.com/marcosbrandi/Rockpedia/actions/runs/51145100180) passed all three jobs. No push-triggered run was found for the merge SHA at the time of checking. PR #70 was closed as superseded; #65 remains parked. No moderation code was merged. No phase or global percentage change.
+
+
+### Dashboard SSE architecture — scale-out prototype (2026-12-25)
+
+Draft PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134), branch `feat/dashboard-sse-architecture-2026-12-25`. Exact head `816f0efd97d29a32af29b61e8998c273ce3c851c` passed [CI #51799113183](https://github.com/marcosbrandi/Rockpedia/actions/runs/51799113183): build, tests and Docker/browser smoke. Two API containers received a new PostgreSQL notification through SSE; transactional outbox, rollback and listener restart are covered separately by PostgreSQL integration tests. The container smoke uses direct NOTIFY, not a migrated catalog write. ADR-006 remains proposed. Long-duration resource measurements, lifecycle races, retention, observability and production topology remain open. No roadmap percentage change or production rollout is implied.

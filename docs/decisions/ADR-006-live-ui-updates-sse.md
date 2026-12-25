@@ -99,9 +99,9 @@ PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134) was merged by squa
 This integrates the Rockpedia prototype only. ADR-006 remains Proposed; SignalR remains registered as a rollback path. Production deployment, SignalR removal, other-repository adoption and a production-ready claim remain unauthorized. Long-duration soak, provider-specific request lifetime, outbox retention/cleanup, monitoring, lifecycle races and production topology remain open.
 
 
-## Outbox retention and listener operations — implementation under validation
+## Outbox retention and listener operations — exact-head CI validated; PR open
 
-The operational follow-up is implemented on branch `feat/dashboard-outbox-operations`; it remains unmerged pending exact-head CI and review.
+The operational follow-up is implemented on branch `feat/dashboard-outbox-operations`. Exact-head CI passed on commit `5ce187a29d24813ac8636c7794aca682fc9ab884`: [run #51853347781](https://github.com/marcosbrandi/Rockpedia/actions/runs/51853347781) completed successfully across .NET tests, .NET build and Docker/browser smoke. All Docker smoke steps succeeded, including direct SSE handshake, Nginx-proxied flush, two-replica invalidation, concurrent connection/resource sampling, browser reconnection and cleanup. PR #138 remains Draft and unmerged; CI success is not merge authorization.
 
 - A hosted maintenance worker retains dashboard outbox rows for 30 days by default. It deletes in batches of 1,000 rows, at most 10 batches per cycle, every six hours. The retention window, interval, batch size and maximum batches are configurable under `DashboardEvents:OutboxRetentionDays`, `OutboxCleanupIntervalMinutes`, `OutboxCleanupBatchSize` and `OutboxCleanupMaxBatchesPerRun`. Cleanup can be disabled with `DashboardEvents:OutboxCleanupEnabled=false`.
 - Deletes use the existing `occurred_at_utc` index, an ordered bounded selection and `FOR UPDATE SKIP LOCKED`; cleanup does not take a table-wide lock or delete recent rows. The default run is capped at 10,000 rows to bound database work. Transient failures retry after one minute rather than waiting for the normal six-hour interval, covering database startup/recovery.

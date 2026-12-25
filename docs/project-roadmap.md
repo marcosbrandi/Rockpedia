@@ -556,10 +556,10 @@ PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134) was merged into `m
 
 ### Dashboard SSE — outbox retention and listener health (2026-12-25)
 
-**Status: Implemented on open branch `feat/dashboard-outbox-operations`; exact-head CI and PR review pending. Not integrated.**
+**Status: Implemented on open Draft PR #138; exact-head CI passed, review/integration pending. Not integrated.**
 
 - Added bounded PostgreSQL outbox cleanup with a configurable 30-day default retention, 1,000-row batches, at most 10 batches per six-hour cycle, and `FOR UPDATE SKIP LOCKED` to avoid blocking concurrent writers/maintenance. Transient database failures retry after one minute.
 - Added per-replica listener health state and `GET /health/dashboard-events`; enabled-but-disconnected returns 503, connected returns 200, and intentionally disabled returns 200/Disabled. Existing liveness/readiness behavior is unchanged.
 - Added PostgreSQL integration coverage proving old outbox rows are removed and recent rows retained, plus listener-health state tests.
-- Exact branch head and CI evidence will be recorded after the branch's final validation. This branch is separate from Draft PR #137's soak workflow; neither branch is authorized to merge by this work.
-- Remaining gates: CI on the exact final SHA, PR review, provider-specific proxy/request-lifetime tests, production-host validation, external monitoring integration and broader lifecycle/navigation/disposal races. ADR-006 remains Proposed; SignalR remains available. No functional roadmap percentage change.
+- Exact-head CI passed on `5ce187a29d24813ac8636c7794aca682fc9ab884`: [run #51853347781](https://github.com/marcosbrandi/Rockpedia/actions/runs/51853347781), all three jobs successful (tests, build and Docker/browser smoke). This branch is separate from Draft PR #137's soak workflow; neither PR is authorized to merge by this validation.
+- Remaining gates: PR review, provider-specific proxy/request-lifetime tests, production-host validation, external monitoring integration and broader lifecycle/navigation/disposal races. ADR-006 remains Proposed; SignalR remains available. No functional roadmap percentage change.

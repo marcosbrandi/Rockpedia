@@ -146,18 +146,18 @@ public sealed class DashboardLiveUpdates(HttpClient httpClient) : IAsyncDisposab
                     var item = events.Current;
                     if (string.Equals(
                         item.EventType,
-                        DashboardEventStream.ConnectedEventName,
+                        "connected",
                         StringComparison.Ordinal) ||
                         string.Equals(
                             item.EventType,
-                            DashboardEventStream.HeartbeatEventName,
+                            "heartbeat",
                             StringComparison.Ordinal))
                     {
                         SetConnectionState(true);
                     }
                     else if (string.Equals(
                         item.EventType,
-                        DashboardEventStream.ChangedEventName,
+                        "DashboardChanged",
                         StringComparison.Ordinal))
                     {
                         SetConnectionState(true);

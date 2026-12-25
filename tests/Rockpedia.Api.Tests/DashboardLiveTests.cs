@@ -13,8 +13,9 @@ namespace Rockpedia.Api.Tests;
 
 /// <summary>
 /// Live dashboard: the debounced broadcaster coalesces bursts of write
-/// notifications into one broadcast after a quiet period, and the
-/// anonymous read-only hub answers negotiate at /hubs/dashboard.
+/// notifications, SSE fans invalidations out to bounded subscribers, and
+/// the legacy anonymous read-only SignalR hub remains available during
+/// the transport comparison.
 /// </summary>
 public sealed class DashboardLiveTests
 {

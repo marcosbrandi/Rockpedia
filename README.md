@@ -39,7 +39,7 @@ The accepted target is documented in [Target architecture](docs/architecture/tar
 - Blazor WebAssembly.
 - MudBlazor as the UI component standard.
 - An expandable, filterable statistics dashboard as the home page, with drill-down to catalog records.
-- Server-Sent Events (SSE) is the exclusive approved transport for server-to-browser live updates; HTTP remains authoritative for commands and reads. SignalR is rejected and is being retired.
+- Server-Sent Events (SSE) is the exclusive approved transport for server-to-browser live updates; HTTP remains authoritative for commands and reads. SignalR is rejected and has been removed from Rockpedia's dashboard implementation.
 - Clean Architecture dependency boundaries and vertical slices.
 - Auth-Gateway as the shared identity and authentication platform.
 - AI-Gateway as the shared AI capability service used by Rockpedia-specific intelligent agents.

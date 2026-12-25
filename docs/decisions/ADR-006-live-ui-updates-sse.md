@@ -42,7 +42,7 @@ The Rockpedia implementation uses:
 - Nginx response buffering disabled for the SSE route.
 - A Blazor WebAssembly client using .NET streaming APIs, bounded reconnect backoff and a connection-scoped inactivity deadline.
 
-The existing SignalR hub, API registration, Web client package and SignalR-specific test have been removed on the current `feat/dashboard-outbox-operations` branch. This branch is still an open Draft PR and is not integrated into `master`; the removal must not be described as completed on the default branch until merge and post-merge validation succeed.
+The existing SignalR hub, API registration, Web client package and SignalR-specific test were removed from `master` by PR [#138](https://github.com/marcosbrandi/Rockpedia/pull/138), merge commit `1b6842dbc6c4f88f820c561649dc6277f981f7f6`. Exact-SHA post-merge CI [#51857747331](https://github.com/marcosbrandi/Rockpedia/actions/runs/51857747331) passed all three jobs, and automated cleanup [#51858424344](https://github.com/marcosbrandi/Rockpedia/actions/runs/51858424344) succeeded; the source branch was confirmed absent.
 
 ## Validation evidence
 
@@ -50,7 +50,8 @@ The existing SignalR hub, API registration, Web client package and SignalR-speci
 - Two-replica container smoke validation passed in [#51853347781](https://github.com/marcosbrandi/Rockpedia/actions/runs/51853347781), including direct SSE handshake, Nginx-proxied flush, cross-replica invalidation, concurrent connections and browser reconnection.
 - The 30-minute soak in [#51839572772](https://github.com/marcosbrandi/Rockpedia/actions/runs/51839572772) held 128 SSE streams across two API replicas, delivered all 30 notification rounds to every client, delivered heartbeats, reported no stream errors and cleaned up successfully. The measured resource samples are GitHub-runner observations, not production sizing guarantees.
 - The outbox retention and listener-health implementation passed .NET tests, build and Docker/browser smoke in [#51853347781](https://github.com/marcosbrandi/Rockpedia/actions/runs/51853347781) on implementation commit `5ce187a29d24813ac8636c7794aca682fc9ab884`.
-- The current SignalR-retirement and documentation changes are on Draft PR [#138](https://github.com/marcosbrandi/Rockpedia/pull/138), exact head `bd9825836069637e3c3731c114f4bd79d3e84c00`. Exact-head CI [run #51855509215](https://github.com/marcosbrandi/Rockpedia/actions/runs/51855509215) passed all three required jobs: .NET tests, .NET build and Docker/browser smoke. The Docker smoke included direct SSE handshake, Nginx-proxied flush, two-replica invalidation, concurrent connections/resource sampling and browser reconnection. PR #138 remains Draft and unmerged; this validation does not integrate the removal into `master`.
+- PR [#138](https://github.com/marcosbrandi/Rockpedia/pull/138) integrated the outbox/listener operations and SignalR retirement as `1b6842dbc6c4f88f820c561649dc6277f981f7f6`. Exact-SHA post-merge CI [#51857747331](https://github.com/marcosbrandi/Rockpedia/actions/runs/51857747331) passed .NET build, solution tests and Docker/browser smoke; automated cleanup [#51858424344](https://github.com/marcosbrandi/Rockpedia/actions/runs/51858424344) succeeded and deleted the source branch.
+- PR [#137](https://github.com/marcosbrandi/Rockpedia/pull/137) integrated the 30-minute soak workflow as `588dbf382841e3e9fdaae6f9aaf1c3dd8daf8ddd`. Exact-SHA post-merge CI [#51857809620](https://github.com/marcosbrandi/Rockpedia/actions/runs/51857809620) passed all three jobs; automated cleanup [#51858442486](https://github.com/marcosbrandi/Rockpedia/actions/runs/51858442486) succeeded and deleted the source branch.
 
 These validations establish architectural and implementation viability in CI. They do not establish production readiness or a provider-specific performance/cost guarantee.
 
@@ -66,7 +67,7 @@ Each repository must:
 5. Validate reconnection, heartbeats, proxy flushing, bounded resource use, authorization and lifecycle/disposal behavior in its own hosting model.
 6. Update its own project memory and roadmap with exact branch/SHA/PR/CI evidence.
 
-No other repository is represented as migrated merely because this ADR is accepted. Migration work remains project-owned and must be performed through its own branches and pull requests.
+Project-owned SSE-only ADR adoption has been merged on the default branches of Auth-Gateway (PR #79), MusicHub (PR #31), Sentinel (PR #23) and AI-Gateway (PR #115). Their ADRs do not imply new SSE endpoints where no live-update feature exists. AI-Gateway's separate documentation adoption for `integration/consolidated` remains open in PR #114; its documentation check passed, but Build fails at restore because YamlDotNet 18.1.0 triggers high-severity NU1903 (GHSA-r5w3-c3gf-w53h). Do not merge that branch until the audit blocker is resolved and exact-head Build passes.
 
 ## Consequences and operational boundaries
 
@@ -75,4 +76,4 @@ No other repository is represented as migrated merely because this ADR is accept
 - HTTP remains authoritative for commands and reads. A dropped or coalesced invalidation cannot corrupt data; reconnection causes a fresh snapshot read.
 - Monitoring integration and broader lifecycle/navigation/disposal race coverage remain production-readiness follow-ups.
 - Provider-specific request-lifetime and proxy validation is deferred until a concrete provider/deployment is selected. **No Contabo VPS or SmarterASP validation will be performed in this phase**, by explicit owner decision. This is not a blocker to the current architecture decision.
-- The architecture decision is Accepted; that does not authorize production deployment, merge of Draft PRs, or claim that all ecosystem repositories have completed migration.
+- The architecture decision is Accepted; it does not authorize production deployment or establish provider-specific performance/cost guarantees. Existing project-owned ADR adoption is integrated, but implementation remains feature-driven and each project validates its own live-update requirements.

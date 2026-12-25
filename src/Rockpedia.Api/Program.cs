@@ -53,23 +53,31 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
             builder.Configuration["Ingestion:LlmBaseUrl"],
             builder.Configuration["Ingestion:LlmApiKey"],
             builder.Configuration["Ingestion:LlmModel"]));
-    // Live dashboard: SignalR hub fed by the catalog unit of work
-    // through IDashboardChangeNotifier. Registered after
-    // AddCatalogApplication so this broadcaster wins over the default
-    // no-op notifier. No CORS policy is needed: the Web client is
-    // same-origin and its nginx reverse-proxies /hubs/ to this Api,
-    // exactly like /api/. The broadcast payload is only a UTC
-    // timestamp; clients refetch the public dashboard aggregation.
+    // Live dashboard: SSE is the primary server-to-browser invalidation
+    // transport; the existing SignalR hub remains available during the
+    // prototype for compatibility and comparison. Both transports carry
+    // only a timestamp, and clients refetch the public aggregate endpoint.
     builder.Services.AddSignalR();
+    builder.Services.AddSingleton<Rockpedia.Api.DashboardEventStream>();
     builder.Services.AddSingleton<Rockpedia.Api.DashboardChangeBroadcaster>(provider =>
-        new Rockpedia.Api.DashboardChangeBroadcaster(cancellationToken =>
-            provider.GetRequiredService<IHubContext<Rockpedia.Api.DashboardHub>>()
+        new Rockpedia.Api.DashboardChangeBroadcaster(async cancellationToken =>
+        {
+            var occurredAt = provider.GetRequiredService<TimeProvider>().GetUtcNow();
+            provider.GetRequiredService<Rockpedia.Api.DashboardEventStream>()
+                .Publish(occurredAt);
+            await provider.GetRequiredService<IHubContext<Rockpedia.Api.DashboardHub>>()
                 .Clients.All.SendAsync(
                     Rockpedia.Api.DashboardChangeBroadcaster.ChangedEventName,
-                    provider.GetRequiredService<TimeProvider>().GetUtcNow(),
-                    cancellationToken)));
+                    occurredAt,
+                    cancellationToken);
+        }));
     builder.Services.AddSingleton<IDashboardChangeNotifier>(provider =>
         provider.GetRequiredService<Rockpedia.Api.DashboardChangeBroadcaster>());
+    if (builder.Configuration.GetValue("DashboardEvents:PostgresListenerEnabled", true))
+        builder.Services.AddHostedService(provider => new Rockpedia.Api.DashboardPostgresListener(
+            catalogConnectionString,
+            provider.GetRequiredService<IDashboardChangeNotifier>(),
+            provider.GetRequiredService<ILogger<Rockpedia.Api.DashboardPostgresListener>>()));
     builder.Services.AddSingleton<Rockpedia.Api.IngestionRunQueue>();
     builder.Services.AddSingleton<IIngestionRunQueue>(provider =>
         provider.GetRequiredService<Rockpedia.Api.IngestionRunQueue>());
@@ -145,6 +153,7 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
     app.MapCatalogSourceEndpoints();
     app.MapCatalogReferenceEndpoints();
     app.MapDashboardEndpoints();
+    app.MapDashboardEventEndpoints();
     app.MapCatalogImageEndpoints();
     app.MapCatalogMergeEndpoints();
     app.MapAuditAccessEndpoints();

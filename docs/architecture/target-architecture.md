@@ -102,19 +102,22 @@ Dashboard queries must be served by purpose-built API read endpoints/queries and
 
 ### Live dashboard updates
 
-The Dashboard must reflect relevant committed database changes for connected clients in near real time, without manual refresh or periodic polling as the primary mechanism. This is a product requirement; the exact event-delivery implementation remains to be validated during application architecture design.
+The Dashboard must reflect relevant committed database changes for connected clients in near real time, without manual refresh or periodic polling as the primary mechanism. This is a product requirement.
 
-RockPedia targets PostgreSQL, so SQL Server-specific SqlTableDependency is not applicable. A recommended PostgreSQL-compatible design is:
+**Proposed transport:** Server-Sent Events (SSE) for server-to-browser invalidation notifications. The proposal is recorded in [ADR-006](../decisions/ADR-006-live-ui-updates-sse.md) and remains subject to prototype, CI and browser/runtime validation.
 
-1. **Preferred future change-capture source:** PostgreSQL database triggers, because the owner wants direct SQL, maintenance jobs and external database writers to be observed as well as Rockpedia application commands. This is a deferred implementation concern; do not create triggers or related infrastructure during the current domain/CRUD foundation phase. When implementation is authorized, define a durable transactional record/outbox strategy for trigger-captured changes and ensure notifications are emitted only after commit.
-2. Use PostgreSQL LISTEN/NOTIFY as a low-latency wake-up signal for a server-side dispatcher. Treat notifications as hints, not the durable event log: disconnected listeners must recover by reading pending outbox records.
-3. Publish a small invalidation/change message through SignalR after commit. Identify affected dashboard areas or metric keys; do not send a potentially stale full dashboard snapshot as authoritative data.
-4. Connected Blazor clients refresh only affected aggregate queries through the API. Batch/debounce bursts from bulk operations.
-5. On initial connection and SignalR reconnection, reload the current aggregate snapshot so missed notifications cannot leave the Dashboard stale.
+- Keep commands and authoritative reads on the existing HTTP API. SSE carries only small, non-sensitive invalidation events; clients refetch the affected aggregate/read model.
+- Prefer the .NET System.Net.ServerSentEvents parser with HttpClient streaming in Blazor WebAssembly. No custom JavaScript is required.
+- Use one stream per active browser application session, not one stream per dashboard card. Bound subscriber queues and coalesce pending invalidations.
+- On initial connection and every reconnection, reload the current aggregate snapshot. The initial contract does not promise replay of every notification.
+- Send heartbeat events and disable reverse-proxy buffering for SSE routes.
+- Keep SignalR only where a concrete feature requires bidirectional messaging or SignalR-specific capabilities.
 
-Keep this within the modular monolith and Clean Architecture boundaries: capture/persistence in Infrastructure, event dispatch behind focused application-facing abstractions, SignalR transport in API, and presentation refresh in Web. Do not introduce a separate broker or microservice without a demonstrated need. SignalR is a notification channel, not the source of truth.
+The current branch prototype is deliberately single-process and best-effort. It retains the existing SignalR hub during comparison. It is not a production multi-instance design and must not be treated as scale-out ready.
 
-The expected behavior is near-real-time after transaction commit, not a guarantee that every browser paints the new value at the exact instant of commit. Define delivery/retry, duplicate handling, reconnect recovery, multi-instance dispatch coordination and authorization before production use.
+SSE is only the delivery transport; it does not replace durable change capture. When direct SQL writes, maintenance jobs, external database writers or multiple API replicas must be observed, use a durable transactional outbox/change log as the source of truth. PostgreSQL LISTEN/NOTIFY may wake a server-side dispatcher, but it is a hint rather than the durable event record. The dispatcher fans invalidations out to local SSE subscribers. Do not add a separate broker or microservice without measured need.
+
+For any user- or administrator-specific event, authorize the stream and scope notifications to the validated principal. Anonymous access is appropriate only for the public dashboard invalidation stream, whose payload contains no catalog or user data.
 
 ## 5. Backend and persistence
 

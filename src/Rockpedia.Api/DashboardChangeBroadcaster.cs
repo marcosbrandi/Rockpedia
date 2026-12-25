@@ -5,15 +5,15 @@ namespace Rockpedia.Api;
 /// <summary>
 /// Debounced bridge from <see cref="IDashboardChangeNotifier"/> (called
 /// by the catalog unit of work after every successful commit) to the
-/// SignalR dashboard hub. Bursts of writes coalesce into a single
-/// broadcast once notifications have been quiet for the quiet period
+/// live dashboard transports. Bursts of writes coalesce into a single
+/// invalidation once notifications have been quiet for the quiet period
 /// (2 seconds by default), so bulk edits and ingestion promotion do not
 /// stampede connected dashboards into refetching per record. The
 /// broadcast delegate is injected so the debounce logic is testable
-/// without a hub; the host wires it to
-/// <c>IHubContext&lt;DashboardHub&gt;.Clients.All</c>. Notification and
-/// broadcast failures are swallowed: live updates are best-effort and
-/// must never fail or block a catalog write.
+/// without a transport; the host currently publishes to SSE and the
+/// existing SignalR hub during the migration prototype. Notification
+/// and broadcast failures are swallowed: live updates are best-effort
+/// and must never fail or block a catalog write.
 /// </summary>
 public sealed class DashboardChangeBroadcaster : IDashboardChangeNotifier, IDisposable
 {

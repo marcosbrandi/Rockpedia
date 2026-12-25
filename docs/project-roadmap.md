@@ -2,7 +2,7 @@
 
 # Rockpedia — Master phase, delivery, progress and backlog overview
 
-> **Project control panel.** Updated on 2026-12-23 based on the `master` branch, merged PRs, files, migrations, endpoints, pages and repository documentation. Percentages estimate functional scope completion, not automated code metrics. Draft PRs do not count as delivered on master.
+> **Project control panel.** Updated on 2026-12-25 based on the `master` branch, merged PRs, files, migrations, endpoints, pages and repository documentation. Percentages estimate functional scope completion, not automated code metrics. Draft PRs do not count as delivered on master.
 
 ## Repository language policy
 
@@ -15,6 +15,19 @@ This project owns its scope, architecture, priorities, roadmap, acceptance crite
 After each completed activity, update this roadmap and its tracking issue. Keep the master README's compact phase/percentage table and roadmap link synchronized with this document; do not duplicate task details there. Update the README through a PR, respecting branch protection. Percentages remain estimates, not production-readiness claims.
 
 ## Latest completed delivery
+
+### Dashboard live-update SSE prototype — browser reconnection validated (2026-12-25)
+
+**Status: Open draft PR #134; exact-head CI and browser reconnection validated, not merged or production-ready.**
+
+- Proposed ADR-006 selects SSE for one-way server-to-browser invalidations; HTTP remains authoritative for reads and commands. SignalR remains registered during comparison. ADR status remains Proposed until the multi-instance/durability and operational gates are resolved.
+- Current implementation head `c6c6ba37deeb69deac3beb9026a106b3dff764ff`, PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134).
+- Exact-current-head workflow [run #51792761003](https://github.com/marcosbrandi/Rockpedia/actions/runs/51792761003) succeeded: .NET build, full solution tests, API and Web Docker image builds, temporary PostgreSQL/API/Web startup, direct API SSE headers/handshake, Nginx-proxied SSE flush, Chromium browser test, and container cleanup. Intermediate run [#51792721203](https://github.com/marcosbrandi/Rockpedia/actions/runs/51792721203) also passed the same criteria on head `b55669a348f0681d5652baadaa1cfdab8acc5864`.
+- Chromium verified the dashboard's Live indicator disappears when the API container is paused (heartbeat delivery stops) and returns after the API resumes. This validates browser rendering, stale-stream detection and reconnect against a controlled API interruption on the exact current PR head.
+- The client now uses a connection-scoped cancellation token with a 45-second inactivity deadline. This cancels the pending SSE read/response before reconnect; a prior `Task.WaitAsync` timeout did not cancel the underlying read. The browser test uses API-container pause/resume rather than Playwright offline emulation, which did not interrupt the established stream.
+- Remaining gates: long-duration soak/resource behavior, full lifecycle/navigation/disposal races, durable transactional change capture, listener/process restart recovery, multi-instance fan-out, production hosting/proxy behavior and future user-specific event authorization. The current event broadcaster and subscriber registry remain in-process and single-API-process only.
+- Do not scale out, remove SignalR, mark ADR-006 Accepted, propagate implementation to other repositories, or claim production readiness yet. No phase/global percentage change; the PR remains Draft.
+
 
 ### Branch cleanup workflow + new logo (2026-12-23)
 
@@ -236,6 +249,9 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 - Additional visual redesign, dashboard component and profile according to Issue #66.
 - Visual/runtime validation with real data.
 - Indicator and drill-down adjustments as the catalog evolves.
+
+**In progress — branch-local**
+- SSE transport simplification prototype — branch `feat/dashboard-sse-architecture-2026-12-25`; PR #134. Initial run #862 exposed a missing immediate SSE handshake; the fix emits `connected` on subscription. Runs #865 and #866 passed .NET build, Docker builds and all 296 tests. The workflow now starts temporary PostgreSQL/API/Web containers and verifies the direct API headers plus prompt SSE delivery through Nginx. Run #868 passed build/tests and container startup but failed an incorrect assertion that Nginx should forward the internal `X-Accel-Buffering` header; the test now checks that header directly at the API and tests the initial event through the proxy. Exact-head run #869 passed on `2822aad0142fd8b3f7cb331b6c1a0c620e8f3106`: .NET build, both Docker images, all 296 tests, temporary PostgreSQL/API/Web startup, direct API SSE headers/handshake, and initial `connected` event delivery through Nginx. Documentation-only head `67599fec918205a75ce3e80262bf9e394011bff7` is undergoing exact-head run #870. Browser rendering, long-duration connections, real network interruption/reconnect and multi-instance delivery remain outstanding. SignalR remains available during comparison; no phase percentage change is claimed.
 
 **Important:** it is incorrect to say that the Dashboard does not yet exist. Its functional foundation is on master. The redesign in Issue #66 is deferred by the project owner's decision.
 
@@ -516,3 +532,18 @@ The decision is documentation-only. It does not add a persisted property, EF Cor
 ### Historical reconciliation closeout — 2026-12-22
 
 PR #108 preserved the historical audit from draft #70 in `PROJECT_MEMORY.md` and merged as `57d1917a7c6f6cb0b42d00fe2d73cbd0ec6a12a8`. Exact-head CI [51145100180](https://github.com/marcosbrandi/Rockpedia/actions/runs/51145100180) passed all three jobs. No push-triggered run was found for the merge SHA at the time of checking. PR #70 was closed as superseded; #65 remains parked. No moderation code was merged. No phase or global percentage change.
+
+
+### Dashboard SSE architecture — scale-out prototype (2026-12-25)
+
+Draft PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134), branch `feat/dashboard-sse-architecture-2026-12-25`. Exact head `816f0efd97d29a32af29b61e8998c273ce3c851c` passed [CI #51799113183](https://github.com/marcosbrandi/Rockpedia/actions/runs/51799113183): build, tests and Docker/browser smoke. Two API containers received a new PostgreSQL notification through SSE; transactional outbox, rollback and listener restart are covered separately by PostgreSQL integration tests. The container smoke uses direct NOTIFY, not a migrated catalog write. ADR-006 remains proposed. Long-duration resource measurements, lifecycle races, retention, observability and production topology remain open. No roadmap percentage change or production rollout is implied.
+
+
+### Dashboard SSE concurrency regression — 2026-12-25
+
+Added in-process regression tests for 128 concurrent subscriptions, fan-out and subscription cleanup, plus latest-value coalescing for a slow subscriber after 1,000 notifications. These are bounded functional tests, not a network load or memory benchmark. CI [run #51802240709](https://github.com/marcosbrandi/Rockpedia/actions/runs/51802240709) for head `987cbd280e88c67bbc0db596c2178947d5e45cde` was in progress at recording time. Long-duration resource measurements, HTTP connection load, lifecycle races and production topology remain open. PR #134 remains draft; no merge or deployment authorized. No progress percentage change.
+
+
+### Dashboard SSE — concurrent resource validation (2026-12-25)
+
+Draft PR #134 exact head `09d997e11195cdd5cad332538a2d3372630b69ec` passed [CI #51802840176](https://github.com/marcosbrandi/Rockpedia/actions/runs/51802840176), including all 299 solution tests and Docker/browser smoke. The workflow held 128 HTTP SSE clients (64 per API replica) for 60 seconds; all clients received connection and heartbeat events. Twelve Docker stats samples measured 63.52–69.76 MiB and peak sampled CPU 1.89% on replica 1, and 63.05–71.11 MiB and peak sampled CPU 0.50% on replica 2. The GitHub runner reported 15.61 GiB available. This supports low resource overhead in the CI topology but is not a Contabo/SmarterASP benchmark or a long-duration production soak. ADR-006 remains Proposed; outbox retention, monitoring, lifecycle races and provider-specific hosting behavior remain open. No roadmap percentage change.

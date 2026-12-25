@@ -46,11 +46,227 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: 11.0.x
+
       - name: Build API container
         run: docker build --file src/Rockpedia.Api/Dockerfile --tag rockpedia-api:ci .
 
       - name: Build Web container
         run: docker build --file src/Rockpedia.Web/Dockerfile --tag rockpedia-web:ci .
+
+      - name: Start smoke-test network and PostgreSQL
+        run: |
+          docker network create rockpedia-smoke
+          docker run --detach --name rockpedia-smoke-postgres --network rockpedia-smoke --network-alias postgres \
+            --env POSTGRES_USER=rockpedia \
+            --env POSTGRES_PASSWORD=rockpedia_test \
+            --env POSTGRES_DB=rockpedia_test \
+            postgres:17.5
+
+          for attempt in {1..30}; do
+            if docker exec rockpedia-smoke-postgres pg_isready -U rockpedia -d rockpedia_test; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          docker logs rockpedia-smoke-postgres
+          exit 1
+
+      - name: Start API and Web containers
+        run: |
+          connection_string='Host=postgres;Port=5432;Database=rockpedia_test;Username=rockpedia;Password=rockpedia_test'
+
+          docker run --detach --name rockpedia-smoke-api --network rockpedia-smoke --network-alias rockpedia-api \
+            --publish 127.0.0.1:8082:8080 \
+            --env ASPNETCORE_ENVIRONMENT=Development \
+            --env ConnectionStrings__DefaultConnection="$connection_string" \
+            --env ConnectionStrings__rockpedia-db="$connection_string" \
+            rockpedia-api:ci
+
+          docker run --detach --name rockpedia-smoke-web --network rockpedia-smoke \
+            --publish 127.0.0.1:8081:8080 \
+            rockpedia-web:ci
+
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8082/health/live > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          docker logs rockpedia-smoke-api
+          exit 1
+
+      - name: Verify direct API SSE headers and handshake
+        run: |
+          set +e
+          curl --max-time 2 --silent --show-error --no-buffer \
+            --dump-header "$RUNNER_TEMP/api-sse.headers" \
+            --output "$RUNNER_TEMP/api-sse.body" \
+            http://127.0.0.1:8082/api/events/dashboard
+          curl_status=$?
+          set -e
+
+          if [ "$curl_status" -ne 0 ] && [ "$curl_status" -ne 28 ]; then
+            cat "$RUNNER_TEMP/api-sse.headers" || true
+            cat "$RUNNER_TEMP/api-sse.body" || true
+            exit "$curl_status"
+          fi
+
+          grep -Eqi '^HTTP/[^ ]+ 200' "$RUNNER_TEMP/api-sse.headers"
+          grep -Eqi '^Content-Type: text/event-stream' "$RUNNER_TEMP/api-sse.headers"
+          grep -Eqi '^X-Accel-Buffering: no' "$RUNNER_TEMP/api-sse.headers"
+          grep -q '^event: connected' "$RUNNER_TEMP/api-sse.body"
+
+      - name: Verify SSE flush through Nginx reverse proxy
+        run: |
+          set +e
+          curl --max-time 2 --silent --show-error --no-buffer \
+            --dump-header "$RUNNER_TEMP/proxy-sse.headers" \
+            --output "$RUNNER_TEMP/proxy-sse.body" \
+            http://127.0.0.1:8081/api/events/dashboard
+          curl_status=$?
+          set -e
+
+          if [ "$curl_status" -ne 0 ] && [ "$curl_status" -ne 28 ]; then
+            cat "$RUNNER_TEMP/proxy-sse.headers" || true
+            cat "$RUNNER_TEMP/proxy-sse.body" || true
+            exit "$curl_status"
+          fi
+
+          grep -Eqi '^HTTP/[^ ]+ 200' "$RUNNER_TEMP/proxy-sse.headers"
+          grep -Eqi '^Content-Type: text/event-stream' "$RUNNER_TEMP/proxy-sse.headers"
+          # Nginx consumes X-Accel-Buffering as an internal control header.
+          # Receiving the first event before this short timeout proves that
+          # the proxy is flushing the stream instead of buffering it.
+          grep -q '^event: connected' "$RUNNER_TEMP/proxy-sse.body"
+
+      - name: Verify dashboard invalidations across two API replicas
+        run: |
+          connection_string='Host=postgres;Port=5432;Database=rockpedia_test;Username=rockpedia;Password=rockpedia_test'
+          docker run --detach --name rockpedia-smoke-api-2 --network rockpedia-smoke \
+            --publish 127.0.0.1:8083:8080 \
+            --env ASPNETCORE_ENVIRONMENT=Development \
+            --env ConnectionStrings__DefaultConnection="$connection_string" \
+            --env ConnectionStrings__rockpedia-db="$connection_string" \
+            rockpedia-api:ci
+          ready=false
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8083/health/live > /dev/null; then
+              ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" != true ]; then
+            docker logs rockpedia-smoke-api-2
+            exit 1
+          fi
+          # The smoke database has no catalog migrations. Exercise transport fan-out
+          # with a PostgreSQL notification; migration/rollback are covered by integration tests.
+          # Allow startup invalidations to settle before observing the notification.
+          sleep 5
+          curl --silent --show-error --no-buffer --max-time 25 \
+            http://127.0.0.1:8082/api/events/dashboard > "$RUNNER_TEMP/replica-1.sse" &
+          p1=$!
+          curl --silent --show-error --no-buffer --max-time 25 \
+            http://127.0.0.1:8083/api/events/dashboard > "$RUNNER_TEMP/replica-2.sse" &
+          p2=$!
+          trap 'kill "$p1" "$p2" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if grep -q '^event: connected' "$RUNNER_TEMP/replica-1.sse" &&
+               grep -q '^event: connected' "$RUNNER_TEMP/replica-2.sse"; then
+              break
+            fi
+            sleep 1
+          done
+          grep -q '^event: connected' "$RUNNER_TEMP/replica-1.sse"
+          grep -q '^event: connected' "$RUNNER_TEMP/replica-2.sse"
+          sleep 3
+          before1=$(grep -c '^event: DashboardChanged' "$RUNNER_TEMP/replica-1.sse" || true)
+          before2=$(grep -c '^event: DashboardChanged' "$RUNNER_TEMP/replica-2.sse" || true)
+          docker exec rockpedia-smoke-postgres psql -U rockpedia -d rockpedia_test \
+            -v ON_ERROR_STOP=1 -c "SELECT pg_notify('rockpedia_dashboard_changes', 'ci-replica-test')"
+          for attempt in {1..15}; do
+            count1=$(grep -c '^event: DashboardChanged' "$RUNNER_TEMP/replica-1.sse" || true)
+            count2=$(grep -c '^event: DashboardChanged' "$RUNNER_TEMP/replica-2.sse" || true)
+            if [ "$count1" -gt "$before1" ] && [ "$count2" -gt "$before2" ]; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/replica-1.sse" "$RUNNER_TEMP/replica-2.sse"
+          docker logs rockpedia-smoke-api-2
+          exit 1
+
+      - name: Measure concurrent SSE connections and replica resources
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sse-load"
+          pids=()
+          cleanup() {
+            for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
+            wait || true
+          }
+          trap cleanup EXIT
+
+          # 64 persistent clients per API replica (128 total). This is a
+          # repeatable CI baseline, not a production capacity guarantee.
+          for replica in 1 2; do
+            port=8082
+            if [ "$replica" = 2 ]; then port=8083; fi
+            for client in $(seq 1 64); do
+              output="$RUNNER_TEMP/sse-load/replica-$replica-client-$client.sse"
+              curl --silent --show-error --no-buffer --max-time 90 \
+                "http://127.0.0.1:$port/api/events/dashboard" > "$output" &
+              pids+=("$!")
+            done
+          done
+
+          for attempt in $(seq 1 30); do
+            connected=$( (grep -l '^event: connected' "$RUNNER_TEMP"/sse-load/*.sse 2>/dev/null || true) | wc -l)
+            if [ "$connected" -eq 128 ]; then break; fi
+            sleep 1
+          done
+          test "$connected" -eq 128
+          echo "Connected SSE clients: $connected / 128"
+          echo "Memory/CPU samples (Docker stats; one row per API replica):"
+          for sample in $(seq 1 12); do
+            date -u +%FT%TZ
+            docker stats --no-stream --format '{{.Name}} memory={{.MemUsage}} cpu={{.CPUPerc}}' \
+              rockpedia-smoke-api rockpedia-smoke-api-2
+            sleep 5
+          done
+
+          heartbeat_clients=0
+          for output in "$RUNNER_TEMP"/sse-load/*.sse; do
+            if grep -q '^event: heartbeat' "$output"; then
+              heartbeat_clients=$((heartbeat_clients + 1))
+            fi
+          done
+          echo "Clients receiving heartbeat during the 60-second sample: $heartbeat_clients / 128"
+          test "$heartbeat_clients" -eq 128
+
+      - name: Build browser smoke tests
+        run: dotnet build tests/Rockpedia.Browser.Tests/Rockpedia.Browser.Tests.csproj --configuration Release
+
+      - name: Install Chromium for browser smoke test
+        run: pwsh tests/Rockpedia.Browser.Tests/bin/Release/net11.0/playwright.ps1 install --with-deps chromium
+
+      - name: Verify dashboard SSE and browser reconnection
+        env:
+          ROCKPEDIA_BROWSER_BASE_URL: http://127.0.0.1:8081
+          ROCKPEDIA_API_CONTAINER: rockpedia-smoke-api
+        run: dotnet test tests/Rockpedia.Browser.Tests/Rockpedia.Browser.Tests.csproj --configuration Release --no-build --filter "Category=BrowserSmoke"
+
+      - name: Clean up smoke-test containers
+        if: always()
+        run: |
+          docker rm --force rockpedia-smoke-web rockpedia-smoke-api-2 rockpedia-smoke-api rockpedia-smoke-postgres || true
+          docker network rm rockpedia-smoke || true
 
   dotnet-test:
     runs-on: ubuntu-latest
@@ -78,4 +294,4 @@ jobs:
           dotnet-version: 11.0.x
 
       - name: Test solution
-        run: dotnet test Rockpedia.slnx --configuration Release
+        run: dotnet test Rockpedia.slnx --configuration Release --filter "Category!=BrowserSmoke"

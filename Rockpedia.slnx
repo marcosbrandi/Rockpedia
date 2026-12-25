@@ -13,6 +13,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Rockpedia.Api.Tests/Rockpedia.Api.Tests.csproj" />
+    <Project Path="tests/Rockpedia.Browser.Tests/Rockpedia.Browser.Tests.csproj" />
     <Project Path="tests/Rockpedia.Application.Tests/Rockpedia.Application.Tests.csproj" />
     <Project Path="tests/Rockpedia.Domain.Tests/Rockpedia.Domain.Tests.csproj" />
     <Project Path="tests/Rockpedia.Infrastructure.Tests/Rockpedia.Infrastructure.Tests.csproj" />

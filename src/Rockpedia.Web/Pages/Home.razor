@@ -1,8 +1,7 @@
 @page "/"
-@using Microsoft.AspNetCore.SignalR.Client
 @inject CatalogApiClient Api
 @inject NavigationManager Navigation
-@inject HttpClient Http
+@inject DashboardLiveUpdates LiveUpdates
 @implements IAsyncDisposable
 
 <PageTitle>Rockpedia</PageTitle>
@@ -277,7 +276,6 @@ else
     private int? _appliedMinVotes;
     private HashSet<string> _appliedExpanded = [];
 
-    private HubConnection? _hubConnection;
     private CancellationTokenSource? _liveRefreshDebounce;
     private bool _liveConnected;
     private bool _updatedJustNow;
@@ -307,48 +305,23 @@ else
 
     protected override void OnInitialized()
     {
-        // Fire-and-forget: live updates must never delay or break the
-        // dashboard itself. Any failure leaves the page exactly as it
-        // was, with no error UI.
-        _ = ConnectLiveAsync();
+        LiveUpdates.Changed += ScheduleLiveRefresh;
+        LiveUpdates.ConnectionChanged += OnLiveConnectionChanged;
+        _ = LiveUpdates.StartAsync();
     }
 
-    private async Task ConnectLiveAsync()
+    private void OnLiveConnectionChanged(bool connected)
     {
-        try
+        _ = InvokeAsync(() =>
         {
-            // Same origin as the Api client: the Web host reverse-proxies
-            // /hubs/ to the Api just like /api/.
-            var hubUrl = new Uri(Http.BaseAddress!, "hubs/dashboard");
-            _hubConnection = new HubConnectionBuilder()
-                .WithUrl(hubUrl)
-                .WithAutomaticReconnect()
-                .Build();
-            _hubConnection.On<DateTimeOffset>(
-                "DashboardChanged", _ => ScheduleLiveRefresh());
-            _hubConnection.Reconnecting += _ => SetLiveConnectedAsync(false);
-            _hubConnection.Reconnected += _ => SetLiveConnectedAsync(true);
-            _hubConnection.Closed += _ => SetLiveConnectedAsync(false);
-            await _hubConnection.StartAsync();
-            await SetLiveConnectedAsync(true);
-        }
-        catch (Exception)
-        {
-            // Silent fallback: no live indicator, no error message; the
-            // dashboard keeps working as a static page.
-            await SetLiveConnectedAsync(false);
-        }
-    }
+            if (_disposed)
+            {
+                return;
+            }
 
-    private async Task SetLiveConnectedAsync(bool connected)
-    {
-        if (_disposed)
-        {
-            return;
-        }
-
-        _liveConnected = connected;
-        await InvokeAsync(StateHasChanged);
+            _liveConnected = connected;
+            StateHasChanged();
+        });
     }
 
     private void ScheduleLiveRefresh()
@@ -392,19 +365,11 @@ else
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
+        LiveUpdates.Changed -= ScheduleLiveRefresh;
+        LiveUpdates.ConnectionChanged -= OnLiveConnectionChanged;
         _liveRefreshDebounce?.Cancel();
         _liveRefreshDebounce?.Dispose();
-        if (_hubConnection is not null)
-        {
-            try
-            {
-                await _hubConnection.DisposeAsync();
-            }
-            catch (Exception)
-            {
-                // Disposal must never surface an error on navigation.
-            }
-        }
+        await LiveUpdates.StopAsync();
     }
 
     private async Task LoadAsync(bool silent = false)

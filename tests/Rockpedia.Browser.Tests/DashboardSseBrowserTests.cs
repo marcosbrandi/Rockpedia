@@ -1,0 +1,107 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using Microsoft.Playwright;
+using Xunit;
+
+namespace Rockpedia.Browser.Tests;
+
+public sealed class DashboardSseBrowserTests
+{
+    [Fact]
+    [Trait("Category", "BrowserSmoke")]
+    public async Task Dashboard_ReconnectsAfterApiStreamInterruption()
+    {
+        var baseUrl = Environment.GetEnvironmentVariable("ROCKPEDIA_BROWSER_BASE_URL");
+        Assert.False(string.IsNullOrWhiteSpace(baseUrl),
+            "ROCKPEDIA_BROWSER_BASE_URL must point to the running Web container.");
+
+        var apiContainer = Environment.GetEnvironmentVariable("ROCKPEDIA_API_CONTAINER")
+            ?? "rockpedia-smoke-api";
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(
+            new BrowserTypeLaunchOptions { Headless = true });
+
+        var browserErrors = new ConcurrentQueue<string>();
+        await using var context = await browser.NewContextAsync();
+        var page = await context.NewPageAsync();
+        page.PageError += (_, error) => browserErrors.Enqueue(error);
+
+        await page.GotoAsync(baseUrl!, new PageGotoOptions
+        {
+            WaitUntil = WaitUntilState.DOMContentLoaded,
+            Timeout = 60_000
+        });
+
+        await page.GetByText("Catalog dashboard", new PageGetByTextOptions
+        {
+            Exact = true
+        }).WaitForAsync(new LocatorWaitForOptions
+        {
+            State = WaitForSelectorState.Visible,
+            Timeout = 60_000
+        });
+
+        var liveIndicator = page.GetByText("Live", new PageGetByTextOptions
+        {
+            Exact = true
+        });
+
+        await liveIndicator.WaitForAsync(new LocatorWaitForOptions
+        {
+            State = WaitForSelectorState.Visible,
+            Timeout = 30_000
+        });
+
+        // Pausing the API freezes the established TCP stream, preventing
+        // heartbeat delivery while leaving the browser and Web app running.
+        await RunDockerCommandAsync("pause", apiContainer);
+        try
+        {
+            await liveIndicator.WaitForAsync(new LocatorWaitForOptions
+            {
+                State = WaitForSelectorState.Hidden,
+                Timeout = 60_000
+            });
+        }
+        finally
+        {
+            // Always restore the API, even when the inactivity assertion fails.
+            await RunDockerCommandAsync("unpause", apiContainer);
+        }
+
+        await liveIndicator.WaitForAsync(new LocatorWaitForOptions
+        {
+            State = WaitForSelectorState.Visible,
+            Timeout = 30_000
+        });
+
+        Assert.Empty(browserErrors);
+    }
+
+    private static async Task RunDockerCommandAsync(string command, string containerName)
+    {
+        using var process = new Process
+        {
+            StartInfo = new ProcessStartInfo
+            {
+                FileName = "docker",
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false
+            }
+        };
+        process.StartInfo.ArgumentList.Add(command);
+        process.StartInfo.ArgumentList.Add(containerName);
+
+        process.Start();
+        var standardOutput = process.StandardOutput.ReadToEndAsync();
+        var standardError = process.StandardError.ReadToEndAsync();
+        await process.WaitForExitAsync();
+
+        var output = await standardOutput;
+        var error = await standardError;
+        Assert.True(process.ExitCode == 0,
+            $"docker {command} {containerName} failed. Output: {output} Error: {error}");
+    }
+}

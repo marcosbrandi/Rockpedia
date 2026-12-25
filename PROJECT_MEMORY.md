@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-23 (PR #125 merged; exact merge-SHA post-merge validation and automated branch cleanup verified)
+**Last updated:** 2026-12-25 (dashboard SSE prototype and shared-hosting topology proposal in progress)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3697,3 +3697,75 @@ similarity, shared tooling, or historical lineage.
 - Exact-SHA post-merge validation: workflow run #51444478909 succeeded on merge SHA `1fa0af094d1501d4eee7fb09d80bac5190c88892`.
 - Automated cleanup: workflow run #51444917567 succeeded; job `Delete validated merged source branches` succeeded. A subsequent branch lookup confirmed the source branch is absent.
 - No branch was manually deleted. This closes the workflow correction; it does not claim product functionality, browser/runtime validation, or production readiness.
+
+
+## Dashboard SSE architecture prototype — 2026-12-25
+
+- Owner prioritized a common live-UI architecture across Rockpedia, Auth-Gateway, AI-Gateway, MusicHub and Sentinel. The shared UI direction is MudBlazor dashboards with server-derived aggregates and automatic updates; each repository retains ownership of its technical adoption decision.
+- Current branch: `feat/dashboard-sse-architecture-2026-12-25`, based on master `4ae2a3403ceac3bc20a8997f87971069914ebd0b`. Latest code/proxy-validation head: `2822aad0142fd8b3f7cb331b6c1a0c620e8f3106` (PR #134). The subsequent documentation-only sync is at `67599fec918205a75ce3e80262bf9e394011bff7`.
+- Added proposed ADR-006, `docs/decisions/ADR-006-live-ui-updates-sse.md`, and updated the target architecture and architecture index. SSE is proposed as the default for one-way server-to-browser invalidation; HTTP remains the source for reads and commands. SignalR is retained only during prototype comparison.
+- Implemented an initial API SSE endpoint, bounded per-subscriber channels (capacity 1 with coalescing), heartbeat events, a Blazor WebAssembly HttpClient/SseParser client with reconnect/backoff and snapshot refresh, and Nginx response-buffering disabled for `/api/events/`. Existing SignalR hub remains registered and receives the same notification during the prototype.
+- Added API tests for multi-client fan-out, event payload and slow-subscriber coalescing. The first exact-head CI run #862 passed .NET build and Docker builds but exposed an SSE handshake test failure (HTTP 499 before the initial event). The prototype now emits an immediate `connected` event, the tests consume it, and redundant package references were removed. Runs #865 (code head `44c33a92911bc3a8e191ccd42b5bee9b53f2f4c6`) and #866 (documentation head `63ac1f8deee592db31eea2e2aa3fbf40b2061269`) passed .NET build, Docker builds and all 296 tests (119 Domain, 86 Application, 55 Infrastructure, 36 API). The CI workflow was then extended to start temporary PostgreSQL/API/Web containers and test the SSE handshake through Nginx. Run #868 passed builds/tests and started all containers, but the proxy assertion incorrectly expected Nginx to forward `X-Accel-Buffering`, which Nginx consumes as an internal control header. The check now validates that header directly from the API and separately verifies prompt `connected` event delivery through Nginx. Exact-head run #869 completed successfully on `2822aad0142fd8b3f7cb331b6c1a0c620e8f3106`: .NET build, both Docker images, all 296 tests, PostgreSQL/API/Web container startup, direct API SSE headers/handshake and the initial event through Nginx all passed. Documentation-only head `67599fec918205a75ce3e80262bf9e394011bff7` is being revalidated by run #870. Browser rendering, long-duration connections, real network interruption/reconnect and multi-instance delivery remain outstanding. The prototype is single API process only and is not production/scale-out ready. Durable outbox and cross-instance event fan-out remain explicit gates.
+- Shared hosting topology proposal added to Repo-Governance PR #29 on branch `docs/shared-infrastructure-hosting-study`, exact head `c510da565234a8ef3e556dc908e3bd33e53200c2`: one shared Linux VPS, Docker Compose, Caddy, one PostgreSQL server with separate databases/roles, independent application containers, persistent volumes and off-host backups; added a detailed SmarterASP.NET shared and semi-dedicated hosting assessment alongside its Linux VPS. Documentation validation run #68 passed on that exact head. This is research/proposal only; no provider, purchase, account, DNS, server or deployment was approved or created.
+- No changes were made to Auth-Gateway, AI-Gateway, MusicHub or Sentinel in this slice. Their current UI/hosting architectures must be individually reconciled before adoption. AI-Gateway's existing SSE token streaming is prior art, not proof that its dashboard invalidation transport is implemented.
+
+
+## Dashboard SSE prototype — exact-head CI update (2026-12-25)
+
+This entry supersedes the earlier pending CI references in the dashboard SSE section above.
+
+- Repo-Governance baseline currently adopted by Rockpedia: v1.5.0, exact SHA `40defd73fb4fbb11e5aa0f53969fd5989dab745b`, adoption PR #131 (per the current Repo-Governance adoption registry). Older entries referring to v1.3.0 describe historical state only.
+- Rockpedia PR #134 remains open and draft: https://github.com/marcosbrandi/Rockpedia/pull/134. Exact tested implementation head: `e2325b0cc3b15ddaee2cdcfd5f49cc13b8874473`.
+- Exact-head CI run #51790990230 succeeded on that SHA: .NET build; 296 tests (119 Domain, 86 Application, 55 Infrastructure, 36 API); API and Web Docker image builds; temporary PostgreSQL/API/Web startup; direct API SSE headers and immediate handshake; Nginx-proxied SSE initial-event delivery; and container cleanup.
+- This proves container-level handshake and reverse-proxy flush, not browser rendering, long-lived browser connections, real interruption/reconnect, or multi-instance delivery. The prototype remains single-process, not production-ready, and not merged. SignalR remains in place; no phase percentage change.
+- Hosting research PR #29 in Repo-Governance remains open; exact head `c510da565234a8ef3e556dc908e3bd33e53200c2`; documentation validation run #51790482424 succeeded. This is a non-normative study only; no provider or deployment was selected or authorized.
+
+
+## Dashboard SSE prototype — exact-head browser reconnection validated (2026-12-25)
+
+This entry supersedes earlier pending browser-validation notes in this file.
+
+- Rockpedia PR #134 remains open and Draft: https://github.com/marcosbrandi/Rockpedia/pull/134. Implementation head: `c6c6ba37deeb69deac3beb9026a106b3dff764ff`; subsequent documentation synchronization head: `14b60689f776af25fb9b7d52b26d504d0d69aace` on `feat/dashboard-sse-architecture-2026-12-25`. No merge or production deployment was performed.
+- Exact-current-head CI run [#51792761003](https://github.com/marcosbrandi/Rockpedia/actions/runs/51792761003) (run #879) passed all three jobs: .NET build, full solution tests, and Docker/browser smoke tests. The Docker job built API and Web images, started PostgreSQL/API/Web, verified direct API SSE headers/handshake, verified prompt SSE flush through Nginx, installed Chromium, executed the dashboard reconnection test, and cleaned up the containers.
+- Documentation synchronization was also validated on exact head `14b60689f776af25fb9b7d52b26d504d0d69aace` by [CI run #51793316171](https://github.com/marcosbrandi/Rockpedia/actions/runs/51793316171) (run #882); all three jobs passed, including the Chromium reconnection test. The ADR records the proposed PostgreSQL outbox/LISTEN-NOTIFY scale-out design; this is design documentation only, not implementation.
+- Chromium test now pauses the API container while the browser and Web/Nginx container remain active. It verifies that missing heartbeats cause the dashboard to leave Live, then resumes the API and verifies that the dashboard reconnects and returns to Live. This passed on the exact current PR head. Intermediate run [#51792721203](https://github.com/marcosbrandi/Rockpedia/actions/runs/51792721203) (run #878, head `b55669a348f0681d5652baadaa1cfdab8acc5864`) also passed.
+- Earlier browser test run #876 failed because Playwright browser offline emulation did not interrupt the already-established SSE stream; this was an invalid fault-injection method, not evidence of reconnect failure. Code review also found that `Task.WaitAsync` timed out the await without canceling the underlying pending `MoveNextAsync`. The client now uses a connection-scoped cancellation token with a 45-second inactivity deadline, which cancels the pending SSE read and response before retry. The test fault injection was changed to pause/resume the API container.
+- Proven now: .NET build, solution tests, Docker image builds, PostgreSQL/API/Web integration startup, direct and Nginx-proxied SSE handshake/flush, browser rendering of Live status, stale-stream detection, and browser reconnect after API heartbeat interruption.
+- Still not proven/implemented: long-duration soak and resource behavior, full lifecycle/navigation/disposal races, durable transactional change capture, recovery after listener/process restarts, multi-instance fan-out, production reverse-proxy/hosting behavior, and authorization for future user-specific event streams.
+- Current broadcaster and subscriber registry remain in-process; the prototype is single API process only. SignalR remains registered for comparison/rollback. Do not scale out, remove SignalR, promote the ADR to Accepted, propagate implementation to other repositories, or claim production readiness until the remaining gates are addressed.
+- No phase/global percentage change. The PR remains Draft and no merge is authorized by this validation result.
+
+## Candidate PostgreSQL outbox and multi-instance design — investigation notes (2026-12-25)
+
+- The current `CatalogUnitOfWork` calls `IDashboardChangeNotifier` only after commit; the API broadcaster and `DashboardEventStream` are singleton, process-local components. This cannot notify clients connected to another API replica and does not durably capture direct SQL writes.
+- The Dashboard snapshot currently reads Artists, Persons, Titles, TitleTypes, Songs, Releases, Recordings, TitleRatings, SongRatings, CollectionItems, Comments, TitleSongs, TitleGenres, SongGenres, Genres, Users and RankingThresholdTiers. Trigger coverage must be derived from the final aggregate dependencies, not guessed from endpoint names.
+- Candidate design for review (not implemented/approved): PostgreSQL statement-level AFTER triggers on dashboard-relevant tables insert compact records into a transactional outbox and issue `pg_notify` on a dedicated channel in the same transaction. Rollback therefore removes both the outbox row and notification. Statement-level triggers avoid per-row event amplification for bulk DML; application-level debounce/coalescing still applies.
+- Every API replica maintains its own PostgreSQL LISTEN connection. PostgreSQL broadcasts each committed NOTIFY to every listener, and each replica fans an invalidation to its own local SSE subscribers. NOTIFY is only a wake-up hint; the durable outbox/watermark remains the recovery source. On listener reconnect, subscribe first and then read a durable monotonic watermark to close the LISTEN startup race and detect changes missed while disconnected. Browser reconnect continues to refetch the authoritative snapshot; the design does not require replaying every individual invalidation.
+- Retention/cleanup must not erase the monotonic watermark needed to detect missed changes. No separate Redis/broker should be introduced unless measurements show PostgreSQL LISTEN/NOTIFY plus the outbox is insufficient.
+- Before implementation: map the precise dashboard dependency tables, define outbox schema/index/retention and watermark semantics, decide whether triggers cover every required direct-SQL writer, test transaction rollback and bulk statements, validate multi-replica fan-out/recovery, and ensure listener connection lifecycle/health are observable. Keep this as a Rockpedia-owned ADR/implementation decision, not Repo-Governance policy.
+
+
+## PostgreSQL SSE scale-out prototype — validation (2026-12-25)
+
+- Draft PR #134 remains open; no merge or deployment authorized. Implementation head `25dcc9edf034b423831a8ca76ae8351e65427d9c` passed [CI #51797100958](https://github.com/marcosbrandi/Rockpedia/actions/runs/51797100958): .NET build, solution tests, Docker images and browser smoke tests all passed.
+- Transactional PostgreSQL triggers capture dashboard-relevant writes in an outbox, coalesced per transaction. Each API replica listens on its own connection; after LISTEN is active, startup/reconnect unconditionally invalidates local snapshots. This avoids assuming sequence allocation order equals commit order. Browser clients refetch authoritative snapshots.
+- PostgreSQL integration tests cover two independent listeners, rollback, transaction coalescing and a restarted listener after a missed change. This is not a full multi-host deployment test. Retention, monitoring, long-duration resource behavior, lifecycle races and production topology remain open.
+- ADR-006 remains proposed; SignalR remains available. No ecosystem rollout, production deployment, merge or roadmap percentage change is implied. Documentation synchronization follows the implementation validation.
+
+
+## Two-replica SSE smoke validation (2026-12-25)
+
+Draft PR #134: exact head `816f0efd97d29a32af29b61e8998c273ce3c851c` passed [CI #51799113183](https://github.com/marcosbrandi/Rockpedia/actions/runs/51799113183). Two API containers received a new SSE invalidation after a direct PostgreSQL notification. Transactional outbox behavior is covered separately by integration tests. No production readiness, merge or deployment is implied. Long-duration resource behavior and lifecycle races remain open.
+
+
+### Dashboard SSE concurrency regression — 2026-12-25
+
+Added in-process regression tests for 128 concurrent subscriptions, fan-out and subscription cleanup, plus latest-value coalescing for a slow subscriber after 1,000 notifications. These are bounded functional tests, not a network load or memory benchmark. CI [run #51802240709](https://github.com/marcosbrandi/Rockpedia/actions/runs/51802240709) for head `987cbd280e88c67bbc0db596c2178947d5e45cde` was in progress at recording time. Long-duration resource measurements, HTTP connection load, lifecycle races and production topology remain open. PR #134 remains draft; no merge or deployment authorized. No progress percentage change.
+
+
+## SSE 128-client resource validation — 2026-12-25
+
+- Draft PR #134, exact head `09d997e11195cdd5cad332538a2d3372630b69ec`, passed [CI #51802840176](https://github.com/marcosbrandi/Rockpedia/actions/runs/51802840176), all three jobs. The solution test job passed 299 tests (119 Domain, 86 Application, 55 Infrastructure, 39 API); Docker/browser smoke also passed.
+- The Docker job held 128 simultaneous HTTP SSE clients for 60 seconds, 64 per API replica. All 128 received the initial connection event and heartbeat. Twelve Docker stats samples: replica 1 memory 63.52–69.76 MiB, peak sampled CPU 1.89%; replica 2 memory 63.05–71.11 MiB, peak sampled CPU 0.50%. The GitHub runner reported 15.61 GiB available.
+- This is a measured functional/resource baseline on GitHub-hosted CI, not a provider-host benchmark. It supports viability for a modest VPS topology but does not prove Contabo or SmarterASP behavior, long-duration soak, production resource ceilings, or hosting-provider request limits.
+- PR #134 remains a prototype; ADR-006 remains Proposed. Outbox retention, operational monitoring, lifecycle races, provider-specific reverse-proxy/request lifetime and production topology remain open. SignalR remains registered for rollback. No production deployment, ecosystem rollout or roadmap percentage change is implied.

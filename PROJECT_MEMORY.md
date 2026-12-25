@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-23 (PR #125 merged; exact merge-SHA post-merge validation and automated branch cleanup verified)
+**Last updated:** 2026-12-25 (dashboard SSE prototype and shared-hosting topology proposal in progress)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3697,3 +3697,14 @@ similarity, shared tooling, or historical lineage.
 - Exact-SHA post-merge validation: workflow run #51444478909 succeeded on merge SHA `1fa0af094d1501d4eee7fb09d80bac5190c88892`.
 - Automated cleanup: workflow run #51444917567 succeeded; job `Delete validated merged source branches` succeeded. A subsequent branch lookup confirmed the source branch is absent.
 - No branch was manually deleted. This closes the workflow correction; it does not claim product functionality, browser/runtime validation, or production readiness.
+
+
+## Dashboard SSE architecture prototype — 2026-12-25
+
+- Owner prioritized a common live-UI architecture across Rockpedia, Auth-Gateway, AI-Gateway, MusicHub and Sentinel. The shared UI direction is MudBlazor dashboards with server-derived aggregates and automatic updates; each repository retains ownership of its technical adoption decision.
+- Current branch: `feat/dashboard-sse-architecture-2026-12-25`, based on master `4ae2a3403ceac3bc20a8997f87971069914ebd0b`. Current branch head at this memory update: `2315c56fc660052af326d2b0db7b928dd7fdbc05`.
+- Added proposed ADR-006, `docs/decisions/ADR-006-live-ui-updates-sse.md`, and updated the target architecture and architecture index. SSE is proposed as the default for one-way server-to-browser invalidation; HTTP remains the source for reads and commands. SignalR is retained only during prototype comparison.
+- Implemented an initial API SSE endpoint, bounded per-subscriber channels (capacity 1 with coalescing), heartbeat events, a Blazor WebAssembly HttpClient/SseParser client with reconnect/backoff and snapshot refresh, and Nginx response-buffering disabled for `/api/events/`. Existing SignalR hub remains registered and receives the same notification during the prototype.
+- Added API tests for multi-client fan-out, event payload and slow-subscriber coalescing. Exact-head CI has not yet been run at this point; browser/runtime validation has not been performed. The prototype is single API process only and is not production/scale-out ready. Durable outbox and cross-instance event fan-out remain explicit gates.
+- Shared hosting topology proposal added to Repo-Governance PR #29 on branch `docs/shared-infrastructure-hosting-study`, exact head `47f878edca067a18817d4845ac0de81db67a46de`: one shared Linux VPS, Docker Compose, Caddy, one PostgreSQL server with separate databases/roles, independent application containers, persistent volumes and off-host backups. This is research/proposal only; no provider, purchase, account, DNS, server or deployment was approved or created.
+- No changes were made to Auth-Gateway, AI-Gateway, MusicHub or Sentinel in this slice. Their current UI/hosting architectures must be individually reconciled before adoption. AI-Gateway's existing SSE token streaming is prior art, not proof that its dashboard invalidation transport is implemented.

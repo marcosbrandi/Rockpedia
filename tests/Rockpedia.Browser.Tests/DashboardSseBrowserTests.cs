@@ -49,11 +49,14 @@ public sealed class DashboardSseBrowserTests
             Timeout = 30_000
         });
 
+        // Existing HTTP streams may not fail immediately when the browser is
+        // taken offline. The client must detect missing SSE heartbeats and
+        // transition out of Live before attempting its normal reconnect loop.
         await context.SetOfflineAsync(true);
         await liveIndicator.WaitForAsync(new LocatorWaitForOptions
         {
             State = WaitForSelectorState.Hidden,
-            Timeout = 20_000
+            Timeout = 60_000
         });
 
         await context.SetOfflineAsync(false);

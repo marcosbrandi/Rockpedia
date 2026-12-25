@@ -229,7 +229,6 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 **Delivered on master**
 - Dashboard with server-side aggregations and rankings — PR #23.
 - Real-time updates through SignalR — PR #29.
-- SSE transport simplification prototype — branch `feat/dashboard-sse-architecture-2026-12-25`; pending exact-head CI and browser/runtime validation. SignalR remains available during comparison; no phase percentage change is claimed.
 - Multi-genre filters and OR/AND/include-subgenres options — PR #56.
 - Artist, Title and Song rankings and threshold configuration — PR #62.
 
@@ -237,6 +236,9 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 - Additional visual redesign, dashboard component and profile according to Issue #66.
 - Visual/runtime validation with real data.
 - Indicator and drill-down adjustments as the catalog evolves.
+
+**In progress — branch-local**
+- SSE transport simplification prototype — branch `feat/dashboard-sse-architecture-2026-12-25`; pending exact-head CI and browser/runtime validation. SignalR remains available during comparison; no phase percentage change is claimed.
 
 **Important:** it is incorrect to say that the Dashboard does not yet exist. Its functional foundation is on master. The redesign in Issue #66 is deferred by the project owner's decision.
 

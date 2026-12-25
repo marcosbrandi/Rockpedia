@@ -78,3 +78,8 @@ The same UI behavior is an owner-confirmed ecosystem requirement, but each repos
 - Blazor WebAssembly can consume the stream with .NET APIs and retain the no-custom-JavaScript rule.
 - SSE still holds long-lived HTTP connections. It is not inherently cheaper than SignalR; connection count, request lifetime, instance billing, database refresh volume and proxy behavior must be measured on the chosen hosting topology.
 - The scale-out prototype adds outbox capture and per-replica LISTEN/NOTIFY. Production topology, retention, observability and long-duration behavior remain validation gates.
+
+
+## Two-replica container smoke validation
+
+[CI run #51799113183](https://github.com/marcosbrandi/Rockpedia/actions/runs/51799113183), exact head `816f0efd97d29a32af29b61e8998c273ce3c851c`, passed all jobs. Two API containers connected to one PostgreSQL instance received a new SSE invalidation after a PostgreSQL NOTIFY. The smoke test uses a direct notification because its database is not migrated; transactional trigger/outbox behavior is covered separately by PostgreSQL integration tests. This does not establish long-duration resource behavior or production readiness.

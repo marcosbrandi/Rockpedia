@@ -537,3 +537,8 @@ PR #108 preserved the historical audit from draft #70 in `PROJECT_MEMORY.md` and
 ### Dashboard SSE architecture — scale-out prototype (2026-12-25)
 
 Draft PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134), branch `feat/dashboard-sse-architecture-2026-12-25`. Exact head `816f0efd97d29a32af29b61e8998c273ce3c851c` passed [CI #51799113183](https://github.com/marcosbrandi/Rockpedia/actions/runs/51799113183): build, tests and Docker/browser smoke. Two API containers received a new PostgreSQL notification through SSE; transactional outbox, rollback and listener restart are covered separately by PostgreSQL integration tests. The container smoke uses direct NOTIFY, not a migrated catalog write. ADR-006 remains proposed. Long-duration resource measurements, lifecycle races, retention, observability and production topology remain open. No roadmap percentage change or production rollout is implied.
+
+
+### Dashboard SSE concurrency regression — 2026-12-25
+
+Added in-process regression tests for 128 concurrent subscriptions, fan-out and subscription cleanup, plus latest-value coalescing for a slow subscriber after 1,000 notifications. These are bounded functional tests, not a network load or memory benchmark. CI [run #51802240709](https://github.com/marcosbrandi/Rockpedia/actions/runs/51802240709) for head `987cbd280e88c67bbc0db596c2178947d5e45cde` was in progress at recording time. Long-duration resource measurements, HTTP connection load, lifecycle races and production topology remain open. PR #134 remains draft; no merge or deployment authorized. No progress percentage change.

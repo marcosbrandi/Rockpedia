@@ -52,6 +52,77 @@ jobs:
       - name: Build Web container
         run: docker build --file src/Rockpedia.Web/Dockerfile --tag rockpedia-web:ci .
 
+      - name: Start smoke-test network and PostgreSQL
+        run: |
+          docker network create rockpedia-smoke
+          docker run --detach --name rockpedia-smoke-postgres --network rockpedia-smoke --network-alias postgres \
+            --env POSTGRES_USER=rockpedia \
+            --env POSTGRES_PASSWORD=rockpedia_test \
+            --env POSTGRES_DB=rockpedia_test \
+            postgres:17.5
+
+          for attempt in {1..30}; do
+            if docker exec rockpedia-smoke-postgres pg_isready -U rockpedia -d rockpedia_test; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          docker logs rockpedia-smoke-postgres
+          exit 1
+
+      - name: Start API and Web containers
+        run: |
+          connection_string='Host=postgres;Port=5432;Database=rockpedia_test;Username=rockpedia;Password=rockpedia_test'
+
+          docker run --detach --name rockpedia-smoke-api --network rockpedia-smoke --network-alias rockpedia-api \
+            --publish 127.0.0.1:8082:8080 \
+            --env ASPNETCORE_ENVIRONMENT=Development \
+            --env ConnectionStrings__DefaultConnection="$connection_string" \
+            --env ConnectionStrings__rockpedia-db="$connection_string" \
+            rockpedia-api:ci
+
+          docker run --detach --name rockpedia-smoke-web --network rockpedia-smoke \
+            --publish 127.0.0.1:8081:8080 \
+            rockpedia-web:ci
+
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8082/health/live > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          docker logs rockpedia-smoke-api
+          exit 1
+
+      - name: Verify SSE handshake through Nginx
+        run: |
+          set +e
+          curl --max-time 5 --silent --show-error --no-buffer \
+            --dump-header "$RUNNER_TEMP/sse.headers" \
+            --output "$RUNNER_TEMP/sse.body" \
+            http://127.0.0.1:8081/api/events/dashboard
+          curl_status=$?
+          set -e
+
+          if [ "$curl_status" -ne 0 ] && [ "$curl_status" -ne 28 ]; then
+            cat "$RUNNER_TEMP/sse.headers" || true
+            cat "$RUNNER_TEMP/sse.body" || true
+            exit "$curl_status"
+          fi
+
+          grep -Eqi '^HTTP/[^ ]+ 200' "$RUNNER_TEMP/sse.headers"
+          grep -Eqi '^Content-Type: text/event-stream' "$RUNNER_TEMP/sse.headers"
+          grep -Eqi '^X-Accel-Buffering: no' "$RUNNER_TEMP/sse.headers"
+          grep -q '^event: connected' "$RUNNER_TEMP/sse.body"
+
+      - name: Clean up smoke-test containers
+        if: always()
+        run: |
+          docker rm --force rockpedia-smoke-web rockpedia-smoke-api rockpedia-smoke-postgres || true
+          docker network rm rockpedia-smoke || true
+
   dotnet-test:
     runs-on: ubuntu-latest
     services:

@@ -144,6 +144,58 @@ jobs:
           # the proxy is flushing the stream instead of buffering it.
           grep -q '^event: connected' "$RUNNER_TEMP/proxy-sse.body"
 
+      - name: Verify dashboard invalidations across two API replicas
+        run: |
+          connection_string='Host=postgres;Port=5432;Database=rockpedia_test;Username=rockpedia;Password=rockpedia_test'
+          docker run --detach --name rockpedia-smoke-api-2 --network rockpedia-smoke \
+            --publish 127.0.0.1:8083:8080 \
+            --env ASPNETCORE_ENVIRONMENT=Development \
+            --env ConnectionStrings__DefaultConnection="$connection_string" \
+            --env ConnectionStrings__rockpedia-db="$connection_string" \
+            rockpedia-api:ci
+          ready=false
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8083/health/live > /dev/null; then
+              ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" != true ]; then
+            docker logs rockpedia-smoke-api-2
+            exit 1
+          fi
+          # Allow startup invalidations to settle before observing a new write.
+          sleep 5
+          curl --silent --show-error --no-buffer --max-time 25 \
+            http://127.0.0.1:8082/api/events/dashboard > "$RUNNER_TEMP/replica-1.sse" &
+          p1=$!
+          curl --silent --show-error --no-buffer --max-time 25 \
+            http://127.0.0.1:8083/api/events/dashboard > "$RUNNER_TEMP/replica-2.sse" &
+          p2=$!
+          trap 'kill "$p1" "$p2" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if grep -q '^event: connected' "$RUNNER_TEMP/replica-1.sse" &&
+               grep -q '^event: connected' "$RUNNER_TEMP/replica-2.sse"; then
+              break
+            fi
+            sleep 1
+          done
+          grep -q '^event: connected' "$RUNNER_TEMP/replica-1.sse"
+          grep -q '^event: connected' "$RUNNER_TEMP/replica-2.sse"
+          docker exec rockpedia-smoke-postgres psql -U rockpedia -d rockpedia_test \
+            -v ON_ERROR_STOP=1 -c 'UPDATE genres SET id = id WHERE false'
+          for attempt in {1..15}; do
+            if grep -q '^event: DashboardChanged' "$RUNNER_TEMP/replica-1.sse" &&
+               grep -q '^event: DashboardChanged' "$RUNNER_TEMP/replica-2.sse"; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/replica-1.sse" "$RUNNER_TEMP/replica-2.sse"
+          docker logs rockpedia-smoke-api-2
+          exit 1
+
       - name: Build browser smoke tests
         run: dotnet build tests/Rockpedia.Browser.Tests/Rockpedia.Browser.Tests.csproj --configuration Release
 
@@ -159,7 +211,7 @@ jobs:
       - name: Clean up smoke-test containers
         if: always()
         run: |
-          docker rm --force rockpedia-smoke-web rockpedia-smoke-api rockpedia-smoke-postgres || true
+          docker rm --force rockpedia-smoke-web rockpedia-smoke-api-2 rockpedia-smoke-api rockpedia-smoke-postgres || true
           docker network rm rockpedia-smoke || true
 
   dotnet-test:

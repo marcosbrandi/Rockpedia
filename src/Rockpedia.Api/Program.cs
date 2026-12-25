@@ -61,12 +61,12 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
     // Live dashboard: SSE is the sole server-to-browser invalidation transport.
     builder.Services.AddSingleton<Rockpedia.Api.DashboardEventStream>();
     builder.Services.AddSingleton<Rockpedia.Api.DashboardChangeBroadcaster>(provider =>
-        new Rockpedia.Api.DashboardChangeBroadcaster(async cancellationToken =>
+        new Rockpedia.Api.DashboardChangeBroadcaster(cancellationToken =>
         {
             var occurredAt = provider.GetRequiredService<TimeProvider>().GetUtcNow();
             provider.GetRequiredService<Rockpedia.Api.DashboardEventStream>()
                 .Publish(occurredAt);
-            await Task.CompletedTask;
+            return Task.CompletedTask;
         }));
     builder.Services.AddSingleton<IDashboardChangeNotifier>(provider =>
         provider.GetRequiredService<Rockpedia.Api.DashboardChangeBroadcaster>());

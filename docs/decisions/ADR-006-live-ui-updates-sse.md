@@ -97,3 +97,16 @@ This establishes a low-resource functional baseline for 128 concurrent streams i
 PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134) was merged by squash into `master` as `b89cc2a5ff048cd8147f91a303212bd1197f61c4` after the 128-client resource baseline and exact-head validation were successful. Post-merge [CI run #51804812850](https://github.com/marcosbrandi/Rockpedia/actions/runs/51804812850) passed all three jobs on the exact merge SHA. Automated branch cleanup [run #51805401888](https://github.com/marcosbrandi/Rockpedia/actions/runs/51805401888) succeeded and deleted the merged source branch after verifying the exact merge SHA and source-head relationship.
 
 This integrates the Rockpedia prototype only. ADR-006 remains Proposed; SignalR remains registered as a rollback path. Production deployment, SignalR removal, other-repository adoption and a production-ready claim remain unauthorized. Long-duration soak, provider-specific request lifetime, outbox retention/cleanup, monitoring, lifecycle races and production topology remain open.
+
+
+## Outbox retention and listener operations — implementation under validation
+
+The operational follow-up is implemented on branch `feat/dashboard-outbox-operations`; it remains unmerged pending exact-head CI and review.
+
+- A hosted maintenance worker retains dashboard outbox rows for 30 days by default. It deletes in batches of 1,000 rows, at most 10 batches per cycle, every six hours. The retention window, interval, batch size and maximum batches are configurable under `DashboardEvents:OutboxRetentionDays`, `OutboxCleanupIntervalMinutes`, `OutboxCleanupBatchSize` and `OutboxCleanupMaxBatchesPerRun`. Cleanup can be disabled with `DashboardEvents:OutboxCleanupEnabled=false`.
+- Deletes use the existing `occurred_at_utc` index, an ordered bounded selection and `FOR UPDATE SKIP LOCKED`; cleanup does not take a table-wide lock or delete recent rows. The default run is capped at 10,000 rows to bound database work.
+- Each API replica tracks its own LISTEN connection state, last successful connection, last notification, last failure timestamp, consecutive failure count and exception type. Error messages and connection details are never returned by the health endpoint.
+- `GET /health/dashboard-events` returns 200 when the listener is connected, 503 when it is enabled but disconnected, and 200 with status `Disabled` when deliberately disabled or when the catalog database is not configured. Existing process liveness and database readiness semantics are unchanged.
+- The real-PostgreSQL integration test exercises expired-row deletion while preserving a recent outbox row. Health-state tests cover connection, notification, failure and disabled states.
+- This is operational visibility and bounded retention, not an external alerting system. The health route must be polled/consumed by the eventual host monitor; no production monitoring integration or provider deployment is implied.
+- ADR-006 remains Proposed. Production host/proxy validation, monitoring integration, broader lifecycle race coverage and the final hosting decision remain open. SignalR remains available as rollback.

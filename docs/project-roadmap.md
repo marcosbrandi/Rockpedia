@@ -2,7 +2,7 @@
 
 # Rockpedia — Master phase, delivery, progress and backlog overview
 
-> **Project control panel.** Updated on 2026-12-23 based on the `master` branch, merged PRs, files, migrations, endpoints, pages and repository documentation. Percentages estimate functional scope completion, not automated code metrics. Draft PRs do not count as delivered on master.
+> **Project control panel.** Updated on 2026-12-25 based on the `master` branch, merged PRs, files, migrations, endpoints, pages and repository documentation. Percentages estimate functional scope completion, not automated code metrics. Draft PRs do not count as delivered on master.
 
 ## Repository language policy
 
@@ -15,6 +15,18 @@ This project owns its scope, architecture, priorities, roadmap, acceptance crite
 After each completed activity, update this roadmap and its tracking issue. Keep the master README's compact phase/percentage table and roadmap link synchronized with this document; do not duplicate task details there. Update the README through a PR, respecting branch protection. Percentages remain estimates, not production-readiness claims.
 
 ## Latest completed delivery
+
+### Dashboard live-update SSE prototype — implementation and container validation (2026-12-25)
+
+**Status: Open draft PR #134; prototype and exact-head CI validated, not merged or production-ready.**
+
+- Proposed ADR-006 selects SSE for one-way server-to-browser invalidations; HTTP remains authoritative for reads and commands. SignalR remains during comparison. The decision is still Proposed.
+- Exact implementation head `e2325b0cc3b15ddaee2cdcfd5f49cc13b8874473`, PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134).
+- Exact-head workflow [run #51790990230](https://github.com/marcosbrandi/Rockpedia/actions/runs/51790990230) succeeded: .NET build, all 296 tests (119 Domain, 86 Application, 55 Infrastructure, 36 API), API and Web Docker image builds, temporary PostgreSQL/API/Web startup, direct API SSE headers and handshake, Nginx-proxied initial event delivery, and container cleanup.
+- The CI smoke test confirms the initial SSE handshake and proxy flush only. Browser rendering, long-duration connections, interruption/reconnect under real browser/network conditions, lifecycle behavior and multi-instance fan-out remain unvalidated.
+- The implementation uses in-process fan-out and is single API process only. Durable event replay and cross-instance distribution remain production/scale-out gates. Do not remove SignalR or propagate the implementation to other repositories yet.
+- No phase or global percentage change: the work remains an open draft and browser/runtime acceptance criteria are outstanding.
+
 
 ### Branch cleanup workflow + new logo (2026-12-23)
 

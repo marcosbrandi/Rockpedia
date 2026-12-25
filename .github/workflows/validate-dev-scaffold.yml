@@ -96,26 +96,49 @@ jobs:
           docker logs rockpedia-smoke-api
           exit 1
 
-      - name: Verify SSE handshake through Nginx
+      - name: Verify direct API SSE headers and handshake
         run: |
           set +e
-          curl --max-time 5 --silent --show-error --no-buffer \
-            --dump-header "$RUNNER_TEMP/sse.headers" \
-            --output "$RUNNER_TEMP/sse.body" \
+          curl --max-time 2 --silent --show-error --no-buffer \
+            --dump-header "$RUNNER_TEMP/api-sse.headers" \
+            --output "$RUNNER_TEMP/api-sse.body" \
+            http://127.0.0.1:8082/api/events/dashboard
+          curl_status=$?
+          set -e
+
+          if [ "$curl_status" -ne 0 ] && [ "$curl_status" -ne 28 ]; then
+            cat "$RUNNER_TEMP/api-sse.headers" || true
+            cat "$RUNNER_TEMP/api-sse.body" || true
+            exit "$curl_status"
+          fi
+
+          grep -Eqi '^HTTP/[^ ]+ 200' "$RUNNER_TEMP/api-sse.headers"
+          grep -Eqi '^Content-Type: text/event-stream' "$RUNNER_TEMP/api-sse.headers"
+          grep -Eqi '^X-Accel-Buffering: no' "$RUNNER_TEMP/api-sse.headers"
+          grep -q '^event: connected' "$RUNNER_TEMP/api-sse.body"
+
+      - name: Verify SSE flush through Nginx reverse proxy
+        run: |
+          set +e
+          curl --max-time 2 --silent --show-error --no-buffer \
+            --dump-header "$RUNNER_TEMP/proxy-sse.headers" \
+            --output "$RUNNER_TEMP/proxy-sse.body" \
             http://127.0.0.1:8081/api/events/dashboard
           curl_status=$?
           set -e
 
           if [ "$curl_status" -ne 0 ] && [ "$curl_status" -ne 28 ]; then
-            cat "$RUNNER_TEMP/sse.headers" || true
-            cat "$RUNNER_TEMP/sse.body" || true
+            cat "$RUNNER_TEMP/proxy-sse.headers" || true
+            cat "$RUNNER_TEMP/proxy-sse.body" || true
             exit "$curl_status"
           fi
 
-          grep -Eqi '^HTTP/[^ ]+ 200' "$RUNNER_TEMP/sse.headers"
-          grep -Eqi '^Content-Type: text/event-stream' "$RUNNER_TEMP/sse.headers"
-          grep -Eqi '^X-Accel-Buffering: no' "$RUNNER_TEMP/sse.headers"
-          grep -q '^event: connected' "$RUNNER_TEMP/sse.body"
+          grep -Eqi '^HTTP/[^ ]+ 200' "$RUNNER_TEMP/proxy-sse.headers"
+          grep -Eqi '^Content-Type: text/event-stream' "$RUNNER_TEMP/proxy-sse.headers"
+          # Nginx consumes X-Accel-Buffering as an internal control header.
+          # Receiving the first event before this short timeout proves that
+          # the proxy is flushing the stream instead of buffering it.
+          grep -q '^event: connected' "$RUNNER_TEMP/proxy-sse.body"
 
       - name: Clean up smoke-test containers
         if: always()

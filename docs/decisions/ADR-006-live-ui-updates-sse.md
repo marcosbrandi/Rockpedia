@@ -1,6 +1,6 @@
 # ADR-006: Live UI updates with Server-Sent Events
 
-- Status: Proposed — implementation prototype in progress
+- Status: Proposed — browser reconnection prototype validated; multi-instance and operational gates remain
 - Date: 2026-12-25
 - Scope: Rockpedia dashboard; candidate reference pattern for the Rockpedia ecosystem
 
@@ -32,17 +32,24 @@ This branch implements a Rockpedia-only prototype:
 
 - GET /api/events/dashboard streams timestamp-only invalidations.
 - The API fans out through bounded in-process subscriber channels and emits heartbeat events.
-- The Blazor WebAssembly client consumes the stream using HttpClient and SseParser, with exponential reconnect and snapshot refresh after reconnect.
+- The Blazor WebAssembly client consumes the stream using HttpClient and SseParser, with exponential reconnect, snapshot refresh after reconnect, and a connection-scoped 45-second inactivity cancellation deadline that cancels a stalled read before retry.
 - Nginx disables buffering for /api/events/.
 - The existing SignalR hub remains registered and receives the same invalidation during the prototype so the two transports can be compared and rollback remains straightforward.
 
-The prototype is **single API process only**. It does not yet provide durable event replay or cross-instance fan-out. Do not scale the API horizontally or treat this transport as production-ready until the event source is shared across instances and reconnect recovery is validated.
+The prototype is **single API process only**. It does not yet provide durable event capture or cross-instance fan-out. Exact-head CI now validates the browser's Live indicator, detection of a stalled stream when the API is paused, and recovery when the API resumes. This does not validate multi-instance delivery, long-duration resource behavior or production readiness. Do not scale the API horizontally or treat this transport as production-ready until the event source is shared across instances and restart/reconnect recovery is validated.
 
 ## Event source and future scale-out
 
 SSE is only the delivery transport. It does not replace durable change capture.
 
-When the application must observe direct SQL writes, maintenance jobs, external database writers, or multiple API replicas, use a durable transactional outbox/change log as the source of truth. PostgreSQL LISTEN/NOTIFY may wake a server-side dispatcher, but notifications are hints and must not be the only event record. The dispatcher then fans invalidations out to local SSE subscribers. Do not introduce a separate broker or microservice without measured need.
+When the application must observe direct SQL writes, maintenance jobs, external database writers, or multiple API replicas, use a durable transactional outbox/change log as the source of truth. The current candidate design for validation is:
+
+1. Use PostgreSQL statement-level `AFTER INSERT OR UPDATE OR DELETE` triggers on the tables that actually contribute to dashboard aggregates. Each trigger inserts a compact outbox record and issues `pg_notify` on a dedicated channel in the same transaction. A rollback therefore removes both the outbox record and its notification. Statement-level triggers avoid one event per row for bulk DML.
+2. Every API replica owns a dedicated PostgreSQL `LISTEN` connection. PostgreSQL delivers each committed notification to all connected listeners; each replica then fans an invalidation out to its own local SSE subscribers. No separate broker is required for this topology.
+3. Treat `NOTIFY` only as a wake-up hint. Keep a durable outbox record and monotonic watermark. On listener reconnection, establish the subscription first and then read the watermark, so changes committed during listener downtime or the LISTEN startup race are detected. If the watermark advanced, publish one coalesced invalidation; the browser refetches the authoritative snapshot.
+4. Retain/clean outbox rows without erasing the durable watermark needed to detect missed changes. Keep per-subscriber queues bounded and coalesce bursts.
+
+This is a design candidate, not an implemented or accepted part of this ADR. Before implementation, map the exact dashboard dependency tables, define outbox schema/index/retention and watermark semantics, test rollback and multi-row statements, and validate multiple replicas plus listener/process restart recovery. Do not introduce a separate broker or microservice without measured need.
 
 ## Acceptance criteria
 
@@ -56,7 +63,8 @@ When the application must observe direct SQL writes, maintenance jobs, external 
 - Nginx does not buffer SSE responses.
 - No custom JavaScript is introduced.
 - Exact-head CI validates .NET build, all tests, both container images, direct API SSE response headers/handshake, and prompt delivery of the initial `connected` event through Nginx with buffering disabled.
-- Browser rendering, long-duration connections, reconnect after a real network interruption, and multi-instance delivery remain separate required gates before SignalR is removed or the decision is marked Accepted.
+- Exact-head CI now validates browser rendering and reconnect after a controlled API interruption: the test pauses the API container (stopping heartbeat delivery while the browser and Web/Nginx container remain active), verifies the Live indicator disappears, resumes the API and verifies Live returns. Current exact-head evidence: [run #51792761003](https://github.com/marcosbrandi/Rockpedia/actions/runs/51792761003), commit `c6c6ba37deeb69deac3beb9026a106b3dff764ff`.
+- Long-duration soak/resource behavior, full lifecycle/navigation/disposal races, durable outbox capture, listener/process restart recovery and multi-instance delivery remain required gates before SignalR is removed or the decision is marked Accepted.
 
 ## Ecosystem adoption
 
@@ -67,4 +75,4 @@ The same UI behavior is an owner-confirmed ecosystem requirement, but each repos
 - One-way live UI updates use standard HTTP streaming and avoid SignalR's bidirectional protocol surface where it is unnecessary.
 - Blazor WebAssembly can consume the stream with .NET APIs and retain the no-custom-JavaScript rule.
 - SSE still holds long-lived HTTP connections. It is not inherently cheaper than SignalR; connection count, request lifetime, instance billing, database refresh volume and proxy behavior must be measured on the chosen hosting topology.
-- The initial in-process implementation is intentionally limited to one API process. Durable outbox/replay and shared fan-out remain production scale-out gates.
+- The validated prototype is intentionally limited to one API process. Durable outbox/change capture, per-replica LISTEN/NOTIFY fan-out and restart recovery remain production scale-out gates.

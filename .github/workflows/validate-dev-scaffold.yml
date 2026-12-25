@@ -227,7 +227,7 @@ jobs:
           done
 
           for attempt in $(seq 1 30); do
-            connected=$(grep -l '^event: connected' "$RUNNER_TEMP"/sse-load/*.sse 2>/dev/null | wc -l)
+            connected=$( (grep -l '^event: connected' "$RUNNER_TEMP"/sse-load/*.sse 2>/dev/null || true) | wc -l)
             if [ "$connected" -eq 128 ]; then break; fi
             sleep 1
           done

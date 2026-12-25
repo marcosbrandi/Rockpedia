@@ -20,33 +20,58 @@ namespace Rockpedia.Api.Tests;
 public sealed class DashboardLiveTests
 {
     [Fact]
-    public async Task BurstOfNotifications_CoalescesIntoOneBroadcast()
+    public void BurstOfNotifications_CoalescesIntoOneBroadcast()
     {
+        var clock = new ManualTimerProvider();
         var broadcasts = 0;
         using var broadcaster = new DashboardChangeBroadcaster(
-            _ =>
-            {
-                Interlocked.Increment(ref broadcasts);
-                return Task.CompletedTask;
-            },
-            quietPeriod: TimeSpan.FromMilliseconds(100));
+            _ => { broadcasts++; return Task.CompletedTask; },
+            quietPeriod: TimeSpan.FromMilliseconds(100), timeProvider: clock);
 
         for (var i = 0; i < 10; i++)
         {
             broadcaster.NotifyDashboardChanged();
-            await Task.Delay(20);
+            clock.Advance(TimeSpan.FromMilliseconds(20));
         }
-
-        // Still inside the quiet period after the last notification.
-        Assert.Equal(0, Volatile.Read(ref broadcasts));
-
-        await Task.Delay(400);
-        Assert.Equal(1, Volatile.Read(ref broadcasts));
-
-        // A later, separate change broadcasts again.
+        Assert.Equal(0, broadcasts);
+        clock.Advance(TimeSpan.FromMilliseconds(80));
+        Assert.Equal(1, broadcasts);
         broadcaster.NotifyDashboardChanged();
-        await Task.Delay(400);
-        Assert.Equal(2, Volatile.Read(ref broadcasts));
+        clock.Advance(TimeSpan.FromMilliseconds(100));
+        Assert.Equal(2, broadcasts);
+    }
+
+    private sealed class ManualTimerProvider : TimeProvider
+    {
+        private ManualTimer? _timer;
+        public override ITimer CreateTimer(TimerCallback callback, object? state,
+            TimeSpan dueTime, TimeSpan period)
+        {
+            _timer = new ManualTimer(callback, state);
+            _timer.Change(dueTime, period);
+            return _timer;
+        }
+        public void Advance(TimeSpan elapsed) => _timer?.Advance(elapsed);
+
+        private sealed class ManualTimer(TimerCallback callback, object? state) : ITimer
+        {
+            private TimeSpan _remaining = Timeout.InfiniteTimeSpan;
+            public bool Change(TimeSpan dueTime, TimeSpan period)
+            {
+                _remaining = dueTime;
+                return true;
+            }
+            public void Advance(TimeSpan elapsed)
+            {
+                if (_remaining == Timeout.InfiniteTimeSpan) return;
+                _remaining -= elapsed;
+                if (_remaining > TimeSpan.Zero) return;
+                _remaining = Timeout.InfiniteTimeSpan;
+                callback(state);
+            }
+            public void Dispose() => _remaining = Timeout.InfiniteTimeSpan;
+            public ValueTask DisposeAsync() { Dispose(); return ValueTask.CompletedTask; }
+        }
     }
 
     [Fact]
@@ -145,7 +170,6 @@ public sealed class DashboardLiveTests
 
         Assert.True(await subscriber.MoveNextAsync());
         Assert.Equal(DashboardEventStream.ConnectedEventName, subscriber.Current.EventType);
-        var next = subscriber.MoveNextAsync().AsTask();
         await WaitForSubscribersAsync(eventStream, 1, cancellation.Token);
 
         var first = DateTimeOffset.UtcNow;
@@ -153,7 +177,8 @@ public sealed class DashboardLiveTests
         eventStream.Publish(first);
         eventStream.Publish(latest);
 
-        Assert.True(await next.WaitAsync(TimeSpan.FromSeconds(3)));
+        // The subscriber is deliberately not reading during the burst.
+        Assert.True(await subscriber.MoveNextAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(3)));
         Assert.Equal(DashboardEventStream.ChangedEventName, subscriber.Current.EventType);
         Assert.Equal(latest, subscriber.Current.Data);
     }

@@ -36,7 +36,7 @@ This branch implements a Rockpedia-only prototype:
 - Nginx disables buffering for /api/events/.
 - The existing SignalR hub remains registered and receives the same invalidation during the prototype so the two transports can be compared and rollback remains straightforward.
 
-The prototype is **single API process only**. It does not yet provide durable event capture or cross-instance fan-out. Exact-head CI now validates the browser's Live indicator, detection of a stalled stream when the API is paused, and recovery when the API resumes. This does not validate multi-instance delivery, long-duration resource behavior or production readiness. Do not scale the API horizontally or treat this transport as production-ready until the event source is shared across instances and restart/reconnect recovery is validated.
+The initial prototype was **single API process only**. The scale-out prototype below adds durable event capture and per-replica fan-out; production deployment remains unvalidated. Exact-head CI now validates the browser's Live indicator, detection of a stalled stream when the API is paused, and recovery when the API resumes. This does not validate multi-instance delivery, long-duration resource behavior or production readiness. Do not scale the API horizontally or treat this transport as production-ready until the event source is shared across instances and restart/reconnect recovery is validated.
 
 ## Event source and future scale-out
 
@@ -49,7 +49,9 @@ When the application must observe direct SQL writes, maintenance jobs, external 
 3. Treat `NOTIFY` only as a wake-up hint. Keep a durable outbox record and monotonic watermark. On listener reconnection, establish the subscription first and then read the watermark, so changes committed during listener downtime or the LISTEN startup race are detected. If the watermark advanced, publish one coalesced invalidation; the browser refetches the authoritative snapshot.
 4. Retain/clean outbox rows without erasing the durable watermark needed to detect missed changes. Keep per-subscriber queues bounded and coalesce bursts.
 
-This is a design candidate, not an implemented or accepted part of this ADR. Before implementation, map the exact dashboard dependency tables, define outbox schema/index/retention and watermark semantics, test rollback and multi-row statements, and validate multiple replicas plus listener/process restart recovery. Do not introduce a separate broker or microservice without measured need.
+The prototype now implements transactional outbox capture and per-replica PostgreSQL LISTEN/NOTIFY. It uses one outbox record per transaction, with a notification on the first relevant statement. On listener startup or reconnect it unconditionally invalidates the local snapshot after LISTEN is active, rather than relying on a sequence watermark (sequence allocation is not commit order). The browser refetches the authoritative snapshot. The outbox is not yet a replay API; retention and operational monitoring remain open. The implementation does not establish production readiness or change the ADR status.
+
+Exact-head CI [run #51797100958](https://github.com/marcosbrandi/Rockpedia/actions/runs/51797100958) passed .NET build, solution tests and Docker/browser smoke tests. PostgreSQL integration coverage exercises two independent listeners, rollback, transaction coalescing and listener restart after a missed change. This is not a full multi-host deployment or a long-duration soak test. No separate broker or microservice is justified without measurement.
 
 ## Acceptance criteria
 
@@ -75,4 +77,4 @@ The same UI behavior is an owner-confirmed ecosystem requirement, but each repos
 - One-way live UI updates use standard HTTP streaming and avoid SignalR's bidirectional protocol surface where it is unnecessary.
 - Blazor WebAssembly can consume the stream with .NET APIs and retain the no-custom-JavaScript rule.
 - SSE still holds long-lived HTTP connections. It is not inherently cheaper than SignalR; connection count, request lifetime, instance billing, database refresh volume and proxy behavior must be measured on the chosen hosting topology.
-- The validated prototype is intentionally limited to one API process. Durable outbox/change capture, per-replica LISTEN/NOTIFY fan-out and restart recovery remain production scale-out gates.
+- The scale-out prototype adds outbox capture and per-replica LISTEN/NOTIFY. Production topology, retention, observability and long-duration behavior remain validation gates.

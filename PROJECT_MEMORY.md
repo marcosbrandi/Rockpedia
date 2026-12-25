@@ -3756,3 +3756,8 @@ This entry supersedes earlier pending browser-validation notes in this file.
 ## Two-replica SSE smoke validation (2026-12-25)
 
 Draft PR #134: exact head `816f0efd97d29a32af29b61e8998c273ce3c851c` passed [CI #51799113183](https://github.com/marcosbrandi/Rockpedia/actions/runs/51799113183). Two API containers received a new SSE invalidation after a direct PostgreSQL notification. Transactional outbox behavior is covered separately by integration tests. No production readiness, merge or deployment is implied. Long-duration resource behavior and lifecycle races remain open.
+
+
+### Dashboard SSE concurrency regression — 2026-12-25
+
+Added in-process regression tests for 128 concurrent subscriptions, fan-out and subscription cleanup, plus latest-value coalescing for a slow subscriber after 1,000 notifications. These are bounded functional tests, not a network load or memory benchmark. CI [run #51802240709](https://github.com/marcosbrandi/Rockpedia/actions/runs/51802240709) for head `987cbd280e88c67bbc0db596c2178947d5e45cde` was in progress at recording time. Long-duration resource measurements, HTTP connection load, lifecycle races and production topology remain open. PR #134 remains draft; no merge or deployment authorized. No progress percentage change.

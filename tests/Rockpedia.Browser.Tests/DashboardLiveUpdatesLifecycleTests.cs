@@ -120,7 +120,7 @@ public sealed class DashboardLiveUpdatesLifecycleTests
         {
             if (Interlocked.Increment(ref _readCount) == 1)
             {
-                ConnectedEvent.CopyTo(buffer);
+                ConnectedEvent.AsSpan().CopyTo(buffer);
                 return ConnectedEvent.Length;
             }
 

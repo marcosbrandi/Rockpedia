@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Rockpedia.Api.Data;
 using Rockpedia.Api.Endpoints;
@@ -59,10 +58,7 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
             builder.Configuration["Ingestion:LlmBaseUrl"],
             builder.Configuration["Ingestion:LlmApiKey"],
             builder.Configuration["Ingestion:LlmModel"]));
-    // Live dashboard: SSE is the primary server-to-browser invalidation
-    // transport; the existing SignalR hub remains available during
-    // comparison as a rollback path.
-    builder.Services.AddSignalR();
+    // Live dashboard: SSE is the sole server-to-browser invalidation transport.
     builder.Services.AddSingleton<Rockpedia.Api.DashboardEventStream>();
     builder.Services.AddSingleton<Rockpedia.Api.DashboardChangeBroadcaster>(provider =>
         new Rockpedia.Api.DashboardChangeBroadcaster(async cancellationToken =>
@@ -70,11 +66,7 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
             var occurredAt = provider.GetRequiredService<TimeProvider>().GetUtcNow();
             provider.GetRequiredService<Rockpedia.Api.DashboardEventStream>()
                 .Publish(occurredAt);
-            await provider.GetRequiredService<IHubContext<Rockpedia.Api.DashboardHub>>()
-                .Clients.All.SendAsync(
-                    Rockpedia.Api.DashboardChangeBroadcaster.ChangedEventName,
-                    occurredAt,
-                    cancellationToken);
+            await Task.CompletedTask;
         }));
     builder.Services.AddSingleton<IDashboardChangeNotifier>(provider =>
         provider.GetRequiredService<Rockpedia.Api.DashboardChangeBroadcaster>());
@@ -183,10 +175,6 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
     app.MapCatalogAgentEndpoints();
     app.MapCatalogRankingSettingsEndpoints();
     app.MapCatalogIngestionEndpoints();
-    // Anonymous, read-only live-dashboard hub (no client-callable
-    // methods). Outside /api, so the access log and the production
-    // fail-closed mutation guard do not apply to negotiate/transport.
-    app.MapHub<Rockpedia.Api.DashboardHub>("/hubs/dashboard");
 }
 
 app.Run();

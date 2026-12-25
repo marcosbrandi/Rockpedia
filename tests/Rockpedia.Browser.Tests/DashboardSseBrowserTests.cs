@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using Microsoft.Playwright;
 using Xunit;
 
@@ -8,11 +9,14 @@ public sealed class DashboardSseBrowserTests
 {
     [Fact]
     [Trait("Category", "BrowserSmoke")]
-    public async Task Dashboard_ReconnectsAfterBrowserNetworkInterruption()
+    public async Task Dashboard_ReconnectsAfterApiStreamInterruption()
     {
         var baseUrl = Environment.GetEnvironmentVariable("ROCKPEDIA_BROWSER_BASE_URL");
         Assert.False(string.IsNullOrWhiteSpace(baseUrl),
             "ROCKPEDIA_BROWSER_BASE_URL must point to the running Web container.");
+
+        var apiContainer = Environment.GetEnvironmentVariable("ROCKPEDIA_API_CONTAINER")
+            ?? "rockpedia-smoke-api";
 
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(
@@ -49,17 +53,23 @@ public sealed class DashboardSseBrowserTests
             Timeout = 30_000
         });
 
-        // Existing HTTP streams may not fail immediately when the browser is
-        // taken offline. The client must detect missing SSE heartbeats and
-        // transition out of Live before attempting its normal reconnect loop.
-        await context.SetOfflineAsync(true);
-        await liveIndicator.WaitForAsync(new LocatorWaitForOptions
+        // Pausing the API freezes the established TCP stream, preventing
+        // heartbeat delivery while leaving the browser and Web app running.
+        await RunDockerCommandAsync("pause", apiContainer);
+        try
         {
-            State = WaitForSelectorState.Hidden,
-            Timeout = 60_000
-        });
+            await liveIndicator.WaitForAsync(new LocatorWaitForOptions
+            {
+                State = WaitForSelectorState.Hidden,
+                Timeout = 60_000
+            });
+        }
+        finally
+        {
+            // Always restore the API, even when the inactivity assertion fails.
+            await RunDockerCommandAsync("unpause", apiContainer);
+        }
 
-        await context.SetOfflineAsync(false);
         await liveIndicator.WaitForAsync(new LocatorWaitForOptions
         {
             State = WaitForSelectorState.Visible,
@@ -67,5 +77,31 @@ public sealed class DashboardSseBrowserTests
         });
 
         Assert.Empty(browserErrors);
+    }
+
+    private static async Task RunDockerCommandAsync(string command, string containerName)
+    {
+        using var process = new Process
+        {
+            StartInfo = new ProcessStartInfo
+            {
+                FileName = "docker",
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false
+            }
+        };
+        process.StartInfo.ArgumentList.Add(command);
+        process.StartInfo.ArgumentList.Add(containerName);
+
+        process.Start();
+        var standardOutput = process.StandardOutput.ReadToEndAsync();
+        var standardError = process.StandardError.ReadToEndAsync();
+        await process.WaitForExitAsync();
+
+        var output = await standardOutput;
+        var error = await standardError;
+        Assert.True(process.ExitCode == 0,
+            $"docker {command} {containerName} failed. Output: {output} Error: {error}");
     }
 }

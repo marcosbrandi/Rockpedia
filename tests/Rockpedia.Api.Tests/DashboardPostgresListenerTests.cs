@@ -87,6 +87,25 @@ public sealed class DashboardPostgresListenerTests
                 await restarted.StartAsync(timeout.Token);
                 await second.NextAsync(timeout.Token);
                 await restarted.StopAsync(timeout.Token);
+
+                // Retention removes expired rows in bounded batches and preserves recent diagnostics.
+                await using (var ageOldRow = new NpgsqlCommand(
+                    "UPDATE dashboard_change_outbox SET occurred_at_utc = now() - interval '31 days'", connection))
+                    await ageOldRow.ExecuteNonQueryAsync(timeout.Token);
+                await using (var addRecentRow = new NpgsqlCommand("""
+                    INSERT INTO dashboard_change_outbox (transaction_id, source_table, operation)
+                    VALUES (-1, 'test', 'INSERT')
+                    """, connection))
+                    await addRecentRow.ExecuteNonQueryAsync(timeout.Token);
+
+                var cleanup = new DashboardOutboxMaintenanceService(
+                    database.ConnectionString,
+                    new DashboardOutboxMaintenanceOptions(RetentionDays: 30, BatchSize: 100, MaxBatchesPerRun: 2),
+                    NullLogger<DashboardOutboxMaintenanceService>.Instance);
+                Assert.Equal(2, await cleanup.CleanupOnceAsync(timeout.Token));
+                await using var remaining = new NpgsqlCommand(
+                    "SELECT count(*) FROM dashboard_change_outbox", connection);
+                Assert.Equal(1L, (long)(await remaining.ExecuteScalarAsync(timeout.Token))!);
             }
             finally
             {

@@ -4,8 +4,8 @@ namespace Rockpedia.Application.Dashboard;
 /// Fire-and-forget signal that committed catalog data changed, so live
 /// dashboard clients can refetch. Carries no payload: subscribers learn
 /// only that something changed, never what, so no catalog, community or
-/// audit detail can leak through the notification channel. The Api host
-/// bridges this to the SignalR dashboard hub; hosts without live updates
+/// audit detail can leak through the notification channel. The API host
+/// publishes this through its SSE event stream; hosts without live updates
 /// (tests, tooling) use <see cref="NullDashboardChangeNotifier"/>.
 /// Implementations must never throw into the write path and must not
 /// block the caller.

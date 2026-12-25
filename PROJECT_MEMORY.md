@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-25 (dashboard SSE prototype and shared-hosting topology proposal in progress)
+**Last updated:** 2026-12-25 (SSE-only ecosystem decision accepted; SignalR retirement in PR #138)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3778,3 +3778,27 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 - Automated branch cleanup [run #51805401888](https://github.com/marcosbrandi/Rockpedia/actions/runs/51805401888) succeeded. It verified the exact post-merge validation SHA and the source branch head, then deleted `feat/dashboard-sse-architecture-2026-12-25`. A subsequent branch lookup confirmed the source branch is absent. No manual deletion was performed.
 - Resource baseline remains the CI measurement: 128 clients for 60 seconds, 64 per API replica; replica 1 63.52–69.76 MiB and peak sampled CPU 1.89%; replica 2 63.05–71.11 MiB and peak sampled CPU 0.50%. This is not a Contabo/SmarterASP production-host benchmark.
 - ADR-006 remains Proposed. SignalR remains available; no production deployment, migration execution, SignalR removal or ecosystem rollout is implied. Long-duration soak, provider-specific request lifetime, outbox retention/cleanup, monitoring, lifecycle races and production topology remain open. No roadmap percentage change.
+
+
+## Dashboard SSE operational maintenance — branch implementation (2026-12-25)
+
+- Branch: `feat/dashboard-outbox-operations`, based on `master` at `c13f44e085dfc669ab6fb1013821fa86e06f7d07`. Work is branch-local and unmerged.
+- Added `DashboardOutboxMaintenanceService`: PostgreSQL cleanup retains 30 days by default, executes batches of 1,000 rows, caps each six-hour cycle at 10 batches, uses the existing `occurred_at_utc` index and `FOR UPDATE SKIP LOCKED`, and logs aggregate deletion counts. Settings are configurable and clamped to safe operational ranges; cleanup is independently disableable. Transient database failures retry after one minute, avoiding a full six-hour wait if PostgreSQL is still starting or recovering.
+- Added `DashboardPostgresListenerHealth` and per-replica state transitions for successful LISTEN, notification receipt, disconnect and retry failure. `GET /health/dashboard-events` reports connected/disconnected/disabled without exposing exception messages or connection data. Existing `/health/live` and `/health/ready` semantics are unchanged.
+- Added a PostgreSQL integration assertion that expired outbox rows are deleted while a recent row remains, and unit tests for listener-health state transitions and disabled state.
+- Updated ADR-006, the detailed roadmap, README and Docker/Aspire operations guide to describe the implementation, configuration and outstanding gates. No functional progress percentage change.
+- Exact-head validation passed on `5ce187a29d24813ac8636c7794aca682fc9ab884`: [CI run #51853347781](https://github.com/marcosbrandi/Rockpedia/actions/runs/51853347781) completed successfully across .NET tests, .NET build and Docker/browser smoke. The Docker job verified direct SSE headers/handshake, Nginx-proxied flush, invalidation across two API replicas, concurrent connections/resource sampling, browser SSE behavior and reconnection; all steps and cleanup succeeded.
+- The owner explicitly decided that no Contabo VPS or SmarterASP validation will be performed in this phase. Do not treat provider-specific hosting/request-lifetime tests as a current blocker; defer them until a concrete deployment/provider is selected. The architecture decision for this phase will use repeatable GitHub-hosted CI evidence and documented provider capabilities/limits. PR #138 remains Draft, open and unmerged; CI does not authorize merging, production migration/deployment, SignalR removal or ecosystem rollout. PR #137 remains a separate Draft validation workflow. ADR-006 remains Proposed; external monitoring integration and broader lifecycle race coverage remain open for production-readiness assessment.
+
+
+## Ecosystem-wide SSE-only architecture decision and SignalR retirement (2026-12-25)
+
+- Owner decision: SSE is the exclusive approved transport for server-to-browser live updates across the active ecosystem (Rockpedia, Auth-Gateway, MusicHub, AI-Gateway, Sentinel and future active components). HTTP remains authoritative for commands and reads.
+- SignalR is rejected for availability-of-infrastructure and cost reasons. It must not be used as a default, optional adapter, fallback or rollback path. Existing SignalR functionality must be migrated to SSE + HTTP and its dependencies removed after replacement validation.
+- Repo-Governance v1.5.0 is process-only and explicitly leaves architecture/technology decisions to each project. The ecosystem decision is therefore recorded in Rockpedia ADR-006 and must be adopted through project-owned architecture records in the other repositories; this is not a new Repo-Governance technical rule.
+- ADR-006 is Accepted as an architecture decision. This does not mean every repository has migrated or that production readiness is complete.
+- On branch `feat/dashboard-outbox-operations` (Draft PR #138), removed `DashboardHub.cs`, SignalR registration and endpoint mapping, the Web SignalR client package, and the SignalR-specific negotiation test. Updated notifier/broadcaster comments and the target architecture to describe SSE as the only live-update transport.
+- Branch remains unmerged. Exact head `bd9825836069637e3c3731c114f4bd79d3e84c00` passed [CI #51855509215](https://github.com/marcosbrandi/Rockpedia/actions/runs/51855509215) across .NET tests, .NET build and Docker/browser smoke, including direct/proxied SSE, two-replica fan-out, concurrent resource sampling and browser reconnection. This is branch validation, not merge or production approval.
+- PR #137's 30-minute soak passed [run #51839572772](https://github.com/marcosbrandi/Rockpedia/actions/runs/51839572772): 128 SSE clients across two API replicas, 30 notification rounds delivered to all clients, heartbeats delivered, no stream errors, and cleanup successful.
+- No Contabo VPS or SmarterASP validation will be performed in this phase. Provider-specific request-lifetime/proxy checks are deferred until a concrete provider/deployment is selected.
+- Remaining production-readiness follow-ups: external monitoring integration and broader lifecycle/navigation/disposal race coverage. No production deployment or merge is authorized by this decision.

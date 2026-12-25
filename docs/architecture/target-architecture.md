@@ -104,21 +104,21 @@ Dashboard queries must be served by purpose-built API read endpoints/queries and
 
 The Dashboard must reflect relevant committed database changes for connected clients in near real time, without manual refresh or periodic polling as the primary mechanism. This is a product requirement.
 
-**Proposed transport:** Server-Sent Events (SSE) for server-to-browser invalidation notifications. The proposal is recorded in [ADR-006](../decisions/ADR-006-live-ui-updates-sse.md) and remains subject to prototype, CI and browser/runtime validation.
+**Accepted transport: Server-Sent Events (SSE), exclusively.** The ecosystem-wide decision is recorded in [ADR-006](../decisions/ADR-006-live-ui-updates-sse.md). SignalR is rejected because the ecosystem must remain compatible with available, low-cost hosting infrastructure; it is not an approved fallback or exception.
 
-- Keep commands and authoritative reads on the existing HTTP API. SSE carries only small, non-sensitive invalidation events; clients refetch the affected aggregate/read model.
+- Keep client-to-server commands and authoritative reads on the existing HTTP API. SSE carries only small, non-sensitive invalidation events; clients refetch the affected aggregate/read model.
 - Prefer the .NET System.Net.ServerSentEvents parser with HttpClient streaming in Blazor WebAssembly. No custom JavaScript is required.
 - Use one stream per active browser application session, not one stream per dashboard card. Bound subscriber queues and coalesce pending invalidations.
 - On initial connection and every reconnection, reload the current aggregate snapshot. The initial contract does not promise replay of every notification.
 - Send heartbeat events and disable reverse-proxy buffering for SSE routes.
-- Keep SignalR only where a concrete feature requires bidirectional messaging or SignalR-specific capabilities.
+- Do not add or retain SignalR hubs, client packages, negotiation endpoints, backplanes or rollback paths. Migrate existing live features to SSE + HTTP and remove SignalR dependencies after replacement validation.
+- For user- or administrator-specific events, authorize the stream and scope notifications to the validated principal. Anonymous access is appropriate only for public dashboard invalidations whose payload contains no catalog or user data.
 
-The current branch prototype is deliberately single-process and best-effort. It retains the existing SignalR hub during comparison. It is not a production multi-instance design and must not be treated as scale-out ready.
+The current `feat/dashboard-outbox-operations` branch implements PostgreSQL transactional outbox capture, per-replica LISTEN/NOTIFY, bounded SSE fan-out, outbox retention and listener health, and removes the existing SignalR dashboard hub and client dependency. The branch remains an unmerged Draft PR; the removal is not integrated on master yet.
 
 SSE is only the delivery transport; it does not replace durable change capture. When direct SQL writes, maintenance jobs, external database writers or multiple API replicas must be observed, use a durable transactional outbox/change log as the source of truth. PostgreSQL LISTEN/NOTIFY may wake a server-side dispatcher, but it is a hint rather than the durable event record. The dispatcher fans invalidations out to local SSE subscribers. Do not add a separate broker or microservice without measured need.
 
-For any user- or administrator-specific event, authorize the stream and scope notifications to the validated principal. Anonymous access is appropriate only for the public dashboard invalidation stream, whose payload contains no catalog or user data.
-
+SSE uses long-lived HTTP requests and is not inherently cheaper in every topology. It is the selected ecosystem standard because it satisfies the one-way requirement with the available hosting capabilities and avoids SignalR-specific infrastructure and operational dependencies. Provider-specific request-lifetime/proxy checks are deferred until a concrete deployment is selected; they are not current architecture gates.
 ## 5. Backend and persistence
 
 - PostgreSQL is the application database.

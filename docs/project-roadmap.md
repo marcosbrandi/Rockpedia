@@ -14,20 +14,31 @@ This project owns its scope, architecture, priorities, roadmap, acceptance crite
 
 After each completed activity, update this roadmap and its tracking issue. Keep the master README's compact phase/percentage table and roadmap link synchronized with this document; do not duplicate task details there. Update the README through a PR, respecting branch protection. Percentages remain estimates, not production-readiness claims.
 
+## Current architectural decision
+
+### Ecosystem-wide SSE-only live updates — owner accepted (2026-12-25)
+
+**Status: Architecture decision Accepted. Rockpedia SignalR retirement is implemented on open Draft PR #138 but is not yet integrated; other ecosystem repositories require project-owned adoption/migration work.**
+
+- SSE is the exclusive approved transport for server-to-browser live updates across Rockpedia, Auth-Gateway, MusicHub, AI-Gateway, Sentinel and future active components. HTTP remains authoritative for client commands and reads.
+- SignalR is rejected: do not use it as a default, exception, fallback or rollback path. Existing SignalR hubs, client packages, negotiation endpoints and backplanes must be removed through validated migrations.
+- ADR-006 is Accepted as an architecture decision. Production readiness remains a separate assessment; external monitoring integration and broader lifecycle/navigation/disposal race coverage remain follow-ups.
+- Rockpedia's current `feat/dashboard-outbox-operations` branch removes the dashboard SignalR hub, API registration, Web client package and SignalR-specific test while retaining the PostgreSQL outbox/LISTEN/NOTIFY and SSE implementation. Draft PR [#138](https://github.com/marcosbrandi/Rockpedia/pull/138) is still unmerged.
+- The 30-minute CI soak [#51839572772](https://github.com/marcosbrandi/Rockpedia/actions/runs/51839572772) passed with 128 streams across two replicas and 30 notification rounds delivered to every client. The resource measurements are GitHub-runner observations, not production sizing guarantees.
+- No Contabo VPS or SmarterASP validation will be performed in this phase. Provider-specific request-lifetime/proxy checks are deferred until a concrete provider is selected.
+- No functional roadmap percentage change is claimed by this architecture decision or documentation work.
+
 ## Latest completed delivery
 
-### Dashboard live-update SSE prototype — browser reconnection validated (2026-12-25)
+### Dashboard live-update SSE prototype — integrated and validated (2026-12-25)
 
-**Status: Open draft PR #134; exact-head CI and browser reconnection validated, not merged or production-ready.**
+**Status: Prototype integrated on master; the subsequent outbox operations and SignalR-retirement changes remain on Draft PR #138.**
 
-- Proposed ADR-006 selects SSE for one-way server-to-browser invalidations; HTTP remains authoritative for reads and commands. SignalR remains registered during comparison. ADR status remains Proposed until the multi-instance/durability and operational gates are resolved.
-- Current implementation head `c6c6ba37deeb69deac3beb9026a106b3dff764ff`, PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134).
-- Exact-current-head workflow [run #51792761003](https://github.com/marcosbrandi/Rockpedia/actions/runs/51792761003) succeeded: .NET build, full solution tests, API and Web Docker image builds, temporary PostgreSQL/API/Web startup, direct API SSE headers/handshake, Nginx-proxied SSE flush, Chromium browser test, and container cleanup. Intermediate run [#51792721203](https://github.com/marcosbrandi/Rockpedia/actions/runs/51792721203) also passed the same criteria on head `b55669a348f0681d5652baadaa1cfdab8acc5864`.
-- Chromium verified the dashboard's Live indicator disappears when the API container is paused (heartbeat delivery stops) and returns after the API resumes. This validates browser rendering, stale-stream detection and reconnect against a controlled API interruption on the exact current PR head.
-- The client now uses a connection-scoped cancellation token with a 45-second inactivity deadline. This cancels the pending SSE read/response before reconnect; a prior `Task.WaitAsync` timeout did not cancel the underlying read. The browser test uses API-container pause/resume rather than Playwright offline emulation, which did not interrupt the established stream.
-- Remaining gates: long-duration soak/resource behavior, full lifecycle/navigation/disposal races, durable transactional change capture, listener/process restart recovery, multi-instance fan-out, production hosting/proxy behavior and future user-specific event authorization. The current event broadcaster and subscriber registry remain in-process and single-API-process only.
-- Do not scale out, remove SignalR, mark ADR-006 Accepted, propagate implementation to other repositories, or claim production readiness yet. No phase/global percentage change; the PR remains Draft.
-
+- PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134) was merged as `b89cc2a5ff048cd8147f91a303212bd1197f61c4`. Post-merge CI [#51804812850](https://github.com/marcosbrandi/Rockpedia/actions/runs/51804812850) passed all required jobs, and automated cleanup [#51805401888](https://github.com/marcosbrandi/Rockpedia/actions/runs/51805401888) succeeded.
+- The integrated prototype established the SSE endpoint, browser reconnection, Nginx flush behavior, and a 128-client/60-second CI resource baseline.
+- Draft PR #137 adds the 30-minute soak workflow; its soak run [#51839572772](https://github.com/marcosbrandi/Rockpedia/actions/runs/51839572772) passed. PR #137 remains unmerged.
+- Draft PR #138 adds outbox retention and listener health, and now removes the SignalR dashboard transport. Its earlier implementation validation [#51853347781](https://github.com/marcosbrandi/Rockpedia/actions/runs/51853347781) passed; the subsequent SignalR-removal and documentation changes require exact-head CI.
+- External monitoring integration and broader lifecycle/navigation/disposal race coverage remain production-readiness follow-ups. Provider-specific validation remains deferred by owner decision.
 
 ### Branch cleanup workflow + new logo (2026-12-23)
 
@@ -552,3 +563,16 @@ Draft PR #134 exact head `09d997e11195cdd5cad332538a2d3372630b69ec` passed [CI #
 ### Dashboard SSE prototype — merge and post-merge validation (2026-12-25)
 
 PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134) was merged into `master` as `b89cc2a5ff048cd8147f91a303212bd1197f61c4`. Exact-SHA post-merge CI [#51804812850](https://github.com/marcosbrandi/Rockpedia/actions/runs/51804812850) passed all three jobs. Automated cleanup [#51805401888](https://github.com/marcosbrandi/Rockpedia/actions/runs/51805401888) verified the exact merge SHA and deleted the source branch; a subsequent branch lookup confirmed its absence. The 128-client/60-second CI resource baseline is recorded in ADR-006 and project memory. This closes prototype integration and post-merge validation only; it does not mark ADR-006 Accepted, authorize production deployment or change roadmap percentages. Long-duration soak, provider-specific hosting behavior, outbox retention/cleanup, monitoring, lifecycle races and production topology remain open.
+
+
+### Dashboard SSE — outbox retention, listener health and SignalR retirement (2026-12-25)
+
+**Status: Implemented and validated on open Draft PR #138 at exact head `bd9825836069637e3c3731c114f4bd79d3e84c00`; not integrated into `master`.**
+
+- Added bounded PostgreSQL outbox cleanup with configurable retention, batch size, maximum batches and interval; transient failures retry after one minute.
+- Added per-replica PostgreSQL listener health and `GET /health/dashboard-events`, without changing existing liveness/readiness semantics.
+- Added PostgreSQL integration coverage for retention cleanup and unit coverage for listener-health state transitions.
+- Removed `DashboardHub`, `AddSignalR`, `MapHub`, the Web `Microsoft.AspNetCore.SignalR.Client` package and the SignalR-specific negotiation test. The dashboard live path is SSE-only on this branch.
+- The previous implementation head `5ce187a29d24813ac8636c7794aca682fc9ab884` passed [CI #51853347781](https://github.com/marcosbrandi/Rockpedia/actions/runs/51853347781). The SignalR-retirement and final documentation changes passed exact-head CI [#51855509215](https://github.com/marcosbrandi/Rockpedia/actions/runs/51855509215) on `bd9825836069637e3c3731c114f4bd79d3e84c00`, including .NET tests/build and Docker/browser smoke.
+- The owner explicitly decided that no Contabo VPS or SmarterASP validation will be performed in this phase. Provider-specific request-lifetime/proxy checks are deferred until a concrete deployment/provider is selected and are not current blockers.
+- ADR-006 now records the Accepted ecosystem-wide SSE-only decision. This branch does not authorize production deployment or merge; PR #138 remains Draft. External monitoring and broader lifecycle/navigation/disposal race coverage remain production-readiness follow-ups. No functional roadmap percentage change.

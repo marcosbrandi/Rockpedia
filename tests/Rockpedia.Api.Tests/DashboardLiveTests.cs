@@ -13,9 +13,7 @@ namespace Rockpedia.Api.Tests;
 
 /// <summary>
 /// Live dashboard: the debounced broadcaster coalesces bursts of write
-/// notifications, SSE fans invalidations out to bounded subscribers, and
-/// the legacy anonymous read-only SignalR hub remains available during
-/// the transport comparison.
+/// notifications and SSE fans invalidations out to bounded subscribers.
 /// </summary>
 public sealed class DashboardLiveTests
 {
@@ -78,7 +76,7 @@ public sealed class DashboardLiveTests
     public async Task ThrowingBroadcast_NeverSurfacesToTheNotifier()
     {
         using var broadcaster = new DashboardChangeBroadcaster(
-            _ => throw new InvalidOperationException("Hub transport is down."),
+            _ => throw new InvalidOperationException("SSE transport is unavailable."),
             quietPeriod: TimeSpan.FromMilliseconds(50));
 
         broadcaster.NotifyDashboardChanged();
@@ -88,23 +86,6 @@ public sealed class DashboardLiveTests
         // broadcaster also stays usable for the next change.
         broadcaster.NotifyDashboardChanged();
         await Task.Delay(300);
-    }
-
-    [Fact]
-    public async Task DashboardHub_NegotiateAnswersAnonymously()
-    {
-        await using var factory = new DashboardApiFactory();
-        var client = factory.CreateClient();
-
-        var response = await client.PostAsync(
-            "/hubs/dashboard/negotiate?negotiateVersion=1", content: null);
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var negotiate = JsonDocument
-            .Parse(await response.Content.ReadAsStringAsync()).RootElement;
-        Assert.False(string.IsNullOrWhiteSpace(
-            negotiate.GetProperty("connectionId").GetString()));
-        Assert.True(negotiate.GetProperty("availableTransports").GetArrayLength() > 0);
     }
 
     [Fact]

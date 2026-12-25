@@ -22,6 +22,20 @@ public static class HealthEndpoints
                 : Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
         });
 
+        endpoints.MapGet("/health/dashboard-events", (
+            DashboardPostgresListenerHealth listenerHealth) =>
+        {
+            var snapshot = listenerHealth.Snapshot();
+            if (!snapshot.Enabled)
+                return Results.Ok(new { status = "Disabled", listener = snapshot });
+
+            return snapshot.Connected
+                ? Results.Ok(new { status = "Healthy", listener = snapshot })
+                : Results.Json(
+                    new { status = "Degraded", listener = snapshot },
+                    statusCode: StatusCodes.Status503ServiceUnavailable);
+        });
+
         return endpoints;
     }
 }

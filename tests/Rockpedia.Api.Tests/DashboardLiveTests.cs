@@ -113,6 +113,11 @@ public sealed class DashboardLiveTests
             .EnumerateAsync(cancellation.Token)
             .GetAsyncEnumerator(cancellation.Token);
 
+        Assert.True(await subscriber1.MoveNextAsync());
+        Assert.True(await subscriber2.MoveNextAsync());
+        Assert.Equal(DashboardEventStream.ConnectedEventName, subscriber1.Current.EventType);
+        Assert.Equal(DashboardEventStream.ConnectedEventName, subscriber2.Current.EventType);
+
         var next1 = subscriber1.MoveNextAsync().AsTask();
         var next2 = subscriber2.MoveNextAsync().AsTask();
         var eventStream = factory.Services.GetRequiredService<DashboardEventStream>();
@@ -138,6 +143,8 @@ public sealed class DashboardLiveTests
             .Subscribe(cancellation.Token)
             .GetAsyncEnumerator(cancellation.Token);
 
+        Assert.True(await subscriber.MoveNextAsync());
+        Assert.Equal(DashboardEventStream.ConnectedEventName, subscriber.Current.EventType);
         var next = subscriber.MoveNextAsync().AsTask();
         await WaitForSubscribersAsync(eventStream, 1, cancellation.Token);
 

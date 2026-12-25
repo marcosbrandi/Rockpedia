@@ -1,108 +1,78 @@
 # ADR-006: Live UI updates with Server-Sent Events
 
-- Status: Proposed — browser reconnection, two-replica delivery and a 30-minute CI soak validated; production and operational gates remain
-- Date: 2026-12-25
-- Scope: Rockpedia dashboard; candidate reference pattern for the Rockpedia ecosystem
+- Status: **Accepted — architecture decision (2026-12-25); production-readiness assessment remains separate**
+- Decision owner: Project owner
+- Scope: Rockpedia implementation and the default live-update architecture for active Rockpedia ecosystem repositories
 
 ## Context
 
-The ecosystem's Blazor/MudBlazor applications share a common UI direction: an expandable, filterable dashboard with server-derived aggregates, consistent application navigation, and automatic updates when relevant committed data changes. The UI must not require manual page refresh or frequent polling as its primary live-update mechanism.
+The active ecosystem projects share a Blazor/MudBlazor UI direction, including expandable dashboards with server-derived aggregates and automatic refresh when relevant committed data changes. The live-update requirement for these dashboards is primarily unidirectional: the server informs the browser that data changed, and the browser reloads the authoritative view through HTTP.
 
-Rockpedia's dashboard currently uses SignalR. Its live requirement is one-way: the server announces that data changed, and the browser refetches the current aggregate through the existing HTTP API. The dashboard does not send commands through the live connection. The project also avoids custom JavaScript and uses Blazor WebAssembly.
+The ecosystem must remain deployable on infrastructure with limited availability of specialized hosting features and must minimize operational complexity and cost. The current Rockpedia dashboard had a SignalR implementation, but its bidirectional transport is unnecessary for this requirement and its infrastructure/hosting implications are not an acceptable default for the ecosystem.
 
-AI-Gateway already uses SSE for token streaming in its Playground. That is useful implementation experience, but token streaming and domain-change invalidation are distinct event workloads and must not be conflated.
+Rockpedia's SSE implementation has demonstrated browser reconnection, Nginx response flushing, multi-replica notification fan-out, bounded subscriber behavior, and sustained concurrent connections in repeatable GitHub-hosted CI. These results support the architectural choice; they are not a production-provider benchmark.
 
-## Proposed decision
+## Accepted decision
 
-Use **Server-Sent Events (SSE) as the default transport for server-to-browser invalidation notifications** when a UI feature needs one-way live updates.
+**Server-Sent Events (SSE) is the exclusive approved transport for server-to-browser live updates across the active Rockpedia ecosystem. SignalR is rejected and must be retired.**
 
-1. Keep commands and authoritative reads on the existing HTTP API. SSE is not an API replacement and must not carry complete catalog records or dashboard snapshots.
-2. Publish small, non-sensitive invalidation events after successful commits. A client refetches only the affected aggregate/read model through its existing API client.
-3. Use one SSE connection per active browser application session, shared by the relevant UI components. Do not open a separate stream for each card or widget.
-4. Prefer the .NET System.Net.ServerSentEvents parser with HttpClient streaming in Blazor WebAssembly. Do not introduce custom JavaScript or browser EventSource interop for convenience.
-5. On connection and every reconnection, refetch the current snapshot. The initial contract does not promise replay of every notification; invalidations may be coalesced because the database/API remains authoritative.
-6. Bound each subscriber queue and coalesce pending invalidations. A slow client must not cause unbounded server memory growth.
-7. Send periodic heartbeat events and configure every reverse proxy to disable response buffering for SSE routes.
-8. Keep SignalR for a concrete requirement that needs client-to-server messaging, groups/method invocation, or another capability SSE does not provide. Do not retain SignalR merely because it is already familiar.
-9. Treat event authorization independently from page/API authorization. Public anonymous streams are acceptable only for public aggregate invalidations; user- or administrator-specific events must be authenticated and scoped to the correct principal.
+1. Use SSE for unidirectional server-to-browser updates, including dashboard invalidation, status changes and notifications.
+2. Use the existing HTTP APIs for client-to-server commands and authoritative reads. SSE is not an API replacement and must not carry complete catalog records or dashboard snapshots.
+3. Publish small, non-sensitive invalidation events only after successful commits. The browser refetches the affected aggregate/read model through HTTP.
+4. Share one SSE connection per active browser application session across relevant UI components. Do not open a separate stream for each card or widget.
+5. In Blazor WebAssembly, prefer the .NET `System.Net.ServerSentEvents` parser with `HttpClient` streaming. Do not introduce custom JavaScript or browser `EventSource` interop.
+6. On initial connection and every reconnection, refetch the current authoritative snapshot. The initial contract does not promise replay of every notification; invalidations may be coalesced.
+7. Bound each subscriber queue and coalesce pending invalidations. Slow clients must not cause unbounded server memory growth.
+8. Send periodic heartbeat events and configure reverse proxies to disable response buffering for SSE routes.
+9. Authorize each stream independently from page/API authorization. Anonymous streams are acceptable only for public invalidations; user- or administrator-specific events must be authenticated and scoped to the validated principal.
+10. **Do not add, retain, or recommend SignalR** as a primary transport, fallback, rollback path, optional adapter or future default. Do not introduce SignalR hubs, client packages, negotiation endpoints or backplanes. Existing SignalR functionality must be migrated to the SSE + HTTP model and its SignalR dependencies removed after the replacement is validated.
+11. If a future feature appears to require bidirectional interaction, keep commands on HTTP and server notifications on SSE. Any genuinely different transport proposal requires a new explicit owner decision; SignalR is not an implicit exception.
 
-## Prototype boundary
+This is an ecosystem-wide architectural decision, not a Repo-Governance rule. Each project owns its project-specific ADR, migration plan, implementation, validation and release. Repo-Governance remains process-only.
 
-This branch implements a Rockpedia-only prototype:
+## Rockpedia implementation
 
-- GET /api/events/dashboard streams timestamp-only invalidations.
-- The API fans out through bounded in-process subscriber channels and emits heartbeat events.
-- The Blazor WebAssembly client consumes the stream using HttpClient and SseParser, with exponential reconnect, snapshot refresh after reconnect, and a connection-scoped 45-second inactivity cancellation deadline that cancels a stalled read before retry.
-- Nginx disables buffering for /api/events/.
-- The existing SignalR hub remains registered and receives the same invalidation during the prototype so the two transports can be compared and rollback remains straightforward.
+The Rockpedia implementation uses:
 
-The initial prototype was **single API process only**. The scale-out prototype below adds durable event capture and per-replica fan-out; production deployment remains unvalidated. Exact-head CI now validates the browser's Live indicator, detection of a stalled stream when the API is paused, and recovery when the API resumes. This does not validate multi-instance delivery, long-duration resource behavior or production readiness. Do not scale the API horizontally or treat this transport as production-ready until the event source is shared across instances and restart/reconnect recovery is validated.
+- `GET /api/events/dashboard` as the SSE stream for timestamp-only invalidations.
+- A bounded in-process subscriber registry with coalescing and heartbeat events.
+- PostgreSQL transactional outbox capture and per-replica `LISTEN/NOTIFY` to fan committed changes to every API replica. `NOTIFY` is a wake-up hint; the outbox remains the durable change record.
+- Listener startup/reconnect invalidation after the PostgreSQL subscription is active, so changes missed during downtime are recovered by refetching the authoritative snapshot.
+- Bounded outbox retention/cleanup and per-replica listener health reporting through `GET /health/dashboard-events`.
+- Nginx response buffering disabled for the SSE route.
+- A Blazor WebAssembly client using .NET streaming APIs, bounded reconnect backoff and a connection-scoped inactivity deadline.
 
-## Event source and future scale-out
+The existing SignalR hub, API registration, Web client package and SignalR-specific test have been removed on the current `feat/dashboard-outbox-operations` branch. This branch is still an open Draft PR and is not integrated into `master`; the removal must not be described as completed on the default branch until merge and post-merge validation succeed.
 
-SSE is only the delivery transport. It does not replace durable change capture.
+## Validation evidence
 
-When the application must observe direct SQL writes, maintenance jobs, external database writers, or multiple API replicas, use a durable transactional outbox/change log as the source of truth. The current candidate design for validation is:
+- The Rockpedia prototype was integrated by PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134), merge commit `b89cc2a5ff048cd8147f91a303212bd1197f61c4`. Post-merge CI [#51804812850](https://github.com/marcosbrandi/Rockpedia/actions/runs/51804812850) passed all required jobs, and automated branch cleanup succeeded in [#51805401888](https://github.com/marcosbrandi/Rockpedia/actions/runs/51805401888).
+- Two-replica container smoke validation passed in [#51853347781](https://github.com/marcosbrandi/Rockpedia/actions/runs/51853347781), including direct SSE handshake, Nginx-proxied flush, cross-replica invalidation, concurrent connections and browser reconnection.
+- The 30-minute soak in [#51839572772](https://github.com/marcosbrandi/Rockpedia/actions/runs/51839572772) held 128 SSE streams across two API replicas, delivered all 30 notification rounds to every client, delivered heartbeats, reported no stream errors and cleaned up successfully. The measured resource samples are GitHub-runner observations, not production sizing guarantees.
+- The outbox retention and listener-health implementation passed .NET tests, build and Docker/browser smoke in [#51853347781](https://github.com/marcosbrandi/Rockpedia/actions/runs/51853347781) on implementation commit `5ce187a29d24813ac8636c7794aca682fc9ab884`.
+- The current SignalR-retirement and documentation changes are on Draft PR [#138](https://github.com/marcosbrandi/Rockpedia/pull/138), exact head `bd9825836069637e3c3731c114f4bd79d3e84c00`. Exact-head CI [run #51855509215](https://github.com/marcosbrandi/Rockpedia/actions/runs/51855509215) passed all three required jobs: .NET tests, .NET build and Docker/browser smoke. The Docker smoke included direct SSE handshake, Nginx-proxied flush, two-replica invalidation, concurrent connections/resource sampling and browser reconnection. PR #138 remains Draft and unmerged; this validation does not integrate the removal into `master`.
 
-1. Use PostgreSQL statement-level `AFTER INSERT OR UPDATE OR DELETE` triggers on the tables that actually contribute to dashboard aggregates. Each trigger inserts a compact outbox record and issues `pg_notify` on a dedicated channel in the same transaction. A rollback therefore removes both the outbox record and its notification. Statement-level triggers avoid one event per row for bulk DML.
-2. Every API replica owns a dedicated PostgreSQL `LISTEN` connection. PostgreSQL delivers each committed notification to all connected listeners; each replica then fans an invalidation out to its own local SSE subscribers. No separate broker is required for this topology.
-3. Treat `NOTIFY` only as a wake-up hint. Keep a durable outbox record and monotonic watermark. On listener reconnection, establish the subscription first and then read the watermark, so changes committed during listener downtime or the LISTEN startup race are detected. If the watermark advanced, publish one coalesced invalidation; the browser refetches the authoritative snapshot.
-4. Retain/clean outbox rows without erasing the durable watermark needed to detect missed changes. Keep per-subscriber queues bounded and coalesce bursts.
+These validations establish architectural and implementation viability in CI. They do not establish production readiness or a provider-specific performance/cost guarantee.
 
-The prototype now implements transactional outbox capture and per-replica PostgreSQL LISTEN/NOTIFY. It uses one outbox record per transaction, with a notification on the first relevant statement. On listener startup or reconnect it unconditionally invalidates the local snapshot after LISTEN is active, rather than relying on a sequence watermark (sequence allocation is not commit order). The browser refetches the authoritative snapshot. The outbox is not yet a replay API; retention and operational monitoring remain open. The implementation does not establish production readiness or change the ADR status.
+## Ecosystem adoption and migration
 
-Exact-head CI [run #51797100958](https://github.com/marcosbrandi/Rockpedia/actions/runs/51797100958) passed .NET build, solution tests and Docker/browser smoke tests. PostgreSQL integration coverage exercises two independent listeners, rollback, transaction coalescing and listener restart after a missed change. This is not a full multi-host deployment or a long-duration soak test. No separate broker or microservice is justified without measurement.
+The default applies to all active ecosystem projects: Rockpedia, Auth-Gateway, MusicHub, AI-Gateway and Sentinel, as well as future active components.
 
-## Acceptance criteria
+Each repository must:
+1. Record the accepted SSE-only decision in its own architecture documentation.
+2. Use SSE + HTTP for new one-way live-update features.
+3. Inventory and remove existing SignalR hubs, client packages, negotiation endpoints, backplanes, tests and documentation as part of a validated migration.
+4. Preserve existing product behavior while replacing the transport.
+5. Validate reconnection, heartbeats, proxy flushing, bounded resource use, authorization and lifecycle/disposal behavior in its own hosting model.
+6. Update its own project memory and roadmap with exact branch/SHA/PR/CI evidence.
 
-- The API returns text/event-stream and immediately emits a connection event; domain invalidations are sent only after a write notification is raised.
-- Multiple connected clients receive the same invalidation.
-- A slow subscriber has a bounded queue and receives the newest pending invalidation rather than an unbounded backlog.
-- Disconnect cancels the subscription and releases its channel.
-- Heartbeats keep an otherwise idle stream active.
-- Blazor reconnects with bounded backoff and refreshes the snapshot after every connection.
-- The existing dashboard remains usable if the stream is unavailable; live updates are best-effort and never block or fail catalog writes.
-- Nginx does not buffer SSE responses.
-- No custom JavaScript is introduced.
-- Exact-head CI validates .NET build, all tests, both container images, direct API SSE response headers/handshake, and prompt delivery of the initial `connected` event through Nginx with buffering disabled.
-- Exact-head CI now validates browser rendering and reconnect after a controlled API interruption: the test pauses the API container (stopping heartbeat delivery while the browser and Web/Nginx container remain active), verifies the Live indicator disappears, resumes the API and verifies Live returns. Current exact-head evidence: [run #51792761003](https://github.com/marcosbrandi/Rockpedia/actions/runs/51792761003), commit `c6c6ba37deeb69deac3beb9026a106b3dff764ff`.
-- A 30-minute CI soak passed with 128 concurrent HTTP SSE streams across two API replicas and 30 PostgreSQL notification rounds; all clients received every round without stream errors. This establishes a bounded CI soak baseline, not provider-host or production readiness. Full lifecycle/navigation/disposal race coverage, outbox retention/cleanup, listener health and operational monitoring, provider-specific reverse-proxy/request-lifetime behavior, production-host validation, and authorization for future user-specific streams remain open before SignalR is removed or the decision is marked Accepted.
+No other repository is represented as migrated merely because this ADR is accepted. Migration work remains project-owned and must be performed through its own branches and pull requests.
 
-## Ecosystem adoption
+## Consequences and operational boundaries
 
-The same UI behavior is an owner-confirmed ecosystem requirement, but each repository owns its architecture and release decisions. After this Rockpedia prototype is validated, record a project-owned adoption decision in Auth-Gateway, AI-Gateway, MusicHub and Sentinel, adapting the transport to each application's hosting model and event authorization needs. Do not impose this technical decision through Repo-Governance, which remains process-only.
-
-## Consequences
-
-- One-way live UI updates use standard HTTP streaming and avoid SignalR's bidirectional protocol surface where it is unnecessary.
-- Blazor WebAssembly can consume the stream with .NET APIs and retain the no-custom-JavaScript rule.
-- SSE still holds long-lived HTTP connections. It is not inherently cheaper than SignalR; connection count, request lifetime, instance billing, database refresh volume and proxy behavior must be measured on the chosen hosting topology.
-- The scale-out prototype adds outbox capture and per-replica LISTEN/NOTIFY. Production topology, retention, observability and long-duration behavior remain validation gates.
-
-
-## Two-replica container smoke validation
-
-[CI run #51799113183](https://github.com/marcosbrandi/Rockpedia/actions/runs/51799113183), exact head `816f0efd97d29a32af29b61e8998c273ce3c851c`, passed all jobs. Two API containers connected to one PostgreSQL instance received a new SSE invalidation after a PostgreSQL NOTIFY. The smoke test uses a direct notification because its database is not migrated; transactional trigger/outbox behavior is covered separately by PostgreSQL integration tests. This does not establish long-duration resource behavior or production readiness.
-
-
-## Concurrent connection and resource validation
-
-Exact-head CI [run #51802840176](https://github.com/marcosbrandi/Rockpedia/actions/runs/51802840176), commit `09d997e11195cdd5cad332538a2d3372630b69ec`, passed all three jobs: .NET build, all 299 solution tests, and Docker/browser smoke. The Docker job held 128 simultaneous HTTP SSE clients for 60 seconds, split evenly across two API replicas. All 128 received connection events and heartbeats throughout the sample. Twelve Docker resource samples showed API replica 1 at 63.52–69.76 MiB and a peak sampled CPU of 1.89%; replica 2 at 63.05–71.11 MiB and a peak sampled CPU of 0.50%. The Docker host reported 15.61 GiB available to the runner.
-
-This establishes a low-resource functional baseline for 128 concurrent streams in the GitHub-hosted test environment. It is not a benchmark on Contabo, SmarterASP, or any production host; it does not establish long-duration soak behavior, resource ceilings, provider-specific request lifetime, or production readiness. The load and resource sample is now part of the CI workflow. Retention, monitoring, lifecycle races and production topology remain open. ADR-006 remains Proposed; SignalR remains available and no other repository has adopted this implementation.
-
-
-## Prototype integration and post-merge validation
-
-PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134) was merged by squash into `master` as `b89cc2a5ff048cd8147f91a303212bd1197f61c4` after the 128-client resource baseline and exact-head validation were successful. Post-merge [CI run #51804812850](https://github.com/marcosbrandi/Rockpedia/actions/runs/51804812850) passed all three jobs on the exact merge SHA. Automated branch cleanup [run #51805401888](https://github.com/marcosbrandi/Rockpedia/actions/runs/51805401888) succeeded and deleted the merged source branch after verifying the exact merge SHA and source-head relationship.
-
-This integrates the Rockpedia prototype only. ADR-006 remains Proposed; SignalR remains registered as a rollback path. Production deployment, SignalR removal, other-repository adoption and a production-ready claim remain unauthorized. Long-duration soak, provider-specific request lifetime, outbox retention/cleanup, monitoring, lifecycle races and production topology remain open.
-
-
-## 30-minute, 128-client soak validation
-
-Draft PR [#137](https://github.com/marcosbrandi/Rockpedia/pull/137), exact head `10f57f143ae0f2eb5d79e8b726809d9e7b4b1cee`, passed [soak run #51839572772](https://github.com/marcosbrandi/Rockpedia/actions/runs/51839572772) and exact-head PR CI [#51839588060](https://github.com/marcosbrandi/Rockpedia/actions/runs/51839588060). The soak job built the API image, started PostgreSQL and two API replicas, and held 128 HTTP SSE streams (64 per replica) for 30 minutes. All 128 streams remained connected and received all 30 PostgreSQL `NOTIFY` rounds through the actual `rockpedia_dashboard_changes` listener channel; the job reported no stream errors and confirmed heartbeat delivery. The solution test job passed 299 tests (119 Domain, 86 Application, 55 Infrastructure, 39 API).
-
-Thirty Docker resource samples per replica showed memory between 62.16 and 81.05 MiB (replica 1) and 61.57 and 89.24 MiB (replica 2), with peak sampled CPU of 0.17% and 0.20%, respectively. The GitHub runner exposed approximately 15.33 GiB to Docker. These are observations from this CI environment, not resource ceilings or a Contabo/SmarterASP benchmark.
-
-The soak injects PostgreSQL notifications directly; it validates listener-to-replica-to-SSE fan-out, while trigger/outbox transaction, rollback and listener-restart behavior are covered by separate PostgreSQL integration tests. The 30-minute result closes this bounded validation item only. It does not validate production proxy behavior, long-term retention, monitoring, low-memory VPS limits or provider request-duration policies. ADR-006 remains Proposed, SignalR remains available, and no production deployment or ecosystem rollout is authorized.
+- SSE provides the required one-way server push without adopting SignalR's bidirectional protocol surface or specialized hosting assumptions.
+- SSE still uses long-lived HTTP requests. It is not inherently cheaper in every topology; the choice is based on the ecosystem's infrastructure availability, hosting compatibility and cost constraints, together with the demonstrated CI viability.
+- HTTP remains authoritative for commands and reads. A dropped or coalesced invalidation cannot corrupt data; reconnection causes a fresh snapshot read.
+- Monitoring integration and broader lifecycle/navigation/disposal race coverage remain production-readiness follow-ups.
+- Provider-specific request-lifetime and proxy validation is deferred until a concrete provider/deployment is selected. **No Contabo VPS or SmarterASP validation will be performed in this phase**, by explicit owner decision. This is not a blocker to the current architecture decision.
+- The architecture decision is Accepted; that does not authorize production deployment, merge of Draft PRs, or claim that all ecosystem repositories have completed migration.

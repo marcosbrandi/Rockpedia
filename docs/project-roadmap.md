@@ -568,12 +568,13 @@ PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134) was merged into `m
 
 ### Dashboard SSE — outbox retention, listener health and SignalR retirement (2026-12-25)
 
-**Status: Implemented and validated on open Draft PR #138 at exact head `bd9825836069637e3c3731c114f4bd79d3e84c00`; not integrated into `master`.**
+**Status: Integrated and post-merge validated on `master` by PR #138.**
 
 - Added bounded PostgreSQL outbox cleanup with configurable retention, batch size, maximum batches and interval; transient failures retry after one minute.
 - Added per-replica PostgreSQL listener health and `GET /health/dashboard-events`, without changing existing liveness/readiness semantics.
 - Added PostgreSQL integration coverage for retention cleanup and unit coverage for listener-health state transitions.
-- Removed `DashboardHub`, `AddSignalR`, `MapHub`, the Web `Microsoft.AspNetCore.SignalR.Client` package and the SignalR-specific negotiation test. The dashboard live path is SSE-only on this branch.
-- The previous implementation head `5ce187a29d24813ac8636c7794aca682fc9ab884` passed [CI #51853347781](https://github.com/marcosbrandi/Rockpedia/actions/runs/51853347781). The SignalR-retirement and final documentation changes passed exact-head CI [#51855509215](https://github.com/marcosbrandi/Rockpedia/actions/runs/51855509215) on `bd9825836069637e3c3731c114f4bd79d3e84c00`, including .NET tests/build and Docker/browser smoke.
+- Removed `DashboardHub`, `AddSignalR`, `MapHub`, the Web `Microsoft.AspNetCore.SignalR.Client` package and the SignalR-specific negotiation test. The Rockpedia dashboard live path is now SSE-only on `master`.
+- PR #138 merged as `1b6842dbc6c4f88f820c561649dc6277f981f7f6`. Exact-SHA post-merge validation [#51857747331](https://github.com/marcosbrandi/Rockpedia/actions/runs/51857747331) passed all three jobs, including .NET tests/build and Docker/browser smoke. Automated cleanup [#51858424344](https://github.com/marcosbrandi/Rockpedia/actions/runs/51858424344) succeeded and deleted the source branch.
+- The separate 30-minute soak workflow was integrated by PR #137 as `588dbf382841e3e9fdaae6f9aaf1c3dd8daf8ddd`; post-merge validation [#51857809620](https://github.com/marcosbrandi/Rockpedia/actions/runs/51857809620) and cleanup [#51858442486](https://github.com/marcosbrandi/Rockpedia/actions/runs/51858442486) succeeded.
 - The owner explicitly decided that no Contabo VPS or SmarterASP validation will be performed in this phase. Provider-specific request-lifetime/proxy checks are deferred until a concrete deployment/provider is selected and are not current blockers.
-- ADR-006 now records the Accepted ecosystem-wide SSE-only decision. This branch does not authorize production deployment or merge; PR #138 remains Draft. External monitoring and broader lifecycle/navigation/disposal race coverage remain production-readiness follow-ups. No functional roadmap percentage change.
+- ADR-006 records the Accepted ecosystem-wide SSE-only decision. External monitoring and broader lifecycle/navigation/disposal race coverage remain production-readiness follow-ups. No functional roadmap percentage change.

@@ -37,9 +37,9 @@ The accepted target is documented in [Target architecture](docs/architecture/tar
 - ASP.NET Core Minimal API.
 - PostgreSQL with Entity Framework Core.
 - Blazor WebAssembly.
-- A Rockpedia-only SSE dashboard invalidation prototype is integrated, including PostgreSQL outbox/LISTEN-NOTIFY fan-out and a validated 30-minute, 128-client CI soak; ADR-006 remains Proposed, SignalR remains available as rollback, and production-host validation is still pending.
 - MudBlazor as the UI component standard.
 - An expandable, filterable statistics dashboard as the home page, with drill-down to catalog records.
+- Server-Sent Events (SSE) is the exclusive approved transport for server-to-browser live updates; HTTP remains authoritative for commands and reads. SignalR is rejected and is being retired.
 - Clean Architecture dependency boundaries and vertical slices.
 - Auth-Gateway as the shared identity and authentication platform.
 - AI-Gateway as the shared AI capability service used by Rockpedia-specific intelligent agents.
@@ -110,6 +110,7 @@ The implementation gate is partially released: construction may proceed in owner
 - `src/Rockpedia.Shared.Models`: shared model types.
 - `src/Rockpedia.Shared.UI`: reusable Razor components.
 - `docs/architecture`: target architecture, domain model and contracts.
+- `docs/decisions/ADR-006-live-ui-updates-sse.md`: accepted ecosystem-wide SSE-only live-update decision.
 - `docs/architecture/reference-project-assessment.md`: source inventory and assessment of the owner-supplied reference projects.
 - `docs/architecture/source-evidence-model.md`: administrator-curated bibliographic Sources and typed Evidence provenance for catalog assertions; persistence/provenance design owner-approved in step 3 (3.1, 2026-12-12).
 - `docs/architecture/title-format-song-model.md`: historical/superseded TitleFormat model, replaced by ReleaseFormat/ReleaseMedium/TitleSong (owner decision 2026-12-08); retained as history only.

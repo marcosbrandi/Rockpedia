@@ -12,6 +12,7 @@ using Rockpedia.Infrastructure.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 
 // Forwarded headers (Q10): trust no proxy by default. KnownProxies and
 // KnownNetworks stay empty until the HML/PRD topology defines the

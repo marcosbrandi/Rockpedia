@@ -43,7 +43,7 @@ Aspire starts the AppHost and its Docker resources and displays the dashboard UR
 
 ## Automated validation
 
-The GitHub Actions workflow `.github/workflows/validate-dev-scaffold.yml` restores and builds the API, Web and AppHost projects, then builds both Docker images. It does not start the containers or validate runtime networking, database provisioning, browser behavior or persistence. Those checks remain in the final local validation stage.
+The GitHub Actions workflow `.github/workflows/validate-dev-scaffold.yml` restores and builds the API, Web and AppHost projects, builds both Docker images, starts temporary PostgreSQL/API/Web containers, and verifies that the initial SSE `connected` event reaches the client through the Nginx reverse proxy with buffering disabled. This is a focused container/proxy smoke test; it does not validate browser rendering, database migrations or application data flows, persistent-volume recovery, long-duration connection behavior, or reconnect under real network interruption. Those checks remain in the final runtime/browser validation stage.
 
 ## Resource model
 

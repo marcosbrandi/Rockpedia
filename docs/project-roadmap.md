@@ -558,7 +558,7 @@ PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134) was merged into `m
 
 **Status: Implemented on open branch `feat/dashboard-outbox-operations`; exact-head CI and PR review pending. Not integrated.**
 
-- Added bounded PostgreSQL outbox cleanup with a configurable 30-day default retention, 1,000-row batches, at most 10 batches per six-hour cycle, and `FOR UPDATE SKIP LOCKED` to avoid blocking concurrent writers/maintenance.
+- Added bounded PostgreSQL outbox cleanup with a configurable 30-day default retention, 1,000-row batches, at most 10 batches per six-hour cycle, and `FOR UPDATE SKIP LOCKED` to avoid blocking concurrent writers/maintenance. Transient database failures retry after one minute.
 - Added per-replica listener health state and `GET /health/dashboard-events`; enabled-but-disconnected returns 503, connected returns 200, and intentionally disabled returns 200/Disabled. Existing liveness/readiness behavior is unchanged.
 - Added PostgreSQL integration coverage proving old outbox rows are removed and recent rows retained, plus listener-health state tests.
 - Exact branch head and CI evidence will be recorded after the branch's final validation. This branch is separate from Draft PR #137's soak workflow; neither branch is authorized to merge by this work.

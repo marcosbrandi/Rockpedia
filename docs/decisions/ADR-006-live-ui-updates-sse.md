@@ -55,7 +55,8 @@ When the application must observe direct SQL writes, maintenance jobs, external 
 - The existing dashboard remains usable if the stream is unavailable; live updates are best-effort and never block or fail catalog writes.
 - Nginx does not buffer SSE responses.
 - No custom JavaScript is introduced.
-- CI validates build, tests and container images on the exact branch head. Browser/runtime validation remains a separate required gate before SignalR is removed or the decision is marked Accepted.
+- Exact-head CI validates .NET build, all tests, both container images, direct API SSE response headers/handshake, and prompt delivery of the initial `connected` event through Nginx with buffering disabled.
+- Browser rendering, long-duration connections, reconnect after a real network interruption, and multi-instance delivery remain separate required gates before SignalR is removed or the decision is marked Accepted.
 
 ## Ecosystem adoption
 

@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-25 (dashboard SSE prototype and shared-hosting topology proposal in progress)
+**Last updated:** 2026-12-25 (dashboard SSE 30-minute CI soak passed; production and hosting validation remain open)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3778,3 +3778,17 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 - Automated branch cleanup [run #51805401888](https://github.com/marcosbrandi/Rockpedia/actions/runs/51805401888) succeeded. It verified the exact post-merge validation SHA and the source branch head, then deleted `feat/dashboard-sse-architecture-2026-12-25`. A subsequent branch lookup confirmed the source branch is absent. No manual deletion was performed.
 - Resource baseline remains the CI measurement: 128 clients for 60 seconds, 64 per API replica; replica 1 63.52–69.76 MiB and peak sampled CPU 1.89%; replica 2 63.05–71.11 MiB and peak sampled CPU 0.50%. This is not a Contabo/SmarterASP production-host benchmark.
 - ADR-006 remains Proposed. SignalR remains available; no production deployment, migration execution, SignalR removal or ecosystem rollout is implied. Long-duration soak, provider-specific request lifetime, outbox retention/cleanup, monitoring, lifecycle races and production topology remain open. No roadmap percentage change.
+
+
+## Dashboard SSE lifecycle correction and 30-minute soak — 2026-12-25
+
+This entry supersedes earlier dashboard SSE notes that described PR #134 as open/unmerged or listed multi-instance delivery, durable outbox capture and listener restart coverage as wholly unimplemented.
+
+- PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134) integrated the SSE scale-out prototype into `master` as `b89cc2a5ff048cd8147f91a303212bd1197f61c4`; exact-SHA post-merge CI [#51804812850](https://github.com/marcosbrandi/Rockpedia/actions/runs/51804812850) passed. Automated cleanup [#51805401888](https://github.com/marcosbrandi/Rockpedia/actions/runs/51805401888) succeeded and the source branch was confirmed absent.
+- Documentation closeout PR [#135](https://github.com/marcosbrandi/Rockpedia/pull/135) merged as `99fd8b8cf95351815dfde419762cfa6be3ae24d7`; exact-head CI [#51805532236](https://github.com/marcosbrandi/Rockpedia/actions/runs/51805532236) passed.
+- PR [#136](https://github.com/marcosbrandi/Rockpedia/pull/136) corrected a lifecycle race between `StopAsync` and a concurrent `StartAsync`, serialized disposal, and added a deterministic regression test. It merged as `c13f44e085dfc669ab6fb1013821fa86e06f7d07`; exact-SHA post-merge CI [#51816023110](https://github.com/marcosbrandi/Rockpedia/actions/runs/51816023110) and automated cleanup [#51816738305](https://github.com/marcosbrandi/Rockpedia/actions/runs/51816738305) both succeeded. This fixes the reproduced race, not every possible navigation/disposal race.
+- Open Draft PR [#137](https://github.com/marcosbrandi/Rockpedia/pull/137), branch `test/dashboard-sse-soak-2026-12-25`, exact head `10f57f143ae0f2eb5d79e8b726809d9e7b4b1cee`, adds a dedicated 30-minute CI soak. Soak [run #51839572772](https://github.com/marcosbrandi/Rockpedia/actions/runs/51839572772) and exact-head PR CI [#51839588060](https://github.com/marcosbrandi/Rockpedia/actions/runs/51839588060) passed. The solution test suite passed 299 tests: 119 Domain, 86 Application, 55 Infrastructure and 39 API.
+- The soak held 128 HTTP SSE clients (64 per replica) for 30 minutes and completed 30 PostgreSQL notification rounds. Every client received every round; no stream errors were reported and heartbeat delivery was observed. Thirty resource samples per replica: memory 62.16–81.05 MiB / peak CPU 0.17% (replica 1), and 61.57–89.24 MiB / peak CPU 0.20% (replica 2). Docker reported approximately 15.33 GiB available on the GitHub runner. These measurements describe this CI host only.
+- The soak injects direct PostgreSQL `NOTIFY` calls on `rockpedia_dashboard_changes`, so it validates PostgreSQL listener → per-replica broadcaster → SSE client fan-out. Trigger/outbox transaction and rollback behavior, listener restart and multi-listener delivery have separate PostgreSQL integration coverage; the soak does not itself exercise a migrated catalog write through the trigger path.
+- Current authoritative master SHA at the start of PR #137 was `c13f44e085dfc669ab6fb1013821fa86e06f7d07`. PR #137 remains open and Draft; its branch is active and must not be deleted or merged without owner authorization. No merge, production deployment, migration execution, SignalR removal or ecosystem rollout is authorized by passing CI.
+- ADR-006 remains Proposed. Remaining gates: outbox retention/cleanup, listener health and operational monitoring, broader lifecycle/navigation/disposal races, provider-specific reverse-proxy and long-request behavior, validation on the selected production host, and authorization design for future user-specific event streams. No functional roadmap percentage change is justified by this infrastructure validation.

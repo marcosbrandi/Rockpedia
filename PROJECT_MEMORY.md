@@ -3837,5 +3837,5 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 - Branch: `test/dashboard-sse-navigation-lifecycle-2026-12-26`, based on master `fa79a500aeb316799d5446031b9b18427b6fd928`.
 - Added a browser smoke regression that opens the dashboard, navigates to Artists, returns to the dashboard, and verifies a second `/api/events/dashboard` request starts. This checks that the first page's disposal stops its SSE lifecycle and that a new page can establish a fresh stream.
 - Changed file: `tests/Rockpedia.Browser.Tests/DashboardSseBrowserTests.cs`. No production code changed.
-- Status: branch-local; PR and CI evidence pending. Do not describe as integrated or validated until the PR and exact-SHA checks complete.
+- Initial PR CI identified a Playwright strict-mode failure because the text `Artists` matched both the navigation link and page heading. Corrected the browser test to target `AriaRole.Heading` explicitly. The correction is branch-local; rerun CI evidence is pending.
 - Scope is the broader navigation/disposal follow-up left open after PR #140. Functional roadmap percentages remain unchanged.

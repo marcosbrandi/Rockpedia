@@ -3830,3 +3830,12 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 - AI-Gateway PR #114 remains open against `integration/consolidated`, exact head `06ec401a29d19dc03839425731e8169e6a04ef7f`. Documentation Governance [#51857330092](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51857330092) passed; Build [#51857330084](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51857330084) failed during restore because YamlDotNet 18.1.0 triggers NU1903 for high-severity advisory GHSA-r5w3-c3gf-w53h. Do not merge until the dependency audit blocker is resolved and exact-head Build passes. This is a separate implementation-branch documentation update; AI-Gateway's master ADR adoption is complete.
 - No Contabo VPS or SmarterASP validation was performed. Provider-specific request-lifetime/proxy checks remain deferred until a concrete provider/deployment is selected.
 - External monitoring integration and broader lifecycle/navigation/disposal race coverage remain production-readiness follow-ups. No functional roadmap percentage change, production deployment or production-readiness claim is implied.
+
+
+## Dashboard SSE navigation lifecycle follow-up — branch-local (2026-12-26)
+
+- Branch: `test/dashboard-sse-navigation-lifecycle-2026-12-26`, based on master `fa79a500aeb316799d5446031b9b18427b6fd928`.
+- Added a browser smoke regression that opens the dashboard, navigates to Artists, returns to the dashboard, and verifies a second `/api/events/dashboard` request starts. This checks that the first page's disposal stops its SSE lifecycle and that a new page can establish a fresh stream.
+- Changed file: `tests/Rockpedia.Browser.Tests/DashboardSseBrowserTests.cs`. No production code changed.
+- Initial PR CI identified a Playwright strict-mode failure because the text `Artists` matched both the navigation link and page heading. Corrected the browser test to target `AriaRole.Heading` explicitly. The correction is branch-local; rerun CI evidence is pending.
+- Scope is the broader navigation/disposal follow-up left open after PR #140. Functional roadmap percentages remain unchanged.

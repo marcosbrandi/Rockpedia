@@ -40,6 +40,7 @@ public sealed class EvidenceVisibilityBatchPostgresTests
             artist.Publish(now);
             var person = Person.Create("Evidence person", null, now);
             var role = Role.Create("Evidence role", RoleCategory.Production, null, 1, now);
+            person.Publish(now);
             var type = await db.TitleTypes.SingleAsync(x => x.Code == "album");
             db.AddRange(source, artist, person, role);
             var evidence = new List<Evidence>();
@@ -57,6 +58,40 @@ public sealed class EvidenceVisibilityBatchPostgresTests
                 evidence.Add(row);
             }
             await db.SaveChangesAsync();
+
+            // Exercise every typed target branch in VisibleTargetIds and the
+            // grouped source-evidence batch query, not only TitleCredit.
+            var typedEvidenceSource = Source.Create(
+                "Evidence typed-target source", SourceType.Book, null, null, null, now);
+            var lineUp = LineUp.Create(artist.Id, "Evidence line-up", null, null, now);
+            lineUp.Publish(now);
+            var lineUpMember = LineUpMember.Create(
+                lineUp.Id, person.Id, null, null, now);
+            var song = Song.Create("Evidence song", now);
+            song.Publish(now);
+            var songCredit = SongCredit.Create(
+                song.Id, person.Id, role.Id, null, null, 1, now);
+            var recording = Recording.Create(song.Id, "Evidence recording", now);
+            recording.Publish(now);
+            var recordingCredit = RecordingCredit.Create(
+                recording.Id, person.Id, role.Id, null, null, 1, now);
+            var activityPeriod = PersonActivityPeriod.Create(
+                person.Id, null, null, null, false, null, now);
+
+            db.AddRange(
+                typedEvidenceSource, lineUp, lineUpMember, song, songCredit,
+                recording, recordingCredit, activityPeriod);
+            db.Evidence.AddRange(
+                Evidence.Create(typedEvidenceSource.Id, EvidenceTargetType.LineUpMember,
+                    lineUpMember.Id, null, null, now),
+                Evidence.Create(typedEvidenceSource.Id, EvidenceTargetType.SongCredit,
+                    songCredit.Id, null, null, now),
+                Evidence.Create(typedEvidenceSource.Id, EvidenceTargetType.RecordingCredit,
+                    recordingCredit.Id, null, null, now),
+                Evidence.Create(typedEvidenceSource.Id, EvidenceTargetType.PersonActivityPeriod,
+                    activityPeriod.Id, null, null, now));
+            await db.SaveChangesAsync();
+
             var store = new SourceStore(db);
             counter.Reset();
             var visible = await store.ListEvidenceBySourceAsync(source.Id, false, CancellationToken.None);
@@ -81,6 +116,29 @@ public sealed class EvidenceVisibilityBatchPostgresTests
             var empty = await store.ListEvidenceBySourceAsync(Guid.CreateVersion7(), false, CancellationToken.None);
             Assert.Empty(empty);
             Assert.Equal(1, counter.ReaderCommands);
+
+            counter.Reset();
+            var typedRows = await store.ListEvidenceBySourceAsync(
+                typedEvidenceSource.Id, false, CancellationToken.None);
+            Assert.Equal(4, typedRows.Count);
+            Assert.Equal(5, counter.ReaderCommands);
+
+            Assert.True(await store.TargetIsVisibleAsync(
+                EvidenceTargetType.LineUpMember, lineUpMember.Id, false, CancellationToken.None));
+            Assert.True(await store.TargetIsVisibleAsync(
+                EvidenceTargetType.LineUpMember, lineUpMember.Id, true, CancellationToken.None));
+            Assert.True(await store.TargetIsVisibleAsync(
+                EvidenceTargetType.SongCredit, songCredit.Id, false, CancellationToken.None));
+            Assert.True(await store.TargetIsVisibleAsync(
+                EvidenceTargetType.SongCredit, songCredit.Id, true, CancellationToken.None));
+            Assert.True(await store.TargetIsVisibleAsync(
+                EvidenceTargetType.RecordingCredit, recordingCredit.Id, false, CancellationToken.None));
+            Assert.True(await store.TargetIsVisibleAsync(
+                EvidenceTargetType.RecordingCredit, recordingCredit.Id, true, CancellationToken.None));
+            Assert.True(await store.TargetIsVisibleAsync(
+                EvidenceTargetType.PersonActivityPeriod, activityPeriod.Id, false, CancellationToken.None));
+            Assert.True(await store.TargetIsVisibleAsync(
+                EvidenceTargetType.PersonActivityPeriod, activityPeriod.Id, true, CancellationToken.None));
         }
         finally
         {

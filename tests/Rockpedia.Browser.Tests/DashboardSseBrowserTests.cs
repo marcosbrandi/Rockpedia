@@ -138,8 +138,9 @@ public sealed class DashboardSseBrowserTests
             WaitUntil = WaitUntilState.DOMContentLoaded,
             Timeout = 60_000
         });
-        await page.GetByText("Artists", new PageGetByTextOptions
+        await page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions
         {
+            Name = "Artists",
             Exact = true
         }).WaitForAsync(new LocatorWaitForOptions
         {

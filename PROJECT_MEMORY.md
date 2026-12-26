@@ -1,8 +1,27 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-26 (PR #140 SSE lifecycle race coverage merged, post-merge validated and source branch automatically cleaned)
+**Last updated:** 2026-12-26 (RP-001 batching PR rebase and exact-head validation status synchronized)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
+
+## RP-001 — current post-rebase status for batching PRs (2026-12-26)
+
+The five implementation branches below were rebased onto the current `master` base `a8cf478378ca88bc58e966d7febb224dd03b96e4`. The listed SHAs identify the implementation revisions reviewed before the subsequent memory-only documentation commits. All five PRs remain open and Draft; none is merged. PR #112 is outside this batch and was not changed.
+
+| PR | Branch | Implementation SHA before memory-only sync | Implementation CI |
+|---|---|---|---|
+| [#111](https://github.com/marcosbrandi/Rockpedia/pull/111) | `fix/title-tracklist-batch-read` | `ae5bca19f727e52e8b8b4605c1c41220cedcd5c4` | [#51952435617](https://github.com/marcosbrandi/Rockpedia/actions/runs/51952435617): build, test and Docker jobs passed |
+| [#127](https://github.com/marcosbrandi/Rockpedia/pull/127) | `fix/release-tracklist-batch-read` | `130739fbd7e3308849a1b513022d03bf17cdb2d1` | [#51953001399](https://github.com/marcosbrandi/Rockpedia/actions/runs/51953001399): build, test and Docker jobs passed |
+| [#128](https://github.com/marcosbrandi/Rockpedia/pull/128) | `perf/batch-alias-ambiguity-counts` | `0418ec447ab577bb4007b8455e8d9fa3bb15bf98` | [#51953649244](https://github.com/marcosbrandi/Rockpedia/actions/runs/51953649244): build, test and Docker jobs passed |
+| [#129](https://github.com/marcosbrandi/Rockpedia/pull/129) | `perf/batch-evidence-visibility` | `9382655a13374cb9c4e6dc9c2b14fbc44491cd96` | New exact-head run pending; pre-expansion head `e1a18816721724de0c97e8aac8776d4983f9a3b2` passed [#51953970222](https://github.com/marcosbrandi/Rockpedia/actions/runs/51953970222) |
+| [#130](https://github.com/marcosbrandi/Rockpedia/pull/130) | `perf/batch-ingestion-duplicate-detection` | `c0cce740d0a6a574f729d6a89cd89c327ceade1a` | [#51954942312](https://github.com/marcosbrandi/Rockpedia/actions/runs/51954942312): build, test and Docker jobs passed |
+
+The #129 PostgreSQL evidence-visibility test now exercises all five supported target types: `LineUpMember`, `TitleCredit`, `SongCredit`, `RecordingCredit` and `PersonActivityPeriod`. It validates the four previously uncovered target-query branches through both public and Admin visibility checks, and validates grouped source evidence across the four additional target types. The memory-only documentation commits were pushed after the implementation revisions; their latest PR-head workflows are tracked live in GitHub and are not represented by the implementation CI entries above. Do not treat an implementation-head green run as validation of a later PR head.
+
+Technical review found no additional functional blocker in #111, #127, #128 or #130. These are query-shape/count regression tests, not runtime benchmarks; runtime performance baselines remain outstanding. No functional roadmap percentage is increased by these open/unmerged batching changes. No merge or manual branch deletion was performed.
+
+The memory-only synchronization commit triggers its own PR validation; use the current PR checks as the authoritative status for that later head.
+
 
 
 ## Dashboard SSE lifecycle race coverage — PR #140 integrated and validated (2026-12-26)
@@ -3675,6 +3694,21 @@ Preserved from draft PR #70 for historical traceability. The following statuses 
 - The GitHub connector available during this audit supports repository/file operations but did not expose a direct branch-rebase operation. Do not simulate a rebase by force-moving refs or manually recreating commit history. Reconcile branches through a normal Git rebase/merge workflow with full diff and exact-head validation.
 - No branches were deleted. No PR was merged. No changes were made to Auth-Gateway, AI-Gateway, Sentinel, or MusicHub.
 
+
+## Mandatory query-efficiency standard — no N+1
+
+This rule applies to every repository, branch, feature and service that contributes to RockPedia, including the consolidated repository and all source/reference repositories used during assimilation.
+
+- Prefer collection-level/batch read contracts and set-based database queries (EF Core projections, joins, grouped aggregates, and bounded IN queries) whenever loading related collections.
+- Review both HTTP/API request fan-out in UI/components and database-command fan-out in Application handlers, Infrastructure stores/repositories, and ORM queries. A single HTTP endpoint is not considered batched if its handler still performs one database read per child.
+- Do not perform per-item network or database reads inside loops, LINQ projections, callbacks, or nested handlers when the same data can be loaded in a bounded number of batch queries.
+- Never disguise N+1 by parallelizing per-item calls with Task.WhenAll; request/query count must remain bounded as collection size grows.
+- Do not classify a legitimate single-entity lookup or processing of already-loaded in-memory data as N+1. Confirm that the repeated operation actually performs I/O.
+- Preserve deterministic ordering, soft-delete/restore behavior, authorization, publication visibility, merge semantics, and all existing domain rules when introducing batch projections.
+- Add tests/instrumentation showing HTTP request counts and SQL command counts remain bounded as related-row counts grow. Keep these two measures distinct; use relational/PostgreSQL-backed tests where translation or query behavior matters.
+- Capture baseline and post-fix measurements for representative collection sizes when runtime measurement is feasible. Never claim runtime performance evidence from static inspection alone.
+- Apply the same audit during source-repository assimilation: identify inherited N+1 patterns before copying code, fix them in maintained implementation branches, and record why reference-only code is intentionally left unchanged.
+- Before closing a feature or consolidation task, perform a focused N+1 scan across its UI, API, Application, and Infrastructure paths and record confirmed cases and false positives.
 ## Rockpedia ecosystem membership — owner-confirmed (2026-12-22)
 
 This repository is an active component of the **Rockpedia ecosystem**. The

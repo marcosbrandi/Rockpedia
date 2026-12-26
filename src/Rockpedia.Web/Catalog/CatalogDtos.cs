@@ -62,7 +62,8 @@ public sealed record TitleDto(Guid Id, Guid ArtistId, Guid TitleTypeId, string N
     Guid? MergedIntoId = null, Guid? LineUpId = null);
 
 public sealed record TitleSongDto(Guid Id, Guid TitleId, Guid SongId, int DefaultPosition,
-    bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    string? SongName = null);
 
 public sealed record TitleTypeDto(Guid Id, string Code, string Name, bool IsActive,
     bool IsCollectionEligible, bool IsRatingEligible, bool IsDeleted,

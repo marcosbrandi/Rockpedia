@@ -9,7 +9,7 @@ namespace Rockpedia.Application.TitleSongs;
 
 public sealed record TitleSongResult(
     Guid Id, Guid TitleId, Guid SongId, int DefaultPosition, bool IsDeleted,
-    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt)
+    DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, string? SongName = null)
 {
     public static TitleSongResult From(TitleSong titleSong) => new(
         titleSong.Id, titleSong.TitleId, titleSong.SongId, titleSong.DefaultPosition,
@@ -29,8 +29,8 @@ public interface ITitleSongStore
     Task<TitleSong?> FindByIdAsync(
         Guid titleSongId, bool includeDeleted, CancellationToken cancellationToken);
     void Add(TitleSong titleSong);
-    Task<IReadOnlyList<TitleSong>> ListByTitleAsync(
-        Guid titleId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<TitleSongResult>> ListByTitleAsync(
+        Guid titleId, bool includeUnpublishedSongs, CancellationToken cancellationToken);
 }
 
 internal static class TitleSongSnapshot
@@ -174,8 +174,9 @@ public sealed class TitleSongQueryHandlers(
             return UseCaseResult<IReadOnlyList<TitleSongResult>>.NotFound("Title not found.");
         }
 
-        var items = await titleSongStore.ListByTitleAsync(query.TitleId, cancellationToken);
-        return UseCaseResult<IReadOnlyList<TitleSongResult>>.Success(
-            items.Select(TitleSongResult.From).ToList());
+        var items = await titleSongStore.ListByTitleAsync(
+            query.TitleId, includeUnpublishedSongs: query.Actor?.IsAdmin == true,
+            cancellationToken);
+        return UseCaseResult<IReadOnlyList<TitleSongResult>>.Success(items);
     }
 }

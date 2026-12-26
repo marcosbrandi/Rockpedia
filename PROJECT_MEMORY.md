@@ -3895,3 +3895,9 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 - A technical review COMMENT was submitted on the exact head (review ID `6489159091`); no blocking issue was identified. Issue #110 records the validation evidence (comment ID `8015111953`).
 - PR #128 remains Draft, open and unmerged. It does not close #110. Broader N+1 audit and runtime/baseline measurement remain outstanding. No roadmap percentage was changed; no branch was deleted.
 
+
+## Evidence visibility batching — in review (2026-12-23)
+
+- Issue #110: draft PR #129 batches public evidence visibility checks by target type in SourceStore. Single-target and batch paths share the same visibility predicates. Ordering and deletion/publication rules are retained.
+- PostgreSQL test covers one versus fourteen evidence rows for a TitleCredit target type, public/admin visibility and empty results; exact-head CI and review are pending. Other target types require additional review and runtime baseline measurements remain outstanding.
+- No merge or roadmap percentage change is implied by this draft.

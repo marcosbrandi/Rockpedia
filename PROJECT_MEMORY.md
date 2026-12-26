@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-26 (PR #140 SSE lifecycle race coverage merged, post-merge validated and source branch automatically cleaned)
+**Last updated:** 2026-12-26 (PR #142 Dashboard SSE navigation lifecycle regression merged, post-merge validated and source branch automatically cleaned)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3832,10 +3832,14 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 - External monitoring integration and broader lifecycle/navigation/disposal race coverage remain production-readiness follow-ups. No functional roadmap percentage change, production deployment or production-readiness claim is implied.
 
 
-## Dashboard SSE navigation lifecycle follow-up — branch-local (2026-12-26)
+## Dashboard SSE navigation lifecycle regression — PR #142 integrated and validated (2026-12-26)
 
-- Branch: `test/dashboard-sse-navigation-lifecycle-2026-12-26`, based on master `fa79a500aeb316799d5446031b9b18427b6fd928`.
-- Added a browser smoke regression that opens the dashboard, navigates to Artists, returns to the dashboard, and verifies a second `/api/events/dashboard` request starts. This checks that the first page's disposal stops its SSE lifecycle and that a new page can establish a fresh stream.
-- Changed file: `tests/Rockpedia.Browser.Tests/DashboardSseBrowserTests.cs`. No production code changed.
-- Initial PR CI identified a Playwright strict-mode failure because the text `Artists` matched both the navigation link and page heading. Corrected the browser test to target `AriaRole.Heading` explicitly. The correction is branch-local; rerun CI evidence is pending.
-- Scope is the broader navigation/disposal follow-up left open after PR #140. Functional roadmap percentages remain unchanged.
+- PR [#142](https://github.com/marcosbrandi/Rockpedia/pull/142) added a browser smoke regression for Dashboard → Artists → Dashboard navigation. It verifies that the first page-owned SSE stream is disposed and a fresh `/api/events/dashboard` request starts after returning to the Dashboard.
+- The change is test-only; no production code or runtime behavior changed.
+- Source branch: `test/dashboard-sse-navigation-lifecycle-2026-12-26`; final PR head: `7f1456f12987a38835189eb2ef45a32a4279d0ca`.
+- PR-head CI [#51945003488](https://github.com/marcosbrandi/Rockpedia/actions/runs/51945003488) passed `dotnet-build`, `dotnet-test` and `docker-build`, including the browser navigation/SSE smoke step.
+- PR #142 was squash-merged into `master` as `a8cf478378ca88bc58e966d7febb224dd03b96e4`.
+- Exact-SHA post-merge validation [#51948262330](https://github.com/marcosbrandi/Rockpedia/actions/runs/51948262330) passed all three jobs on the merge commit.
+- Governed automated cleanup [#51948829511](https://github.com/marcosbrandi/Rockpedia/actions/runs/51948829511) succeeded; the source branch was confirmed absent. No manual deletion was performed.
+- This closes the navigation/disposal scenario added by PR #142, not every possible lifecycle race. Functional roadmap percentages remain unchanged.
+- No Auth-Gateway contract or other ecosystem repository was changed.

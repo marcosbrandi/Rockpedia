@@ -31,6 +31,18 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 
 ## Latest completed delivery
 
+### Dashboard SSE — navigation lifecycle regression coverage (2026-12-26)
+
+**Status: Integrated and post-merge validated on `master`.**
+
+- PR [#142](https://github.com/marcosbrandi/Rockpedia/pull/142) added a browser smoke regression for Dashboard → Artists → Dashboard navigation, verifying disposal of the first page-owned SSE stream and establishment of a fresh dashboard stream after returning.
+- Test-only change; no production behavior changed.
+- PR-head CI [#51945003488](https://github.com/marcosbrandi/Rockpedia/actions/runs/51945003488) passed `dotnet-build`, `dotnet-test` and `docker-build`, including the browser navigation/SSE smoke step.
+- Squash merge commit: `a8cf478378ca88bc58e966d7febb224dd03b96e4`.
+- Exact-SHA post-merge validation [#51948262330](https://github.com/marcosbrandi/Rockpedia/actions/runs/51948262330) passed all three jobs.
+- Governed automated branch cleanup [#51948829511](https://github.com/marcosbrandi/Rockpedia/actions/runs/51948829511) succeeded; the source branch was confirmed absent.
+- This closes the navigation/disposal scenario added by PR #142, not every possible lifecycle race. No functional roadmap percentage change.
+
 ### Dashboard SSE — lifecycle race regression coverage (2026-12-26)
 
 **Status: Integrated and post-merge validated on `master`.**

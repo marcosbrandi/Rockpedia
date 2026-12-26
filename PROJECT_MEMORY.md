@@ -1,8 +1,22 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-25 (SSE-only ecosystem decision accepted; SignalR retirement in PR #138)
+**Last updated:** 2026-12-26 (PR #140 SSE lifecycle race coverage merged, post-merge validated and source branch automatically cleaned)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
+
+
+## Dashboard SSE lifecycle race coverage — PR #140 integrated and validated (2026-12-26)
+
+- PR [#140](https://github.com/marcosbrandi/Rockpedia/pull/140) added deterministic browser lifecycle regression tests for restart during stop, disposal while an SSE read is pending with concurrent restart rejected, and stop during disposal without opening another stream.
+- Changed file: `tests/Rockpedia.Browser.Tests/DashboardLiveUpdatesLifecycleTests.cs` (48 additions, no deletions). No production code or runtime behavior changed.
+- Source branch: `test/dashboard-sse-lifecycle-races`; PR-head commit: `7f1f65d21fa484c092d3bcb78fcc340257552372`.
+- PR-head CI [#51937389722](https://github.com/marcosbrandi/Rockpedia/actions/runs/51937389722) passed `dotnet-build`, `dotnet-test` and `docker-build`.
+- PR #140 was squash-merged into `master` as `f709dd49693fcc42750a48dbb7070b624e53561e`.
+- Exact-SHA post-merge validation [#51939085139](https://github.com/marcosbrandi/Rockpedia/actions/runs/51939085139) completed successfully on that merge commit; all three jobs passed. Docker/browser checks covered direct SSE handshake, Nginx flush, two-replica invalidations, connection/resource sampling and browser reconnection.
+- Automated cleanup [#51939713542](https://github.com/marcosbrandi/Rockpedia/actions/runs/51939713542) completed successfully. The source branch was removed by the governed workflow and confirmed absent; no manual branch deletion was performed.
+- Current integrated state: the new tests are on `master`; the source branch is closed/deleted. Broader lifecycle/navigation/disposal race coverage remains a follow-up. Functional roadmap percentages are unchanged because this delivery adds regression coverage, not product functionality.
+- No Auth-Gateway contract or other ecosystem repository was changed.
+
 
 > **How to read this file (2026-12-12):** this memory is a chronological record. Earlier dated sections describe the state at their date and are retained as history; where a later section records a newer owner decision, the later section prevails and the earlier statement is superseded even when it is written in the present tense. Current status: Q1–Q11 (including all Q8/Q9/Q10 subpoints), the P1 proposals without a Q code (P1-A to P1-D), the P2 operational/UX items (P2-13 to P2-18) and the step-3 domain decisions are owner-approved (2026-12-11/2026-12-12); the domain-decision blockers are cleared. The implementation gate is **not fully released**, but on 2026-12-12 the owner granted a scoped release for construction in vertical slices (each with the owner's approval and green CI before merge, without depending on the owner's local machine); authentication/protected writes, final local validation, Auth-Gateway runtime validation, HML/PRD/delivery and the production-only dependencies remain grouped into a final phase after app construction (see the last section of this file). Registration is open via Auth-Gateway; enabled upstream providers are an Auth-Gateway usage/configuration decision, not a Rockpedia construction decision. Exact-SHA CI evidence (run #323 on `bcd7be01`), the formal comment review and the PR #4 ready/merge decision were closed on 2026-12-12; PR #4 was merged into `master` (merge commit `5f48cfb8`).
 

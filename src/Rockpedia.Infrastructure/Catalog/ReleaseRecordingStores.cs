@@ -223,6 +223,77 @@ public sealed class ReleaseStore(CatalogDbContext dbContext) : IReleaseStore
             .ThenBy(track => track.Id)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<TrackReadRow>> ListTrackReadRowsAsync(
+        Guid mediumId, bool includeUnpublished, CancellationToken cancellationToken)
+    {
+        var query =
+            from track in dbContext.Tracks.AsNoTracking()
+            join version in dbContext.RecordingVersions.AsNoTracking()
+                on track.RecordingVersionId equals version.Id
+            join recording in dbContext.Recordings.AsNoTracking()
+                on version.RecordingId equals recording.Id
+            join title in dbContext.Titles.AsNoTracking()
+                on track.TitleId equals title.Id
+            where track.ReleaseMediumId == mediumId
+                  && !track.IsDeleted
+                  && !version.IsDeleted
+                  && !recording.IsDeleted
+                  && !title.IsDeleted
+            select new
+            {
+                Track = track,
+                Version = version,
+                Recording = recording,
+                Title = title,
+            };
+
+        if (!includeUnpublished)
+        {
+            query = query.Where(item =>
+                item.Recording.Status == CatalogStatus.Published
+                && item.Title.Status == CatalogStatus.Published);
+        }
+
+        return await query
+            .OrderBy(item => item.Track.Position)
+            .ThenBy(item => item.Track.Id)
+            .Select(item => new TrackReadRow(
+                item.Track, item.Version, item.Recording))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<TrackArtistReadRow>> ListTrackArtistReadRowsAsync(
+        IReadOnlyCollection<Guid> trackIds,
+        bool includeUnpublished,
+        CancellationToken cancellationToken)
+    {
+        if (trackIds.Count == 0)
+        {
+            return [];
+        }
+
+        var query =
+            from association in dbContext.TrackArtists.AsNoTracking()
+            join artist in dbContext.Artists.AsNoTracking()
+                on association.ArtistId equals artist.Id
+            where trackIds.Contains(association.TrackId) && !artist.IsDeleted
+            select new { Association = association, Artist = artist };
+
+        if (!includeUnpublished)
+        {
+            query = query.Where(item =>
+                item.Artist.Status == CatalogStatus.Published);
+        }
+
+        return await query
+            .OrderBy(item => item.Association.DisplayPosition ?? int.MaxValue)
+            .ThenBy(item => item.Association.CreatedAt)
+            .ThenBy(item => item.Association.Id)
+            .Select(item => new TrackArtistReadRow(
+                item.Association, item.Artist))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<Track>> ListTracksByReleaseAsync(
         Guid releaseId, CancellationToken cancellationToken) =>
         await dbContext.Tracks.AsNoTracking()

@@ -9,6 +9,9 @@
 The five implementation branches below were rebased onto the current `master` base `a8cf478378ca88bc58e966d7febb224dd03b96e4`. The listed SHAs identify the implementation revisions reviewed before the subsequent memory-only documentation commits. All five PRs remain open and Draft; none is merged. PR #112 is outside this batch and was not changed.
 
 | PR | Branch | Implementation SHA before memory-only sync | Implementation CI |
+The five PRs below were rebased onto the current `master` base `a8cf478378ca88bc58e966d7febb224dd03b96e4`. They remain open and Draft; none is merged. PR #112 is outside this batch and was not changed.
+
+| PR | Branch | Implementation SHA before memory-only sync | Implementation CI |
 |---|---|---|---|
 | [#111](https://github.com/marcosbrandi/Rockpedia/pull/111) | `fix/title-tracklist-batch-read` | `ae5bca19f727e52e8b8b4605c1c41220cedcd5c4` | [#51952435617](https://github.com/marcosbrandi/Rockpedia/actions/runs/51952435617): build, test and Docker jobs passed |
 | [#127](https://github.com/marcosbrandi/Rockpedia/pull/127) | `fix/release-tracklist-batch-read` | `130739fbd7e3308849a1b513022d03bf17cdb2d1` | [#51953001399](https://github.com/marcosbrandi/Rockpedia/actions/runs/51953001399): build, test and Docker jobs passed |
@@ -17,6 +20,12 @@ The five implementation branches below were rebased onto the current `master` ba
 | [#130](https://github.com/marcosbrandi/Rockpedia/pull/130) | `perf/batch-ingestion-duplicate-detection` | `c0cce740d0a6a574f729d6a89cd89c327ceade1a` | [#51954942312](https://github.com/marcosbrandi/Rockpedia/actions/runs/51954942312): build, test and Docker jobs passed |
 
 The #129 PostgreSQL evidence-visibility test now exercises all five supported target types: `LineUpMember`, `TitleCredit`, `SongCredit`, `RecordingCredit` and `PersonActivityPeriod`. It validates the four previously uncovered target-query branches through both public and Admin visibility checks, and validates grouped source evidence across the four additional target types. The memory-only documentation commits were pushed after the implementation revisions; their latest PR-head workflows are tracked live in GitHub and are not represented by the implementation CI entries above. Do not treat an implementation-head green run as validation of a later PR head.
+
+Technical review found no additional functional blocker in #111, #127, #128 or #130. These are query-shape/count regression tests, not runtime benchmarks; runtime performance baselines remain outstanding. No functional roadmap percentage is increased by these open/unmerged batching changes. No merge or manual branch deletion was performed.
+
+The memory-only synchronization commit triggers its own PR validation; use the current PR checks as the authoritative status for that later head.
+
+The #129 PostgreSQL evidence-visibility test now exercises all five supported target types: `LineUpMember`, `TitleCredit`, `SongCredit`, `RecordingCredit` and `PersonActivityPeriod`. It validates the four previously uncovered target-query branches through both public and Admin visibility checks, and validates grouped source evidence across the four additional target types. The expanded exact-head CI result is deliberately left pending until GitHub Actions reports it.
 
 Technical review found no additional functional blocker in #111, #127, #128 or #130. These are query-shape/count regression tests, not runtime benchmarks; runtime performance baselines remain outstanding. No functional roadmap percentage is increased by these open/unmerged batching changes. No merge or manual branch deletion was performed.
 
@@ -3883,3 +3892,16 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 - Exact-head CI run [#51471341999](https://github.com/marcosbrandi/Rockpedia/actions/runs/51471341999) passed on `a6ba75e057d8894a6d1b548b657e3f43b4a01cb4`: `dotnet-build`, `dotnet-test` and `docker-build` all succeeded. The test logs confirm `ROCKPEDIA_TEST_POSTGRES` was configured and `Rockpedia.Infrastructure.Tests` completed 56 passed, 0 failed, 0 skipped; the PostgreSQL-backed tracklist test executed rather than taking its no-environment early return.
 - Technical review comment posted on PR #127 (review ID `6488913616`) against that exact head; no blocking issue was found in this scoped change. PR #127 remains Draft/open and unmerged. This is branch-only implementation, not integrated. No runtime benchmark beyond the explicit PostgreSQL query-count test is claimed.
 - PRs #111 and #112 remain separate and open; no merge, rebase, branch deletion or status change was performed on them. Next work remains the other UI/API and Application/Infrastructure N+1 findings and baseline/post-fix measurements. Roadmap percentages remain unchanged.
+
+
+
+## RP-001 — ingestion duplicate-detection batching (2026-12-23)
+
+- The separate ingestion candidate recorded in Issue #110 is being handled as its own performance slice; it does not close the page-load N+1 audit or authorize any unrelated ingestion feature expansion.
+- Working branch: `perf/batch-ingestion-duplicate-detection`, created from `master` at `feb97fa30ef5ea46cb49dfdb6c0e5f4da7dd849c`. The implementation changes are branch-local and are not integrated.
+- The existing behavior was confirmed in `IngestionExecutionService.DetectDuplicateAsync` and `IngestionStore.SearchCatalogAsync`: one search per Person/Title/Song proposal; database `Contains` on the display name; ordering by display name; at most 20 candidates per term; then case/diacritic/whitespace-insensitive exact comparison in Application.
+- The branch adds a batch-search port and resolves validated proposal items grouped by entity type. Each non-empty entity type is sent through one SQL reader command; per-term candidate subqueries retain the original `Contains`, ordering and `Take(20)` behavior. Explicit `duplicateOfId` values remain authoritative.
+- Search terms are trimmed and identical raw terms are de-duplicated. Raw case variants remain separate database searches because the existing `Contains` query is case-sensitive; raw terms are retained through filtering and normalization is applied only for exact-match comparison. The existing Q7 normalized comparison remains in Application after candidate retrieval.
+- Added an Application regression test for one batch call per entity type, repeated terms and case-sensitive candidate retrieval. Added a PostgreSQL integration test for fixed reader-command counts across Person, Title and Song searches, per-term 20-row limits and empty input.
+- First exact-head CI run #51483596835 on `05cf4e186c1fe873c76bd0b338b83c9190a218ee`: API/Web/Aspire build and Docker build succeeded; Domain (119), Application (87) and API (34) test suites passed. Infrastructure tests reported 55 passed and one failure in the new fixture because `EnsureCreatedAsync` had already inserted the seeded `album` TitleType and the test attempted to insert it again. The fixture was corrected to query the existing seed; exact-head CI must be rerun on the corrected branch head. No runtime benchmark is claimed. Do not mark the roadmap complete or change progress while the PR is open/unmerged.
+- Next actions: open/retain a Draft PR, validate the exact PR head with build/test/Docker workflows, fix any translation or test failures, and record the exact head/CI evidence in this memory and Issue #110. No merge or branch cleanup is authorized by this work.

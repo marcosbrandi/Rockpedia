@@ -93,6 +93,47 @@ public sealed class IngestionTests
     }
 
     [Fact]
+    public async Task Execute_BatchesDuplicateSearchesByEntityTypeAndPreservesSearchTerms()
+    {
+        var artist = Artist.Create("Rush", Now);
+        _store.Artists.Add(artist);
+        var geddy = Person.Create("Geddy Lee", null, Now);
+        var alex = Person.Create("Alex Lifeson", null, Now);
+        _store.Persons.AddRange([geddy, alex]);
+        _store.Titles.Add(Title.Create(
+            artist.Id, Guid.CreateVersion7(), "Moving Pictures", Now));
+        var song = Song.Create("Tom Sawyer", Now);
+        _store.Songs.Add(song);
+        var run = await StartAsync(artist);
+
+        await Execution(new FakeLlmClient(Assistant(BatchDuplicateProposalJson)))
+            .ExecuteAsync(run.Id, CancellationToken.None);
+
+        var detail = await Handlers().HandleAsync(
+            new GetIngestionRunQuery(_admin, run.Id), CancellationToken.None);
+        Assert.True(detail.IsSuccess);
+        Assert.Equal(geddy.Id,
+            detail.Value!.Items.Single(item => item.ClientRef == "geddy").DuplicateOfId);
+        Assert.Equal(geddy.Id,
+            detail.Value.Items.Single(item => item.ClientRef == "geddy-repeat").DuplicateOfId);
+        Assert.Equal(alex.Id,
+            detail.Value.Items.Single(item => item.ClientRef == "alex").DuplicateOfId);
+        Assert.Null(detail.Value.Items.Single(item => item.ClientRef == "lowercase").DuplicateOfId);
+        Assert.NotNull(detail.Value.Items.Single(item => item.ClientRef == "moving").DuplicateOfId);
+        Assert.Equal(song.Id,
+            detail.Value.Items.Single(item => item.ClientRef == "tom").DuplicateOfId);
+
+        Assert.Equal(3, _store.BatchSearchCalls.Count);
+        var personSearch = Assert.Single(
+            _store.BatchSearchCalls.Where(call => call.EntityType == "person"));
+        Assert.Equal(
+            new[] { "Geddy Lee", "Alex Lifeson", "geddy lee" },
+            personSearch.SearchTerms);
+        Assert.Single(_store.BatchSearchCalls.Where(call => call.EntityType == "title"));
+        Assert.Single(_store.BatchSearchCalls.Where(call => call.EntityType == "song"));
+    }
+
+    [Fact]
     public async Task Execute_InvalidProposal_FailsRunWithReason()
     {
         var artist = Artist.Create("Rush", Now);
@@ -184,6 +225,35 @@ public sealed class IngestionTests
     {
         ["role"] = "assistant", ["content"] = content,
     };
+
+    private const string BatchDuplicateProposalJson = """
+        {"items":[
+          {"clientRef":"geddy","kind":"person","summary":"Geddy Lee",
+           "payload":{"birthName":"Geddy Lee"},
+           "source":{"title":"Example","url":"https://example.com/geddy","accessedDate":"2026-12-13"},
+           "confidence":"high"},
+          {"clientRef":"geddy-repeat","kind":"person","summary":"Geddy Lee again",
+           "payload":{"birthName":"Geddy Lee"},
+           "source":{"title":"Example","url":"https://example.com/geddy-repeat","accessedDate":"2026-12-13"},
+           "confidence":"high"},
+          {"clientRef":"alex","kind":"person","summary":"Alex Lifeson",
+           "payload":{"birthName":"Alex Lifeson"},
+           "source":{"title":"Example","url":"https://example.com/alex","accessedDate":"2026-12-13"},
+           "confidence":"high"},
+          {"clientRef":"lowercase","kind":"person","summary":"lowercase variant",
+           "payload":{"birthName":"geddy lee"},
+           "source":{"title":"Example","url":"https://example.com/lowercase","accessedDate":"2026-12-13"},
+           "confidence":"medium"},
+          {"clientRef":"moving","kind":"title","summary":"Moving Pictures",
+           "payload":{"name":"Moving Pictures","titleTypeCode":"album"},
+           "source":{"title":"Example","url":"https://example.com/moving","accessedDate":"2026-12-13"},
+           "confidence":"high"},
+          {"clientRef":"tom","kind":"song","summary":"Tom Sawyer",
+           "payload":{"name":"Tom Sawyer"},
+           "source":{"title":"Example","url":"https://example.com/tom","accessedDate":"2026-12-13"},
+           "confidence":"high"}
+        ]}
+        """;
 
     private const string ProposalJson = """
         {"items":[
@@ -291,6 +361,7 @@ public sealed class IngestionTests
         public List<Evidence> EvidenceRows { get; } = [];
         public List<TitleType> TitleTypes { get; } = [];
         public List<Role> Roles { get; } = [];
+        public List<(string EntityType, IReadOnlyList<string> SearchTerms)> BatchSearchCalls { get; } = [];
 
         public Task<IngestionRun?> FindRunAsync(Guid runId, CancellationToken ct) =>
             Task.FromResult(Runs.FirstOrDefault(r => r.Id == runId));
@@ -324,6 +395,21 @@ public sealed class IngestionTests
                 _ => [],
             };
             return Task.FromResult<IReadOnlyList<CatalogMatch>>(matches.ToList());
+        }
+
+        public async Task<IReadOnlyList<CatalogSearchCandidate>> SearchCatalogBatchAsync(
+            string entityType, IReadOnlyList<string> searchTerms, CancellationToken ct)
+        {
+            BatchSearchCalls.Add((entityType, searchTerms.ToArray()));
+            var candidates = new List<CatalogSearchCandidate>();
+            foreach (var term in searchTerms)
+            {
+                var matches = await SearchCatalogAsync(entityType, term, ct);
+                candidates.AddRange(matches.OrderBy(match => match.Name).Take(20)
+                    .Select(match => new CatalogSearchCandidate(term.Trim(), match)));
+            }
+
+            return candidates;
         }
 
         public Task<Artist?> FindArtistAsync(Guid id, CancellationToken ct) =>

@@ -77,6 +77,136 @@ public sealed class IngestionStore(CatalogDbContext dbContext) : IIngestionStore
         };
     }
 
+    public async Task<IReadOnlyList<CatalogSearchCandidate>> SearchCatalogBatchAsync(
+        string entityType, IReadOnlyList<string> searchTerms, CancellationToken cancellationToken)
+    {
+        var terms = searchTerms.Select(term => term.Trim())
+            .Where(term => term.Length > 0)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        if (terms.Length == 0) return [];
+
+        return entityType.Trim().ToLowerInvariant() switch
+        {
+            "person" => await SearchPersonsAsync(terms, cancellationToken),
+            "title" => await SearchTitlesAsync(terms, cancellationToken),
+            "song" => await SearchSongsAsync(terms, cancellationToken),
+            _ => throw new DomainException(
+                $"Unknown batch-search entity type '{entityType}'. Use person, title or song."),
+        };
+    }
+
+    private async Task<IReadOnlyList<CatalogSearchCandidate>> SearchPersonsAsync(
+        IReadOnlyList<string> terms, CancellationToken cancellationToken)
+    {
+        var firstTerm = terms[0];
+        var query = dbContext.Persons.AsNoTracking()
+            .Where(person => !person.IsDeleted && person.BirthName.Contains(firstTerm))
+            .OrderBy(person => person.BirthName).Take(20)
+            .Select(person => new
+            {
+                SearchTerm = firstTerm,
+                person.Id,
+                Name = person.BirthName,
+                person.Status
+            });
+        foreach (var term in terms.Skip(1))
+        {
+            var termQuery = dbContext.Persons.AsNoTracking()
+                .Where(person => !person.IsDeleted && person.BirthName.Contains(term))
+                .OrderBy(person => person.BirthName).Take(20)
+                .Select(person => new
+                {
+                    SearchTerm = term,
+                    person.Id,
+                    Name = person.BirthName,
+                    person.Status
+                });
+            query = query.Concat(termQuery);
+        }
+
+        var rows = await query.OrderBy(row => row.SearchTerm).ThenBy(row => row.Name)
+            .ToListAsync(cancellationToken);
+        return rows.Select(row => new CatalogSearchCandidate(
+            row.SearchTerm,
+            new CatalogMatch("person", row.Id, row.Name, row.Status.ToStorageValue())))
+            .ToList();
+    }
+
+    private async Task<IReadOnlyList<CatalogSearchCandidate>> SearchTitlesAsync(
+        IReadOnlyList<string> terms, CancellationToken cancellationToken)
+    {
+        var firstTerm = terms[0];
+        var query = dbContext.Titles.AsNoTracking()
+            .Where(title => !title.IsDeleted && title.Name.Contains(firstTerm))
+            .OrderBy(title => title.Name).Take(20)
+            .Select(title => new
+            {
+                SearchTerm = firstTerm,
+                title.Id,
+                title.Name,
+                title.Status
+            });
+        foreach (var term in terms.Skip(1))
+        {
+            var termQuery = dbContext.Titles.AsNoTracking()
+                .Where(title => !title.IsDeleted && title.Name.Contains(term))
+                .OrderBy(title => title.Name).Take(20)
+                .Select(title => new
+                {
+                    SearchTerm = term,
+                    title.Id,
+                    title.Name,
+                    title.Status
+                });
+            query = query.Concat(termQuery);
+        }
+
+        var rows = await query.OrderBy(row => row.SearchTerm).ThenBy(row => row.Name)
+            .ToListAsync(cancellationToken);
+        return rows.Select(row => new CatalogSearchCandidate(
+            row.SearchTerm,
+            new CatalogMatch("title", row.Id, row.Name, row.Status.ToStorageValue())))
+            .ToList();
+    }
+
+    private async Task<IReadOnlyList<CatalogSearchCandidate>> SearchSongsAsync(
+        IReadOnlyList<string> terms, CancellationToken cancellationToken)
+    {
+        var firstTerm = terms[0];
+        var query = dbContext.Songs.AsNoTracking()
+            .Where(song => !song.IsDeleted && song.Name.Contains(firstTerm))
+            .OrderBy(song => song.Name).Take(20)
+            .Select(song => new
+            {
+                SearchTerm = firstTerm,
+                song.Id,
+                song.Name,
+                song.Status
+            });
+        foreach (var term in terms.Skip(1))
+        {
+            var termQuery = dbContext.Songs.AsNoTracking()
+                .Where(song => !song.IsDeleted && song.Name.Contains(term))
+                .OrderBy(song => song.Name).Take(20)
+                .Select(song => new
+                {
+                    SearchTerm = term,
+                    song.Id,
+                    song.Name,
+                    song.Status
+                });
+            query = query.Concat(termQuery);
+        }
+
+        var rows = await query.OrderBy(row => row.SearchTerm).ThenBy(row => row.Name)
+            .ToListAsync(cancellationToken);
+        return rows.Select(row => new CatalogSearchCandidate(
+            row.SearchTerm,
+            new CatalogMatch("song", row.Id, row.Name, row.Status.ToStorageValue())))
+            .ToList();
+    }
+
     public Task<Artist?> FindArtistAsync(Guid id, CancellationToken cancellationToken) =>
         dbContext.Artists.FirstOrDefaultAsync(a => a.Id == id && !a.IsDeleted, cancellationToken);
     public Task<Person?> FindPersonAsync(Guid id, CancellationToken cancellationToken) =>

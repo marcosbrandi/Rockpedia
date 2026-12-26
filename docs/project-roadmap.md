@@ -2,7 +2,7 @@
 
 # Rockpedia — Master phase, delivery, progress and backlog overview
 
-> **Project control panel.** Updated on 2026-12-25 based on the `master` branch, merged PRs, files, migrations, endpoints, pages and repository documentation. Percentages estimate functional scope completion, not automated code metrics. Draft PRs do not count as delivered on master.
+> **Project control panel.** Updated on 2026-12-26 based on the `master` branch, merged PRs, files, migrations, endpoints, pages and repository documentation. Percentages estimate functional scope completion, not automated code metrics. Draft PRs do not count as delivered on master.
 
 ## Repository language policy
 
@@ -31,6 +31,18 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 
 ## Latest completed delivery
 
+### Dashboard SSE — lifecycle race regression coverage (2026-12-26)
+
+**Status: Integrated and post-merge validated on `master`.**
+
+- PR [#140](https://github.com/marcosbrandi/Rockpedia/pull/140) added deterministic browser lifecycle tests for restart during stop, disposal while an SSE read is pending (rejecting a concurrent restart), and stop during disposal (without opening another stream).
+- The PR changed only `tests/Rockpedia.Browser.Tests/DashboardLiveUpdatesLifecycleTests.cs`; no production behavior changed.
+- PR-head CI [#51937389722](https://github.com/marcosbrandi/Rockpedia/actions/runs/51937389722) passed all three jobs (`dotnet-build`, `dotnet-test`, `docker-build`).
+- Squash merge commit: `f709dd49693fcc42750a48dbb7070b624e53561e`.
+- Exact-SHA post-merge validation [#51939085139](https://github.com/marcosbrandi/Rockpedia/actions/runs/51939085139) passed all three jobs. Docker validation included direct SSE handshake, Nginx flush, invalidations across two API replicas, concurrent-connection resource sampling and browser reconnection.
+- Automated branch cleanup [#51939713542](https://github.com/marcosbrandi/Rockpedia/actions/runs/51939713542) succeeded; the source branch `test/dashboard-sse-lifecycle-races` was confirmed absent from the repository branch list.
+- Broader lifecycle/navigation/disposal race coverage remains open. No functional roadmap percentage change: this is regression-test coverage, not new product scope.
+
 ### Dashboard live-update SSE — operational maintenance, SignalR retirement and soak validation (2026-12-25)
 
 **Status: Integrated and post-merge validated on `master`.**
@@ -39,7 +51,7 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 - PR [#138](https://github.com/marcosbrandi/Rockpedia/pull/138) integrated bounded PostgreSQL outbox retention, per-replica listener health and removal of SignalR from the dashboard path. Merge commit: `1b6842dbc6c4f88f820c561649dc6277f981f7f6`; post-merge CI [#51857747331](https://github.com/marcosbrandi/Rockpedia/actions/runs/51857747331) and automated cleanup [#51858424344](https://github.com/marcosbrandi/Rockpedia/actions/runs/51858424344) succeeded.
 - PR [#137](https://github.com/marcosbrandi/Rockpedia/pull/137) integrated the repeatable 30-minute SSE soak workflow. Merge commit: `588dbf382841e3e9fdaae6f9aaf1c3dd8daf8ddd`; post-merge CI [#51857809620](https://github.com/marcosbrandi/Rockpedia/actions/runs/51857809620) and automated cleanup [#51858442486](https://github.com/marcosbrandi/Rockpedia/actions/runs/51858442486) succeeded.
 - The soak run [#51839572772](https://github.com/marcosbrandi/Rockpedia/actions/runs/51839572772) held 128 SSE streams across two API replicas for 30 minutes; all 30 notification rounds reached every client, heartbeats were delivered and no stream errors were reported.
-- External monitoring integration and broader lifecycle/navigation/disposal race coverage remain production-readiness follow-ups. Provider-specific validation remains deferred by owner decision. No functional roadmap percentage change.
+- External monitoring integration and broader navigation/disposal race coverage beyond the scenarios covered by PR #140 remain production-readiness follow-ups. Provider-specific validation remains deferred by owner decision. No functional roadmap percentage change.
 
 ### Branch cleanup workflow + new logo (2026-12-23)
 
@@ -421,6 +433,7 @@ The board will be updated and will become the reference for the next steps.
 
 ## Update history
 
+- 2026-12-26: Recorded PR #140 lifecycle race tests, merge commit `f709dd49693fcc42750a48dbb7070b624e53561e`, exact-SHA post-merge CI run #51939085139 (3/3 jobs), and automated source-branch cleanup run #51939713542; percentages unchanged.
 - 2026-12-23: Aligned with codebase/README at master `1fa0af094d1501d4eee7fb09d80bac5190c88892`: branch-cleanup workflow, new logo, RP-001.7/#81/#83 closeouts, open PRs #111/#112 and issues #82/#110 recorded; percentages unchanged (same basis as README table).
 - 2026-12-23: Closed out PR #125 with exact merge-SHA post-merge validation run #51444478909 and automated cleanup run #51444917567; confirmed the source branch absent. No manual deletion, product-scope change, runtime validation or percentage recalibration.
 - 2026-12-19: Initial version consolidated from Issue #72. Proposed next activity: RP-001. Percentages are initial estimates and should be recalibrated using acceptance criteria and evidence.

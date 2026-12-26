@@ -79,6 +79,93 @@ public sealed class DashboardSseBrowserTests
         Assert.Empty(browserErrors);
     }
 
+    [Fact]
+    [Trait("Category", "BrowserSmoke")]
+    public async Task Dashboard_ReopensSseStreamAfterNavigatingAwayAndBack()
+    {
+        var baseUrl = Environment.GetEnvironmentVariable("ROCKPEDIA_BROWSER_BASE_URL");
+        Assert.False(string.IsNullOrWhiteSpace(baseUrl),
+            "ROCKPEDIA_BROWSER_BASE_URL must point to the running Web container.");
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(
+            new BrowserTypeLaunchOptions { Headless = true });
+
+        var browserErrors = new ConcurrentQueue<string>();
+        var secondStreamRequested = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var streamRequestCount = 0;
+
+        await using var context = await browser.NewContextAsync();
+        var page = await context.NewPageAsync();
+        page.PageError += (_, error) => browserErrors.Enqueue(error);
+        page.Request += (_, request) =>
+        {
+            if (string.Equals(
+                new Uri(request.Url).AbsolutePath,
+                "/api/events/dashboard",
+                StringComparison.Ordinal))
+            {
+                if (Interlocked.Increment(ref streamRequestCount) == 2)
+                {
+                    secondStreamRequested.TrySetResult();
+                }
+            }
+        };
+
+        await page.GotoAsync(baseUrl!, new PageGotoOptions
+        {
+            WaitUntil = WaitUntilState.DOMContentLoaded,
+            Timeout = 60_000
+        });
+
+        var liveIndicator = page.GetByText("Live", new PageGetByTextOptions
+        {
+            Exact = true
+        });
+        await liveIndicator.WaitForAsync(new LocatorWaitForOptions
+        {
+            State = WaitForSelectorState.Visible,
+            Timeout = 30_000
+        });
+        Assert.Equal(1, Volatile.Read(ref streamRequestCount));
+
+        // Leaving the dashboard must dispose its page-owned lifecycle and
+        // stop the active SSE request before a new dashboard instance starts.
+        var artistsUrl = new Uri(new Uri(baseUrl!), "artists").ToString();
+        await page.GotoAsync(artistsUrl, new PageGotoOptions
+        {
+            WaitUntil = WaitUntilState.DOMContentLoaded,
+            Timeout = 60_000
+        });
+        await page.GetByText("Artists", new PageGetByTextOptions
+        {
+            Exact = true
+        }).WaitForAsync(new LocatorWaitForOptions
+        {
+            State = WaitForSelectorState.Visible,
+            Timeout = 30_000
+        });
+
+        await page.GotoAsync(baseUrl!, new PageGotoOptions
+        {
+            WaitUntil = WaitUntilState.DOMContentLoaded,
+            Timeout = 60_000
+        });
+
+        // A second request proves the disposed dashboard did not leave the
+        // scoped service running and prevent the next page from reconnecting.
+        await secondStreamRequested.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        await liveIndicator.WaitForAsync(new LocatorWaitForOptions
+        {
+            State = WaitForSelectorState.Visible,
+            Timeout = 30_000
+        });
+
+        Assert.Equal(2, Volatile.Read(ref streamRequestCount));
+        Assert.Empty(browserErrors);
+    }
+
     private static async Task RunDockerCommandAsync(string command, string containerName)
     {
         using var process = new Process

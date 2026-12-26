@@ -145,6 +145,17 @@ public sealed class RoleStore(CatalogDbContext dbContext) : IRoleStore
             alias => alias.NormalizedAlias == normalizedAlias &&
                      alias.RoleId != excludeRoleId && !alias.IsDeleted,
             cancellationToken);
+
+    public async Task<IReadOnlySet<string>> ListAmbiguousAliasNamesAsync(
+        IReadOnlyCollection<string> normalizedAliases, Guid excludeRoleId,
+        CancellationToken cancellationToken) =>
+        (await dbContext.RoleAliases.AsNoTracking()
+            .Where(alias => normalizedAliases.Contains(alias.NormalizedAlias) &&
+                            alias.RoleId != excludeRoleId && !alias.IsDeleted)
+            .Select(alias => alias.NormalizedAlias)
+            .Distinct()
+            .ToListAsync(cancellationToken))
+        .ToHashSet(StringComparer.Ordinal);
 }
 
 public sealed class CreditStore(CatalogDbContext dbContext) : ICreditStore
@@ -317,6 +328,17 @@ public sealed class AliasStore(CatalogDbContext dbContext) : IAliasStore
                      alias.PersonId != excludePersonId && !alias.IsDeleted,
             cancellationToken);
 
+    public async Task<IReadOnlySet<string>> ListAmbiguousPersonAliasNamesAsync(
+        IReadOnlyCollection<string> normalizedAliases, Guid excludePersonId,
+        CancellationToken cancellationToken) =>
+        (await dbContext.PersonAliases.AsNoTracking()
+            .Where(alias => normalizedAliases.Contains(alias.NormalizedAlias) &&
+                            alias.PersonId != excludePersonId && !alias.IsDeleted)
+            .Select(alias => alias.NormalizedAlias)
+            .Distinct()
+            .ToListAsync(cancellationToken))
+        .ToHashSet(StringComparer.Ordinal);
+
     public Task<ArtistAlias?> FindArtistAliasByIdAsync(
         Guid aliasId, bool includeDeleted, CancellationToken cancellationToken) =>
         dbContext.ArtistAliases.FirstOrDefaultAsync(
@@ -341,6 +363,17 @@ public sealed class AliasStore(CatalogDbContext dbContext) : IAliasStore
             alias => alias.NormalizedAlias == normalizedAlias &&
                      alias.ArtistId != excludeArtistId && !alias.IsDeleted,
             cancellationToken);
+
+    public async Task<IReadOnlySet<string>> ListAmbiguousArtistAliasNamesAsync(
+        IReadOnlyCollection<string> normalizedAliases, Guid excludeArtistId,
+        CancellationToken cancellationToken) =>
+        (await dbContext.ArtistAliases.AsNoTracking()
+            .Where(alias => normalizedAliases.Contains(alias.NormalizedAlias) &&
+                            alias.ArtistId != excludeArtistId && !alias.IsDeleted)
+            .Select(alias => alias.NormalizedAlias)
+            .Distinct()
+            .ToListAsync(cancellationToken))
+        .ToHashSet(StringComparer.Ordinal);
 
     public async Task<IReadOnlyList<(Guid Id, string Name)>>
         ListLivePersonNamesAsync(CancellationToken cancellationToken)

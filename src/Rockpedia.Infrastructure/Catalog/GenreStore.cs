@@ -75,6 +75,17 @@ public sealed class GenreStore(CatalogDbContext dbContext) : IGenreStore
                      alias.GenreId != excludeGenreId && !alias.IsDeleted,
             cancellationToken);
 
+    public async Task<IReadOnlySet<string>> ListAmbiguousAliasNamesAsync(
+        IReadOnlyCollection<string> normalizedAliases, Guid excludeGenreId,
+        CancellationToken cancellationToken) =>
+        (await dbContext.GenreAliases.AsNoTracking()
+            .Where(alias => normalizedAliases.Contains(alias.NormalizedAlias) &&
+                            alias.GenreId != excludeGenreId && !alias.IsDeleted)
+            .Select(alias => alias.NormalizedAlias)
+            .Distinct()
+            .ToListAsync(cancellationToken))
+        .ToHashSet(StringComparer.Ordinal);
+
     public Task<TitleGenre?> FindTitleGenreByIdAsync(
         Guid titleGenreId, bool includeDeleted, CancellationToken cancellationToken) =>
         dbContext.TitleGenres.FirstOrDefaultAsync(

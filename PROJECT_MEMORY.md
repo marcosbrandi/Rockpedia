@@ -6,7 +6,7 @@
 
 ## RP-001 — current post-rebase status for batching PRs (2026-12-26)
 
-The five implementation branches below were rebased onto the current `master` base `a8cf478378ca88bc58e966d7febb224dd03b96e4`. The listed SHAs identify the implementation revisions reviewed before the subsequent memory-only documentation commits. All five PRs remain open and Draft; none is merged. PR #112 is outside this batch and was not changed.
+The five implementation branches below were rebased onto the current `master` base `a8cf478378ca88bc58e966d7febb224dd03b96e4`. The listed SHAs identify the implementation revisions reviewed before the subsequent memory-only documentation commits. This is historical implementation evidence; #111 and #127 have since been merged and validated. #128, #129 and #130 remain open and Draft. PR #112 is outside this batch and was not changed.
 
 | PR | Branch | Implementation SHA before memory-only sync | Implementation CI |
 |---|---|---|---|
@@ -3883,3 +3883,15 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 - Exact-head CI run [#51471341999](https://github.com/marcosbrandi/Rockpedia/actions/runs/51471341999) passed on `a6ba75e057d8894a6d1b548b657e3f43b4a01cb4`: `dotnet-build`, `dotnet-test` and `docker-build` all succeeded. The test logs confirm `ROCKPEDIA_TEST_POSTGRES` was configured and `Rockpedia.Infrastructure.Tests` completed 56 passed, 0 failed, 0 skipped; the PostgreSQL-backed tracklist test executed rather than taking its no-environment early return.
 - Technical review comment posted on PR #127 (review ID `6488913616`) against that exact head; no blocking issue was found in this scoped change. PR #127 remains Draft/open and unmerged. This is branch-only implementation, not integrated. No runtime benchmark beyond the explicit PostgreSQL query-count test is claimed.
 - PRs #111 and #112 remain separate and open; no merge, rebase, branch deletion or status change was performed on them. Next work remains the other UI/API and Application/Infrastructure N+1 findings and baseline/post-fix measurements. Roadmap percentages remain unchanged.
+## RP-001 N+1 audit — alias ambiguity batching (2026-12-23)
+
+- PR #128: https://github.com/marcosbrandi/Rockpedia/pull/128
+- Branch: `perf/batch-alias-ambiguity-counts`.
+- Exact implementation head reviewed and validated: `ecbda7ff979d8bf11ca371325cda24112b981d44`.
+- Person, Artist, Genre and Role alias-list handlers now resolve ambiguity with one set-based query per non-empty alias collection instead of one count query per alias. The query excludes the current owner and soft-deleted aliases; alias ordering and Admin `IncludeDeleted` listing behavior are preserved. Empty collections skip the ambiguity query.
+- PostgreSQL-backed command-count coverage uses 12 aliases per owner type and asserts exactly 3 reader commands per list operation for Person, Artist, Genre and Role. Regression tests also verify ambiguity across distinct owners.
+- Exact-head CI run [#51475420332](https://github.com/marcosbrandi/Rockpedia/actions/runs/51475420332) passed: `dotnet-build`, `dotnet-test`, and `docker-build`.
+- Test logs confirm `ROCKPEDIA_TEST_POSTGRES` was configured. Test results: Infrastructure 58 passed / 0 failed / 0 skipped; Domain 119/119; Application 86/86; API 34/34.
+- A technical review COMMENT was submitted on the exact head (review ID `6489159091`); no blocking issue was identified. Issue #110 records the validation evidence (comment ID `8015111953`).
+- PR #128 remains Draft, open and unmerged. It does not close #110. Broader N+1 audit and runtime/baseline measurement remain outstanding. No roadmap percentage was changed; no branch was deleted.
+

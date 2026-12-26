@@ -9,6 +9,9 @@
 The five implementation branches below were rebased onto the current `master` base `a8cf478378ca88bc58e966d7febb224dd03b96e4`. The listed SHAs identify the implementation revisions reviewed before the subsequent memory-only documentation commits. All five PRs remain open and Draft; none is merged. PR #112 is outside this batch and was not changed.
 
 | PR | Branch | Implementation SHA before memory-only sync | Implementation CI |
+The five PRs below were rebased onto the current `master` base `a8cf478378ca88bc58e966d7febb224dd03b96e4`. They remain open and Draft; none is merged. PR #112 is outside this batch and was not changed.
+
+| PR | Branch | Implementation SHA before memory-only sync | Implementation CI |
 |---|---|---|---|
 | [#111](https://github.com/marcosbrandi/Rockpedia/pull/111) | `fix/title-tracklist-batch-read` | `ae5bca19f727e52e8b8b4605c1c41220cedcd5c4` | [#51952435617](https://github.com/marcosbrandi/Rockpedia/actions/runs/51952435617): build, test and Docker jobs passed |
 | [#127](https://github.com/marcosbrandi/Rockpedia/pull/127) | `fix/release-tracklist-batch-read` | `130739fbd7e3308849a1b513022d03bf17cdb2d1` | [#51953001399](https://github.com/marcosbrandi/Rockpedia/actions/runs/51953001399): build, test and Docker jobs passed |
@@ -17,6 +20,12 @@ The five implementation branches below were rebased onto the current `master` ba
 | [#130](https://github.com/marcosbrandi/Rockpedia/pull/130) | `perf/batch-ingestion-duplicate-detection` | `c0cce740d0a6a574f729d6a89cd89c327ceade1a` | [#51954942312](https://github.com/marcosbrandi/Rockpedia/actions/runs/51954942312): build, test and Docker jobs passed |
 
 The #129 PostgreSQL evidence-visibility test now exercises all five supported target types: `LineUpMember`, `TitleCredit`, `SongCredit`, `RecordingCredit` and `PersonActivityPeriod`. It validates the four previously uncovered target-query branches through both public and Admin visibility checks, and validates grouped source evidence across the four additional target types. The memory-only documentation commits were pushed after the implementation revisions; their latest PR-head workflows are tracked live in GitHub and are not represented by the implementation CI entries above. Do not treat an implementation-head green run as validation of a later PR head.
+
+Technical review found no additional functional blocker in #111, #127, #128 or #130. These are query-shape/count regression tests, not runtime benchmarks; runtime performance baselines remain outstanding. No functional roadmap percentage is increased by these open/unmerged batching changes. No merge or manual branch deletion was performed.
+
+The memory-only synchronization commit triggers its own PR validation; use the current PR checks as the authoritative status for that later head.
+
+The #129 PostgreSQL evidence-visibility test now exercises all five supported target types: `LineUpMember`, `TitleCredit`, `SongCredit`, `RecordingCredit` and `PersonActivityPeriod`. It validates the four previously uncovered target-query branches through both public and Admin visibility checks, and validates grouped source evidence across the four additional target types. The expanded exact-head CI result is deliberately left pending until GitHub Actions reports it.
 
 Technical review found no additional functional blocker in #111, #127, #128 or #130. These are query-shape/count regression tests, not runtime benchmarks; runtime performance baselines remain outstanding. No functional roadmap percentage is increased by these open/unmerged batching changes. No merge or manual branch deletion was performed.
 
@@ -3883,3 +3892,8 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 - Exact-head CI run [#51471341999](https://github.com/marcosbrandi/Rockpedia/actions/runs/51471341999) passed on `a6ba75e057d8894a6d1b548b657e3f43b4a01cb4`: `dotnet-build`, `dotnet-test` and `docker-build` all succeeded. The test logs confirm `ROCKPEDIA_TEST_POSTGRES` was configured and `Rockpedia.Infrastructure.Tests` completed 56 passed, 0 failed, 0 skipped; the PostgreSQL-backed tracklist test executed rather than taking its no-environment early return.
 - Technical review comment posted on PR #127 (review ID `6488913616`) against that exact head; no blocking issue was found in this scoped change. PR #127 remains Draft/open and unmerged. This is branch-only implementation, not integrated. No runtime benchmark beyond the explicit PostgreSQL query-count test is claimed.
 - PRs #111 and #112 remain separate and open; no merge, rebase, branch deletion or status change was performed on them. Next work remains the other UI/API and Application/Infrastructure N+1 findings and baseline/post-fix measurements. Roadmap percentages remain unchanged.
+## Evidence visibility batching — in review (2026-12-23)
+
+- Issue #110: draft PR #129 batches public evidence visibility checks by target type in SourceStore. Single-target and batch paths share the same visibility predicates. Ordering and deletion/publication rules are retained.
+- PostgreSQL test covers one versus fourteen evidence rows for a TitleCredit target type, public/admin visibility and empty results; exact-head CI and review are pending. Other target types require additional review and runtime baseline measurements remain outstanding.
+- No merge or roadmap percentage change is implied by this draft.

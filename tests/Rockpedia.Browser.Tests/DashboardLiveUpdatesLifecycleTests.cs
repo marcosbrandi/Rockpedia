@@ -40,6 +40,54 @@ public sealed class DashboardLiveUpdatesLifecycleTests
         await liveUpdates.DisposeAsync();
     }
 
+    [Fact]
+    public async Task DisposeDuringPendingRead_WaitsForShutdown_AndRejectsRestart()
+    {
+        var streams = new ConcurrentQueue<ControlledSseStream>();
+        var handler = new StreamingHandler(streams);
+        var client = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://rockpedia.test/")
+        };
+        var liveUpdates = new DashboardLiveUpdates(client);
+        await liveUpdates.StartAsync();
+        var stream = await WaitForStreamAsync(streams, 1);
+        await stream.BlockedRead.WaitAsync(TimeSpan.FromSeconds(5));
+
+        var dispose = liveUpdates.DisposeAsync().AsTask();
+        var restart = liveUpdates.StartAsync();
+        stream.ReleaseBlockedRead();
+
+        await dispose.WaitAsync(TimeSpan.FromSeconds(5));
+        await Assert.ThrowsAsync<ObjectDisposedException>(
+            () => restart.WaitAsync(TimeSpan.FromSeconds(5)));
+        await liveUpdates.DisposeAsync();
+        await liveUpdates.StopAsync();
+        Assert.Equal(1, handler.RequestCount);
+    }
+
+    [Fact]
+    public async Task StopDuringDispose_DoesNotOpenAnotherStream()
+    {
+        var streams = new ConcurrentQueue<ControlledSseStream>();
+        var handler = new StreamingHandler(streams);
+        var client = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://rockpedia.test/")
+        };
+        var liveUpdates = new DashboardLiveUpdates(client);
+        await liveUpdates.StartAsync();
+        var stream = await WaitForStreamAsync(streams, 1);
+        await stream.BlockedRead.WaitAsync(TimeSpan.FromSeconds(5));
+
+        var dispose = liveUpdates.DisposeAsync().AsTask();
+        var stop = liveUpdates.StopAsync();
+        stream.ReleaseBlockedRead();
+
+        await Task.WhenAll(dispose, stop).WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(1, handler.RequestCount);
+    }
+
     private static async Task<ControlledSseStream> WaitForStreamAsync(
         ConcurrentQueue<ControlledSseStream> streams,
         int expectedCount)

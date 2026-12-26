@@ -21,7 +21,7 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 | External integrations | 10% |
 | Security, runtime and production | 25% |
 
-Recent work merged into `master` includes the merged-branch cleanup workflow, its exact merge-SHA validation correction (PR #125; post-merge validation and automated cleanup both succeeded), and the new main logo. Recent catalog work merged into `master` includes atomic Person/solo-Artist creation, Release/Track editing, soft-delete recovery, bibliographic references, Line-up member periods, reusable catalog pagination, PostgreSQL integration coverage and the Artist Type domain decision. Browser/runtime validation remains a separate pending gate. See the [detailed project roadmap](docs/project-roadmap.md) for current evidence and the execution queue.
+Recent work merged into `master` includes the merged-branch cleanup workflow, its exact merge-SHA validation correction (PR #125; post-merge validation and automated cleanup both succeeded), and the new main logo. The dashboard SSE lifecycle regression tests (PR #140) are also merged and post-merge validated on the exact merge SHA; automated branch cleanup succeeded. Recent catalog work merged into `master` includes atomic Person/solo-Artist creation, Release/Track editing, soft-delete recovery, bibliographic references, Line-up member periods, reusable catalog pagination, PostgreSQL integration coverage and the Artist Type domain decision. Browser/runtime validation remains a separate pending gate. See the [detailed project roadmap](docs/project-roadmap.md) for current evidence and the execution queue.
 
 ---
 

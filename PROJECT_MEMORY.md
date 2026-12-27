@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-27 (RP-001 batching PR status synchronized)
+**Last updated:** 2026-12-27 (PR #130 test workflow diagnostics updated on its working branch)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3906,3 +3906,12 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 - The branch adds a batch-search port and resolves validated proposal items grouped by entity type. Each non-empty entity type is sent through one SQL reader command; per-term candidate subqueries retain the original `Contains`, ordering and `Take(20)` behavior. Explicit `duplicateOfId` values remain authoritative.
 - Search terms are trimmed and identical raw terms are de-duplicated. Raw case variants remain separate database searches because the existing `Contains` query is case-sensitive; raw terms are retained through filtering and normalization is applied only for exact-match comparison. The existing Q7 normalized comparison remains in Application after candidate retrieval.
 - Added an Application regression test for one batch call per entity type, repeated terms and case-sensitive candidate retrieval. Added a PostgreSQL integration test for fixed reader-command counts across Person, Title and Song searches, per-term 20-row limits and empty input.
+
+
+## PR #130 — bounded test-job diagnostics (2026-12-27)
+
+- On branch `perf/batch-ingestion-duplicate-detection`, commit `3747c6ef0c0f8cbf8bcae7881dc9ff2ad929838a` updates `.github/workflows/validate-dev-scaffold.yml`.
+- Replaces the single solution-wide `dotnet test Rockpedia.slnx` job with five independent matrix jobs: API, Application, Domain, Infrastructure and non-BrowserSmoke Browser tests. Each job receives its own PostgreSQL service so database-backed tests retain their configured execution path.
+- Each matrix job has a 15-minute job timeout, emits normal console test output, and enables the .NET test hang collector with a five-minute threshold and mini dump. Matrix fail-fast is disabled so one project's failure does not hide the outcomes of the others.
+- Prior exact-head workflow run #52135377725 was cancelled by the owner while the solution-wide test step was still running. Build and Docker jobs had succeeded; the test job had not produced a completed result. No test failure is inferred from the cancellation.
+- This workflow change is branch-local and pending exact-head CI validation. PR #130 remains open and Draft; no merge, rebase or branch deletion was performed. No roadmap progress or runtime performance claim is changed.

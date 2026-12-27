@@ -3917,3 +3917,10 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 - The first matrix attempt #52138719819 started against intermediate workflow commit `3ae95b0da5532d023dd93fd378d60240005cf668`. A follow-up commit explicitly enabled `--blame-hang` and retained TRX/hang diagnostics as artifacts; therefore #52138719819 does not validate the final workflow revision.
 - Exact-head CI run [#52138805059](https://github.com/marcosbrandi/Rockpedia/actions/runs/52138805059) completed successfully on `93aeca98e2501850c9d12e3041ee0c6c855592cd`. All seven jobs passed: `dotnet-build`; API, Application, Domain, Infrastructure and Browser unit test matrix jobs; and `docker-build`. Docker validation completed container startup, direct and Nginx-proxied SSE handshake/flush, two-replica dashboard invalidation, concurrent SSE connection/resource checks, and browser SSE/reconnection smoke. Five project test-diagnostics artifacts (TRX/hang diagnostics) were uploaded and remain available through 2027-01-03.
 - The workflow change is branch-local and exact-head CI validated; PR #130 remains open and Draft. No merge, rebase or branch deletion was performed. No roadmap progress or runtime performance claim is changed.
+
+
+## PR #130 — integration authorization and final head validation (2026-12-27)
+
+- The owner explicitly authorized proceeding with PR #130 integration after the passing implementation/workflow validation on `93aeca98e2501850c9d12e3041ee0c6c855592cd`.
+- The subsequent documentation-only synchronization commit `c15264abec7710c4b552ae6f500cd1f97106f7dd` was not covered by that CI run. A fresh exact-head CI run is required before merge; the earlier result is not attributed to this newer SHA.
+- Integration method planned: squash merge, followed by the repository's required post-merge validation on the exact resulting `master` SHA. The source branch must remain until post-merge validation succeeds and the governed cleanup workflow confirms deletion eligibility.

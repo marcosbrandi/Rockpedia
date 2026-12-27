@@ -1,28 +1,24 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-26 (RP-001 batching PR rebase and exact-head validation status synchronized)
+**Last updated:** 2026-12-27 (RP-001 batching PR status synchronized)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
-## RP-001 — current post-rebase status for batching PRs (2026-12-26)
+## RP-001 — batching PR status (2026-12-27)
 
-The five implementation branches below were rebased onto the current `master` base `a8cf478378ca88bc58e966d7febb224dd03b96e4`. The listed SHAs identify the implementation revisions reviewed before the subsequent memory-only documentation commits. This is historical implementation evidence; #111 and #127 have since been merged and validated. #128, #129 and #130 remain open and Draft. PR #112 is outside this batch and was not changed.
+PRs #111, #127, #128 and #129 have been merged. PR #130 remains open and Draft; its branch was rebased onto master `1c313a6e93ad350af13da43f63fce53e6f550d59`. PR #112 is outside this batch.
 
-| PR | Branch | Implementation SHA before memory-only sync | Implementation CI |
-|---|---|---|---|
-| [#111](https://github.com/marcosbrandi/Rockpedia/pull/111) | `fix/title-tracklist-batch-read` | `ae5bca19f727e52e8b8b4605c1c41220cedcd5c4` | [#51952435617](https://github.com/marcosbrandi/Rockpedia/actions/runs/51952435617): build, test and Docker jobs passed |
-| [#127](https://github.com/marcosbrandi/Rockpedia/pull/127) | `fix/release-tracklist-batch-read` | `130739fbd7e3308849a1b513022d03bf17cdb2d1` | [#51953001399](https://github.com/marcosbrandi/Rockpedia/actions/runs/51953001399): build, test and Docker jobs passed |
-| [#128](https://github.com/marcosbrandi/Rockpedia/pull/128) | `perf/batch-alias-ambiguity-counts` | `0418ec447ab577bb4007b8455e8d9fa3bb15bf98` | [#51953649244](https://github.com/marcosbrandi/Rockpedia/actions/runs/51953649244): build, test and Docker jobs passed |
-| [#129](https://github.com/marcosbrandi/Rockpedia/pull/129) | `perf/batch-evidence-visibility` | `9382655a13374cb9c4e6dc9c2b14fbc44491cd96` | New exact-head run pending; pre-expansion head `e1a18816721724de0c97e8aac8776d4983f9a3b2` passed [#51953970222](https://github.com/marcosbrandi/Rockpedia/actions/runs/51953970222) |
-| [#130](https://github.com/marcosbrandi/Rockpedia/pull/130) | `perf/batch-ingestion-duplicate-detection` | `c0cce740d0a6a574f729d6a89cd89c327ceade1a` | [#51954942312](https://github.com/marcosbrandi/Rockpedia/actions/runs/51954942312): build, test and Docker jobs passed |
+| PR | Status | Evidence |
+|---|---|---|
+| [#111](https://github.com/marcosbrandi/Rockpedia/pull/111) | Merged | Batch tracklist reads |
+| [#127](https://github.com/marcosbrandi/Rockpedia/pull/127) | Merged | Batch release tracklist reads |
+| [#128](https://github.com/marcosbrandi/Rockpedia/pull/128) | Merged | Batch alias ambiguity counts |
+| [#129](https://github.com/marcosbrandi/Rockpedia/pull/129) | Merged | Batch evidence visibility |
+| [#130](https://github.com/marcosbrandi/Rockpedia/pull/130) | Open, Draft | Head `f949b9f8b9bb659ea737e4c58943a3279afa62f0`; [exact-head CI #52024031235](https://github.com/marcosbrandi/Rockpedia/actions/runs/52024031235) passed build, test and Docker jobs |
 
-The #129 PostgreSQL evidence-visibility test now exercises all five supported target types: `LineUpMember`, `TitleCredit`, `SongCredit`, `RecordingCredit` and `PersonActivityPeriod`. It validates the four previously uncovered target-query branches through both public and Admin visibility checks, and validates grouped source evidence across the four additional target types. The memory-only documentation commits were pushed after the implementation revisions; their latest PR-head workflows are tracked live in GitHub and are not represented by the implementation CI entries above. Do not treat an implementation-head green run as validation of a later PR head.
+PR #130 preserves per-term candidate limits and existing duplicate rules while batching catalog searches by entity type. Its exact-head CI ran 310 tests successfully, with no failures or skips; PostgreSQL was configured for the infrastructure tests. The documentation synchronization commit requires its own exact-head validation.
 
-Technical review found no additional functional blocker in #111, #127, #128 or #130. These are query-shape/count regression tests, not runtime benchmarks; runtime performance baselines remain outstanding. No functional roadmap percentage is increased by these open/unmerged batching changes. No merge or manual branch deletion was performed.
-
-The memory-only synchronization commit triggers its own PR validation; use the current PR checks as the authoritative status for that later head.
-
-
+Issue #110 is closed; this does not establish completion of the broader RP-001 audit or runtime performance measurements. No roadmap percentage increase or runtime benchmark is claimed. No merge or manual branch deletion was performed for #130.
 
 ## Dashboard SSE lifecycle race coverage — PR #140 integrated and validated (2026-12-26)
 

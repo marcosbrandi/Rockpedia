@@ -4,21 +4,21 @@
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
-## RP-001 — batching PR status (2026-12-27)
+## RP-001 — catalog query batching integrated and validated (2026-12-27)
 
-PRs #111, #127, #128 and #129 have been merged. PR #130 remains open and Draft; its branch was rebased onto master `1c313a6e93ad350af13da43f63fce53e6f550d59`. PR #112 is outside this batch.
+The five batching PRs are integrated into `master`. Each merge has a successful post-merge validation run against its exact merge SHA. These are bounded query-count regressions, not runtime performance benchmarks.
 
-| PR | Status | Evidence |
-|---|---|---|
-| [#111](https://github.com/marcosbrandi/Rockpedia/pull/111) | Merged | Batch tracklist reads |
-| [#127](https://github.com/marcosbrandi/Rockpedia/pull/127) | Merged | Batch release tracklist reads |
-| [#128](https://github.com/marcosbrandi/Rockpedia/pull/128) | Merged | Batch alias ambiguity counts |
-| [#129](https://github.com/marcosbrandi/Rockpedia/pull/129) | Merged | Batch evidence visibility |
-| [#130](https://github.com/marcosbrandi/Rockpedia/pull/130) | Open, Draft | Head `f949b9f8b9bb659ea737e4c58943a3279afa62f0`; [exact-head CI #52024031235](https://github.com/marcosbrandi/Rockpedia/actions/runs/52024031235) passed build, test and Docker jobs |
+| PR | Delivery | Final PR head | Merge SHA | Exact-SHA post-merge validation |
+|---|---|---|---|---|
+| [#111](https://github.com/marcosbrandi/Rockpedia/pull/111) | Title tracklist Song display batching | `a53d08a72fd109530c335bff5c85ff592462b4f0` | `fdc1ece205db8bb1cb94f1aa1287ec7a9d7ab989` | [#51962343739](https://github.com/marcosbrandi/Rockpedia/actions/runs/51962343739) — success |
+| [#127](https://github.com/marcosbrandi/Rockpedia/pull/127) | Release tracklist joined/batch reads | `3ee82e0bbceb28c1cbb3add628c592fc60fdee84` | `a7f0bc0613149d383c55c6a02602d429aeda4f16` | [#51962391815](https://github.com/marcosbrandi/Rockpedia/actions/runs/51962391815) — success |
+| [#128](https://github.com/marcosbrandi/Rockpedia/pull/128) | Alias ambiguity batch counts | `1dbe746479ccba3f34894ed38ad06d6acc6c5efc` | `3048298fd189c4c84e1884168448f103d29d2284` | [#51983785443](https://github.com/marcosbrandi/Rockpedia/actions/runs/51983785443) — success |
+| [#129](https://github.com/marcosbrandi/Rockpedia/pull/129) | Evidence target visibility batching | `8de587c51978794eae8834c58596501f7e27cfff` | `1c313a6e93ad350af13da43f63fce53e6f550d59` | [#52019577588](https://github.com/marcosbrandi/Rockpedia/actions/runs/52019577588) — success |
+| [#130](https://github.com/marcosbrandi/Rockpedia/pull/130) | Ingestion duplicate-detection batching and partitioned test diagnostics | `769fce34a6e47ab6e9001feb26bf63b53877f493` | `a21fec53821ee3dbf0005cd68a68a77c85e3c893` | [#52142919014](https://github.com/marcosbrandi/Rockpedia/actions/runs/52142919014) — success |
 
-PR #130 preserves per-term candidate limits and existing duplicate rules while batching catalog searches by entity type. Its exact-head CI ran 310 tests successfully, with no failures or skips; PostgreSQL was configured for the infrastructure tests. The documentation synchronization commit requires its own exact-head validation.
+PR #130's exact-head PR validation [#52142099657](https://github.com/marcosbrandi/Rockpedia/actions/runs/52142099657) passed all eight checks, including five test partitions and the required aggregate `dotnet-test`. Post-merge run #52142919014 passed the same eight jobs on the exact `master` merge SHA. Docker smoke verified direct/proxied SSE behavior, two-replica invalidation and browser reconnection. The source branch `perf/batch-ingestion-duplicate-detection` was confirmed absent after the governed cleanup workflow; no manual deletion was performed.
 
-Issue #110 is closed; this does not establish completion of the broader RP-001 audit or runtime performance measurements. No roadmap percentage increase or runtime benchmark is claimed. No merge or manual branch deletion was performed for #130.
+Issue #110 is closed. Its closeout does not mean the broader RP-001 domain/CRUD audit or runtime performance baseline work is complete. No functional roadmap percentage change is claimed. PR #112 (documentation of the no-N+1 standard) remains a separate open PR and is not represented as integrated.
 
 ## Dashboard SSE lifecycle race coverage — PR #140 integrated and validated (2026-12-26)
 

@@ -315,5 +315,17 @@ jobs:
           dotnet test ${{ matrix.project }} --configuration Release
           --filter "Category!=BrowserSmoke"
           --logger "console;verbosity=normal"
+          --logger "trx;LogFileName=test-results.trx"
+          --blame-hang
           --blame-hang-timeout 5m
           --blame-hang-dump-type mini
+
+      - name: Upload test diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: test-diagnostics-${{ matrix.project_name }}
+          path: |
+            **/TestResults/**
+          if-no-files-found: ignore
+          retention-days: 7

@@ -81,6 +81,9 @@ public interface IGenreStore
     /// <summary>Live aliases with this normalized form on other Genres (ambiguity).</summary>
     Task<int> CountLiveAliasesWithNormalizedAsync(
         string normalizedAlias, Guid excludeGenreId, CancellationToken cancellationToken);
+    Task<IReadOnlySet<string>> ListAmbiguousAliasNamesAsync(
+        IReadOnlyCollection<string> normalizedAliases, Guid excludeGenreId,
+        CancellationToken cancellationToken);
 
     Task<TitleGenre?> FindTitleGenreByIdAsync(
         Guid titleGenreId, bool includeDeleted, CancellationToken cancellationToken);
@@ -817,13 +820,15 @@ public sealed class GenreQueryHandlers(
         var aliases = await genreStore.ListAliasesAsync(
             query.GenreId, cancellationToken,
             includeDeleted: query.Actor?.IsAdmin == true && query.IncludeDeleted);
-        var results = new List<GenreAliasResult>();
-        foreach (var alias in aliases)
-        {
-            var ambiguousCount = await genreStore.CountLiveAliasesWithNormalizedAsync(
-                alias.NormalizedAlias, alias.GenreId, cancellationToken);
-            results.Add(GenreCommandHandlers.ToResult(alias, ambiguousCount > 0));
-        }
+        var ambiguousNames = aliases.Count == 0
+            ? new HashSet<string>(StringComparer.Ordinal)
+            : await genreStore.ListAmbiguousAliasNamesAsync(
+                aliases.Select(alias => alias.NormalizedAlias).Distinct().ToArray(),
+                query.GenreId, cancellationToken);
+        var results = aliases
+            .Select(alias => GenreCommandHandlers.ToResult(
+                alias, ambiguousNames.Contains(alias.NormalizedAlias)))
+            .ToList();
 
         return UseCaseResult<IReadOnlyList<GenreAliasResult>>.Success(results);
     }

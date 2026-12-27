@@ -268,4 +268,43 @@ public sealed class GenreIntegrationTests
             new ListGenresQuery(null), CancellationToken.None);
         Assert.Equal(35, publicGenres.Value!.Count);
     }
+    [Fact]
+    public async Task GenreAliasList_BatchesAmbiguityAcrossOwners()
+    {
+        await using var dbContext = CreateContext();
+        await dbContext.Database.EnsureCreatedAsync();
+        var store = new GenreStore(dbContext);
+        var unitOfWork = new CatalogUnitOfWork(dbContext);
+        var commands = new GenreCommandHandlers(
+            store, new TitleStore(dbContext), new SongStore(dbContext),
+            unitOfWork, TimeProvider.System);
+        var queries = new GenreQueryHandlers(
+            store, new TitleStore(dbContext), new SongStore(dbContext));
+
+        var genreA = await commands.HandleAsync(
+            new CreateGenreCommand(Admin, "Alias Genre A", null, null, 920),
+            CancellationToken.None);
+        var genreB = await commands.HandleAsync(
+            new CreateGenreCommand(Admin, "Alias Genre B", null, null, 921),
+            CancellationToken.None);
+        Assert.True(genreA.IsSuccess);
+        Assert.True(genreB.IsSuccess);
+        var aliasA = await commands.HandleAsync(
+            new AddGenreAliasCommand(
+                Admin, genreA.Value!.Id, "Shared Genre Alias", "synonym", null),
+            CancellationToken.None);
+        var aliasB = await commands.HandleAsync(
+            new AddGenreAliasCommand(
+                Admin, genreB.Value!.Id, "Shared Genre Alias", "synonym", null),
+            CancellationToken.None);
+        Assert.True(aliasA.IsSuccess);
+        Assert.True(aliasB.IsSuccess);
+
+        var listed = await queries.HandleAsync(
+            new ListGenreAliasesQuery(Admin, genreA.Value.Id), CancellationToken.None);
+        Assert.True(listed.IsSuccess);
+        Assert.Contains(listed.Value!, item =>
+            item.Id == aliasA.Value!.Id && item.IsAmbiguous);
+    }
+
 }

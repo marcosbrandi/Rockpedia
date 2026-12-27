@@ -99,7 +99,7 @@
                         <MudNumericField T="int" Value="_positions[entry.Id]"
                                          ValueChanged="v => _positions[entry.Id] = v" />
                     </td>
-                    <td>@SongName(entry.SongId)</td>
+                    <td>@(entry.SongName ?? entry.SongId.ToString())</td>
                     <td>
                         <MudButton Size="Size.Small" OnClick="() => SetPositionAsync(entry)">Save position</MudButton>
                         <MudButton Size="Size.Small" Color="Color.Error"
@@ -140,13 +140,9 @@
     private bool _confirmUnpublishedArtist;
     private List<TitleSongDto> _tracklist = [];
     private Dictionary<Guid, int> _positions = [];
-    private Dictionary<Guid, string> _songNames = [];
     private Guid? _newSongId;
     private int _newPosition = 1;
     private string? _error;
-
-    private string SongName(Guid songId) =>
-        _songNames.TryGetValue(songId, out var name) ? name : songId.ToString();
 
     protected override async Task OnInitializedAsync()
     {
@@ -208,12 +204,7 @@
         {
             _tracklist = await Api.GetListAsync<TitleSongDto>(
                 $"/api/catalog/titles/{_selected.Id}/songs");
-            foreach (var entry in _tracklist)
-            {
-                _positions[entry.Id] = entry.DefaultPosition;
-                var song = await Api.GetAsync<SongDto>($"/api/catalog/songs/{entry.SongId}");
-                if (song is not null) _songNames[song.Id] = song.Name;
-            }
+            _positions = _tracklist.ToDictionary(entry => entry.Id, entry => entry.DefaultPosition);
         }
         catch (Exception ex) { _error = ex.Message; }
     }

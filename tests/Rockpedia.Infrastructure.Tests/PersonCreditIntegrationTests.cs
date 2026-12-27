@@ -366,4 +366,92 @@ public sealed class PersonCreditIntegrationTests
         Assert.True(unlinked.IsSuccess);
         Assert.Null(unlinked.Value!.ArtistId);
     }
+    [Fact]
+    public async Task AliasLists_BatchAmbiguityAcrossPersonArtistAndRoleOwners()
+    {
+        await using var dbContext = CreateContext();
+        await dbContext.Database.EnsureCreatedAsync();
+        var unitOfWork = new CatalogUnitOfWork(dbContext);
+        var personStore = new PersonStore(dbContext);
+        var artistStore = new ArtistStore(dbContext);
+        var aliasStore = new AliasStore(dbContext);
+        var roleStore = new RoleStore(dbContext);
+        var personCommands = new PersonCommandHandlers(
+            personStore, artistStore, unitOfWork, TimeProvider.System);
+        var artistCommands = new ArtistCommandHandlers(
+            artistStore, unitOfWork, TimeProvider.System);
+        var aliasCommands = new AliasCommandHandlers(
+            aliasStore, personStore, artistStore, unitOfWork, TimeProvider.System);
+        var aliasQueries = new AliasQueryHandlers(aliasStore, personStore, artistStore);
+        var roleCommands = new RoleCommandHandlers(
+            roleStore, unitOfWork, TimeProvider.System);
+        var roleQueries = new RoleQueryHandlers(roleStore);
+
+        var personA = await personCommands.HandleAsync(
+            new CreatePersonCommand(Admin, "Alias Person A"), CancellationToken.None);
+        var personB = await personCommands.HandleAsync(
+            new CreatePersonCommand(Admin, "Alias Person B"), CancellationToken.None);
+        Assert.True(personA.IsSuccess);
+        Assert.True(personB.IsSuccess);
+        var personAliasA = await aliasCommands.HandleAsync(
+            new AddPersonAliasCommand(
+                Admin, personA.Value!.Id, "Shared Person Alias", "stage_name",
+                null, null, null, null), CancellationToken.None);
+        var personAliasB = await aliasCommands.HandleAsync(
+            new AddPersonAliasCommand(
+                Admin, personB.Value!.Id, "Shared Person Alias", "stage_name",
+                null, null, null, null), CancellationToken.None);
+        Assert.True(personAliasA.IsSuccess);
+        Assert.True(personAliasB.IsSuccess);
+        var personAliasList = await aliasQueries.HandleAsync(
+            new ListPersonAliasesQuery(Admin, personA.Value.Id), CancellationToken.None);
+        Assert.True(personAliasList.IsSuccess);
+        Assert.Contains(personAliasList.Value!, item =>
+            item.Id == personAliasA.Value!.Id && item.IsAmbiguous);
+
+        var artistA = await artistCommands.HandleAsync(
+            new CreateArtistCommand(Admin, "Alias Artist A"), CancellationToken.None);
+        var artistB = await artistCommands.HandleAsync(
+            new CreateArtistCommand(Admin, "Alias Artist B"), CancellationToken.None);
+        Assert.True(artistA.IsSuccess);
+        Assert.True(artistB.IsSuccess);
+        var artistAliasA = await aliasCommands.HandleAsync(
+            new AddArtistAliasCommand(
+                Admin, artistA.Value!.Id, "Shared Artist Alias", "former_name",
+                null, null, null, null), CancellationToken.None);
+        var artistAliasB = await aliasCommands.HandleAsync(
+            new AddArtistAliasCommand(
+                Admin, artistB.Value!.Id, "Shared Artist Alias", "former_name",
+                null, null, null, null), CancellationToken.None);
+        Assert.True(artistAliasA.IsSuccess);
+        Assert.True(artistAliasB.IsSuccess);
+        var artistAliasList = await aliasQueries.HandleAsync(
+            new ListArtistAliasesQuery(Admin, artistA.Value.Id), CancellationToken.None);
+        Assert.True(artistAliasList.IsSuccess);
+        Assert.Contains(artistAliasList.Value!, item =>
+            item.Id == artistAliasA.Value!.Id && item.IsAmbiguous);
+
+        var roleA = await roleCommands.HandleAsync(
+            new CreateRoleCommand(Admin, "Alias Role A", "performance", null, 0),
+            CancellationToken.None);
+        var roleB = await roleCommands.HandleAsync(
+            new CreateRoleCommand(Admin, "Alias Role B", "performance", null, 0),
+            CancellationToken.None);
+        Assert.True(roleA.IsSuccess);
+        Assert.True(roleB.IsSuccess);
+        var roleAliasA = await roleCommands.HandleAsync(
+            new AddRoleAliasCommand(Admin, roleA.Value!.Id, "Shared Role Alias", null),
+            CancellationToken.None);
+        var roleAliasB = await roleCommands.HandleAsync(
+            new AddRoleAliasCommand(Admin, roleB.Value!.Id, "Shared Role Alias", null),
+            CancellationToken.None);
+        Assert.True(roleAliasA.IsSuccess);
+        Assert.True(roleAliasB.IsSuccess);
+        var roleAliasList = await roleQueries.HandleAsync(
+            new ListRoleAliasesQuery(Admin, roleA.Value.Id), CancellationToken.None);
+        Assert.True(roleAliasList.IsSuccess);
+        Assert.Contains(roleAliasList.Value!, item =>
+            item.Id == roleAliasA.Value!.Id && item.IsAmbiguous);
+    }
+
 }

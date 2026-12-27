@@ -77,6 +77,9 @@ public interface IRoleStore
     /// <summary>Live aliases with this normalized form on other Roles (Q7 ambiguity).</summary>
     Task<int> CountLiveAliasesWithNormalizedAsync(
         string normalizedAlias, Guid excludeRoleId, CancellationToken cancellationToken);
+    Task<IReadOnlySet<string>> ListAmbiguousAliasNamesAsync(
+        IReadOnlyCollection<string> normalizedAliases, Guid excludeRoleId,
+        CancellationToken cancellationToken);
 }
 
 internal static class RoleSnapshot
@@ -550,13 +553,15 @@ public sealed class RoleQueryHandlers(IRoleStore roleStore)
         var aliases = await roleStore.ListAliasesAsync(
             query.RoleId, cancellationToken,
             includeDeleted: query.Actor?.IsAdmin == true && query.IncludeDeleted);
-        var results = new List<RoleAliasResult>();
-        foreach (var alias in aliases)
-        {
-            var ambiguousCount = await roleStore.CountLiveAliasesWithNormalizedAsync(
-                alias.NormalizedAlias, alias.RoleId, cancellationToken);
-            results.Add(RoleCommandHandlers.ToResult(alias, ambiguousCount > 0));
-        }
+        var ambiguousNames = aliases.Count == 0
+            ? new HashSet<string>(StringComparer.Ordinal)
+            : await roleStore.ListAmbiguousAliasNamesAsync(
+                aliases.Select(alias => alias.NormalizedAlias).Distinct().ToArray(),
+                query.RoleId, cancellationToken);
+        var results = aliases
+            .Select(alias => RoleCommandHandlers.ToResult(
+                alias, ambiguousNames.Contains(alias.NormalizedAlias)))
+            .ToList();
 
         return UseCaseResult<IReadOnlyList<RoleAliasResult>>.Success(results);
     }

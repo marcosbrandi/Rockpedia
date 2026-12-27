@@ -268,8 +268,25 @@ jobs:
           docker rm --force rockpedia-smoke-web rockpedia-smoke-api-2 rockpedia-smoke-api rockpedia-smoke-postgres || true
           docker network rm rockpedia-smoke || true
 
-  dotnet-test:
+  dotnet-test-project:
+    name: dotnet-test (${{ matrix.project_name }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - project_name: API
+            project: tests/Rockpedia.Api.Tests/Rockpedia.Api.Tests.csproj
+          - project_name: Application
+            project: tests/Rockpedia.Application.Tests/Rockpedia.Application.Tests.csproj
+          - project_name: Domain
+            project: tests/Rockpedia.Domain.Tests/Rockpedia.Domain.Tests.csproj
+          - project_name: Infrastructure
+            project: tests/Rockpedia.Infrastructure.Tests/Rockpedia.Infrastructure.Tests.csproj
+          - project_name: Browser unit
+            project: tests/Rockpedia.Browser.Tests/Rockpedia.Browser.Tests.csproj
     services:
       postgres:
         image: postgres:17
@@ -293,5 +310,32 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
-      - name: Test solution
-        run: dotnet test Rockpedia.slnx --configuration Release --filter "Category!=BrowserSmoke"
+      - name: Test ${{ matrix.project_name }}
+        run: >-
+          dotnet test ${{ matrix.project }} --configuration Release
+          --filter "Category!=BrowserSmoke"
+          --logger "console;verbosity=normal"
+          --logger "trx;LogFileName=test-results.trx"
+          --blame-hang
+          --blame-hang-timeout 5m
+          --blame-hang-dump-type mini
+
+      - name: Upload test diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: test-diagnostics-${{ matrix.project_name }}
+          path: |
+            **/TestResults/**
+          if-no-files-found: ignore
+          retention-days: 7
+
+  dotnet-test:
+    needs: dotnet-test-project
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce the required aggregate test status
+        env:
+          MATRIX_RESULT: ${{ needs.dotnet-test-project.result }}
+        run: test "$MATRIX_RESULT" = "success"

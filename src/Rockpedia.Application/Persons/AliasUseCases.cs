@@ -37,6 +37,9 @@ public interface IAliasStore
     Task<int> CountLivePersonAliasesWithNormalizedAsync(
         string normalizedAlias, Guid excludePersonId,
         CancellationToken cancellationToken);
+    Task<IReadOnlySet<string>> ListAmbiguousPersonAliasNamesAsync(
+        IReadOnlyCollection<string> normalizedAliases, Guid excludePersonId,
+        CancellationToken cancellationToken);
     Task<ArtistAlias?> FindArtistAliasByIdAsync(
         Guid aliasId, bool includeDeleted, CancellationToken cancellationToken);
     void AddArtistAlias(ArtistAlias alias);
@@ -44,6 +47,9 @@ public interface IAliasStore
         Guid artistId, CancellationToken cancellationToken);
     Task<int> CountLiveArtistAliasesWithNormalizedAsync(
         string normalizedAlias, Guid excludeArtistId,
+        CancellationToken cancellationToken);
+    Task<IReadOnlySet<string>> ListAmbiguousArtistAliasNamesAsync(
+        IReadOnlyCollection<string> normalizedAliases, Guid excludeArtistId,
         CancellationToken cancellationToken);
 
     /// <summary>Live canonical names for same-type collision checks (step 3.1).</summary>
@@ -350,15 +356,15 @@ public sealed class AliasQueryHandlers(
 
         var aliases = await aliasStore.ListPersonAliasesAsync(
             query.PersonId, cancellationToken);
-        var results = new List<AliasResult>();
-        foreach (var alias in aliases)
-        {
-            var ambiguousCount =
-                await aliasStore.CountLivePersonAliasesWithNormalizedAsync(
-                    alias.NormalizedAlias, alias.PersonId, cancellationToken);
-            results.Add(AliasCommandHandlers.ToResult(
-                alias, alias.PersonId, ambiguousCount > 0));
-        }
+        var ambiguousNames = aliases.Count == 0
+            ? new HashSet<string>(StringComparer.Ordinal)
+            : await aliasStore.ListAmbiguousPersonAliasNamesAsync(
+                aliases.Select(alias => alias.NormalizedAlias).Distinct().ToArray(),
+                query.PersonId, cancellationToken);
+        var results = aliases
+            .Select(alias => AliasCommandHandlers.ToResult(
+                alias, alias.PersonId, ambiguousNames.Contains(alias.NormalizedAlias)))
+            .ToList();
 
         return UseCaseResult<IReadOnlyList<AliasResult>>.Success(results);
     }
@@ -377,15 +383,15 @@ public sealed class AliasQueryHandlers(
 
         var aliases = await aliasStore.ListArtistAliasesAsync(
             query.ArtistId, cancellationToken);
-        var results = new List<AliasResult>();
-        foreach (var alias in aliases)
-        {
-            var ambiguousCount =
-                await aliasStore.CountLiveArtistAliasesWithNormalizedAsync(
-                    alias.NormalizedAlias, alias.ArtistId, cancellationToken);
-            results.Add(AliasCommandHandlers.ToResult(
-                alias, alias.ArtistId, ambiguousCount > 0));
-        }
+        var ambiguousNames = aliases.Count == 0
+            ? new HashSet<string>(StringComparer.Ordinal)
+            : await aliasStore.ListAmbiguousArtistAliasNamesAsync(
+                aliases.Select(alias => alias.NormalizedAlias).Distinct().ToArray(),
+                query.ArtistId, cancellationToken);
+        var results = aliases
+            .Select(alias => AliasCommandHandlers.ToResult(
+                alias, alias.ArtistId, ambiguousNames.Contains(alias.NormalizedAlias)))
+            .ToList();
 
         return UseCaseResult<IReadOnlyList<AliasResult>>.Success(results);
     }

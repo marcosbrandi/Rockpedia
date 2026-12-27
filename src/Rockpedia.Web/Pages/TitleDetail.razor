@@ -41,7 +41,7 @@ else
         {
             <tr>
                 <td>@entry.DefaultPosition</td>
-                <td><MudLink Href="@($"/songs/{entry.SongId}")">@SongName(entry.SongId)</MudLink></td>
+                <td><MudLink Href="@($"/songs/{entry.SongId}")">@(entry.SongName ?? entry.SongId.ToString())</MudLink></td>
             </tr>
         }
         </tbody>
@@ -82,12 +82,8 @@ else
     private LineUpDto? _lineUp;
     private List<TitleGenreDto> _genres = [];
     private List<TitleSongDto> _tracklist = [];
-    private Dictionary<Guid, string> _songNames = [];
     private List<CreditDto> _credits = [];
     private string? _error;
-
-    private string SongName(Guid songId) =>
-        _songNames.TryGetValue(songId, out var name) ? name : songId.ToString();
 
     protected override async Task OnInitializedAsync()
     {
@@ -105,11 +101,6 @@ else
             _genres = await Api.GetListAsync<TitleGenreDto>($"/api/catalog/titles/{Id}/genres");
             _tracklist = await Api.GetListAsync<TitleSongDto>($"/api/catalog/titles/{Id}/songs");
             _credits = await Api.GetListAsync<CreditDto>($"/api/catalog/titles/{Id}/credits");
-            foreach (var entry in _tracklist)
-            {
-                var song = await Api.GetAsync<SongDto>($"/api/catalog/songs/{entry.SongId}");
-                if (song is not null) _songNames[song.Id] = song.Name;
-            }
         }
         catch (Exception ex) { _error = ex.Message; }
     }

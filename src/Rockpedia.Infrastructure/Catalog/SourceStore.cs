@@ -93,69 +93,67 @@ public sealed class SourceStore(CatalogDbContext dbContext) : ISourceStore
             return rows;
         }
 
-        var visible = new List<EvidenceRow>();
-        foreach (var row in rows)
+        var visibleTargets = new HashSet<(EvidenceTargetType Type, Guid Id)>();
+        foreach (var group in rows.GroupBy(row => row.Evidence.TargetType))
         {
-            if (await TargetIsVisibleAsync(
-                    row.Evidence.TargetType, row.Evidence.TargetId,
-                    isAdmin: false, cancellationToken))
-            {
-                visible.Add(row);
-            }
+            var ids = group.Select(row => row.Evidence.TargetId).Distinct().ToArray();
+            var visibleIds = await VisibleTargetIds(group.Key, isAdmin: false)
+                .Where(id => ids.Contains(id))
+                .ToListAsync(cancellationToken);
+            foreach (var id in visibleIds)
+                visibleTargets.Add((group.Key, id));
         }
 
-        return visible;
+        return rows.Where(row => visibleTargets.Contains(
+            (row.Evidence.TargetType, row.Evidence.TargetId))).ToList();
     }
 
-    public async Task<bool> TargetIsVisibleAsync(
+    public Task<bool> TargetIsVisibleAsync(
         EvidenceTargetType targetType, Guid targetId, bool isAdmin,
         CancellationToken cancellationToken) =>
+        VisibleTargetIds(targetType, isAdmin).AnyAsync(id => id == targetId, cancellationToken);
+
+    private IQueryable<Guid> VisibleTargetIds(EvidenceTargetType targetType, bool isAdmin) =>
         targetType switch
         {
-            EvidenceTargetType.LineUpMember => await (
+            EvidenceTargetType.LineUpMember =>
                 from member in dbContext.LineUpMembers.AsNoTracking()
                 join lineUp in dbContext.LineUps.AsNoTracking()
                     on member.LineUpId equals lineUp.Id
                 join artist in dbContext.Artists.AsNoTracking()
                     on lineUp.ArtistId equals artist.Id
-                where member.Id == targetId && !member.IsDeleted &&
-                      !lineUp.IsDeleted && !artist.IsDeleted &&
-                      (isAdmin ||
-                       (lineUp.Status == CatalogStatus.Published &&
-                        artist.Status == CatalogStatus.Published))
-                select member.Id).AnyAsync(cancellationToken),
-            EvidenceTargetType.TitleCredit => await (
+                where !member.IsDeleted && !lineUp.IsDeleted && !artist.IsDeleted &&
+                      (isAdmin || (lineUp.Status == CatalogStatus.Published &&
+                                   artist.Status == CatalogStatus.Published))
+                select member.Id,
+            EvidenceTargetType.TitleCredit =>
                 from credit in dbContext.TitleCredits.AsNoTracking()
                 join title in dbContext.Titles.AsNoTracking()
                     on credit.TitleId equals title.Id
-                where credit.Id == targetId && !credit.IsDeleted &&
-                      !title.IsDeleted &&
+                where !credit.IsDeleted && !title.IsDeleted &&
                       (isAdmin || title.Status == CatalogStatus.Published)
-                select credit.Id).AnyAsync(cancellationToken),
-            EvidenceTargetType.SongCredit => await (
+                select credit.Id,
+            EvidenceTargetType.SongCredit =>
                 from credit in dbContext.SongCredits.AsNoTracking()
                 join song in dbContext.Songs.AsNoTracking()
                     on credit.SongId equals song.Id
-                where credit.Id == targetId && !credit.IsDeleted &&
-                      !song.IsDeleted &&
+                where !credit.IsDeleted && !song.IsDeleted &&
                       (isAdmin || song.Status == CatalogStatus.Published)
-                select credit.Id).AnyAsync(cancellationToken),
-            EvidenceTargetType.RecordingCredit => await (
+                select credit.Id,
+            EvidenceTargetType.RecordingCredit =>
                 from credit in dbContext.RecordingCredits.AsNoTracking()
                 join recording in dbContext.Recordings.AsNoTracking()
                     on credit.RecordingId equals recording.Id
-                where credit.Id == targetId && !credit.IsDeleted &&
-                      !recording.IsDeleted &&
+                where !credit.IsDeleted && !recording.IsDeleted &&
                       (isAdmin || recording.Status == CatalogStatus.Published)
-                select credit.Id).AnyAsync(cancellationToken),
-            EvidenceTargetType.PersonActivityPeriod => await (
+                select credit.Id,
+            EvidenceTargetType.PersonActivityPeriod =>
                 from period in dbContext.PersonActivityPeriods.AsNoTracking()
                 join person in dbContext.Persons.AsNoTracking()
                     on period.PersonId equals person.Id
-                where period.Id == targetId && !period.IsDeleted &&
-                      !person.IsDeleted &&
+                where !period.IsDeleted && !person.IsDeleted &&
                       (isAdmin || person.Status == CatalogStatus.Published)
-                select period.Id).AnyAsync(cancellationToken),
+                select period.Id,
             _ => throw new DomainException(
                 $"Unknown evidence target type '{targetType}'."),
         };

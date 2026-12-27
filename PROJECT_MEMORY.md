@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-27 (PR #130 test workflow diagnostics updated on its working branch)
+**Last updated:** 2026-12-27 (PR #130 bounded test workflow diagnostics and artifacts updated on its working branch)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -3910,8 +3910,9 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 
 ## PR #130 — bounded test-job diagnostics (2026-12-27)
 
-- On branch `perf/batch-ingestion-duplicate-detection`, commit `3747c6ef0c0f8cbf8bcae7881dc9ff2ad929838a` updates `.github/workflows/validate-dev-scaffold.yml`.
+- On branch `perf/batch-ingestion-duplicate-detection`, commit `082d5b74414e503c5888e060c192cf1474c57111` updates `.github/workflows/validate-dev-scaffold.yml`.
 - Replaces the single solution-wide `dotnet test Rockpedia.slnx` job with five independent matrix jobs: API, Application, Domain, Infrastructure and non-BrowserSmoke Browser tests. Each job receives its own PostgreSQL service so database-backed tests retain their configured execution path.
-- Each matrix job has a 15-minute job timeout, emits normal console test output, and enables the .NET test hang collector with a five-minute threshold and mini dump. Matrix fail-fast is disabled so one project's failure does not hide the outcomes of the others.
+- Each matrix job has a 15-minute job timeout, emits normal console output and a TRX result, and enables the .NET test hang collector with a five-minute threshold and mini dump. TestResults artifacts are uploaded on success or failure for seven days. Matrix fail-fast is disabled so one project's failure does not hide the outcomes of the others.
 - Prior exact-head workflow run #52135377725 was cancelled by the owner while the solution-wide test step was still running. Build and Docker jobs had succeeded; the test job had not produced a completed result. No test failure is inferred from the cancellation.
+- The first matrix attempt #52138719819 started against intermediate workflow commit `3ae95b0da5532d023dd93fd378d60240005cf668`. A follow-up commit explicitly enabled `--blame-hang` and retained TRX/hang diagnostics as artifacts; therefore #52138719819 does not validate the final workflow revision.
 - This workflow change is branch-local and pending exact-head CI validation. PR #130 remains open and Draft; no merge, rebase or branch deletion was performed. No roadmap progress or runtime performance claim is changed.

@@ -21,7 +21,7 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 | External integrations | 10% |
 | Security, runtime and production | 25% |
 
-Recent work merged into `master` includes the merged-branch cleanup workflow and exact merge-SHA validation correction (PR #125), the main logo, dashboard SSE lifecycle regression coverage (PR #140), and catalog query batching across Title tracklists, Release tracklists, alias ambiguity, Evidence visibility and ingestion duplicate detection (PRs #111, #127–#130). The latest batching merge, PR #130, passed exact-SHA post-merge validation including all .NET test partitions and Docker/SSE/browser smoke checks. These query-count regressions do not constitute a runtime performance benchmark or change functional progress percentages. Browser/runtime validation remains a separate gate. See the [detailed project roadmap](docs/project-roadmap.md) for evidence and the execution queue.
+Recent work merged into `master` includes the merged-branch cleanup workflow and exact merge-SHA validation correction (PR #125), the main logo, dashboard SSE lifecycle regression coverage (PRs #140 and #142), and catalog query batching across Title tracklists, Release tracklists, alias ambiguity, Evidence visibility and ingestion duplicate detection (PRs #111, #127–#130). The latest batching merge, PR #130, passed exact-SHA post-merge validation including all .NET test partitions and Docker/SSE/browser smoke checks. These query-count regressions do not constitute a runtime performance benchmark or change functional progress percentages. Browser/runtime validation remains a separate gate. See the [detailed project roadmap](docs/project-roadmap.md) for evidence and the execution queue.
 
 ---
 

@@ -269,7 +269,24 @@ jobs:
           docker network rm rockpedia-smoke || true
 
   dotnet-test:
+    name: dotnet-test (${{ matrix.project_name }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - project_name: API
+            project: tests/Rockpedia.Api.Tests/Rockpedia.Api.Tests.csproj
+          - project_name: Application
+            project: tests/Rockpedia.Application.Tests/Rockpedia.Application.Tests.csproj
+          - project_name: Domain
+            project: tests/Rockpedia.Domain.Tests/Rockpedia.Domain.Tests.csproj
+          - project_name: Infrastructure
+            project: tests/Rockpedia.Infrastructure.Tests/Rockpedia.Infrastructure.Tests.csproj
+          - project_name: Browser unit
+            project: tests/Rockpedia.Browser.Tests/Rockpedia.Browser.Tests.csproj
     services:
       postgres:
         image: postgres:17
@@ -293,5 +310,10 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
-      - name: Test solution
-        run: dotnet test Rockpedia.slnx --configuration Release --filter "Category!=BrowserSmoke"
+      - name: Test ${{ matrix.project_name }}
+        run: >-
+          dotnet test ${{ matrix.project }} --configuration Release
+          --filter "Category!=BrowserSmoke"
+          --logger "console;verbosity=normal"
+          --blame-hang-timeout 5m
+          --blame-hang-dump-type mini

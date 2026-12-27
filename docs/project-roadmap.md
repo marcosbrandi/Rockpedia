@@ -31,8 +31,6 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 
 ## Latest completed delivery
 
-## Latest completed delivery
-
 ### Catalog query batching and ingestion test diagnostics (2026-12-27)
 
 **Status: Integrated and post-merge validated on `master`.** This is query-efficiency and test-diagnostics work; it does not add user-facing product scope or change functional progress percentages.

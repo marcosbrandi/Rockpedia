@@ -268,7 +268,7 @@ jobs:
           docker rm --force rockpedia-smoke-web rockpedia-smoke-api-2 rockpedia-smoke-api rockpedia-smoke-postgres || true
           docker network rm rockpedia-smoke || true
 
-  dotnet-test:
+  dotnet-test-project:
     name: dotnet-test (${{ matrix.project_name }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -329,3 +329,13 @@ jobs:
             **/TestResults/**
           if-no-files-found: ignore
           retention-days: 7
+
+  dotnet-test:
+    needs: dotnet-test-project
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce the required aggregate test status
+        env:
+          MATRIX_RESULT: ${{ needs.dotnet-test-project.result }}
+        run: test "$MATRIX_RESULT" = "success"

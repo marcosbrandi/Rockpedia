@@ -1,28 +1,24 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-26 (RP-001 batching PR rebase and exact-head validation status synchronized)
+**Last updated:** 2026-12-27 (PR #130 bounded test workflow diagnostics and artifacts updated on its working branch)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
-## RP-001 — current post-rebase status for batching PRs (2026-12-26)
+## RP-001 — batching PR status (2026-12-27)
 
-The five implementation branches below were rebased onto the current `master` base `a8cf478378ca88bc58e966d7febb224dd03b96e4`. The listed SHAs identify the implementation revisions reviewed before the subsequent memory-only documentation commits. This is historical implementation evidence; #111 and #127 have since been merged and validated. #128, #129 and #130 remain open and Draft. PR #112 is outside this batch and was not changed.
+PRs #111, #127, #128 and #129 have been merged. PR #130 remains open and Draft; its branch was rebased onto master `1c313a6e93ad350af13da43f63fce53e6f550d59`. PR #112 is outside this batch.
 
-| PR | Branch | Implementation SHA before memory-only sync | Implementation CI |
-|---|---|---|---|
-| [#111](https://github.com/marcosbrandi/Rockpedia/pull/111) | `fix/title-tracklist-batch-read` | `ae5bca19f727e52e8b8b4605c1c41220cedcd5c4` | [#51952435617](https://github.com/marcosbrandi/Rockpedia/actions/runs/51952435617): build, test and Docker jobs passed |
-| [#127](https://github.com/marcosbrandi/Rockpedia/pull/127) | `fix/release-tracklist-batch-read` | `130739fbd7e3308849a1b513022d03bf17cdb2d1` | [#51953001399](https://github.com/marcosbrandi/Rockpedia/actions/runs/51953001399): build, test and Docker jobs passed |
-| [#128](https://github.com/marcosbrandi/Rockpedia/pull/128) | `perf/batch-alias-ambiguity-counts` | `0418ec447ab577bb4007b8455e8d9fa3bb15bf98` | [#51953649244](https://github.com/marcosbrandi/Rockpedia/actions/runs/51953649244): build, test and Docker jobs passed |
-| [#129](https://github.com/marcosbrandi/Rockpedia/pull/129) | `perf/batch-evidence-visibility` | `9382655a13374cb9c4e6dc9c2b14fbc44491cd96` | New exact-head run pending; pre-expansion head `e1a18816721724de0c97e8aac8776d4983f9a3b2` passed [#51953970222](https://github.com/marcosbrandi/Rockpedia/actions/runs/51953970222) |
-| [#130](https://github.com/marcosbrandi/Rockpedia/pull/130) | `perf/batch-ingestion-duplicate-detection` | `c0cce740d0a6a574f729d6a89cd89c327ceade1a` | [#51954942312](https://github.com/marcosbrandi/Rockpedia/actions/runs/51954942312): build, test and Docker jobs passed |
+| PR | Status | Evidence |
+|---|---|---|
+| [#111](https://github.com/marcosbrandi/Rockpedia/pull/111) | Merged | Batch tracklist reads |
+| [#127](https://github.com/marcosbrandi/Rockpedia/pull/127) | Merged | Batch release tracklist reads |
+| [#128](https://github.com/marcosbrandi/Rockpedia/pull/128) | Merged | Batch alias ambiguity counts |
+| [#129](https://github.com/marcosbrandi/Rockpedia/pull/129) | Merged | Batch evidence visibility |
+| [#130](https://github.com/marcosbrandi/Rockpedia/pull/130) | Open, Draft | Head `f949b9f8b9bb659ea737e4c58943a3279afa62f0`; [exact-head CI #52024031235](https://github.com/marcosbrandi/Rockpedia/actions/runs/52024031235) passed build, test and Docker jobs |
 
-The #129 PostgreSQL evidence-visibility test now exercises all five supported target types: `LineUpMember`, `TitleCredit`, `SongCredit`, `RecordingCredit` and `PersonActivityPeriod`. It validates the four previously uncovered target-query branches through both public and Admin visibility checks, and validates grouped source evidence across the four additional target types. The memory-only documentation commits were pushed after the implementation revisions; their latest PR-head workflows are tracked live in GitHub and are not represented by the implementation CI entries above. Do not treat an implementation-head green run as validation of a later PR head.
+PR #130 preserves per-term candidate limits and existing duplicate rules while batching catalog searches by entity type. Its exact-head CI ran 310 tests successfully, with no failures or skips; PostgreSQL was configured for the infrastructure tests. The documentation synchronization commit requires its own exact-head validation.
 
-Technical review found no additional functional blocker in #111, #127, #128 or #130. These are query-shape/count regression tests, not runtime benchmarks; runtime performance baselines remain outstanding. No functional roadmap percentage is increased by these open/unmerged batching changes. No merge or manual branch deletion was performed.
-
-The memory-only synchronization commit triggers its own PR validation; use the current PR checks as the authoritative status for that later head.
-
-
+Issue #110 is closed; this does not establish completion of the broader RP-001 audit or runtime performance measurements. No roadmap percentage increase or runtime benchmark is claimed. No merge or manual branch deletion was performed for #130.
 
 ## Dashboard SSE lifecycle race coverage — PR #140 integrated and validated (2026-12-26)
 
@@ -3901,3 +3897,30 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 - Issue #110: draft PR #129 batches public evidence visibility checks by target type in SourceStore. Single-target and batch paths share the same visibility predicates. Ordering and deletion/publication rules are retained.
 - PostgreSQL test covers one versus fourteen evidence rows for TitleCredit, public/Admin visibility and empty results. The expanded test exercises all five target types: LineUpMember, TitleCredit, SongCredit, RecordingCredit and PersonActivityPeriod. Exact-head CI must be verified after rebase; runtime baseline measurements remain outstanding.
 - No merge or roadmap percentage change is implied by this draft.
+
+## RP-001 — ingestion duplicate-detection batching (2026-12-23)
+
+- The separate ingestion candidate recorded in Issue #110 is being handled as its own performance slice; it does not close the page-load N+1 audit or authorize any unrelated ingestion feature expansion.
+- Working branch: `perf/batch-ingestion-duplicate-detection`, created from `master` at `feb97fa30ef5ea46cb49dfdb6c0e5f4da7dd849c`. The implementation changes are branch-local and are not integrated.
+- The existing behavior was confirmed in `IngestionExecutionService.DetectDuplicateAsync` and `IngestionStore.SearchCatalogAsync`: one search per Person/Title/Song proposal; database `Contains` on the display name; ordering by display name; at most 20 candidates per term; then case/diacritic/whitespace-insensitive exact comparison in Application.
+- The branch adds a batch-search port and resolves validated proposal items grouped by entity type. Each non-empty entity type is sent through one SQL reader command; per-term candidate subqueries retain the original `Contains`, ordering and `Take(20)` behavior. Explicit `duplicateOfId` values remain authoritative.
+- Search terms are trimmed and identical raw terms are de-duplicated. Raw case variants remain separate database searches because the existing `Contains` query is case-sensitive; raw terms are retained through filtering and normalization is applied only for exact-match comparison. The existing Q7 normalized comparison remains in Application after candidate retrieval.
+- Added an Application regression test for one batch call per entity type, repeated terms and case-sensitive candidate retrieval. Added a PostgreSQL integration test for fixed reader-command counts across Person, Title and Song searches, per-term 20-row limits and empty input.
+
+
+## PR #130 — bounded test-job diagnostics (2026-12-27)
+
+- On branch `perf/batch-ingestion-duplicate-detection`, commit `082d5b74414e503c5888e060c192cf1474c57111` updates `.github/workflows/validate-dev-scaffold.yml`.
+- Replaces the single solution-wide `dotnet test Rockpedia.slnx` job with five independent matrix jobs: API, Application, Domain, Infrastructure and non-BrowserSmoke Browser tests. Each job receives its own PostgreSQL service so database-backed tests retain their configured execution path.
+- Each matrix job has a 15-minute job timeout, emits normal console output and a TRX result, and enables the .NET test hang collector with a five-minute threshold and mini dump. TestResults artifacts are uploaded on success or failure for seven days. Matrix fail-fast is disabled so one project's failure does not hide the outcomes of the others.
+- Prior exact-head workflow run #52135377725 was cancelled by the owner while the solution-wide test step was still running. Build and Docker jobs had succeeded; the test job had not produced a completed result. No test failure is inferred from the cancellation.
+- The first matrix attempt #52138719819 started against intermediate workflow commit `3ae95b0da5532d023dd93fd378d60240005cf668`. A follow-up commit explicitly enabled `--blame-hang` and retained TRX/hang diagnostics as artifacts; therefore #52138719819 does not validate the final workflow revision.
+- Exact-head CI run [#52138805059](https://github.com/marcosbrandi/Rockpedia/actions/runs/52138805059) completed successfully on `93aeca98e2501850c9d12e3041ee0c6c855592cd`. All seven jobs passed: `dotnet-build`; API, Application, Domain, Infrastructure and Browser unit test matrix jobs; and `docker-build`. Docker validation completed container startup, direct and Nginx-proxied SSE handshake/flush, two-replica dashboard invalidation, concurrent SSE connection/resource checks, and browser SSE/reconnection smoke. Five project test-diagnostics artifacts (TRX/hang diagnostics) were uploaded and remain available through 2027-01-03.
+- The workflow change is branch-local and exact-head CI validated; PR #130 remains open and Draft. No merge, rebase or branch deletion was performed. No roadmap progress or runtime performance claim is changed.
+
+
+## PR #130 — integration authorization and final head validation (2026-12-27)
+
+- The owner explicitly authorized proceeding with PR #130 integration after the passing implementation/workflow validation on `93aeca98e2501850c9d12e3041ee0c6c855592cd`.
+- The subsequent documentation-only synchronization commit `c15264abec7710c4b552ae6f500cd1f97106f7dd` was not covered by that CI run. A fresh exact-head CI run is required before merge; the earlier result is not attributed to this newer SHA.
+- Integration method planned: squash merge, followed by the repository's required post-merge validation on the exact resulting `master` SHA. The source branch must remain until post-merge validation succeeds and the governed cleanup workflow confirms deletion eligibility.

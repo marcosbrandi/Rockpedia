@@ -69,6 +69,9 @@ public sealed record CancelIngestionRunCommand(ActorContext Actor, Guid RunId);
 /// agent's catalog_search tool.</summary>
 public sealed record CatalogMatch(string EntityType, Guid Id, string Name, string? Status);
 
+/// <summary>A catalog match associated with the exact search term that produced it.</summary>
+public sealed record CatalogSearchCandidate(string SearchTerm, CatalogMatch Match);
+
 /// <summary>
 /// Persistence port for ingestion. Promotion adds catalog entities to the
 /// same unit of work, so Save (Admin checkbox selection) is one
@@ -87,6 +90,8 @@ public interface IIngestionStore
 
     Task<IReadOnlyList<CatalogMatch>> SearchCatalogAsync(
         string entityType, string searchTerm, CancellationToken cancellationToken);
+    Task<IReadOnlyList<CatalogSearchCandidate>> SearchCatalogBatchAsync(
+        string entityType, IReadOnlyList<string> searchTerms, CancellationToken cancellationToken);
     Task<Artist?> FindArtistAsync(Guid id, CancellationToken cancellationToken);
     Task<Person?> FindPersonAsync(Guid id, CancellationToken cancellationToken);
     Task<Title?> FindTitleAsync(Guid id, CancellationToken cancellationToken);

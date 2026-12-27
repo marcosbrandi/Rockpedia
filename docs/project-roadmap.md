@@ -2,7 +2,7 @@
 
 # Rockpedia — Master phase, delivery, progress and backlog overview
 
-> **Project control panel.** Updated on 2026-12-26 based on the `master` branch, merged PRs, files, migrations, endpoints, pages and repository documentation. Percentages estimate functional scope completion, not automated code metrics. Draft PRs do not count as delivered on master.
+> **Project control panel.** Updated on 2026-12-27 based on the `master` branch, merged PRs, files, migrations, endpoints, pages and repository documentation. Percentages estimate functional scope completion, not automated code metrics. Draft PRs do not count as delivered on master.
 
 ## Repository language policy
 
@@ -30,6 +30,18 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 - No functional roadmap percentage change is claimed by this architecture decision or documentation work.
 
 ## Latest completed delivery
+
+### Catalog query batching and ingestion test diagnostics (2026-12-27)
+
+**Status: Integrated and post-merge validated on `master`.** This is query-efficiency and test-diagnostics work; it does not add user-facing product scope or change functional progress percentages.
+
+- PR [#111](https://github.com/marcosbrandi/Rockpedia/pull/111) batches Title-to-Song display data, removing per-Song HTTP reads from the Title detail/editor flow. Merge: `fdc1ece205db8bb1cb94f1aa1287ec7a9d7ab989`; exact-SHA post-merge validation [#51962343739](https://github.com/marcosbrandi/Rockpedia/actions/runs/51962343739) passed build, tests and Docker.
+- PR [#127](https://github.com/marcosbrandi/Rockpedia/pull/127) replaces per-Track database reads with joined/batched Release tracklist projections. Merge: `a7f0bc0613149d383c55c6a02602d429aeda4f16`; exact-SHA post-merge validation [#51962391815](https://github.com/marcosbrandi/Rockpedia/actions/runs/51962391815) passed all three jobs.
+- PR [#128](https://github.com/marcosbrandi/Rockpedia/pull/128) batches alias ambiguity counts for Person, Artist, Genre and Role. Merge: `3048298fd189c4c84e1884168448f103d29d2284`; exact-SHA post-merge validation [#51983785443](https://github.com/marcosbrandi/Rockpedia/actions/runs/51983785443) passed all three jobs.
+- PR [#129](https://github.com/marcosbrandi/Rockpedia/pull/129) batches Evidence target visibility checks across all five supported target types. Merge: `1c313a6e93ad350af13da43f63fce53e6f550d59`; exact-SHA post-merge validation [#52019577588](https://github.com/marcosbrandi/Rockpedia/actions/runs/52019577588) passed all three jobs.
+- PR [#130](https://github.com/marcosbrandi/Rockpedia/pull/130) batches ingestion duplicate-candidate searches by non-empty entity type (Person, Title and Song), preserving raw search semantics, per-term candidate limits and explicit duplicate references. It also splits test execution into independent project jobs and retains TRX/hang diagnostics as artifacts. Final PR head: `769fce34a6e47ab6e9001feb26bf63b53877f493`; squash merge: `a21fec53821ee3dbf0005cd68a68a77c85e3c893`; exact-head PR CI [#52142099657](https://github.com/marcosbrandi/Rockpedia/actions/runs/52142099657) and exact-SHA post-merge validation [#52142919014](https://github.com/marcosbrandi/Rockpedia/actions/runs/52142919014) passed. The post-merge run passed all eight jobs, including the five test partitions, aggregate `dotnet-test`, build and Docker/SSE/browser smoke.
+- These tests establish bounded database-command counts for the covered scenarios. They are not representative end-to-end latency/throughput benchmarks; baseline/post-fix runtime performance measurements remain a separate evidence gap.
+- Issue [#110](https://github.com/marcosbrandi/Rockpedia/issues/110) is closed. Its closeout does not complete the broader RP-001 domain/CRUD audit; RP-001 remains in progress. No functional roadmap percentage change is claimed.
 
 ### Dashboard SSE — lifecycle race regression coverage (2026-12-26)
 

@@ -1,5 +1,8 @@
 # RP-001 — Auditoria de fechamento do catálogo
 
+
+> **Current-state reconciliation (2026-12-27):** Passes 1–17 below are historical observations and must not be treated as the current implementation inventory without reconciliation. See the [RP-001 current-state reconciliation](catalog-closure-audit-reconciliation.md) for merged/validated corrections and the remaining verified gaps at master SHA `256812754aebb7d72cd7351dd43ef6ee85a4172f`.
+
 Base examinada: master e registro de decisões em docs/architecture/domain-closure-proposal.md. Auditoria estática em andamento; não equivale a validação de runtime.
 
 ## Evidências iniciais

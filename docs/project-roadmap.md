@@ -79,7 +79,7 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 
 - PostgreSQL-backed integration coverage for Role/Genre aliases and TitleSong constraints/restoration (PRs #96, #97).
 - Issue #81 lifecycle/aliases complete; issue #83 Artist Type decided as code-defined enum (`Band`, `SoloArtist`, `Project`), documentation-only, no persisted property yet.
-- RP-001 remains open: issue #82 (tracklist performance, measurement-first) and issue #110 (eliminate collection-shaped N+1 loading) are the open audit follow-ups. Open PRs #111 (draft, batch tracklist reads) and #112 (batch-query standard) do not count as delivered.
+- RP-001 remains open. Issue #82 tracks tracklist performance, measurement-first. Issue #110 (eliminate collection-shaped N+1 loading) is closed; this does not establish completion of the broader audit or runtime performance measurements. The PR statuses in this dated closeout are historical; #111 has since merged, while #112 is outside the batching PR set.
 
 
 ### RP-001.6 — Issue #79: reusable catalog pagination

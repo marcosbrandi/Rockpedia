@@ -1,12 +1,13 @@
 name: Dashboard SSE soak
 
 on:
+  schedule:
+    - cron: '0 3 * * 0'
   workflow_dispatch:
-  push:
-    branches:
-      - test/dashboard-sse-soak-2026-12-25
-    paths:
-      - .github/workflows/dashboard-sse-soak.yml
+
+concurrency:
+  group: dashboard-sse-soak
+  cancel-in-progress: false
 
 permissions:
   contents: read

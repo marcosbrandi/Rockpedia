@@ -3929,3 +3929,8 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 - The owner explicitly authorized proceeding with PR #130 integration after the passing implementation/workflow validation on `93aeca98e2501850c9d12e3041ee0c6c855592cd`.
 - The subsequent documentation-only synchronization commit `c15264abec7710c4b552ae6f500cd1f97106f7dd` was not covered by that CI run. A fresh exact-head CI run is required before merge; the earlier result is not attributed to this newer SHA.
 - Integration method planned: squash merge, followed by the repository's required post-merge validation on the exact resulting `master` SHA. The source branch must remain until post-merge validation succeeds and the governed cleanup workflow confirms deletion eligibility.
+
+
+## Query-efficiency standard — canonical reference
+
+The mandatory no-N+1 and batch-by-default engineering standard is defined in [AGENTS.md](AGENTS.md#mandatory-query-efficiency-standard--no-n1), integrated through PR #111. Apply that canonical rule to all relevant UI, API, Application and Infrastructure work; this memory records status and does not duplicate the policy.

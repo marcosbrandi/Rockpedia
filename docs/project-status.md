@@ -96,8 +96,7 @@ These are not merged-PR cleanup failures. Their associated PRs were closed witho
 
 - Branch: `docs/repository-state-and-branch-inventory-2026-12-28`
 - PR: [#148](https://github.com/marcosbrandi/Rockpedia/pull/148), open; documentation-only.
-- Current head at this update: `1d078d6fb7abdb764d617f6bf158d1692c84b41a`.
-- Comparison to audited master: 3 commits ahead, 0 behind; `protected: false`.
+- GitHub currently reports this temporary branch as unprotected. Its live head SHA is tracked by PR #148 rather than embedded in this self-referential snapshot.
 - This branch is the temporary vehicle for this status/roadmap/memory update. It is excluded from the 19-branch baseline inventory above because it did not exist when that baseline was captured. If merged, it must follow exact-merge-SHA post-merge validation and the governed cleanup workflow; it is not an abandoned-branch retirement candidate.
 
 ## 4. What is already integrated on master

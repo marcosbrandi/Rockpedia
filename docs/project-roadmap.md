@@ -14,7 +14,7 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 
 ## Repository documentation and governance remediation
 
-**Status: In progress — tracked by [Issue #149](https://github.com/marcosbrandi/Rockpedia/issues/149), with repository inventory proposed in [PR #148](https://github.com/marcosbrandi/Rockpedia/pull/148) and progress/history corrections proposed in [PR #150](https://github.com/marcosbrandi/Rockpedia/pull/150).** This is a corrective workstream discovered by the 2026-12-28 repository-state audit. It does not supersede or reorder RP-001/RP-002 product priorities. The findings, dependencies and acceptance gates are maintained in [the current project status and remediation plan](project-status.md#8-remediation-plan--ordered-corrective-work).
+**Status: In progress — tracked by [Issue #149](https://github.com/marcosbrandi/Rockpedia/issues/149), with repository inventory proposed in [PR #148](https://github.com/marcosbrandi/Rockpedia/pull/148) and progress/history corrections proposed in [PR #150](https://github.com/marcosbrandi/Rockpedia/pull/150).** This is a corrective workstream discovered by the 2026-12-28 repository-state audit. It does not supersede or reorder RP-001/RP-002 product priorities. The findings, dependencies and acceptance gates are maintained in [the current project status and remediation plan proposed in PR #148](https://github.com/marcosbrandi/Rockpedia/pull/148/files).
 
 ### Ordered queue
 

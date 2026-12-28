@@ -6,6 +6,7 @@
 
 ## Current repository status and complete branch inventory — 2026-12-28
 - Corrective work is tracked in [Issue #149](https://github.com/marcosbrandi/Rockpedia/issues/149); the ordered remediation plan is in `docs/project-status.md` and the roadmap. It covers progress recalculation, README/PR #122 reconciliation, roadmap/history separation, branch protection, per-branch retirement review, a separate approved retirement workflow, and non-destructive drift/documentation checks. No destructive or settings changes are authorized by the plan itself.
+- PR [#150](https://github.com/marcosbrandi/Rockpedia/pull/150) is an open Draft documentation proposal at head `ff3f80affede1f6684665343e9ddcc216eaea5a7`, based on this same master baseline. It withdraws unreconciled percentages, decomposes Phase 0, separates chronological history, and corrects Source/Evidence current-state documentation. Exact-head CI [run #52366632352](https://github.com/marcosbrandi/Rockpedia/actions/runs/52366632352) passed required build/test jobs; Docker was skipped for docs-only changes. Not integrated.
 
 
 - Canonical `master` is `5f59b46974cbe1455c7ad44d8cb4298558aadf03` (PR #147 merge). Exact-SHA post-merge validation run #991 succeeded; cleanup run #41 succeeded.

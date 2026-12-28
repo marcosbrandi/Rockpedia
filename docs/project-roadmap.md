@@ -190,21 +190,26 @@ Core public Artist/Person/Title/Song/Release list pagination is tracked under Ph
 ### Phase 5 — Collection, ratings and user participation
 **Progress: not yet calculated under the adopted acceptance-criteria method.**
 
-**Delivered on master**
-- Title and Song ratings as independent identities, integer score 1–5.
-- Personal Title collection, with a browsing/maintenance page.
-- Community comments and interaction components in the product foundation.
-- Top 10 for Artist/Title/Song, averages and vote counts.
-- Administrative configuration of voting thresholds and ranking preview.
-- PRs #19 and #62; ranking and filter capabilities complemented by #56.
+**Verified implemented slices on master**
 
-**Pending**
-- Validate the complete experience with real identity, because Auth-Gateway and per-user authorization are not yet integrated.
-- Audit private collection notes and user-ownership rules.
-- Validate that User can only modify their own data and never the shared catalog.
-- Comments/reports and moderation have additional work in PR #65, but that PR is parked and is not part of master.
+| Candidate criterion | Acceptance outcome | Status | Implementation / exact validation evidence |
+|---|---|---|---|
+| P5-D01 — Title ratings | A user can create/update one current 1–5 rating for an eligible canonical Title; summaries expose average, count and the caller's own score, and visitors cannot submit ratings. | **Completed** | CommunityUseCases, Community domain model and TitleCommunityPanel; CommunityHandlerTests covers score validation, TitleType eligibility, summary and visitor denial; merged PR [#19](https://github.com/marcosbrandi/Rockpedia/pull/19), exact-SHA validation [run #49058025833](https://github.com/marcosbrandi/Rockpedia/actions/runs/49058025833). |
+| P5-D02 — Independent Song ratings | Song ratings use the canonical Song identity independently of Title ratings, with the same 1–5 scale and separate summary/ownership behavior. | **Completed** | SongRating domain/use cases, SongCommunityPanel and SongRating migration; merged PR [#62](https://github.com/marcosbrandi/Rockpedia/pull/62), exact-SHA validation [run #49934780018](https://github.com/marcosbrandi/Rockpedia/actions/runs/49934780018). |
+| P5-D03 — Private Title collection | A user can add a canonical Title to Owned or Wishlist, maintain a personal note, list their collection and remove an entry; reads and writes are scoped to the owner. | **Completed** | CollectionItem, CommunityUseCases and MyCollection; CommunityHandlerTests.Collection_SetListAndRemove_IsPrivateToOwner; merged PR [#19](https://github.com/marcosbrandi/Rockpedia/pull/19), exact-SHA validation [run #49058025833](https://github.com/marcosbrandi/Rockpedia/actions/runs/49058025833). |
+| P5-D04 — Community comments | Users can add and edit their own comments on supported catalog targets; Admin can hide/unhide; public lists exclude hidden comments and comments on unpublished targets are not exposed. | **Completed** | Comment domain/use cases and community components; CommunityHandlerTests.Comment_AuthorEdits_AdminHides_PublicListExcludesHidden and Comment_OnUnpublishedTarget_IsNotFound; merged PR [#19](https://github.com/marcosbrandi/Rockpedia/pull/19), exact-SHA validation [run #49058025833](https://github.com/marcosbrandi/Rockpedia/actions/runs/49058025833). |
+| P5-D05 — Ranking thresholds and preview | Admin can maintain ordered threshold tiers and preview ranking results using unsaved threshold values without persisting them. | **Completed** | RankingSettingsUseCases, RankingThresholdTier, RankingSettings page and tests Save_ValidatesOrderingAndPersistsAudit / Preview_UsesUnsavedThresholdsWithoutPersisting; PR [#62](https://github.com/marcosbrandi/Rockpedia/pull/62), exact-SHA validation [run #49934780018](https://github.com/marcosbrandi/Rockpedia/actions/runs/49934780018). |
+| P5-D06 — Local identity mapping foundation | The application can idempotently map an issuer/subject pair to one local user record, without implementing a parallel local password system. | **Completed as a local foundation only** | LocalUser and CommunityUseCases.GetOrCreateLocalUser; CommunityHandlerTests.GetOrCreateLocalUser_ReturnsExistingForSameIdentity. This does not mean Auth-Gateway is integrated or that production identity is validated. |
 
-**100% criterion:** personal workflows validated with real identity/roles, per-user isolation and tested authorization rules.
+**Pending identity and authorization gates**
+
+| Candidate criterion | Status | Verifiable closure condition |
+|---|---|---|
+| P5-P01 — Auth-Gateway-backed user identity | **Pending — Phase 8 dependency** | Integrate the approved Auth-Gateway contract, validate issuer/subject and map them to LocalUser; verify session/logout/revocation behavior against the current Auth-Gateway implementation. |
+| P5-P02 — Real per-user isolation | **Pending** | Prove with real authenticated users that each User can read/write only their own ratings, collection entries and personal notes; Admin moderation must not grant access to another user's private collection. Application unit tests with synthetic ActorContext are not an end-to-end identity test. |
+| P5-P03 — Reports and expanded moderation | **Parked** | Related implementation remains in Draft PR [#65](https://github.com/marcosbrandi/Rockpedia/pull/65) and Issue #71. It is not integrated on master and must not count as delivered or resume without explicit reprioritization. Basic comment create/edit/hide/unhide is already delivered by PR #19. |
+
+**100% criterion:** Title/Song ratings and private collections pass end-to-end tests with Auth-Gateway-backed identities and verified ownership isolation. Parked reports/moderation scope remains excluded until explicitly reprioritized.
 
 ### Phase 6 — Dashboard and statistics
 

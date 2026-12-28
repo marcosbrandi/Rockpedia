@@ -140,6 +140,29 @@ This is the verified open-gap set, **not yet the complete Phase 1 denominator**.
 
 **Scope guard for previously merged work:** do not use adjacent feature delivery as evidence that a distinct RP-001 gap is closed. PR [#88](https://github.com/marcosbrandi/Rockpedia/pull/88) restores Genre, Role, TitleType, ReleaseFormat, PersonActivityType, Source and Evidence records, but does not add include-deleted recovery for ArtistAlias or PersonAlias. PR [#92](https://github.com/marcosbrandi/Rockpedia/pull/92) edits LineUp and LineUpMember periods, not PersonActivityPeriod. PR [#94](https://github.com/marcosbrandi/Rockpedia/pull/94) paginates the five public catalog list pages, not the five embedded Admin CRUD editors. PRs [#96](https://github.com/marcosbrandi/Rockpedia/pull/96) and [#97](https://github.com/marcosbrandi/Rockpedia/pull/97) add PostgreSQL coverage for Role/Genre restore constraints and TitleSong track constraints; they do not replace the still-missing Person-credit and Release/Recording relational suites. These distinctions were checked against the merged PR file lists and patches during this reconciliation.
 
+**Phase 1 crosswalk — initial decomposition (not a complete denominator)**
+
+The following separates the overlapping candidate groups. These are proposed acceptance outcomes, not additional delivered points. The source and test references in the candidate inventory remain evidence indexes; each outcome still needs an individual owner-scope and test-evidence check before it is counted.
+
+| Source candidate | Distinct outcome | Counting boundary |
+|---|---|---|
+| P1-D04 | Title identity, core details and publication | Excludes track associations, credits, genres and LineUp membership editing. |
+| P1-D04 / P1-D06 | TitleSong association lifecycle | Count once under P1-D06; includes ordering, removal and restoration. |
+| P1-D04 / P1-D13 | TitleCredit lifecycle | Count once in contextual credits, not Title core. |
+| P1-D04 | TitleGenre association lifecycle | Separate from Title identity and from the Genre catalog. |
+| P1-D05 / P1-D13 | SongCredit lifecycle | Count once in contextual credits, not Song core. |
+| P1-D05 | SongGenre association lifecycle | Separate from Song identity and from the Genre catalog. |
+| P1-D08 | Recording lifecycle | Separate from RecordingVersion, Release, Medium and Track. |
+| P1-D08 | RecordingVersion lifecycle | Separate from Recording identity and RecordingCredit. |
+| P1-D08 | Release lifecycle | Separate from format, medium and track association maintenance. |
+| P1-D08 | Release format and medium assignment | Distinguish assignment from the independently administered ReleaseFormat catalog. |
+| P1-D08 | Track association lifecycle | Includes retaining the selected Song and RecordingVersion on edit. |
+| P1-D08 / P1-D13 | RecordingCredit lifecycle | Count once in contextual credits, not Recording core. |
+| P1-D11 | Artist alias administration | Deleted-alias recovery remains RP-001.02, not completed by the existing live-alias flow. |
+| P1-D11 | Person alias administration | Deleted-alias recovery remains RP-001.03, not completed by the existing live-alias flow. |
+
+The five auxiliary catalogs in P1-D09 and five public list pages in P1-D10 require separate outcome checks per entity. P1-D15–D17 are bounded-read outcomes, not substitutes for functional acceptance or the outstanding HTTP fan-out gaps. Shared lifecycle and visibility must be counted once, subject to the scope crosswalk. No Phase 1 or overall percentage is inferred from this partial decomposition.
+
 **Remaining denominator-repair work (required before any percentage):**
 
 1. Split the compound/overlapping P1-D candidates above into distinct, non-duplicated acceptance outcomes.

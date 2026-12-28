@@ -16,7 +16,7 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 
 ## Repository documentation and governance remediation
 
-**Status: In progress — tracked by PR #148.** This is a corrective workstream discovered by the 2026-12-28 repository-state audit. It does not supersede or reorder RP-001/RP-002 product priorities. The findings, dependencies and acceptance gates are maintained in [the current project status and remediation plan](project-status.md#8-remediation-plan--ordered-corrective-work).
+**Status: In progress — tracked by [Issue #149](https://github.com/marcosbrandi/Rockpedia/issues/149) and implemented in part by [PR #148](https://github.com/marcosbrandi/Rockpedia/pull/148).** This is a corrective workstream discovered by the 2026-12-28 repository-state audit. It does not supersede or reorder RP-001/RP-002 product priorities. The findings, dependencies and acceptance gates are maintained in [the current project status and remediation plan](project-status.md#8-remediation-plan--ordered-corrective-work).
 
 ### Ordered queue
 
@@ -402,7 +402,7 @@ The order above is the current proposal. You may reorder by ID, move activities 
 
 **RP-001 current-state checkpoint (2026-12-28).** The focused static reconciliation is documented in [catalog-closure-audit-reconciliation.md](architecture/catalog-closure-audit-reconciliation.md). PR [#145](https://github.com/marcosbrandi/Rockpedia/pull/145) merged at `fae1d9324964ae61eaec9c09d0529f8ae2dc65ea`. Exact PR-head validation [run #979](https://github.com/marcosbrandi/Rockpedia/actions/runs/52167211455) passed all eight jobs; exact-SHA post-merge validation [run #980](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024) passed all eight jobs; automated cleanup [run #37](https://github.com/marcosbrandi/Rockpedia/actions/runs/52169061480) succeeded and the source branch was confirmed absent. The audit was static: it changed no application code, schema or migration and did not perform browser/runtime validation. No functional progress percentage changed.
 
-The audit baseline was `master` at `256812754aebb7d72cd7351dd43ef6ee85a4172f`. Current `master` is `db7ed044efba7d173350cd7e86a31d024d865345`; the four intervening commits changed documentation, project memory and GitHub Actions workflows only, with no application-code changes. The findings therefore remain applicable to the current application code.
+The audit baseline was `master` at `256812754aebb7d72cd7351dd43ef6ee85a4172f`. Current `master` is `5f59b46974cbe1455c7ad44d8cb4298558aadf03`; the four intervening commits changed documentation, project memory and GitHub Actions workflows only, with no application-code changes. The findings therefore remain applicable to the current application code.
 
 The RP-001 subqueue, in order, is:
 1. Obtain explicit owner approval for implementing the already-decided `Artist.Type` enum (`Band`, `SoloArtist`, `Project`), including a reviewed backfill/default policy for every existing Artist. Never infer a type from names or line-ups.

@@ -75,6 +75,13 @@ jobs:
                 ;;
             esac
 
+            # Changes to this workflow itself exercise every integration tier.
+            if [[ "$path" == ".github/workflows/validate-dev-scaffold.yml" ]]; then
+              sse=true
+              replica=true
+              browser=true
+            fi
+
             case "$path" in
               src/Rockpedia.Api/Dashboard*.cs|src/Rockpedia.Api/Endpoints/Catalog/Dashboard*.cs|src/Rockpedia.Application/Dashboard/*|src/Rockpedia.Infrastructure/Catalog/Dashboard*.cs|src/Rockpedia.Infrastructure/Persistence/Migrations/*Dashboard*|src/Rockpedia.Web/DashboardLiveUpdates.cs|src/Rockpedia.Web/nginx.conf|tests/Rockpedia.Api.Tests/Dashboard*.cs|tests/Rockpedia.Browser.Tests/Dashboard*.cs)
                 sse=true

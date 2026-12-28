@@ -152,6 +152,8 @@ The README and roadmap still carry legacy estimates. They have not yet been reca
 
 ## 8. Remediation plan — ordered corrective work
 
+**Execution tracker:** [Issue #149](https://github.com/marcosbrandi/Rockpedia/issues/149). The table below defines the findings and order; Issue #149 tracks completion checkboxes and evidence.
+
 The inventory is not the completion of the task. The following remediation sequence converts each verified discrepancy into an auditable action. The detailed roadmap remains the execution authority; this section is a status-to-action index. No destructive branch operation or GitHub protection change is authorized by this plan alone.
 
 | ID | Priority | Finding | Corrective action | Completion evidence / gate |

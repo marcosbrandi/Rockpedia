@@ -6,20 +6,20 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 
 ## Project progress overview
 
-**Estimated overall functional progress: 68%.** These estimates describe delivered product scope on `master`; they are not code-completion or production-readiness metrics. The detailed roadmap defines scope, evidence, dependencies and acceptance criteria.
+**Progress percentages are temporarily withheld.** The legacy estimates have not been recalculated using the adopted Repo-Governance v1.5.0 equal-weight acceptance-criteria method. They will be restored only after the active roadmap criteria are made atomic and reconciled against the authoritative implementation and exact-SHA validation evidence.
 
 | Phase | Progress |
-|---|---:|
-| Technical foundation and architecture | 85% |
-| Main catalog and administrative CRUD | 85% |
-| Sources, evidence and reference data | 80% |
-| Images and media | 90% |
-| Query, search and navigation | 90% |
-| Collection, ratings and user participation | 75% |
-| Dashboard and statistics | 80% |
-| Intelligent ingestion and agents | 45% |
-| External integrations | 10% |
-| Security, runtime and production | 25% |
+|---|---|
+| Technical foundation and architecture | Not recalculated |
+| Main catalog and administrative CRUD | Not recalculated |
+| Sources, evidence and reference data | Not recalculated |
+| Images and media | Not recalculated |
+| Query, search and navigation | Not recalculated |
+| Collection, ratings and user participation | Not recalculated |
+| Dashboard and statistics | Not recalculated |
+| Intelligent ingestion and agents | Not recalculated |
+| External integrations | Not recalculated |
+| Security, runtime and production | Not recalculated |
 
 Recent work merged into `master` includes the merged-branch cleanup workflow and exact merge-SHA validation correction (PR #125), the main logo, dashboard SSE lifecycle regression coverage (PRs #140 and #142), and catalog query batching across Title tracklists, Release tracklists, alias ambiguity, Evidence visibility and ingestion duplicate detection (PRs #111, #127–#130). The latest batching merge, PR #130, passed exact-SHA post-merge validation including all .NET test partitions and Docker/SSE/browser smoke checks. These query-count regressions do not constitute a runtime performance benchmark or change functional progress percentages. Browser/runtime validation remains a separate gate. See the [detailed project roadmap](docs/project-roadmap.md) for evidence and the execution queue.
 

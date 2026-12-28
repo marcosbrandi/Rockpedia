@@ -150,6 +150,39 @@ The README and roadmap still carry legacy estimates. They have not yet been reca
 3. **Closed-unmerged branches:** the current cleanup workflow correctly scopes itself to merged PRs with exact-SHA post-merge validation. The 14 candidates above need a separate owner-authorized retirement path; do not broaden automatic cleanup to all closed PRs.
 4. **README synchronization:** PR #122 remains open and is the existing README change. This status snapshot does not edit README or alter PR #122.
 
+## 8. Remediation plan — ordered corrective work
+
+The inventory is not the completion of the task. The following remediation sequence converts each verified discrepancy into an auditable action. The detailed roadmap remains the execution authority; this section is a status-to-action index. No destructive branch operation or GitHub protection change is authorized by this plan alone.
+
+| ID | Priority | Finding | Corrective action | Completion evidence / gate |
+|---|---|---|---|---|
+| DOC-01 | P0 | README progress is still an estimate (68% overall and phase estimates); adopted v1.5.0 requires equal-weight active acceptance criteria. | Reconcile every active roadmap criterion against code and tests; repair criteria granularity/status; calculate phase and overall progress from Completed=1, Partial=0.5, Pending=0; synchronize README. If criteria/evidence are insufficient, remove percentages rather than retain estimates. | Reproducible numerator/denominator per phase and overall; README and roadmap identical; exact-SHA code audit recorded. |
+| DOC-02 | P0 | README's recent-delivery summary is behind current master and does not summarize the latest merged PRs #140–#147. | Rewrite only the concise current-state summary from verified master history/code; retain dated narratives in project history rather than README. Add/repair navigation to roadmap, status and canonical topic/decision docs. | Every capability statement maps to current master code and exact-SHA evidence; local-link validator passes. |
+| DOC-03 | P0 | PR #122's README/governance clarification branch cites Repo-Governance v1.1.0 although this repository adopted v1.5.0. | Review the intended content of PR #122 against current README and v1.5.0; preserve useful changes, remove obsolete version claims, then either update that PR or replace it through a reviewed PR. Do not close or overwrite the owner's open PR without approval. | Review notes and resulting PR reference; no stale governance-version reference in active docs. |
+| DOC-04 | P1 | Roadmap has duplicate top-level headings and a long chronological update-history tail; shared standard separates roadmap, history and working memory. | Normalize roadmap to one title and active scope/criteria/status/evidence; move significant completed dated events into `docs/project-history.md` (create if absent), preserve all useful PR/SHA/CI links, and retain concise evidence references in the roadmap. | Roadmap is a current plan, history is chronological, memory remains handoff context; links and references validated. |
+| GOV-01 | P0 | Only `master` is protected in GitHub; all 18 non-default baseline branches report unprotected, despite the project rule to protect active unintegrated/unvalidated work. | Inspect current rulesets/branch-protection settings and workflow bypass requirements; define protection for active working branches and preserve the cleanup workflow's authorized ability to delete only eligible merged source refs. Apply settings only after a reviewed configuration plan. | API evidence for effective rules, required checks/restrictions and cleanup bypass; test on a disposable test branch/PR without weakening master. |
+| BR-01 | P1 | Fourteen closed-unmerged/unassociated branches are stale candidates, but age/PR closure alone does not prove safe deletion. | For each candidate, inspect its full unique commit/file diff and PR/issue references; classify content as integrated, superseded, historical or still valuable. Produce a branch-retirement manifest. | Per-branch disposition and evidence; no unexplained unique work; owner authorization recorded. |
+| BR-02 | P1 | Approved retirement of closed-unmerged branches has no dedicated governed execution path; merged-PR cleanup correctly does not cover them. | Design a separate explicit, allowlisted, dry-run-first retirement workflow requiring owner approval and rechecking branch SHA/open PR/protection at execution time. Do not broaden the merged-PR cleanup workflow. | Workflow tests prove dry-run, approval, race protection, exclusions and auditable deletion; no branch deleted before approval. |
+| BR-03 | P1 | `main` is 850 commits behind and excluded from cleanup, with no unique commits, but its retention purpose is undocumented. | Determine whether it is an intentional historical ref or obsolete default-branch remnant; record the decision and, only if retirement is approved, use the governed retirement workflow. | Explicit decision record and verified ref disposition. |
+| GOV-02 | P1 | The inventory is a point-in-time snapshot; manual checks can drift as branches/PRs/settings change. | Add a non-destructive repository-governance audit workflow that reports branch refs, protection, open/closed PR linkage, stale candidates, and missing post-merge cleanup evidence. It must report only and never delete. | Scheduled/manual report artifact or issue; deterministic output; no write permission for deletion. |
+| DOC-05 | P2 | Documentation validation currently checks local Markdown file paths but not semantic consistency between README, roadmap, governance pin and status snapshot. | Extend validation only for deterministic checks: canonical links, pinned governance version/commit, one README roadmap link, progress arithmetic once repaired, and status audit date/ref. Keep semantic code review separate. | Tests for valid/invalid fixtures and passing exact-SHA documentation workflow. |
+
+### Execution order and dependencies
+
+1. **DOC-01 + DOC-02 + DOC-03** — establish truthful project status and governance-version consistency before any percentage or README claim is changed.
+2. **DOC-04** — separate current plan from history without losing evidence; use the corrected status snapshot as the bridge.
+3. **GOV-01** — inspect and propose effective branch protection before changing GitHub settings; verify compatibility with exact-SHA cleanup.
+4. **BR-01** — finish per-branch content review and produce a manifest. This is a prerequisite for BR-02.
+5. **BR-02 + BR-03** — implement and validate the separately authorized retirement path; only then execute approved branch retirement. `main` remains a separate decision.
+6. **GOV-02 + DOC-05** — automate ongoing drift detection after the corrected canonical docs and policy are established.
+
+### Scope boundaries
+
+- Product implementation remains governed by the existing RP-001/RP-002 roadmap queue; this documentation/governance remediation does not reorder or silently replace product work.
+- No database creation, catalog population, schema migration, Artist.Type backfill, branch deletion, branch protection change, PR closure, or merge is part of this documentation plan.
+- No open PR branch is considered stale or eligible for retirement.
+- A branch may be retired only after its unique content and references have been reviewed and the owner has authorized the governed workflow.
+
 ## 7. Audit method and limitations
 
 - Branch refs and current tip SHAs were read from the GitHub branches API, not inferred from PR names.

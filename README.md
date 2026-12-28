@@ -19,7 +19,8 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 | Dashboard and statistics | Not recalculated |
 | Intelligent ingestion and agents | Not recalculated |
 | External integrations | Not recalculated |
-| Security, runtime and production | Not recalculated |\n| **Overall project progress** | **Not recalculated** |
+| Security, runtime and production | Not recalculated |
+| **Overall project progress** | **Not recalculated** |
 
 ## Current capabilities
 

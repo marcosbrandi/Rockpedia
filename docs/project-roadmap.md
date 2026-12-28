@@ -193,14 +193,30 @@ The current execution item is the repository documentation and governance remedi
 - Domain rules, auditing and integration tests in relevant slices.
 - Implementation history includes PRs #10–#18, #20–#21, #25, #45 and #48.
 
-**Pending / requires audit**
-- Check for gaps between the final Truth Document decisions and the actual implementation.
-- Review relationship consistency and publication/archive rules, including edge cases.
-- Confirm that all domain-defined fields and relationships are exposed in administrative screens.
-- Artist/Person location by country/region/city does not appear to exist as an implemented geographic catalog on master; it requires its own definition and implementation.
-- Do not assume that the audit means rebuilding existing CRUD functionality.
+**Verified outstanding RP-001 closure criteria**
 
-**100% criterion:** approved entity/relationship/invariant checklist, complete administrative CRUD and tests covering essential rules.
+The following are concrete gaps confirmed by the focused static reconciliation at `master` `256812754aebb7d72cd7351dd43ef6ee85a4172f`. The comparison to current `master` `5f59b46974cbe1455c7ad44d8cb4298558aadf03` shows only documentation/workflow changes after that audit baseline; no application source changed. See [the full reconciliation and evidence](architecture/catalog-closure-audit-reconciliation.md).
+
+| Criterion | Status | Verifiable closure condition |
+|---|---|---|
+| RP-001.01 — Artist.Type | Pending — owner approval gate | Confirm the implementation slice and backfill/default policy; then persist the approved `Band`, `SoloArtist`, `Project` values, expose them in contracts/API/editor, and cover existing-row behavior with tests. Never infer type from names or line-ups. |
+| RP-001.02 — Artist alias recovery | Pending | Admin can list and restore soft-deleted Artist aliases through an include-deleted read path; public reads continue excluding deleted aliases. |
+| RP-001.03 — Person alias recovery | Pending | Admin can list and restore soft-deleted Person aliases through an include-deleted read path; public reads continue excluding deleted aliases. |
+| RP-001.04 — Person activity-period editing | Partial | Complete the editor's selection/edit/save flow for dates, activity type, ongoing state and note, using the existing Application/API update path; add focused coverage. |
+| RP-001.05 — Artist LineUp member reads | Pending | Replace per-LineUp member requests in Artist detail/editor with a bounded batch/aggregate read; assert request count does not grow with LineUp count. |
+| RP-001.06 — Release track reads | Pending | Replace per-ReleaseMedium Track requests in Release detail/editor with a bounded batch/aggregate read; assert request count does not grow with medium count. |
+| RP-001.07 — Recording version reads | Pending | Batch RecordingVersion reads in ReleasesEditor; assert request count does not grow with Recording count. |
+| RP-001.08 — Artist admin editor reachability | Pending | Provide server-side pagination or bounded search so Admin can reach every Artist, not only the first 50. |
+| RP-001.09 — Person admin editor reachability | Pending | Provide server-side pagination or bounded search so Admin can reach every Person, not only the first 50. |
+| RP-001.10 — Title admin editor reachability | Pending | Provide server-side pagination or bounded search so Admin can reach every Title, not only the first 50. |
+| RP-001.11 — Song admin editor reachability | Pending | Provide server-side pagination or bounded search so Admin can reach every Song, not only the first 50. |
+| RP-001.12 — Release admin editor reachability | Pending | Provide server-side pagination or bounded search so Admin can reach every Release, not only the first 50. |
+| RP-001.13 — Person-credit relational tests | Pending | Add PostgreSQL-backed tests for the remaining Person-credit constraints/transactions not proven by the current EF Core InMemory tests. |
+| RP-001.14 — Release/Recording relational tests | Pending | Add PostgreSQL-backed tests for the remaining Release/Recording constraints/transactions not proven by the current EF Core InMemory tests. |
+
+This is the verified open-gap set, **not yet the complete Phase 1 denominator**. The delivered catalog scope above must also be decomposed into atomic Completed criteria with implementation and exact-SHA validation evidence before Phase 1 progress can be calculated. Geographic normalization remains RP-002; the Evidence target/aspect scope decision remains in the Sources/Evidence workstream. Do not duplicate either in RP-001.
+
+**Phase 1 closure condition:** every approved entity, relationship and invariant has an atomic acceptance criterion; all criteria are Completed with integrated implementation and required tests, and the administrative workflows can reach and maintain all applicable records.
 
 ### Phase 2 — Sources, evidence and reference data
 **Progress: not yet calculated under the adopted acceptance-criteria method.**
@@ -382,15 +398,9 @@ The order above is the current proposal. You may reorder by ID, move activities 
 
 The audit baseline was `master` at `256812754aebb7d72cd7351dd43ef6ee85a4172f`. Current `master` is `db7ed044efba7d173350cd7e86a31d024d865345`; the four intervening commits changed documentation, project memory and GitHub Actions workflows only, with no application-code changes. The findings therefore remain applicable to the current application code.
 
-The RP-001 subqueue, in order, is:
-1. Obtain explicit owner approval for implementing the already-decided `Artist.Type` enum (`Band`, `SoloArtist`, `Project`), including a reviewed backfill/default policy for every existing Artist. Never infer a type from names or line-ups.
-2. Complete Admin recovery for soft-deleted Artist/Person aliases and add the missing Person activity-period edit workflow.
-3. Replace the remaining per-LineUp, per-ReleaseMedium and per-Recording UI/API request fan-out with bounded batch/aggregate reads.
-4. Add server-side pagination or bounded search to the Artist, Person, Title, Song and Release administrative editors.
-5. Add focused PostgreSQL tests for the remaining Person-credit and Release/Recording relational invariants, without duplicating existing coverage.
-6. Decide whether Evidence must cover LineUp existence/dates or identity/biographical assertions before expanding its schema.
+The RP-001 implementation queue is decomposed into criteria RP-001.01–RP-001.14 in Phase 1 above. Execute in dependency order: first resolve the owner approval gate for Artist.Type; then alias recovery and Person activity editing; then the three bounded-read fixes; then the five administrative reachability fixes; finally the two PostgreSQL relational-test gaps. Each completed criterion requires its own integrated code/test evidence and exact-SHA validation. The Evidence target/aspect decision is tracked under Phase 2, not RP-001.
 
-RP-001 remains **In progress**. PR #145 reconciled the audit; it did not authorize any of the implementation work above. RP-002 remains behind RP-001 in the project queue.
+RP-001 remains **In progress**. PR #145 reconciled the static audit; it did not authorize any implementation work above. RP-002 remains behind RP-001 in the project queue.
 
 ## 4. Parked or deferred work — excluded from the active backlog
 

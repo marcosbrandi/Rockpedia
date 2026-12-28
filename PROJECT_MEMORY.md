@@ -3540,61 +3540,9 @@ Continue preserving historical branches unless explicitly authorized otherwise. 
 ## Song ratings and ranking settings — integrated (2026-12-16)
 
 PR [#62](https://github.com/marcosbrandi/Rockpedia/pull/62) is merged into `master` as `d0ca9a8c8db31e095589df6361fd8bc695c21b7d`. Final PR head `4cb7159f47175fa140ac41cdb221559590b08b08` passed exact-head CI [#49934094388](https://github.com/marcosbrandi/Rockpedia/actions/runs/49934094388) (build, solution tests and Docker). The earlier PRs #58–#61 were superseded and closed unmerged. Detailed scope and validation evidence are in [project history](docs/project-history.md#independent-song-ratings-and-configurable-ranking-settings--pr-62-2026-12-16). No ranking-settings implementation branch remains active.
-## GitHub Codespaces development environment — in progress (2026-12-17)
+## Codespaces DEV environment — integrated and Rockpedia runtime-validated (2026-12-17)
 
-A cloud development-container configuration is proposed on branch
-`chore/codespaces-devcontainer-2026-12-17`, based on master
-`d0ca9a8c8db31e095589df6361fd8bc695c21b7d`.
-
-- Added `.devcontainer/devcontainer.json` with .NET SDK 11, Docker
-  outside-of-Docker (Buildx and Compose), Git, and recommended VS Code
-  extensions for C#, Blazor and Docker.
-- Configured private forwarded ports for the Aspire dashboard (18888) and
-  Rockpedia Web (8080).
-- Added `docs/development/github-codespaces.md` with creation, startup,
-  stop/persistence, security and runtime-validation instructions.
-- Updated README local-development entry point to link both Codespaces and
-  the canonical Docker + Aspire guide.
-- The container post-create command restores the repository-pinned Aspire CLI.
-  It does not start the application automatically; the owner explicitly starts
-  Aspire from the terminal after the Codespace is ready.
-- No secrets, production configuration, database credentials, or application
-  code were added. No HML/PRD hosting or deployment was introduced.
-- This is configuration/documentation only. Codespace provisioning, Docker
-  engine access, Aspire startup, browser access and PostgreSQL persistence have
-  not yet been runtime-validated. Exact-head GitHub Actions run #543
-  (`50044357699`) passed `dotnet-build`, `dotnet-test` and `docker-build`
-  (3/3); this is CI evidence only, not Codespaces/runtime validation. Do not
-  claim the app is executable or screenshot-ready until the owner creates and
-  runs the Codespace and the runtime checks pass.
-- No merge has been authorized. Preserve this branch until review and explicit
-  merge approval.
-
-
-## Codespaces PR #64 AI-Gateway scope and CI validation — 2026-12-17
-
-- Owner clarified that AI-Gateway must be represented as an integral Rockpedia service dependency in the shared Codespaces workspace, while remaining independently developed, versioned and stored in its own repository.
-- PR #64 now includes AI-Gateway alongside Auth-Gateway and MusicHub in the optional sibling workspace and requests only `contents: write` and `pull_requests: write` for that repository. This is workspace access only; it does not implement or validate Rockpedia ↔ AI-Gateway runtime integration, agent orchestration, deployment or authentication.
-- Cross-project roles remain distinct: Auth-Gateway centralizes identity/OIDC; MusicHub provides deterministic direct music-provider discovery; AI-Gateway supplies AI capabilities to Rockpedia-specific catalog agents. AI agents are not a MusicHub capability.
-- The PR head `05ba34e3b4bf1d9544c2549e4efc6cd37fbc72e6` passed workflow run `50043994014` (workflow #542): `dotnet-build`, `dotnet-test` and `docker-build` all succeeded (3/3). This is CI evidence for the exact head only; no Codespaces provisioning/runtime/browser/database validation has occurred.
-- A documentation review corrected the guide's permission list, removed an unsupported claim that all sibling repositories pin the same .NET SDK, and clarified that the Rockpedia AppHost does not automatically start sibling services. The corrected documentation is on this branch; exact-head workflow run #543 (`50044357699`) for `db5f18cf1ac11c947373dfa32fc0936221718fe7` completed successfully with all three jobs passing.
-- PR #64 remains Draft/open and unmerged. Codespaces use remains deferred under the owner's quota-conscious policy.
-
-## Codespaces multi-repository scope and deferred-use policy — 2026-12-17
-
-PR #64 remains Draft/open and unmerged. Its proposed Codespaces setup is intended as a **single on-demand multi-root workspace**, anchored to Rockpedia and able to clone the independent Auth-Gateway, MusicHub and AI-Gateway repositories as sibling folders.
-
-- The workspace models the ecosystem boundaries: Auth-Gateway is the central identity/OIDC service; MusicHub is the independent provider discovery/integration service used by Rockpedia's direct discovery path; AI-Gateway is an independent AI capability service consumed by Rockpedia's specialized catalog agents. AI agents remain Rockpedia-specific and do not become a MusicHub capability.
-- AI-Gateway is an integral Rockpedia service dependency, but its source repository, implementation lifecycle and versioning remain independent. This Codespaces change only provides workspace access; it does not implement, alter or validate the Rockpedia ↔ AI-Gateway runtime contract, orchestration, deployment or authentication.
-- The devcontainer requests least-privilege additional Codespaces repository permissions for `marcosbrandi/Auth-Gateway`, `marcosbrandi/MusicHub` and `marcosbrandi/AI-Gateway`: `contents: write` and `pull_requests: write` only. GitHub requires the owner to review/authorize these permissions during creation of a new Codespace. No `write-all`, PAT or secret is introduced.
-- GitHub does not apply changed repository permissions to an existing Codespace, even after rebuild. A future Codespace must be created from a branch containing the merged configuration.
-- Documentation explains sibling clones, multi-root workspace use, separate Git histories/branches, per-repository SDK/tooling and independent Docker/Aspire/database lifecycles. Opening repositories together does not imply shared persistence or automatic service startup.
-- The devcontainer no longer hardcodes `Rockpedia.slnx` as the globally selected solution, so the editor can work across separate repository roots.
-- Owner policy: Codespaces are deferred and used only for important runtime/integration/visual validation; normal development remains GitHub branches/PRs and GitHub Actions. At most one active Codespace, smallest suitable machine, 15-minute idle timeout, no prebuilds, stop promptly and delete when no longer needed.
-- No Codespace has been created or runtime-validated. No screenshots are available from this configuration. CI and runtime validation remain separate gates.
-- This work is workspace configuration/documentation only. It does not merge PR #64 or authorize changes to the AI-Gateway repository, implementation of runtime integration, deployment or production use.
-
-
+PR [#64](https://github.com/marcosbrandi/Rockpedia/pull/64) merged as `deb7e92c0fe47fed103718e185fd8f9aa133d8a2`. Final PR head `ac6ba78b598516c8037fe7167f2aaed5147d9477` passed exact-head CI [#50179916940](https://github.com/marcosbrandi/Rockpedia/actions/runs/50179916940) (build, solution tests and Docker). A real Codespace on 2026-12-17 built the solution with zero errors and started the Rockpedia AppHost; Web returned 200, the API responded, and PostgreSQL plus the Aspire dashboard were healthy. Sibling repositories and cross-service runtime integration were not validated. Codespaces use remains deferred/on-demand and quota-conscious; see [the guide](docs/development/github-codespaces.md) and [project history](docs/project-history.md#github-codespaces-multi-repository-devcontainer--pr-64-2026-12-17).
 ## Roadmap Mestre e atualização contínua (2026-12-19)
 
 - Documento canônico de acompanhamento: `docs/project-roadmap.md`.

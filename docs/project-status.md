@@ -4,8 +4,9 @@
 **Repository:** `marcosbrandi/Rockpedia`  
 **Default branch:** `master`  
 **Audited master SHA:** `5f59b46974cbe1455c7ad44d8cb4298558aadf03`  
-**Shared governance:** Repo-Governance v1.5.0, authoritative commit `40defd73fb4fbb11e5aa0f53969fd5989dab745b`  
-**Normative branch lifecycle:** [Repo-Governance Branch Lifecycle](https://github.com/marcosbrandi/Repo-Governance/blob/40defd73fb4fbb11e5aa0f53969fd5989dab745b/docs/governance/BRANCH-LIFECYCLE.md)
+**Adopted governance baseline:** Repo-Governance v1.5.0 tag target `40defd73fb4fbb11e5aa0f53969fd5989dab745b`  
+**Current governance source:** Repo-Governance `master` HEAD `71a37ce3ec58b254114facec2807eb74c7f87708` (PR #28 updates the adoption registry only; normative process files checked against v1.5.0 are byte-identical)  
+**Normative branch lifecycle:** [Repo-Governance Branch Lifecycle](https://github.com/marcosbrandi/Repo-Governance/blob/71a37ce3ec58b254114facec2807eb74c7f87708/docs/governance/BRANCH-LIFECYCLE.md)
 
 This is a replaceable snapshot of the implementation and branch state. The detailed roadmap remains the authority for planned work, priorities, acceptance criteria and progress. Code on the audited implementation ref and exact-SHA validation evidence determine what is actually delivered.
 

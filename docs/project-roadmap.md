@@ -163,6 +163,25 @@ The following separates the overlapping candidate groups. These are proposed acc
 
 The five auxiliary catalogs in P1-D09 and five public list pages in P1-D10 require separate outcome checks per entity. P1-D15–D17 are bounded-read outcomes, not substitutes for functional acceptance or the outstanding HTTP fan-out gaps. Shared lifecycle and visibility must be counted once, subject to the scope crosswalk. No Phase 1 or overall percentage is inferred from this partial decomposition.
 
+**Phase 1 crosswalk — auxiliary catalogs and public navigation**
+
+These are separate candidate outcomes, not newly awarded completion points. PR [#88](https://github.com/marcosbrandi/Rockpedia/pull/88) and its [exact-merge-SHA validation](https://github.com/marcosbrandi/Rockpedia/actions/runs/50678145310) provide implementation/CI evidence for deleted-record recovery. PR [#94](https://github.com/marcosbrandi/Rockpedia/pull/94) and its [exact-merge-SHA validation](https://github.com/marcosbrandi/Rockpedia/actions/runs/50793160964) provide implementation/CI evidence for public pagination. The public browser behavior still requires targeted runtime validation; build success alone does not establish it.
+
+| Source | Distinct outcome | Evidence / boundary |
+|---|---|---|
+| P1-D09 | Genre administration | `GenresEditor.razor`, `GenreUseCases.cs`, `GenreStore.cs`; include deleted records, restore and live-name/alias collision protection. Genre assignments to Titles/Songs are separate. |
+| P1-D09 | Role administration | `RolesEditor.razor`, `RoleUseCases.cs`, `CatalogStores.cs`; include deleted records, restore and live-name/alias collision protection. Contextual credit assignments are separate. |
+| P1-D09 | TitleType administration | `TitleTypesEditor.razor`, `TitleTypeUseCases.cs`; include deleted records and restore with live-code collision protection. |
+| P1-D09 | ReleaseFormat administration | `ReleaseFormatsEditor.razor`, `ReleaseRecordingUseCases.cs`; include deleted records and restore with live-code collision protection. Release assignment is separate. |
+| P1-D09 | PersonActivityType administration | `ActivityTypesEditor.razor`, `PersonActivityUseCases.cs`; include deleted records and restore with live-code collision protection. Person activity-period editing remains RP-001.04. |
+| P1-D10 | Public Artist list navigation | `Pages/Artists.razor` and `Components/CatalogPagination.razor`; server-side paging and total count, search resets page. Admin reachability remains RP-001.08. |
+| P1-D10 | Public Person list navigation | `Pages/Persons.razor` and shared pagination; preserve applied search/filter while paging and reset on search. Admin reachability remains RP-001.09. |
+| P1-D10 | Public Title list navigation | `Pages/Titles.razor` and shared pagination; preserve applied search/filter while paging and reset on search. Admin reachability remains RP-001.10. |
+| P1-D10 | Public Song list navigation | `Pages/Songs.razor` and shared pagination; preserve applied search/filter while paging and reset on search. Admin reachability remains RP-001.11. |
+| P1-D10 | Public Release list navigation | `Pages/Releases.razor` and shared pagination; preserve applied search/filter while paging and reset on search. Admin reachability remains RP-001.12. |
+
+Before counting, verify each outcome against the current source, applicable owner decisions and required tests. Shared pagination mechanics are not a sixth public-list outcome. Catalog recovery is not evidence of alias recovery for Artist or Person. The exact-SHA CI links above establish automated validation, not browser acceptance or independent proof of every catalog invariant.
+
 **Remaining denominator-repair work (required before any percentage):**
 
 1. Split the compound/overlapping P1-D candidates above into distinct, non-duplicated acceptance outcomes.

@@ -6,11 +6,11 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 
 ## Project progress overview
 
-**Overall project progress remains withheld** until all active phases are reconciled under the adopted Repo-Governance v1.5.0 equal-weight method. Phase 0 has been decomposed and reconciled: 12.5 / 15 criteria = 83.3%. Other phase percentages remain unavailable until their criteria and evidence are audited.
+**Overall project progress remains withheld** until all active phases are reconciled under the adopted Repo-Governance v1.5.0 equal-weight method. Phase 0 has been decomposed and reconciled: 12.5 / 14 criteria = 89.3%. Other phase percentages remain unavailable until their criteria and evidence are audited.
 
 | Phase | Progress |
 |---|---|
-| Technical foundation and architecture | 83.3% (12.5 / 15) |
+| Technical foundation and architecture | 89.3% (12.5 / 14) |
 | Main catalog and administrative CRUD | Not recalculated |
 | Sources, evidence and reference data | Not recalculated |
 | Images and media | Not recalculated |

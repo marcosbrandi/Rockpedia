@@ -2,7 +2,7 @@
 
 **Purpose:** map each owner/decision/proposal heading in the Rockpedia persistent memory to its canonical destination before removing or shortening that memory content. This file is an audit ledger, not a competing source of product truth. The destination document is authoritative.
 
-**Snapshot:** PR #148 proposal memory, 223 headings / 385,701 characters after the first 12 migrated headings were removed. This audit now maps 82 owner/decision/proposal headings and 34 additional domain/architecture/implementation-design headings (116 unique headings total). Exact heading text is the stable key; line numbers are intentionally omitted because the memory is being reconciled incrementally.
+**Snapshot:** PR #148 proposal memory, 223 headings / 382,861 characters after the first 12 migrated headings were removed. This audit now maps 82 owner/decision/proposal headings and 34 additional domain/architecture/implementation-design headings (116 unique headings total). Exact heading text is the stable key; line numbers are intentionally omitted because the memory is being reconciled incrementally.
 
 **Disposition rules**
 - **Mapped — approved:** the approved decision is represented in the canonical destination; retain only a concise handoff pointer in memory.

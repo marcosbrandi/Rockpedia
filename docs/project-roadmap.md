@@ -2,7 +2,7 @@
 
 # Rockpedia — Master phase, delivery, progress and backlog overview
 
-> **Project control panel.** Status snapshot updated on 2026-12-28 against canonical `master` at `db7ed044efba7d173350cd7e86a31d024d865345`. The application inventory was last statically reconciled at `256812754aebb7d72cd7351dd43ef6ee85a4172f` in PR #145; no application-code changes have landed since that audit baseline. Existing percentages remain legacy functional-scope estimates, not code metrics or a criteria-based recalculation under the adopted Repo-Governance v1.5.0 progress formula. Draft PRs do not count as delivered on master.
+> **Project control panel.** Status snapshot updated on 2026-12-28 against canonical `master` at `5f59b46974cbe1455c7ad44d8cb4298558aadf03`. The application inventory was last statically reconciled at `256812754aebb7d72cd7351dd43ef6ee85a4172f` in PR #145; no application-code changes have landed since that audit baseline. Existing percentages remain legacy functional-scope estimates, not code metrics or a criteria-based recalculation under the adopted Repo-Governance v1.5.0 progress formula. Draft PRs do not count as delivered on master.
 
 ## Repository language policy
 
@@ -12,7 +12,7 @@ All repository artifacts must be written in English. Conversation language is in
 
 This project owns its scope, architecture, priorities, roadmap, acceptance criteria and releases independently. Other projects are integration partners, not governance authorities. Record cross-project dependencies as versioned contracts, risks and integration status; each owner validates its own deliverables with repository evidence. Contract changes require coordination, not unilateral changes to another project's priorities.
 
-After each completed activity, update this roadmap and its tracking issue. Keep the master README's compact phase/percentage table and roadmap link synchronized with this document; do not duplicate task details there. Update the README through a PR, respecting branch protection. Percentages remain estimates, not production-readiness claims.
+After each completed activity, update this roadmap and its tracking issue. Keep the master README's compact phase/percentage table and roadmap link synchronized with this document; do not duplicate task details there. Update the README through a PR, respecting branch protection. Percentages remain estimates, not production-readiness claims. The current implementation and complete branch inventory snapshot is maintained in [docs/project-status.md](project-status.md).
 
 ## Current architectural decision
 

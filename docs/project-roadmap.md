@@ -322,6 +322,8 @@ The board will be updated and will become the reference for the next steps.
 
 ## 8. References
 
+- [Project history](project-history.md) — dated deliveries and validation records.
+
 - Repository: https://github.com/marcosbrandi/Rockpedia
 - Project memory: `PROJECT_MEMORY.md`
 - Truth Document: `docs/architecture/domain-closure-proposal.md`

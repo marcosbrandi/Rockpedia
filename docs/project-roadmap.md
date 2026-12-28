@@ -2,7 +2,7 @@
 
 # Rockpedia — Master phase, delivery, progress and backlog overview
 
-> **Project control panel.** Reconciled on 2026-12-28 against `master` at `db7ed044efba7d173350cd7e86a31d024d865345`, including merged PRs, files, migrations, endpoints, pages and repository documentation. Existing percentages remain legacy functional-scope estimates, not code metrics or a criteria-based recalculation under the adopted Repo-Governance v1.5.0 progress formula. Draft PRs do not count as delivered on master.
+> **Project control panel.** Status snapshot updated on 2026-12-28 against canonical `master` at `db7ed044efba7d173350cd7e86a31d024d865345`. The application inventory was last statically reconciled at `256812754aebb7d72cd7351dd43ef6ee85a4172f` in PR #145; no application-code changes have landed since that audit baseline. Existing percentages remain legacy functional-scope estimates, not code metrics or a criteria-based recalculation under the adopted Repo-Governance v1.5.0 progress formula. Draft PRs do not count as delivered on master.
 
 ## Repository language policy
 

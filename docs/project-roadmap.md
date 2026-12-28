@@ -2,7 +2,7 @@
 
 # Rockpedia — Master phase, delivery, progress and backlog overview
 
-> **Project control panel.** Status snapshot updated on 2026-12-28 against canonical `master` at `db7ed044efba7d173350cd7e86a31d024d865345`. The application inventory was last statically reconciled at `256812754aebb7d72cd7351dd43ef6ee85a4172f` in PR #145; no application-code changes have landed since that audit baseline. Existing percentages remain legacy functional-scope estimates, not code metrics or a criteria-based recalculation under the adopted Repo-Governance v1.5.0 progress formula. Draft PRs do not count as delivered on master.
+> **Project control panel.** Status snapshot updated on 2026-12-28 against canonical `master` at `5f59b46974cbe1455c7ad44d8cb4298558aadf03`. The application inventory was last statically reconciled at `256812754aebb7d72cd7351dd43ef6ee85a4172f` in PR #145; no application-code changes have landed since that audit baseline. Legacy phase and overall percentages are withdrawn pending criterion-by-criterion reconciliation under the adopted Repo-Governance v1.5.0 equal-weight method. Draft PRs do not count as delivered on master.
 
 ## Repository language policy
 
@@ -154,20 +154,14 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 
 ## 1. Executive summary
 
-| Indicator | Estimate | Interpretation |
-|---|---:|---|
-| Product functional scope implemented on master | **~68%** | Most of the catalog, queries, administrative UI, provenance, images, ratings, collection and base dashboard already exist. Catalog refinements, integrations and operational workflows remain. |
-| Core catalog (domain + CRUD + queries) | **~85%** | A broad core is implemented; actual gaps still need to be audited, especially geographic location and final consistency. |
-| Readiness for actual local execution | **~55%** | AppHost, Dockerfiles, PostgreSQL, health checks and CI exist; the first complete Aspire/browser/API/database cycle has not yet been demonstrated. |
-| Production readiness | **~25%** | Auth-Gateway/real roles, operational configuration, HML/PRD topology, secrets, key management and runtime validation remain release gates. |
-| Next recommended activity | **RP-001 — objective catalog-closure audit** | Do not start fixes before identifying concrete gaps and avoid reimplementing what has already been delivered. |
+Progress percentages are **withheld pending reconciliation**. The legacy estimates do not have an atomic, objectively verifiable active-criteria denominator and were not calculated using the adopted equal-weight method. Each active criterion must be mapped to current implementation and exact-SHA validation evidence before phase and overall percentages can be restored.
 
-**How to interpret the numbers:** percentages are rounded estimates based on each phase's deliverables. The overall percentage uses weights based on phase importance/scope and is not a simple average of phase percentages. It will be recalibrated when each phase has verifiable acceptance criteria and subtasks. It does not represent a “percentage of code written.”
+The current execution item is the repository documentation and governance remediation tracked by [Issue #149](https://github.com/marcosbrandi/Rockpedia/issues/149). This corrective work does not supersede or reorder the product roadmap.
 
 ## 2. Product phases — detailed progress
 
 ### Phase 0 — Technical foundation and architecture
-<badge color="success">85% — largely implemented</badge>
+**Progress: not yet calculated under the adopted acceptance-criteria method.**
 
 **Delivered on master**
 - .NET 11 / C# 15, Clean Architecture and Vertical Slices.
@@ -188,7 +182,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 **100% criterion:** local runtime validated with evidence, persistence and main workflows tested; CI successfully building images is not sufficient.
 
 ### Phase 1 — Main catalog and administrative CRUD
-<badge color="success">85% — broad core implemented; closure pending</badge>
+**Progress: not yet calculated under the adopted acceptance-criteria method.**
 
 **Delivered on master**
 - Entities and persistence for Artist, Person, Title, Song, TitleSong, TitleType, Release, ReleaseFormat/Medium, Recording/RecordingVersion and credit/membership/Line-up structures.
@@ -211,7 +205,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 **100% criterion:** approved entity/relationship/invariant checklist, complete administrative CRUD and tests covering essential rules.
 
 ### Phase 2 — Sources, evidence and reference data
-<badge color="success">80% — provenance implemented; geography pending</badge>
+**Progress: not yet calculated under the adopted acceptance-criteria method.**
 
 **Delivered on master**
 - Source and Evidence entities, persistence, migration, endpoints and administrative screens.
@@ -228,7 +222,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 **100% criterion:** validated provenance coverage and normalized geographic data in applicable entities.
 
 ### Phase 3 — Images and media
-<badge color="success">90% — main functionality implemented</badge>
+**Progress: not yet calculated under the adopted acceptance-criteria method.**
 
 **Delivered on master**
 - CatalogImage entity, local disk storage keyed by entity identity, metadata and endpoints.
@@ -246,7 +240,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 **100% criterion:** upload, read, ordering, replacement and persistence validated at runtime; operational policy documented.
 
 ### Phase 4 — Query, search and navigation
-<badge color="success">90% — core capabilities implemented</badge>
+**Progress: not yet calculated under the adopted acceptance-criteria method.**
 
 **Delivered on master**
 - Lists and details for core entities, with filters and pagination according to each slice.
@@ -266,7 +260,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 **100% criterion:** search and navigation workflows validated in the browser, with acceptance criteria and regression coverage.
 
 ### Phase 5 — Collection, ratings and user participation
-<badge color="success">75% — ratings and collection implemented; real access and community still have gates</badge>
+**Progress: not yet calculated under the adopted acceptance-criteria method.**
 
 **Delivered on master**
 - Title and Song ratings as independent identities, integer score 1–5.
@@ -285,7 +279,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 **100% criterion:** personal workflows validated with real identity/roles, per-user isolation and tested authorization rules.
 
 ### Phase 6 — Dashboard and statistics
-<badge color="success">80% — functional dashboard exists; redesign deferred</badge>
+**Progress: not yet calculated under the adopted acceptance-criteria method.**
 
 **Delivered on master**
 - Dashboard with server-side aggregations and rankings — PR #23.
@@ -304,7 +298,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 **Important:** it is incorrect to say that the Dashboard does not yet exist. Its functional foundation is on master. The redesign in Issue #66 is deferred by the project owner's decision.
 
 ### Phase 7 — Intelligent ingestion and agents
-<badge color="warning">45% — technical foundation exists; governed workflow incomplete</badge>
+**Progress: not yet calculated under the adopted acceptance-criteria method.**
 
 **Delivered on master**
 - Agent definitions versioned in Markdown in the repository.
@@ -324,7 +318,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 **Dependency:** advanced implementation should only proceed after conventional CRUD and domain closure, as recorded in the decision. The existence of the screen and button does not mean the RockCatalog-inspired workflow is complete.
 
 ### Phase 8 — External integrations
-<badge color="warning">10% — definitions and boundaries documented; functional integration pending</badge>
+**Progress: not yet calculated under the adopted acceptance-criteria method.**
 
 **Auth-Gateway**
 - Architectural decision and integration contract documented.
@@ -345,7 +339,7 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 - Contract, synchronization, webhooks, UI and integration have not yet been implemented.
 
 ### Phase 9 — Security, runtime and production
-<badge color="danger">25% — main release gate</badge>
+**Progress: not yet calculated under the adopted acceptance-criteria method.**
 
 **Delivered**
 - CI for build, tests and Docker image construction.

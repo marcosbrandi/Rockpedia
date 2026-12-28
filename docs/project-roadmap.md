@@ -143,20 +143,25 @@ This is the verified open-gap set, **not yet the complete Phase 1 denominator**.
 ### Phase 3 — Images and media
 **Progress: not yet calculated under the adopted acceptance-criteria method.**
 
-**Delivered on master**
-- CatalogImage entity, local disk storage keyed by entity identity, metadata and endpoints.
-- Primary image for Artist, Person and Title.
-- Multi-image gallery, ordering and captions.
-- MudBlazor display and editing components.
-- Storage/handler validations and tests.
-- PRs #24 and #30.
+**Verified implemented slices on master**
 
-**Pending**
-- Validate actual upload/download runtime and persistence in the Aspire environment.
-- Confirm backup, retention and operational policy for storage in HML/PRD.
-- Confirm the final workflow for images suggested by ingestion/agents and administrative approval, without confusing it with the manual CRUD already delivered.
+| Candidate criterion | Acceptance outcome | Status | Implementation / exact validation evidence |
+|---|---|---|---|
+| P3-D01 — Image ownership and metadata | Catalog images belong to exactly one supported owner type (Artist, Person or Title) and retain content type, size, dimensions, credit, upload identity/time and content-derived ETag. | **Completed** | CatalogImage domain model, ImageConfigurations and CatalogImages migration; current master exact-source build/test validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
+| P3-D02 — Upload and replacement | Admin upload validates image bytes/type/size, generates a content-addressed storage key, audits metadata without embedding image bytes, and replacement soft-deletes the previous live primary image. | **Completed** | ImageUseCases; ImageHandlerTests.Upload_AdminOnly_StoresBytesAndAuditsMetadata, Upload_RejectsNonImageMismatchedTypeAndOversize and Replace_SoftDeletesPrevious_KeepsOneLive; current master exact-source validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
+| P3-D03 — Gallery management | Admin can add images, update captions/credit, reorder, select the primary image, remove and restore gallery entries; public reads respect owner publication state. | **Completed** | CatalogImage domain methods and CatalogImageEndpoints; ImageHandlerTests.Gallery_AddReorderSetPrimaryUpdateAndRemove and Gallery_ListHiddenWhileOwnerUnpublished; current master exact-source validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
+| P3-D04 — Local disk storage adapter | Image bytes are stored through the IImageStorage abstraction using validated content-addressed keys; identical bytes are idempotent and path traversal is rejected. | **Completed** | LocalDiskImageStorage and LocalDiskImageStorageTests.SaveOpenDelete_RoundTrips / InvalidKeys_AreRejected; current master exact-source validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
 
-**100% criterion:** upload, read, ordering, replacement and persistence validated at runtime; operational policy documented.
+**Pending operational acceptance**
+
+| Candidate criterion | Status | Verifiable closure condition |
+|---|---|---|
+| P3-P01 — Runtime upload/download and persistence | **Pending** | Execute the actual Aspire application workflow: upload through the API/UI, retrieve the image through the public content endpoint, restart the application/container without deleting the persistent data location, and verify the same bytes/ETag remain available. Unit tests and image builds alone do not prove this runtime sequence. |
+| P3-P02 — Image backup and recovery | **Pending** | Document the accepted image-data backup/retention policy and demonstrate restoration of image bytes together with the matching CatalogImage metadata. Keep this as an operational acceptance item, not a provider-selection task. |
+
+**Dependency boundary:** image suggestions originating from ingestion/agents belong to Phase 7's proposal/review/approval workflow. They are not required for completion of the already-delivered manual Admin image CRUD and must not introduce ingestion-specific work into this phase.
+
+**100% criterion:** all manual image CRUD and gallery operations pass their tests; actual upload/download and persistence survive the runtime restart test; image bytes and metadata are recoverable under the accepted backup policy.
 
 ### Phase 4 — Query, search and navigation
 **Progress: not yet calculated under the adopted acceptance-criteria method.**

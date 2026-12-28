@@ -279,23 +279,28 @@ The current execution item is the repository documentation and governance remedi
 **100% criterion:** personal workflows validated with real identity/roles, per-user isolation and tested authorization rules.
 
 ### Phase 6 — Dashboard and statistics
+
 **Progress: not yet calculated under the adopted acceptance-criteria method.**
 
-**Delivered on master**
-- Dashboard with server-side aggregations and rankings — PR #23.
-- Real-time updates through SignalR — PR #29.
+**Integrated on master**
+- Dashboard aggregate queries and rankings — PR #23.
 - Multi-genre filters and OR/AND/include-subgenres options — PR #56.
-- Artist, Title and Song rankings and threshold configuration — PR #62.
+- Configurable ranking thresholds and preview — PR #62.
+- Dashboard live updates use the accepted SSE-only architecture. The browser receives timestamp-only invalidations through `GET /api/events/dashboard` and refetches authoritative aggregates through HTTP.
+- The SSE implementation includes bounded/coalescing subscriber queues, heartbeats, PostgreSQL transactional outbox, per-replica `LISTEN/NOTIFY` fan-out, listener health, Nginx buffering control and Blazor .NET streaming/reconnection.
+- SignalR was retired and its hub, API registration/mapping, Web client package and SignalR-specific test were removed by PR [#138](https://github.com/marcosbrandi/Rockpedia/pull/138). Exact-SHA post-merge validation [#51857747331](https://github.com/marcosbrandi/Rockpedia/actions/runs/51857747331) passed; governed branch cleanup [#51858424344](https://github.com/marcosbrandi/Rockpedia/actions/runs/51858424344) succeeded.
+- The 30-minute SSE soak [#51839572772](https://github.com/marcosbrandi/Rockpedia/actions/runs/51839572772) sustained 128 streams across two API replicas and delivered all 30 notification rounds to every client.
+- Browser lifecycle regression coverage was integrated by PRs [#140](https://github.com/marcosbrandi/Rockpedia/pull/140) and [#142](https://github.com/marcosbrandi/Rockpedia/pull/142), with exact-SHA post-merge validation runs [#51939085139](https://github.com/marcosbrandi/Rockpedia/actions/runs/51939085139) and [#51948262330](https://github.com/marcosbrandi/Rockpedia/actions/runs/51948262330).
 
-**Pending / prioritization decision**
-- Additional visual redesign, dashboard component and profile according to Issue #66.
-- Visual/runtime validation with real data.
-- Indicator and drill-down adjustments as the catalog evolves.
+**Remaining**
+- Integrate external monitoring for SSE listener/stream health.
+- Extend lifecycle, navigation and disposal race coverage beyond the scenarios already tested.
+- Complete browser/runtime validation for the remaining dashboard workflows and real catalog data.
+- Additional visual redesign, dashboard component and profile work from Issue #66 remains deferred by the project owner's decision; it is not represented as active delivery.
 
-**In progress — branch-local**
-- SSE transport simplification prototype — branch `feat/dashboard-sse-architecture-2026-12-25`; PR #134. Initial run #862 exposed a missing immediate SSE handshake; the fix emits `connected` on subscription. Runs #865 and #866 passed .NET build, Docker builds and all 296 tests. The workflow now starts temporary PostgreSQL/API/Web containers and verifies the direct API headers plus prompt SSE delivery through Nginx. Run #868 passed build/tests and container startup but failed an incorrect assertion that Nginx should forward the internal `X-Accel-Buffering` header; the test now checks that header directly at the API and tests the initial event through the proxy. Exact-head run #869 passed on `2822aad0142fd8b3f7cb331b6c1a0c620e8f3106`: .NET build, both Docker images, all 296 tests, temporary PostgreSQL/API/Web startup, direct API SSE headers/handshake, and initial `connected` event delivery through Nginx. Documentation-only head `67599fec918205a75ce3e80262bf9e394011bff7` is undergoing exact-head run #870. Browser rendering, long-duration connections, real network interruption/reconnect and multi-instance delivery remain outstanding. SignalR remains available during comparison; no phase percentage change is claimed.
+**Architecture constraint:** SSE is the exclusive approved server-to-browser live-update transport. SignalR is rejected and must not be reintroduced as a fallback, optional adapter or rollback path. See [ADR-006](decisions/ADR-006-live-ui-updates-sse.md).
 
-**Important:** it is incorrect to say that the Dashboard does not yet exist. Its functional foundation is on master. The redesign in Issue #66 is deferred by the project owner's decision.
+**Important:** the Dashboard's functional foundation is integrated on master. It is incorrect to describe the Dashboard as not yet existing.
 
 ### Phase 7 — Intelligent ingestion and agents
 **Progress: not yet calculated under the adopted acceptance-criteria method.**

@@ -68,6 +68,7 @@ Rockpedia is an independent product within a broader ecosystem of cooperating se
 
 | Project | Relationship to Rockpedia | Responsibility and boundary | Status |
 |---|---|---|---|
+| [Repo-Governance](https://github.com/marcosbrandi/Repo-Governance) | Shared process governance | Defines reusable repository-management processes such as roadmap maintenance, branch lifecycle, validation evidence and release publication. It does not own Rockpedia's product scope, architecture, technical standards, priorities or release decisions. | v1.5.0 adopted at commit [`40defd73`](https://github.com/marcosbrandi/Repo-Governance/tree/40defd73fb4fbb11e5aa0f53969fd5989dab745b). |
 | [Auth-Gateway](https://github.com/marcosbrandi/Auth-Gateway) | Identity provider | Central authentication and identity platform. Rockpedia will delegate authentication to Auth-Gateway and consume validated identity/role information; Rockpedia remains responsible for its own application authorization and catalog rules. | Architecture and contract defined; runtime integration pending. |
 | [AI-Gateway](https://github.com/marcosbrandi/AI-Gateway) | AI infrastructure provider | Supplies AI capabilities to Rockpedia's own intelligent catalog-ingestion agents. Agent criteria, catalog governance, research workflow and approval remain Rockpedia responsibilities. AI-Gateway is not the owner of Rockpedia's domain or catalog. | Integration and runtime orchestration pending. |
 | [MusicHub](https://github.com/marcosbrandi/MusicHub) | Music discovery/provider service | Deterministically discovers music providers and external destinations for Songs. Rockpedia retains its canonical catalog and presents provider links; MusicHub does not own Rockpedia records, user collections or playback. | Independent project; consumer contract, external ID mapping and Rockpedia UI integration pending. |
@@ -84,6 +85,10 @@ Rockpedia is an independent product within a broader ecosystem of cooperating se
 - MusicHub is a deterministic discovery integration, not an AI agent, streaming player, playlist manager or personal music library.
 - Sentinel is not a current dependency and must not be represented as an implemented integration.
 - Shared HML/PRD hosting, domains, TLS, reverse proxy, registry, CI/CD and observability are coordinated across the relevant projects; each project's functional scope and release decisions remain independent.
+
+### Historical reference repositories
+
+- [RockCatalog](https://github.com/marcosbrandi/RockCatalog) is a historical reference repository, not an active Rockpedia ecosystem component, dependency, integration partner or source of governance authority. Its prior research and catalog-workflow concepts may be consulted as reference material when relevant; Rockpedia owns its implementation and domain decisions.
 
 ## Logo and brand assets
 

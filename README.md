@@ -129,7 +129,7 @@ The implementation gate is partially released: construction may proceed in owner
 - `docs/architecture/genre-classification.md`: optional, multi-valued controlled Genre tags for Titles and Songs; taxonomy owner-approved in step 3 (3.3, 2026-12-12).
 - `docs/architecture/catalog-search-and-rankings.md`: composable Genre-filtered catalog queries and Dashboard Top 10 Artist/Title/Song ranking semantics.
 - `docs/architecture/discography-and-songbook.md`: Discography and Songbook query semantics for Artists, People and Line-ups.
-- `docs/architecture/intelligent-catalog-ingestion.md`: owner-approved direction for criteria-driven intelligent ingestion. The agent-definition/ingestion foundation is implemented on master (PRs #27–#28); the complete governed workflow and AI-Gateway runtime integration remain pending (roadmap Phase 7, 45%).
+- `docs/architecture/intelligent-catalog-ingestion.md`: owner-approved direction for criteria-driven intelligent ingestion. The agent-definition/ingestion foundation is implemented on master (PRs #27–#28); the complete governed workflow and AI-Gateway runtime integration remain pending (roadmap Phase 7).
 - `docs/decisions`: accepted and proposed architecture decisions.
 - `docs/development`: development workflows.
 

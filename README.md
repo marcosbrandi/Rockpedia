@@ -74,7 +74,6 @@ Rockpedia is an independent product within a broader ecosystem of cooperating se
 | [AI-Gateway](https://github.com/marcosbrandi/AI-Gateway) | AI infrastructure provider | Supplies AI capabilities to Rockpedia's own intelligent catalog-ingestion agents. Agent criteria, catalog governance, research workflow and approval remain Rockpedia responsibilities. AI-Gateway is not the owner of Rockpedia's domain or catalog. | Integration and runtime orchestration pending. |
 | [MusicHub](https://github.com/marcosbrandi/MusicHub) | Music discovery/provider service | Deterministically discovers music providers and external destinations for Songs. Rockpedia retains its canonical catalog and presents provider links; MusicHub does not own Rockpedia records, user collections or playback. | Independent project; consumer contract, external ID mapping and Rockpedia UI integration pending. |
 | [Sentinel](https://github.com/marcosbrandi/Sentinel) | Future monitoring integration | Intended to monitor selected Title and Release information and report relevant changes to Rockpedia. | Future direction only; contract and integration not implemented. |
-| [RockCatalog](https://github.com/marcosbrandi/RockCatalog) | Reference project, not a runtime dependency | Provides workflow concepts and prior experience for criteria-driven research, orchestration, evidence, duplicate resolution and controlled catalog promotion. Rockpedia adapts those concepts to its own domain and architecture. | Reference/design input; no runtime dependency. |
 
 ### Shared ecosystem principles
 

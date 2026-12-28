@@ -2,7 +2,7 @@
 
 # Rockpedia
 
-Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Rock and Heavy Metal bands — not a new-releases catalog. This repository is undergoing a deliberate architectural redesign; legacy implementation material is retained only as reference and must not be mistaken for the current target.
+Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Rock and Heavy Metal bands — not a new-releases catalog. The current application is built on .NET 11, Blazor WebAssembly, MudBlazor and PostgreSQL; older setup guides and implementation snapshots are historical references, not the current product target.
 
 ## Project progress overview
 
@@ -21,7 +21,19 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 | External integrations | Not recalculated |
 | Security, runtime and production | Not recalculated |
 
-Recent work merged into `master` includes the merged-branch cleanup workflow and exact merge-SHA validation correction (PR #125), the main logo, dashboard SSE lifecycle regression coverage (PRs #140 and #142), and catalog query batching across Title tracklists, Release tracklists, alias ambiguity, Evidence visibility and ingestion duplicate detection (PRs #111, #127–#130). The latest batching merge, PR #130, passed exact-SHA post-merge validation including all .NET test partitions and Docker/SSE/browser smoke checks. These query-count regressions do not constitute a runtime performance benchmark or change functional progress percentages. Browser/runtime validation remains a separate gate. See the [detailed project roadmap](docs/project-roadmap.md) for evidence and the execution queue.
+## Current capabilities
+
+The following capabilities are implemented on the canonical `master` branch. Their presence does not imply that every workflow has completed browser/runtime validation or that production deployment is ready.
+
+- Admin-managed catalog records for Artists, People, Titles, Songs, Releases, Recordings, line-ups, credits and related reference catalogs.
+- Public catalog navigation with global search, paginated lists, Artist/Person/Line-up Discography and Songbook views.
+- Catalog provenance through Sources, typed Evidence and bibliographic References.
+- Catalog image upload, primary-image selection and multi-image galleries.
+- Dashboard aggregates, rankings, genre filters and live invalidation through the exclusive SSE + HTTP architecture.
+- Ratings, personal collection and community-interaction foundations. Real identity integration and end-to-end per-user authorization remain dependent on Auth-Gateway.
+- Initial agent definitions, research files and review-oriented ingestion foundations. The complete governed proposal/approval/promotion workflow and AI-Gateway runtime integration remain pending.
+
+See the [detailed project roadmap](docs/project-roadmap.md) for acceptance criteria, verified gaps, dependencies and current execution status.
 
 ---
 

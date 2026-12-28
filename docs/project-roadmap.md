@@ -2,7 +2,7 @@
 
 # Rockpedia — Master phase, delivery, progress and backlog overview
 
-> **Project control panel.** Updated on 2026-12-27 based on the `master` branch, merged PRs, files, migrations, endpoints, pages and repository documentation. Percentages estimate functional scope completion, not automated code metrics. Draft PRs do not count as delivered on master.
+> **Project control panel.** Reconciled on 2026-12-28 against `master` at `db7ed044efba7d173350cd7e86a31d024d865345`, including merged PRs, files, migrations, endpoints, pages and repository documentation. Existing percentages remain legacy functional-scope estimates, not code metrics or a criteria-based recalculation under the adopted Repo-Governance v1.5.0 progress formula. Draft PRs do not count as delivered on master.
 
 ## Repository language policy
 
@@ -381,6 +381,20 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 
 The order above is the current proposal. You may reorder by ID, move activities to another phase or add new deliverables.
 
+**RP-001 current-state checkpoint (2026-12-28).** The focused static reconciliation is documented in [catalog-closure-audit-reconciliation.md](architecture/catalog-closure-audit-reconciliation.md). PR [#145](https://github.com/marcosbrandi/Rockpedia/pull/145) merged at `fae1d9324964ae61eaec9c09d0529f8ae2dc65ea`. Exact PR-head validation [run #979](https://github.com/marcosbrandi/Rockpedia/actions/runs/52167211455) passed all eight jobs; exact-SHA post-merge validation [run #980](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024) passed all eight jobs; automated cleanup [run #37](https://github.com/marcosbrandi/Rockpedia/actions/runs/52169061480) succeeded and the source branch was confirmed absent. The audit was static: it changed no application code, schema or migration and did not perform browser/runtime validation. No functional progress percentage changed.
+
+The audit baseline was `master` at `256812754aebb7d72cd7351dd43ef6ee85a4172f`. Current `master` is `db7ed044efba7d173350cd7e86a31d024d865345`; the four intervening commits changed documentation, project memory and GitHub Actions workflows only, with no application-code changes. The findings therefore remain applicable to the current application code.
+
+The RP-001 subqueue, in order, is:
+1. Obtain explicit owner approval for implementing the already-decided `Artist.Type` enum (`Band`, `SoloArtist`, `Project`), including a reviewed backfill/default policy for every existing Artist. Never infer a type from names or line-ups.
+2. Complete Admin recovery for soft-deleted Artist/Person aliases and add the missing Person activity-period edit workflow.
+3. Replace the remaining per-LineUp, per-ReleaseMedium and per-Recording UI/API request fan-out with bounded batch/aggregate reads.
+4. Add server-side pagination or bounded search to the Artist, Person, Title, Song and Release administrative editors.
+5. Add focused PostgreSQL tests for the remaining Person-credit and Release/Recording relational invariants, without duplicating existing coverage.
+6. Decide whether Evidence must cover LineUp existence/dates or identity/biographical assertions before expanding its schema.
+
+RP-001 remains **In progress**. PR #145 reconciled the audit; it did not authorize any of the implementation work above. RP-002 remains behind RP-001 in the project queue.
+
 ## 4. Parked or deferred work — excluded from the active backlog
 
 | Item | Status | Notes |
@@ -448,6 +462,7 @@ The board will be updated and will become the reference for the next steps.
 - Architecture: `docs/architecture/target-architecture.md`
 - Ingestion: `docs/architecture/intelligent-catalog-ingestion.md`
 - Sources and evidence: `docs/architecture/source-evidence-model.md`
+- RP-001 current-state reconciliation: `docs/architecture/catalog-closure-audit-reconciliation.md`
 - Local development: `docs/development/docker-aspire.md`
 - PR #65: https://github.com/marcosbrandi/Rockpedia/pull/65
 - Issue #66: https://github.com/marcosbrandi/Rockpedia/issues/66

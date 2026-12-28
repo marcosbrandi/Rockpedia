@@ -14,7 +14,7 @@ This is a replaceable snapshot of the implementation and branch state. The detai
 - GitHub reports `master` as the default branch. Its current tip is `5f59b46974cbe1455c7ad44d8cb4298558aadf03`, the merge commit for PR #147.
 - The repository currently has **19 branches**: `master` plus **18 non-default branches**.
 - Only `master` is marked protected by GitHub. All 18 other branch refs report `protected: false`.
-- Two pull requests are open: [PR #65](https://github.com/marcosbrandi/Rockpedia/pull/65) (Draft) and [PR #122](https://github.com/marcosbrandi/Rockpedia/pull/122). Their source branches must be preserved.
+- At baseline capture, two pull requests were open: [PR #65](https://github.com/marcosbrandi/Rockpedia/pull/65) (Draft) and [PR #122](https://github.com/marcosbrandi/Rockpedia/pull/122). Their source branches must be preserved. This inventory's own PR #148 was opened after the baseline capture.
 - One closed, unmerged branch is explicitly documented as retained historical provenance: `docs/record-pr37-merge-2026-12-15` (PR #38).
 - Fourteen other branches are stale/abandoned candidates for owner-authorized retirement, subject to the individual notes below. They are not eligible for the current merged-PR cleanup workflow because their associated PRs were closed without merging or no merged PR association was established.
 - The separate `main` branch is 850 commits behind `master`, has no commits absent from `master`, and is explicitly excluded by the cleanup workflow. Its retirement is a separate owner decision.
@@ -91,6 +91,14 @@ These are not merged-PR cleanup failures. Their associated PRs were closed witho
 - `feature/comment-reports-2026-12-17`: PR #65 is open Draft; the roadmap currently parks this work. Preserve it without rebasing or merging unless explicitly reprioritized.
 - `docs/readme-ecosystem-governance-clarification-2026-12-23`: PR #122 is open and touches README. Preserve it pending owner review; its description still cites v1.1.0 even though the project adopted v1.5.0.
 - `docs/record-pr37-merge-2026-12-15`: PR #38 explicitly records that the branch is retained unchanged as historical provenance.
+
+### 3.4 Temporary audit branch (created after the baseline capture)
+
+- Branch: `docs/repository-state-and-branch-inventory-2026-12-28`
+- PR: [#148](https://github.com/marcosbrandi/Rockpedia/pull/148), open; documentation-only.
+- Current head at this update: `1d078d6fb7abdb764d617f6bf158d1692c84b41a`.
+- Comparison to audited master: 3 commits ahead, 0 behind; `protected: false`.
+- This branch is the temporary vehicle for this status/roadmap/memory update. It is excluded from the 19-branch baseline inventory above because it did not exist when that baseline was captured. If merged, it must follow exact-merge-SHA post-merge validation and the governed cleanup workflow; it is not an abandoned-branch retirement candidate.
 
 ## 4. What is already integrated on master
 

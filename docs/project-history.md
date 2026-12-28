@@ -152,6 +152,17 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 
 Documentation PRs must not be confused with new product features. PR #65 remains Draft and is not included in the merged-deliveries table.
 
+
+### Independent Song Ratings and Configurable Ranking Settings — PR #62 (2026-12-16)
+
+**Status: Integrated and exact-head validated on `master`.**
+
+- PR [#62](https://github.com/marcosbrandi/Rockpedia/pull/62) was merged on 2026-12-16 as `d0ca9a8c8db31e095589df6361fd8bc695c21b7d`.
+- Final PR head: `4cb7159f47175fa140ac41cdb221559590b08b08`; exact-head workflow [#49934094388](https://github.com/marcosbrandi/Rockpedia/actions/runs/49934094388) passed `dotnet-build`, `dotnet-test` and `docker-build` (3/3 jobs). The preceding implementation commit `8e0471f4757a2b7a00199c607d0e246974428e1d` also passed all three jobs in run #49933713278.
+- The delivery adds independent SongRating persistence/API/application/UI, converts TitleRating to integer scores 1–5 with the approved legacy-value migration, adds five persisted ranking threshold tiers, and provides audited Administration → Settings → Rankings save plus an unsaved comparative preview using the Dashboard aggregation.
+- Song merge planning repoints/deduplicates SongRating rows; regression tests cover the rating, API, ranking and merge behavior.
+- Earlier implementation attempts PRs #58–#61 were superseded and closed without merge. No local test result is claimed; the validation evidence is GitHub Actions on the exact final PR head.
+
 ## Update history
 
 - 2026-12-26: Recorded PR #140 lifecycle race tests, merge commit `f709dd49693fcc42750a48dbb7070b624e53561e`, exact-SHA post-merge CI run #51939085139 (3/3 jobs), and automated source-branch cleanup run #51939713542; percentages unchanged.

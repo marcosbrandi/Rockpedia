@@ -40,25 +40,30 @@ The current execution item is the repository documentation and governance remedi
 ## 2. Product phases — detailed progress
 
 ### Phase 0 — Technical foundation and architecture
-**Progress: not yet calculated under the adopted acceptance-criteria method.**
 
-**Delivered on master**
-- .NET 11 / C# 15, Clean Architecture and Vertical Slices.
-- Modular solution with Domain, Application, Infrastructure, API, Contracts/UI and AppHost.
-- PostgreSQL + EF Core and migrations.
-- Blazor WebAssembly + MudBlazor.
-- Dockerfiles for API and Web; Aspire AppHost for development orchestration.
-- GitHub Actions for build, tests and Docker build.
-- Change-audit and optimistic-concurrency patterns in relevant operations.
-- UI standards and visual references documented (PRs #67–#69).
-- Codespaces configuration approved/merged as a workspace option, without claiming that runtime has been validated.
+**Atomic reconciliation:** 15 active criteria; 12 Completed, 1 Partial and 2 Pending. Score: \`(12 × 1 + 1 × 0.5 + 2 × 0) / 15 = 12.5 / 15 = 83.3%\`. The phase score is reproducible from the criteria below; the overall project percentage remains withheld until all active phases are reconciled.
 
-**Pending**
-- Execute and record the first complete Aspire cycle: healthy PostgreSQL, API, Web, same-origin proxy, browser and persistence after restart.
-- Confirm the final PostgreSQL composition and isolated users in accordance with the shared architecture.
-- Resolve operational integration points with external services in the security/operations phase.
+| ID | Atomic acceptance criterion | Status | Evidence / remaining work |
+|---|---|---|---|
+| P0-01 | All production and test projects in the solution target .NET 11, with the repository's accepted C# 15 language version. | **Completed** | \`global.json\`, \`Directory.Build.props\` and solution project files; exact-source validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024) passed build and tests. |
+| P0-02 | Project references enforce the accepted Clean Architecture dependency direction: Application → Domain; Infrastructure → Application/Domain; API composes Application/Infrastructure; Web does not reference server persistence. | **Completed** | \`ADR-004\`; \`Rockpedia.Application.csproj\`, \`Rockpedia.Infrastructure.csproj\`, \`Rockpedia.Api.csproj\` and \`Rockpedia.Web.csproj\`; exact-source build [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
+| P0-03 | Application use cases and API endpoints are organized by business capability rather than only by global technical layer. | **Completed** | \`ADR-004\`; examples: \`Application/Artists/ArtistCommandHandlers.cs\`, \`Application/Titles/TitleUseCases.cs\` and \`Api/Endpoints/Catalog/CatalogArtistEndpoints.cs\`. |
+| P0-04 | The API exposes HTTP endpoints through the ASP.NET Core Minimal API composition boundary. | **Completed** | \`src/Rockpedia.Api/Program.cs\` and feature endpoint mappings; exact-source build/tests [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
+| P0-05 | Catalog persistence uses EF Core with the PostgreSQL provider, a dedicated catalog DbContext and versioned migrations. | **Completed** | \`Infrastructure/Persistence/DependencyInjection.cs\`, \`CatalogDbContext\`, \`Persistence/Migrations/\` and \`CatalogDbContextTests\`; infrastructure tests passed in [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
+| P0-06 | The client is Blazor WebAssembly and uses MudBlazor as its standard component library. | **Completed** | \`Rockpedia.Web.csproj\`, \`Web/Program.cs\`, \`ADR-003\`; exact-source build [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
+| P0-07 | The API and Web Dockerfiles each produce their intended runtime image. | **Completed** | \`src/Rockpedia.Api/Dockerfile\` and \`src/Rockpedia.Web/Dockerfile\`; \`docker-build\` passed in [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
+| P0-08 | The development AppHost composes PostgreSQL, API and Web as Docker resources, with health checks and dependency ordering. | **Completed** | \`src/Rockpedia.AppHost/Program.cs\` defines PostgreSQL, both Dockerfiles, \`/health/live\` checks and \`WaitFor\` dependencies. This verifies composition configuration, not a complete runtime cycle. |
+| P0-09 | CI restores/builds the API, Web and AppHost, runs the solution test partitions and builds both Docker images for the current application-source baseline. | **Completed** | All required build/test jobs and \`docker-build\` passed in exact-source validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024), on merge SHA \`fae1d9324964ae61eaec9c09d0529f8ae2dc65ea\`. Current \`master\` \`5f59b46974cbe1455c7ad44d8cb4298558aadf03\` contains documentation-only changes after that source baseline; its exact-SHA run [#52299580237](https://github.com/marcosbrandi/Rockpedia/actions/runs/52299580237) also passed build/tests (Docker correctly skipped for documentation-only changes). |
+| P0-10 | The central catalog write unit of work persists mutation and audit events atomically; a failed multi-entity write leaves no partial entity or audit rows in PostgreSQL. | **Completed** | \`CatalogUnitOfWork.cs\` and \`PersonSoloArtistPostgresTests.CreateSolo_RollsBackArtistWhenPersonInsertFails\`; exact-SHA PostgreSQL integration validation [run #50675135550](https://github.com/marcosbrandi/Rockpedia/actions/runs/50675135550). |
+| P0-11 | Catalog entities use PostgreSQL optimistic-concurrency tokens and stale-write failures are translated to an application conflict. | **Partial** | \`CatalogEntityConfiguration.ConfigureConcurrencyToken\`, \`CatalogUnitOfWork\` and \`ArtistUseCaseIntegrationTests.Model_MapsXminConcurrencyTokenOnCatalogTables\` prove mapping and translation code exists. A PostgreSQL-backed competing-writer regression proving stale-write behavior is still missing. |
+| P0-12 | The project has an accepted MudBlazor UI standard and documented dashboard/visual references. | **Completed** | \`ADR-003\`, \`solution-boundaries.md\`, and merged PRs [#67](https://github.com/marcosbrandi/Rockpedia/pull/67), [#68](https://github.com/marcosbrandi/Rockpedia/pull/68) and [#69](https://github.com/marcosbrandi/Rockpedia/pull/69). |
+| P0-13 | The repository provides an on-demand Codespaces devcontainer with .NET 11, Docker access, private forwarded ports and explicitly scoped sibling-repository permissions. | **Completed** | \`.devcontainer/devcontainer.json\` and merged PR [#64](https://github.com/marcosbrandi/Rockpedia/pull/64). The documented 2026-12-17 smoke check is limited evidence; it does not satisfy P0-14. |
+| P0-14 | A complete development runtime cycle is demonstrated: healthy PostgreSQL, API and Web, same-origin browser/proxy behavior, main workflow checks and persistence after application restart. | **Pending** | The AppHost and smoke scaffolding exist, but no reproducible evidence currently demonstrates the complete acceptance sequence. CI image builds and a limited Codespaces smoke check are not substitutes. |
+| P0-15 | The integrated local PostgreSQL composition follows the accepted shared-architecture decision: one shared container with a separate database and least-privilege user for each participating application. | **Pending** | The current Rockpedia AppHost defines two Rockpedia databases; the integrated cross-repository resource composition and isolated per-application users are not yet established. See [ADR-005](decisions/ADR-005-aspire-docker-development.md) and the target architecture. |
 
-**100% criterion:** local runtime validated with evidence, persistence and main workflows tested; CI successfully building images is not sufficient.
+**Scope placement correction:** cross-service operational integration is not a Phase 0 foundation criterion; its acceptance criteria belong to Phase 8 (service contracts/runtime integrations) and Phase 9 (operational/security configuration). It remains pending there and is not silently removed from the project backlog.
+
+**100% criterion:** all 15 active criteria are Completed with their stated evidence, including the full development runtime cycle, a PostgreSQL stale-write regression and the approved shared PostgreSQL/user composition. CI image builds alone do not satisfy runtime acceptance.
 
 ### Phase 1 — Main catalog and administrative CRUD
 **Progress: not yet calculated under the adopted acceptance-criteria method.**

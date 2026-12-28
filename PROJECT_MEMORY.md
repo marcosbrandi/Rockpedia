@@ -3956,3 +3956,55 @@ The mandatory no-N+1 and batch-by-default engineering standard is defined in [AG
 - The dedicated 128-client/30-minute capacity soak was not run in PR validation; it remains separate under manual dispatch and the new weekly schedule.
 - This is PR-head validation only. PR #146 remains Draft/open/unmerged. Exact-SHA post-merge validation and governed source-branch cleanup remain pending integration authorization.
 - This documentation-only validation record advances the PR branch after the tested SHA; the resulting new PR head requires its own exact-head CI run before any merge decision.
+
+## Current integration and RP-001 reconciliation — 2026-12-28
+
+This section supersedes earlier chronological snapshots below that describe PRs #112, #143, #145 or #146 as open, Draft, pending validation or awaiting cleanup. The current canonical branch is `master` at `db7ed044efba7d173350cd7e86a31d024d865345`.
+
+### PR #145 — RP-001 current-state audit reconciliation
+
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/145
+- Branch: `docs/rp001-audit-reconciliation-2026-12-27`.
+- Final PR head: `50379778611e5825c2649685b5aaa6db99d23561`; exact-head CI [run #979](https://github.com/marcosbrandi/Rockpedia/actions/runs/52167211455) passed all eight jobs.
+- Squash merge commit: `fae1d9324964ae61eaec9c09d0529f8ae2dc65ea); exact-SHA post-merge CI [run #980](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024) passed all eight jobs.
+- Governed cleanup [run #37](https://github.com/marcosbrandi/Rockpedia/actions/runs/52169061480) succeeded; branch lookup confirmed the source branch is absent.
+- Added `docs/architecture/catalog-closure-audit-reconciliation.md`, marked Passes 1–17 as historical observations, and reconciled `source-evidence-model.md` with the implemented Source/Evidence/CatalogReference behavior.
+- This was a focused static audit and documentation change only. No application code, schema or migration changed; no browser/runtime validation was performed; functional progress percentages did not change.
+
+### PR #143 — Dashboard SSE navigation lifecycle documentation closeout
+
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/143
+- Final PR head: `48ab56552c72a6454bcadc6b35e255ec7f6beac0`; exact-head CI [run #981](https://github.com/marcosbrandi/Rockpedia/actions/runs/52169773098) passed all eight jobs.
+- Merge commit: `78361733047b58e5f9145c6ec451f051e41f1cec); exact-SHA post-merge CI [run #982](https://github.com/marcosbrandi/Rockpedia/actions/runs/52171794601) passed all eight jobs.
+- Governed cleanup [run #38](https://github.com/marcosbrandi/Rockpedia/actions/runs/52172486628) succeeded; source branch confirmed absent.
+- Documentation-only synchronization of PR #142. No application code or functional percentage changed.
+
+### PR #112 — mandatory batch-query / no-N+1 standard
+
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/112
+- Final PR head: `28e76045c9510f49735d57d74ed4aa0285e0b4d0`; exact-head CI [run #984](https://github.com/marcosbrandi/Rockpedia/actions/runs/52287396386) passed all eight jobs.
+- Merge commit: `47f8bd6280cf8bdc265e0f30fb7ab8abe89c08a4`; exact-SHA post-merge CI [run #985](https://github.com/marcosbrandi/Rockpedia/actions/runs/52288733012) passed all eight jobs.
+- Governed cleanup [run #39](https://github.com/marcosbrandi/Rockpedia/actions/runs/52289607996) succeeded; source branch confirmed absent.
+- The repository-wide batch-by-default/no-N+1 standard is integrated and referenced by this memory through `AGENTS.md`. This PR did not change application behavior or functional progress.
+
+### PR #146 — routine CI and SSE capacity validation separation
+
+- PR: https://github.com/marcosbrandi/Rockpedia/pull/146
+- Branch: `ci/optimize-validation-workflows-2026-12-28`.
+- Final PR head: `cf2bd48cfd87bdaeca25332540c79b1212c355f7`; exact-head CI [run #988](https://github.com/marcosbrandi/Rockpedia/actions/runs/52292282901) passed all nine jobs.
+- Squash merge commit and current `master` HEAD: `db7ed044efba7d173350cd7e86a31d024d865345`; exact-SHA post-merge CI [run #989](https://github.com/marcosbrandi/Rockpedia/actions/runs/52293551010) passed all nine jobs.
+- Governed cleanup [run #40](https://github.com/marcosbrandi/Rockpedia/actions/runs/52294337249) succeeded; source branch confirmed absent.
+- Routine PR validation retains the required build/test/Docker status contexts and runs build plus the five test partitions. Docker integration checks are selected by changed paths while the required `docker-build` context remains present and fails closed if classification fails.
+- The 128-client/30-minute SSE capacity soak is no longer repeated on every routine PR. It remains available by manual dispatch and runs weekly on Sunday at 03:00 UTC, with concurrency protection. This is a CI scheduling change, not product functionality or a functional progress increase.
+
+### Current RP-001 status and next gate
+
+- The current audit reconciliation is [`docs/architecture/catalog-closure-audit-reconciliation.md`](docs/architecture/catalog-closure-audit-reconciliation.md). It was reviewed against `master` at `256812754aebb7d72cd7351dd43ef6ee85a4172f`.
+- A comparison from that audit baseline to current `master` `db7ed044efba7d173350cd7e86a31d024d865345` shows only documentation, project-memory and GitHub Actions workflow changes; no application-code changes occurred after the audit baseline. The remaining findings therefore remain applicable to the current application code.
+- RP-001 remains **In progress**. The next action is to obtain explicit owner approval for implementing the already-decided `Artist.Type` enum (`Band`, `SoloArtist`, `Project`) together with a reviewed backfill/default policy for every existing Artist. Do not infer a type from Artist names or LineUps, and do not implement the schema/API/UI slice before that approval.
+- Remaining RP-001 queue: (1) Admin recovery for soft-deleted Artist/Person aliases; (2) Person activity-period editing; (3) bounded batch/aggregate reads for LineUp members, ReleaseMedium tracks and RecordingVersions; (4) pagination or bounded search in the five admin editors; (5) focused PostgreSQL coverage for Person-credit and Release/Recording invariants; (6) explicit Evidence scope decision for LineUp existence/dates and identity/biographical assertions.
+- RP-002 geographic normalization remains behind RP-001. PR #65 and Issue #71 remain parked; do not resume them without explicit reprioritization.
+- The open PR list at this snapshot contains PR #122 (README ecosystem clarification; open and not mergeable against an old base) and PR #65 (parked Draft). No RP-001 implementation PR is open. Do not rebase or close PR #122 without authorization; its description still references the older v1.1.0 governance baseline while Rockpedia has adopted v1.5.0.
+- The README retains its prior phase/global estimates. These are legacy scope estimates and have not yet been recalculated from atomic equal-weight acceptance criteria required by adopted Repo-Governance v1.5.0. Do not claim a new percentage or increase progress until the criteria, numerator and denominator are reconciled. The README remains unchanged in this synchronization because its summary values did not change and PR #122 is still open against that file.
+- Tracking Issue #72 must be refreshed after this roadmap/memory synchronization PR is integrated; until then, its older body remains a stale summary and the latest RP-001 queue is defined by the roadmap and current-state reconciliation document.
+

@@ -6,11 +6,11 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 
 ## Project progress overview
 
-**Progress percentages are temporarily withheld.** The legacy estimates have not been recalculated using the adopted Repo-Governance v1.5.0 equal-weight acceptance-criteria method. They will be restored only after the active roadmap criteria are made atomic and reconciled against the authoritative implementation and exact-SHA validation evidence.
+**Overall project progress remains withheld** until all active phases are reconciled under the adopted Repo-Governance v1.5.0 equal-weight method. Phase 0 has been decomposed and reconciled: 12.5 / 15 criteria = 83.3%. Other phase percentages remain unavailable until their criteria and evidence are audited.
 
 | Phase | Progress |
 |---|---|
-| Technical foundation and architecture | Not recalculated |
+| Technical foundation and architecture | 83.3% (12.5 / 15) |
 | Main catalog and administrative CRUD | Not recalculated |
 | Sources, evidence and reference data | Not recalculated |
 | Images and media | Not recalculated |
@@ -19,7 +19,7 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 | Dashboard and statistics | Not recalculated |
 | Intelligent ingestion and agents | Not recalculated |
 | External integrations | Not recalculated |
-| Security, runtime and production | Not recalculated |
+| Security, runtime and production | Not recalculated |\n| **Overall project progress** | **Not recalculated** |
 
 ## Current capabilities
 

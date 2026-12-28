@@ -59,7 +59,7 @@ The current execution item is the repository documentation and governance remedi
 
 ### Phase 0 — Technical foundation and architecture
 
-**Atomic reconciliation:** 15 active criteria; 12 Completed, 1 Partial and 2 Pending. Score: `(12 × 1 + 1 × 0.5 + 2 × 0) / 15 = 12.5 / 15 = 83.3%`. The phase score is reproducible from the criteria below; the overall project percentage remains withheld until all active phases are reconciled.
+**Atomic reconciliation:** 14 active criteria; 12 Completed, 1 Partial and 1 Pending. Score: `(12 × 1 + 1 × 0.5 + 1 × 0) / 14 = 12.5 / 14 = 89.3%`. The phase score is reproducible from the criteria below; the overall project percentage remains withheld until all active phases are reconciled.
 
 | ID | Atomic acceptance criterion | Status | Evidence / remaining work |
 |---|---|---|---|
@@ -77,11 +77,9 @@ The current execution item is the repository documentation and governance remedi
 | P0-12 | The project has an accepted MudBlazor UI standard and documented dashboard/visual references. | **Completed** | `ADR-003`, `solution-boundaries.md`, and merged PRs [#67](https://github.com/marcosbrandi/Rockpedia/pull/67), [#68](https://github.com/marcosbrandi/Rockpedia/pull/68) and [#69](https://github.com/marcosbrandi/Rockpedia/pull/69). |
 | P0-13 | The repository provides an on-demand Codespaces devcontainer with .NET 11, Docker access, private forwarded ports and explicitly scoped sibling-repository permissions. | **Completed** | `.devcontainer/devcontainer.json` and merged PR [#64](https://github.com/marcosbrandi/Rockpedia/pull/64). The documented 2026-12-17 smoke check is limited evidence; it does not satisfy P0-14. |
 | P0-14 | A complete development runtime cycle is demonstrated: healthy PostgreSQL, API and Web, same-origin browser/proxy behavior, main workflow checks and persistence after application restart. | **Pending** | The AppHost and smoke scaffolding exist, but no reproducible evidence currently demonstrates the complete acceptance sequence. CI image builds and a limited Codespaces smoke check are not substitutes. |
-| P0-15 | The integrated local PostgreSQL composition follows the accepted shared-architecture decision: one shared container with a separate database and least-privilege user for each participating application. | **Pending** | The current Rockpedia AppHost defines two Rockpedia databases; the integrated cross-repository resource composition and isolated per-application users are not yet established. See [ADR-005](decisions/ADR-005-aspire-docker-development.md) and the target architecture. |
+**Scope placement correction:** integrated multi-application PostgreSQL composition is cross-service DEV/runtime integration, not a single-project Phase 0 foundation criterion. It is moved to Phase 9 as P9-01 below; it is not removed from the backlog or counted twice.
 
-**Scope placement correction:** cross-service operational integration is not a Phase 0 foundation criterion; its acceptance criteria belong to Phase 8 (service contracts/runtime integrations) and Phase 9 (operational/security configuration). It remains pending there and is not silently removed from the project backlog.
-
-**100% criterion:** all 15 active criteria are Completed with their stated evidence, including the full development runtime cycle, a PostgreSQL stale-write regression and the approved shared PostgreSQL/user composition. CI image builds alone do not satisfy runtime acceptance.
+**100% criterion:** all 14 active Phase 0 criteria are Completed with their stated evidence, including the full development runtime cycle and a PostgreSQL stale-write regression. Integrated multi-application PostgreSQL/user composition is tracked separately as Phase 9 P9-01. CI image builds alone do not satisfy runtime acceptance.
 
 ### Phase 1 — Main catalog and administrative CRUD
 **Progress: not yet calculated under the adopted acceptance-criteria method.**
@@ -316,7 +314,12 @@ Core public Artist/Person/Title/Song/Release list pagination is tracked under Ph
 - Contract, synchronization, webhooks, UI and integration have not yet been implemented.
 
 ### Phase 9 — Security, runtime and production
-**Progress: not yet calculated under the adopted acceptance-criteria method.**
+**Progress: not yet calculated under the adopted acceptance-criteria method; the full active denominator remains to be decomposed.**
+
+| ID | Atomic acceptance criterion | Status | Evidence / remaining work |
+|---|---|---|---|
+| P9-01 | The integrated local DEV composition uses one shared PostgreSQL container with a separate database and least-privilege database user for each participating application (AI-Gateway, Auth-Gateway and Rockpedia). | **Pending** | Rockpedia's current AppHost defines two Rockpedia databases; the integrated cross-repository resource composition and isolated per-application users are not yet established. See [ADR-005](decisions/ADR-005-aspire-docker-development.md) and the target architecture. This criterion was moved from Phase 0 because it is a cross-service runtime integration, not a single-project foundation criterion. |
+
 
 **Delivered**
 - CI for build, tests and Docker image construction.

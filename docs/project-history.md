@@ -163,6 +163,13 @@ Documentation PRs must not be confused with new product features. PR #65 remains
 - Runtime validation covered Rockpedia's DEV environment only. The sibling repositories were not cloned or runtime-integrated; this did not validate cross-service integration, HML/PRD or production readiness.
 - The configuration supports an optional multi-root workspace for Auth-Gateway, MusicHub and AI-Gateway with scoped repository permissions. Future Codespaces use remains on-demand and quota-conscious; see the [Codespaces guide](../development/github-codespaces.md).
 
+## Initial architecture foundation — PR #4 (2026-12-12)
+
+- PR [#4](https://github.com/marcosbrandi/Rockpedia/pull/4) merged 2026-12-12 as `5f48cfb8a54050e10948e0fafb348775848d7e91`; validated PR head `bcd7be01c92e48b492f71853de2e147db17a9160`.
+- Exact-head workflow [#48976545471](https://github.com/marcosbrandi/Rockpedia/actions/runs/48976545471) passed `dotnet-build` and `docker-build` (2/2). This workflow did not run a test job; no test-pass claim is made.
+- Established the initial .NET 11 / Clean Architecture / Vertical Slices / Blazor WebAssembly / MudBlazor / Docker + Aspire scaffold and architecture/domain documentation. The PR body is a historical snapshot and still contains Draft/implementation-gate wording despite the merged PR state; current repository evidence and later approved implementation decisions govern.
+- This foundation PR did not authorize production deployment, domain migrations or later feature work by itself. Later approved domain decisions and implementation gates are recorded separately.
+
 ## Earlier catalog delivery closeouts — 2026-12-16
 
 ### Artist Discography and Songbook — PR #39

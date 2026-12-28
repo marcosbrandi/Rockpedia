@@ -14,6 +14,25 @@ This project owns its scope, architecture, priorities, roadmap, acceptance crite
 
 After each completed activity, update this roadmap and its tracking issue. Keep the master README's compact phase/percentage table and roadmap link synchronized with this document; do not duplicate task details there. Update the README through a PR, respecting branch protection. Percentages remain estimates, not production-readiness claims. The current implementation and complete branch inventory snapshot is maintained in [docs/project-status.md](project-status.md).
 
+## Repository documentation and governance remediation
+
+**Status: In progress — tracked by PR #148.** This is a corrective workstream discovered by the 2026-12-28 repository-state audit. It does not supersede or reorder RP-001/RP-002 product priorities. The findings, dependencies and acceptance gates are maintained in [the current project status and remediation plan](project-status.md#8-remediation-plan--ordered-corrective-work).
+
+### Ordered queue
+
+1. **DOC-01 — Reconcile progress arithmetic.** Audit each active acceptance criterion against current `master` code/tests; split non-atomic criteria; classify Completed/Partial/Pending; calculate phase and overall percentages with the adopted equal-weight formula. Do not preserve estimated percentages if evidence is insufficient.
+2. **DOC-02 — Reconcile README with current master.** Refresh capability and recent-delivery summary using verified merged changes through PR #147; synchronize navigation and remove stale status claims.
+3. **DOC-03 — Reconcile open README PR #122.** Review its intended changes against the current README and adopted Repo-Governance v1.5.0; preserve useful content and remove obsolete v1.1.0 references through an owner-reviewed PR. Do not modify/close PR #122 without approval.
+4. **DOC-04 — Separate roadmap and project history.** Normalize the roadmap structure and move chronological completed-event narratives to `docs/project-history.md`, preserving all evidence and concise roadmap status.
+5. **GOV-01 — Repair branch protection.** Inspect effective GitHub rulesets and cleanup permissions, then propose protections for active unintegrated/unvalidated work branches without blocking authorized exact-SHA cleanup. No settings change before review.
+6. **BR-01 — Verify branch-retirement candidates.** Review unique commits, complete diffs and PR/issue references for all 14 candidates; publish a per-branch disposition manifest.
+7. **BR-02/03 — Governed retirement.** Design a separate allowlisted, dry-run-first, owner-approved workflow for closed-unmerged branches; decide `main` separately. Never widen merged-PR cleanup to closed-unmerged work.
+8. **GOV-02/DOC-05 — Prevent recurrence.** Add non-destructive branch/governance drift reporting and deterministic documentation consistency checks after canonical records are repaired.
+
+### Completion rule
+
+This workstream is complete only when the README, roadmap, project history, status snapshot and tracking issue agree; progress is reproducible from active criteria and code evidence; branch-protection policy is effective and compatible with cleanup; every retirement candidate has a documented disposition; and all changes pass exact-SHA CI and post-merge validation. The branch-retirement workflow must be tested before any branch is deleted.
+
 ## Current architectural decision
 
 ### Ecosystem-wide SSE-only live updates — owner accepted (2026-12-25)

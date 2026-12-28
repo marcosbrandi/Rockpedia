@@ -3543,16 +3543,9 @@ PR [#62](https://github.com/marcosbrandi/Rockpedia/pull/62) is merged into `mast
 ## Codespaces DEV environment — integrated and Rockpedia runtime-validated (2026-12-17)
 
 PR [#64](https://github.com/marcosbrandi/Rockpedia/pull/64) merged as `deb7e92c0fe47fed103718e185fd8f9aa133d8a2`. Final PR head `ac6ba78b598516c8037fe7167f2aaed5147d9477` passed exact-head CI [#50179916940](https://github.com/marcosbrandi/Rockpedia/actions/runs/50179916940) (build, solution tests and Docker). A real Codespace on 2026-12-17 built the solution with zero errors and started the Rockpedia AppHost; Web returned 200, the API responded, and PostgreSQL plus the Aspire dashboard were healthy. Sibling repositories and cross-service runtime integration were not validated. Codespaces use remains deferred/on-demand and quota-conscious; see [the guide](docs/development/github-codespaces.md) and [project history](docs/project-history.md#github-codespaces-multi-repository-devcontainer--pr-64-2026-12-17).
-## Roadmap Mestre e atualização contínua (2026-12-19)
+## Historical roadmap-maintenance note — superseded (2026-12-19)
 
-- Documento canônico de acompanhamento: `docs/project-roadmap.md`.
-- Issue de acompanhamento: https://github.com/marcosbrandi/Rockpedia/issues/72.
-- O roadmap contém fases, atividades concluídas/parciais/pendentes/adiadas, percentuais por atividade e fase, total geral ponderado e fila priorizada.
-- **Regra permanente:** ao concluir cada atividade, atualizar `docs/project-roadmap.md` e Issue #72 antes de iniciar a próxima. Atualizar percentuais da atividade, fase e total geral; registrar evidência concreta (PR/commit merged, CI no SHA exato, testes e validação runtime quando aplicável), data, status e próxima atividade.
-- Ao reordenar, dividir, adiar ou cancelar atividade por decisão do responsável, atualizar o roadmap e Issue #72 imediatamente, preservando histórico e justificativa.
-- Não contar código em PR aberta/Draft como concluído no master. Distinguir implementação, validação local/runtime e prontidão para produção.
-- Não retomar PR #65 / Issue #71 nem Issue #66 enquanto estacionadas/adiadas, salvo orientação explícita.
-- Percentuais iniciais são estimativas de escopo, não métricas de código; recalibrar com critérios de aceite verificáveis conforme as auditorias avancem.
+The 2026-12-19 local roadmap-maintenance instructions and Issue #72 references are historical. Current roadmap maintenance follows the adopted Repo-Governance v1.5.0 process and the current `docs/project-roadmap.md`. Issue #149 tracks the present documentation/roadmap reconciliation. Do not use the old estimate-based progress rule or treat Issue #72 as the current execution tracker.
 
 ## RP-001.5 closeout (2026-12-21)
 

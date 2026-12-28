@@ -118,20 +118,26 @@ This is the verified open-gap set, **not yet the complete Phase 1 denominator**.
 ### Phase 2 — Sources, evidence and reference data
 **Progress: not yet calculated under the adopted acceptance-criteria method.**
 
-**Delivered on master**
-- Source and Evidence entities, persistence, migration, endpoints and administrative screens.
-- Optional references and evidence associated with catalog facts, with reference/evidence sections in the UI.
-- Provenance model and criteria documented; manual maintenance is not blocked by missing evidence.
-- PR #22 implemented Sources/Evidence.
+**Verified implemented slices on master**
 
-**Pending**
-- Resolve the owner scope decision for Evidence targets/aspects before changing the schema. The current targets are LineUpMember, TitleCredit, SongCredit, RecordingCredit and PersonActivityPeriod. Decide explicitly whether V1 also requires LineUp existence/dates or direct Artist/Person/Title/Song identity and biographical assertions. General CatalogReference bibliography does not prove an individual fact.
-- Review whether current Evidence links cover all approved facts/relationships that require traceability.
-- Improve/confirm the Evidence browsing and editing experience for credits, membership and dates.
-- Create/normalize Country, Region and City according to the domain decision, especially for birth/death and origin, including migration, API, UI and reference data.
-- Define geographic-catalog import/maintenance and the policy for aliases/historical names. Geographic normalization remains RP-002.
+| Candidate criterion | Acceptance outcome | Status | Implementation / exact validation evidence |
+|---|---|---|---|
+| P2-D01 — Source catalog lifecycle | Admin can create/edit Sources, activate/deactivate them, soft-delete and restore them; public reads exclude inactive/deleted Sources and evidence backed by inactive Sources. | **Completed** | src/Rockpedia.Domain/Catalog/SourceEvidence.cs, src/Rockpedia.Application/Sources/SourceUseCases.cs, src/Rockpedia.Infrastructure/Catalog/SourceStore.cs; SourceHandlerTests covers admin-only creation, visibility and restore; current master exact-source validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
+| P2-D02 — Typed claim-specific Evidence | Evidence links one Source to exactly one typed target: LineUpMember, TitleCredit, SongCredit, RecordingCredit or PersonActivityPeriod. Note/Locator are optional; the domain and database enforce one target; evidence remains optional for manual catalog CRUD. | **Completed** | src/Rockpedia.Domain/Catalog/SourceEvidence.cs and migration 20261213040358_SourceEvidence; SourceEvidenceTests and SourceHandlerTests; current master exact-source validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
+| P2-D03 — Evidence administration and visibility | Admin can add, edit, soft-delete, locate deleted Evidence and restore it; public reads expose only Evidence attached to visible facts and active Sources. | **Completed** | CatalogSourceEndpoints, SourceUseCases, SourceStore, EvidenceSection; SourceHandlerTests.SoftDeletedEvidenceAndSource_AreVisibleOnlyToAdminWhenRequested_AndRestorable and EvidenceVisibilityBatchPostgresTests; current master exact-source validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
+| P2-D04 — General bibliographic CatalogReference | Artist, Person, Title and Song detail pages support general Source references independently of claim-specific Evidence; exactly one typed target FK is enforced, with audited Admin add/edit/delete/restore and public visibility rules. | **Completed** | CatalogReference, CatalogReferenceUseCases, CatalogReferencesSection and the four detail pages; PostgreSQL typed-FK/active-uniqueness test CatalogReferencePostgresTests; merged PR [#90](https://github.com/marcosbrandi/Rockpedia/pull/90), exact-SHA CI [run #50688320835](https://github.com/marcosbrandi/Rockpedia/actions/runs/50688320835). |
 
-**100% criterion:** validated provenance coverage and normalized geographic data in applicable entities.
+**Pending — owner scope and acceptance gates**
+
+| Candidate criterion | Status | Verifiable closure condition |
+|---|---|---|
+| P2-P01 — Evidence assertion coverage | **Pending — owner scope decision** | Decide whether V1 requires Evidence for LineUp existence/name and formation dates, and direct Artist/Person/Title/Song identity or biographical assertions, in addition to the five currently implemented relationship targets. Define the required assertion aspects for each approved target before changing schema or contracts. A generic CatalogReference does not prove an individual fact. |
+| P2-P02 — Provenance review metadata | **Pending — scope reconciliation** | Reconcile the owner-approved direction for assertion aspect, stance, categorical confidence, review status/reviewer and disputed/rejected evidence with the simpler current Evidence model (Source + one typed target + optional Note/Locator). Do not add fields or tables until the exact V1 acceptance scope is approved and mapped. |
+| P2-P03 — Architecture documentation | **Pending — this documentation PR** | Replace stale claims that Source/Evidence implementation is still open with the verified current model, implementation limits and the explicit unresolved decisions; preserve the original proposal as historical context. |
+
+**Parked dependency:** RP-002 geographic normalization remains behind RP-001 and is not an active Phase 2 criterion. Issue #71 and PR #65 remain parked; do not resume or count geographic-catalog work without explicit reprioritization. The approved Person V1 model uses place text plus ISO country codes and explicitly has no Place entity; do not infer a different domain model from the parked RP-002 label.
+
+**100% criterion:** all owner-approved V1 provenance assertions and aspects are represented by typed relationships, the Source/Evidence/CatalogReference CRUD and visibility workflows meet their acceptance tests, and the architecture documentation matches the integrated implementation. Parked RP-002 work is excluded from the active Phase 2 denominator.
 
 ### Phase 3 — Images and media
 **Progress: not yet calculated under the adopted acceptance-criteria method.**

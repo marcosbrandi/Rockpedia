@@ -183,13 +183,6 @@ Documentation PRs must not be confused with new product features. PR #65 remains
 - Validated PR head `28e76045c9510f49735d57d74ed4aa0285e0b4d0`; exact-head workflow [#52287396386](https://github.com/marcosbrandi/Rockpedia/actions/runs/52287396386) passed build, all five test partitions, aggregate tests and Docker (8/8).
 - The PR records the project-wide rule: avoid N+1 requests and database queries, prefer batch contracts/set-based reads, and verify bounded query/request counts. This is a process/engineering rule, not a new product feature.
 
-### Ingestion duplicate-detection batching and validation tiers — PR #130
-
-- PR [#130](https://github.com/marcosbrandi/Rockpedia/pull/130) merged 2026-12-27 as `a21fec53821ee3dbf0005cd68a68a77c85e3c893`.
-- Final PR head `769fce34a6e47ab6e9001feb26bf63b53877f493`; exact-head workflow [#52142099657](https://github.com/marcosbrandi/Rockpedia/actions/runs/52142099657) passed build, API/Application/Domain/Infrastructure/Browser test partitions and Docker (8/8).
-- Replaced per-proposal Person/Title/Song duplicate lookups with one PostgreSQL batch-search command per non-empty entity type, preserving per-term candidate limits and explicit duplicate IDs. Added regression coverage for bounded calls and empty input.
-- The PR also split routine validation into parallel project test jobs with hang diagnostics and retained Docker integration/browser smoke coverage. No runtime benchmark or roadmap percentage increase is claimed.
-
 ### Dashboard SSE navigation lifecycle documentation — PR #143
 
 - PR [#143](https://github.com/marcosbrandi/Rockpedia/pull/143) merged 2026-12-27 as `78361733047b58e5f9145c6ec451f051e41f1cec`.

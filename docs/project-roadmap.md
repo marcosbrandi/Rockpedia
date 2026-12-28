@@ -180,7 +180,7 @@ These are separate candidate outcomes, not newly awarded completion points. PR [
 | P1-D10 | Public Song list navigation | `Pages/Songs.razor` and shared pagination; preserve applied search/filter while paging and reset on search. Admin reachability remains RP-001.11. |
 | P1-D10 | Public Release list navigation | `Pages/Releases.razor` and shared pagination; preserve applied search/filter while paging and reset on search. Admin reachability remains RP-001.12. |
 
-Before counting, verify each outcome against the current source, applicable owner decisions and required tests. Shared pagination mechanics are not a sixth public-list outcome. Catalog recovery is not evidence of alias recovery for Artist or Person. The exact-SHA CI links above establish automated validation, not browser acceptance or independent proof of every catalog invariant.
+Before counting, verify each outcome against the current source, applicable owner decisions and required tests. The current infrastructure test inventory includes Genre and Role restore suites, including PostgreSQL restore-conflict regressions; no dedicated TitleType, ReleaseFormat or PersonActivityType restore test file was identified. Inspect broader existing suites for equivalent assertions before treating those three catalog workflows as test-verified. Shared pagination mechanics are not a sixth public-list outcome. Catalog recovery is not evidence of alias recovery for Artist or Person. The exact-SHA CI links above establish automated validation, not browser acceptance or independent proof of every catalog invariant.
 
 **Phase 1 crosswalk — shared lifecycle and visibility (P2-13 / P2-18)**
 

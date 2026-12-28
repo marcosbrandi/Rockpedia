@@ -166,22 +166,26 @@ This is the verified open-gap set, **not yet the complete Phase 1 denominator**.
 ### Phase 4 — Query, search and navigation
 **Progress: not yet calculated under the adopted acceptance-criteria method.**
 
-**Delivered on master**
-- Lists and details for core entities, with filters and pagination according to each slice.
-- Server-side global search for Artist, Person, Title and Song, including aliases and visibility rules — PR #53.
-- Artist Discography and Songbook — PR #39.
-- Person Discography and Songbook — PR #45.
-- Line-up Discography and Songbook — PR #48.
-- Independent server-side pagination for the queries above.
-- Multi-genre filters on Dashboard and rankings — PR #56.
-- Rules for canonical Song, deduplication, explicit credits and context of appearances in Titles.
+**Verified implemented slices on master**
 
-**Pending**
-- Audit consistency among filters, pagination, sorting and navigation links across all screens.
-- UX review and visual/runtime validation; CI does not replace browser testing.
-- Fix only gaps confirmed by the audit.
+| Candidate criterion | Acceptance outcome | Status | Implementation / exact validation evidence |
+|---|---|---|---|
+| P4-D01 — Global catalog search | Server-side search covers Artist, Person, Title and Song, includes Artist/Person aliases, respects publication visibility, groups results by type and pages each type independently. | **Completed** | GlobalSearchQueries, GlobalSearchReadStore, GlobalSearch.razor; merged PR [#53](https://github.com/marcosbrandi/Rockpedia/pull/53), exact-SHA validation [run #49912881561](https://github.com/marcosbrandi/Rockpedia/actions/runs/49912881561). |
+| P4-D02 — Artist Discography and Songbook | Server-side, separately paginated Artist Title discography and Songbook projections, with public visibility rules and relevant appearances. | **Completed** | ArtistCatalogQueries, ArtistCatalogReadStore, ArtistDetail; merged PR [#39](https://github.com/marcosbrandi/Rockpedia/pull/39), exact-SHA validation [run #49679786060](https://github.com/marcosbrandi/Rockpedia/actions/runs/49679786060). |
+| P4-D03 — Person Discography and Songbook | Server-side, separately paginated Person discography and Songbook projections, including contextual credit roles and Title appearances. | **Completed** | PersonCatalogQueries, PersonCatalogReadStore, PersonDetail; merged PR [#45](https://github.com/marcosbrandi/Rockpedia/pull/45), exact-SHA validation [run #49695738781](https://github.com/marcosbrandi/Rockpedia/actions/runs/49695738781). |
+| P4-D04 — LineUp Discography and Songbook | Server-side, separately paginated LineUp discography and Songbook projections based on the approved LineUp/LineUpMember model and explicit Title association. | **Completed** | LineUpCatalogQueries, LineUpCatalogReadStore, LineUpDetail and Title.LineUpId; merged PR [#48](https://github.com/marcosbrandi/Rockpedia/pull/48), exact-SHA validation [run #49814119751](https://github.com/marcosbrandi/Rockpedia/actions/runs/49814119751). |
+| P4-D05 — Multi-genre ranked filters | Dashboard/ranking filters support multiple Genres, OR/AND semantics and optional inclusion of subgenres, using server-side filtering. | **Completed** | Merged PR [#56](https://github.com/marcosbrandi/Rockpedia/pull/56), exact-SHA validation [run #49920132611](https://github.com/marcosbrandi/Rockpedia/actions/runs/49920132611). |
 
-**100% criterion:** search and navigation workflows validated in the browser, with acceptance criteria and regression coverage.
+Core public Artist/Person/Title/Song/Release list pagination is tracked under Phase 1 (P1-D10); it is not counted a second time here.
+
+**Pending browser and cross-screen reconciliation**
+
+| Candidate criterion | Status | Verifiable closure condition |
+|---|---|---|
+| P4-P01 — Search/filter/navigation consistency | **Pending** | Audit each relevant screen for consistent filter semantics, sort order, pagination reset/preservation, canonical links, visibility rules, URL/back-button state and drill-down context. Record the screen-by-screen matrix and add regression tests only for confirmed gaps. |
+| P4-P02 — Browser acceptance | **Pending** | Validate the complete search, filter, detail, Discography and Songbook journeys in a real browser, including narrow viewport behavior and navigation/back-button behavior. CI build/unit tests do not satisfy this gate. |
+
+**100% criterion:** all approved search and navigation workflows are consistent across screens, server-side and independently paginated where applicable, with confirmed gaps closed and browser acceptance evidence recorded.
 
 ### Phase 5 — Collection, ratings and user participation
 **Progress: not yet calculated under the adopted acceptance-criteria method.**

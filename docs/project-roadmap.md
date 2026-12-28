@@ -68,16 +68,25 @@ The current execution item is the repository documentation and governance remedi
 ### Phase 1 — Main catalog and administrative CRUD
 **Progress: not yet calculated under the adopted acceptance-criteria method.**
 
-**Delivered on master**
-- Entities and persistence for Artist, Person, Title, Song, TitleSong, TitleType, Release, ReleaseFormat/Medium, Recording/RecordingVersion and credit/membership/Line-up structures.
-- Administrative CRUD and MudBlazor pages/editors for Artist, Person, Title, Song, Release, Recording, Title Types, Release Formats and Sources.
-- Publication states and administrative access to Draft/Archived records.
-- Person credits on Title and Song, with explicit roles.
-- Artist membership and Line-ups, with dates and roles.
-- Optional explicit association of a Title with a single Line-up, with compatible-Artist validation.
-- Record merging with preview/redirect and reference preservation.
-- Domain rules, auditing and integration tests in relevant slices.
-- Implementation history includes PRs #10–#18, #20–#21, #25, #45 and #48.
+**Verified implemented slices on master**
+
+The following acceptance slices are implemented on the audited application-source baseline. This is an implementation inventory, not yet the complete Phase 1 denominator; the verified gaps below and any remaining domain/workflow criteria must be reconciled before calculating a Phase 1 percentage.
+
+| Candidate criterion | Acceptance outcome | Status | Implementation / exact validation evidence |
+|---|---|---|---|
+| P1-D01 — Artist core lifecycle | Admin can create, edit and publish Artist records with the approved descriptive fields; public reads respect publication state. Artist.Type and deleted-alias recovery are excluded and tracked separately below. | **Completed** | src/Rockpedia.Domain/Catalog/Artist.cs, src/Rockpedia.Application/Artists/ArtistCommandHandlers.cs, src/Rockpedia.Web/Components/Editors/ArtistsEditor.razor; current master exact-source build/test validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
+| P1-D02 — Person core lifecycle | Admin can create, edit and publish Person records with birth name, partial dates, places, biography and optional link to an existing Artist; public reads respect publication state. | **Completed** | src/Rockpedia.Application/Persons/PersonUseCases.cs, PersonsEditor; PersonCreditIntegrationTests; current master exact-source build/test validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
+| P1-D03 — Atomic solo Person/Artist creation | The Solo Artist flow creates the Person and linked solo Artist in one unit of work; failure leaves neither record nor audit rows. | **Completed** | Merged PR [#84](https://github.com/marcosbrandi/Rockpedia/pull/84), merge 123dce72e6a624133ab64b36c3ea419b199b4fec; PostgreSQL rollback test and exact-SHA validation [run #50675135550](https://github.com/marcosbrandi/Rockpedia/actions/runs/50675135550). |
+| P1-D04 — Title core workflow | Admin can create/edit/publish Titles with exactly one Artist and TitleType, optional same-Artist LineUp, original release date and description; the TitleSong and credit/genre workflows are exposed by the editor. | **Completed** | src/Rockpedia.Application/Titles/TitleUseCases.cs, TitlesEditor; current master exact-source build/test validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
+| P1-D05 — Song core workflow | Admin can create, rename, edit and publish a canonical Song composition independently of a Recording; Song credits and genres are maintained through their own relationships. | **Completed** | src/Rockpedia.Application/Songs/SongUseCases.cs, SongsEditor; current master exact-source build/test validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
+| P1-D06 — TitleSong relationship lifecycle | Admin can add/reorder/remove/restore a TitleSong association; active pair and position uniqueness are enforced by PostgreSQL constraints. | **Completed** | TitleSongPostgresTests.TrackUniquenessSoftDeleteAndRestoreUsePostgresConstraints; PR [#97](https://github.com/marcosbrandi/Rockpedia/pull/97), exact-SHA CI [run #50939914198](https://github.com/marcosbrandi/Rockpedia/actions/runs/50939914198). |
+| P1-D07 — LineUp and member-period editing | Admin can edit LineUp and LineUpMember periods and role associations, including existing records. | **Completed** | Merged PR [#92](https://github.com/marcosbrandi/Rockpedia/pull/92), exact-SHA validation [run #50777471522](https://github.com/marcosbrandi/Rockpedia/actions/runs/50777471522). |
+| P1-D08 — Recording and Release editing workflow | Admin can maintain Recording/RecordingVersion and Release/Format/Medium/Track workflows; editing an existing Track retains its Song and RecordingVersion selection, and Release date is prefilled. | **Completed** | src/Rockpedia.Application/ReleaseRecording/ReleaseRecordingUseCases.cs; merged PR [#86](https://github.com/marcosbrandi/Rockpedia/pull/86), exact-SHA CI [run #50675824988](https://github.com/marcosbrandi/Rockpedia/actions/runs/50675824988). Relational PostgreSQL coverage is a separate pending criterion below. |
+| P1-D09 — Auxiliary catalog lifecycle | Admin can maintain Genre, Role, TitleType, ReleaseFormat and PersonActivityType records and use the supported restore flows for those catalog records. | **Completed** | Merged PR [#88](https://github.com/marcosbrandi/Rockpedia/pull/88), exact-SHA CI [run #50678145310](https://github.com/marcosbrandi/Rockpedia/actions/runs/50678145310); PostgreSQL restore-conflict coverage includes PRs [#96](https://github.com/marcosbrandi/Rockpedia/pull/96) and [#97](https://github.com/marcosbrandi/Rockpedia/pull/97). |
+| P1-D10 — Public catalog pagination | Public Artist, Person, Title, Song and Release lists support server-side paging and retain search/filter state while navigating. | **Completed** | Merged PR [#94](https://github.com/marcosbrandi/Rockpedia/pull/94); exact-SHA validation [run #50793160964](https://github.com/marcosbrandi/Rockpedia/actions/runs/50793160964); CatalogPagination is present on all five list pages. |
+| P1-D11 — Alias administration and ambiguity | Admin can create/manage Artist and Person aliases, apply collision rules and expose ambiguity information in search/selection. | **Completed** | src/Rockpedia.Application/Persons/AliasUseCases.cs, AliasAmbiguityBatchPostgresTests, PersonCreditIntegrationTests; current master exact-source build/test validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). Restoring deleted Artist/Person aliases is separately pending below. |
+
+These criteria intentionally separate implemented feature workflows from the remaining cross-cutting gaps. In particular, implementation-level integration tests using EF Core InMemory do not prove PostgreSQL constraints; those missing relational tests remain explicit pending criteria.
 
 **Verified outstanding RP-001 closure criteria**
 

@@ -90,6 +90,10 @@ The current execution item is the repository documentation and governance remedi
 
 The following acceptance slices are implemented on the audited application-source baseline. This is an implementation inventory, not yet the complete Phase 1 denominator; the verified gaps below and any remaining domain/workflow criteria must be reconciled before calculating a Phase 1 percentage.
 
+**Denominator reconciliation findings:** the candidate slices are useful evidence indexes, but they are not yet countable, non-overlapping criteria. P1-D04 currently bundles Title identity with TitleSong, TitleCredit and TitleGenre workflows that also appear in P1-D06, P1-D13 and auxiliary-catalog scope. P1-D08 combines Recording, Release, formats/media and Track workflows while Recording credits also appear in P1-D13. P1-D09 groups five separately administered catalogs; P1-D10 groups five public list pages; P1-D11 groups two alias types; and P1-D13 groups three credit contexts. These must be decomposed only where they represent independently verifiable outcomes, and overlapping behavior must be counted once. P1-D15–D17 remain separate bounded-read performance outcomes, not replacements for functional workflows.
+
+Before calculating Phase 1, complete a crosswalk from each owner-approved active catalog invariant and workflow to exactly one atomic criterion, implementation, required relational/UI tests and exact-SHA evidence. Separate currently authorized CRUD scope from domain-approved items that still require slice-specific implementation/backfill authorization, and keep RP-002, the unresolved Evidence target decision, intelligent ingestion and parked community moderation outside this phase unless explicitly admitted. The 14 RP-001 gaps below are confirmed findings, not proof that the denominator is complete.
+
 | Candidate criterion | Acceptance outcome | Status | Implementation / exact validation evidence |
 |---|---|---|---|
 | P1-D01 — Artist core lifecycle | Admin can create, edit and publish Artist records with the approved descriptive fields; public reads respect publication state. Artist.Type and deleted-alias recovery are excluded and tracked separately below. | **Completed** | src/Rockpedia.Domain/Catalog/Artist.cs, src/Rockpedia.Application/Artists/ArtistCommandHandlers.cs, src/Rockpedia.Web/Components/Editors/ArtistsEditor.razor; current master exact-source build/test validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
@@ -119,7 +123,7 @@ The following are concrete gaps confirmed by the focused static reconciliation a
 
 | Criterion | Status | Verifiable closure condition |
 |---|---|---|
-| RP-001.01 — Artist.Type | Pending — owner approval gate | Confirm the implementation slice and backfill/default policy; then persist the approved `Band`, `SoloArtist`, `Project` values, expose them in contracts/API/editor, and cover existing-row behavior with tests. Never infer type from names or line-ups. |
+| RP-001.01 — Artist.Type | Pending — implementation/backfill authorization gate | Confirm the implementation slice and backfill/default policy; then persist the approved `Band`, `SoloArtist`, `Project` values, expose them in contracts/API/editor, and cover existing-row behavior with tests. Never infer type from names or line-ups. |
 | RP-001.02 — Artist alias recovery | Pending | Admin can list and restore soft-deleted Artist aliases through an include-deleted read path; public reads continue excluding deleted aliases. |
 | RP-001.03 — Person alias recovery | Pending | Admin can list and restore soft-deleted Person aliases through an include-deleted read path; public reads continue excluding deleted aliases. |
 | RP-001.04 — Person activity-period editing | Partial | Complete the editor's selection/edit/save flow for dates, activity type, ongoing state and note, using the existing Application/API update path; add focused coverage. |
@@ -137,6 +141,14 @@ The following are concrete gaps confirmed by the focused static reconciliation a
 This is the verified open-gap set, **not yet the complete Phase 1 denominator**. The delivered catalog scope above must also be decomposed into atomic Completed criteria with implementation and exact-SHA validation evidence before Phase 1 progress can be calculated. Geographic normalization remains RP-002; the Evidence target/aspect scope decision remains in the Sources/Evidence workstream. Do not duplicate either in RP-001.
 
 **Scope guard for previously merged work:** do not use adjacent feature delivery as evidence that a distinct RP-001 gap is closed. PR [#88](https://github.com/marcosbrandi/Rockpedia/pull/88) restores Genre, Role, TitleType, ReleaseFormat, PersonActivityType, Source and Evidence records, but does not add include-deleted recovery for ArtistAlias or PersonAlias. PR [#92](https://github.com/marcosbrandi/Rockpedia/pull/92) edits LineUp and LineUpMember periods, not PersonActivityPeriod. PR [#94](https://github.com/marcosbrandi/Rockpedia/pull/94) paginates the five public catalog list pages, not the five embedded Admin CRUD editors. PRs [#96](https://github.com/marcosbrandi/Rockpedia/pull/96) and [#97](https://github.com/marcosbrandi/Rockpedia/pull/97) add PostgreSQL coverage for Role/Genre restore constraints and TitleSong track constraints; they do not replace the still-missing Person-credit and Release/Recording relational suites. These distinctions were checked against the merged PR file lists and patches during this reconciliation.
+
+**Remaining denominator-repair work (required before any percentage):**
+
+1. Split the compound/overlapping P1-D candidates above into distinct, non-duplicated acceptance outcomes.
+2. Cross-check the resulting criteria against the owner decision register (including Q decisions and P1-A to P1-D), current Domain/Application/Infrastructure/API/UI code, EF mappings/migrations and both unit and PostgreSQL tests.
+3. Mark domain-approved but not yet authorized implementation as gated rather than silently counting it as active delivery; record explicit owner authorization before admitting each new implementation slice.
+4. Assign every active criterion to one phase only, retain exact evidence for Completed/Partial states, and exclude parked/deferred work until explicitly re-scoped.
+5. Reconcile the final denominator with README and Issue #149, then calculate only when a second reviewer can reproduce it.
 
 **Phase 1 closure condition:** every approved entity, relationship and invariant has an atomic acceptance criterion; all criteria are Completed with integrated implementation and required tests, and the administrative workflows can reach and maintain all applicable records.
 

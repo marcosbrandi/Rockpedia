@@ -1701,52 +1701,7 @@ At the owner's approval, a label/header reconciliation pass was executed on `fou
 
 ## PR #4 review, CI evidence and merge — 2026-12-12
 
-After the B1 reconciliation pass above, the remaining PR-level conditions were
-closed on 2026-12-12 with the owner's explicit authorization at each step:
-
-- Exact-head CI evidence: `validate-dev-scaffold.yml` already contained
-  `workflow_dispatch`, but GitHub only offers manual dispatch once the workflow
-  file exists on the default branch. Push validation was extended to `master`
-  in commit `bcd7be01` ("ci: validate pushes to master", edited via the GitHub
-  web interface because the GitHub App lacks the `workflows` permission), and
-  run #323 of "Validate Rockpedia development scaffold" passed on that exact
-  head (`dotnet-build` and `docker-build`; build/image evidence only, not
-  runtime validation).
-- Formal review: a comment review was posted on PR #4 recording the review
-  findings, with B1 and exact-head CI marked resolved and the remaining
-  findings/gates listed. No approval was recorded in the owner's name.
-- Ready and merge: the owner explicitly authorized marking PR #4 ready and
-  merging it, accepting that the implementation gate remains closed. PR #4,
-  "Establish Rockpedia architecture foundation", was merged into `master` on
-  2026-12-12 (merge commit `5f48cfb8`); the `foundation/architecture` branch
-  was not deleted.
-
-**Implementation gate — still NOT released (reassessed 2026-12-12, post-merge):**
-the architecture foundation is now on `master`, and the domain-decision
-blockers remain cleared (P0 reconciled; Q1–Q11 including Q8/Q9/Q10 subpoints;
-P1-A to P1-D; P2-13 to P2-18; step 3). The merge does not authorize
-implementation. Remaining gates: (1) Auth-Gateway integration gates — validate
-the proposed `AuthGateway.Bff` public API in a compiled consumer sample;
-real-browser Blazor and antiforgery/cookie tests; exact OIDC client
-configuration/scopes/audience; durable BFF session/ticket storage and Data
-Protection; cookie/CSRF/topology; logout/revocation alignment; public-
-registration policy for Rockpedia still open; (2) final local validation of
-the scaffold — Aspire startup and container health/readiness, browser access
-to Blazor WebAssembly and same-origin API routing, PostgreSQL runtime
-readiness/migrations/persistence across container restarts, authentication
-integration with Auth-Gateway, per-application PostgreSQL least-privilege
-provisioning in the integrated AppHost, real user workflows/end-to-end tests.
-Per the owner's instruction on 2026-12-12, everything requiring the owner's
-local machine is grouped into a final phase, after everything that can be
-done remotely with the owner's approvals. Production-only dependencies also
-remain: joint HML/PRD hosting/domains/reverse-proxy/TLS/registry/CI-CD/
-deployment decisions across AI-Gateway, Auth-Gateway and Rockpedia;
-production trusted-proxy CIDR values; and the Q10 privacy/legal review before
-enabling production access logging with full IP addresses. Do not create or
-modify schema, migrations, endpoints, contracts, UI, agent runtime or
-production infrastructure until the owner explicitly releases the
-implementation gate and the integration/validation gates relevant to the
-slice in question are satisfied.
+The completed architecture-foundation delivery and exact merge/head/CI evidence are preserved in [project history](docs/project-history.md#initial-architecture-foundation--pr-4-2026-12-12). The PR description's old Draft/implementation-gate text is a historical snapshot; current repository decisions and later validation evidence govern.
 
 ## Open registration, sequencing and scoped construction release — 2026-12-12
 

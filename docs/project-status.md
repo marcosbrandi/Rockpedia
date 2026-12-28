@@ -1,0 +1,153 @@
+# Project Status and Complete Branch Inventory
+
+**Audit date:** 2026-12-28  
+**Repository:** `marcosbrandi/Rockpedia`  
+**Default branch:** `master`  
+**Audited master SHA:** `5f59b46974cbe1455c7ad44d8cb4298558aadf03`  
+**Shared governance:** Repo-Governance v1.5.0, authoritative commit `40defd73fb4fbb11e5aa0f53969fd5989dab745b`  
+**Normative branch lifecycle:** [Repo-Governance Branch Lifecycle](https://github.com/marcosbrandi/Repo-Governance/blob/40defd73fb4fbb11e5aa0f53969fd5989dab745b/docs/governance/BRANCH-LIFECYCLE.md)
+
+This is a replaceable snapshot of the implementation and branch state. The detailed roadmap remains the authority for planned work, priorities, acceptance criteria and progress. Code on the audited implementation ref and exact-SHA validation evidence determine what is actually delivered.
+
+## 1. Audit result
+
+- GitHub reports `master` as the default branch. Its current tip is `5f59b46974cbe1455c7ad44d8cb4298558aadf03`, the merge commit for PR #147.
+- The repository currently has **19 branches**: `master` plus **18 non-default branches**.
+- Only `master` is marked protected by GitHub. All 18 other branch refs report `protected: false`.
+- Two pull requests are open: [PR #65](https://github.com/marcosbrandi/Rockpedia/pull/65) (Draft) and [PR #122](https://github.com/marcosbrandi/Rockpedia/pull/122). Their source branches must be preserved.
+- One closed, unmerged branch is explicitly documented as retained historical provenance: `docs/record-pr37-merge-2026-12-15` (PR #38).
+- Fourteen other branches are stale/abandoned candidates for owner-authorized retirement, subject to the individual notes below. They are not eligible for the current merged-PR cleanup workflow because their associated PRs were closed without merging or no merged PR association was established.
+- The separate `main` branch is 850 commits behind `master`, has no commits absent from `master`, and is explicitly excluded by the cleanup workflow. Its retirement is a separate owner decision.
+- **No currently listed branch was confirmed to be the source branch of a merged PR that should already have been deleted by the current automatic cleanup workflow.** The merged PR source branches checked in the project records are absent. The remaining cleanup backlog is primarily abandoned, unmerged work, which the shared lifecycle treats separately.
+
+No branch was deleted or rewritten during this audit.
+
+## 2. Validation and cleanup evidence on current master
+
+PR #147 merged as `5f59b46974cbe1455c7ad44d8cb4298558aadf03`.
+
+- Exact-SHA post-merge validation: [run #991](https://github.com/marcosbrandi/Rockpedia/actions/runs/52299580237) succeeded. The build and all five test partitions passed; the aggregate test status passed. `docker-build` was skipped by the workflow's successful documentation-only path classification.
+- Governed branch cleanup: [run #41](https://github.com/marcosbrandi/Rockpedia/actions/runs/52299844981) succeeded.
+- The source branch for PR #147, `docs/rp001-roadmap-memory-sync-2026-12-28`, is absent from the current branch list.
+
+The current cleanup workflow is `.github/workflows/cleanup-merged-branches.yml`. It only considers same-repository PRs merged into `master`, requires a successful `Validate Rockpedia development scaffold` push run for the exact merge SHA, requires no open PR on the source branch, and deletes only when the current source ref still equals the PR's recorded head SHA. It excludes `master`, `main` and `integration/consolidated`.
+
+This matches the adopted shared branch lifecycle: a merge alone, a PR-head check alone, age, or a similar branch name is not sufficient for deletion. Closed-unmerged branches require separate assessment and authorization.
+
+## 3. Complete branch inventory
+
+Commit distance is measured against the audited `master` SHA using GitHub's compare API. “Ahead” is the number of commits on the listed branch not reachable from `master`; “behind” is the number of `master` commits not reachable from that branch. A diverged branch may contain old work that is already superseded; distance alone does not establish that its content should be merged.
+
+| Branch | Current tip SHA | Ahead | Behind | GitHub protected | PR / current disposition |
+|---|---|---:|---:|---|---|
+| `master` | `5f59b46974cbe1455c7ad44d8cb4298558aadf03` | 0 | 0 | Yes | Default branch; retain |
+| `copilot/complete-implementation-plan` | `59385ba709e2c174f0254b5de54997b30b2c2c23` | 0 | 851 | No | No unique commits relative to master; retirement candidate |
+| `copilot/featurescaffold-rockpedia` | `38203bfd6f77fe803346ac9aa83865c86eb85714` | 1 | 859 | No | One branch-only commit; compare reports no changed files; retirement candidate |
+| `copilot/featurescaffold-rockpedia-again` | `fa12253096028f8f8f5f7c22c842b9ec024158ef` | 1 | 859 | No | One branch-only commit; compare reports no changed files; retirement candidate |
+| `docs/auth-gateway-bff-contract-sync-2026-12-14` | `e225c22adafa92dfd160ca7e93f431e9a91bbe35` | 2 | 160 | No | PR #32 closed unmerged; superseded by later Auth-Gateway contract reconciliation; retirement candidate |
+| `docs/auth-gateway-bff-contract-sync-rebased-2026-12-14` | `7040ade230bef343d1d7582fdb3624a3fde0949a` | 3 | 158 | No | PR #35 closed unmerged; superseded by merged PR #36 from a different source branch; retirement candidate |
+| `docs/project-memory-sync-2026-12-18` | `5d08deaa15059b773ed54e56f63741ebd9d4bc30` | 2 | 112 | No | PR #70 closed unmerged; later project-memory/roadmap synchronization supersedes this snapshot; retirement candidate |
+| `docs/readme-ecosystem-governance-clarification-2026-12-23` | `ad024903e362ca205a406f7c7191d44a0f173518` | 1 | 32 | No | PR #122 open; preserve pending owner review |
+| `docs/record-pr37-merge-2026-12-15` | `d044db7f2f0f5ad297eb60abc44a6a79bde500c7` | 1 | 155 | No | PR #38 closed unmerged; its description explicitly says to retain this branch as historical provenance; preserve |
+| `docs/record-pr-52-and-53-2026-12-16` | `3a7f5e6a6ccd0e62c7a3b065bc080abeacc7d53d` | 1 | 140 | No | PR #54 closed unmerged; later PR #55 merged from a different `-v2` source branch; retirement candidate |
+| `docs/record-ranking-settings-merge-2026-12-16` | `ce04346dd550a1bfd4c326d5c9dddc5888052d26` | 1 | 136 | No | PR #63 closed unmerged; retirement candidate after confirming its memory update is represented on master |
+| `docs/rp001-7-postgres` | `d7a6632d99dbf93ddbbb63e274c309aca1d1a654` | 3 | 57 | No | PR #98 closed unmerged; its README/roadmap/memory snapshot is superseded by later RP-001 reconciliation; retirement candidate |
+| `feature/admin-ranking-settings-2026-12-16` | `441f66cdea9e1f01c3ed8de0fef0768c5d779805` | 27 | 137 | No | PR #58 closed unmerged; superseded by later attempts and merged PR #62; retirement candidate |
+| `feature/admin-ranking-settings-2026-12-16-ci` | `958f8a5a3977ed49bd785ca1b560eff2571d1d84` | 31 | 137 | No | PR #60 closed unmerged; superseded by later attempts and merged PR #62; retirement candidate |
+| `feature/admin-ranking-settings-2026-12-16-final` | `580ad39b0757457157c30578398f4ac6ee3aea5b` | 28 | 137 | No | PR #59 closed unmerged; superseded by later attempts and merged PR #62; retirement candidate |
+| `feature/admin-ranking-settings-2026-12-16-verified` | `8e0471f4757a2b7a00199c607d0e246974428e1d` | 33 | 137 | No | PR #61 closed unmerged; superseded by merged PR #62 from `feature/admin-ranking-settings-2026-12-16-final-check`; retirement candidate |
+| `feature/comment-reports-2026-12-17` | `81469e0cb15fc64e2789b87ce9bab4b21ad3f81d` | 235 | 112 | No | PR #65 open Draft and parked by the roadmap; preserve |
+| `main` | `42315469b2ddc22ed5e4bd1da4bbad1bd81ebf9e` | 0 | 850 | No | No unique commits relative to master; explicitly excluded by cleanup workflow; owner decision required before retirement |
+| `test/81-lifecycle-aliases` | `a4adca28c41669636a42ef33878a86af54a488bb` | 1 | 57 | No | PR #99 closed unmerged; later PR #103 merged from a different `-current-master` source branch; retirement candidate |
+
+### 3.1 Retirement candidates
+
+The following **14 branches** are candidates for retirement after their branch-specific content has been checked against current master and the owner authorizes the retirement:
+
+1. `copilot/complete-implementation-plan`
+2. `copilot/featurescaffold-rockpedia`
+3. `copilot/featurescaffold-rockpedia-again`
+4. `docs/auth-gateway-bff-contract-sync-2026-12-14`
+5. `docs/auth-gateway-bff-contract-sync-rebased-2026-12-14`
+6. `docs/project-memory-sync-2026-12-18`
+7. `docs/record-pr-52-and-53-2026-12-16`
+8. `docs/record-ranking-settings-merge-2026-12-16`
+9. `docs/rp001-7-postgres`
+10. `feature/admin-ranking-settings-2026-12-16`
+11. `feature/admin-ranking-settings-2026-12-16-ci`
+12. `feature/admin-ranking-settings-2026-12-16-final`
+13. `feature/admin-ranking-settings-2026-12-16-verified`
+14. `test/81-lifecycle-aliases`
+
+These are not merged-PR cleanup failures. Their associated PRs were closed without merge, or the branch has no confirmed merged-PR association. The current automated workflow intentionally does not delete such branches. Do not delete them manually or infer authorization from age or PR closure. If retirement is approved, use an owner-authorized, auditable workflow path.
+
+### 3.2 Separate owner decision: `main`
+
+`main` is not a current integration branch: it is 850 commits behind `master` and contains no commits absent from `master`. GitHub reports it as unprotected, while the cleanup workflow explicitly excludes it. This is a policy exception, not an automatic-cleanup failure. Decide whether to retain it as a historical ref or formally retire it through an approved workflow change.
+
+### 3.3 Branches to preserve
+
+- `master`: default and protected.
+- `feature/comment-reports-2026-12-17`: PR #65 is open Draft; the roadmap currently parks this work. Preserve it without rebasing or merging unless explicitly reprioritized.
+- `docs/readme-ecosystem-governance-clarification-2026-12-23`: PR #122 is open and touches README. Preserve it pending owner review; its description still cites v1.1.0 even though the project adopted v1.5.0.
+- `docs/record-pr37-merge-2026-12-15`: PR #38 explicitly records that the branch is retained unchanged as historical provenance.
+
+## 4. What is already integrated on master
+
+The application-code audit in PR #145 reviewed `master` at `256812754aebb7d72cd7351dd43ef6ee85a4172f`. PRs #145, #146 and #147 after that baseline changed documentation, project memory and GitHub Actions workflows only. No application-code changes landed after the audit baseline, so the static code findings remain applicable to current master `5f59b46974cbe1455c7ad44d8cb4298558aadf03`.
+
+The following deliveries are present on master and have the validation evidence recorded in the roadmap/project memory:
+
+- Person plus solo-Artist creation is implemented as one application operation with atomic persistence/audit behavior.
+- Release date prefill and Track editing preserve the selected Song and RecordingVersion.
+- Admin soft-delete recovery exists for the catalog types identified in the RP-001 audit; Evidence can be edited/restored.
+- CatalogReference supports typed bibliography for Artist, Person, Title and Song.
+- LineUp and LineUpMember periods can be edited.
+- Public Artist, Person, Title, Song and Release lists use server-side pagination.
+- Dashboard live updates use the accepted SSE-only architecture. SignalR has been removed from Rockpedia's dashboard path; PostgreSQL outbox retention and per-replica listener health are implemented.
+- The 30-minute SSE soak passed with 128 streams across two replicas and 30 notification rounds. Browser lifecycle/navigation regression scenarios are integrated and validated.
+- Batching improvements are integrated for Title-to-Song display data, Release tracklists, alias ambiguity counts, Evidence visibility checks and ingestion duplicate searches. These provide bounded-query regression evidence, not runtime latency/throughput benchmarks.
+- Repo-Governance v1.5.0 is adopted and validated.
+- The exact-merge-SHA branch cleanup workflow is implemented and has successful post-merge cleanup evidence for recent merged PRs, including PRs #145, #143, #112 and #146. PR #147's own post-merge cleanup is run #41.
+
+See the [detailed roadmap](project-roadmap.md) and [RP-001 code reconciliation](architecture/catalog-closure-audit-reconciliation.md) for the complete delivery history and evidence.
+
+## 5. Current roadmap position and remaining work
+
+The roadmap remains the authority for priority and sequence. RP-001 is still **In progress**; the completed audit/reconciliation work does not mean RP-001 is complete.
+
+The remaining RP-001 queue recorded by the current roadmap/code audit is:
+
+1. Implement the already-decided `Artist.Type` enum (`Band`, `SoloArtist`, `Project`) only after the approved implementation/backfill gate is satisfied.
+2. Add an Admin include-deleted read path and UI recovery control for soft-deleted Artist/Person aliases.
+3. Add the missing Person activity-period edit workflow, using the existing update command/API.
+4. Replace the identified per-LineUp, per-ReleaseMedium and per-Recording UI/API request fan-out with bounded batch/aggregate reads.
+5. Add server-side pagination or bounded search to the five Admin editors: Artist, Person, Title, Song and Release.
+6. Add focused PostgreSQL coverage for remaining Person-credit and Release/Recording relational invariants.
+7. Decide whether Evidence must cover LineUp existence/dates or identity/biographical assertions before expanding its schema.
+
+RP-002 geographic normalization remains behind RP-001. PR #65 and Issue #71 remain parked unless explicitly reprioritized.
+
+### Database and catalog population stage
+
+No persistent application catalog database has been created, and catalog population has not started, per the project owner's current clarification. PostgreSQL instances used by CI are ephemeral test infrastructure; they are not a populated Rockpedia catalog database. Do not run a catalog inventory/backfill or introduce a production data migration at this stage.
+
+### Progress percentages
+
+The README and roadmap still carry legacy estimates. They have not yet been recalculated from the equal-weight acceptance-criteria method required by adopted Repo-Governance v1.5.0. Do not treat those legacy percentages as reproducible completion metrics or change them without repairing the criteria and evidence.
+
+## 6. Governance and configuration findings
+
+1. **Branch protection:** GitHub currently marks only `master` as protected. Every non-default branch in the inventory reports `protected: false`. This should be reconciled with the project's owner preference to protect unintegrated/unvalidated work branches. The inventory PR does not change protection settings.
+2. **`main` exclusion:** the cleanup workflow skips `main`, but GitHub does not mark it protected. The branch is stale and has no unique commits; the exception needs an explicit retain/retire decision.
+3. **Closed-unmerged branches:** the current cleanup workflow correctly scopes itself to merged PRs with exact-SHA post-merge validation. The 14 candidates above need a separate owner-authorized retirement path; do not broaden automatic cleanup to all closed PRs.
+4. **README synchronization:** PR #122 remains open and is the existing README change. This status snapshot does not edit README or alter PR #122.
+
+## 7. Audit method and limitations
+
+- Branch refs and current tip SHAs were read from the GitHub branches API, not inferred from PR names.
+- Commit distances and changed-file summaries were obtained by comparing every non-default branch against the audited `master` SHA.
+- PR metadata was checked for the branches with identified PR associations, including merged-vs-closed status and actual source branch names. A merged PR's source branch is not assumed to have the same name as a superseded branch.
+- Branch protection values are the GitHub API `protected` flags at audit time.
+- This is a static repository/branch audit. It does not claim production runtime validation, a populated catalog database, or validation of every historical commit on every branch.
+- No branch was deleted, rebased, merged, force-pushed or otherwise rewritten during the audit.

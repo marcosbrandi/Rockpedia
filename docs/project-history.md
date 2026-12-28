@@ -163,6 +163,71 @@ Documentation PRs must not be confused with new product features. PR #65 remains
 - Runtime validation covered Rockpedia's DEV environment only. The sibling repositories were not cloned or runtime-integrated; this did not validate cross-service integration, HML/PRD or production readiness.
 - The configuration supports an optional multi-root workspace for Auth-Gateway, MusicHub and AI-Gateway with scoped repository permissions. Future Codespaces use remains on-demand and quota-conscious; see the [Codespaces guide](../development/github-codespaces.md).
 
+## Earlier catalog delivery closeouts — 2026-12-16
+
+### Artist Discography and Songbook — PR #39
+
+- PR [#39](https://github.com/marcosbrandi/Rockpedia/pull/39) merged 2026-12-16 as `b37d9e548a5e3d3f93d5fa7e9d8ead55f6870c41`.
+- Validated PR head `8cb611720d37ea73d5ef2add8245b34e6a38ef01`; exact-head workflow [#49677381580](https://github.com/marcosbrandi/Rockpedia/actions/runs/49677381580) passed `docker-build`, `dotnet-build` and `dotnet-test` (3/3).
+- Added read-only Artist Discography/Songbook queries, paginated endpoints, independent server-side pagination, canonical Song deduplication, Title appearance context and public/Admin visibility filtering. No persisted view entities, schema migration, write endpoint or JavaScript.
+
+### Person Discography and Songbook — PR #45
+
+- PR [#45](https://github.com/marcosbrandi/Rockpedia/pull/45) merged 2026-12-16 as `c6e47608daed9483e8439f6f351d9919abda62f0`.
+- Validated PR head `5e1c56898737cc0bb3622e4b72f30f26e3426cad`; exact-head workflow [#49695259121](https://github.com/marcosbrandi/Rockpedia/actions/runs/49695259121) passed `docker-build`, `dotnet-build` and `dotnet-test` (3/3).
+- Added read-only Person Discography/Songbook queries and paginated endpoints. Discography is the distinct union of explicit TitleCredit and SongCredit → Titl## Recent repository and process closeouts — 2026-12-27–28
+
+### Mandatory batch-query / no-N+1 standard — PR #112
+
+- PR [#112](https://github.com/marcosbrandi/Rockpedia/pull/112) merged 2026-12-28 as `47f8bd6280cf8bdc265e0f30fb7ab8abe89c08a4`.
+- Validated PR head `28e76045c9510f49735d57d74ed4aa0285e0b4d0`; exact-head workflow [#52287396386](https://github.com/marcosbrandi/Rockpedia/actions/runs/52287396386) passed build, all five test partitions, aggregate tests and Docker (8/8).
+- The PR records the project-wide rule: avoid N+1 requests and database queries, prefer batch contracts/set-based reads, and verify bounded query/request counts. This is a process/engineering rule, not a new product feature.
+
+### Ingestion duplicate-detection batching and validation tiers — PR #130
+
+- PR [#130](https://github.com/marcosbrandi/Rockpedia/pull/130) merged 2026-12-27 as `a21fec53821ee3dbf0005cd68a68a77c85e3c893`.
+- Final PR head `769fce34a6e47ab6e9001feb26bf63b53877f493`; exact-head workflow [#52142099657](https://github.com/marcosbrandi/Rockpedia/actions/runs/52142099657) passed build, API/Application/Domain/Infrastructure/Browser test partitions and Docker (8/8).
+- Replaced per-proposal Person/Title/Song duplicate lookups with one PostgreSQL batch-search command per non-empty entity type, preserving per-term candidate limits and explicit duplicate IDs. Added regression coverage for bounded calls and empty input.
+- The PR also split routine validation into parallel project test jobs with hang diagnostics and retained Docker integration/browser smoke coverage. No runtime benchmark or roadmap percentage increase is claimed.
+
+### Dashboard SSE navigation lifecycle documentation — PR #143
+
+- PR [#143](https://github.com/marcosbrandi/Rockpedia/pull/143) merged 2026-12-27 as `78361733047b58e5f9145c6ec451f051e41f1cec`.
+- Validated PR head `48ab56552c72a6454bcadc6b35e255ec7f6beac0`; exact-head workflow [#52169773098](https://github.com/marcosbrandi/Rockpedia/actions/runs/52169773098) passed build, all five test partitions and Docker (8/8).
+- Documentation-only closeout of PR #142, recording exact merge-SHA validation and governed branch cleanup. No application-code change or roadmap percentage change.
+
+### RP-001 catalog closure audit reconciliation — PR #145
+
+- PR [#145](https://github.com/marcosbrandi/Rockpedia/pull/145) merged 2026-12-27 as `fae1d9324964ae61eaec9c09d0529f8ae2dc65ea`.
+- Validated PR head `50379778611e5825c2649685b5aaa6db99d23561`; exact-head workflow [#52167211455](https://github.com/marcosbrandi/Rockpedia/actions/runs/52167211455) passed build, all five test partitions and Docker (8/8).
+- Reconciled the RP-001 historical audit against current master code and exact-SHA evidence; corrected stale resolved findings, recorded remaining CRUD/pagination/N+1/PostgreSQL gaps, and clarified CatalogReference versus claim-specific Evidence. Documentation only; no application code, schema, migration or percentage change.
+
+### CI validation tiers and SSE capacity separation — PR #146
+
+- PR [#146](https://github.com/marcosbrandi/Rockpedia/pull/146) merged 2026-12-28 as `db7ed044efba7d173350cd7e86a31d024d865345`.
+- Validated PR head `cf2bd48cfd87bdaeca25332540c79b1212c355f7`; exact-head workflow [#52292282901](https://github.com/marcosbrandi/Rockpedia/actions/runs/52292282901) passed all nine jobs: changes, build, five test partitions, aggregate tests and Docker.
+- Routine PR validation retains build/tests and conditionally runs Docker/SSE/browser tiers by changed paths. The 128-client/30-minute SSE capacity soak is separated into a weekly scheduled/manual workflow; it is not part of routine PR validation. No application/runtime behavior or branch-protection rule changed.
+
+eSong → Title membership; Songbook requires explicit SongCredit and preserves Roles and Title/Artist appearances. Public visibility excludes deleted/merged identities. No migrations, persisted view entities, write endpoints or JavaScript.
+
+### Line-up Discography and Songbook — PR #48
+
+- PR [#48](https://github.com/marcosbrandi/Rockpedia/pull/48) merged 2026-12-16 as `382a82ba4e643da005a3c91ea90d7b5d1b3dbe25`.
+- Final implementation/test head `34f9faf6b3e280960762fa251bef8fa3c35de7d5`; exact-head workflow [#49813038679](https://github.com/marcosbrandi/Rockpedia/actions/runs/49813038679) passed `dotnet-build`, `dotnet-test` and `docker-build` (3/3). The subsequent PR head `d0ced666583d6210f8b1eae15792f9f6b9b37b33` changed only project memory. Post-merge master workflow [#49814119751](https://github.com/marcosbrandi/Rockpedia/actions/runs/49814119751) also passed all three jobs.
+- Added nullable `Title.LineUpId`, same-Artist validation and composite foreign key, explicit Admin assign/clear with audit, paginated Line-up Discography/Songbook reads, canonical Song deduplication, visibility filters and independent detail tabs. No automatic template assignment, per-Song Line-up attribution, Person-credit propagation or JavaScript.
+
+### Global Catalog Search — PR #53
+
+- PR [#53](https://github.com/marcosbrandi/Rockpedia/pull/53) merged 2026-12-16 as `54da88f39874b432287fd8b6ef0a1bade56fef55`.
+- Validated PR head `c377b9c0c43379ecc02053969c6ff53511ede230`; exact-head workflow [#49899444029](https://github.com/marcosbrandi/Rockpedia/actions/runs/49899444029) passed `dotnet-build`, `dotnet-test` and both Docker image builds (3/3 jobs).
+- Added server-side global search for Artist, Person, Title and Song, alias resolution to canonical identities, public/Admin visibility, independent category pagination, AppBar entry point and grouped `/search` page. No schema changes, migrations, write endpoints, JavaScript or Auth-Gateway changes. No separate post-merge CI run is claimed.
+
+### Dashboard multi-genre filters — PR #56
+
+- PR [#56](https://github.com/marcosbrandi/Rockpedia/pull/56) merged 2026-12-16 as `3b041c75c4caad1aeb303157c4c30ce1ec241d8d`.
+- Validated PR head `96aa8fd480acade54be1d207cd675b136fa479f2`; exact-head workflow [#49919648178](https://github.com/marcosbrandi/Rockpedia/actions/runs/49919648178) passed `dotnet-build`, `dotnet-test` and `docker-build` (3/3).
+- Replaced the single-genre Dashboard filter with MudBlazor multi-select, OR/AND matching, include-subgenres and URL-persisted selections. Title/Artist ranking filters use TitleGenre; Song ranking uses direct SongGenre. No schema/migration or JavaScript. A runtime screenshot and separate post-merge CI run were not captured.
+
 ### Independent Song Ratings and Configurable Ranking Settings — PR #62 (2026-12-16)
 
 **Status: Integrated and exact-head validated on `master`.**

@@ -228,10 +228,11 @@ This is the verified open-gap set, **not yet the complete Phase 1 denominator**.
 - PR #22 implemented Sources/Evidence.
 
 **Pending**
-- Review whether evidence links cover all facts/relationships that require traceability.
-- Improve/confirm the evidence browsing and editing experience for credits, membership and dates.
+- Resolve the owner scope decision for Evidence targets/aspects before changing the schema. The current targets are LineUpMember, TitleCredit, SongCredit, RecordingCredit and PersonActivityPeriod. Decide explicitly whether V1 also requires LineUp existence/dates or direct Artist/Person/Title/Song identity and biographical assertions. General CatalogReference bibliography does not prove an individual fact.
+- Review whether current Evidence links cover all approved facts/relationships that require traceability.
+- Improve/confirm the Evidence browsing and editing experience for credits, membership and dates.
 - Create/normalize Country, Region and City according to the domain decision, especially for birth/death and origin, including migration, API, UI and reference data.
-- Define geographic-catalog import/maintenance and the policy for aliases/historical names.
+- Define geographic-catalog import/maintenance and the policy for aliases/historical names. Geographic normalization remains RP-002.
 
 **100% criterion:** validated provenance coverage and normalized geographic data in applicable entities.
 

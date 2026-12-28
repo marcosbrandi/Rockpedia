@@ -153,6 +153,16 @@ Delivery is incorporated in master and post-merge master CI is green. Phase perc
 Documentation PRs must not be confused with new product features. PR #65 remains Draft and is not included in the merged-deliveries table.
 
 
+### GitHub Codespaces multi-repository devcontainer — PR #64 (2026-12-17)
+
+**Status: Integrated and Rockpedia DEV runtime validated.** Codespaces remain deferred/on-demand for future use under the owner's quota-conscious policy.
+
+- PR [#64](https://github.com/marcosbrandi/Rockpedia/pull/64) merged on 2026-12-17 as `deb7e92c0fe47fed103718e185fd8f9aa133d8a2`; final PR head `ac6ba78b598516c8037fe7167f2aaed5147d9477`.
+- Exact-head GitHub Actions run [#50179916940](https://github.com/marcosbrandi/Rockpedia/actions/runs/50179916940) passed `dotnet-build`, `dotnet-test` and `docker-build` (3/3 jobs).
+- On 2026-12-17, Codespace `special-halibut-579qjg55rjf9qq` built the solution with zero errors and started the Rockpedia AppHost; Web returned HTTP 200, the API responded, and PostgreSQL plus the Aspire dashboard were healthy.
+- Runtime validation covered Rockpedia's DEV environment only. The sibling repositories were not cloned or runtime-integrated; this did not validate cross-service integration, HML/PRD or production readiness.
+- The configuration supports an optional multi-root workspace for Auth-Gateway, MusicHub and AI-Gateway with scoped repository permissions. Future Codespaces use remains on-demand and quota-conscious; see the [Codespaces guide](../development/github-codespaces.md).
+
 ### Independent Song Ratings and Configurable Ranking Settings — PR #62 (2026-12-16)
 
 **Status: Integrated and exact-head validated on `master`.**

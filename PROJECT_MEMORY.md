@@ -1,8 +1,18 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-27 (PR #142 dashboard SSE navigation lifecycle regression and PR #145 catalog audit reconciliation integrated and validated)
+**Last updated:** 2026-12-28 (complete repository branch inventory and current project status snapshot)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
+
+## Current repository status and complete branch inventory — 2026-12-28
+
+- Canonical `master` is `5f59b46974cbe1455c7ad44d8cb4298558aadf03` (PR #147 merge). Exact-SHA post-merge validation run #991 succeeded; cleanup run #41 succeeded.
+- The detailed current snapshot and all 19 branch refs (full tip SHAs, ahead/behind counts, GitHub protection flags, PR disposition and retirement classification) are maintained in [`docs/project-status.md`](docs/project-status.md).
+- Current branch disposition: 2 open-PR branches preserved (#65 Draft and #122); 1 closed-unmerged branch explicitly retained as historical provenance (`docs/record-pr37-merge-2026-12-15`); 14 stale closed-unmerged/unassociated branches are candidates for owner-authorized retirement; `main` is separately excluded by the cleanup workflow and requires an owner decision. No merged-PR source branch was confirmed to be awaiting automatic cleanup.
+- Only `master` is marked protected by GitHub; all 18 non-default refs report `protected: false`. Reconcile this with the project owner preference for protection of unintegrated/unvalidated work branches.
+- No persistent application catalog database exists and catalog population has not begun, per the owner clarification. CI PostgreSQL is ephemeral test infrastructure, not a populated catalog source.
+- The roadmap remains authoritative for priorities and acceptance criteria. The application code audit baseline remains `256812754aebb7d72cd7351dd43ef6ee85a4172f`; no application-code changes landed after that audit. Current `master` is documentation/workflow-only beyond that baseline.
+- The roadmap's current-master snapshot SHA was corrected from the pre-merge PR #147 base (`db7ed044...`) to the actual merged `master` SHA (`5f59b469...`).
 
 ## RP-001 — catalog query batching integrated and validated (2026-12-27)
 

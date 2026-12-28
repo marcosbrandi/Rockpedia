@@ -182,6 +182,15 @@ These are separate candidate outcomes, not newly awarded completion points. PR [
 
 Before counting, verify each outcome against the current source, applicable owner decisions and required tests. Shared pagination mechanics are not a sixth public-list outcome. Catalog recovery is not evidence of alias recovery for Artist or Person. The exact-SHA CI links above establish automated validation, not browser acceptance or independent proof of every catalog invariant.
 
+**Phase 1 crosswalk — shared lifecycle and visibility (P2-13 / P2-18)**
+
+Count the shared behavior once, not once per entity. This is a candidate outcome, not an additional completed point until the required coverage is reconciled.
+
+- **Lifecycle:** `src/Rockpedia.Domain/Common/CatalogEntity.cs` implements Draft → Published → Archived → Published, preserves first publication, and treats soft deletion separately. Restore rejects merged records. `CatalogEntityConfiguration.cs` maps the status constraint, timestamps, deletion flag and concurrency token.
+- **Visibility:** `ArtistQueryHandlers.cs` excludes deleted records and restricts non-admin access to Published; `ArtistStore.cs` and `CatalogStores.cs` show the corresponding list filters. These examples establish implementation, not exhaustive proof across all public query surfaces.
+- **Remaining verification:** reconcile domain transition tests and public list/detail visibility tests for each applicable entity against the current source and exact-SHA validation. Check admin access and merged redirects separately. Do not infer complete coverage from a successful build or from Artist-only tests.
+- **Boundary:** PostgreSQL competing-writer behavior remains P0-11; entity-specific CRUD, merge and relationship behavior remain their own criteria. Do not count those outcomes again here.
+
 **Remaining denominator-repair work (required before any percentage):**
 
 1. Split the compound/overlapping P1-D candidates above into distinct, non-duplicated acceptance outcomes.

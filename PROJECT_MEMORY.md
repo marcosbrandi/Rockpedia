@@ -3584,7 +3584,7 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 
 ## PR #130 — bounded test-job diagnostics (2026-12-27)
 
-The completed ingestion batching and validation-diagnostics delivery, including final exact-head CI, is preserved in [project history](docs/project-history.md#ingestion-duplicate-detection-batching-and-validation-tiers--pr-130). Source of truth: ingestion application/store code, regression tests and `.github/workflows/validate-dev-scaffold.yml`.
+The completed ingestion batching and validation-diagnostics delivery, including final exact-head CI, is preserved in [project history](docs/project-history.md#latest-completed-delivery). Source of truth: ingestion application/store code, regression tests and `.github/workflows/validate-dev-scaffold.yml`.
 
 ## Query-efficiency standard — canonical reference
 

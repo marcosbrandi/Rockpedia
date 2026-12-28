@@ -5,6 +5,8 @@
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
 ## Current repository status and complete branch inventory — 2026-12-28
+- Corrective work is tracked in [Issue #149](https://github.com/marcosbrandi/Rockpedia/issues/149); the ordered remediation plan is in `docs/project-status.md` and the roadmap. It covers progress recalculation, README/PR #122 reconciliation, roadmap/history separation, branch protection, per-branch retirement review, a separate approved retirement workflow, and non-destructive drift/documentation checks. No destructive or settings changes are authorized by the plan itself.
+
 
 - Canonical `master` is `5f59b46974cbe1455c7ad44d8cb4298558aadf03` (PR #147 merge). Exact-SHA post-merge validation run #991 succeeded; cleanup run #41 succeeded.
 - The detailed current snapshot and all 19 branch refs (full tip SHAs, ahead/behind counts, GitHub protection flags, PR disposition and retirement classification) are maintained in [`docs/project-status.md`](docs/project-status.md).

@@ -3934,3 +3934,25 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 ## Query-efficiency standard — canonical reference
 
 The mandatory no-N+1 and batch-by-default engineering standard is defined in [AGENTS.md](AGENTS.md#mandatory-query-efficiency-standard--no-n1), integrated through PR #111. Apply that canonical rule to all relevant UI, API, Application and Infrastructure work; this memory records status and does not duplicate the policy.
+
+
+## CI validation tiers and SSE capacity separation — PR #146 (2026-12-28)
+
+- Owner-authorized CI reorganization is proposed in Draft PR [#146](https://github.com/marcosbrandi/Rockpedia/pull/146), branch `ci/optimize-validation-workflows-2026-12-28`, based on `master` commit `47f8bd6280cf8bdc265e0f30fb7ab8abe89c08a4`.
+- `.github/workflows/validate-dev-scaffold.yml` retains the workflow name `Validate Rockpedia development scaffold` and the existing required job identifiers `dotnet-build`, `dotnet-test` and `docker-build`.
+- `dotnet-build` and the five-project `dotnet-test-project` matrix continue to run for every PR. A path-classification job determines whether Docker/container integration work is applicable. The required `docker-build` job is skipped for documentation-only/non-application changes and runs for application, browser-test, Docker or development-infrastructure changes. If path classification fails, `docker-build` runs and fails closed instead of silently skipping.
+- Direct API SSE handshake/header checks and Nginx flush checks run only for dashboard/SSE-related changes. Two-replica notification fan-out runs only for listener, broadcaster, outbox or corresponding test changes. Browser SSE/reconnection smoke tests run only for Web, browser-test or SSE-related changes.
+- Removed the 128-client concurrent connection/resource-sampling step from routine PR validation. The existing `.github/workflows/dashboard-sse-soak.yml` remains the dedicated capacity workflow: it now supports both manual dispatch and a weekly schedule (Sunday at 03:00 UTC), retains its 30-minute/128-client/two-replica exercise, and uses a concurrency group to avoid overlapping soak runs.
+- The main validation workflow name and its exact-SHA master push completion event remain unchanged, so `cleanup-merged-branches.yml` continues to validate the exact post-merge SHA before automated branch cleanup. No branch-protection ruleset or cleanup workflow was changed.
+- Workflow implementation commits: `5648959a64888c8402d1a5c15bf836e7d21cdf3b`, `4360c01e1e12dd7bf160466fa8b38325f307485b`, `a2d487268330c189d4232520c0e36de705edf71d`, `99a47b4072495b6d227641a577cfe3112e987150`, and `ed68ec8bdc13e261734d61a0bec5b3f49afd136f`. This memory synchronization is a subsequent commit on the same PR branch.
+- Exact PR-head validation is pending. The PR's workflow-file change deliberately enables all integration tiers so the classifier, Docker smoke path, SSE checks, replica fan-out and browser checks are exercised together. No merge, deployment, application/runtime behavior change or functional roadmap percentage change is claimed.
+
+
+## PR #146 — exact PR-head CI validation (2026-12-28)
+
+- The workflow implementation and its first project-memory synchronization were validated successfully on exact PR head `f2f57cf17bfe436d60eb167bbfdc2010ad052108` by [Validate Rockpedia development scaffold run #987](https://github.com/marcosbrandi/Rockpedia/actions/runs/52291243308).
+- All nine jobs passed: `changes`, `dotnet-build`, five test partitions (API, Application, Domain, Infrastructure and Browser unit), aggregate `dotnet-test`, and `docker-build`.
+- Docker smoke passed API/Web image builds, PostgreSQL and API/Web startup, direct SSE handshake/headers, Nginx SSE flush, two-replica notification fan-out, browser SSE/reconnection, and container cleanup.
+- The dedicated 128-client/30-minute capacity soak was not run in PR validation; it remains separate under manual dispatch and the new weekly schedule.
+- This is PR-head validation only. PR #146 remains Draft/open/unmerged. Exact-SHA post-merge validation and governed source-branch cleanup remain pending integration authorization.
+- This documentation-only validation record advances the PR branch after the tested SHA; the resulting new PR head requires its own exact-head CI run before any merge decision.

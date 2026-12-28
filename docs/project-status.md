@@ -60,26 +60,30 @@ Commit distance is measured against the audited `master` SHA using GitHub's comp
 | `main` | `42315469b2ddc22ed5e4bd1da4bbad1bd81ebf9e` | 0 | 850 | No | No unique commits relative to master; explicitly excluded by cleanup workflow; owner decision required before retirement |
 | `test/81-lifecycle-aliases` | `a4adca28c41669636a42ef33878a86af54a488bb` | 1 | 57 | No | PR #99 closed unmerged; later PR #103 merged from a different `-current-master` source branch; retirement candidate |
 
-### 3.1 Retirement candidates
+### 3.1 Retirement candidates and branch-specific content review
 
-The following **14 branches** are candidates for retirement after their branch-specific content has been checked against current master and the owner authorizes the retirement:
+The following **14 branches** remain retirement candidates. Their unique file deltas have been compared with the audited `master` baseline. The review below records whether their useful content is already integrated, superseded, or still requires preservation. This is a content disposition only; it is **not** deletion authorization.
 
-1. `copilot/complete-implementation-plan`
-2. `copilot/featurescaffold-rockpedia`
-3. `copilot/featurescaffold-rockpedia-again`
-4. `docs/auth-gateway-bff-contract-sync-2026-12-14`
-5. `docs/auth-gateway-bff-contract-sync-rebased-2026-12-14`
-6. `docs/project-memory-sync-2026-12-18`
-7. `docs/record-pr-52-and-53-2026-12-16`
-8. `docs/record-ranking-settings-merge-2026-12-16`
-9. `docs/rp001-7-postgres`
-10. `feature/admin-ranking-settings-2026-12-16`
-11. `feature/admin-ranking-settings-2026-12-16-ci`
-12. `feature/admin-ranking-settings-2026-12-16-final`
-13. `feature/admin-ranking-settings-2026-12-16-verified`
-14. `test/81-lifecycle-aliases`
+| Branch | Branch-only delta and PR lineage | Verified disposition |
+|---|---|---|
+| `copilot/complete-implementation-plan` | 0 commits ahead of audited master; compare reports no changed files. | No unique file content. Retirement candidate. |
+| `copilot/featurescaffold-rockpedia` | 1 commit ahead; tip is Copilot's `Initial plan` commit; compare reports no changed files. | No unique file content. Retirement candidate. |
+| `copilot/featurescaffold-rockpedia-again` | 1 commit ahead; tip is Copilot's `Initial plan` commit; compare reports no changed files. | No unique file content. Retirement candidate. |
+| `docs/auth-gateway-bff-contract-sync-2026-12-14` | PR #32 changed `PROJECT_MEMORY.md` and the Auth-Gateway integration contract; superseded by PR #35 and merged PR #36. | Contract blob is byte-identical to current master. Candidate BFF constraints remain in the canonical contract. No unique contract change remains. |
+| `docs/auth-gateway-bff-contract-sync-rebased-2026-12-14` | PR #35 reapplied the contract update on newer master; then superseded by merged PR #36. | Contract blob is byte-identical to current master. No unique contract change remains. |
+| `docs/project-memory-sync-2026-12-18` | PR #70 changed only `PROJECT_MEMORY.md`; closed unmerged and superseded by merged PR #108. | Its PR #62 merge correction is now in project history and the memory handoff; PR #63/#65 audit details are superseded by current project history/status. Candidate after the current memory audit finishes. |
+| `docs/record-pr-52-and-53-2026-12-16` | PR #54 changed only `PROJECT_MEMORY.md`; superseded by merged PR #55 from the v2 branch. | Current memory contains the PR #52/#53 records; PR #53 is summarized in project history. PR #54's patch contains malformed line joins and a large accidental deletion; do not merge it. Candidate. |
+| `docs/record-ranking-settings-merge-2026-12-16` | PR #63 changed only `PROJECT_MEMORY.md`; closed unmerged. | Its unique PR #62 merge/head/CI evidence has been migrated to project history, and the stale “PR #62 open” memory status is corrected on this proposal branch. Candidate. |
+| `docs/rp001-7-postgres` | PR #98 changed `PROJECT_MEMORY.md`, `README.md` and `docs/project-roadmap.md`; closed unmerged. | Superseded by merged PRs #96/#97 and later status reconciliation. Current memory/history record the successful post-merge run #50939914198; the branch's pending wording is stale. Candidate. |
+| `feature/admin-ranking-settings-2026-12-16` | PR #58; 27 commits ahead. Intermediate implementation/test state. | Superseded by the subsequent #59–#62 attempts and merged PR #62. Its `MergeHandlerTests.cs` is an earlier, non-final version. Candidate; do not merge. |
+| `feature/admin-ranking-settings-2026-12-16-ci` | PR #60; 31 commits ahead. Intermediate implementation/test state. | Superseded by #61 and merged PR #62. Its `MergeHandlerTests.cs` contains an intermediate duplicated/obsolete test state; the final file is in master. Candidate; do not merge. |
+| `feature/admin-ranking-settings-2026-12-16-final` | PR #59; 28 commits ahead. Intermediate implementation/test state. | Superseded by #60/#61 and merged PR #62. Its `MergeHandlerTests.cs` is an earlier, non-final version. Candidate; do not merge. |
+| `feature/admin-ranking-settings-2026-12-16-verified` | PR #61; 33 commits ahead. Final pre-merge validation attempt. | Superseded by merged PR #62. Sampled ranking use-case, ranking tests and merge-test files are byte-identical to master. Candidate; no implementation should be reintroduced. |
+| `test/81-lifecycle-aliases` | PR #99; one added test file. Superseded by merged PR #103. | `CatalogLifecycleRegressionTests.cs` is byte-identical to current master. Candidate. |
 
-These are not merged-PR cleanup failures. Their associated PRs were closed without merge, or the branch has no confirmed merged-PR association. The current automated workflow intentionally does not delete such branches. Do not delete them manually or infer authorization from age or PR closure. If retirement is approved, use an owner-authorized, auditable workflow path.
+The ranking branch review sampled the final pre-merge branch's application, domain and test files against master; earlier branches' intermediate MergeHandlerTests variants were compared and are superseded by the final PR #62 implementation. This review does not claim every historical commit on those branches was independently CI-validated.
+
+These are not merged-PR cleanup failures. The current automated workflow intentionally does not delete closed-unmerged branches. Do not delete them manually or infer authorization from age or PR closure. If retirement is approved, use a separate owner-authorized, auditable workflow path.
 
 ### 3.2 Separate owner decision: `main`
 

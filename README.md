@@ -128,6 +128,10 @@ The implementation gate is partially released: construction may proceed in owner
 - `src/Rockpedia.Shared.Models`: shared model types.
 - `src/Rockpedia.Shared.UI`: reusable Razor components.
 - `docs/architecture`: target architecture, domain model and contracts.
+- [Detailed project roadmap](docs/project-roadmap.md): active phases, atomic acceptance criteria, status and evidence.
+- [Project history](docs/project-history.md): dated milestones, completed deliveries and validation records.
+- [Architecture documentation index](docs/architecture/README.md): architecture, domain model and contracts.
+- [Docker + Aspire development guide](docs/development/docker-aspire.md): canonical local development entry point.
 - `docs/decisions/ADR-006-live-ui-updates-sse.md`: accepted ecosystem-wide SSE-only live-update decision.
 - `docs/architecture/reference-project-assessment.md`: source inventory and assessment of the owner-supplied reference projects.
 - `docs/architecture/source-evidence-model.md`: administrator-curated bibliographic Sources and typed Evidence provenance for catalog assertions; persistence/provenance design owner-approved in step 3 (3.1, 2026-12-12).

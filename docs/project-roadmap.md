@@ -24,7 +24,6 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 - Rockpedia PR [#137](https://github.com/marcosbrandi/Rockpedia/pull/137) merged as `588dbf382841e3e9fdaae6f9aaf1c3dd8daf8ddd`. Exact-SHA post-merge validation [#51857809620](https://github.com/marcosbrandi/Rockpedia/actions/runs/51857809620) passed all three jobs; automated cleanup [#51858442486](https://github.com/marcosbrandi/Rockpedia/actions/runs/51858442486) succeeded and deleted `test/dashboard-sse-soak-2026-12-25`.
 - The 30-minute CI soak [#51839572772](https://github.com/marcosbrandi/Rockpedia/actions/runs/51839572772) passed with 128 streams across two replicas and 30 notification rounds delivered to every client. Resource measurements are GitHub-runner observations, not production sizing guarantees.
 - Companion-project ADR adoption was merged and post-merge validated: Auth-Gateway PR #79, MusicHub PR #31, Sentinel PR #23 and AI-Gateway PR #115. AI-Gateway's master ADR adoption is complete; PR #114 separately targets `integration/consolidated` and remains blocked by the existing high-severity YamlDotNet 18.1.0 audit finding.
-- No Contabo VPS or SmarterASP validation will be performed in this phase. Provider-specific request-lifetime/proxy checks are deferred until a concrete provider is selected.
 - No functional roadmap percentage change is claimed by this architecture decision or documentation work.
 
 ## Historical deliveries

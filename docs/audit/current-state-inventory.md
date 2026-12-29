@@ -546,7 +546,7 @@ This crosswalk is a current-state classification, not a new progress score. The 
 | **8 — External integrations** | Rockpedia documents the selected Rockpedia-owned BFF boundary and the intended Auth-Gateway/MusicHub/AI-Gateway/Sentinel roles. | BFF/authentication is not implemented in the Rockpedia runtime; MusicHub, AI-Gateway and Sentinel runtime integrations are not validated in this Rockpedia-only pass. No other repository was inspected. |
 | **9 — Security, runtime and production** | Development scaffold and CI exist; non-Development mutations and user-specific endpoints fail closed. | Real authenticated identity/roles/ownership, secrets/key management, full runtime/browser validation, operational recovery/observability and production security review remain gates. Development unauthenticated writes must never be promoted to HML/PRD. |
 
-**Scoring rule for the later recalculation:** each active, non-deferred phase criterion must be atomic and objectively verifiable. Use Completed = 1, Partial = 0.5, Pending = 0; exclude parked/deferred/cancelled/exploratory work from the denominator. Publish each phase numerator/denominator and overall numerator/denominator. Do not use the old phase percentages or a subjective phase-weighted estimate as a substitute.
+**Scoring method: not yet approved.** The audit requires objective, atomic acceptance criteria and a reproducible denominator, but no equal-weight assumption, Completed/Partial/Pending numeric mapping, phase aggregation formula or deferred-work exclusion rule is treated as approved here. Before recalculating, record the owner's explicit decision for: (1) atomic criterion definition, (2) status-to-credit mapping, (3) criterion weights, (4) phase aggregation, (5) overall aggregation across phases, and (6) treatment of parked/deferred/cancelled work. Until then, retain legacy percentages only as historical estimates and publish no replacement score.
 
 ## 6. Audit completion criteria
 
@@ -1021,6 +1021,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Compared RP-001 passes 11–16 in docs/project-roadmap.md against current stores, editors, CatalogApiClient and detail pages; recorded remaining false-positive historical backlog statements as DOC-028.
 
 - **2026-12-29:** Removed an unsupported equal-weight assumption from the progress-methodology notes. The user-required standardization is retained, but the exact weighting rule must be confirmed from an authoritative in-scope decision before recalculating any phase/global percentage.
+- **2026-12-29:** Corrected the preliminary phase crosswalk to remove an unapproved Completed=1/Partial=0.5/Pending=0 scoring formula. Status credit, weights, phase/global aggregation and treatment of deferred work remain explicitly undecided pending owner approval.
 
 - **2026-12-29:** Added the English-only documentation-policy inconsistency for the historical Portuguese catalog audit and confirmed no Markdown lint/link validation in the three-workflow inventory (DOC-029/DOC-030).
 

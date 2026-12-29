@@ -680,7 +680,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Required follow-up:** Update document-level status and implementation sections, preserving historical design rationale. For membership/credits, distinguish implemented core entities from remaining policy/UX gaps such as Person activity-period editing and alias recovery. For Discography/Songbook, mark Artist/Person/Line-up read models as implemented and identify any actual remaining contract gaps. For Source/Evidence, make the header consistent with §10 and preserve its explicitly listed unimplemented assertion-level fields and research workflow. For CatalogReference, mark RP-001.4 implemented and retain only genuine residual scope.
 
 
-### DOC-024 — Community comments implementation is incorrectly described as entirely unimplemented
+### DOC-026 — Community comments implementation is incorrectly described as entirely unimplemented
 
 - **Area:** Community capabilities / architecture documentation
 - **Status:** Confirmed documentation mismatch; report workflows remain unimplemented.

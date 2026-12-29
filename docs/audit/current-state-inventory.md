@@ -540,6 +540,20 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** The current document can cause contributors to duplicate already-integrated foundations or misunderstand the current roadmap phase. Conversely, it would also be inaccurate to call the complete future criteria-driven ingestion program finished.
 - **Required follow-up:** Rewrite the status/sequencing section to say that the initial robot-button ingestion vertical slice is implemented for the current Artist/Person/Title/Song-oriented workflow, with agent definitions/versioning, persisted runs/events/proposals, read-only catalog search/source fetch tools, duplicate matching, Admin review and explicit Draft promotion. Keep broader research providers, criteria governance, full source/evidence scope, additional entity types, robust durable/distributed worker execution and operational policy as future design/work where not already implemented. Do not remove the future-phase boundary or claim that agents publish directly.
 
+
+### DOC-021 — Ratings/rankings proposals still mark approved and implemented tier policy as open
+
+- **Area:** Architecture / ranking eligibility / administrative settings
+- **Status:** Confirmed stale and internally contradictory proposal text.
+- **Evidence:**
+  - `docs/architecture/ratings-and-collection-proposal.md` (blob `1dd68e96293ff6875a91dc1f754ca391f4ab5c8c`) still says in §§8–10 and lines 238–248 that exact tier values and tie-break remain open and that schema/UI are not authorized, despite later owner decisions and current implementation.
+  - `docs/architecture/catalog-search-and-rankings.md` (blob `a02e2db09cf1e3014a53f4187d9508ef06ea0be1`) is internally inconsistent: its opening paragraph says initial tier values and deterministic tie-break are approved and §174–184 lists the defaults, while §4, §7 and §171 still say exact values/tie-break are open or not prescribed.
+  - Current migration `20261216150000_RankingThresholdTiers.cs` (blob `eaa577f05c4a886292fb4540de7b232dc3c51d7d`) creates the persisted five-tier table and seeds the owner-approved defaults: (0 users, 0 votes, 1 item vote), (50, 100, 2), (200, 500, 3), (500, 1500, 5), (1000, 5000, 10).
+  - `RankingThresholdTier.cs` (blob `015a3f512906aae50555d79120d794ed2f6cbd45`), `RankingThresholdTierConfiguration.cs` (blob `44ead48926b7dfccc99a83d210af348089204e51`) and `RankingSettingsUseCases.cs` (blob `5b9120b60d66ef0301fa991736eabe6389906883`) implement tier validation, persistence mapping, Admin read/save and unsaved preview logic.
+  - `CatalogRankingSettingsEndpoints.cs` (blob `a979d96d1b8d2322f87700b78b4852a35b2c129e`) exposes GET/PUT/preview routes; `RankingSettings.razor` (blob `25834c9824b19dee995f63c3fd5bbc298ca01799`) provides the editor and preview comparison. Application tests `RankingSettingsHandlerTests.cs` (blob `de9262ed08ca3e6a49621a717fb1f5d2bcd8310e`) cover tier validation, saving and preview without persistence.
+- **Impact:** Contributors may reopen closed owner decisions, implement duplicate settings or mistakenly believe the feature is only a proposal. Conflicting prose also makes it unclear which ranking rules are normative.
+- **Required follow-up:** Reconcile both documents to one current statement: five initial tiers and deterministic tie-break are owner-approved and implemented; Admin can edit and preview unsaved settings. Keep genuinely open items (rating update/removal lifecycle, other query dimensions and policy choices not yet decided) clearly separate. Preserve historical proposals without presenting them as current status.
+
 ### DOC-020 — Community comments implementation is incorrectly described as entirely unimplemented
 
 - **Area:** Community capabilities / architecture documentation
@@ -585,3 +599,4 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Compared README, AGENTS.md, the domain decision register and PROJECT_MEMORY.md; recorded the contradictory implementation-gate statements as DOC-018 and kept the scoped-release boundary explicit.
 - **2026-12-29:** Cross-checked the intelligent-ingestion design against current Domain/Application/API/Infrastructure/UI and tests; recorded the initial integrated robot-button ingestion slice and the still-deferred broader program as DOC-020.
 - **2026-12-29:** Reconciled the pre-approval Genre taxonomy proposal against the approved two-level hierarchy/alias decision and current Domain/Application/Infrastructure/API/UI implementation; recorded DOC-019.
+- **2026-12-29:** Reconciled the ranking proposal documents against the current five-tier migration, Application/API settings flow, Admin preview UI and tests; recorded the stale and internally contradictory tier-status statements as DOC-021.

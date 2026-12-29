@@ -248,7 +248,7 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 - **Impact:** Query count is bounded, but memory use and transferred rows grow with the complete catalog/community dataset, even when the dashboard request uses restrictive filters or small chart limits.
 - **Required follow-up:** Benchmark with representative and growth-scale data. If measured thresholds justify it, move high-volume aggregates/filters into SQL projections or dedicated read models while preserving the existing deterministic dashboard contract. Do not misclassify this as N+1 or optimize without a measured threshold.
 
-### PERF-005 — Recording and Release association reads perform per-item lookups
+### PERF-006 — Recording and Release association reads perform per-item lookups
 
 - **Area:** Application query efficiency / Recording and Release read models
 - **Status:** Confirmed database N+1 patterns; runtime latency not benchmarked.
@@ -260,7 +260,7 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 - **Impact:** Database round trips scale with association count. Recording credits can perform approximately two additional lookups per credit; visibility checks and soft-delete behavior are applied inside these loops.
 - **Required follow-up:** Add batch store reads or joined projections for Artists, Persons, Roles and Titles; preserve Admin/public visibility and deleted-row semantics. Add query-count tests for list endpoints and mutation-result mapping.
 
-### PERF-006 — Multi-ID create commands validate each referenced entity with a separate lookup
+### PERF-007 — Multi-ID create commands validate each referenced entity with a separate lookup
 
 - **Area:** Application command efficiency / batch validation
 - **Status:** Confirmed per-ID database lookup loops for command payloads containing collections.
@@ -482,17 +482,17 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** Test reports must distinguish InMemory behavioral coverage from PostgreSQL relational guarantees. It would be inaccurate to describe the repository as lacking PostgreSQL integration coverage; the actual gap is the still-unfinished mapping of every important invariant to an appropriate provider-specific test.
 - **Required follow-up:** Complete a constraint-by-constraint matrix, identify only uncovered invariants, and avoid duplicating existing PostgreSQL coverage. Keep the Person activity-period update test gap (TEST-001) separate.
 
-### TEST-003 — Newly identified Application N+1 paths have no bounded-query regression coverage
+### TEST-003 — Newly identified query fan-out paths lack bounded-query or scale regression coverage
 
 - **Area:** Query efficiency / test coverage
 - **Status:** No dedicated query-count tests identified in the complete current test-project directory crosswalk; functional tests exist for some flows.
 - **Evidence:**
   - `tests/Rockpedia.Infrastructure.Tests/GenreIntegrationTests.cs` (blob `166d2f1e509bfc4a10df19be066aeab3e5fec89a`) covers Genre lifecycle, taxonomy/search and alias ambiguity batching, but does not assert query counts for `ListTitleGenresQuery` or `ListSongGenresQuery`.
   - `tests/Rockpedia.Infrastructure.Tests/ReleaseRecordingIntegrationTests.cs` (blob `a4121427e6c7ecfe4aa307e54901898a6852c464`) covers Recording/Release workflows with EF Core InMemory; it does not assert database command counts for RecordingArtist, RecordingCredit, ReleaseTitle or ReleaseMedia list queries.
-  - The current Infrastructure.Tests project contains a dedicated query-count test for Release tracklists per medium (`ReleaseTracklistBatchPostgresTests`, blob `06196aeea591189e94636ee877d1ce09a7d23514`), but no analogous query-count suite for the PERF-003 through PERF-006 paths.
+  - The current Infrastructure.Tests project contains a dedicated query-count test for Release tracklists per medium (`ReleaseTracklistBatchPostgresTests`, blob `06196aeea591189e94636ee877d1ce09a7d23514`), but no analogous query-count suite for the N+1 paths PERF-003, PERF-004, PERF-006 and PERF-007. PERF-005 is a separate full-snapshot scalability risk and has no representative-data benchmark identified.
   - The complete Application.Tests directory has no Genres or ReleaseRecording test subdirectory; the API test suite has functional Release/Recording and Genre endpoint coverage but no bounded-query assertions for these collection reads.
 - **Impact:** Existing functional success cannot prevent regressions back to per-row database access. InMemory tests cannot establish PostgreSQL command counts.
-- **Required follow-up:** After the inventory, add Npgsql-backed query-count tests for ReleaseMedia format resolution, Title/Song Genre lists, Recording artists/credits, Release titles and batched ID validation. Use growing collection sizes to prove command counts remain bounded; preserve the already-existing four-command-per-medium tracklist test.
+- **Required follow-up:** After the inventory, add Npgsql-backed query-count tests for ReleaseMedia format resolution, Title/Song Genre lists, Recording artists/credits, Release titles and batched ID validation. Use growing collection sizes to prove command counts remain bounded; preserve the already-existing four-command-per-medium tracklist test. Separately benchmark DashboardStore with representative data before deciding whether its full-snapshot strategy needs SQL projections.
 
 ### DOC-011 — Existing catalog-closure reconciliation contains stale and internally contradictory Evidence/reference claims
 
@@ -609,7 +609,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** Normative architecture documents disagree about a settled browser security boundary and could lead future work toward rejected alternatives.
 - **Required follow-up:** Update target-architecture to state that the BFF choice is accepted while implementation and exact consumer contract remain pending validation. Reconcile the conditional alternative text in local-user-lifecycle without erasing its historical decision trail.
 
-### DOC-019 — Discography/Songbook implementation status is contradictory in the architecture reference
+### DOC-023 — Discography/Songbook implementation status is contradictory in the architecture reference
 
 - **Area:** Discography, Songbook and Line-up architecture documentation
 - **Status:** Confirmed stale/contradictory status text.
@@ -666,7 +666,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Required follow-up:** Replace the stale “remain open” sentence with the owner-approved transition matrix and a current implementation/test summary. Keep Published edit/revision behavior separate if it has a distinct, still-open policy; do not imply the entire lifecycle graph remains undecided.
 
 
-### DOC-020 — Community comments implementation is incorrectly described as entirely unimplemented
+### DOC-024 — Community comments implementation is incorrectly described as entirely unimplemented
 
 - **Area:** Community capabilities / architecture documentation
 - **Status:** Confirmed documentation mismatch; report workflows remain unimplemented.

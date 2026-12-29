@@ -3551,9 +3551,9 @@ The mandatory no-N+1 and batch-by-default engineering standard is defined in [AG
 
 The completed CI-tier and scheduled SSE-soak delivery, including exact-head validation, is preserved in [project history](docs/project-history.md#ci-validation-tiers-and-sse-capacity-separation--pr-146). The current workflow files are authoritative; no application/runtime behavior changed in that PR.
 
-## Current integration and RP-001 reconciliation — 2026-12-28
+## Historical integration snapshot — 2026-12-28 (superseded by current repository status above)
 
-This section supersedes earlier chronological snapshots below that describe PRs #112, #143, #145 or #146 as open, Draft, pending validation or awaiting cleanup. The current canonical branch is `master` at `db7ed044efba7d173350cd7e86a31d024d865345`.
+This dated snapshot records the repository state when `master` was at `db7ed044efba7d173350cd7e86a31d024d865345`. It is superseded by the current repository status and branch inventory at the top of this file, which records audited `master` at `5f59b46974cbe1455c7ad44d8cb4298558aadf03`. The five intervening commits changed documentation, project memory and GitHub Actions workflows only; no application source changed. The historical details below must not be used as the live branch/PR/CI snapshot.
 
 ### PR #145 — RP-001 current-state audit reconciliation
 

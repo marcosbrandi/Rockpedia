@@ -341,7 +341,7 @@ Issue #149 remains the audit tracking thread. Use it for concise progress and li
 The following items are still open. They are work to complete the inventory, not authorization to implement fixes.
 
 1. **Domain and persistence crosswalk**
-   - **Progress:** Domain catalog entity files, `CatalogDbContext` DbSets, persistence configuration files and the complete current migration directory have been enumerated. Artist.Type absence is confirmed in entity, configuration and migration/model snapshot.
+   - **Progress:** Enumerated 16 Domain/Catalog source files, 50 `CatalogDbContext` DbSets, 21 persistence configuration/helper files (50 `IEntityTypeConfiguration<T>` registrations), 19 migration files and the model snapshot's 50 mapped table names. This is a structural inventory, not yet a property/index/FK/seed-by-seed semantic reconciliation. `Artist.Type` absence is confirmed in the entity, configuration and migration/model snapshot.
    - Reconcile every accepted decision with entity properties, constraints, indexes, relationships and seed/backfill behavior; the full entity-to-configuration-to-migration matrix is not yet complete.
    - Finish the Artist.Type existing-row backfill policy using current data inventory; no default is assumed.
    - Verify relational integrity and delete/restore semantics for Person, Artist, Title, Song, Release, Recording, aliases, credits, memberships and activity periods.
@@ -710,6 +710,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Reconciled Person/Line-up Discography and Songbook as implemented despite stale proposal text, documented CommunityComment as implemented while reports remain proposed, and restored the separate ReleaseMedia database N+1 finding (PERF-003).
 - **2026-12-29:** Compared README, AGENTS.md, the domain decision register and PROJECT_MEMORY.md; recorded the contradictory implementation-gate statements as DOC-018 and kept the scoped-release boundary explicit.
 - **2026-12-29:** Cross-checked the intelligent-ingestion design against current Domain/Application/API/Infrastructure/UI and tests; recorded the initial integrated robot-button ingestion slice and the still-deferred broader program as DOC-020.
+- **2026-12-29:** Enumerated the Domain/Catalog file set, 50 EF DbSets, 50 entity configuration registrations, 19 migrations and 50 snapshot table mappings; semantic constraint/relationship/seed reconciliation remains open.
 - **2026-12-29:** Completed the directory-level test crosswalk for the newly identified Application N+1 paths; recorded TEST-003 because no dedicated bounded-query regression coverage was found for PERF-003–PERF-006, while preserving the existing ReleaseTracklistBatchPostgresTests coverage.
 - **2026-12-29:** Extended the Application-layer N+1 scan to RecordingArtist, RecordingCredit, ReleaseTitle and TrackArtist result mapping, and to per-ID validation loops in Recording/Release/Track create commands; recorded PERF-005 and PERF-006 pending bounded-query test crosswalk.
 - **2026-12-29:** Reconciled the pre-approval Genre taxonomy proposal against the approved two-level hierarchy/alias decision and current Domain/Application/Infrastructure/API/UI implementation; recorded DOC-019.

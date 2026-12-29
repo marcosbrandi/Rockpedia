@@ -318,7 +318,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 
 - **Area:** Persistence test fidelity
 - **Status:** Confirmed for the inspected test classes; PostgreSQL test inventory still needs a complete constraint-by-constraint crosswalk.
-- **Evidence:** `tests/Rockpedia.Infrastructure.Tests/PersonCreditIntegrationTests.cs` (blob `b10293df7d5659c43e91ea2084dc0013c6830063`) and `tests/Rockpedia.Infrastructure.Tests/ReleaseRecordingIntegrationTests.cs` (blob `d9f…`) configure `UseInMemoryDatabase`. The prior `catalog-closure-audit-reconciliation.md` also records that these suites do not prove the complete relational invariants enforced by PostgreSQL.
+- **Evidence:** `tests/Rockpedia.Infrastructure.Tests/PersonCreditIntegrationTests.cs` (blob `b10293df7d5659c43e91ea2084dc0013c6830063`) and `tests/Rockpedia.Infrastructure.Tests/ReleaseRecordingIntegrationTests.cs` (blob `a4121427e6c7ecfe4aa307e54901898a6852c464`) configure `UseInMemoryDatabase`. The prior `catalog-closure-audit-reconciliation.md` also records that these suites do not prove the complete relational invariants enforced by PostgreSQL.
 - **Impact:** EF InMemory does not exercise relational constraints, foreign keys, transaction semantics or PostgreSQL-specific behavior. Passing these tests cannot be treated as evidence that those invariants hold in PostgreSQL.
 - **Required follow-up:** Confirm the current blob SHA for ReleaseRecordingIntegrationTests during the next test pass, map each important cross-entity invariant to an existing PostgreSQL test, and add only the missing PostgreSQL cases. Do not duplicate already-covered CatalogReference, Person+solo Artist, alias ambiguity, Evidence visibility, restore-conflict or TitleSong constraints.
 

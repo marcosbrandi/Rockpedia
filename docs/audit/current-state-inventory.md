@@ -234,6 +234,20 @@ The audit is **not complete**. The remaining work is to finish the entity/config
 - **Impact:** Unless the runtime supplies an external mounted path through `Images:StoragePath`, PostgreSQL can retain image metadata/storage keys while bytes live in the API container's writable layer. Recreating/replacing the API container can then orphan image metadata or lose image bytes; separate API replicas would not automatically share locally written files.
 - **Required follow-up:** Verify the effective `Images:StoragePath` in the actual runtime. If it is not already a persistent/shared mount, configure one behind the existing local-disk abstraction and add a restart/read-back test plus a multi-replica visibility test before treating image persistence as complete. Do not reassess hosting providers; this is a repository runtime-wiring gap.
 
+### IMG-002 — Image soft-delete has no restore command, API route or Admin recovery list
+
+- **Area:** Image lifecycle / soft-delete recovery
+- **Status:** Confirmed implementation gap between Domain and Application/API/UI.
+- **Evidence:**
+  - `CatalogImage.cs` (blob `79b68a5cb09f84f35a92cd3d5279c11873c112f7`) defines `Restore(DateTimeOffset)` as a domain operation.
+  - `ImageUseCases.cs` (blob `98af399074f1b394653fa64b2e6d4350a2befd0f`) exposes upload, update-credit, reorder, set-primary and soft-delete commands, but no restore command. Its `IImageStore` contract has only live-image lookups.
+  - `ImageStore.cs` (blob `4ada2ddaba29a030ffaccff4bd3635ac37831b43`) filters `!IsDeleted` from live owner/ID queries and has no deleted-image list/recovery query.
+  - `CatalogImageEndpoints.cs` (blob `e19e042712363428c58464d47ee23c6cdaaf3474`) maps upload/update/order/primary/delete and read routes, but no restore route.
+  - `PrimaryImageEditor.razor` (blob `9f7a51d7c18f5c9a4b952a1bd84d16b084e808f8`) loads only the live gallery and offers soft-delete, with no “show deleted” toggle or Restore action.
+  - The Application comment says soft-deleted image bytes are retained so an image can be restored, but no user-reachable restore path exists in the inspected layers.
+- **Impact:** An Admin can soft-delete an image, but cannot rediscover or restore it through the current API/UI even though the Domain supports restoration and the blob is retained.
+- **Required follow-up:** Add an Admin-only deleted-image query, restore command/endpoint and editor recovery UI. Test primary-image replacement, gallery ordering, owner visibility, duplicate content-addressed blobs and restore behavior. Keep this separate from the Draft/Archived visibility defect (UI-005) and persistent-volume concern (IMG-001).
+
 ### PERF-001 — Artist detail and Artist editor perform per-LineUp member requests
 
 - **Area:** UI/API request efficiency

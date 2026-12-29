@@ -380,9 +380,9 @@ The following items are still open. They are work to complete the inventory, not
 
 7. **Tests and validation map**
    - **Progress:** Enumerated current test projects and Infrastructure.Tests PostgreSQL suites; corrected the InMemory-vs-Npgsql distinction. Release tracklist SQL query-count test is identified.
-   - Inventory remaining unit, integration, browser, contract and workflow tests by feature/capability.
+   - **Progress:** Complete directory-level crosswalk confirms the targeted PostgreSQL suites already listed in TEST-002; the Application N+1 paths PERF-003–PERF-006 have no dedicated bounded-query tests identified (TEST-003), while Release tracklist per-medium query count is already covered.
    - Link each roadmap criterion to tests and exact-SHA workflow runs that support it.
-   - Identify untested behavior without inferring test absence from a single failed search.
+   - Identify untested behavior without inferring test absence from a single failed search; verify each remaining query pattern against test source and distinguish functional assertions from SQL command-count assertions.
    - Record validation gaps and flaky/blocked checks separately from product implementation gaps.
 
 8. **Documentation and roadmap reconciliation**
@@ -468,6 +468,18 @@ This pass compared earlier audit notes with the actual `master` source and the e
   - In particular, `ReleaseTracklistBatchPostgresTests.TracklistReadUsesFixedQueryCountAndPreservesPublicAndAdminVisibility` verifies a fixed four-reader-command query count for one medium with small and larger tracklists, as well as public/admin visibility.
 - **Impact:** Test reports must distinguish InMemory behavioral coverage from PostgreSQL relational guarantees. It would be inaccurate to describe the repository as lacking PostgreSQL integration coverage; the actual gap is the still-unfinished mapping of every important invariant to an appropriate provider-specific test.
 - **Required follow-up:** Complete a constraint-by-constraint matrix, identify only uncovered invariants, and avoid duplicating existing PostgreSQL coverage. Keep the Person activity-period update test gap (TEST-001) separate.
+
+### TEST-003 — Newly identified Application N+1 paths have no bounded-query regression coverage
+
+- **Area:** Query efficiency / test coverage
+- **Status:** No dedicated query-count tests identified in the complete current test-project directory crosswalk; functional tests exist for some flows.
+- **Evidence:**
+  - `tests/Rockpedia.Infrastructure.Tests/GenreIntegrationTests.cs` (blob `166d2f1e509bfc4a10df19be066aeab3e5fec89a`) covers Genre lifecycle, taxonomy/search and alias ambiguity batching, but does not assert query counts for `ListTitleGenresQuery` or `ListSongGenresQuery`.
+  - `tests/Rockpedia.Infrastructure.Tests/ReleaseRecordingIntegrationTests.cs` (blob `a4121427e6c7ecfe4aa307e54901898a6852c464`) covers Recording/Release workflows with EF Core InMemory; it does not assert database command counts for RecordingArtist, RecordingCredit, ReleaseTitle or ReleaseMedia list queries.
+  - The current Infrastructure.Tests project contains a dedicated query-count test for Release tracklists per medium (`ReleaseTracklistBatchPostgresTests`, blob `06196aeea591189e94636ee877d1ce09a7d23514`), but no analogous query-count suite for the PERF-003 through PERF-006 paths.
+  - The complete Application.Tests directory has no Genres or ReleaseRecording test subdirectory; the API test suite has functional Release/Recording and Genre endpoint coverage but no bounded-query assertions for these collection reads.
+- **Impact:** Existing functional success cannot prevent regressions back to per-row database access. InMemory tests cannot establish PostgreSQL command counts.
+- **Required follow-up:** After the inventory, add Npgsql-backed query-count tests for ReleaseMedia format resolution, Title/Song Genre lists, Recording artists/credits, Release titles and batched ID validation. Use growing collection sizes to prove command counts remain bounded; preserve the already-existing four-command-per-medium tracklist test.
 
 ### DOC-011 — Existing catalog-closure reconciliation contains stale and internally contradictory Evidence/reference claims
 
@@ -669,6 +681,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Reconciled Person/Line-up Discography and Songbook as implemented despite stale proposal text, documented CommunityComment as implemented while reports remain proposed, and restored the separate ReleaseMedia database N+1 finding (PERF-003).
 - **2026-12-29:** Compared README, AGENTS.md, the domain decision register and PROJECT_MEMORY.md; recorded the contradictory implementation-gate statements as DOC-018 and kept the scoped-release boundary explicit.
 - **2026-12-29:** Cross-checked the intelligent-ingestion design against current Domain/Application/API/Infrastructure/UI and tests; recorded the initial integrated robot-button ingestion slice and the still-deferred broader program as DOC-020.
+- **2026-12-29:** Completed the directory-level test crosswalk for the newly identified Application N+1 paths; recorded TEST-003 because no dedicated bounded-query regression coverage was found for PERF-003–PERF-006, while preserving the existing ReleaseTracklistBatchPostgresTests coverage.
 - **2026-12-29:** Extended the Application-layer N+1 scan to RecordingArtist, RecordingCredit, ReleaseTitle and TrackArtist result mapping, and to per-ID validation loops in Recording/Release/Track create commands; recorded PERF-005 and PERF-006 pending bounded-query test crosswalk.
 - **2026-12-29:** Reconciled the pre-approval Genre taxonomy proposal against the approved two-level hierarchy/alias decision and current Domain/Application/Infrastructure/API/UI implementation; recorded DOC-019.
 - **2026-12-29:** Reconciled the ranking proposal documents against the current five-tier migration, Application/API settings flow, Admin preview UI and tests; recorded the stale and internally contradictory tier-status statements as DOC-021.

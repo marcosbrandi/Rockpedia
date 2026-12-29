@@ -271,6 +271,14 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 - **Impact:** Validation round trips grow linearly with the number of referenced IDs, despite the request already providing the full identifier set.
 - **Required follow-up:** Add set-based FindMany/validation reads that return the matching IDs in one query, compare against the requested distinct IDs, and preserve the current not-found and visibility semantics. Do not replace these with parallel per-ID requests; the desired contract is bounded database access.
 
+### PERF-008 — Community comment reads are unbounded and filter hidden rows after materialization
+
+- **Area:** Community API read efficiency / moderation visibility
+- **Status:** Confirmed unbounded collection read and avoidable in-memory overfetch; no runtime benchmark.
+- **Evidence:** `CommunityEndpoints.cs` (blob `721e23362e4c79a50ae26d9ff3c7f8de56d24f51`) exposes `GET /api/community/comments` with target type/ID and optional `includeHidden`, but no page size, cursor or limit. `CommunityUseCases.cs` (blob `89a3948f8e8ea1ac601ce6169df59ecc228b1b08`) calls `communityStore.ListCommentsAsync(... includeHidden: true)` for every caller, then filters hidden rows in Application. `CommunityStore.cs` (blob `c4800c0a56e384c81b88f49239a68647b94617c5`) materializes every non-deleted comment for the target with `ToListAsync`; it supports SQL-side visible-only filtering when `includeHidden` is false, but the handler does not use it. `CommentsSection.razor` (blob `aa6f95229f441f142cfdafdc6ccc715ebbe69337`) requests the entire collection without paging.
+- **Impact:** Read cost and response size grow with the full comment history for a target. Public requests also load hidden comments into application memory before discarding them, although the hidden content is not returned to the caller.
+- **Required follow-up:** Pass the authorized `includeHidden` value into the store so public reads filter in SQL, then add bounded keyset pagination (stable CreatedAt/Id ordering, protected cursor and maximum page size). Add tests for visible/hidden isolation, stable cursor traversal, deleted rows and bounded result size. PR #65 contains a proposed keyset-pagination implementation but is Draft, 235 commits ahead/117 behind current master and must not be merged/rebased as part of this audit.
+
 ### LEGACY-001 — Contributor and local setup instructions describe an obsolete stack
 
 - **Area:** Developer experience / setup

@@ -131,7 +131,7 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 
 - **Area:** Domain model / persistence / API / UI
 - **Status:** Confirmed implementation gap; backfill policy remains unresolved.
-- **Evidence:** `Artist.cs` (blob `96940a0d554fcfc973186271b0e59a01d5a4142a`) has no Type property; `ArtistConfiguration.cs` (blob `7da4a3daf96b401fb286ce9142a564fbf06f9a8f`) has no Type mapping; the current migration directory contains no Artist.Type migration and the model snapshot has no corresponding property. The XML summary still lists group/duo/trio, which conflicts with the accepted values `Band`, `SoloArtist`, `Project`.
+- **Evidence:** `Artist.cs` (blob `96940a0d554fcfc973186271b0e59a01d5a4142a`) has no Type property; `ArtistConfiguration.cs` (blob `7da4a3daf96b401fb286ce9142a564fbf06f9a8f`) has no Type mapping; the current migration directory contains no Artist.Type migration and the model snapshot has no corresponding property. The XML summary still lists group/duo/trio, which conflicts with the accepted values `Band`, `SoloArtist`, `Project`. The conceptual `domain-entity-catalog.md` (blob `0d896220d08cb1b357f71d1a7fdfad144ef9469f`) still lists a candidate `ArtistKind` with `Other`, which is also superseded by the owner-approved three-value decision.
 - **Decision context:** Approved values are `Band`, `SoloArtist` and `Project`; Group/Duo/Trio are excluded.
 - **Impact:** The accepted distinction is not represented or enforceable in the current model, persistence, API or UI.
 - **Required follow-up:** After audit completion, define the existing-row backfill using actual stored Artist records; no safe default can be inferred from the current schema alone. Then add the domain property, constrained persistence mapping, migration/backfill, API contract, editor behavior (including the Person-to-solo-Artist creation flow), and tests. Do not silently classify all existing Artists as one type.
@@ -666,6 +666,20 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Required follow-up:** Replace the stale “remain open” sentence with the owner-approved transition matrix and a current implementation/test summary. Keep Published edit/revision behavior separate if it has a distinct, still-open policy; do not imply the entire lifecycle graph remains undecided.
 
 
+
+### DOC-023 — Membership, credits and discography documents retain pre-implementation status text
+
+- **Area:** Domain architecture / membership / credits / discography / provenance
+- **Status:** Confirmed stale or internally contradictory implementation-status statements.
+- **Evidence:**
+  - docs/architecture/artist-membership-and-credits.md (blob 6237292354c9f1ca8da9dccb81b96b88d265e7b9) still labels the relational design as proposed and says no persistence schema is approved. Its §10 implementation boundary says no schema/entities/migrations/endpoints/UI are approved. Current master already has Person, LineUp, LineUpMember, LineUpMemberRole, Role, TitleCredit, SongCredit, PersonActivityType/Period, PersonDefaultRole, Person/Artist aliases, EF mappings, migrations, API endpoints and admin editors. The current CatalogDbContext (blob 678f26f841750459686184557cfff0a14a514bfe) exposes these DbSets; Credits.cs (blob 838de5f644c6478f605cc96af907c7d78c901fb3) and PersonActivity.cs (blob 976659a999cf5b0c9f4bec8af3729cd404e5e6e7) contain the corresponding domain types. The same document still uses old Artist identity examples (duo/trio/other) and should point to the accepted Band/SoloArtist/Project values.
+  - docs/architecture/discography-and-songbook.md (blob f10d879882cb9af219c92242e348cc9cb4f973c8) has contradictory statuses: its opening says Line-up reads are merely ready for a future slice; §8 says no endpoint/code is implemented; §11 describes the implemented Line-up Discography/Songbook slice. Current LineUpCatalogQueries.cs (blob 3f53d10c433c4f50fb129e2fda89f6c876851e79), CatalogLineUpCatalogEndpoints.cs (blob 5b5219e5f6060d5138e56c380caf40bc6d5f3d62) and LineUpDetail.razor (blob 512a378935dba7eb5fffb4926ab950a39ba5d0f5) implement paginated Discography/Songbook tabs.
+  - docs/architecture/source-evidence-model.md (blob 33fb62e9ddd17a0db21dd088baa42379b706be12) already has §10 explicitly superseding earlier statements that no implementation exists and correctly describes current Source/Evidence/CatalogReference behavior and remaining gaps. Its document-level status at line 3 still says exact schema and implementation remain open, contradicting its own §10.
+  - docs/architecture/catalog-bibliographic-references.md (blob 870e333de24588dcd25cdc93011e88a786d74908) still labels itself only an implementation design for RP-001.4 and says the issue scope is not complete, while source-evidence-model §10 records the implementation merged in commit b7a281acc7a9d47e21335a6a32c427dcda8c85f0 and PostgreSQL test evidence.
+- **Impact:** Readers may duplicate implemented vertical slices, believe the approved domain model has no persistence, or misunderstand which gaps remain. The contradictions also make the architecture document set unsuitable as a current capability map without classification.
+- **Required follow-up:** Update document-level status and implementation sections, preserving historical design rationale. For membership/credits, distinguish implemented core entities from remaining policy/UX gaps such as Person activity-period editing and alias recovery. For Discography/Songbook, mark Artist/Person/Line-up read models as implemented and identify any actual remaining contract gaps. For Source/Evidence, make the header consistent with §10 and preserve its explicitly listed unimplemented assertion-level fields and research workflow. For CatalogReference, mark RP-001.4 implemented and retain only genuine residual scope.
+
+
 ### DOC-024 — Community comments implementation is incorrectly described as entirely unimplemented
 
 - **Area:** Community capabilities / architecture documentation
@@ -731,3 +745,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Cross-checked current master community endpoints/store/UI against Draft PR #65. Recorded unbounded master comment reads and missing report workflows, and captured PR #65's 235-ahead/117-behind diverged history, 58-file scope, overlapping migration/runtime files and stale exact-head CI as a post-audit review requirement.
 
 - **2026-12-29:** Verified the CatalogEntity Draft/Published/Archived state machine against the owner-approved P2-13/P2-18 decision and recorded the stale open-decision statement in product-workflows.md as DOC-022.
+
+- **2026-12-29:** Reconciled Person/Artist membership, credits, Discography/Songbook, Source/Evidence and CatalogReference architecture documents against current master; recorded stale headers and contradictory implementation-boundary statements as DOC-023.

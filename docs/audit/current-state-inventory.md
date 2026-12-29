@@ -470,6 +470,18 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** Contributors receive incompatible instructions about whether implementation is authorized, which can either block approved work or encourage work outside the approved vertical-slice gate.
 - **Required follow-up:** Reconcile `AGENTS.md`, the owner decision register, README and repository memory to one precise statement: the scoped construction release permits only owner-approved vertical slices with green exact-SHA CI and does not authorize unrelated scope, production authentication rollout, deployment or unapproved schema/product decisions. Preserve the Artist.Type backfill approval requirement and the current audit-first instruction. Do not infer that the scoped release authorizes work on every pending finding.
 
+
+### DOC-019 — Genre classification document predates the approved hierarchy and alias model
+
+- **Area:** Domain architecture / Genre taxonomy
+- **Status:** Confirmed stale proposal statements; current domain decision and implementation supersede them.
+- **Evidence:**
+  - `docs/architecture/genre-classification.md` (blob `381202fbb051a3d21634e0deb220e5aef7dec8db`) says not to require a parent Genre in V1, defers hierarchy and alias support, and describes a no-Recording/studio-only boundary in its closing section.
+  - The later owner decision in `docs/architecture/domain-closure-proposal.md` §3.3 approves a flat-plus-one-level taxonomy (root plus subgenre), maximum depth two, cycle prevention, Genre aliases, and include-subgenres filtering by default. `docs/architecture/catalog-search-and-rankings.md` also describes subgenre-aware query semantics.
+  - Current `Genre.cs` (blob `555ae7c8f074c83fbde380fc865b00ef0b2e2105`) has `ParentGenreId` and enforces the two-level design; `GenreConfigurations.cs` (blob `7ffdb7c111c3d52a2da5317d1427a2ead29bc5f9`) maps the self-reference; `GenreUseCases.cs` (blob `c1acad53d11b779dac8ed441cee843e51c1e5540`) enforces parent/child rules, restore ordering and include-subgenres query behavior; `CatalogGenreEndpoints.cs` (blob `17bba88366b9e9f7ec4c97bb4b415e37a2cfc40e`) exposes parent assignment; `GenresEditor.razor` (blob `ec6e5c67f210e1b403d1ec645488dee73aa52870`) displays and edits parent Genre.
+- **Impact:** Contributors may design or remove behavior contrary to the later approved taxonomy and duplicate existing hierarchy/alias/filter work.
+- **Required follow-up:** Mark the earlier no-hierarchy/no-alias text as superseded and add a current implementation summary referencing the owner decision register. Retain the historical rationale; do not reopen the approved max-depth-two model.
+
 ### DOC-015 — Repository PROJECT_MEMORY is stale relative to current master
 
 - **Area:** Repository memory / current-state handoff
@@ -572,3 +584,4 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Reconciled Person/Line-up Discography and Songbook as implemented despite stale proposal text, documented CommunityComment as implemented while reports remain proposed, and restored the separate ReleaseMedia database N+1 finding (PERF-003).
 - **2026-12-29:** Compared README, AGENTS.md, the domain decision register and PROJECT_MEMORY.md; recorded the contradictory implementation-gate statements as DOC-018 and kept the scoped-release boundary explicit.
 - **2026-12-29:** Cross-checked the intelligent-ingestion design against current Domain/Application/API/Infrastructure/UI and tests; recorded the initial integrated robot-button ingestion slice and the still-deferred broader program as DOC-020.
+- **2026-12-29:** Reconciled the pre-approval Genre taxonomy proposal against the approved two-level hierarchy/alias decision and current Domain/Application/Infrastructure/API/UI implementation; recorded DOC-019.

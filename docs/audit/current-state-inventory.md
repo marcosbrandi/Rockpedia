@@ -129,12 +129,12 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 
 ### DOM-001 — Artist.Type is not implemented despite an accepted domain decision
 
-- **Area:** Domain model / persistence
-- **Status:** Confirmed implementation gap.
-- **Evidence:** `src/Rockpedia.Domain/Catalog/Artist.cs` (blob `96940a0d554fcfc973186271b0e59a01d5a4142a`) has no `Type` property; `ArtistConfiguration` (blob `7da4a3daf96b401fb286ce9142a564fbf06f9a8f`) has no corresponding mapping. No property/migration was identified in the inspected implementation. The source XML summary still lists band, group, project, solo artist, duo and trio.
+- **Area:** Domain model / persistence / API / UI
+- **Status:** Confirmed implementation gap; backfill policy remains unresolved.
+- **Evidence:** `Artist.cs` (blob `96940a0d554fcfc973186271b0e59a01d5a4142a`) has no Type property; `ArtistConfiguration.cs` (blob `7da4a3daf96b401fb286ce9142a564fbf06f9a8f`) has no Type mapping; the current migration directory contains no Artist.Type migration and the model snapshot has no corresponding property. The XML summary still lists group/duo/trio, which conflicts with the accepted values `Band`, `SoloArtist`, `Project`.
 - **Decision context:** Approved values are `Band`, `SoloArtist` and `Project`; Group/Duo/Trio are excluded.
-- **Impact:** The domain model and persistence do not yet represent the accepted Artist classification; the code comment also contradicts the decision.
-- **Required follow-up:** Complete migration/schema/test crosswalk and establish an explicit default/backfill policy for existing rows before implementation is proposed. Do not infer a safe default.
+- **Impact:** The accepted distinction is not represented or enforceable in the current model, persistence, API or UI.
+- **Required follow-up:** After audit completion, define the existing-row backfill using actual stored Artist records; no safe default can be inferred from the current schema alone. Then add the domain property, constrained persistence mapping, migration/backfill, API contract, editor behavior (including the Person-to-solo-Artist creation flow), and tests. Do not silently classify all existing Artists as one type.
 
 ### UI-001 — Person activity periods can be added/deleted/restored but not edited in the UI
 
@@ -152,13 +152,13 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 - **Impact:** A deleted Person/Artist alias cannot be found through the corresponding editor to invoke Restore.
 - **Required follow-up:** Compare all four alias types end-to-end (API query, handler, store, editor, tests), then align Person/Artist behavior with the established Genre/Role pattern if no domain-specific reason prevents it.
 
-### UI-003 — Administrative editors appear limited to the first 50 records
+### UI-003 — Administrative editors have no page navigation for broad result sets
 
 - **Area:** Administrative UI / pagination
-- **Status:** Confirmed limitation in inspected editors; full product decision pending.
-- **Evidence:** Person, Artist, Title, Song and Release administrative editors request page 1 with page size 50 and no navigation was identified in the inspected components. Public catalog pages do implement `CatalogPagination`.
-- **Impact:** Administrative users may not be able to discover or manage records beyond the first page.
-- **Required follow-up:** Inspect each editor's complete loading/filtering path and API pagination contract; verify whether search/filter can reach records outside the first page. Do not generalize this finding to public catalog pages.
+- **Status:** Confirmed navigation limitation; search can still locate matching records beyond the initial page.
+- **Evidence:** `ArtistsEditor` (blob `9fe294b880882633dc3b52c4e3753d87a5957d4a`), `PersonsEditor` (`fac40f3916ac55ea60c49ffb3825a97b00331093`), `TitlesEditor` (`94c8592f8d61d6baeb1bb738eadd6451dd745cbc`), `SongsEditor` (`8b7310ad1212961d8dc2f1708bb0f72c6499bf98`) and `ReleasesEditor` (`4cb9d937b2c5b2785d22221b8f7a8165a571d7d3`) request page 1 with page size 50. Their search inputs are passed to store queries, so a matching search can find a record outside the unfiltered first page. No page navigation control was identified in these editors. Public catalog pages do implement `CatalogPagination`.
+- **Impact:** Administrators cannot browse subsequent pages or inspect the full unfiltered list in the UI; search is a workaround, not full pagination.
+- **Required follow-up:** Decide whether administrative lists need page navigation, then implement consistent page/count controls and test next/previous navigation. Do not report this as an absolute inability to locate records beyond the first 50, and do not generalize it to public catalog pages.
 
 ### UI-004 — Soft-deleted primary and child catalog records are hidden from the lists that expose Restore actions
 
@@ -184,10 +184,10 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 ### PERF-001 — Artist detail and Artist editor perform per-LineUp member requests
 
 - **Area:** UI/API request efficiency
-- **Status:** Confirmed request fan-out pattern; runtime impact not benchmarked.
-- **Evidence:** `ArtistDetail.razor` (blob `c5e85224e2885163a9d0d6f1a07cd1855e9281bf`), around lines 175–178, and `ArtistsEditor.razor` (blob `9fe294b880882633dc3b52c4e3753d87a5957d4a`), around lines 346–353, issue one `/line-ups/{id}/members` request per LineUp.
-- **Impact:** Request count grows with the number of LineUps.
-- **Required follow-up:** Inspect available batch/projection APIs and test coverage; prefer one batched read/projection over per-item requests where the same data can be loaded together. Capture request-count regression tests; do not claim measured latency improvement without a benchmark.
+- **Status:** Confirmed UI request fan-out.
+- **Evidence:** `ArtistDetail.razor` (blob `c5e85224e2885163a9d0d6f1a07cd1855e9281bf`) and `ArtistsEditor.razor` (blob `9fe294b880882633dc3b52c4e3753d87a5957d4a`) loop over LineUps and issue one `/line-ups/{id}/members` request per LineUp. The inspected API exposes a per-LineUp member read; no Artist-wide batch member read was identified in the endpoint set.
+- **Impact:** HTTP request volume grows with the number of LineUps for an Artist.
+- **Required follow-up:** Add or reuse a batch read model for all members of an Artist and validate bounded HTTP request counts. Do not conflate this UI fan-out with an N+1 SQL claim without database query instrumentation.
 
 ### PERF-002 — Release editor and detail page issue per-child collection requests
 
@@ -199,14 +199,6 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
   - The API exposes a per-medium tracks endpoint in `CatalogReleaseRecordingEndpoints.cs` (blob `c34310ea28cdd5ae3f323f44b21411c0f8a3ca5f`). The PostgreSQL test `ReleaseTracklistBatchPostgresTests.TracklistReadUsesFixedQueryCountAndPreservesPublicAndAdminVisibility` (blob `06196aeea591189e94636ee877d1ce09a7d23514`) proves that each medium's tracklist is loaded with a fixed four reader commands, independent of track count. It does not eliminate the UI's one HTTP request per medium.
 - **Impact:** HTTP request count grows with the number of media/Recordings; backend query count per medium is bounded and should not be mislabeled as an N+1 SQL query.
 - **Required follow-up:** Consider a batch endpoint returning all tracks grouped by ReleaseMedium (or an equivalent Release detail projection) and a batch RecordingVersion read, then verify with request-count tests. Keep existing per-medium SQL bounded-query tests. Do not assume the API already offers a Release-wide tracklist endpoint.
-
-### PERF-003 — Release media query performs one database lookup per medium format
-
-- **Area:** Application/Infrastructure query efficiency
-- **Status:** Confirmed database N+1 pattern; runtime impact not benchmarked.
-- **Evidence:** `src/Rockpedia.Application/ReleaseRecording/ReleaseRecordingUseCases.cs` (blob `ba77a515acbf5209fa35eb68651f551fde58d353`), `ListReleaseMediaQuery` handler around lines 2205–2228, loads the media collection once and then loops over every medium, awaiting `releaseStore.FindFormatByIdAsync(...)` for each row.
-- **Impact:** The number of database round trips grows with the number of ReleaseMedia rows in a Release.
-- **Required follow-up:** Replace per-medium lookups with a single projection/join or one batched format read and an in-memory ID map. Add a query-count regression test that remains bounded as the number of media grows. Keep soft-deleted format visibility semantics intact.
 
 ### LEGACY-001 — Contributor and local setup instructions describe an obsolete stack
 
@@ -258,27 +250,27 @@ Issue #149 remains the audit tracking thread. Use it for concise progress and li
 The following items are still open. They are work to complete the inventory, not authorization to implement fixes.
 
 1. **Domain and persistence crosswalk**
-   - Enumerate domain entities/value objects/configurations and their migrations.
-   - Reconcile accepted decisions with entity properties, constraints, indexes, relationships and seed/backfill behavior.
-   - Finish the Artist.Type migration/default-policy analysis.
+   - **Progress:** Domain catalog entity files, `CatalogDbContext` DbSets, persistence configuration files and the complete current migration directory have been enumerated. Artist.Type absence is confirmed in entity, configuration and migration/model snapshot.
+   - Reconcile every accepted decision with entity properties, constraints, indexes, relationships and seed/backfill behavior; the full entity-to-configuration-to-migration matrix is not yet complete.
+   - Finish the Artist.Type existing-row backfill policy using current data inventory; no default is assumed.
    - Verify relational integrity and delete/restore semantics for Person, Artist, Title, Song, Release, Recording, aliases, credits, memberships and activity periods.
-   - Resolve the open V1 Evidence target-scope decision (DEC-001) before proposing any schema expansion.
 
 2. **Administrative lifecycle recovery**
-   - Crosswalk soft-delete and restore for primary entities and child/relationship records.
-   - Verify that every Restore action has an Admin list/query path that can return deleted records.
+   - **Progress:** Confirmed UI-004 across primary entities and child/relationship records; separately verified that auxiliary Genre, Role, TitleType, PersonActivityType, ReleaseFormat and Source/Evidence have working include-deleted list patterns.
+   - Complete the Admin list/query/endpoint/handler/store/test trace for each affected Restore control and map any exceptions.
    - Preserve the working include-deleted patterns already present in auxiliary catalogs and Source/Evidence.
 
 3. **Application and API crosswalk**
+   - **Progress:** Person activity-period update command and endpoint are confirmed; focused update tests are absent. Person/Artist alias list contracts lack include-deleted, while Genre/Role alias contracts already support it.
    - Map each relevant command/query to handler, validator, store/repository, endpoint, authorization and tests.
    - Verify pagination, filtering, sorting, batch-read contracts and error semantics.
-   - Finish Person activity-period update tests and API-to-UI traceability.
+   - Finish Person activity-period update tests and API-to-UI traceability after the audit.
    - Verify alias include-deleted/restore contracts for all alias types.
 
 4. **UI crosswalk**
+   - **Progress:** Confirmed admin editors have no page navigation, but search can reach matching records outside the initial page; ReleaseDetail loader is now confirmed to request tracks per medium.
    - Map public catalog and admin screens to their API calls and Application capabilities.
-   - Verify admin pagination and search reachability beyond the first 50 records.
-   - Complete ReleaseDetail loader analysis.
+   - Decide on administrative pagination; do not confuse the absence of page navigation with inability to search all records.
    - Inventory loading/error/empty states, edit/restore workflows, and duplicate request paths.
 
 5. **Query and request efficiency**
@@ -288,13 +280,14 @@ The following items are still open. They are work to complete the inventory, not
    - Record measured query/request counts only where automated tests or instrumentation provide evidence.
 
 6. **Realtime and infrastructure remnants**
-   - Complete repository-wide SignalR/hub/negotiate search.
+   - **Progress:** Targeted repository-wide search for SignalR registration, hub routes, client builder, package and negotiate endpoint is complete; only the stale Nginx `/hubs/` proxy block remains.
    - Verify PostgreSQL outbox lifecycle, retention, listener reconnection/health, SSE authorization, cancellation/disposal, multi-replica behavior and test coverage against current code.
    - Distinguish CI smoke/soak evidence from production operational evidence.
 
 7. **Tests and validation map**
-   - Inventory unit, integration, browser, contract and workflow tests by feature/capability.
-   - Link each roadmap criterion to the tests and exact-SHA workflow runs that support it.
+   - **Progress:** Enumerated current test projects and Infrastructure.Tests PostgreSQL suites; corrected the InMemory-vs-Npgsql distinction. Release tracklist SQL query-count test is identified.
+   - Inventory remaining unit, integration, browser, contract and workflow tests by feature/capability.
+   - Link each roadmap criterion to tests and exact-SHA workflow runs that support it.
    - Identify untested behavior without inferring test absence from a single failed search.
    - Record validation gaps and flaky/blocked checks separately from product implementation gaps.
 
@@ -419,5 +412,6 @@ This pass compared earlier audit notes with the actual `master` source and the e
 
 - **2026-12-29:** Initial consolidated register created from the Rockpedia-only audit findings recorded in Issue #149 and prior code/document inspections. Baseline fixed at `master` commit `6d2e82f2db4450122dd73aa6a59373f5b682e504`.
 - **2026-12-29:** Added source-backed cross-checks for Person activity-period update test coverage, relational test fidelity, and corrections to stale/contradictory Evidence and CatalogReference audit statements. Withdrawn the apparent Source/Evidence visibility defect after verifying automatic query injection in CatalogApiClient. Reconciled additional superseded RP-001 findings against current editors/stores.
-- **2026-12-29:** Completed the targeted SignalR search and verified the remaining `/hubs/` Nginx block is stale configuration; directly confirmed ReleaseDetail/ReleasesEditor request fan-out; identified a broader admin recovery gap for soft-deleted primary and child catalog records while excluding auxiliary catalogs that already support recovery. Also recorded the Release media handler's per-medium database lookup and the unresolved V1 Evidence target-scope decision.
+- **2026-12-29:** Completed the targeted SignalR search and verified the remaining `/hubs/` Nginx block is stale configuration; directly confirmed ReleaseDetail/ReleasesEditor request fan-out; identified a broader admin recovery gap for soft-deleted primary and child catalog records while excluding auxiliary catalogs that already support recovery.
 - **2026-12-29:** Completed a test-directory crosswalk for existing PostgreSQL suites, corrected the persistence-coverage finding to distinguish InMemory behavioral tests from already-present Npgsql integration tests, and verified that ReleaseTracklistBatchPostgresTests bounds SQL query count per medium while the UI still fans out HTTP requests across media.
+- **2026-12-29:** Enumerated the domain catalog entity set, CatalogDbContext DbSets, persistence configuration files and migration directory; refined Artist.Type backfill uncertainty and admin pagination findings; marked ReleaseDetail and targeted SignalR searches complete.

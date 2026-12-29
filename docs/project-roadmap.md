@@ -160,6 +160,21 @@ The following separates the overlapping candidate groups. These are proposed acc
 | P1-D08 / P1-D13 | RecordingCredit lifecycle | Count once in contextual credits, not Recording core. |
 | P1-D11 | Artist alias administration | Deleted-alias recovery remains RP-001.02, not completed by the existing live-alias flow. |
 | P1-D11 | Person alias administration | Deleted-alias recovery remains RP-001.03, not completed by the existing live-alias flow. |
+| P1-D01 | Artist core identity and lifecycle | Count Artist descriptive fields and create/edit/publish workflow once; exclude Artist.Type (gated), alias recovery and the shared lifecycle/visibility outcome. |
+| P1-D02 | Person core identity and lifecycle | Count Person birth-name, partial-date, place and biography fields plus core create/edit/publish; optional Artist association management is separate. |
+| P1-D02 | Person-to-solo-Artist association management | Count link/unlink/replace of the optional individual-Artist association separately from Person identity and atomic solo creation. |
+| P1-D03 | Atomic solo Person/Artist creation | Count the single transactional creation/rollback outcome once; do not duplicate it under the general Person and Artist lifecycles. |
+| P1-D04 | Title-to-LineUp association | Count the optional same-Artist LineUp association separately from Title identity, LineUp identity and LineUpMember membership. |
+| P1-D04 | TitleType eligibility rules | Count collection/rating eligibility behavior separately from TitleType catalog administration and Title core fields. |
+| P1-D05 | Song core composition identity and lifecycle | Count canonical Song creation/edit/publication independently of Recording performances, SongGenre and SongCredit. |
+| P1-D07 | LineUp core identity and lifecycle | Count LineUp record maintenance independently of member-period and role-assignment workflows. |
+| P1-D07 | LineUpMember membership, period and role workflow | Count member association and period/role editing as one relationship workflow; shared Draft/Published/Archived visibility remains the separate cross-cutting outcome. |
+| P1-D12 | Duplicate-record merge | Count preview, conflict detection and transactional execution as one end-to-end merge outcome because they use the same merge plan; do not count preview and execution twice. |
+| P1-D14 | Person default-role assignments | Count default Role assignment maintenance separately from factual LineUp membership and contextual Title/Song/Recording credits. |
+| P1-D15 | Bounded TitleSong display reads | Count the bounded UI/API display projection separately from TitleSong association CRUD and restore. |
+| P1-D16 | Bounded Release Tracklist database reads | Count the fixed database-query projection separately from the remaining per-ReleaseMedium HTTP request fan-out in RP-001.06. |
+| P1-D17 | Bounded alias-ambiguity reads | Count batched ambiguity lookup separately from alias administration, collision policy and deleted-alias recovery. |
+
 
 The five auxiliary catalogs in P1-D09 and five public list pages in P1-D10 require separate outcome checks per entity. P1-D15–D17 are bounded-read outcomes, not substitutes for functional acceptance or the outstanding HTTP fan-out gaps. Shared lifecycle and visibility must be counted once, subject to the scope crosswalk. No Phase 1 or overall percentage is inferred from this partial decomposition.
 

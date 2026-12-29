@@ -1227,6 +1227,34 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** The current single-process robot-button slice works as a development foundation, but it does not guarantee that queued/running work resumes after API process restart or supports safe multi-instance worker execution.
 - **Required follow-up:** Before treating ingestion as durable, design a persisted dispatch state/claim lease and startup recovery/retry policy, including idempotent execution and stale-running handling; add PostgreSQL restart/recovery and concurrency tests. Keep the current feature described as an initial single-process slice. Do not implement this during the inventory pass.
 
+### SEC-002 — Forwarded headers are accepted from every peer despite the trust-nothing-by-default decision
+
+- **Area:** API proxy trust / client-IP and scheme integrity
+- **Status:** Confirmed configuration defect; deployment exploitability depends on whether untrusted clients can reach the API process directly or through a path that preserves attacker-controlled forwarding headers.
+- **Evidence:**
+  - `src/Rockpedia.Api/Program.cs` (blob `d1a0353dad1d3f9c53be41edbb363865df4cff96`) enables `X-Forwarded-For` and `X-Forwarded-Proto`, then explicitly clears both `KnownProxies` and `KnownNetworks`.
+  - The adjacent comment says forwarded headers from untrusted peers are ignored. That statement is contradicted by ASP.NET Core's documented behavior: clearing both trusted-proxy lists disables proxy allow-list enforcement and permits forwarded headers from any source. See [Microsoft's ASP.NET Core 8.0.17/9.0.6 security change](https://learn.microsoft.com/aspnet/core/breaking-changes/8/forwarded-headers-unknown-proxies?view=aspnetcore-11.0) and [ASP.NET Core 11 proxy guidance](https://learn.microsoft.com/aspnet/core/host-and-deploy/proxy-load-balancer?preserve-view=true&view=aspnetcore-11.0).
+  - `src/Rockpedia.Web/nginx.conf` forwards `X-Forwarded-For` and `X-Forwarded-Proto`; no API-side trusted proxy or CIDR configuration is present in the inspected Program.cs.
+  - The owner-approved Q10 rule in `docs/architecture/domain-closure-proposal.md` (blob `17fae102e33a384dd383b65566d9b219a8b0091a`) is explicit: use the TCP peer address unless that peer belongs to the configured trusted-proxy CIDR list; that list is empty by default and untrusted forwarding headers are ignored for resolution.
+- **Impact:** The implementation does not enforce the approved trust boundary. A peer that can reach the API can supply spoofed forwarded client-IP/proto values that ASP.NET Core will process. Whether this is externally exploitable in a deployed topology is not established by repository source and must not be assumed; the configuration is unsafe regardless because it accepts every peer rather than the approved allow-list.
+- **Required follow-up:** Restore trust-nothing-by-default behavior; only add verified proxy addresses/CIDRs when the actual topology is known, and test that untrusted peers cannot change the effective client IP or scheme while a configured trusted proxy can. Do not invent proxy CIDRs or weaken the owner-approved rule. Keep this as an inventory finding; no runtime configuration was changed.
+
+### SEC-003 — Access logging violates approved Q10 retention, anonymization and production privacy gates
+
+- **Area:** Access-log privacy, data minimization and operational controls
+- **Status:** Confirmed partial implementation and privacy-control gap; production privacy/legal sign-off is not evidenced.
+- **Owner-approved baseline:** Q10 in `docs/architecture/domain-closure-proposal.md` (blob `17fae102e33a384dd383b65566d9b219a8b0091a`) requires raw identifiable rows to be retained for 90 days by default (Admin-configurable from 30–180 days), authentication/security events for 180 days, anonymized daily aggregates for five years, a daily retention/anonymization job, legal holds, rotating daily HMAC visitor keys, defined unique-visitor/page-view metrics, and privacy/legal review before production full-IP logging. The proxy CIDR values are the only Q10 subpoint deferred to the final topology.
+- **Implementation evidence:**
+  - `src/Rockpedia.Api/AccessLoggingMiddleware.cs` (blob `4bc3298170f6c4949a3cc2f50da2bb33bc37d17c`) records API request metadata, including the peer IP, raw `X-Forwarded-For`, User-Agent and Referer. It has no environment/configuration gate for full-IP logging.
+  - `src/Rockpedia.Api/Program.cs` (blob `d1a0353dad1d3f9c53be41edbb363865df4cff96`) registers the middleware whenever `rockpedia-db` is configured, including non-Development environments.
+  - `AccessLogEntry` and migration `20261213122900_AccessLog` (blobs `8ec665a47f54336e7d347d9fcc5443af8a593dac` and `2a8279806fdd02911a0bb3d904ca48d13334320b`) store raw forwarding header, IP, User-Agent and Referer, but have no retention/anonymization state, resolved-IP method, trusted-hop count, visitor key or aggregate storage.
+  - `AccessLogEntryConfiguration.cs` (blob `ac7672c80b85b3f20d16b61b80ddd7b72c9ebe60`) explicitly leaves retention/anonymization jobs and restricted database privileges as final-phase hardening.
+  - `AccessQueryHandlers.StatisticsAsync` in `src/Rockpedia.Application/Auditing/AuditAccessUseCases.cs` (blob `6d6d103ff962335ea271d1fc1492083ffe26241c`) computes request/error/duration totals, daily counts, top paths and status counts only. It does not implement the approved unique visitors, authenticated users, page views, sessions, bot exclusion, origin/context filters or reporting-timezone metrics.
+  - The Admin UI masks IP/User-Agent by default and audit-logs explicit reveals; the access endpoints are Development-only. These are implemented safeguards, but they do not replace raw-data retention, anonymization or the production privacy gate.
+  - The current test tree contains no focused access-log middleware, trusted-proxy, retention/anonymization or Q10 aggregate-metric test suite.
+- **Impact:** With the catalog database configured, raw IP and forwarding-header data can be accumulated without the approved 90-day deletion/anonymization lifecycle, and the middleware is not gated on the required privacy/legal sign-off. This creates an indefinite identifiable access-history risk and leaves important approved statistics semantics unimplemented.
+- **Required follow-up:** Before enabling production full-IP logging, record the required privacy/legal sign-off and implement the approved Q10 retention configuration, daily purge/anonymization and legal hold; enforce restricted DB privileges; implement trusted-proxy resolution and its metadata; and add PostgreSQL-backed retention, anonymization, metric and middleware tests. Until then, production logging must remain disabled or minimized as the owner-approved decision requires. Do not implement this during the current-state inventory pass.
+
 ### Corrections to prior findings
 
 - **UI-002 (Person/Artist aliases):** Still confirmed. The current `AliasUseCases.cs` blob `47df72a2f97d9170da01bad77dbcfc452e80d542` defines list queries without an `includeDeleted` parameter; the store list contract likewise has no such parameter. The editors' Restore controls do not make deleted aliases discoverable.
@@ -1314,6 +1342,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Corrected the preliminary phase crosswalk to remove an unapproved Completed=1/Partial=0.5/Pending=0 scoring formula. Status credit, weights, phase/global aggregation and treatment of deferred work remain explicitly undecided pending owner approval.
 
 - **2026-12-29:** Added the English-only documentation-policy inconsistency for the historical Portuguese catalog audit and confirmed no Markdown lint/link validation in the three-workflow inventory (DOC-029/DOC-030).
+- **2026-12-29:** Completed a focused Q10 security/privacy cross-check. Confirmed that Program.cs clears both forwarded-header trust lists (allowing headers from any peer, contrary to its comment and the owner-approved trust-nothing-by-default rule) and that access logging lacks the approved retention/anonymization lifecycle, production privacy gate, trusted-IP resolution metadata and full Q10 metric definitions. Added SEC-002 and SEC-003; no runtime changes were made.
 
 - **2026-12-29:** Corrected the catalog-closure-audit.md blob SHA in DOC-029 after re-fetching the exact master file.
 

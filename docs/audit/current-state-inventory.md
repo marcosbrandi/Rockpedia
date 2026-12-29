@@ -637,6 +637,21 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** EF model metadata and InMemory handler tests do not prove PostgreSQL will reject invalid writes or preserve transactional guarantees under concurrent writers.
 - **Required follow-up:** Add a focused Npgsql suite that provisions an isolated database and exercises invalid FK/unique writes, partial-index behavior, and transaction rollback for the listed invariants. Retain the existing query-count test separately; do not duplicate its read-path assertions.
 
+### TEST-005 — Person/Artist alias soft-delete and restore commands lack focused regression coverage
+
+- **Area:** Application / API / PostgreSQL lifecycle test coverage
+- **Status:** Confirmed test-coverage gap from the complete relevant test-directory and symbol crosswalk.
+- **Evidence:**
+  - `src/Rockpedia.Application/Persons/AliasUseCases.cs` (blob `47df72a2f97d9170da01bad77dbcfc452e80d542`) implements `SoftDeletePersonAliasCommand`, `RestorePersonAliasCommand`, `SoftDeleteArtistAliasCommand` and `RestoreArtistAliasCommand`. The shared handlers load aliases with `includeDeleted: true`, apply domain lifecycle methods and commit audit snapshots.
+  - `src/Rockpedia.Api/Endpoints/Catalog/CatalogPersonEndpoints.cs` (blob `a479851a07b01129a48304b68cac6af73596c502`) maps DELETE and POST restore routes for both Person and Artist aliases.
+  - `tests/Rockpedia.Infrastructure.Tests/PersonCreditIntegrationTests.cs` (blob `b10293df7d5659c43e91ea2084dc0013c6830063`) tests alias creation, collision/override rules and list ambiguity, but has no soft-delete or restore command invocation.
+  - `tests/Rockpedia.Infrastructure.Tests/AliasAmbiguityBatchPostgresTests.cs` (blob `ef5932ef56e5d6bb851551ee21ba348d73dd5661`) verifies bounded alias-list ambiguity queries across Person, Artist, Genre and Role; it does not exercise Person/Artist alias lifecycle.
+  - `tests/Rockpedia.Infrastructure.Tests/GenreRestorePostgresTests.cs` and `RoleRestorePostgresTests.cs` cover restore for those other alias/catalog families, not PersonAlias or ArtistAlias.
+  - `tests/Rockpedia.Api.Tests/CatalogEndpointTests.cs` (blob `9b3fe9d5f0813fb59e39cc96edcde21aeb2f0871`) contains general catalog API tests but no focused Person/Artist alias delete/restore route test.
+  - `src/Rockpedia.Infrastructure/Persistence/Configurations/PersonCreditConfigurations.cs` defines partial unique indexes on `(PersonId, NormalizedAlias)` and `(ArtistId, NormalizedAlias)` filtered by `NOT is_deleted`; restoring an alias can therefore encounter a real PostgreSQL uniqueness conflict if a replacement live alias now exists.
+- **Impact:** The command handlers and routes exist, but their soft-delete, restore, audit, authorization and duplicate-live-alias behavior are not protected by focused regression tests. This is separate from UI-002 (deleted aliases cannot be rediscovered in the editor) and TEST-002 (provider-specific relational coverage).
+- **Required follow-up:** After the inventory is complete, add Application tests for both owner types covering delete/restore state transitions, repeated operations, authorization and audit snapshots; add API tests for DELETE/restore route binding and fail-closed behavior; add PostgreSQL tests proving restoration succeeds when unique and rejects a same-owner live normalized-alias collision without corrupting state. Keep the include-deleted list/UI gap (UI-002) separate.
+
 ### DOC-011 — Existing catalog-closure reconciliation contains stale and internally contradictory Evidence/reference claims
 
 - **Area:** Audit documentation quality
@@ -918,6 +933,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Enumerated 50 CatalogDbContext DbSets, 21 persistence configuration files and 19 migration classes plus the model snapshot; the full entity/configuration/migration/test matrix remains open. Refined Artist.Type backfill uncertainty and admin pagination findings; marked ReleaseDetail and targeted SignalR searches complete.
 - **2026-12-29:** Completed the first SSE/outbox implementation-to-test crosswalk, including listener reconnect behavior, bounded retention cleanup, public invalidation endpoint semantics, PostgreSQL integration coverage, and the scheduled 128-client soak workflow. Operational production evidence remains separate. The DashboardStore's fixed 17-query full-snapshot materialization is separately tracked as PERF-005, not misclassified as N+1.
 - **2026-12-29:** Completed the Person activity-period test-directory crosswalk across Domain, Application, Infrastructure and API projects; confirmed that creation/validation and the ongoing/end-date domain invariant are tested, but the update command and API route are not.
+- **2026-12-29:** Completed the Person/Artist alias lifecycle test crosswalk. Delete/restore handlers and API routes exist, but the relevant Application/Infrastructure/API suites cover alias creation, ambiguity and list batching only; recorded TEST-005, including the partial-unique-index restore-collision case.
 - **2026-12-29:** Cross-checked roadmap Phase 6 against current master and its own later delivery history; recorded the remaining stale SignalR/branch-local SSE narrative as DOC-016.
 - **2026-12-29:** Refreshed the PR interpretation section to include the open canonical inventory PR #152 and explicitly distinguish it from merged PR #151 and deferred branch-cleanup scope.
 - **2026-12-29:** Compared the Docker/Aspire development guide with the current path-classified validation workflow and separate scheduled soak; recorded the stale all-PR Docker-smoke description as DOC-017.

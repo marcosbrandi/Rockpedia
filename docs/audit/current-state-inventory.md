@@ -246,48 +246,47 @@ Issue #149 remains the audit tracking thread. Use it for concise progress and li
 
 The following items are still open. They are work to complete the inventory, not authorization to implement fixes.
 
-2. **Administrative lifecycle recovery**
-   - Crosswalk soft-delete and restore for primary entities and child/relationship records.
-   - Verify that every Restore action has an Admin list/query path that can return deleted records.
-   - Preserve the working include-deleted patterns already present in auxiliary catalogs and Source/Evidence.
-
-
 1. **Domain and persistence crosswalk**
    - Enumerate domain entities/value objects/configurations and their migrations.
    - Reconcile accepted decisions with entity properties, constraints, indexes, relationships and seed/backfill behavior.
    - Finish the Artist.Type migration/default-policy analysis.
    - Verify relational integrity and delete/restore semantics for Person, Artist, Title, Song, Release, Recording, aliases, credits, memberships and activity periods.
 
-2. **Application and API crosswalk**
+2. **Administrative lifecycle recovery**
+   - Crosswalk soft-delete and restore for primary entities and child/relationship records.
+   - Verify that every Restore action has an Admin list/query path that can return deleted records.
+   - Preserve the working include-deleted patterns already present in auxiliary catalogs and Source/Evidence.
+
+3. **Application and API crosswalk**
    - Map each relevant command/query to handler, validator, store/repository, endpoint, authorization and tests.
    - Verify pagination, filtering, sorting, batch-read contracts and error semantics.
    - Finish Person activity-period update tests and API-to-UI traceability.
    - Verify alias include-deleted/restore contracts for all alias types.
 
-3. **UI crosswalk**
-   - Map public catalog and admin screens to their API calls and application capabilities.
+4. **UI crosswalk**
+   - Map public catalog and admin screens to their API calls and Application capabilities.
    - Verify admin pagination and search reachability beyond the first 50 records.
    - Complete ReleaseDetail loader analysis.
    - Inventory loading/error/empty states, edit/restore workflows, and duplicate request paths.
 
-4. **Query and request efficiency**
+5. **Query and request efficiency**
    - Search all Blazor components and Application/Infrastructure data access for per-item HTTP/database loops.
    - Distinguish true N+1/fan-out from legitimate single-entity lookups.
    - Identify existing batch endpoints/projections and missing tests.
    - Record measured query/request counts only where automated tests or instrumentation provide evidence.
 
-5. **Realtime and infrastructure remnants**
+6. **Realtime and infrastructure remnants**
    - Complete repository-wide SignalR/hub/negotiate search.
    - Verify PostgreSQL outbox lifecycle, retention, listener reconnection/health, SSE authorization, cancellation/disposal, multi-replica behavior and test coverage against current code.
    - Distinguish CI smoke/soak evidence from production operational evidence.
 
-6. **Tests and validation map**
+7. **Tests and validation map**
    - Inventory unit, integration, browser, contract and workflow tests by feature/capability.
    - Link each roadmap criterion to the tests and exact-SHA workflow runs that support it.
    - Identify untested behavior without inferring test absence from a single failed search.
    - Record validation gaps and flaky/blocked checks separately from product implementation gaps.
 
-7. **Documentation and roadmap reconciliation**
+8. **Documentation and roadmap reconciliation**
    - Classify each architecture/product document as current normative, current descriptive, proposal, historical/reference or superseded.
    - Repair obsolete links and outdated contributor/setup/API examples after the code crosswalk is complete.
    - Rebuild atomic roadmap criteria, statuses and evidence; calculate progress from the exact denominator and numerator.

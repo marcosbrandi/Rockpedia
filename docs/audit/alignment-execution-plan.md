@@ -59,7 +59,7 @@ Actions:
 
 - Every in-scope audit area has an explicit coverage status and source evidence.
 - Every remote branch is inventoried and classified as integrated/retained, open/unintegrated, closed-unmerged, protected, or eligible only through the prescribed cleanup workflow.
-- Every material finding has a unique ID, impact, current classification, next action and objective closure condition.
+- Every material finding has a unique ID, impact, current classification, next action and objective closure condition, including OPS-001 for the dual-database readiness gap.
 - All false positives/withdrawn findings remain visible with their correction rationale.
 - Current owner decisions and project boundaries are cross-checked; uncertainties are listed rather than hidden.
 - The owner can review the inventory and understand exactly what is known, unknown and blocked.
@@ -70,7 +70,7 @@ Actions:
 
 Actions:
 
-1. Treat PR #152 as the audit-register proposal and preserve its 89 uniquely identified findings/corrections as the current proposed inventory baseline.
+1. Treat PR #152 as the audit-register proposal and preserve its 90 uniquely identified findings/corrections as the current proposed inventory baseline.
 2. Reconcile shared README, roadmap, `AGENTS.md` and project-history content in PRs #148 and #150. Do not create a third competing copy or merge stale snapshots independently.
 3. Preserve the distinct useful material from each proposal: project-status/branch inventory and memory audit; roadmap/progress decomposition; architecture/Codespaces corrections; and the canonical audit register.
 4. Resolve the duplicate `docs/project-history.md` proposal once, and add the missing `docs/decisions/README.md` index required by the adopted documentation standard.
@@ -123,6 +123,7 @@ Order the resulting work by dependency and risk, using separate focused PRs and 
 9. Address image persistence/recovery and restore gaps only against an approved runtime/storage acceptance contract.
 10. Complete browser-level regression coverage for catalog search, pagination, navigation and other accepted user flows.
 11. Address security/privacy/audit-control findings only against the accepted requirements and required operational evidence.
+12. Correct API readiness coverage so every configured database required by the active API surface is checked, including the catalog database when enabled; keep liveness separate.
 
 For each implementation slice, record the exact branch/head, tests, exact-head CI, merge commit, exact-SHA post-merge validation and any applicable runtime/browser evidence. A build or documentation update alone does not close a product capability.
 

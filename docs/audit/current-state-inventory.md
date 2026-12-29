@@ -1,4 +1,4 @@
-# Rockpedia Current-State Inventory and Audit Register
+\n2. **Administrative lifecycle recovery**\n   - Crosswalk soft-delete and restore for primary entities and child/relationship records.\n   - Verify that every Restore action has an admin list/query path that can return deleted records.\n   - Preserve the working include-deleted patterns already present in auxiliary catalogs and Source/Evidence.\n# Rockpedia Current-State Inventory and Audit Register
 
 **Status:** In progress — inventory baseline, not a completion or release report.  
 **Audit snapshot:** 2026-12-29  
@@ -159,6 +159,27 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 - **Evidence:** Person, Artist, Title, Song and Release administrative editors request page 1 with page size 50 and no navigation was identified in the inspected components. Public catalog pages do implement `CatalogPagination`.
 - **Impact:** Administrative users may not be able to discover or manage records beyond the first page.
 - **Required follow-up:** Inspect each editor's complete loading/filtering path and API pagination contract; verify whether search/filter can reach records outside the first page. Do not generalize this finding to public catalog pages.
+
+### UI-004 — Soft-deleted primary and child catalog records are hidden from the lists that expose Restore actions
+
+- **Area:** Administrative lifecycle / recovery
+- **Status:** Confirmed cross-cutting UI/API query gap.
+- **Primary entities:**
+  - \`ArtistStore.SearchAsync\` in \`src/Rockpedia.Infrastructure/Catalog/ArtistStore.cs\` (blob \`dfd6be9ddf5e46afc7cc0fb016e0c80a0814d7f1\`) unconditionally filters \`!artist.IsDeleted\`; its search signature has no \`includeDeleted\` argument.
+  - \`PersonStore.SearchAsync\` in \`src/Rockpedia.Infrastructure/Catalog/PersonCreditStores.cs\` (blob \`29956035eb8780d20aae4342e8854ca3ad0b8716\`) unconditionally filters \`!person.IsDeleted\`.
+  - \`TitleStore.SearchAsync\` and \`SongStore.SearchAsync\` in \`src/Rockpedia.Infrastructure/Catalog/CatalogStores.cs\` (blob \`79f35189ae0096bb1a76b3c753364919cb9d4cbf\`) unconditionally filter deleted rows.
+  - \`ReleaseStore.SearchAsync\` and \`RecordingStore.ListBySongAsync\` in \`src/Rockpedia.Infrastructure/Catalog/ReleaseRecordingStores.cs\` (blob \`e92b5b416ff1fb575288a15d13c12ed90312e02c\`) unconditionally filter deleted Releases/Recordings.
+  - The six corresponding editors (\`ArtistsEditor\`, \`PersonsEditor\`, \`TitlesEditor\`, \`SongsEditor\`, \`ReleasesEditor\`, \`RecordingsEditor\`) expose lifecycle Restore controls for selected rows but do not expose a deleted-record filter or a separate recovery list. Their current source blobs are recorded elsewhere in this register; Recording search is scoped by Song.
+- **Child/relationship records:**
+  - LineUp listing filters deleted rows in \`CatalogStores.cs\` (\`ListByArtistAsync\`); ArtistsEditor nevertheless renders a Restore lifecycle control for each returned LineUp.
+  - LineUpMember listing filters deleted rows in \`PersonCreditStores.cs\` (\`ListMembersByLineUpAsync\`); ArtistsEditor renders a Restore button.
+  - TitleSong listing filters deleted rows in \`CatalogStores.cs\`; TitlesEditor renders a Restore button for each returned entry.
+  - Title/Song credit lists filter deleted rows in \`PersonCreditStores.cs\`; \`CreditsEditor.razor\` renders Restore controls but its collection read has no deleted-record switch.
+  - Person activity-period listing filters deleted rows in \`PersonCreditStores.cs\`; PersonsEditor renders Restore controls but the list query has no include-deleted option.
+  - RecordingVersion query handling explicitly calls \`ListVersionsAsync(... includeDeleted: false)\`; ReleaseMedium query handling calls \`ListMediaAsync(... includeDeleted: false)\`; the visible editor also offers Restore for versions/media/tracks. These query paths therefore omit deleted rows before the Restore action can be selected.
+- **Impact:** The Restore commands/buttons exist, but administrators cannot discover the deleted records through the normal editor list. This is not a public visibility issue; it is an administrative recovery-path defect.
+- **Scope exclusions:** The auxiliary catalog editors Genre, Role, TitleType, PersonActivityType and ReleaseFormat, plus Source/Evidence, have \`includeDeleted\` support and visible deleted-record toggles in the inspected current source. Do not report those as part of this finding. Person/Artist aliases remain separately tracked in UI-002 because their list contracts do not expose \`includeDeleted\`.
+- **Required follow-up:** Design a consistent Admin-only deleted-record recovery path for primary entities and child records, either through \`includeDeleted\` query support or dedicated recovery lists. Keep public reads filtered. Add end-to-end tests proving soft-delete → discover → restore → visible again for each supported entity family; do not treat the presence of a Restore button alone as coverage.
 
 ### PERF-001 — Artist detail and Artist editor perform per-LineUp member requests
 
@@ -368,4 +389,4 @@ This pass compared earlier audit notes with the actual `master` source and the e
 
 - **2026-12-29:** Initial consolidated register created from the Rockpedia-only audit findings recorded in Issue #149 and prior code/document inspections. Baseline fixed at \`master\` commit \`6d2e82f2db4450122dd73aa6a59373f5b682e504\`.
 - **2026-12-29:** Added source-backed cross-checks for Person activity-period update test coverage, relational test fidelity, and corrections to stale/contradictory Evidence and CatalogReference audit statements. Withdrawn the apparent Source/Evidence visibility defect after verifying automatic query injection in CatalogApiClient. Reconciled additional superseded RP-001 findings against current editors/stores.
-- **2026-12-29:** Completed the targeted SignalR search and verified the remaining \`/hubs/\` Nginx block is stale configuration; directly confirmed ReleaseDetail/ReleasesEditor request fan-out. The audit remains in progress; no product fixes are included.
+- **2026-12-29:** Completed the targeted SignalR search and verified the remaining \`/hubs/\` Nginx block is stale configuration; directly confirmed ReleaseDetail/ReleasesEditor request fan-out; identified a broader admin recovery gap for soft-deleted primary and child catalog records while excluding auxiliary catalogs that already support recovery. The audit remains in progress; no product fixes are included.

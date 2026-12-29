@@ -200,6 +200,14 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 - **Impact:** HTTP request count grows with the number of media/Recordings; backend query count per medium is bounded and should not be mislabeled as an N+1 SQL query.
 - **Required follow-up:** Consider a batch endpoint returning all tracks grouped by ReleaseMedium (or an equivalent Release detail projection) and a batch RecordingVersion read, then verify with request-count tests. Keep existing per-medium SQL bounded-query tests. Do not assume the API already offers a Release-wide tracklist endpoint.
 
+### PERF-003 — Release media query performs one database lookup per medium format
+
+- **Area:** Application/Infrastructure query efficiency
+- **Status:** Confirmed database N+1 pattern; runtime impact not benchmarked.
+- **Evidence:** `src/Rockpedia.Application/ReleaseRecording/ReleaseRecordingUseCases.cs` (blob `ba77a515acbf5209fa35eb68651f551fde58d353`), `ListReleaseMediaQuery` handler around lines 2205–2228, loads the media collection once and then loops over every medium, awaiting `releaseStore.FindFormatByIdAsync(...)` for each row.
+- **Impact:** The number of database round trips grows with the number of ReleaseMedia rows in a Release.
+- **Required follow-up:** Replace per-medium lookups with a single projection/join or one batched format read and an in-memory ID map. Add a query-count regression test that remains bounded as the number of media grows. Keep soft-deleted format visibility semantics intact.
+
 ### LEGACY-001 — Contributor and local setup instructions describe an obsolete stack
 
 - **Area:** Developer experience / setup

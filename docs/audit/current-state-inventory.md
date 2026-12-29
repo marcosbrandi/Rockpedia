@@ -578,6 +578,27 @@ The roadmap's explicit 100% criteria are the starting point, not a claim that ea
 
 **Remaining reconciliation:** split each compound criterion into independently verifiable items, attach exact code/test/runtime evidence or a missing-evidence marker, and distinguish implemented, validated, deferred and decision-required work. Reconcile the prioritized backlog and historical delivery log against these items before changing percentages. Phase 6's criterion must account for the owner's deferred visual redesign.
 
+### 5.9 Prioritized backlog reconciliation
+
+The roadmap §3 queue is a proposed ordering, not authorization to implement. The following crosswalk preserves its IDs and separates current evidence from pending decisions.
+
+| ID | Current disposition | Evidence / next gate |
+|---|---|---|
+| RP-001 | Audit in progress | This inventory extends the static closure review; acceptance and test gaps remain. No product fix is authorized by this document. |
+| RP-002 | Pending | Geographic normalization remains unimplemented; follow RP-001 and obtain domain/import policy decisions. |
+| RP-003 | Partial | Source/Evidence and CatalogReference exist; DEC-001 remains open for additional claim targets. |
+| RP-004 | Partial | Manual image workflows exist; IMG-001/002 and runtime persistence evidence remain open. |
+| RP-005 | Partial | Public search and pagination exist; UI/API fan-out and browser acceptance remain open. |
+| RP-006 | Partial | Collection/ratings exist in Development; AUTH-001 and ownership validation remain gates. |
+| RP-007 | Queued | Rockpedia-side provider integration remains pending; no external repository assessment performed. |
+| RP-008 | Partial / conditional | Initial reviewed ingestion exists; DOC-020 describes broader incomplete scope. |
+| RP-009 | Pending | Rockpedia BFF boundary selected, runtime identity and authorization not integrated (AUTH-001). |
+| RP-010 | Pending | CI/scaffold exists; full runtime and production acceptance evidence remains open. |
+| RP-011 | Planned | Sentinel integration is future scope; no external readiness claim. |
+| RP-012 | Deferred | Dashboard redesign remains explicitly deferred; functional dashboard and SSE are already integrated. |
+
+The RP-001 subqueue in roadmap §3 also requires reconciliation: its original six items predate the additional lifecycle, test and documentation findings in this register. Preserve the existing ordering until the owner approves a revised executable queue. Do not treat a historical delivery entry or a draft PR as acceptance evidence for an unfinished criterion.
+
 **Scoring method: not yet approved.** The audit requires objective, atomic acceptance criteria and a reproducible denominator, but no equal-weight assumption, Completed/Partial/Pending numeric mapping, phase aggregation formula or deferred-work exclusion rule is treated as approved here. Before recalculating, record the owner's explicit decision for: (1) atomic criterion definition, (2) status-to-credit mapping, (3) criterion weights, (4) phase aggregation, (5) overall aggregation across phases, and (6) treatment of parked/deferred/cancelled work. Until then, retain legacy percentages only as historical estimates and publish no replacement score.
 
 ## 6. Audit completion criteria

@@ -312,6 +312,7 @@ The current-state inventory is complete only when all of the following are satis
 - [ ] Domain entities, value objects, configurations and migrations are inventoried and reconciled.
 - [ ] Application commands/queries, handlers, validators, stores and API endpoints are mapped for all active product areas.
 - [ ] Public and administrative UI flows are mapped to API/Application capabilities.
+- [ ] The approved BFF architecture, current authentication implementation status and production fail-closed behavior are accurately documented.
 - [ ] Every soft-delete/restore workflow has a discoverable Admin recovery path and end-to-end coverage.
 - [ ] Unit, integration, browser and workflow test coverage is cross-referenced with the relevant capabilities.
 - [ ] Query/request fan-out review is complete across UI and data-access layers.
@@ -443,5 +444,6 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Added source-backed cross-checks for Person activity-period update test coverage, relational test fidelity, and corrections to stale/contradictory Evidence and CatalogReference audit statements. Withdrawn the apparent Source/Evidence visibility defect after verifying automatic query injection in CatalogApiClient. Reconciled additional superseded RP-001 findings against current editors/stores.
 - **2026-12-29:** Completed the targeted SignalR search and verified the remaining `/hubs/` Nginx block is stale configuration; directly confirmed ReleaseDetail/ReleasesEditor request fan-out; identified a broader admin recovery gap for soft-deleted primary and child catalog records while excluding auxiliary catalogs that already support recovery.
 - **2026-12-29:** Completed a test-directory crosswalk for existing PostgreSQL suites, corrected the persistence-coverage finding to distinguish InMemory behavioral tests from already-present Npgsql integration tests, and verified that ReleaseTracklistBatchPostgresTests bounds SQL query count per medium while the UI still fans out HTTP requests across media.
+- **2026-12-29:** Verified that the legacy Postman routes remain mapped but do not test the current `/api/catalog/*` surface, and recorded the selected-but-not-implemented BFF boundary plus the stale target-architecture statement that BFF selection remains open.
 - **2026-12-29:** Enumerated the domain catalog entity set, CatalogDbContext DbSets, persistence configuration files and migration directory; refined Artist.Type backfill uncertainty and admin pagination findings; marked ReleaseDetail and targeted SignalR searches complete.
 - **2026-12-29:** Completed the first SSE/outbox implementation-to-test crosswalk, including listener reconnect behavior, bounded retention cleanup, public invalidation endpoint semantics, PostgreSQL integration coverage, and the scheduled 128-client soak workflow. Operational production evidence remains separate.

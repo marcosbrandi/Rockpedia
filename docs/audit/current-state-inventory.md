@@ -202,6 +202,19 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 - **Impact:** The current master supports basic comments and direct Admin hide/unhide/delete, but not user-submitted comment/catalog reports, reporter history/reconsideration, or a private Admin review queue. These capabilities must not be reported as implemented until PR #65 (or a reviewed replacement) is integrated.
 - **Required follow-up:** Treat PR #65 as the candidate implementation and perform a full current-master rebase/diff review after the inventory is complete and with explicit authorization. Revalidate all tests, migrations, workflow and production fail-closed behavior on the resulting exact head. Do not merge the existing diverged branch as-is.
 
+### UI-005 — Draft/Archived image metadata and gallery reads omit the Development Admin visibility flag
+
+- **Area:** Images / administrative UI visibility
+- **Status:** Confirmed current UI/API contract defect.
+- **Evidence:**
+  - `PrimaryImage.razor` (blob `1051d71bc6bbf76709ab7967603ea646227dd161`) appends `includeUnpublished=true` to the image content URL for Admin, but its metadata request at `/api/catalog/images/{ownerType}/{ownerId}/metadata` omits the flag.
+  - `PrimaryImageEditor.razor` (blob `9f7a51d7c18f5c9a4b952a1bd84d16b084e808f8`) appends the flag to content URLs but `LoadAsync` requests `GalleryUrl` without it.
+  - `ImageGallery.razor` (blob `ec1034c7bd1159d656cc7da20f0f31157c01437e`) appends the flag to content URLs but its gallery metadata request omits it.
+  - `CatalogImageEndpoints.cs` (blob `e19e042712363428c58464d47ee23c6cdaaf3474`) accepts `includeUnpublished` for primary metadata and gallery reads and delegates actor resolution to `CatalogEndpointSupport.ReadActor`; Development Admin is recognized only when the flag is true.
+  - The earlier RP-001 pass 12 in `docs/project-roadmap.md` and `docs/architecture/catalog-closure-audit.md` already identified this exact mismatch; the current master components still retain it.
+- **Impact:** Admin can retrieve the content URL for an image on a Draft/Archived Artist, Person or Title, but cannot load the primary-image metadata or gallery list needed to display/manage it in Development.
+- **Required follow-up:** Centralize the Development Admin query-flag rule and apply it consistently to primary metadata and gallery list requests as well as content URLs. Add component/API tests for Draft, Published and Archived owners; verify Visitor requests remain unable to see unpublished images and that the flag is ignored outside Development.
+
 ### PERF-001 — Artist detail and Artist editor perform per-LineUp member requests
 
 - **Area:** UI/API request efficiency

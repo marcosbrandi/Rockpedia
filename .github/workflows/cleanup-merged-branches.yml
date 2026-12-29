@@ -86,7 +86,7 @@ jobs:
             } else if (context.eventName === "schedule") {
               validationRuns = await github.paginate(github.rest.actions.listWorkflowRuns, {
                 owner, repo, workflow_id: validationWorkflow.id,
-                branch: defaultBranch, event: "push", status: "success", per_page: 100
+                branch: defaultBranch, event: "push", status: "completed", per_page: 100
               });
               core.info(`Scheduled backfill: inspecting ${validationRuns.length} successful push validations for ${defaultBranch}.`);
             } else {

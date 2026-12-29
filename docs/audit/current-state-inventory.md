@@ -46,7 +46,7 @@ The audit also identified request/query fan-out across LineUp members, Release m
 
 Several older audit claims were withdrawn after current-source verification: CatalogApiClient automatically injects Development Admin visibility flags for catalog GETs (including Source/Evidence and image metadata/gallery); LineUp/member period editing, Person+solo Artist creation, Evidence edit/restore, CatalogReference UI, Release date/Track prefill and Title tracklist batching already exist. Do not reintroduce these as open gaps.
 
-The README and roadmap still expose legacy functional-progress percentages. They are not reproducible from the currently visible roadmap acceptance criteria and must not be treated as validated progress metrics until the criteria, statuses, numerator and denominator are reconciled under the adopted equal-weight calculation.
+The README and roadmap still expose legacy functional-progress percentages. They are not reproducible from the currently visible roadmap acceptance criteria and must not be treated as validated progress metrics until the criteria, statuses, numerator and denominator are reconciled under an explicitly agreed, reproducible calculation method; the exact weighting rule must be confirmed before recalculation.
 
 The audit is **not complete**. The remaining work is to finish the entity/configuration/migration/test crosswalk, verify the uncovered PostgreSQL relational constraints and bounded-query tests, reconcile every active roadmap criterion against implementation and exact-SHA validation, and record remaining uncertainties. No functional implementation, merge or branch cleanup is authorized by this inventory.
 
@@ -524,7 +524,7 @@ The approved realtime mechanism is SSE only (ADR-006); SignalR is rejected. The 
 
 ### 5.7 Preliminary roadmap phase-to-current-evidence crosswalk (no percentage recalculation)
 
-This crosswalk is a current-state classification, not a new progress score. The roadmap's existing phase/global percentages remain legacy estimates until each phase is decomposed into objective, equal-weight acceptance criteria and checked against current code/tests. No percentages are changed here.
+This crosswalk is a current-state classification, not a new progress score. The roadmap's existing phase/global percentages remain legacy estimates until each phase is decomposed into objective acceptance criteria and an explicitly documented weighting/denominator method and checked against current code/tests. No percentages are changed here.
 
 | Roadmap phase | Current evidence-based classification | Confirmed remaining work / qualification |
 |---|---|---|
@@ -556,7 +556,7 @@ The current-state inventory is complete only when all of the following are satis
 - [ ] Repository configuration, contributor instructions and API examples match the current stack and routes.
 - [ ] Architecture/product docs are classified and every material current-state contradiction is logged.
 - [ ] Every active roadmap criterion has objective acceptance evidence and a defensible status.
-- [ ] README/roadmap progress is reproducible using the adopted equal-weight formula, or percentages are omitted until it is.
+- [ ] README/roadmap progress is reproducible using the agreed reproducible formula, with its weighting rule confirmed, or percentages are omitted until it is.
 - [ ] Tracking issue #149 links to this register and reflects the remaining actionable queue.
 - [ ] All remaining uncertainties and unverified claims are explicitly listed.
 
@@ -914,7 +914,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Checked the no-JavaScript policy against the current Blazor host: no direct application IJSRuntime/JSImport usage was found, but MudBlazor.min.js is still included. Recorded the component-level interop audit requirement as ARCH-002.
 
 - **2026-12-29:** Reconciled the 2026-12-04 domain-refinement/entity-catalog proposals against later owner decisions and current Domain implementation; recorded superseded open-decision tables as DOC-027.
-- **2026-12-29:** Added a preliminary phase 0–9 roadmap-to-current-evidence crosswalk; legacy phase/global percentages remain unchanged pending atomic equal-weight acceptance criteria and exact evidence mapping.
+- **2026-12-29:** Added a preliminary phase 0–9 roadmap-to-current-evidence crosswalk; legacy phase/global percentages remain unchanged pending atomic acceptance criteria and a confirmed weighting method and exact evidence mapping.
 
 - **2026-12-29:** Refined UI-004 after checking LifecycleButtons and child editor controls: primary Restore is unreachable because active-only lists never set IsDeleted; child Restore buttons are shown for active rows while deleted rows are filtered out.
 
@@ -937,3 +937,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Added first-pass classification for ADRs, shared-governance adoption record, embedded ingestion prompts and development setup guides; explicitly retained the Codespaces guide as optional, not an active prerequisite.
 
 - **2026-12-29:** Compared RP-001 passes 11–16 in docs/project-roadmap.md against current stores, editors, CatalogApiClient and detail pages; recorded remaining false-positive historical backlog statements as DOC-028.
+
+- **2026-12-29:** Removed an unsupported equal-weight assumption from the progress-methodology notes. The user-required standardization is retained, but the exact weighting rule must be confirmed from an authoritative in-scope decision before recalculating any phase/global percentage.

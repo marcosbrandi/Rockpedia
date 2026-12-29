@@ -381,7 +381,7 @@ The following items are still open. They are work to complete the inventory, not
 
 7. **Tests and validation map**
    - **Progress:** Enumerated current test projects and Infrastructure.Tests PostgreSQL suites; corrected the InMemory-vs-Npgsql distinction. Release tracklist SQL query-count test is identified.
-   - **Progress:** Complete directory-level crosswalk confirms the targeted PostgreSQL suites already listed in TEST-002; the Application N+1 paths PERF-003–PERF-006 have no dedicated bounded-query tests identified (TEST-003), while Release tracklist per-medium query count is already covered.
+   - **Progress:** Complete directory-level crosswalk confirms the targeted PostgreSQL suites already listed in TEST-002; the N+1 paths PERF-003, PERF-004, PERF-006 and PERF-007 have no dedicated bounded-query tests identified (TEST-003). PERF-005 is a separate full-snapshot scalability risk with no representative-data benchmark identified. Release tracklist per-medium query count is already covered.
    - Link each roadmap criterion to tests and exact-SHA workflow runs that support it.
    - Identify untested behavior without inferring test absence from a single failed search; verify each remaining query pattern against test source and distinguish functional assertions from SQL command-count assertions.
    - Record validation gaps and flaky/blocked checks separately from product implementation gaps.

@@ -71,11 +71,12 @@ Actions:
 Actions:
 
 1. Treat PR #152 as the audit-register proposal and preserve its 90 uniquely identified findings/corrections as the current proposed inventory baseline.
-2. Reconcile shared README, roadmap, `AGENTS.md` and project-history content in PRs #148 and #150. Do not create a third competing copy or merge stale snapshots independently.
-3. Preserve the distinct useful material from each proposal: project-status/branch inventory and memory audit; roadmap/progress decomposition; architecture/Codespaces corrections; and the canonical audit register.
-4. Resolve the duplicate `docs/project-history.md` proposal once, and add the missing `docs/decisions/README.md` index required by the adopted documentation standard.
-5. Reconcile the PR bases and current heads only through the repository's normal review/change-control process. Do not force-push, close, rebase or merge a PR without the required authorization.
-6. Keep PR #122 open and untouched unless separately authorized; incorporate only independently verified useful content through the approved documentation change set.
+2. Reconcile the shared README across PRs #122, #148 and #150; reconcile `AGENTS.md`, project history and roadmap across PRs #148 and #150. Do not create competing copies or merge stale snapshots independently.
+3. Reconcile the `PROJECT_MEMORY.md` overlap between PRs #148 and #152: #148 proposes a broader memory audit/reorganization, while #152 adds current audit pointers and handoff state. Preserve both sets of still-valid information in one canonical memory update.
+4. Preserve the distinct useful material from each proposal: project-status/branch inventory and memory audit; roadmap/progress decomposition; architecture/Codespaces corrections; ecosystem-boundary README correction; and the canonical audit register.
+5. Resolve the duplicate `docs/project-history.md` proposal once, and add the missing `docs/decisions/README.md` index required by the adopted documentation standard.
+6. Reconcile the PR bases and current heads only through the repository's normal review/change-control process. Do not force-push, close, rebase or merge a PR without the required authorization.
+7. Keep PR #122 open and untouched unless separately authorized; incorporate only independently verified useful content through the approved documentation change set.
 
 **Exit criteria:**
 

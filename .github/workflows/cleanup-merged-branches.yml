@@ -57,14 +57,13 @@ jobs:
               return;
             }
 
-            const workflows = await github.paginate(github.rest.actions.listWorkflows, {
-              owner, repo, per_page: 100
+            const validationWorkflowResponse = await github.rest.actions.getWorkflow({
+              owner, repo, workflow_id: "validate-dev-scaffold.yml"
             });
-            const validationWorkflow = workflows.find(workflow =>
-              workflow.name === expectedWorkflowName && workflow.state === "active"
-            );
-            if (!validationWorkflow) {
-              core.setFailed(`Required validation workflow '${expectedWorkflowName}' was not found or is disabled.`);
+            const validationWorkflow = validationWorkflowResponse.data;
+            if (validationWorkflow.path !== ".github/workflows/validate-dev-scaffold.yml" ||
+                validationWorkflow.state !== "active") {
+              core.setFailed(`Required validation workflow '.github/workflows/validate-dev-scaffold.yml' was not found, has an unexpected path, or is disabled.`);
               return;
             }
 

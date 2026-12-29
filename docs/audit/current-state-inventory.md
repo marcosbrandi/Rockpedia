@@ -514,6 +514,20 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** The architecture reference and product-workflow text can make already-delivered read models appear unimplemented and can reintroduce the rejected many-to-many model.
 - **Required follow-up:** Update the top status and proposed endpoint section to distinguish the implemented Person/Line-up routes from any remaining design notes. Mark the many-to-many proposal superseded by PC-05 and the optional single `Title.LineUpId` model. Preserve the historical decision trail.
 
+
+### DOC-020 — Intelligent-ingestion document incorrectly says no ingestion implementation exists
+
+- **Area:** Architecture / ingestion implementation status
+- **Status:** Confirmed stale implementation boundary; the full future ingestion program remains incomplete, but an initial working vertical slice is already integrated.
+- **Evidence:**
+  - `docs/architecture/intelligent-catalog-ingestion.md` (blob `024660f906394dbfad5e475d3bb5d48a78041086`) says implementation is explicitly deferred and §10 says no ingestion entities, migrations, endpoints, agents, queue infrastructure or UI should be introduced before the core CRUD phase is complete.
+  - Current master contains `AgentDefinition` and version history in `src/Rockpedia.Domain/Ingestion/AgentDefinition.cs` and `src/Rockpedia.Application/Agents/AgentDefinitionUseCases.cs` (blob `dbb7efb810f10e500f036a59363154463daa5c07`), persisted through `AgentDefinitionStore` and migration `20261213130801_AgentDefinitions`.
+  - It also contains `IngestionRun`, `IngestionProposalItem`, event persistence and migration `20261213144100_IngestionRuns`; Application execution/promotion handlers are in `IngestionExecutionService.cs` (blob `6fbf5caa30ef760b5ce168934ed3da4f39db3e57`) and `IngestionHandlers.cs` (blob `da241292697357bc1edf20b422a99942d0dba34b`).
+  - `CatalogIngestionEndpoints.cs` (blob `e52b17e6628d3226c2d32e3287f95290db2a0d54`) maps start, poll, promote and cancel routes. `IngestionRunWorker.cs` (blob `9c9892d49789ca8953fefb2aacd094d47c76866f`) provides an in-process background queue/worker. The endpoint returns 503 when AI-Gateway LLM configuration is absent and is Development-only/fail-closed elsewhere pending authentication.
+  - `Agents.razor` (blob `6c54d8461c34833261f96f5409aa9baa8a4f834f`) provides Admin agent-definition editing/version history; `IngestionDialog` and the target detail editors provide the run/review interaction. `IngestionTests.cs` (blob `77a5e811bfb632ae9e4c0554944dc0cf52971136`) covers proposal validation, tool execution, batched duplicate searches, selected-only Draft promotion with Source/Evidence, idempotent retry and cancellation.
+- **Impact:** The current document can cause contributors to duplicate already-integrated foundations or misunderstand the current roadmap phase. Conversely, it would also be inaccurate to call the complete future criteria-driven ingestion program finished.
+- **Required follow-up:** Rewrite the status/sequencing section to say that the initial robot-button ingestion vertical slice is implemented for the current Artist/Person/Title/Song-oriented workflow, with agent definitions/versioning, persisted runs/events/proposals, read-only catalog search/source fetch tools, duplicate matching, Admin review and explicit Draft promotion. Keep broader research providers, criteria governance, full source/evidence scope, additional entity types, robust durable/distributed worker execution and operational policy as future design/work where not already implemented. Do not remove the future-phase boundary or claim that agents publish directly.
+
 ### DOC-020 — Community comments implementation is incorrectly described as entirely unimplemented
 
 - **Area:** Community capabilities / architecture documentation
@@ -557,3 +571,4 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Compared the Docker/Aspire development guide with the current path-classified validation workflow and separate scheduled soak; recorded the stale all-PR Docker-smoke description as DOC-017.
 - **2026-12-29:** Reconciled Person/Line-up Discography and Songbook as implemented despite stale proposal text, documented CommunityComment as implemented while reports remain proposed, and restored the separate ReleaseMedia database N+1 finding (PERF-003).
 - **2026-12-29:** Compared README, AGENTS.md, the domain decision register and PROJECT_MEMORY.md; recorded the contradictory implementation-gate statements as DOC-018 and kept the scoped-release boundary explicit.
+- **2026-12-29:** Cross-checked the intelligent-ingestion design against current Domain/Application/API/Infrastructure/UI and tests; recorded the initial integrated robot-button ingestion slice and the still-deferred broader program as DOC-020.

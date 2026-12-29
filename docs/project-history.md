@@ -170,6 +170,16 @@ Documentation PRs must not be confused with new product features. PR #65 remains
 - Established the initial .NET 11 / Clean Architecture / Vertical Slices / Blazor WebAssembly / MudBlazor / Docker + Aspire scaffold and architecture/domain documentation. The PR body is a historical snapshot and still contains Draft/implementation-gate wording despite the merged PR state; current repository evidence and later approved implementation decisions govern.
 - This foundation PR did not authorize production deployment, domain migrations or later feature work by itself. Later approved domain decisions and implementation gates are recorded separately.
 
+
+## Initial slice-2 scaffold and public repository baseline — PRs #7–#9 (2026-12-12)
+
+**Status: Integrated.** These changes established the compiling catalog-slice project structure, executable test-project CI, public-repository license and pull-request validation trigger. They did not implement catalog entities or runtime behavior.
+
+- PR [#7](https://github.com/marcosbrandi/Rockpedia/pull/7) added the Domain, Application and Infrastructure projects plus their three xUnit test projects and registered them in `Rockpedia.slnx`. Merge: `a4a1f9a58e5dac476906408c94301e5018400abb`; exact PR-head validation [#49005984647](https://github.com/marcosbrandi/Rockpedia/actions/runs/49005984647) and exact merge-SHA validation [#49008471294](https://github.com/marcosbrandi/Rockpedia/actions/runs/49008471294) succeeded.
+- PR [#9](https://github.com/marcosbrandi/Rockpedia/pull/9) removed the `paths` filter from the `pull_request` trigger so required validation runs for every PR targeting `master`, including documentation-only changes. Merge: `688cbf91236834d12ab9a392fc0ed6c2b4a20333`; exact merge-SHA validation [#49011323768](https://github.com/marcosbrandi/Rockpedia/actions/runs/49011323768) succeeded.
+- PR [#8](https://github.com/marcosbrandi/Rockpedia/pull/8) added the owner-selected MIT license before the repository was made public. Merge: `25b640ba4efac91eb7cacb6aeefa8eb849ce52c7`; exact PR-head validation [#49011350353](https://github.com/marcosbrandi/Rockpedia/actions/runs/49011350353) succeeded.
+- These are repository/bootstrap milestones, not catalog feature deliveries. The later domain decisions and implementation slices are recorded separately; do not infer runtime capability from the scaffold PR.
+
 ## Earlier catalog delivery closeouts — 2026-12-16
 
 ### Artist Discography and Songbook — PR #39

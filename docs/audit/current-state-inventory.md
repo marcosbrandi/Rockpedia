@@ -344,15 +344,17 @@ This pass compared earlier audit notes with the actual `master` source and the e
 
 ### TEST-001 — Person activity-period update path has no focused regression test
 
-- **Area:** Application/API/UI test coverage
-- **Status:** Confirmed focused test gap; repository test-directory crosswalk completed for the Person slice.
+- **Area:** Domain / Application / API / UI test coverage
+- **Status:** Confirmed focused update-test gap; Person test-directory crosswalk completed.
 - **Evidence:**
   - `src/Rockpedia.Application/Persons/PersonActivityUseCases.cs` (blob `671cca17460501c8522506d7c37c786cdaa9d314`) defines `UpdatePersonActivityPeriodCommand` and dispatches it through `ExecutePeriodAsync`.
   - `src/Rockpedia.Api/Endpoints/Catalog/CatalogPersonEndpoints.cs` (blob `a479851a07b01129a48304b68cac6af73596c502`) maps the update endpoint.
-  - `tests/Rockpedia.Infrastructure.Tests/PersonCreditIntegrationTests.cs` (blob `b10293df7d5659c43e91ea2084dc0013c6830063`) contains `ActivityPeriodsAndDefaultRoles_FollowP1D`. It exercises creation, list behavior and invalid ongoing/end-date input using EF Core InMemory, but does not invoke `UpdatePersonActivityPeriodCommand`.
-  - The complete `tests/Rockpedia.Application.Tests/Persons` directory contains only `PersonSoloArtistTests.cs`; no dedicated activity-period Application test exists there. The API endpoint suite uses EF InMemory and has no focused activity-period update scenario.
+  - `tests/Rockpedia.Infrastructure.Tests/PersonCreditIntegrationTests.cs` (blob `b10293df7d5659c43e91ea2084dc0013c6830063`) contains `ActivityPeriodsAndDefaultRoles_FollowP1D`; it exercises creation, list behavior and invalid ongoing/end-date input using EF Core InMemory, but does not invoke `UpdatePersonActivityPeriodCommand`.
+  - `tests/Rockpedia.Domain.Tests/Catalog/PersonCreditTests.cs` (blob `96fb5d705e011102c7fff2bf1817ed3e7ad07688`) tests the invariant that an ongoing period cannot have an end date, but contains no update-operation test.
+  - The complete `tests/Rockpedia.Application.Tests/Persons` directory contains only `PersonSoloArtistTests.cs` (blob `14755deac89714ad606f08321900751889c01cbe`); no dedicated activity-period Application test exists.
+  - The complete `tests/Rockpedia.Api.Tests` directory contains `CatalogEndpointTests.cs` and dashboard test files; no focused activity-period update route/request-binding test exists.
 - **Impact:** The update handler/endpoint lacks a focused regression test for changing type, partial dates, ongoing state and note, including validation and audit behavior.
-- **Required follow-up:** Add focused Application tests for update success, invalid chronology/ongoing combinations, missing/deleted period and audit snapshots; add an API test for the route and request binding. Add PostgreSQL coverage only if the update path relies on a relational invariant not covered elsewhere. Keep the separate UI edit gap (UI-001) open.
+- **Required follow-up:** After the inventory is complete, add focused Application tests for update success, invalid chronology/ongoing combinations, missing/deleted period and audit snapshots; add an API test for route and request binding. Add PostgreSQL coverage only if the update path relies on a relational invariant not covered elsewhere. Keep the separate UI edit gap (UI-001) open.
 
 ### TEST-002 — InMemory integration suites must not be mistaken for PostgreSQL proof; targeted PostgreSQL coverage already exists
 
@@ -447,3 +449,4 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Verified that the legacy Postman routes remain mapped but do not test the current `/api/catalog/*` surface, and recorded the selected-but-not-implemented BFF boundary plus the stale target-architecture statement that BFF selection remains open.
 - **2026-12-29:** Enumerated the domain catalog entity set, CatalogDbContext DbSets, persistence configuration files and migration directory; refined Artist.Type backfill uncertainty and admin pagination findings; marked ReleaseDetail and targeted SignalR searches complete.
 - **2026-12-29:** Completed the first SSE/outbox implementation-to-test crosswalk, including listener reconnect behavior, bounded retention cleanup, public invalidation endpoint semantics, PostgreSQL integration coverage, and the scheduled 128-client soak workflow. Operational production evidence remains separate.
+- **2026-12-29:** Completed the Person activity-period test-directory crosswalk across Domain, Application, Infrastructure and API projects; confirmed that creation/validation and the ongoing/end-date domain invariant are tested, but the update command and API route are not.

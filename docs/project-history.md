@@ -161,7 +161,7 @@ Documentation PRs must not be confused with new product features. PR #65 remains
 - Exact-head GitHub Actions run [#50179916940](https://github.com/marcosbrandi/Rockpedia/actions/runs/50179916940) passed `dotnet-build`, `dotnet-test` and `docker-build` (3/3 jobs).
 - On 2026-12-17, Codespace `special-halibut-579qjg55rjf9qq` built the solution with zero errors and started the Rockpedia AppHost; Web returned HTTP 200, the API responded, and PostgreSQL plus the Aspire dashboard were healthy.
 - Runtime validation covered Rockpedia's DEV environment only. The sibling repositories were not cloned or runtime-integrated; this did not validate cross-service integration, HML/PRD or production readiness.
-- The configuration supports an optional multi-root workspace for Auth-Gateway, MusicHub and AI-Gateway with scoped repository permissions. Future Codespaces use remains on-demand and quota-conscious; see the [Codespaces guide](../development/github-codespaces.md).
+- The configuration supports an optional multi-root workspace for Auth-Gateway, MusicHub and AI-Gateway with scoped repository permissions. Future Codespaces use remains on-demand and quota-conscious; see the [Codespaces guide](development/github-codespaces.md).
 
 ## Initial architecture foundation — PR #4 (2026-12-12)
 

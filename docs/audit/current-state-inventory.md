@@ -1527,6 +1527,17 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Correction:** The formula is normative and does not require another owner decision. Remaining work is to decompose the roadmap into atomic non-overlapping criteria, reconcile each criterion's status and exact evidence, identify the active denominator, and calculate phase/global progress using the adopted formula. No percentage is calculated by this correction.
 - **Required follow-up:** Apply this formula consistently when the roadmap-to-codebase reconciliation is complete; update README and tracking issue together, with exact numerator/denominator and evidence. Do not average phase percentages or silently alter the active scope.
 
+### DOC-034 — Active agent instructions use the incorrect Rockpedia product casing
+
+- **Area:** Repository-wide contributor/agent instructions and canonical naming
+- **Status:** Confirmed active-documentation inconsistency on `master`.
+- **Evidence:**
+  - Current root `AGENTS.md` identifies the project correctly in its title, but repeatedly uses `RockPedia` in the cross-repository memory rules (lines 7, 9 and 10), the MudBlazor/architecture instructions (lines 51 and 60), and the ecosystem scope statement (line 130).
+  - The owner-established canonical product/repository spelling is `Rockpedia`; the incorrect capitalization is not a separate product or repository.
+  - The proposed `AGENTS.md` content in PRs #148 and #150 has the same incorrect spellings (the files have identical blob SHAs), so integrating either proposal unchanged would preserve this inconsistency.
+- **Impact:** Active instructions create avoidable naming drift in future documentation, code comments and cross-repository references, and undermine the requirement to use the canonical project name consistently.
+- **Required follow-up:** Normalize the active `AGENTS.md` references to `Rockpedia` in the single consolidated documentation proposal. Preserve literal historical repository/file names only where they are exact identifiers. Recheck all active top-level instructions for product-name casing without mechanically rewriting historical provenance or proper repository names.
+
 ### Corrections to prior findings
 
 - **UI-002 (Person/Artist aliases):** Still confirmed. The current `AliasUseCases.cs` blob `47df72a2f97d9170da01bad77dbcfc452e80d542` defines list queries without an `includeDeleted` parameter; the store list contract likewise has no such parameter. The editors' Restore controls do not make deleted aliases discoverable.

@@ -282,7 +282,7 @@ The following Rockpedia PRs are documentation/audit work or historical context; 
 - PR #148 — open documentation/inventory work; head `c0224c12826fbfda0e1d97bafd784f3a0bde31a5`; its base is still `5f59b46974cbe1455c7ad44d8cb4298558aadf03`, behind current `master` `6d2e82f2db4450122dd73aa6a59373f5b682e504`.
 - PR #150 — open Draft documentation/inventory work; head `7ec8a17ee68819d84eef1547264a2abda34eca22`; its base is also `5f59b46974cbe1455c7ad44d8cb4298558aadf03`, behind current `master`.
 - PR #151 — merged into the audit baseline as `6d2e82f2db4450122dd73aa6a59373f5b682e504`; branch-cleanup automation is outside the active inventory scope and remains deferred.
-- PR #152 — this canonical inventory document plus proposed repository-memory synchronization; open, documentation-only, not merged; current head `cb929fd69c8b71fe612ba06b90ab9954fbf806c0`, based on current `master`. Its exact-head CI run is queued as of this snapshot.
+- PR #152 — this canonical inventory document plus proposed repository-memory synchronization; open, documentation-only, not merged, based on current `master`. Its head changes with each inventory update; use the live [PR #152 page](https://github.com/marcosbrandi/Rockpedia/pull/152) for the exact current SHA and check status.
 
 These PR references must be refreshed from GitHub before any later status report. Their presence does not make proposed content current implementation. Branch cleanup is deferred and must not be mixed into the remaining Rockpedia product/documentation inventory.
 

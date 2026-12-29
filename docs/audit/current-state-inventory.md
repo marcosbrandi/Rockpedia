@@ -437,6 +437,18 @@ This pass compared earlier audit notes with the actual `master` source and the e
   - Current workflow/test evidence is summarized in section 5.6 of this register: PostgreSQL listener/outbox tests, 128-subscriber stream tests, browser lifecycle tests, two-replica smoke and weekly 128-stream soak.
 - **Impact:** Phase 6 materially misstates the selected transport and the implementation/validation status, and may cause a future contributor to reintroduce a rejected SignalR path or duplicate the already-merged SSE work.
 - **Required follow-up:** Rewrite Phase 6 to describe SSE as the exclusive accepted and integrated transport, distinguish merged implementation and tests from remaining runtime/operational evidence, and remove the obsolete branch-local PR #134 narrative and SignalR delivery bullet. Keep the Dashboard visual redesign (#66) separately deferred. Do not change phase percentages until the full criteria-based roadmap reconciliation is complete.
+
+### DOC-017 — Docker/Aspire development guide describes the superseded all-PR validation workflow
+
+- **Area:** Development documentation / CI validation tiers
+- **Status:** Confirmed documentation mismatch.
+- **Evidence:**
+  - `docs/development/docker-aspire.md` (blob `529a7568b47c9c9b714e33f1ff6492e72b03ef06`), around lines 44–46, says the validation workflow builds both Docker images, starts temporary PostgreSQL/API/Web containers and checks SSE/Nginx behavior as a single focused smoke test.
+  - Current `.github/workflows/validate-dev-scaffold.yml` (blob `0d55e25901635ac821f444a6e4f66d4c07c5decf`) has a path-classification job. The .NET build and five test partitions run for every PR; the required Docker job remains present but is skipped for documentation-only/non-application changes and runs for application/browser-test/Docker/development-infrastructure changes. SSE handshake, Nginx flush, two-replica fan-out and browser lifecycle checks are conditional on relevant paths.
+  - The separate `.github/workflows/dashboard-sse-soak.yml` (blob `781bdce6ba690cd2139059e67ac53ce7c9ea5079`) owns the scheduled/manual 128-stream, 30-minute capacity exercise.
+- **Impact:** Contributors may expect Docker integration checks on every documentation PR or misunderstand which workflow tier validates browser/SSE behavior.
+- **Required follow-up:** Update the guide's automated-validation section to describe the path classifier, always-run build/test partitions, conditional Docker/SSE/browser checks, and the separate capacity soak. Keep its limitations about local Aspire/browser/data-persistence validation accurate; CI success is not proof of a complete local runtime cycle.
+
 ### DOC-015 — Repository PROJECT_MEMORY is stale relative to current master
 
 - **Area:** Repository memory / current-state handoff
@@ -495,3 +507,4 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Completed the Person activity-period test-directory crosswalk across Domain, Application, Infrastructure and API projects; confirmed that creation/validation and the ongoing/end-date domain invariant are tested, but the update command and API route are not.
 - **2026-12-29:** Cross-checked roadmap Phase 6 against current master and its own later delivery history; recorded the remaining stale SignalR/branch-local SSE narrative as DOC-016.
 - **2026-12-29:** Refreshed the PR interpretation section to include the open canonical inventory PR #152 and explicitly distinguish it from merged PR #151 and deferred branch-cleanup scope.
+- **2026-12-29:** Compared the Docker/Aspire development guide with the current path-classified validation workflow and separate scheduled soak; recorded the stale all-PR Docker-smoke description as DOC-017.

@@ -189,13 +189,16 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 - **Impact:** Request count grows with the number of LineUps.
 - **Required follow-up:** Inspect available batch/projection APIs and test coverage; prefer one batched read/projection over per-item requests where the same data can be loaded together. Capture request-count regression tests; do not claim measured latency improvement without a benchmark.
 
-### PERF-002 — Release editor performs per-medium and per-Recording requests
+### PERF-002 — Release editor and detail page issue per-child collection requests
 
 - **Area:** UI/API request efficiency
-- **Status:** Confirmed request fan-out patterns; detail-page loader still requires verification.
-- **Evidence:** `ReleasesEditor.razor` (blob `4cb9d937b2c5b2785d22221b8f7a8165a571d7d3`), around lines 320–327, issues one tracks request per medium; around lines 469–480, issues one versions request per Recording. `ReleaseDetail.razor` (blob `79b1cbe2700e8209f719eea65e40e73f02f4f52a`) renders track data across media, but its request loader needs a focused check before classifying it as a fan-out defect.
-- **Impact:** Administrative request volume scales with nested collection size.
-- **Required follow-up:** Inspect API collection endpoints/projections and add bounded request-count tests. Complete the ReleaseDetail loader review separately.
+- **Status:** Confirmed UI request fan-out; backend per-medium tracklist query itself is bounded.
+- **Evidence:**
+  - `ReleasesEditor.razor` (blob `4cb9d937b2c5b2785d22221b8f7a8165a571d7d3`) issues one tracks request per medium during selected Release reload and one RecordingVersion request per Recording when loading Recording data.
+  - `ReleaseDetail.razor` (blob `79b1cbe2700e8209f719eea65e40e73f02f4f52a`) loads Release media, then loops through each medium and issues `GET /api/catalog/release-media/{mediumId}/tracks`.
+  - The API exposes a per-medium tracks endpoint in `CatalogReleaseRecordingEndpoints.cs` (blob `c34310ea28cdd5ae3f323f44b21411c0f8a3ca5f`). The PostgreSQL test `ReleaseTracklistBatchPostgresTests.TracklistReadUsesFixedQueryCountAndPreservesPublicAndAdminVisibility` (blob `06196aeea591189e94636ee877d1ce09a7d23514`) proves that each medium's tracklist is loaded with a fixed four reader commands, independent of track count. It does not eliminate the UI's one HTTP request per medium.
+- **Impact:** HTTP request count grows with the number of media/Recordings; backend query count per medium is bounded and should not be mislabeled as an N+1 SQL query.
+- **Required follow-up:** Consider a batch endpoint returning all tracks grouped by ReleaseMedium (or an equivalent Release detail projection) and a batch RecordingVersion read, then verify with request-count tests. Keep existing per-medium SQL bounded-query tests. Do not assume the API already offers a Release-wide tracklist endpoint.
 
 ### LEGACY-001 — Contributor and local setup instructions describe an obsolete stack
 
@@ -328,25 +331,29 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Correction:** Withdraw the previous SEC-001 claim in this inventory. Do not create a task to add explicit `includeUnpublished=true` to these component URLs. Keep the existing fail-closed API behavior.
 - **Remaining verified gap:** Person/Artist alias list contracts do not expose `includeDeleted`; this is separately recorded as UI-002 and is not corrected by the shared client.
 
-### TEST-001 — Person activity-period update path has no identified focused regression test
+### TEST-001 — Person activity-period update path has no focused regression test
 
 - **Area:** Application/API/UI test coverage
-- **Status:** Confirmed gap in the inspected focused test crosswalk; repository-wide test search remains open.
+- **Status:** Confirmed focused test gap; repository test-directory crosswalk completed for the Person slice.
 - **Evidence:**
   - `src/Rockpedia.Application/Persons/PersonActivityUseCases.cs` (blob `671cca17460501c8522506d7c37c786cdaa9d314`) defines `UpdatePersonActivityPeriodCommand` and dispatches it through `ExecutePeriodAsync`.
   - `src/Rockpedia.Api/Endpoints/Catalog/CatalogPersonEndpoints.cs` (blob `a479851a07b01129a48304b68cac6af73596c502`) maps the update endpoint.
-  - `tests/Rockpedia.Infrastructure.Tests/PersonCreditIntegrationTests.cs` (blob `b10293df7d5659c43e91ea2084dc0013c6830063`) uses EF Core InMemory. Its `ActivityPeriodsAndDefaultRoles_FollowP1D` scenario creates and lists a period and tests invalid ongoing/end-date input, but does not invoke the update command.
-  - The inspected `tests/Rockpedia.Application.Tests/Persons` directory contains `PersonSoloArtistTests.cs`; no dedicated PersonActivityPeriod test file was present in that directory listing.
-- **Impact:** The update handler/endpoint lacks a focused test proving edits to type, partial dates, ongoing state and note, including validation and audit behavior.
-- **Required follow-up:** Complete repository-wide test search and API endpoint test crosswalk; add focused Application tests and, where persistence constraints matter, PostgreSQL-backed integration coverage. Keep the separate UI edit gap (UI-001) open.
+  - `tests/Rockpedia.Infrastructure.Tests/PersonCreditIntegrationTests.cs` (blob `b10293df7d5659c43e91ea2084dc0013c6830063`) contains `ActivityPeriodsAndDefaultRoles_FollowP1D`. It exercises creation, list behavior and invalid ongoing/end-date input using EF Core InMemory, but does not invoke `UpdatePersonActivityPeriodCommand`.
+  - The complete `tests/Rockpedia.Application.Tests/Persons` directory contains only `PersonSoloArtistTests.cs`; no dedicated activity-period Application test exists there. The API endpoint suite uses EF InMemory and has no focused activity-period update scenario.
+- **Impact:** The update handler/endpoint lacks a focused regression test for changing type, partial dates, ongoing state and note, including validation and audit behavior.
+- **Required follow-up:** Add focused Application tests for update success, invalid chronology/ongoing combinations, missing/deleted period and audit snapshots; add an API test for the route and request binding. Add PostgreSQL coverage only if the update path relies on a relational invariant not covered elsewhere. Keep the separate UI edit gap (UI-001) open.
 
-### TEST-002 — Person credit and Release/Recording integration suites use EF Core InMemory
+### TEST-002 — InMemory integration suites must not be mistaken for PostgreSQL proof; targeted PostgreSQL coverage already exists
 
 - **Area:** Persistence test fidelity
-- **Status:** Confirmed for the inspected test classes; PostgreSQL test inventory still needs a complete constraint-by-constraint crosswalk.
-- **Evidence:** `tests/Rockpedia.Infrastructure.Tests/PersonCreditIntegrationTests.cs` (blob `b10293df7d5659c43e91ea2084dc0013c6830063`) and `tests/Rockpedia.Infrastructure.Tests/ReleaseRecordingIntegrationTests.cs` (blob `a4121427e6c7ecfe4aa307e54901898a6852c464`) configure `UseInMemoryDatabase`. The prior `catalog-closure-audit-reconciliation.md` also records that these suites do not prove the complete relational invariants enforced by PostgreSQL.
-- **Impact:** EF InMemory does not exercise relational constraints, foreign keys, transaction semantics or PostgreSQL-specific behavior. Passing these tests cannot be treated as evidence that those invariants hold in PostgreSQL.
-- **Required follow-up:** Confirm the current blob SHA for ReleaseRecordingIntegrationTests during the next test pass, map each important cross-entity invariant to an existing PostgreSQL test, and add only the missing PostgreSQL cases. Do not duplicate already-covered CatalogReference, Person+solo Artist, alias ambiguity, Evidence visibility, restore-conflict or TitleSong constraints.
+- **Status:** Confirmed test-provider distinction; a substantial set of targeted PostgreSQL suites exists, but the full invariant-to-test matrix remains open.
+- **Evidence — InMemory suites:**
+  - `PersonCreditIntegrationTests.cs` (blob `b10293df7d5659c43e91ea2084dc0013c6830063`) and `ReleaseRecordingIntegrationTests.cs` (blob `a4121427e6c7ecfe4aa307e54901898a6852c464`) use `UseInMemoryDatabase`. These are useful handler/workflow tests, not proof of database-enforced foreign keys, partial unique indexes, PostgreSQL transactions or provider-specific behavior.
+  - `CatalogEndpointTests.cs` (blob `9b3fe9d5f0813fb59e39cc96edcde21aeb2f0871`) also replaces the provider with EF InMemory for API tests.
+- **Evidence — existing PostgreSQL suites:** the current Infrastructure.Tests directory includes `AliasAmbiguityBatchPostgresTests.cs` (blob `ef5932ef56e5d6bb851551ee21ba348d73dd5661`), `CatalogReferencePostgresTests.cs` (`a6c56a40bf3979766e1e304873ab462e4d5ef8cc`), `EvidenceVisibilityBatchPostgresTests.cs` (`70eed545cd06e9751a2bcbf62d5e92e4f40dc559`), `GenreRestorePostgresTests.cs` (`537e7bfa0516727a2f92d2a40a53a3ff31757bcb`), `RoleRestorePostgresTests.cs` (`08ec804bed1f88361a655461cdc2a62578516293`), `TitleSongPostgresTests.cs` (`d9042a24f7cf70538edfec98ac6e67177d21e2ea`), `PersonSoloArtistPostgresTests.cs` (`38568c5a1379163ac46de3ec935eaa5a0ce25e74`) and `ReleaseTracklistBatchPostgresTests.cs` (`06196aeea591189e94636ee877d1ce09a7d23514`). These use Npgsql and `ROCKPEDIA_TEST_POSTGRES` when provisioned by CI.
+  - In particular, `ReleaseTracklistBatchPostgresTests.TracklistReadUsesFixedQueryCountAndPreservesPublicAndAdminVisibility` verifies a fixed four-reader-command query count for one medium with small and larger tracklists, as well as public/admin visibility.
+- **Impact:** Test reports must distinguish InMemory behavioral coverage from PostgreSQL relational guarantees. It would be inaccurate to describe the repository as lacking PostgreSQL integration coverage; the actual gap is the still-unfinished mapping of every important invariant to an appropriate provider-specific test.
+- **Required follow-up:** Complete a constraint-by-constraint matrix, identify only uncovered invariants, and avoid duplicating existing PostgreSQL coverage. Keep the Person activity-period update test gap (TEST-001) separate.
 
 ### DOC-011 — Existing catalog-closure reconciliation contains stale and internally contradictory Evidence/reference claims
 
@@ -395,4 +402,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 
 - **2026-12-29:** Initial consolidated register created from the Rockpedia-only audit findings recorded in Issue #149 and prior code/document inspections. Baseline fixed at `master` commit `6d2e82f2db4450122dd73aa6a59373f5b682e504`.
 - **2026-12-29:** Added source-backed cross-checks for Person activity-period update test coverage, relational test fidelity, and corrections to stale/contradictory Evidence and CatalogReference audit statements. Withdrawn the apparent Source/Evidence visibility defect after verifying automatic query injection in CatalogApiClient. Reconciled additional superseded RP-001 findings against current editors/stores.
-- **2026-12-29:** Completed the targeted SignalR search and verified the remaining `/hubs/` Nginx block is stale configuration; directly confirmed ReleaseDetail/ReleasesEditor request fan-out; identified a broader admin recovery gap for soft-deleted primary and child catalog records while excluding auxiliary catalogs that already support recovery. The audit remains in progress; no product fixes are included.
+- **2026-12-29:** Completed the targeted SignalR search and verified the remaining `/hubs/` Nginx block is stale configuration; directly confirmed ReleaseDetail/ReleasesEditor request fan-out; identified a broader admin recovery gap for soft-deleted primary and child catalog records while excluding auxiliary catalogs that already support recovery.
+- **2026-12-29:** Completed a test-directory crosswalk for existing PostgreSQL suites, corrected the persistence-coverage finding to distinguish InMemory behavioral tests from already-present Npgsql integration tests, and verified that ReleaseTracklistBatchPostgresTests bounds SQL query count per medium while the UI still fans out HTTP requests across media.

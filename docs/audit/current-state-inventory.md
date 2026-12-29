@@ -285,6 +285,74 @@ The current-state inventory is complete only when all of the following are satis
 
 Completion of this checklist means the inventory is ready for review. It does not itself authorize feature implementation, merges, branch deletion or changes outside Rockpedia.
 
-## 7. Change log
+## 7. Follow-up cross-checks and corrections — 2026-12-29
+
+This pass compared earlier audit notes with the actual `master` source and the existing catalog-closure reconciliation. It found both additional gaps and stale/contradictory statements in the older audit material. The current source takes precedence over older prose.
+
+### SEC-001 — Administrative Source/Evidence reads omit the Development Admin read scope
+
+- **Area:** Admin visibility / Source and Evidence management
+- **Status:** Confirmed UI/API contract defect in the current Development-only admin model.
+- **Evidence:**
+  - `src/Rockpedia.Api/Endpoints/Catalog/CatalogEndpointSupport.cs` (blob `0c3de3bc4371edc91f7db671cc75d25b2a11c730`) defines `ReadActor`: only `includeUnpublished=true` in Development yields the development Admin actor; otherwise the read is Visitor-scoped.
+  - `src/Rockpedia.Api/Endpoints/Catalog/CatalogSourceEndpoints.cs` (blob `468162f375c630a106e3aa86feb57246f9f85b16`) applies this rule to Source listing, Source evidence-by-source, and Evidence-by-target endpoints.
+  - `src/Rockpedia.Web/Components/Editors/SourcesEditor.razor` (blob `43aec75cba2cdbd1025cf48d1c819cc0953b9999`) sends `includeDeleted` but not `includeUnpublished` when listing Sources or Evidence for a selected Source. Although the UI offers deleted-record filtering and Activate/Deactivate/Restore actions, the API treats these reads as Visitor; the query handlers then suppress inactive/deleted Source rows.
+  - `src/Rockpedia.Web/Components/EvidenceSection.razor` (blob `2e8fa4b3af1d72d2ea400909bccaa05b0110443b`) sends `includeDeleted` but not `includeUnpublished` when listing Evidence. Its deleted-evidence toggle therefore does not obtain Admin visibility for deleted Evidence, and Draft/Archived target evidence or evidence citing inactive Sources is omitted.
+  - `src/Rockpedia.Application/Sources/SourceUseCases.cs` (blob `549b9e8fec120e07c2a6cc154403a7cd2a6f8f40`) confirms that inactive Sources and deleted rows are included only when the query Actor is Admin.
+- **Impact:** The administrative UI cannot reliably recover or inspect inactive/deleted Sources and cannot see all Evidence for unpublished facts, despite exposing corresponding controls. The behavior is fail-closed (no public data leak), but admin workflows are incomplete.
+- **Required follow-up:** Pass `includeUnpublished=true` only for an authorized Development catalog editor, using the existing permission/environment boundary; keep public and non-Development reads visitor-scoped. Add API/UI tests for active, inactive, deleted Sources and Evidence attached to Draft/Archived facts. Do not weaken the API's fail-closed behavior.
+
+### TEST-001 — Person activity-period update path has no identified focused regression test
+
+- **Area:** Application/API/UI test coverage
+- **Status:** Confirmed gap in the inspected focused test crosswalk; repository-wide test search remains open.
+- **Evidence:**
+  - `src/Rockpedia.Application/Persons/PersonActivityUseCases.cs` (blob `671cca17460501c8522506d7c37c786cdaa9d314`) defines `UpdatePersonActivityPeriodCommand` and dispatches it through `ExecutePeriodAsync`.
+  - `src/Rockpedia.Api/Endpoints/Catalog/CatalogPersonEndpoints.cs` (blob `a479851a07b01129a48304b68cac6af73596c502`) maps the update endpoint.
+  - `tests/Rockpedia.Infrastructure.Tests/PersonCreditIntegrationTests.cs` (blob `b10293df7d5659c43e91ea2084dc0013c6830063`) uses EF Core InMemory. Its `ActivityPeriodsAndDefaultRoles_FollowP1D` scenario creates and lists a period and tests invalid ongoing/end-date input, but does not invoke the update command.
+  - The inspected `tests/Rockpedia.Application.Tests/Persons` directory contains `PersonSoloArtistTests.cs`; no dedicated PersonActivityPeriod test file was present in that directory listing.
+- **Impact:** The update handler/endpoint lacks a focused test proving edits to type, partial dates, ongoing state and note, including validation and audit behavior.
+- **Required follow-up:** Complete repository-wide test search and API endpoint test crosswalk; add focused Application tests and, where persistence constraints matter, PostgreSQL-backed integration coverage. Keep the separate UI edit gap (UI-001) open.
+
+### TEST-002 — Person credit and Release/Recording integration suites use EF Core InMemory
+
+- **Area:** Persistence test fidelity
+- **Status:** Confirmed for the inspected test classes; PostgreSQL test inventory still needs a complete constraint-by-constraint crosswalk.
+- **Evidence:** `tests/Rockpedia.Infrastructure.Tests/PersonCreditIntegrationTests.cs` (blob `b10293df7d5659c43e91ea2084dc0013c6830063`) and `tests/Rockpedia.Infrastructure.Tests/ReleaseRecordingIntegrationTests.cs` (blob `d9f…`) configure `UseInMemoryDatabase`. The prior `catalog-closure-audit-reconciliation.md` also records that these suites do not prove the complete relational invariants enforced by PostgreSQL.
+- **Impact:** EF InMemory does not exercise relational constraints, foreign keys, transaction semantics or PostgreSQL-specific behavior. Passing these tests cannot be treated as evidence that those invariants hold in PostgreSQL.
+- **Required follow-up:** Confirm the current blob SHA for ReleaseRecordingIntegrationTests during the next test pass, map each important cross-entity invariant to an existing PostgreSQL test, and add only the missing PostgreSQL cases. Do not duplicate already-covered CatalogReference, Person+solo Artist, alias ambiguity, Evidence visibility, restore-conflict or TitleSong constraints.
+
+### DOC-011 — Existing catalog-closure reconciliation contains stale and internally contradictory Evidence/reference claims
+
+- **Area:** Audit documentation quality
+- **Status:** Confirmed; source cross-check completed for the affected UI claims.
+- **Evidence:**
+  - `docs/architecture/catalog-closure-audit-reconciliation.md` (blob `31c0ee087a444189887f8c87a533e556043b49a8`) says in its historical findings table that PR #90 implemented general CatalogReference support for Artist, Person, Title and Song, but a later paragraph in the same document says those references and detail-page tabs were not found.
+  - Current `ArtistDetail.razor` (blob `c5e85224e2885163a9d0d6f1a07cd1855e9281bf`), `PersonDetail.razor` (blob `84d03045e21946968f612f9d75af487c1be85ce7`), `TitleDetail.razor` (blob `c3173ba1202bf650ddf7c1ccf3d44e5c439246c1`) and `SongDetail.razor` (blob `3d10dee9310e07e10a7b23379c6d9b38e50a75a2`) all include `CatalogReferencesSection`. The claim that general references are absent is therefore stale.
+  - Current `EvidenceSection.razor` (blob `2e8fa4b3af1d72d2ea400909bccaa05b0110443b`) has an explicit show-deleted toggle, Edit/Save for Note and Locator, and Restore. The earlier `catalog-closure-audit.md` statement that Evidence editing/restoration are absent from the component is stale.
+  - `RecordingDetail.razor` (blob `43acaf428c175680c60df7397f6fb652a2d2b91a`) renders `EvidenceSection` for `recording_credit`; RecordingCredit evidence is not merely awaiting a separate UI check.
+- **Impact:** The earlier reconciliation itself cannot be used as a fully current capability matrix without correction. Its contradictory claims risk reintroducing already-resolved work into the backlog.
+- **Required follow-up:** Correct the affected sections in the historical audit documents in a dedicated documentation pass. Preserve the dated audit history, but clearly supersede inaccurate statements with exact current-source evidence. Keep the separate SEC-001 visibility defect open: the component has edit/restore controls, but its read request omits `includeUnpublished`.
+
+### DOC-012 — Source/Evidence proposal status and current implementation need explicit separation
+
+- **Area:** Source and Evidence architecture documentation
+- **Status:** Confirmed stale proposal status; detailed requirements reconciliation pending.
+- **Evidence:** `docs/architecture/source-evidence-model.md` is identified by the catalog closure audit as still describing schema/implementation as open and using old candidate targets, while current `CatalogSourceEndpoints.cs`, `SourceUseCases.cs`, `EvidenceSection.razor` and `RecordingDetail.razor` show implemented Source/Evidence domain, API and UI behavior.
+- **Impact:** Readers may treat an implemented feature as only a proposal and may miss actual limitations such as SEC-001.
+- **Required follow-up:** Mark proposal status as historical/superseded where appropriate and add a concise current implementation section with exact target types, lifecycle behavior, visibility semantics and known gaps.
+
+### Corrections to prior findings
+
+- **UI-002 (Person/Artist aliases):** Still confirmed. The current `AliasUseCases.cs` blob `47df72a2f97d9170da01bad77dbcfc452e80d542` defines list queries without an `includeDeleted` parameter; the store list contract likewise has no such parameter. The editors' Restore controls do not make deleted aliases discoverable.
+- **UI-003 (admin pagination):** The finding remains limited to the inspected five administrative editors. Public catalog pages do have `CatalogPagination`; do not generalize this limitation to public pages.
+- **PERF-002 (ReleaseDetail):** The prior uncertainty is resolved by the dated catalog-closure reconciliation, which records per-medium track requests in ReleaseDetail and ReleasesEditor. The next code pass must still fetch the current `ReleaseDetail.razor` loader and record its exact current blob before treating the older audit note as final.
+- **General references:** Do not list the absence of Artist/Person/Title/Song CatalogReference UI as an open gap; current detail pages contain the section. RecordingDetail has no `CatalogReferencesSection` in the inspected source, but no accepted requirement for general Recording references has yet been established.
+
+## 8. Change log
+
+- **2026-12-29:** Initial consolidated register created from the Rockpedia-only audit findings recorded in Issue #149 and prior code/document inspections. Baseline fixed at `master` commit `6d2e82f2db4450122dd73aa6a59373f5b682e504`.
+- **2026-12-29:** Added source-backed cross-checks for Development Admin visibility, Person activity-period update test coverage, relational test fidelity, and corrections to stale/contradictory Evidence and CatalogReference audit statements. The audit remains in progress; no product fixes are included.
+
 
 - **2026-12-29:** Initial consolidated register created from the Rockpedia-only audit findings recorded in Issue #149 and the prior code/document inspections. Baseline fixed at `master` commit `6d2e82f2db4450122dd73aa6a59373f5b682e504`. Audit remains in progress; no product fixes are included in this document.

@@ -708,6 +708,33 @@ These are proposed verification items derived from the roadmap's existing criter
 | Public comment list pagination and bounded reads | Missing | Comment list has no page/limit contract; Application requests hidden rows from the store then filters after materialization, and PERF-008 records unbounded per-target reads. |
 | Real-identity browser acceptance for collection/rating/comments | Not validated | Browser.Tests has no authenticated multi-user workflow; only dashboard SSE/lifecycle browser tests exist. Keep separate from the current Development API integration test. |
 
+### 5.16 Phase 6 acceptance items — dashboard, rankings and realtime updates
+
+| Acceptance item | Status | Evidence and remaining gate |
+|---|---|---|
+| Dashboard totals and Top 10 Artist/Title/Song | Implemented baseline | DashboardQueryHandlers aggregates totals and ranked lists; Application tests cover pooled Artist scores, independent Song ratings, vote counts and deterministic ranking order. |
+| Genre filters and ranking thresholds | Implemented baseline | Parent/subgenre expansion and OR/AND behavior are in the handler; DashboardHandlerTests cover filters. RankingSettingsHandlers provide Admin save/preview; RankingSettingsHandlerTests cover validation and preview changes. |
+| Live invalidation after catalog commits | Implemented and integration-tested | Transactional PostgreSQL outbox, LISTEN/NOTIFY listener per API replica, SSE connected/change/heartbeat events, bounded queues/coalescing and retention maintenance are mapped in §5.6. |
+| Browser SSE lifecycle/reconnect | Implemented and tested | Browser tests cover reconnect after API stream interruption and navigation away/back; lifecycle tests cover disposal and pending-read races. |
+| Multi-replica SSE delivery/soak | Workflow implemented; historical pass recorded | Active dashboard-sse-soak.yml exercises 128 streams over two API replicas for 30 minutes and 30 notification rounds. §5.6 records a historical passing exact-SHA soak run; this is not a production-capacity benchmark. |
+| Dashboard scale and query efficiency | Partial / scale risk | DashboardStore issues a fixed 17-query snapshot, but loads full tables and DashboardQueryHandlers filters/materializes in memory (PERF-005). No representative production-scale benchmark was found. |
+| Visual redesign and indicator/drill-down refinements | Deferred / pending prioritization | Owner explicitly deferred the visual redesign. Do not treat deferred redesign as a defect or start it during this audit; functional/browser review of remaining indicators is separate. |
+| Production monitoring and network-fault operations | Not fully validated | Tests cover reconnect and listener restart invalidation, but direct fault injection of an active PostgreSQL listener/network partition and production alerting/operational response evidence remain open. |
+
+### 5.17 Phase 7 acceptance items — intelligent ingestion and agents
+
+| Acceptance item | Status | Evidence and remaining gate |
+|---|---|---|
+| Versioned agent definitions and Admin management | Implemented baseline | AgentDefinition + immutable AgentDefinitionVersion rows store Markdown versions and hashes; Admin Agents screen/API can list, edit/save a new version and deactivate. |
+| Execute research through AI-Gateway | Adapter implemented; live runtime not validated | AiGatewayLlmClient is OpenAI-compatible and configured via Ingestion:LlmBaseUrl/ApiKey/Model outside the repository. API returns 503 when missing; Application tests use a fake LLM. No live configured AI-Gateway execution evidence was found. |
+| Read-only catalog/source tools | Implemented baseline | Agent has catalog_search and guarded fetch_url only; no catalog write tool exists. WebFetcher validates public HTTP(S) hosts and revalidates redirects. |
+| Proposal schema, source validation and duplicate detection | Partial | Server validates structured proposal/source URLs and batches Person/Title/Song duplicate searches. IngestionItemKind covers ArtistDetails, Person, Title, Song, LineUp, LineUpMember, Credit and Evidence; Release/Recording/Image proposals are absent. |
+| Conflict and assertion-level evidence review | Incomplete | Proposal carries optional duplicate/conflict text and Admin checkbox review, but approved per-assertion Evidence aspects/conflict-review/publish policy are not implemented (PROV-001). |
+| Admin review and explicit transactional promotion | Implemented initial slice | Admin selects/rejects proposal items; selected items promote transactionally as Draft. Repeated promotion is idempotent; tests cover cancellation, selected-only promotion and Source/Evidence creation for supported relationship items. |
+| Evidence before approval for all agent-researched facts | Incomplete | Only membership and Title/Song credit promotion auto-create typed Evidence; ArtistDetails, Person, LineUp, Title and Song facts do not (PROV-001). |
+| Durable dispatch, restart recovery and multi-worker concurrency | Not implemented | Persisted run/events/proposals are dispatched through a process-local unbounded Channel; no startup recovery, persisted claim/lease or concurrency test exists (ING-001). |
+| Production authorization and multi-user review | Not implemented in runtime | Ingestion endpoints are Development-only and use the Development Admin actor; non-Development returns 404 until the approved BFF identity integration (AUTH-001). |
+
 **Scoring method: not yet approved.** The audit requires objective, atomic acceptance criteria and a reproducible denominator, but no equal-weight assumption, Completed/Partial/Pending numeric mapping, phase aggregation formula or deferred-work exclusion rule is treated as approved here. Before recalculating, record the owner's explicit decision for: (1) atomic criterion definition, (2) status-to-credit mapping, (3) criterion weights, (4) phase aggregation, (5) overall aggregation across phases, and (6) treatment of parked/deferred/cancelled work. Until then, retain legacy percentages only as historical estimates and publish no replacement score.
 
 ## 6. Audit completion criteria
@@ -1398,6 +1425,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Decomposed Phase 3 image acceptance into manual upload/read/replace/gallery tests, restore gap, runtime persistence, backup/retention and agent-suggested image workflow. Added IMG-003 because IngestionItemKind has no Image proposal kind; this is a roadmap-pending workflow, not a manual CRUD defect.
 - **2026-12-29:** Decomposed Phase 4 search/pagination/navigation against GlobalSearchReadStore, GlobalSearch.razor, public CatalogPagination pages and the complete Browser.Tests directory. Added TEST-013 because no browser regression tests cover global search, public pagination or catalog detail navigation; existing read-store tests cover aliases/visibility/per-group pagination only.
 - **2026-12-29:** Decomposed Phase 5 against Community Domain/Application/API/Infrastructure/UI and tests. Confirmed Title/Song ratings and Title collection with private PersonalNote are implemented; CommunityStore scopes queries by UserId, but current API identity is a fixed Development user and production user-specific endpoints fail closed. TEST-012 covers the missing PostgreSQL and authenticated multi-principal isolation proof; COMM-002 and PERF-008 remain separate report/pagination gaps.
+- **2026-12-29:** Added Phase 6/7 item-level acceptance matrices. Phase 6 distinguishes tested SSE reconnect/multi-replica soak evidence from production-scale benchmarking and owner-deferred redesign. Phase 7 distinguishes the implemented AI-Gateway adapter/read-only proposal-review/promotion slice from live provider validation, per-kind evidence gaps (PROV-001), and the volatile in-process dispatch limitation (ING-001).
 
 - **2026-12-29:** Extended the executive summary and Phase 9 acceptance crosswalk with SEC-002/SEC-003 so the security findings are reflected in the phase-level assessment; no percentages or runtime configuration were changed.
 

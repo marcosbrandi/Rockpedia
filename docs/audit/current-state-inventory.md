@@ -203,11 +203,11 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 
 ### ARCH-001 — Residual SignalR reverse-proxy configuration remains
 
-- **Area:** Realtime transport / deployment configuration
-- **Status:** Confirmed residual configuration; removal decision pending complete repository-wide search.
-- **Evidence:** `src/Rockpedia.Web/nginx.conf` (blob `3201ef21b8c332caed4484ce05b976bf99aa1a87`) retains a `/hubs/` proxy block with WebSocket upgrade headers and SignalR/fallback-transport comments. Inspected `Program.cs` sections map dashboard SSE endpoints and show no SignalR setup; `Rockpedia.Web.csproj` has no SignalR client package in the inspected snapshot.
-- **Impact:** Dead configuration may confuse operations and future contributors; it could also conceal an overlooked legacy hub dependency if repository-wide search is incomplete.
-- **Required follow-up:** Search all source, tests, Docker/Nginx, workflows and docs for `AddSignalR`, `MapHub`, `HubConnectionBuilder`, `Microsoft.AspNetCore.SignalR`, `/hubs` and `negotiate`. Confirm no runtime route/package/test depends on it before proposing removal. SSE remains the approved exclusive transport; SignalR is not a fallback.
+- **Area:** Realtime transport / reverse-proxy configuration
+- **Status:** Confirmed stale configuration; repository-wide code search completed.
+- **Evidence:** \`src/Rockpedia.Web/nginx.conf\` (blob \`3201ef21b8c332caed4484ce05b976bf99aa1a87\`) retains a \`/hubs/\` proxy block with WebSocket upgrade headers and comments describing SignalR/fallback transports. Searches on the current default branch found no code/test matches for \`AddSignalR\`, \`MapHub\`, \`HubConnectionBuilder\`, \`Microsoft.AspNetCore.SignalR\` or \`negotiate\`; the only matches for AddSignalR/MapHub/SignalR client package are historical roadmap text documenting their removal in PR #138. The inspected \`Program.cs\` maps dashboard SSE endpoints, and \`Rockpedia.Web.csproj\` has no SignalR client package.
+- **Impact:** The proxy route is misleading dead configuration and may suggest a transport that the current application no longer uses.
+- **Required follow-up:** Record the \`/hubs/\` block as a stale configuration cleanup candidate and remove it only in a focused, reviewed documentation/configuration change after confirming no external deployment configuration depends on it. SSE remains the approved exclusive transport; SignalR is not a fallback.
 
 ## 4. Open PR and tracking interpretation
 
@@ -361,13 +361,11 @@ This pass compared earlier audit notes with the actual `master` source and the e
 
 - **UI-002 (Person/Artist aliases):** Still confirmed. The current `AliasUseCases.cs` blob `47df72a2f97d9170da01bad77dbcfc452e80d542` defines list queries without an `includeDeleted` parameter; the store list contract likewise has no such parameter. The editors' Restore controls do not make deleted aliases discoverable.
 - **UI-003 (admin pagination):** The finding remains limited to the inspected five administrative editors. Public catalog pages do have `CatalogPagination`; do not generalize this limitation to public pages.
-- **PERF-002 (ReleaseDetail):** The prior uncertainty is resolved by the dated catalog-closure reconciliation, which records per-medium track requests in ReleaseDetail and ReleasesEditor. The next code pass must still fetch the current `ReleaseDetail.razor` loader and record its exact current blob before treating the older audit note as final.
+- **PERF-002 (ReleaseDetail):** Confirmed directly in current `ReleaseDetail.razor` (blob `79b1cbe2700e8209f719eea65e40e73f02f4f52a`): the page loops over `_media` and issues one `/api/catalog/release-media/{medium.Id}/tracks` request per medium. `ReleasesEditor.razor` (blob `4cb9d937b2c5b2785d22221b8f7a8165a571d7d3`) does the same in `ReloadSelectedAsync` and also issues one RecordingVersion request per Recording after loading the Song's recordings. The fan-out is confirmed; runtime latency impact has not been benchmarked.
 - **General references:** Do not list the absence of Artist/Person/Title/Song CatalogReference UI as an open gap; current detail pages contain the section. RecordingDetail has no `CatalogReferencesSection` in the inspected source, but no accepted requirement for general Recording references has yet been established.
 
 ## 8. Change log
 
-- **2026-12-29:** Initial consolidated register created from the Rockpedia-only audit findings recorded in Issue #149 and prior code/document inspections. Baseline fixed at `master` commit `6d2e82f2db4450122dd73aa6a59373f5b682e504`.
-- **2026-12-29:** Added source-backed cross-checks for Person activity-period update test coverage, relational test fidelity, and corrections to stale/contradictory Evidence and CatalogReference audit statements. Withdrawn the apparent Source/Evidence visibility defect after verifying automatic query injection in CatalogApiClient. Reconciled additional superseded RP-001 findings against current editors/stores. The audit remains in progress; no product fixes are included.
-
-
-- **2026-12-29:** Initial consolidated register created from the Rockpedia-only audit findings recorded in Issue #149 and the prior code/document inspections. Baseline fixed at `master` commit `6d2e82f2db4450122dd73aa6a59373f5b682e504`. Audit remains in progress; no product fixes are included in this document.
+- **2026-12-29:** Initial consolidated register created from the Rockpedia-only audit findings recorded in Issue #149 and prior code/document inspections. Baseline fixed at \`master\` commit \`6d2e82f2db4450122dd73aa6a59373f5b682e504\`.
+- **2026-12-29:** Added source-backed cross-checks for Person activity-period update test coverage, relational test fidelity, and corrections to stale/contradictory Evidence and CatalogReference audit statements. Withdrawn the apparent Source/Evidence visibility defect after verifying automatic query injection in CatalogApiClient. Reconciled additional superseded RP-001 findings against current editors/stores.
+- **2026-12-29:** Completed the targeted SignalR search and verified the remaining \`/hubs/\` Nginx block is stale configuration; directly confirmed ReleaseDetail/ReleasesEditor request fan-out. The audit remains in progress; no product fixes are included.

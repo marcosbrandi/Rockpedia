@@ -501,7 +501,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** Normative architecture documents disagree about a settled browser security boundary and could lead future work toward rejected alternatives.
 - **Required follow-up:** Update target-architecture to state that the BFF choice is accepted while implementation and exact consumer contract remain pending validation. Reconcile the conditional alternative text in local-user-lifecycle without erasing its historical decision trail.
 
-### DOC-018 — Discography/Songbook implementation status is contradictory in the architecture reference
+### DOC-019 — Discography/Songbook implementation status is contradictory in the architecture reference
 
 - **Area:** Discography, Songbook and Line-up architecture documentation
 - **Status:** Confirmed stale/contradictory status text.
@@ -514,7 +514,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** The architecture reference and product-workflow text can make already-delivered read models appear unimplemented and can reintroduce the rejected many-to-many model.
 - **Required follow-up:** Update the top status and proposed endpoint section to distinguish the implemented Person/Line-up routes from any remaining design notes. Mark the many-to-many proposal superseded by PC-05 and the optional single `Title.LineUpId` model. Preserve the historical decision trail.
 
-### DOC-019 — Community comments implementation is incorrectly described as entirely unimplemented
+### DOC-020 — Community comments implementation is incorrectly described as entirely unimplemented
 
 - **Area:** Community capabilities / architecture documentation
 - **Status:** Confirmed documentation mismatch; report workflows remain unimplemented.

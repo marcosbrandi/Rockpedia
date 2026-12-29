@@ -277,12 +277,12 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 
 ## 4. Open PR and tracking interpretation
 
-The following Rockpedia PRs are documentation/audit work or historical context; their content must not be treated as integrated until GitHub confirms merge:
+The following Rockpedia PRs are documentation/audit work or historical context; their content must not be treated as integrated until GitHub confirms merge. Live status was refreshed on 2026-12-29:
 
-- PR #148 — open documentation/inventory work; its base was reported stale at the time of inspection.
-- PR #150 — open Draft documentation/inventory work.
+- PR #148 — open documentation/inventory work; head `c0224c12826fbfda0e1d97bafd784f3a0bde31a5`; its base is still `5f59b46974cbe1455c7ad44d8cb4298558aadf03`, behind current `master` `6d2e82f2db4450122dd73aa6a59373f5b682e504`.
+- PR #150 — open Draft documentation/inventory work; head `7ec8a17ee68819d84eef1547264a2abda34eca22`; its base is also `5f59b46974cbe1455c7ad44d8cb4298558aadf03`, behind current `master`.
 - PR #151 — merged into the audit baseline as `6d2e82f2db4450122dd73aa6a59373f5b682e504`; branch-cleanup automation is outside the active inventory scope and remains deferred.
-- PR #152 — this canonical inventory document; open, documentation-only, not merged. Exact-head CI must be checked on the current PR head before review/merge.
+- PR #152 — this canonical inventory document plus proposed repository-memory synchronization; open, documentation-only, not merged; current head `cb929fd69c8b71fe612ba06b90ab9954fbf806c0`, based on current `master`. Its exact-head CI run is queued as of this snapshot.
 
 These PR references must be refreshed from GitHub before any later status report. Their presence does not make proposed content current implementation. Branch cleanup is deferred and must not be mixed into the remaining Rockpedia product/documentation inventory.
 

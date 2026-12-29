@@ -956,6 +956,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Added the confirmed image soft-delete recovery gap (IMG-002) and corrected the preliminary Phase 3 roadmap crosswalk to state that UI-005 is withdrawn; IMG-001 remains the separate persistence concern.
 - **2026-12-29:** Completed the image lifecycle test crosswalk: API integration and Application handler suites cover image creation/update/removal but no image restore scenario; storage tests do not establish restart durability or multi-replica visibility.
 - **2026-12-29:** Refreshed PR #148/#150 against current master: both are based on the same 5-commit-old ancestor, are diverged (125/67 commits ahead), and overlap the README/roadmap/memory/architecture documents under audit; documented the exact file sets and deferred integration pending reconciliation.
+- **2026-12-29:** Completed source-level MudBlazor v9.15.0 interop verification: MudFileUpload, MudPopoverProvider, MudDatePicker and MudDialog use the library's JavaScript interop; ARCH-002 now records the exact dependency paths and leaves explicit exception-vs-replacement approval open.
 
 - **2026-12-29:** Corrected DOC-026: the community document is a proposal and does not falsely claim that its proposal created no code; the actual gap is a missing current implementation-status addendum and a stale catalog-lifecycle sentence.
 

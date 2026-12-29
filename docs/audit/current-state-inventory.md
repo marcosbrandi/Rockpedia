@@ -653,7 +653,7 @@ These are proposed verification items derived from the roadmap's existing criter
 | Evidence create/edit/delete/restore UI and browsing | Implemented for current target types | EvidenceSection is used by ArtistDetail (LineUpMember), PersonDetail (PersonActivityPeriod), TitleDetail, SongDetail and RecordingDetail. It supports add, edit Note/Locator, soft-delete, show-deleted and restore. SourcesEditor lists evidence by source. |
 | General bibliography distinct from claim Evidence | Implemented | CatalogReference has typed references to Artist, Person, Title and Song and a shared add/edit/delete/restore UI. It is not a substitute for Evidence about a specific assertion. |
 | PostgreSQL enforcement regression tests | Partial | Domain tests verify the exactly-one target invariant; EvidenceVisibilityBatchPostgresTests tests valid typed targets and bounded visibility queries, but no focused test deliberately violates the Evidence target CHECK or FK constraints (TEST-011). |
-| Country/Region/City normalization and aliases | Not implemented | Artist has ISO country code + free-text origin city; Person has free-text birth/death places. No normalized Country/Region/City entities, IDs, alias tables or geographic reference-data seed/import were found. RP-002 remains pending pending an explicit hierarchy/import policy. |
+| Country/Region/City normalization and aliases | Roadmap/domain-decision mismatch; Person fields incomplete | The owner-approved V1 Person decision specifies free-text birth/death place plus ISO alpha-2 birth/death country codes and normalized search keys, and explicitly says there is no Place entity in V1. Current Person.cs (blob 958444fda33940551c8f54c1a659c5eb146f9064), PersonCreditConfigurations.cs (blob 980df40f7662fc37a36de21157f144b0eb805fc4), API contracts and PersonsEditor store only free-text BirthPlace/DeathPlace; BirthCountryCode/DeathCountryCode and normalized place search keys are absent (GEO-001). Artist has ISO OriginCountryCode and free-text OriginCity. No Country/Region/City entities, IDs or geographic alias tables exist. Roadmap Phase 2 asks for normalized catalogs, which must be reconciled against the later owner-approved no-Place-in-V1 decision (DOC-031). Do not create a Place hierarchy by inference. |
 
 **Source-of-truth correction:** domain-closure-proposal.md §“Source / Evidence — domain closure status” records the 2026-12-12 owner approval. The opening status in source-evidence-model.md and the older “no implementation authorized” paragraphs are historical and contradict both that decision and current implementation; keep DOC-012/DOC-018 for the documentation reconciliation. Do not infer that the old proposal's every optional metadata field was individually approved unless the decision register says so.
 
@@ -840,6 +840,18 @@ This pass compared earlier audit notes with the actual `master` source and the e
   - CatalogReferencePostgresTests.cs tests PostgreSQL constraints for CatalogReference, not the separate Evidence table.
 - **Impact:** The model-level invariant is tested, but the actual PostgreSQL CHECK/FK enforcement for Evidence has no focused regression proof in the inspected Infrastructure test suite.
 - **Required follow-up:** Add a PostgreSQL test that proves the Evidence CHECK rejects zero and multiple target FKs and that Source/target FKs reject nonexistent rows; keep valid target/visibility query-count tests separate. Do not duplicate CatalogReference coverage.
+
+### DOC-031 — Roadmap Phase 2 geographic catalog conflicts with the owner-approved no-Place V1 decision
+
+- **Area:** Roadmap/domain decision consistency
+- **Status:** Confirmed normative-document mismatch; no geographic implementation is authorized by this finding.
+- **Evidence:**
+  - docs/project-roadmap.md Phase 2 (lines 214–228) says to create/normalize Country, Region and City, including reference data and an import/alias policy.
+  - docs/architecture/domain-closure-proposal.md §3.1 (owner-approved 2026-12-12) specifies Person birth/death place text plus ISO country codes and explicitly says there is no Place entity in V1; a place catalog may be extracted later.
+  - Current Person code implements only free-text BirthPlace/DeathPlace and omits the separately approved country-code and normalized-search fields (GEO-001). Artist uses OriginCountryCode plus free-text OriginCity.
+  - RP-002 is queued as pending in the roadmap; no later explicit owner decision approving a full Country/Region/City entity hierarchy was found in this in-scope pass.
+- **Impact:** The roadmap appears to authorize a larger geographic catalog than the owner-approved V1 domain decision. Implementing it without reconciliation could violate the approved minimal Person model or create unneeded scope.
+- **Required follow-up:** Reconcile Phase 2/RP-002 against the domain decision. Keep the already-approved Person country-code/search-key fields as a concrete implementation gap; treat a full Country/Region/City catalog, aliases and historical names as deferred/decision-required unless the owner explicitly supersedes the no-Place V1 decision.
 
 ### DOC-011 — Existing catalog-closure reconciliation contains stale and internally contradictory Evidence/reference claims
 
@@ -1123,6 +1135,20 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** The current system can publish a manually maintained fact without the approved warning/unverified indicator and can promote several agent-researched fact kinds without attaching the required typed Evidence or enforcing an Evidence prerequisite at publication. Conflicting sources cannot be represented as distinct relation/review states.
 - **Required follow-up:** Keep the approved LineUp target and assertion-aspect semantics distinct from DEC-001's still-open additional identity/biographical target scope. After the audit, prepare a focused implementation proposal covering model/migration/API/UI, publication warnings and unverified state, conflict/review lifecycle, and per-kind ingestion evidence enforcement. Do not implement in this inventory pass.
 
+### GEO-001 — Approved Person birth/death country codes and normalized place search are absent
+
+- **Area:** Person biographical data / geographic reference data
+- **Status:** Confirmed implementation gap against the owner-approved 2026-12-12 Person decision.
+- **Decision evidence:** docs/architecture/domain-closure-proposal.md §3.1 explicitly approves optional birth_place_text/death_place_text, normalized search keys (case- and diacritic-insensitive), and optional birth_country_code/death_country_code as ISO 3166-1 alpha-2. It also explicitly states there is no Place entity in V1; free text plus country code is sufficient, with a place catalog extractable later.
+- **Current implementation evidence:**
+  - src/Rockpedia.Domain/Catalog/Person.cs (blob 958444fda33940551c8f54c1a659c5eb146f9064) exposes BirthPlace and DeathPlace only; no BirthCountryCode, DeathCountryCode or normalized search-key properties.
+  - src/Rockpedia.Infrastructure/Persistence/Configurations/PersonCreditConfigurations.cs (blob 980df40f7662fc37a36de21157f144b0eb805fc4) maps birth_place/death_place only. Migration 20261213020000_DescriptiveFields.cs (blob ccff1a6165bc32cb761f11b04c2d9d3ac1fd32e2) adds those place-text columns but no country-code or normalized-search columns.
+  - CatalogPersonEndpoints.cs (blob a479851a07b01129a48304b68cac6af73596c502), PersonUseCases.cs (blob 8fda9bcf56580de975fe8c07c82c26bb9606a25f) and PersonsEditor.razor (blob fac40f3916ac55ea60c49ffb3825a97b00331093) accept, return and edit only BirthPlace/DeathPlace text.
+  - Artist already stores OriginCountryCode as ISO alpha-2 and free-text OriginCity; this is not a normalized geographic catalog.
+- **Impact:** The Person model cannot record the separately approved birth/death country values or perform the approved normalized place matching; free-text place names alone are ambiguous across countries and historical spellings.
+- **Required follow-up:** After the audit, prepare a focused slice for the already-approved Person country-code and normalized-search fields, with migration/API/UI/tests. Keep the broader Country/Region/City catalog question separate; the domain decision explicitly excludes a Place entity in V1.
+
+
 ### TEST-012 — Community ownership isolation is unit-tested but lacks persistence-boundary and authenticated endpoint coverage
 
 - **Area:** Collection/rating privacy / authorization regression coverage
@@ -1229,3 +1255,4 @@ This pass compared earlier audit notes with the actual `master` source and the e
 
 - **2026-12-29:** Completed a repository-wide Supabase reference cross-check: no active application-source/package dependency was found; remaining references are historical documentation, setup scripts, Postman and Copilot instructions.
 - **2026-12-29:** Reconciled Phase 2 provenance against the owner-approved 2026-12-12 decision register. Added PROV-001 for the missing LineUp target, assertion-aspect/conflict-review semantics, manual publish warning/unverified flag and incomplete per-kind ingestion evidence enforcement; narrowed DEC-001 to additional identity/biographical target scope. Added TEST-011 for missing PostgreSQL Evidence CHECK/FK violation tests and decomposed the Phase 2 acceptance items.
+- **2026-12-29:** Cross-checked RP-002 against the owner-approved Person biographical decision: V1 explicitly has no Place entity, but Person's approved birth/death ISO country codes and normalized place search keys are absent from Domain/configuration/API/UI. Added GEO-001 and DOC-031 to separate this concrete gap from the conflicting broader Country/Region/City roadmap requirement.

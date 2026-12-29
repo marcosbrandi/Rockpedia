@@ -679,6 +679,17 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** Treating the whole document as unimplemented could duplicate CommunityComment work; treating its local-user statement as live authentication could overstate security readiness.
 - **Required follow-up:** Split the document's status by capability: CommunityComment persistence/API/UI/moderation is implemented for Development; CommentReport and CatalogInformationReport remain proposed; authenticated production use is gated on the BFF. Update the statement about existing local-user mapping to distinguish the intended boundary from the current development actor. Keep notifications and report workflows explicitly unimplemented.
 
+### DOC-021 — Person, membership and credit architecture document still presents implemented design as proposal-only
+
+- **Area:** Domain/architecture status and decision traceability
+- **Status:** Confirmed stale implementation boundary and unresolved-status table; individual remaining product questions still require decision-register reconciliation.
+- **Evidence:**
+  - `docs/architecture/artist-membership-and-credits.md` (blob `6237292354c9f1ca8da9dccb81b96b88d265e7b9`) declares at the top that the relational design is proposed and “no persistence schema approved”; §10 says no EF entities, mappings, migrations, endpoints or UI are authorized. The current repository contains the Person, LineUp, membership, Role, credit and activity-period domain entities, EF configurations, migrations, Application handlers, API endpoints and editor/detail UI.
+  - The same document's §9 table continues to label PC-01 (Person biographical fields), PC-07 (Role applicability) and PC-08 (credit detail/credited-as fields) as Open/Proposed, although the current model implements these fields and relationships. The owner decision register in `docs/architecture/domain-closure-proposal.md` records the later approved Q/P1/step-3 decisions and must be used to determine which old PC rows are superseded versus still genuinely open.
+  - Current implementation evidence includes `Person.cs` (blob `958444fda33940551c8f54c1a659c5eb146f9064`), `Role.cs` (blob `ad69a93ec384087741a319e1a08d00ae95eb6ae3`), `PersonCreditConfigurations.cs` (blob `980df40f7662fc37a36de21157f144b0eb805fc4`), and the current CatalogDbContext model/migrations.
+- **Impact:** The document can cause contributors to treat existing schema and functionality as unauthorized or incomplete, while its stale decision table may reopen settled semantics.
+- **Required follow-up:** Mark the old proposal/implementation-gate statements as historical and superseded by the current approved register and integrated implementation. Reconcile each PC row individually against the latest owner decisions; retain only questions that remain genuinely open (for example, scope choices not covered by existing implementation). Do not infer that implementation itself settles every future product-policy question.
+
 ### DEC-001 — Evidence target scope beyond current typed facts remains a product decision
 
 - **Area:** Domain scope / provenance model
@@ -710,6 +721,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Reconciled Person/Line-up Discography and Songbook as implemented despite stale proposal text, documented CommunityComment as implemented while reports remain proposed, and restored the separate ReleaseMedia database N+1 finding (PERF-003).
 - **2026-12-29:** Compared README, AGENTS.md, the domain decision register and PROJECT_MEMORY.md; recorded the contradictory implementation-gate statements as DOC-018 and kept the scoped-release boundary explicit.
 - **2026-12-29:** Cross-checked the intelligent-ingestion design against current Domain/Application/API/Infrastructure/UI and tests; recorded the initial integrated robot-button ingestion slice and the still-deferred broader program as DOC-020.
+- **2026-12-29:** Identified an additional stale Person/Membership/Credits architecture status table and implementation-gate statement; recorded DOC-021 for a row-by-row reconciliation against the later owner decision register.
 - **2026-12-29:** Enumerated the Domain/Catalog file set, 50 EF DbSets, 50 entity configuration registrations, 19 migrations and 50 snapshot table mappings; semantic constraint/relationship/seed reconciliation remains open.
 - **2026-12-29:** Completed the directory-level test crosswalk for the newly identified Application N+1 paths; recorded TEST-003 because no dedicated bounded-query regression coverage was found for PERF-003–PERF-006, while preserving the existing ReleaseTracklistBatchPostgresTests coverage.
 - **2026-12-29:** Extended the Application-layer N+1 scan to RecordingArtist, RecordingCredit, ReleaseTitle and TrackArtist result mapping, and to per-ID validation loops in Recording/Release/Track create commands; recorded PERF-005 and PERF-006 pending bounded-query test crosswalk.

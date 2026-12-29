@@ -404,6 +404,14 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** RP-001 historical notes contain stale gaps that could cause duplicate work or misstate current capabilities if treated as live backlog.
 - **Required follow-up:** Preserve the historical chronology, but add a dated correction/supersession note to `catalog-closure-audit.md` and `catalog-closure-audit-reconciliation.md`. Reconcile remaining claims against current code before importing any older item into the active roadmap.
 
+### DOC-015 — Repository PROJECT_MEMORY is stale relative to current master
+
+- **Area:** Repository memory / current-state handoff
+- **Status:** Confirmed stale repository-level status snapshot.
+- **Evidence:** `PROJECT_MEMORY.md` (blob `84abfa97e80213ee64e797ca88dd758669ddee50`) declares its last update as 2026-12-27 and identifies `master` at `db7ed044efba7d173350cd7e86a31d024d865345`. Its latest branch-cleanup section still describes PR #151 as open/unmerged and its current PR summary omits the later merge into `master` at `6d2e82f2db4450122dd73aa6a59373f5b682e504`. It therefore does not reflect the current default-branch head or PR #151's integrated state.
+- **Impact:** Future work that trusts the repository memory without checking live GitHub state can use a stale baseline and misreport PR/branch status.
+- **Required follow-up:** After the current-state inventory is reviewed, prepare a focused repository-memory synchronization on a dedicated branch. Preserve dated history, but update the current-state header/summary, master SHA, merged PR #151 state, current audit PR #152 and remaining Rockpedia-only queue. Do not rewrite historical snapshots as if they were current.
+
 ### AUTH-001 — Auth-Gateway BFF is the approved architecture but is not implemented in the current Rockpedia runtime
 
 - **Area:** Authentication / authorization / user capabilities
@@ -446,7 +454,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Added source-backed cross-checks for Person activity-period update test coverage, relational test fidelity, and corrections to stale/contradictory Evidence and CatalogReference audit statements. Withdrawn the apparent Source/Evidence visibility defect after verifying automatic query injection in CatalogApiClient. Reconciled additional superseded RP-001 findings against current editors/stores.
 - **2026-12-29:** Completed the targeted SignalR search and verified the remaining `/hubs/` Nginx block is stale configuration; directly confirmed ReleaseDetail/ReleasesEditor request fan-out; identified a broader admin recovery gap for soft-deleted primary and child catalog records while excluding auxiliary catalogs that already support recovery.
 - **2026-12-29:** Completed a test-directory crosswalk for existing PostgreSQL suites, corrected the persistence-coverage finding to distinguish InMemory behavioral tests from already-present Npgsql integration tests, and verified that ReleaseTracklistBatchPostgresTests bounds SQL query count per medium while the UI still fans out HTTP requests across media.
-- **2026-12-29:** Verified that the legacy Postman routes remain mapped but do not test the current `/api/catalog/*` surface, and recorded the selected-but-not-implemented BFF boundary plus the stale target-architecture statement that BFF selection remains open.
+- **2026-12-29:** Verified that the legacy Postman routes remain mapped but do not test the current `/api/catalog/*` surface, and recorded the selected-but-not-implemented BFF boundary plus the stale target-architecture statement that BFF selection remains open. Also identified the repository-level `PROJECT_MEMORY.md` as stale relative to the current master head and PR #151 integration.
 - **2026-12-29:** Enumerated the domain catalog entity set, CatalogDbContext DbSets, persistence configuration files and migration directory; refined Artist.Type backfill uncertainty and admin pagination findings; marked ReleaseDetail and targeted SignalR searches complete.
 - **2026-12-29:** Completed the first SSE/outbox implementation-to-test crosswalk, including listener reconnect behavior, bounded retention cleanup, public invalidation endpoint semantics, PostgreSQL integration coverage, and the scheduled 128-client soak workflow. Operational production evidence remains separate.
 - **2026-12-29:** Completed the Person activity-period test-directory crosswalk across Domain, Application, Infrastructure and API projects; confirmed that creation/validation and the ongoing/end-date domain invariant are tested, but the update command and API route are not.

@@ -678,6 +678,19 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** The child-record restore routes are not protected by focused regression coverage for lifecycle transitions, parent/child consistency, audit behavior or provider-enforced uniqueness/position constraints. This is a test-coverage gap, not evidence that the current handlers are defective.
 - **Required follow-up:** After the inventory is complete, add Application tests for soft-delete → restore on RecordingVersion, ReleaseMedium and Track, including repeated operations, authorization and audit snapshots. Add PostgreSQL tests for relevant unique-position, FK and partial-index constraints during restore; add API tests for route binding and fail-closed behavior. Keep UI-004's deleted-row discoverability problem separate.
 
+### TEST-008 — Person activity-period soft-delete and restore lack focused lifecycle regression coverage
+
+- **Area:** Application / API / persistence lifecycle test coverage
+- **Status:** Confirmed gap in the current command-symbol and test-directory crosswalk.
+- **Evidence:**
+  - `PersonActivityUseCases.cs` defines `SoftDeletePersonActivityPeriodCommand` and `RestorePersonActivityPeriodCommand`; both route through `ExecutePeriodAsync`, which loads the row with `includeDeleted: true`, applies the domain lifecycle operation and commits an audit snapshot.
+  - `CatalogPersonEndpoints.cs` maps DELETE and POST `/{periodId}/restore` routes for activity periods.
+  - The same file maps the Person activity-period GET route without an `includeDeleted` parameter. `ListPersonActivityPeriodsQuery` has no such field, and `PersonCreditStores.ListPeriodsByPersonAsync` filters `!period.IsDeleted`. The editor therefore cannot rediscover deleted periods; this UI/API discoverability issue is already tracked separately under UI-004.
+  - GitHub code search for `SoftDeletePersonActivityPeriodCommand` and `RestorePersonActivityPeriodCommand` returns only the Application and API definitions, not test invocations. `PersonCreditIntegrationTests.ActivityPeriodsAndDefaultRoles_FollowP1D` covers creation, list behavior and invalid ongoing/end-date input, but does not exercise soft-delete or restore. The Domain test suite checks the ongoing/end-date invariant, not lifecycle transitions.
+  - This is distinct from TEST-001, which tracks the missing update-command regression test.
+- **Impact:** The activity-period delete/restore handlers and routes have no focused regression protection for state transitions, repeated operations, authorization, audit snapshots or restoration after deletion. This is a test-coverage gap; it does not prove the current handlers are defective.
+- **Required follow-up:** After the inventory is complete, add Application tests for soft-delete → restore, repeated delete/restore, non-admin rejection and audit snapshots; add API tests for DELETE/restore route binding and fail-closed behavior. Add PostgreSQL coverage only if a provider-enforced constraint is part of the lifecycle invariant. Keep deleted-row discovery in UI-004 separate.
+
 ### DOC-011 — Existing catalog-closure reconciliation contains stale and internally contradictory Evidence/reference claims
 
 - **Area:** Audit documentation quality
@@ -963,6 +976,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Completed the Person/Artist alias lifecycle test crosswalk. Delete/restore handlers and API routes exist, but the relevant Application/Infrastructure/API suites cover alias creation, ambiguity and list batching only; recorded TEST-005, including the partial-unique-index restore-collision case.
 - **2026-12-29:** Extended the lifecycle test crosswalk to primary catalog entities: Artist restore has a focused Application test, but no focused restore invocation was found for Person, Title, Song, Release or Recording; TitleSong association restore coverage does not substitute for entity restore. Recorded TEST-006.
 - **2026-12-29:** Extended the Release/Recording child lifecycle crosswalk: RecordingVersion soft-delete is covered, but restore for RecordingVersion, ReleaseMedium and Track has no focused lifecycle regression test or dedicated PostgreSQL restore suite. Recorded TEST-007.
+- **2026-12-29:** Extended the lifecycle regression crosswalk to Person activity periods. Delete/restore handlers and API routes exist, but no focused test invocation was found; recorded TEST-008 separately from the update-command gap in TEST-001 and the deleted-row discoverability gap in UI-004.
 - **2026-12-29:** Cross-checked roadmap Phase 6 against current master and its own later delivery history; recorded the remaining stale SignalR/branch-local SSE narrative as DOC-016.
 - **2026-12-29:** Refreshed the PR interpretation section to include the open canonical inventory PR #152 and explicitly distinguish it from merged PR #151 and deferred branch-cleanup scope.
 - **2026-12-29:** Compared the Docker/Aspire development guide with the current path-classified validation workflow and separate scheduled soak; recorded the stale all-PR Docker-smoke description as DOC-017.

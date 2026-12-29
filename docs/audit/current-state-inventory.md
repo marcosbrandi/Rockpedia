@@ -23,7 +23,7 @@
 
 - Audits or modifications to Auth-Gateway, AI-Gateway, MusicHub, Sentinel or other repositories.
 - Cross-repository implementation/contract validation.
-- Branch inventory, branch deletion, cleanup-workflow remediation or branch-protection changes. Branch cleanup is explicitly deferred.
+- Branch deletion, cleanup-workflow remediation or branch-protection changes. A read-only remote-branch inventory and integration/cleanup-eligibility classification are included; any deletion remains exclusively automated under the adopted workflow.
 - New product features or corrective code implementation before the current-state inventory is complete.
 - Hosting/provider reassessment.
 
@@ -850,6 +850,36 @@ This pass extends the persistence review beyond the Release/Recording/Track subs
 
 **Crosswalk conclusion:** these mappings declare meaningful FK, CHECK, uniqueness and indexing rules. They must not be reported as proven PostgreSQL enforcement unless a test applies the relevant schema and attempts both valid and invalid writes. The existing evidence remains specific: TEST-011 for Evidence target violations, TEST-012 for Community owner isolation, TEST-016 for Community comment and image ownership constraints, TEST-017 for Person/membership/credit/Genre relationship constraints, TEST-004 for Release/Recording/Track relational violations, TEST-015 for the full migration chain, and AUDIT-001/SEC-002/SEC-003 for operational audit/access-log controls. No new migration or runtime behavior was introduced by this review.
 
+### 5.24 Remote branch inventory and automated-cleanup eligibility
+
+**Snapshot:** 2026-12-29, read from the GitHub branches API and compared with `master` at `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c`. The repository has 21 remote branches: `master` plus 20 non-master branches. GitHub reports only `master` as protected in the branch-list response. This is a read-only inventory; no branch was deleted or modified.
+
+| Remote branch | Current tip SHA | PR / lifecycle evidence | Relationship to master | Cleanup classification |
+|---|---|---|---|---|
+| `copilot/complete-implementation-plan` | `59385ba709e2c174f0254b5de54997b30b2c2c23` | PR #3 merged into `main`, not directly into `master` | Tip is contained in current `master` | Not eligible under the cleanup workflow: its associated merged PR targets `main`, not `master`; no exact-SHA successful push-validation run was found for PR #3's merge SHA. |
+| `copilot/featurescaffold-rockpedia` | `38203bfd6f77fe803346ac9aa83865c86eb85714` | PR #1 closed, unmerged | Diverged / not contained | Retain; no merged-PR cleanup evidence. |
+| `copilot/featurescaffold-rockpedia-again` | `fa12253096028f8f8f5f7c22c842b9ec024158ef` | PR #2 closed, unmerged | Diverged / not contained | Retain; no merged-PR cleanup evidence. |
+| `docs/auth-gateway-bff-contract-sync-2026-12-14` | `e225c22adafa92dfd160ca7e93f431e9a91bbe35` | PR #32 closed, unmerged | Diverged / not contained | Retain; no merged-PR cleanup evidence. |
+| `docs/auth-gateway-bff-contract-sync-rebased-2026-12-14` | `7040ade230bef343d1d7582fdb3624a3fde0949a` | PR #35 closed, unmerged | Diverged / not contained | Retain; no merged-PR cleanup evidence. |
+| `docs/current-state-inventory-2026-12-29` | `b0880d2c061cb388b8a71811a36249e81e403062` | PR #152 open | Diverged; PR is 221 commits ahead and 1 behind the current base comparison | Retain; open PR. |
+| `docs/project-memory-sync-2026-12-18` | `5d08deaa15059b773ed54e56f63741ebd9d4bc30` | PR #70 closed, unmerged | Diverged / not contained | Retain pending an explicit disposition; no merged-PR cleanup evidence. |
+| `docs/readme-ecosystem-governance-clarification-2026-12-23` | `ad024903e362ca205a406f7c7191d44a0f173518` | PR #122 open | Diverged / not contained | Retain; open PR. |
+| `docs/record-pr37-merge-2026-12-15` | `d044db7f2f0f5ad297eb60abc44a6a79bde500c7` | PR #38 closed, unmerged | Diverged / not contained | Retain; no merged-PR cleanup evidence. |
+| `docs/record-pr-52-and-53-2026-12-16` | `3a7f5e6a6ccd0e62c7a3b065bc080abeacc7d53d` | PR #54 closed, unmerged; a separate v2 PR #55 was merged | Diverged / not contained | Retain; this exact branch is not the merged PR #55 source branch. |
+| `docs/record-ranking-settings-merge-2026-12-16` | `ce04346dd550a1bfd4c326d5c9dddc5888052d26` | PR #63 closed, unmerged | Diverged / not contained | Retain; no merged-PR cleanup evidence. |
+| `docs/repository-state-and-branch-inventory-2026-12-28` | `c0224c12826fbfda0e1d97bafd784f3a0bde31a5` | PR #148 open | Diverged / not contained | Retain; open PR and overlapping documentation proposal. |
+| `docs/rp001-7-postgres` | `d7a6632d99dbf93ddbbb63e274c309aca1d1a654` | PR #98 closed, unmerged; a separate current-master sync PR #102 was merged | Diverged / not contained | Retain; this exact branch is not the merged PR #102 source branch. |
+| `docs/withdraw-unverified-roadmap-percentages-2026-12-28` | `7ec8a17ee68819d84eef1547264a2abda34eca22` | PR #150 open, Draft | Diverged / not contained | Retain; open Draft PR. |
+| `feature/admin-ranking-settings-2026-12-16-ci` | `958f8a5a3977ed49bd785ca1b560eff2571d1d84` | PR #60 closed, unmerged | Diverged / not contained | Retain; no merged-PR cleanup evidence. |
+| `feature/admin-ranking-settings-2026-12-16-final` | `580ad39b0757457157c30578398f4ac6ee3aea5b` | PR #59 closed, unmerged | Diverged / not contained | Retain; no merged-PR cleanup evidence. |
+| `feature/admin-ranking-settings-2026-12-16-verified` | `8e0471f4757a2b7a00199c607d0e246974428e1d` | PR #61 closed, unmerged | Diverged / not contained | Retain; no merged-PR cleanup evidence. |
+| `feature/admin-ranking-settings-2026-12-16` | `441f66cdea9e1f01c3ed8de0fef0768c5d779805` | PR #58 closed, Draft, unmerged | Diverged / not contained | Retain; no merged-PR cleanup evidence. |
+| `feature/comment-reports-2026-12-17` | `81469e0cb15fc64e2789b87ce9bab4b21ad3f81d` | PR #65 open, Draft | Diverged / not contained | Retain; open Draft PR and parked product scope. |
+| `main` | `42315469b2ddc22ed5e4bd1da4bbad1bd81ebf9e` | PR #5 merged into `master` | Tip is contained in current `master` | Retain: the cleanup workflow explicitly reserves the branch name `main`, even though GitHub reports it unprotected. |
+| `test/81-lifecycle-aliases` | `a4adca28c41669636a42ef33878a86af54a488bb` | PR #99 closed, unmerged; a separate current-master test PR #103 was merged | Diverged / not contained | Retain; this exact branch is not the merged PR #103 source branch. |
+
+**Cleanup decision:** zero branches are currently demonstrated eligible for deletion by the prescribed workflow. Two non-master tips are contained in `master`; `main` is explicitly retained by the workflow, and `copilot/complete-implementation-plan` does not satisfy the workflow's merged-PR-to-`master` and exact-SHA validation requirements. The remaining 18 branches are not contained in `master` and/or are associated with open or closed-unmerged PRs. The cleanup workflow on current `master` (blob `bc78d4cc7ceaf90e3bf1e0d00612c4e330924bd7`) only deletes a same-repository PR source branch after a successful exact-merge-SHA push validation for a merged PR targeting `master`, and also preserves retained names, protected branches, open-PR heads and moved branch tips. Its scheduled backfill does not justify bypassing those checks. Do not delete any branch manually; re-evaluate through the workflow after the required evidence exists.
+
 ## 6. Audit completion criteria
 
 The current-state inventory is complete only when all of the following are satisfied:
@@ -866,6 +896,7 @@ The current-state inventory is complete only when all of the following are satis
 - [ ] Architecture/product docs are classified and every material current-state contradiction is logged.
 - [ ] Every active roadmap criterion has objective acceptance evidence and a defensible status.
 - [ ] README/roadmap progress is reproducible using the adopted v1.5.0 equal-weight formula, with atomic criteria, evidence, statuses and phase/global numerators and denominators reconciled; otherwise percentages are omitted until it is.
+- [ ] Read-only remote branch inventory identifies the exact branch heads, PR states, integration status, protection/retention status and automated-cleanup eligibility; no manual deletion is performed.
 - [ ] Tracking issue #149 links to this register and reflects the remaining actionable queue.
 - [ ] All remaining uncertainties and unverified claims are explicitly listed.
 
@@ -1559,6 +1590,8 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **General references:** Do not list the absence of Artist/Person/Title/Song CatalogReference UI as an open gap; current detail pages contain the section. RecordingDetail has no `CatalogReferencesSection` in the inspected source, but no accepted requirement for general Recording references has yet been established.
 
 ## 8. Change log
+
+- **2026-12-29:** Added a read-only inventory of all 21 remote branches, correlated current branch tips with PR lifecycle and master ancestry, and evaluated each against the exact-SHA automated cleanup workflow. No branch was deleted; zero branches currently meet the demonstrated cleanup eligibility conditions.
 
 - **2026-12-29:** Extended the persistence invariant crosswalk to Community, image, ingestion, agent-version, AuditEvent and AccessLogEntry mappings. Distinguished declared PostgreSQL constraints from negative-write tests and from application/operational controls; linked existing TEST-004/011/012/015, ING-001, AUDIT-001 and SEC-002/003. No code, migration or runtime changes.
 

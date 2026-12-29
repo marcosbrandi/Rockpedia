@@ -781,18 +781,18 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Required follow-up:** Update document-level status and implementation sections, preserving historical design rationale. For membership/credits, distinguish implemented core entities from remaining policy/UX gaps such as Person activity-period editing and alias recovery. For Discography/Songbook, mark Artist/Person/Line-up read models as implemented and identify any actual remaining contract gaps. For Source/Evidence, make the header consistent with §10 and preserve its explicitly listed unimplemented assertion-level fields and research workflow. For CatalogReference, mark RP-001.4 implemented and retain only genuine residual scope.
 
 
-### DOC-026 — Community comments implementation is incorrectly described as entirely unimplemented
+### DOC-026 — Community report proposal needs a current implementation-status addendum
 
 - **Area:** Community capabilities / architecture documentation
-- **Status:** Confirmed documentation mismatch; report workflows remain unimplemented.
+- **Status:** The document is explicitly a proposal, so its statement that the proposal itself creates no code is valid. Its current-state mapping is incomplete, and its final catalog-lifecycle statement is stale.
 - **Evidence:**
-  - `docs/architecture/community-comments-and-catalog-reports.md` (blob `a262b0c397a16e741c2263efb0753cad4c0a23f6`) says no entity, migration, endpoint, API contract, UI, notification or moderation infrastructure has been created by the proposal, and says RockPedia uses an existing local-user mapping/local authorization policy.
-  - Community comments are already implemented: `Comment` domain model in `src/Rockpedia.Domain/Community/Community.cs` (blob `b5109012a97c4700f3aa6eb075879667b01badf9`); `comments` table and typed target FKs in migration `20261213010000_RatingCollectionComments.cs` (blob `de1a19927837b58040da28aa2c755ac352f09800`); Application handlers in `CommunityUseCases.cs` (blob `89a3948f8e8ea1ac601ce6169df59ecc228b1b08`); API routes in `CommunityEndpoints.cs` (blob `721e23362e4c79a50ae26d9ff3c7f8de56d24f51`); and UI in `CommentsSection.razor` (blob `aa6f95229f441f142cfdafdc6ccc715ebbe69337`).
-  - `Program.cs` maps `MapCommunityEndpoints()`; `CatalogEndpointTests.Community_DevelopmentUserRatesCollectsAndComments` (blob `9b3fe9d5f0813fb59e39cc96edcde21aeb2f0871`) verifies comment creation and moderation.
-  - The same runtime is still Development-only for comment writes: CommunityEndpoints uses a development local user/Admin, and the non-Development guard returns 404 for user-specific endpoints until Auth-Gateway/BFF integration lands (AUTH-001).
-  - No `CommentReport` or `CatalogInformationReport` domain entity, DbSet, migration or endpoint was identified in the current Community model/API; those report workflows remain proposals.
-- **Impact:** Treating the whole document as unimplemented could duplicate CommunityComment work; treating its local-user statement as live authentication could overstate security readiness.
-- **Required follow-up:** Split the document's status by capability: CommunityComment persistence/API/UI/moderation is implemented for Development; CommentReport and CatalogInformationReport remain proposed; authenticated production use is gated on the BFF. Update the statement about existing local-user mapping to distinguish the intended boundary from the current development actor. Keep notifications and report workflows explicitly unimplemented.
+  - docs/architecture/community-comments-and-catalog-reports.md (blob a262b0c397a16e741c2263efb0753cad4c0a23f6) is dated 2026-12-06, targets foundation/architecture, and says its persistence/workflow details are recommendations, not approved schema or implementation. Its statement that no implementation has been created by the proposal is not a claim that no later implementation exists.
+  - CommunityComment is already implemented on master: Comment domain model in Community.cs (blob b5109012a97c4700f3aa6eb075879667b01badf9); comments table and typed target FKs in migration 20261213010000_RatingCollectionComments.cs (blob de1a19927837b58040da28aa2c755ac352f09800); Application handlers in CommunityUseCases.cs (blob 89a3948f8e8ea1ac601ce6169df59ecc228b1b08); API routes in CommunityEndpoints.cs (blob 721e23362e4c79a50ae26d9ff3c7f8de56d24f51); and UI in CommentsSection.razor (blob aa6f95229f441f142cfdafdc6ccc715ebbe69337). The implementation is Development-only pending the BFF; Production user-specific endpoints fail closed (AUTH-001).
+  - No CommentReport or CatalogInformationReport domain entity, DbSet, migration or endpoint exists on master. Draft PR #65 contains candidate report workflows, but remains unmerged and materially diverged from current master (COMM-002).
+  - The proposal's closing paragraph says exact catalog state transitions and visibility/revision/restore semantics remain open. The owner decision register and CatalogEntity implementation have since approved and implemented the Draft/Published/Archived state machine (DOC-022). Report-specific moderation transitions and notifications remain open.
+- **Impact:** Without a current status addendum, readers may confuse a proposal's scope with current master capabilities or reopen an already-approved catalog lifecycle decision.
+- **Required follow-up:** Keep the proposal's original design rationale. Add a dated implementation-status section distinguishing CommunityComment (implemented for Development), CommentReport/CatalogInformationReport (not on master; candidate in PR #65), production identity/authorization (BFF pending), and report notification/transition policy (still open). Replace only the stale catalog-lifecycle statement with a reference to the owner-approved P2-13/P2-18 decision.
+
 
 ### DOC-025 — Person, membership and credit decision table still presents implemented design as proposal-only
 
@@ -880,3 +880,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Expanded the executive summary to include the confirmed community, authentication/legacy API and image-storage gaps, the MudBlazor JS review, and the false-positive corrections; no implementation or roadmap percentage was claimed.
 
 - **2026-12-29:** Added the confirmed image soft-delete recovery gap (IMG-002) and corrected the preliminary Phase 3 roadmap crosswalk to state that UI-005 is withdrawn; IMG-001 remains the separate persistence concern.
+
+- **2026-12-29:** Corrected DOC-026: the community document is a proposal and does not falsely claim that its proposal created no code; the actual gap is a missing current implementation-status addendum and a stale catalog-lifecycle sentence.

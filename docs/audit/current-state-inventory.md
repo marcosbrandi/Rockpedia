@@ -216,6 +216,14 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 - **Impact:** Database round trips grow with the number of Genre assignments for a Title or Song.
 - **Required follow-up:** Batch-load the distinct Genre IDs once (or return a joined projection from the store), map by ID and preserve public active-only versus Admin visibility semantics. Add query-count regression tests for both Title and Song lists.
 
+### PERF-005 — Dashboard aggregation materializes the complete snapshot before in-memory filtering
+
+- **Area:** Dashboard read-model scalability
+- **Status:** Confirmed fixed-query full-table materialization; scale impact not benchmarked. This is not an N+1 pattern.
+- **Evidence:** `src/Rockpedia.Infrastructure/Catalog/DashboardStore.cs` (blob `2f64e0d0456da0e290051e4fe931320f8e03b755`) performs 17 fixed database reads: full `ToListAsync` loads for Artists, Persons, Titles, TitleTypes, Songs, Releases, Recordings, TitleRatings, SongRatings, CollectionItems, Comments, TitleSongs, TitleGenres, SongGenres and Genres, plus a user count and all ranking-threshold tiers. `DashboardQueryHandlers` (blob `6eee5ee2c38f6087fa986d5e501d319ea373ccaf`) then filters, groups and aggregates these full snapshots in memory.
+- **Impact:** Query count is bounded, but memory use and transferred rows grow with the complete catalog/community dataset, even when the dashboard request uses restrictive filters or small chart limits.
+- **Required follow-up:** Benchmark with representative and growth-scale data. If measured thresholds justify it, move high-volume aggregates/filters into SQL projections or dedicated read models while preserving the existing deterministic dashboard contract. Do not misclassify this as N+1 or optimize without a measured threshold.
+
 ### LEGACY-001 — Contributor and local setup instructions describe an obsolete stack
 
 - **Area:** Developer experience / setup
@@ -334,6 +342,21 @@ The following items are still open. They are work to complete the inventory, not
    - Repair obsolete links and outdated contributor/setup/API examples after the code crosswalk is complete.
    - Rebuild atomic roadmap criteria, statuses and evidence; calculate progress from the exact denominator and numerator.
    - Synchronize README, roadmap and Issue #149 only after reconciliation.
+
+### 5.6 SSE/outbox implementation-to-test crosswalk (completed for current CI evidence)
+
+The approved realtime mechanism is SSE only (ADR-006); SignalR is rejected. The following is a current-master implementation/test crosswalk, not a production-readiness claim.
+
+- **HTTP/event stream:** `DashboardEventEndpoints.cs` (blob `ff743d853abd66d509abace971dd20a40572c30e`) maps public `GET /api/events/dashboard`. `DashboardEventStream.cs` (blob `bca4534879a6c7adfded8a6b24854e5db214161d`) emits `connected`, `DashboardChanged` and periodic `heartbeat` events; it bounds subscriber queues and coalesces pending invalidations for slow subscribers.
+- **Transactional outbox:** Migration `20261225120000_DashboardChangeOutbox.cs` (blob `df75667dcedad5ed6c6c7c9a43050ef1a5d37bf1`) creates `dashboard_change_outbox`, a trigger function that records committed changes and sends `pg_notify` wake-up hints, plus triggers for the tables consumed by the DashboardStore snapshot.
+- **Per-replica listener:** `DashboardPostgresListener.cs` (blob `694af1e13c60cad2cd8d6a14a3f15ee3240df71c`) maintains a dedicated PostgreSQL LISTEN connection per API replica. It establishes LISTEN before issuing a snapshot invalidation, marks health connected/disconnected, and retries after failures. Notifications are hints; the outbox is the durable record.
+- **Retention/health:** `DashboardOutboxMaintenanceService.cs` (blob `f4eec912d1a31a174368284ffa88be62bc1dc1af`) deletes expired rows in bounded batches (default 30-day retention, batch size 1,000, at most 10 batches per run). `DashboardPostgresListenerHealth.cs` and `DashboardPostgresListenerHealthTests.cs` cover enabled/disabled listener health states; `GET /health/dashboard-events` exposes per-replica status.
+- **Application aggregation:** `DashboardStore.cs` (blob `2f64e0d0456da0e290051e4fe931320f8e03b755`) loads the snapshot used by `DashboardQueryHandlers` (blob `6eee5ee2c38f6087fa986d5e501d319ea373ccaf`). Its fixed 17-query full-snapshot strategy is tracked separately as PERF-005; it is bounded-query, not N+1.
+- **API/unit tests:** `DashboardLiveTests.cs` (blob `13ea1086f08e04a689be5a9d832273823d5df75c`) verifies connected events, invalidation fan-out and slow-subscriber coalescing. `DashboardStreamConcurrencyTests.cs` (blob `5037ef663459c7b11caec8c26550a63784d0978f`) exercises 128 subscribers and slow-subscriber behavior. `DashboardPostgresListenerTests.cs` (blob `a1c7a9cfdd552ee50407964393c560034371efc5`) provisions PostgreSQL, applies the outbox migration, checks multiple listeners/notifications, restart invalidation after a missed change, and bounded retention cleanup. The restart test does not simulate an actual network fault during a running listener; automatic retry is present in code but direct fault-injection coverage was not identified. Health-state tests are in `DashboardPostgresListenerHealthTests.cs` (blob `92a71d9f3203789c3174a1e6d06a3cfa0a771bb1`).
+- **Browser lifecycle tests:** `DashboardLiveUpdatesLifecycleTests.cs` (blob `89fef3f76923eed9539ca237f6b2d987115c61dc`) covers disposal during pending reads and stop/dispose races. `DashboardSseBrowserTests.cs` (blob `cf5008f6118a7560fc14956125dde475451bffc2`) covers reconnect after API stream interruption and navigation away/back.
+- **CI integration:** `.github/workflows/validate-dev-scaffold.yml` (blob `0d55e25901635ac821f444a6e4f66d4c07c5decf`) classifies Docker, two-replica and browser smoke checks by changed paths; its test job provisions PostgreSQL and supplies `ROCKPEDIA_TEST_POSTGRES`. `.github/workflows/dashboard-sse-soak.yml` (blob `781bdce6ba690cd2139059e67ac53ce7c9ea5079`) separately runs 128 HTTP streams for 30 minutes across two API replicas, with 30 notification rounds and heartbeat checks.
+- **Recorded exact-SHA evidence:** ADR-006 records two-replica smoke run [#51853347781](https://github.com/marcosbrandi/Rockpedia/actions/runs/51853347781), 30-minute 128-stream soak [#51839572772](https://github.com/marcosbrandi/Rockpedia/actions/runs/51839572772), post-merge PR #138 validation [#51857747331](https://github.com/marcosbrandi/Rockpedia/actions/runs/51857747331), and PR #137 validation [#51857809620](https://github.com/marcosbrandi/Rockpedia/actions/runs/51857809620).
+- **Remaining uncertainty:** CI demonstrates the architecture and integration under its test topology. It does not establish production-scale capacity, provider-specific network behavior or operational alerting. No production runtime evidence is claimed.
 
 ## 6. Audit completion criteria
 

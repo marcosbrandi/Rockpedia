@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-29  
 **Repository:** `marcosbrandi/Rockpedia`  
 **Default branch:** `master`  
-**Audited master SHA:** `5f59b46974cbe1455c7ad44d8cb4298558aadf03`  
+**Audited master SHA:** `6d2e82f2db4450122dd73aa6a59373f5b682e504`  
 **Adopted governance baseline:** Repo-Governance v1.5.0 tag target `40defd73fb4fbb11e5aa0f53969fd5989dab745b`  
 **Current governance source:** Repo-Governance `master` HEAD `71a37ce3ec58b254114facec2807eb74c7f87708` (PR #28 updates the adoption registry only; normative process files checked against v1.5.0 are byte-identical)  
 **Normative branch lifecycle:** [Repo-Governance Branch Lifecycle](https://github.com/marcosbrandi/Repo-Governance/blob/71a37ce3ec58b254114facec2807eb74c7f87708/docs/governance/BRANCH-LIFECYCLE.md)
@@ -12,28 +12,28 @@ This is a replaceable snapshot of the implementation and branch state. The detai
 
 ## 1. Audit result
 
-- GitHub reports `master` as the default branch. Its current tip is `5f59b46974cbe1455c7ad44d8cb4298558aadf03`, the merge commit for PR #147.
+- GitHub reports `master` as the default branch. Its current tip is `6d2e82f2db4450122dd73aa6a59373f5b682e504`, the merge commit for PR #151.
 - The original inventory baseline contained **19 branches** (`master` plus 18 non-default refs). The refreshed live GitHub list on 2026-12-29 contains **22 branches**: `master` plus **21 non-default branches**. Three post-baseline proposal refs are recorded individually in the inventory table: PR #148, PR #150 and PR #151.
 - Only `master` is marked protected by GitHub. All 21 other current branch refs report `protected: false`.
-- The live open PR heads are #65 (Draft), #122, #148, #150 (Draft) and #151. Preserve all five source branches pending their respective owner/review decisions.
+- The live open PR heads are #65 (Draft), #122, #148 and #150 (Draft). PR #151 merged into `master`; its source branch remains present because the first post-merge cleanup run failed before branch eligibility evaluation. Preserve the four open PR heads.
 - One closed, unmerged branch is explicitly documented as retained historical provenance: `docs/record-pr37-merge-2026-12-15` (PR #38).
 - Fourteen other branches are stale/abandoned candidates for owner-authorized retirement, subject to the individual notes below. They are not eligible for the current merged-PR cleanup workflow because their associated PRs were closed without merging or no merged PR association was established.
 - The separate `main` branch is 850 commits behind `master`, has no commits absent from `master`, and is explicitly excluded by the cleanup workflow. Its retirement is a separate owner decision.
-- **No currently listed branch was confirmed to be the source branch of a merged PR that should already have been deleted by the current automatic cleanup workflow.** The merged PR source branches checked in the project records are absent. The remaining cleanup backlog is primarily abandoned, unmerged work, which the shared lifecycle treats separately.
+- The branch `automation/validated-branch-cleanup-2026-12-29` is the source of merged PR #151 and is eligible for the adopted post-merge cleanup path in principle: exact merge SHA `6d2e82f2db4450122dd73aa6a59373f5b682e504` passed post-merge validation run #52585842448. However, cleanup run #52586167744 failed before eligibility evaluation because it could not resolve the required validation workflow; no branch deletion occurred. This is an automation defect to fix and revalidate. The other 14 closed-unmerged retirement candidates remain outside this workflow.
 
 No branch was deleted or rewritten during this audit.
 
 ## 2. Validation and cleanup evidence on current master
 
-PR #147 merged as `5f59b46974cbe1455c7ad44d8cb4298558aadf03`.
+PR #151 merged as `6d2e82f2db4450122dd73aa6a59373f5b682e504`.
 
-- Exact-SHA post-merge validation: [run #991](https://github.com/marcosbrandi/Rockpedia/actions/runs/52299580237) succeeded. The build and all five test partitions passed; the aggregate test status passed. `docker-build` was skipped by the workflow's successful documentation-only path classification.
-- Governed branch cleanup: [run #41](https://github.com/marcosbrandi/Rockpedia/actions/runs/52299844981) succeeded.
-- The source branch for PR #147, `docs/rp001-roadmap-memory-sync-2026-12-28`, is absent from the current branch list.
+- Exact-SHA post-merge validation: [run #52585842448](https://github.com/marcosbrandi/Rockpedia/actions/runs/52585842448) succeeded on the exact merge SHA. The build and all five test partitions passed; `docker-build` was skipped by the successful documentation-only classifier.
+- Governed branch cleanup: [run #52586167744](https://github.com/marcosbrandi/Rockpedia/actions/runs/52586167744) failed before eligibility evaluation. Its log reports that the required validation workflow could not be found or was disabled, despite the workflow existing and being active (`validate-dev-scaffold.yml`, workflow ID `442133106`). No branch was deleted.
+- The source branch for PR #151, `automation/validated-branch-cleanup-2026-12-29`, is still present pending repair and successful cleanup validation.
 
 The current cleanup workflow is `.github/workflows/cleanup-merged-branches.yml`. It only considers same-repository PRs merged into `master`, requires a successful `Validate Rockpedia development scaffold` push run for the exact merge SHA, requires no open PR on the source branch, and deletes only when the current source ref still equals the PR's recorded head SHA. It excludes `master`, `main` and `integration/consolidated`.
 
-This matches the adopted shared branch lifecycle: a merge alone, a PR-head check alone, age, or a similar branch name is not sufficient for deletion. Closed-unmerged branches require separate assessment and authorization.
+This matches the adopted shared branch lifecycle: a merge alone, a PR-head check alone, age, or a similar branch name is not sufficient for deletion. The cleanup workflow currently has a defect in resolving the active validation workflow; no deletion is authorized until that is repaired and exact-SHA cleanup succeeds. Closed-unmerged branches require separate assessment and authorization.
 
 ## 3. Complete branch inventory
 
@@ -41,8 +41,8 @@ Commit distance is measured against the audited `master` SHA using GitHub's comp
 
 | Branch | Current tip SHA | Ahead | Behind | GitHub protected | PR / current disposition |
 |---|---|---:|---:|---|---|
-| `master` | `5f59b46974cbe1455c7ad44d8cb4298558aadf03` | 0 | 0 | Yes | Default branch; retain |
-| `automation/validated-branch-cleanup-2026-12-29` | `cb912512c1af890b7e8bb3d835331ef9553b1371` | 4 | 0 | No | PR #151 open; preserve pending review |
+| `master` | `6d2e82f2db4450122dd73aa6a59373f5b682e504` | 0 | 0 | Yes | Default branch; retain |
+| `automation/validated-branch-cleanup-2026-12-29` | `cb912512c1af890b7e8bb3d835331ef9553b1371` | 4 | 1 | No | PR #151 merged; exact-SHA post-merge validation passed; cleanup run #52586167744 failed before eligibility evaluation; preserve until automation is repaired |
 | `docs/repository-state-and-branch-inventory-2026-12-28` | Tracked by live PR metadata | n/a | n/a | No | PR #148 open; preserve pending review; exact-head CI is maintained in the PR because this snapshot updates its own branch |
 | `docs/withdraw-unverified-roadmap-percentages-2026-12-28` | `7ec8a17ee68819d84eef1547264a2abda34eca22` | 67 | 0 | No | PR #150 open Draft; preserve pending review |
 | `copilot/complete-implementation-plan` | `59385ba709e2c174f0254b5de54997b30b2c2c23` | 0 | 851 | No | No unique commits relative to master; retirement candidate |

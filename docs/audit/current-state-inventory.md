@@ -1,4 +1,4 @@
-\n2. **Administrative lifecycle recovery**\n   - Crosswalk soft-delete and restore for primary entities and child/relationship records.\n   - Verify that every Restore action has an admin list/query path that can return deleted records.\n   - Preserve the working include-deleted patterns already present in auxiliary catalogs and Source/Evidence.\n# Rockpedia Current-State Inventory and Audit Register
+# Rockpedia Current-State Inventory and Audit Register
 
 **Status:** In progress — inventory baseline, not a completion or release report.  
 **Audit snapshot:** 2026-12-29  

@@ -262,6 +262,7 @@ The following items are still open. They are work to complete the inventory, not
    - Reconcile accepted decisions with entity properties, constraints, indexes, relationships and seed/backfill behavior.
    - Finish the Artist.Type migration/default-policy analysis.
    - Verify relational integrity and delete/restore semantics for Person, Artist, Title, Song, Release, Recording, aliases, credits, memberships and activity periods.
+   - Resolve the open V1 Evidence target-scope decision (DEC-001) before proposing any schema expansion.
 
 2. **Administrative lifecycle recovery**
    - Crosswalk soft-delete and restore for primary entities and child/relationship records.
@@ -398,6 +399,14 @@ This pass compared earlier audit notes with the actual `master` source and the e
   - **General CatalogReference UI (old passes 11 and 16):** Current Artist, Person, Title and Song detail pages contain `CatalogReferencesSection`; see DOC-011. The older claim that all four lack general references is superseded.
 - **Impact:** RP-001 historical notes contain stale gaps that could cause duplicate work or misstate current capabilities if treated as live backlog.
 - **Required follow-up:** Preserve the historical chronology, but add a dated correction/supersession note to `catalog-closure-audit.md` and `catalog-closure-audit-reconciliation.md`. Reconcile remaining claims against current code before importing any older item into the active roadmap.
+
+### DEC-001 — Evidence target scope beyond current typed facts remains a product decision
+
+- **Area:** Domain scope / provenance model
+- **Status:** Open decision; not an implementation defect until scope is approved.
+- **Evidence:** `docs/architecture/catalog-closure-audit-reconciliation.md` records the implemented Evidence targets as LineUpMember, TitleCredit, SongCredit, RecordingCredit and PersonActivityPeriod. It notes that Evidence does not directly target LineUp or Artist/Person/Title/Song identity and biographical assertions.
+- **Distinction:** `CatalogReference` is general bibliography attached to Artist, Person, Title and Song; Evidence is provenance for a specific typed fact. The existing CatalogReference implementation does not automatically resolve whether additional claim-specific Evidence target types are required.
+- **Required follow-up:** Obtain an explicit V1 scope decision on whether LineUp existence/dates and direct identity/biographical assertions need Evidence targets. Do not expand schema or add polymorphic targets by inference.
 
 ### Corrections to prior findings
 

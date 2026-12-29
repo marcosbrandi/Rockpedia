@@ -5,6 +5,7 @@
 **Authoritative implementation branch:** `master`  
 **Baseline commit:** `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c`  
 **Tracking issue:** [#149](https://github.com/marcosbrandi/Rockpedia/issues/149)  
+**Execution plan:** [Codebase–roadmap–documentation alignment plan](alignment-execution-plan.md)  
 **Adopted shared documentation baseline:** Repo-Governance v1.5.0, exact SHA `40defd73fb4fbb11e5aa0f53969fd5989dab745b` (adoption recorded by [PR #131](https://github.com/marcosbrandi/Rockpedia/pull/131)).
 
 > This register consolidates findings from the Rockpedia-only current-state audit. It is intentionally explicit about confirmed facts, suspected/stale material still requiring verification, and uncompleted audit areas. It does not authorize implementation, merge, branch deletion, or changes to another repository.

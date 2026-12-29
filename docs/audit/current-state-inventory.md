@@ -392,6 +392,20 @@ The following items are still open. They are work to complete the inventory, not
    - Rebuild atomic roadmap criteria, statuses and evidence; calculate progress from the exact denominator and numerator.
    - Synchronize README, roadmap and Issue #149 only after reconciliation.
 
+
+### ARCH-002 — MudBlazor JavaScript asset is included without a documented component-level exception inventory
+
+- **Area:** Frontend / accepted no-JavaScript policy
+- **Status:** Compliance review required; direct application JS interop was not found in the targeted source search.
+- **Evidence:**
+  - ADR-003 (blob 7a820810114f6caf409901ccae63812cb140b3c9) prohibits JavaScript for Rockpedia application features, requires individual review of third-party component interop, and says not to include or invoke MudBlazor's JavaScript asset merely by copying default installation instructions.
+  - src/Rockpedia.Web/wwwroot/index.html (blob 013012503a4133d760a4188d8ae0f689d161fcb6) includes _content/MudBlazor/MudBlazor.min.js.
+  - Repository searches for direct IJSRuntime,JSImport,JSInvokable and application JavaScript interop returned no code matches. The Blazor WebAssembly framework script is required by the host; the MudBlazor script is a separate third-party asset.
+  - Rockpedia.Web references MudBlazor 9.15.0. The current component set uses interactive MudBlazor controls; the source review has not yet established which selected components require the asset internally and which work without it.
+- **Impact:** The project may be shipping a third-party JavaScript runtime asset without a documented necessity or approved exception, contrary to the accepted policy. Removing it blindly could also break components that legitimately require MudBlazor interop.
+- **Required follow-up:** Build a component-level interop matrix for MudBlazor components actually used in the Web project. Identify the minimum components requiring the JS asset, document why no viable Blazor/.NET alternative exists for each, and obtain owner approval for any exception. Remove the asset if no selected component requires it. Do not add custom JavaScript or IJSRuntime wrappers as a workaround.
+
+
 ### 5.1 Domain and persistence inventory baseline (enumeration complete; reconciliation ongoing)
 
 - **Domain source areas enumerated:** `Catalog` (16 source files), `Community` (2), `Auditing` (2), `Ingestion` (2) and `Common` (6). The source files intentionally group related entity types (for example, aliases, credits, release/recording and source/evidence); file count is not entity count.
@@ -750,3 +764,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Reconciled Person/Artist membership, credits, Discography/Songbook, Source/Evidence and CatalogReference architecture documents against current master; recorded stale headers and contradictory implementation-boundary statements as DOC-023.
 
 - **2026-12-29:** Reconciled ADR-003's stale SignalR open question against the later accepted SSE-only ADR-006 and current master; recorded DOC-024.
+
+- **2026-12-29:** Checked the no-JavaScript policy against the current Blazor host: no direct application IJSRuntime/JSImport usage was found, but MudBlazor.min.js is still included. Recorded the component-level interop audit requirement as ARCH-002.

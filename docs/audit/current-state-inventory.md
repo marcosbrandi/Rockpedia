@@ -624,6 +624,19 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Required follow-up:** Update the top status and proposed endpoint section to distinguish the implemented Person/Line-up routes from any remaining design notes. Mark the many-to-many proposal superseded by PC-05 and the optional single `Title.LineUpId` model. Preserve the historical decision trail.
 
 
+
+### DOC-024 — ADR-003 retains a superseded SignalR design question
+
+- **Area:** Accepted architecture decision / realtime transport
+- **Status:** Confirmed stale statement in an older accepted ADR; superseded by ADR-006.
+- **Evidence:**
+  - docs/decisions/ADR-003-ui-and-javascript-policy.md (blob 7a820810114f6caf409901ccae63812cb140b3c9) §“Not decided by this ADR” still lists “the precise PostgreSQL change-capture/outbox and SignalR dispatch design” as open.
+  - Later accepted docs/decisions/ADR-006-live-ui-updates-sse.md (blob 004971ed4dd27144729ab548145e786c33425e21) rejects SignalR as primary/fallback/optional transport and specifies SSE + HTTP exclusively. It records the current Rockpedia implementation, merged SignalR removal and exact-SHA CI/soak evidence.
+  - Current master has the PostgreSQL outbox/listener and SSE client; no SignalR runtime registration, hub route, client package or negotiate endpoint remains. ARCH-001 records only the residual Nginx proxy block.
+- **Impact:** An accepted ADR appears to leave SignalR dispatch design open, contrary to the later explicit rejection and implementation. This can invite an invalid transport proposal.
+- **Required follow-up:** Update ADR-003's “Not decided” list to refer to ADR-006 as the later authoritative live-update decision; retain only dashboard metrics/layout and JavaScript/component choices as genuinely open. Do not reopen SignalR.
+
+
 ### DOC-020 — Intelligent-ingestion document incorrectly says no ingestion implementation exists
 
 - **Area:** Architecture / ingestion implementation status
@@ -749,3 +762,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Verified the CatalogEntity Draft/Published/Archived state machine against the owner-approved P2-13/P2-18 decision and recorded the stale open-decision statement in product-workflows.md as DOC-022.
 
 - **2026-12-29:** Reconciled Person/Artist membership, credits, Discography/Songbook, Source/Evidence and CatalogReference architecture documents against current master; recorded stale headers and contradictory implementation-boundary statements as DOC-023.
+
+- **2026-12-29:** Reconciled ADR-003's stale SignalR open question against the later accepted SSE-only ADR-006 and current master; recorded DOC-024.

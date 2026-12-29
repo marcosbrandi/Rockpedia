@@ -299,6 +299,7 @@ The current-state inventory is complete only when all of the following are satis
 - [ ] Domain entities, value objects, configurations and migrations are inventoried and reconciled.
 - [ ] Application commands/queries, handlers, validators, stores and API endpoints are mapped for all active product areas.
 - [ ] Public and administrative UI flows are mapped to API/Application capabilities.
+- [ ] Every soft-delete/restore workflow has a discoverable Admin recovery path and end-to-end coverage.
 - [ ] Unit, integration, browser and workflow test coverage is cross-referenced with the relevant capabilities.
 - [ ] Query/request fan-out review is complete across UI and data-access layers.
 - [ ] Realtime/SSE implementation and all residual SignalR references are fully cross-checked.

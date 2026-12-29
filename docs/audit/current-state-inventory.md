@@ -246,7 +246,7 @@ The audit is **not complete**. The remaining work is to finish the entity/config
   - `PrimaryImageEditor.razor` (blob `9f7a51d7c18f5c9a4b952a1bd84d16b084e808f8`) loads only the live gallery and offers soft-delete, with no “show deleted” toggle or Restore action.
   - The Application comment says soft-deleted image bytes are retained so an image can be restored, but no user-reachable restore path exists in the inspected layers.
 - **Impact:** An Admin can soft-delete an image, but cannot rediscover or restore it through the current API/UI even though the Domain supports restoration and the blob is retained.
-- **Required follow-up:** Add an Admin-only deleted-image query, restore command/endpoint and editor recovery UI. Test primary-image replacement, gallery ordering, owner visibility, duplicate content-addressed blobs and restore behavior. Keep this separate from the Draft/Archived visibility defect (UI-005) and persistent-volume concern (IMG-001).
+- **Required follow-up:** Add an Admin-only deleted-image query, restore command/endpoint and editor recovery UI. Test primary-image replacement, gallery ordering, owner visibility, duplicate content-addressed blobs and restore behavior. Keep this separate from the withdrawn UI-005 false positive and the persistent-volume concern (IMG-001).
 
 ### PERF-001 — Artist detail and Artist editor perform per-LineUp member requests
 

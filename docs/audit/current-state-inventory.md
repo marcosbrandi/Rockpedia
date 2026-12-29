@@ -473,6 +473,8 @@ The following items are still open. They are work to complete the inventory, not
 | vertical-slice-example.md | Structural example | Illustrates architecture; it is not an implemented product feature. |
 
 The 29 Markdown files under docs/architecture are now classified at a first-pass level. The remaining work is section-level status/content reconciliation and repair of material contradictions; this table does not imply that each document has already been edited.
+
+**Other repository documentation families:** ADR-006 is the current SSE-only transport decision; ADR-003 remains an accepted UI/JavaScript policy but its SignalR open question is superseded (DOC-024). ADR-002/ADR-004/ADR-005 remain accepted identity, application-architecture and Aspire/Docker constraints; their runtime implementation status is tracked separately (AUTH-001, DOC-014, DOC-017). docs/governance/SHARED-GOVERNANCE.md is the local adoption record; its external source was not re-audited. docs/ingestion/agents/*.md are embedded runtime seed prompts, not inert planning documents. docs/development/docker-aspire.md is the current local setup guide but its validation instructions are stale (DOC-017); docs/development/github-codespaces.md is an optional future workspace guide and no Codespace was created or required in this audit. The root historical setup/status files are listed above and must not be used as current operational guidance.
    - Repair obsolete links and outdated contributor/setup/API examples after the code crosswalk is complete.
    - Rebuild atomic roadmap criteria, statuses and evidence; calculate progress from the exact denominator and numerator.
    - Synchronize README, roadmap and Issue #149 only after reconciliation.
@@ -920,3 +922,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Enumerated all 29 docs/architecture Markdown files and added a first-pass classification table with current-state notes and linked finding IDs.
 
 - **2026-12-29:** Extended ARCH-002 with the actual MudBlazor providers/components used by Rockpedia and the official installation reference; the component-level JS requirement review remains open.
+
+- **2026-12-29:** Added first-pass classification for ADRs, shared-governance adoption record, embedded ingestion prompts and development setup guides; explicitly retained the Codespaces guide as optional, not an active prerequisite.

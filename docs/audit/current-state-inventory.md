@@ -803,7 +803,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Cross-checked the intelligent-ingestion design against current Domain/Application/API/Infrastructure/UI and tests; recorded the initial integrated robot-button ingestion slice and the still-deferred broader program as DOC-020.
 - **2026-12-29:** Completed an initial classification pass over the early domain/source/vertical-slice architecture documents, separating owner decision authority, current design references, non-runtime BFF decisions, structural examples and historical/superseded proposals; full 27-document classification remains open.
 - **2026-12-29:** Cross-checked the core Title/LineUp, TitleSong, Release/ReleaseMedium/Track, TrackArtist/RecordingArtist and RecordingVersion invariants against EF configurations and Application publication handlers; recorded the verified subset while leaving full test/constraint reconciliation open.
-- **2026-12-29:** Identified an additional stale Person/Membership/Credits architecture status table and implementation-gate statement; recorded DOC-021 for a row-by-row reconciliation against the later owner decision register.
+- **2026-12-29:** Identified an additional stale Person/Membership/Credits architecture status table and implementation-gate statement; recorded DOC-025 for a row-by-row reconciliation against the later owner decision register.
 - **2026-12-29:** Enumerated the Domain/Catalog file set, 50 EF DbSets, 50 entity configuration registrations, 19 migrations and 50 snapshot table mappings; semantic constraint/relationship/seed reconciliation remains open.
 - **2026-12-29:** Completed a PostgreSQL constraint-coverage crosswalk for the recording-aware model; recorded TEST-004 for Release/Recording/Track relational invariants not exercised by the existing PostgreSQL suites, distinguishing model-metadata checks and InMemory workflow tests.
 - **2026-12-29:** Completed the directory-level test crosswalk for the newly identified Application N+1 paths; recorded TEST-003 because no dedicated bounded-query regression coverage was found for PERF-003, PERF-004, PERF-006 and PERF-007; PERF-005 is a separate dashboard scale risk, while preserving the existing ReleaseTracklistBatchPostgresTests coverage.
@@ -811,7 +811,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Reconciled the pre-approval Genre taxonomy proposal against the approved two-level hierarchy/alias decision and current Domain/Application/Infrastructure/API/UI implementation; recorded DOC-019.
 - **2026-12-29:** Reconciled the ranking proposal documents against the current five-tier migration, Application/API settings flow, Admin preview UI and tests; recorded the stale and internally contradictory tier-status statements as DOC-021.
 
-- **2026-12-29:** Cross-checked current master community endpoints/store/UI against Draft PR #65. Recorded unbounded master comment reads and missing report workflows, and captured PR #65's 235-ahead/117-behind diverged history, 58-file scope, overlapping migration/runtime files and stale exact-head CI as a post-audit review requirement.
+- **2026-12-29:** Cross-checked current master community endpoints/store/UI against Draft PR #65. Recorded unbounded master comment reads (PERF-008), the stale Community comments/reports proposal status (DOC-026), and missing report workflows; captured PR #65's 235-ahead/117-behind diverged history, 58-file scope, overlapping migration/runtime files and stale exact-head CI as a post-audit review requirement.
 
 - **2026-12-29:** Verified the CatalogEntity Draft/Published/Archived state machine against the owner-approved P2-13/P2-18 decision and recorded the stale open-decision statement in product-workflows.md as DOC-022.
 
@@ -822,5 +822,6 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Checked the no-JavaScript policy against the current Blazor host: no direct application IJSRuntime/JSImport usage was found, but MudBlazor.min.js is still included. Recorded the component-level interop audit requirement as ARCH-002.
 
 - **2026-12-29:** Reconciled the 2026-12-04 domain-refinement/entity-catalog proposals against later owner decisions and current Domain implementation; recorded superseded open-decision tables as DOC-027.
+- **2026-12-29:** Added a preliminary phase 0–9 roadmap-to-current-evidence crosswalk; legacy phase/global percentages remain unchanged pending atomic equal-weight acceptance criteria and exact evidence mapping.
 
 - **2026-12-29:** Refined UI-004 after checking LifecycleButtons and child editor controls: primary Restore is unreachable because active-only lists never set IsDeleted; child Restore buttons are shown for active rows while deleted rows are filtered out.

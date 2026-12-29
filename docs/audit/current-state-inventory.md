@@ -46,7 +46,7 @@ The audit also identified request/query fan-out across LineUp members, Release m
 
 Several older audit claims were withdrawn after current-source verification: CatalogApiClient automatically injects Development Admin visibility flags for catalog GETs (including Source/Evidence and image metadata/gallery); LineUp/member period editing, Person+solo Artist creation, Evidence edit/restore, CatalogReference UI, Release date/Track prefill and Title tracklist batching already exist. Do not reintroduce these as open gaps.
 
-The README and roadmap still expose legacy functional-progress percentages. They are not reproducible from the currently visible roadmap acceptance criteria and must not be treated as validated progress metrics until the criteria, statuses, numerator and denominator are reconciled under an explicitly agreed, reproducible calculation method; the exact weighting rule must be confirmed before recalculation.
+The README and roadmap still expose legacy functional-progress percentages. They are not reproducible from the currently visible roadmap acceptance criteria and must not be treated as validated progress metrics until atomic criteria, statuses, evidence, numerator and denominator are reconciled. The adopted v1.5.0 formula is already normative: equal-weight criteria, Completed = 1, Partial = 0.5, Pending = 0, with parked/deferred/cancelled/exploratory criteria excluded. No replacement percentage is calculated until the roadmap evidence and active denominator are defensible.
 
 The adopted documentation standard is also not fully reflected in the current `master` structure: `docs/project-history.md` and `docs/decisions/README.md` are absent. Open PRs #148 and #150 both propose the same `docs/project-history.md`, but neither is integrated and neither adds the missing decision index; their duplicate history proposal requires reconciliation rather than a third copy (DOC-032).
 
@@ -570,7 +570,7 @@ The approved realtime mechanism is SSE only (ADR-006); SignalR is rejected. The 
 
 ### 5.7 Preliminary roadmap phase-to-current-evidence crosswalk (no percentage recalculation)
 
-This crosswalk is a current-state classification, not a new progress score. The roadmap's existing phase/global percentages remain legacy estimates until each phase is decomposed into objective acceptance criteria and an explicitly documented weighting/denominator method and checked against current code/tests. No percentages are changed here.
+This crosswalk is a current-state classification, not a new progress score. The roadmap's existing phase/global percentages remain legacy estimates until each phase is decomposed into objective acceptance criteria, every criterion is reconciled against current code/tests and exact validation evidence, and phase/global numerators and denominators can be reproduced. The adopted v1.5.0 equal-weight formula and status credits are normative and are not pending owner approval. No percentages are changed here.
 
 | Roadmap phase | Current evidence-based classification | Confirmed remaining work / qualification |
 |---|---|---|
@@ -804,7 +804,7 @@ These are proposed verification items derived from the roadmap's existing criter
 | Bounded association reads | Incomplete | Artist/Release UI HTTP fan-out and Release database query fan-out remain in PERF-001–007; distinguish UI requests from actual SQL N+1. |
 | Essential browser acceptance | Incomplete | Browser.Tests is currently limited to dashboard SSE/lifecycle; catalog edit/recovery/search/navigation journeys lack end-to-end coverage (TEST-013). |
 
-**Scoring method: not yet approved.** The audit requires objective, atomic acceptance criteria and a reproducible denominator, but no equal-weight assumption, Completed/Partial/Pending numeric mapping, phase aggregation formula or deferred-work exclusion rule is treated as approved here. Before recalculating, record the owner's explicit decision for: (1) atomic criterion definition, (2) status-to-credit mapping, (3) criterion weights, (4) phase aggregation, (5) overall aggregation across phases, and (6) treatment of parked/deferred/cancelled work. Until then, retain legacy percentages only as historical estimates and publish no replacement score.
+**Scoring method: normatively defined by the adopted Repo-Governance v1.5.0 baseline.** The Shared Project Documentation Standard defines equal-weight active criteria with Completed = 1, Partial = 0.5 and Pending = 0; parked, deferred, cancelled and exploratory criteria are excluded. Phase progress is calculated directly from that phase's criterion scores. Overall progress is calculated directly across all active criteria, not by averaging phase percentages; values are rounded to one decimal place and accompanied by numerator/denominator. The unresolved work is to make the criteria atomic and non-overlapping, reconcile their current status and exact evidence, and establish the complete active denominator. No owner re-approval of the formula or weights is required; do not calculate replacement percentages until the evidence and denominator are reproducible.
 
 ### 5.22 Persistence invariant and migration-execution crosswalk
 
@@ -860,7 +860,7 @@ The current-state inventory is complete only when all of the following are satis
 - [ ] Repository configuration, contributor instructions and API examples match the current stack and routes.
 - [ ] Architecture/product docs are classified and every material current-state contradiction is logged.
 - [ ] Every active roadmap criterion has objective acceptance evidence and a defensible status.
-- [ ] README/roadmap progress is reproducible using the agreed reproducible formula, with its weighting rule confirmed, or percentages are omitted until it is.
+- [ ] README/roadmap progress is reproducible using the adopted v1.5.0 equal-weight formula, with atomic criteria, evidence, statuses and phase/global numerators and denominators reconciled; otherwise percentages are omitted until it is.
 - [ ] Tracking issue #149 links to this register and reflects the remaining actionable queue.
 - [ ] All remaining uncertainties and unverified claims are explicitly listed.
 
@@ -1478,6 +1478,19 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** Significant completed events and decision status are dispersed across documents with different purposes. Readers lack the canonical navigation point for decisions and cannot reliably distinguish current decision status from historical activity without reconstructing it from multiple files. The duplicate open history proposals also create a reconciliation dependency before integration.
 - **Required follow-up:** Reconcile the byte-identical `docs/project-history.md` proposals in PRs #148 and #150 against current master and the audit evidence; preserve one canonical history artifact rather than creating a third copy. Add the missing `docs/decisions/README.md` index in the owning documentation change, covering the six ADRs and the domain decision register with current/superseded status. Do this after the current inventory is complete and preserve source evidence; do not turn the README or roadmap back into chronological logs.
 
+### DOC-033 — Audit progress methodology incorrectly treats the adopted formula as undecided
+
+- **Area:** Roadmap progress calculation / audit methodology
+- **Status:** Confirmed audit-register inconsistency; corrected in this inventory update.
+- **Evidence:**
+  - Rockpedia's `docs/governance/SHARED-GOVERNANCE.md` adopts Repo-Governance v1.5.0 at exact commit `40defd73fb4fbb11e5aa0f53969fd5989dab745b`.
+  - The adopted [Shared Project Documentation Standard](https://github.com/marcosbrandi/Repo-Governance/blob/40defd73fb4fbb11e5aa0f53969fd5989dab745b/docs/governance/PROJECT-DOCUMENTATION-STANDARD.md) §§4.2 and 6 require equal-weight active criteria, Completed = 1, Partial = 0.5, Pending = 0, and exclusion of parked/deferred/cancelled/exploratory work. It also defines phase progress and direct overall aggregation across all active criteria, one-decimal rounding and numerator/denominator disclosure.
+  - The adopted [Roadmap Maintenance Process](https://github.com/marcosbrandi/Repo-Governance/blob/40defd73fb4fbb11e5aa0f53969fd5989dab745b/docs/governance/ROADMAP-MAINTENANCE.md) §7 repeats the same mandatory calculation.
+  - Earlier text in this inventory §5.7 and its change log incorrectly described the formula, status credits, equal weighting, aggregation and deferred-work exclusion as awaiting owner approval. Those statements conflicted with the exact adopted normative baseline.
+- **Impact:** The audit could incorrectly defer or apply a project-specific formula where the shared adopted standard already governs. It also obscured the real blocker: the active criteria, status/evidence mapping and complete denominator are not yet reproducible.
+- **Correction:** The formula is normative and does not require another owner decision. Remaining work is to decompose the roadmap into atomic non-overlapping criteria, reconcile each criterion's status and exact evidence, identify the active denominator, and calculate phase/global progress using the adopted formula. No percentage is calculated by this correction.
+- **Required follow-up:** Apply this formula consistently when the roadmap-to-codebase reconciliation is complete; update README and tracking issue together, with exact numerator/denominator and evidence. Do not average phase percentages or silently alter the active scope.
+
 ### Corrections to prior findings
 
 - **UI-002 (Person/Artist aliases):** Still confirmed. The current `AliasUseCases.cs` blob `47df72a2f97d9170da01bad77dbcfc452e80d542` defines list queries without an `includeDeleted` parameter; the store list contract likewise has no such parameter. The editors' Restore controls do not make deleted aliases discoverable.
@@ -1536,7 +1549,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Checked the no-JavaScript policy against the current Blazor host: no direct application IJSRuntime/JSImport usage was found, but MudBlazor.min.js is still included. Recorded the component-level interop audit requirement as ARCH-002.
 
 - **2026-12-29:** Reconciled the 2026-12-04 domain-refinement/entity-catalog proposals against later owner decisions and current Domain implementation; recorded superseded open-decision tables as DOC-027.
-- **2026-12-29:** Added a preliminary phase 0–9 roadmap-to-current-evidence crosswalk; legacy phase/global percentages remain unchanged pending atomic acceptance criteria and a confirmed weighting method and exact evidence mapping.
+- **2026-12-29:** Added a preliminary phase 0–9 roadmap-to-current-evidence crosswalk; legacy phase/global percentages remain unchanged pending atomic acceptance criteria, status/evidence reconciliation and reproducible phase/global denominators under the already-adopted v1.5.0 equal-weight formula.
 
 - **2026-12-29:** Refined UI-004 after checking LifecycleButtons and child editor controls: primary Restore is unreachable because active-only lists never set IsDeleted; child Restore buttons are shown for active rows while deleted rows are filtered out.
 
@@ -1566,8 +1579,8 @@ This pass compared earlier audit notes with the actual `master` source and the e
 
 - **2026-12-29:** Compared RP-001 passes 11–16 in docs/project-roadmap.md against current stores, editors, CatalogApiClient and detail pages; recorded remaining false-positive historical backlog statements as DOC-028.
 
-- **2026-12-29:** Removed an unsupported equal-weight assumption from the progress-methodology notes. The user-required standardization is retained, but the exact weighting rule must be confirmed from an authoritative in-scope decision before recalculating any phase/global percentage.
-- **2026-12-29:** Corrected the preliminary phase crosswalk to remove an unapproved Completed=1/Partial=0.5/Pending=0 scoring formula. Status credit, weights, phase/global aggregation and treatment of deferred work remain explicitly undecided pending owner approval.
+- **2026-12-29 (superseded by DOC-033):** An earlier note incorrectly treated equal weighting as unapproved. The adopted v1.5.0 documentation standard is normative and requires equal-weight criteria.
+- **2026-12-29 (superseded by DOC-033):** An earlier note incorrectly treated Completed=1/Partial=0.5/Pending=0 and deferred-work exclusion as unapproved. These rules are normative in the adopted v1.5.0 documentation standard.
 
 - **2026-12-29:** Added the English-only documentation-policy inconsistency for the historical Portuguese catalog audit and confirmed no Markdown lint/link validation in the three-workflow inventory (DOC-029/DOC-030).
 - **2026-12-29:** Completed a focused Q10 security/privacy cross-check. Confirmed that Program.cs clears both forwarded-header trust lists (allowing headers from any peer, contrary to its comment and the owner-approved trust-nothing-by-default rule) and that access logging lacks the approved retention/anonymization lifecycle, production privacy gate, trusted-IP resolution metadata and full Q10 metric definitions. Added SEC-002 and SEC-003; no runtime changes were made.

@@ -671,12 +671,12 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Area:** Application / API / PostgreSQL child-record lifecycle test coverage
 - **Status:** Confirmed gap in the current Release/Recording test-directory and restore-symbol crosswalk.
 - **Evidence:**
-  - Current Application and API source define restore operations for `RecordingVersion`, `ReleaseMedium` and `Track` in `ReleaseRecordingUseCases.cs` and `CatalogReleaseRecordingEndpoints.cs`.
+  - Current Application and API source define restore operations for `RecordingVersion`, `RecordingCredit`, `ReleaseMedium` and `Track` in `ReleaseRecordingUseCases.cs` and `CatalogReleaseRecordingEndpoints.cs`.
   - `tests/Rockpedia.Infrastructure.Tests/ReleaseRecordingIntegrationTests.cs` exercises RecordingVersion soft-delete, but the inspected flow does not invoke `RestoreRecordingVersionCommand`; no focused restore invocation was found for ReleaseMedium or Track.
-  - The current Infrastructure.Tests directory contains `ReleaseTracklistBatchPostgresTests.cs` for bounded tracklist reads and `ReleaseRecordingIntegrationTests.cs` for InMemory workflow behavior, but no dedicated PostgreSQL Release/Recording lifecycle restore suite.
+  - The current Infrastructure.Tests directory contains `ReleaseTracklistBatchPostgresTests.cs` for bounded tracklist reads and `ReleaseRecordingIntegrationTests.cs` for InMemory workflow behavior, but no dedicated PostgreSQL Release/Recording lifecycle restore suite. No focused test invocation was found for `RestoreRecordingCreditCommand` either.
   - `TitleSongPostgresTests.cs` covers the separate TitleSong association and does not exercise ReleaseMedium, Track or RecordingVersion restoration.
 - **Impact:** The child-record restore routes are not protected by focused regression coverage for lifecycle transitions, parent/child consistency, audit behavior or provider-enforced uniqueness/position constraints. This is a test-coverage gap, not evidence that the current handlers are defective.
-- **Required follow-up:** After the inventory is complete, add Application tests for soft-delete → restore on RecordingVersion, ReleaseMedium and Track, including repeated operations, authorization and audit snapshots. Add PostgreSQL tests for relevant unique-position, FK and partial-index constraints during restore; add API tests for route binding and fail-closed behavior. Keep UI-004's deleted-row discoverability problem separate.
+- **Required follow-up:** After the inventory is complete, add Application tests for soft-delete → restore on RecordingVersion, RecordingCredit, ReleaseMedium and Track, including repeated operations, authorization and audit snapshots. Add PostgreSQL tests for relevant unique-position, FK and partial-index constraints during restore; add API tests for route binding and fail-closed behavior. Keep UI-004's deleted-row discoverability problem separate.
 
 ### TEST-008 — Person activity-period soft-delete and restore lack focused lifecycle regression coverage
 

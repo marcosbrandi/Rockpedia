@@ -493,6 +493,19 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** The architecture reference and product-workflow text can make already-delivered read models appear unimplemented and can reintroduce the rejected many-to-many model.
 - **Required follow-up:** Update the top status and proposed endpoint section to distinguish the implemented Person/Line-up routes from any remaining design notes. Mark the many-to-many proposal superseded by PC-05 and the optional single `Title.LineUpId` model. Preserve the historical decision trail.
 
+### DOC-017 — Community comments implementation is incorrectly described as entirely unimplemented
+
+- **Area:** Community capabilities / architecture documentation
+- **Status:** Confirmed documentation mismatch; report workflows remain unimplemented.
+- **Evidence:**
+  - `docs/architecture/community-comments-and-catalog-reports.md` (blob `a262b0c397a16e741c2263efb0753cad4c0a23f6`) says no entity, migration, endpoint, API contract, UI, notification or moderation infrastructure has been created by the proposal, and says RockPedia uses an existing local-user mapping/local authorization policy.
+  - Community comments are already implemented: `Comment` domain model in `src/Rockpedia.Domain/Community/Community.cs` (blob `b5109012a97c4700f3aa6eb075879667b01badf9`); `comments` table and typed target FKs in migration `20261213010000_RatingCollectionComments.cs` (blob `de1a19927837b58040da28aa2c755ac352f09800`); Application handlers in `CommunityUseCases.cs` (blob `89a3948f8e8ea1ac601ce6169df59ecc228b1b08`); API routes in `CommunityEndpoints.cs` (blob `721e23362e4c79a50ae26d9ff3c7f8de56d24f51`); and UI in `CommentsSection.razor` (blob `aa6f95229f441f142cfdafdc6ccc715ebbe69337`).
+  - `Program.cs` maps `MapCommunityEndpoints()`; `CatalogEndpointTests.Community_DevelopmentUserRatesCollectsAndComments` (blob `9b3fe9d5f0813fb59e39cc96edcde21aeb2f0871`) verifies comment creation and moderation.
+  - The same runtime is still Development-only for comment writes: CommunityEndpoints uses a development local user/Admin, and the non-Development guard returns 404 for user-specific endpoints until Auth-Gateway/BFF integration lands (AUTH-001).
+  - No `CommentReport` or `CatalogInformationReport` domain entity, DbSet, migration or endpoint was identified in the current Community model/API; those report workflows remain proposals.
+- **Impact:** Treating the whole document as unimplemented could duplicate CommunityComment work; treating its local-user statement as live authentication could overstate security readiness.
+- **Required follow-up:** Split the document's status by capability: CommunityComment persistence/API/UI/moderation is implemented for Development; CommentReport and CatalogInformationReport remain proposed; authenticated production use is gated on the BFF. Update the statement about existing local-user mapping to distinguish the intended boundary from the current development actor. Keep notifications and report workflows explicitly unimplemented.
+
 ### DEC-001 — Evidence target scope beyond current typed facts remains a product decision
 
 - **Area:** Domain scope / provenance model

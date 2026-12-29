@@ -1,0 +1,210 @@
+# Rockpedia Audit Alignment Execution Plan
+
+**Status:** Proposed execution plan — not an implementation authorization.  
+**Date:** 2026-12-29  
+**Audit source:** [Current-State Inventory and Audit Register](current-state-inventory.md)  
+**Tracking issue:** [#149](https://github.com/marcosbrandi/Rockpedia/issues/149)  
+**Authoritative implementation baseline:** `master` at `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c`  
+**Adopted shared documentation standard:** Repo-Governance v1.5.0, exact SHA `40defd73fb4fbb11e5aa0f53969fd5989dab745b`.
+
+> This plan coordinates the audit findings and the project-owned roadmap. It does not replace `docs/project-roadmap.md`, establish new product scope, authorize code/schema changes, authorize merges, or authorize branch deletion. The inventory remains the evidence register; the roadmap remains the canonical source for active project work and progress.
+
+## 1. Objective
+
+Bring the Rockpedia implementation, tests, architecture/domain decisions, contributor guidance, project documentation and detailed roadmap into one evidence-consistent state.
+
+The work must establish, for every material capability or requirement, whether it is:
+
+- implemented and integrated on the authoritative branch;
+- validated to the acceptance level required;
+- partially implemented, with the remaining work explicit;
+- approved but not implemented;
+- planned but not yet approved;
+- parked, deferred, superseded or historical; or
+- unresolved and awaiting an owner decision.
+
+No feature or product-evolution implementation starts until the current-state inventory and context-consistency review have passed their completion gate.
+
+## 2. Authority and source hierarchy
+
+Apply the adopted Repo-Governance v1.5.0 documentation and roadmap rules. Keep ownership boundaries explicit:
+
+1. Current code, tests, migrations, configuration and exact-SHA CI/runtime evidence establish implementation reality.
+2. Accepted owner decisions and current decision records establish approved product/domain/architecture intent.
+3. `docs/project-roadmap.md` owns active/planned deliverables, acceptance criteria, dependencies, status and reproducible progress.
+4. Topic documents explain current architecture, domain, development, security and operations; they must not contradict items 1–3.
+5. `README.md` is a concise current-state and approved-direction summary, not a task log or second roadmap.
+6. `docs/project-history.md` records significant completed events and one-off actions.
+7. `PROJECT_MEMORY.md` is an engineering handoff index, not a substitute for the canonical records.
+
+When sources disagree, record the discrepancy in the inventory, resolve the authoritative decision/evidence, then update dependent summaries. Do not silently choose the most recent prose or treat an open/Draft PR as integrated behavior.
+
+## 3. Execution workstreams and order
+
+### Workstream A — Close the current-state inventory
+
+**Inputs:** `docs/audit/current-state-inventory.md`, current `master`, owner-approved decision records, current tests/migrations and exact-SHA workflow evidence.
+
+Actions:
+
+1. Recheck the inventory's audited SHA against live `master`; refresh it whenever the implementation baseline changes.
+2. Complete every item marked Needs verification or Not assessed. Preserve Confirmed, Documentation mismatch and test-evidence gap as distinct classifications.
+3. Complete the entity/configuration/migration/test crosswalk and the relational-invariant, migration-discovery and migration-execution checks.
+4. Complete the roadmap-to-code evidence crosswalk for all phases and RP-001–RP-012, including the explicit counting treatment for shared outcomes so criteria are not double-counted.
+5. Finish semantic verification of retained owner decisions and cross-project references. Record sibling-repository observations as external dependencies only; do not edit sibling repositories in this Rockpedia workstream.
+6. Refresh live PR, branch and workflow state. Keep branch-retirement eligibility separate from active/open/protected branches; any cleanup must use the prescribed automation, never manual deletion.
+7. Record unresolved owner decisions and missing evidence explicitly. Do not describe the inventory as complete while any required coverage remains unassessed.
+
+**Exit criteria:**
+
+- Every in-scope audit area has an explicit coverage status and source evidence.
+- Every material finding has a unique ID, impact, current classification, next action and objective closure condition.
+- All false positives/withdrawn findings remain visible with their correction rationale.
+- Current owner decisions and project boundaries are cross-checked; uncertainties are listed rather than hidden.
+- The owner can review the inventory and understand exactly what is known, unknown and blocked.
+
+### Workstream B — Reconcile proposal overlap and establish one documentation change set
+
+**Inputs:** open PRs #148, #150 and #152; current `master`; Issue #149.
+
+Actions:
+
+1. Treat PR #152 as the audit-register proposal and preserve its 87 uniquely identified findings/corrections as the current proposed inventory baseline.
+2. Reconcile shared README, roadmap, `AGENTS.md` and project-history content in PRs #148 and #150. Do not create a third competing copy or merge stale snapshots independently.
+3. Preserve the distinct useful material from each proposal: project-status/branch inventory and memory audit; roadmap/progress decomposition; architecture/Codespaces corrections; and the canonical audit register.
+4. Resolve the duplicate `docs/project-history.md` proposal once, and add the missing `docs/decisions/README.md` index required by the adopted documentation standard.
+5. Reconcile the PR bases and current heads only through the repository's normal review/change-control process. Do not force-push, close, rebase or merge a PR without the required authorization.
+6. Keep PR #122 open and untouched unless separately authorized; incorporate only independently verified useful content through the approved documentation change set.
+
+**Exit criteria:**
+
+- One canonical version of each document is proposed.
+- Each open PR has a clear non-overlapping purpose or is explicitly superseded through an authorized decision.
+- No current-state claim depends on an unmerged PR without being labelled proposed.
+- All proposals are based on a reviewed current master baseline and have exact-head validation evidence.
+
+### Workstream C — Correct architecture, domain and contributor documentation
+
+Execute only after Workstream A establishes the relevant implementation/decision truth.
+
+Actions:
+
+1. Reconcile architecture landing pages, target architecture, product workflows, domain closure, relational model, Artist membership/credits, Source/Evidence, search/rankings, ratings/collection and ingestion documents against current code and accepted decisions.
+2. Label each statement Current, Approved/planned, Exploratory, Historical, Superseded or Unresolved. Preserve unique rationale and evidence when moving old proposals to historical status.
+3. Correct contributor/agent/setup guidance and development scripts that still describe obsolete .NET, Supabase, branch, API or authentication conventions.
+4. Review Postman/API examples and compatibility claims against actual mapped routes and authentication behavior; mark unverified examples instead of assuming they work.
+5. Correct cross-project references owned by Rockpedia without changing another repository's files.
+6. Document the actual MudBlazor JavaScript interop dependencies and keep any exception/replacement decision explicit; do not remove a dependency merely because its asset appears in the page.
+7. Reconcile the residual SignalR references with the accepted SSE-only decision. SignalR must not be reintroduced as a fallback. Any code/configuration cleanup is a separate focused change after inventory completion.
+
+**Exit criteria:**
+
+- No active guidance presents superseded architecture or setup as current.
+- Implemented, integrated and validated behavior are distinguished.
+- Approved-but-unimplemented integrations and capabilities remain clearly planned.
+- Historical documents retain unique evidence and are visibly historical.
+- Links and references resolve to canonical current documents.
+
+### Workstream D — Complete code and test remediation backlog
+
+This workstream is gated by completion of Workstream A and by any required owner decisions. It is not permission to begin implementation now.
+
+Order the resulting work by dependency and risk, using separate focused PRs and the existing project validation process. The inventory currently identifies, among other items:
+
+1. Resolve the approved Artist.Type contract and migration/backfill policy before any schema/API/UI implementation. Do not infer Artist.Type from names or LineUps.
+2. Restore access to soft-deleted Person/Artist aliases in Admin workflows while preserving uniqueness/conflict behavior.
+3. Complete the Person activity-period editor workflow and focused lifecycle regression coverage.
+4. Address confirmed HTTP request fan-out and true database N+1 patterns with batch/set-based reads, preserving behavior and query semantics.
+5. Replace fixed first-page-only Admin editor reads with bounded search or server-side pagination where the audit confirms the limitation.
+6. Add PostgreSQL-backed negative tests for declared relational constraints, visibility and lifecycle rules; distinguish missing test evidence from a proven schema defect.
+7. Resolve the missing migration-discovery metadata for the Title.LineUp association and validate the complete migration chain through an appropriate test path before considering the migration issue closed.
+8. Complete the remaining Evidence/provenance scope only after the owner decision is explicit.
+9. Address image persistence/recovery and restore gaps only against an approved runtime/storage acceptance contract.
+10. Complete browser-level regression coverage for catalog search, pagination, navigation and other accepted user flows.
+11. Address security/privacy/audit-control findings only against the accepted requirements and required operational evidence.
+
+For each implementation slice, record the exact branch/head, tests, exact-head CI, merge commit, exact-SHA post-merge validation and any applicable runtime/browser evidence. A build or documentation update alone does not close a product capability.
+
+**Exit criteria:** each accepted remediation is either integrated and validated on the authoritative branch, or remains explicitly open with an owner-approved priority, acceptance criteria and dependency.
+
+### Workstream E — Rebuild the roadmap from atomic acceptance criteria
+
+**Inputs:** completed inventory, accepted decisions, integrated implementation and validation evidence.
+
+Actions:
+
+1. Reconcile Phases 0–9 against actual project scope and the inventory. Split broad or mixed criteria into atomic, comparable, non-overlapping acceptance criteria.
+2. Map every criterion to its implementation evidence, tests and required validation level. A design document, scaffold, passing build or open PR is not proof of delivered product behavior by itself.
+3. Classify each criterion as Completed (1), Partial (0.5), Pending (0), or parked/deferred/cancelled/exploratory (excluded), using the adopted v1.5.0 rules.
+4. Record explicit numerator and denominator for each phase and overall. Calculate overall progress directly across all active criteria; do not average phase percentages.
+5. Count shared outcomes once. Record scope additions/removals and their effect on the denominator.
+6. Keep Phase 1 and overall percentages withheld until the complete owner-approved active denominator and evidence crosswalk are defensible. The proposed Phase 0 result of 12.5/14 = 89.3% in PR #150 remains a proposal until reviewed and integrated.
+7. Separate parked/deferred work from the active queue. Preserve PR #65 and Issue #71 as parked; do not reactivate them implicitly. Keep the Dashboard redesign Issue #66 deferred unless reprioritized.
+8. Reorder RP-001–RP-012 only after their dependencies, owner decisions and acceptance criteria are reconciled.
+
+**Exit criteria:**
+
+- Every active roadmap criterion is atomic, assigned to one phase, objectively verifiable and supported by evidence.
+- Every phase and overall value is reproducible from the stated numerator/denominator.
+- No open/Draft PR is counted as integrated delivery.
+- README and roadmap use identical progress values, or omit values when the denominator/evidence is insufficient.
+
+### Workstream F — Synchronize canonical project records and validate
+
+Actions:
+
+1. Update `docs/project-history.md` with significant completed events, exact PR/commit/CI evidence and material corrections; do not turn it into a commit log.
+2. Create/maintain `docs/decisions/README.md` and ensure current versus superseded decisions are easy to identify.
+3. Replace `docs/project-status.md` only if a current snapshot is needed for branch/workstream/validation handoff; keep it a replaceable snapshot, not a second roadmap.
+4. Synchronize `PROJECT_MEMORY.md` with concise current pointers and handoff state. Do not reduce or rewrite memory merely to make it shorter.
+5. Update `README.md` last: current identity, scope, actual capabilities, approved future direction, architecture, reproducible progress summary and canonical documentation links.
+6. Refresh Issue #149 and roadmap tracking Issue #72 from the final canonical documents.
+7. Implement the adopted local Markdown-link validation scope from Repo-Governance v1.5.0 (repository-local file/directory links on PRs to `master` and pushes to `master`). Do not expand this into external-link crawling, heading-anchor validation or general Markdown linting unless separately approved.
+8. Run relevant documentation validation and the required code/test/Docker tiers for the changed paths. Verify exact PR head and, after an authorized merge, exact-SHA post-merge validation.
+
+**Exit criteria:**
+
+- README, roadmap, history, decisions, status snapshot (if used), topic documents and working memory agree with the authoritative implementation and owner decisions.
+- Local documentation validation passes.
+- Required exact-head CI passes; post-merge validation is verified after an authorized merge.
+- Issue #149 records coverage, unresolved uncertainty, evidence and the next authorized work.
+- No merge, deployment, production migration or branch deletion is inferred from documentation completion.
+
+## 4. Dependency and gate summary
+
+| Gate | Must be true before proceeding |
+|---|---|
+| G0 — Baseline | Current master SHA, adopted governance baseline and live PR/workflow state are verified. |
+| G1 — Inventory complete | All required code, tests, migrations, docs, roadmap, decisions and context areas are assessed; uncertainty is explicit. |
+| G2 — Scope/decision resolution | Required owner decisions and non-overlapping acceptance outcomes are explicit. |
+| G3 — Documentation reconciliation | Canonical docs are corrected against verified implementation and decisions; duplicate proposals are reconciled. |
+| G4 — Roadmap reproducibility | Atomic criteria, statuses, evidence and full active denominator are complete before publishing percentages. |
+| G5 — Remediation authorization | Only then may approved code/test remediation slices begin, each through its own authorized PR and validation. |
+| G6 — Project closeout | README/history/decisions/status/memory/issues are synchronized and exact validation evidence is recorded. |
+
+Workstreams B and C may prepare documentation changes using already verified findings, but no product implementation begins before G1 and G2. Roadmap percentages are not published before G4. Any implementation item that requires an unresolved owner decision remains blocked.
+
+## 5. Reporting format
+
+For every execution update, report:
+
+- **Workstream / gate**
+- **Current status:** Not started / In progress / Blocked / Completed
+- **Repository baseline:** branch and exact SHA
+- **Evidence:** paths, symbols, tests, PRs and exact workflow runs
+- **Changes made:** distinguish proposed branch changes from integrated master state
+- **Remaining work / uncertainty**
+- **Next actionable step and its dependency**
+
+Do not use a single aggregate percentage for audit completion unless the audit itself has explicit, complete, equal-weight acceptance criteria. Do not imply that roadmap progress measures runtime quality, production readiness or schedule.
+
+## 6. Explicit exclusions and safeguards
+
+- No new feature or product-evolution work before G1 and G2.
+- No direct commits to `master`.
+- No merge, PR closure, force-push, rebase or branch-protection change without the required authorization.
+- No manual branch deletion. Branch cleanup is exclusively the prescribed automation after successful exact-SHA post-merge validation.
+- No edits to Auth-Gateway, AI-Gateway, MusicHub, Sentinel or Repo-Governance from this Rockpedia workstream.
+- No reopening of settled hosting decisions as part of this audit.
+- No SignalR fallback or reintroduction.
+- No unverified progress percentages or claims of complete context.

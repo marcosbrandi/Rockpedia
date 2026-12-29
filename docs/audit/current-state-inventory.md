@@ -559,6 +559,25 @@ This crosswalk is a current-state classification, not a new progress score. The 
 | **8 — External integrations** | Rockpedia documents the selected Rockpedia-owned BFF boundary and the intended Auth-Gateway/MusicHub/AI-Gateway/Sentinel roles. | BFF/authentication is not implemented in the Rockpedia runtime; MusicHub, AI-Gateway and Sentinel runtime integrations are not validated in this Rockpedia-only pass. No other repository was inspected. |
 | **9 — Security, runtime and production** | Development scaffold and CI exist; non-Development mutations and user-specific endpoints fail closed. | Real authenticated identity/roles/ownership, secrets/key management, full runtime/browser validation, operational recovery/observability and production security review remain gates. Development unauthenticated writes must never be promoted to HML/PRD. |
 
+### 5.8 Roadmap acceptance-criterion reconciliation
+
+The roadmap's explicit 100% criteria are the starting point, not a claim that each criterion is satisfied. No numeric score is assigned.
+
+| Phase | Acceptance criterion | Current assessment |
+|---|---|---|
+| 0 | Local runtime, persistence and main workflows validated | Scaffold and CI exist; full Aspire/browser/database restart evidence is not established. |
+| 1 | Approved invariant checklist, complete admin CRUD and essential tests | Broad implementation exists; Artist.Type, deleted-row recovery, activity-period editing and lifecycle tests remain open (DOM-001, UI-004, TEST-001–010). |
+| 2 | Validated provenance and normalized geographic data | Source/Evidence exists; geography is absent and Evidence target scope needs owner decision (DEC-001). |
+| 3 | Runtime image operations, persistence and operational policy | Manual workflows exist; restore and persistence evidence remain open (IMG-001/002). |
+| 4 | Browser-validated search/navigation with regression coverage | Public pagination and search exist; admin pagination and request fan-out gaps remain. Full browser acceptance coverage is not established. |
+| 5 | Real identity, ownership isolation and authorization tests | Development flows exist; production identity and ownership validation remain gates (AUTH-001). Draft #65 is not delivered master functionality. |
+| 6 | Dashboard runtime validation and drill-down adjustments | Aggregation, filters, ranking and SSE are integrated (§5.6); representative scale validation remains open (PERF-005). Visual redesign is deferred, not completed. |
+| 7 | Governed research-to-promotion workflow, evidence and concurrency | Initial reviewed ingestion slice exists; broader criteria, provider/entity coverage and durable execution remain incomplete (DOC-020). |
+| 8 | Functional external integrations with documented boundaries | Rockpedia-side BFF decision exists; runtime integration does not. Other repositories are outside this audit. |
+| 9 | Production identity/ownership, runtime, secrets, recovery and security gates | CI, health endpoints and fail-closed non-Development paths exist; production acceptance and operational evidence are not established. |
+
+**Remaining reconciliation:** split each compound criterion into independently verifiable items, attach exact code/test/runtime evidence or a missing-evidence marker, and distinguish implemented, validated, deferred and decision-required work. Reconcile the prioritized backlog and historical delivery log against these items before changing percentages. Phase 6's criterion must account for the owner's deferred visual redesign.
+
 **Scoring method: not yet approved.** The audit requires objective, atomic acceptance criteria and a reproducible denominator, but no equal-weight assumption, Completed/Partial/Pending numeric mapping, phase aggregation formula or deferred-work exclusion rule is treated as approved here. Before recalculating, record the owner's explicit decision for: (1) atomic criterion definition, (2) status-to-credit mapping, (3) criterion weights, (4) phase aggregation, (5) overall aggregation across phases, and (6) treatment of parked/deferred/cancelled work. Until then, retain legacy percentages only as historical estimates and publish no replacement score.
 
 ## 6. Audit completion criteria

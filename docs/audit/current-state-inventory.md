@@ -250,6 +250,18 @@ The audit is **not complete**. The remaining work is to finish the entity/config
 - **Impact:** An Admin can soft-delete an image, but cannot rediscover or restore it through the current API/UI even though the Domain supports restoration and the blob is retained.
 - **Required follow-up:** Add an Admin-only deleted-image query, restore command/endpoint and editor recovery UI. Test primary-image replacement, gallery ordering, owner visibility, duplicate content-addressed blobs and restore behavior. Keep this separate from the withdrawn UI-005 false positive and the persistent-volume concern (IMG-001).
 
+### IMG-003 — Agent-proposed image workflow is not represented in the current ingestion contract
+
+- **Area:** Image/media workflow / intelligent-ingestion boundary
+- **Status:** Roadmap-pending capability; not an existing manual image CRUD defect.
+- **Evidence:**
+  - docs/project-roadmap.md Phase 3 asks to confirm the workflow for images suggested by ingestion/agents and administrative approval, separately from delivered manual CRUD.
+  - src/Rockpedia.Domain/Ingestion/IngestionRun.cs defines IngestionItemKind as ArtistDetails, Person, Title, Song, LineUp, LineUpMember, Credit and Evidence; there is no Image item kind.
+  - IngestionProposalValidator.cs validates source-backed catalog proposal items but has no image payload kind or image-content reference contract.
+  - Manual Admin image upload/gallery workflows are implemented through CatalogImageEndpoints, ImageUseCases and PrimaryImageEditor; these do not establish an agent image suggestion/review workflow.
+- **Impact:** The roadmap's image-agent acceptance item has no current proposal contract, review state or promotion path. This should not be mistaken for a defect in the already-delivered manual image CRUD.
+- **Required follow-up:** Decide whether agent image suggestions remain deferred or require a separate proposal type, safe content acquisition/validation, source attribution, Admin review and explicit promotion. Do not add image ingestion to the current flow by inference.
+
 ### PERF-001 — Artist detail and Artist editor perform per-LineUp member requests
 
 - **Area:** UI/API request efficiency
@@ -656,6 +668,19 @@ These are proposed verification items derived from the roadmap's existing criter
 | Country/Region/City normalization and aliases | Roadmap/domain-decision mismatch; Person fields incomplete | The owner-approved V1 Person decision specifies free-text birth/death place plus ISO alpha-2 birth/death country codes and normalized search keys, and explicitly says there is no Place entity in V1. Current Person.cs (blob 958444fda33940551c8f54c1a659c5eb146f9064), PersonCreditConfigurations.cs (blob 980df40f7662fc37a36de21157f144b0eb805fc4), API contracts and PersonsEditor store only free-text BirthPlace/DeathPlace; BirthCountryCode/DeathCountryCode and normalized place search keys are absent (GEO-001). Artist has ISO OriginCountryCode and free-text OriginCity. No Country/Region/City entities, IDs or geographic alias tables exist. Roadmap Phase 2 asks for normalized catalogs, which must be reconciled against the later owner-approved no-Place-in-V1 decision (DOC-031). Do not create a Place hierarchy by inference. |
 
 **Source-of-truth correction:** domain-closure-proposal.md §“Source / Evidence — domain closure status” records the 2026-12-12 owner approval. The opening status in source-evidence-model.md and the older “no implementation authorized” paragraphs are historical and contradict both that decision and current implementation; keep DOC-012/DOC-018 for the documentation reconciliation. Do not infer that the old proposal's every optional metadata field was individually approved unless the decision register says so.
+
+### 5.13 Phase 3 acceptance items — image/media lifecycle
+
+| Acceptance item | Status | Evidence and remaining gate |
+|---|---|---|
+| Upload and validate a primary image | Implemented in code/tests | ImageHandlerTests covers Admin-only upload, MIME/content validation, size limits, storage and audit metadata; CatalogEndpointTests covers API upload and public/Admin visibility. |
+| Read primary image and content | Implemented in code/tests | ImageUseCases and CatalogImageEndpoints provide metadata/content reads; API tests cover ETag and visibility. Runtime/browser evidence beyond CI is not established. |
+| Replace primary image | Implemented in code/tests | Replacement soft-deletes the previous metadata while retaining bytes; ImageHandlerTests verifies one live primary remains. |
+| Maintain gallery, captions/credits, ordering and primary selection | Implemented in code/tests | PrimaryImageEditor supports add/edit/reorder/set-primary/remove; ImageHandlerTests and CatalogEndpointTests exercise the workflow. |
+| Restore soft-deleted image | Missing Application/API/UI path | Domain CatalogImage.Restore and Domain test exist, but no restore command, deleted-image list query, endpoint or Admin action exists (IMG-002). |
+| Preserve image bytes across API container recreation and share across replicas | Not validated / runtime wiring absent in repository | LocalDiskImageStorage round-trip tests use a temporary directory; AppHost does not mount/configure persistent/shared API image storage. Verify effective Images:StoragePath and add restart/shared-read evidence (IMG-001). |
+| Backup, retention and reference-aware blob cleanup | Policy/runtime acceptance open | Bytes are retained on metadata soft-delete/replacement; no reference-aware cleanup job or validated backup/restore policy was identified. |
+| Agent-suggested image review and approval | Not implemented; roadmap pending | IngestionItemKind has no Image kind; no proposal/content acquisition/review/promotion contract exists (IMG-003). Keep distinct from manual CRUD. |
 
 **Scoring method: not yet approved.** The audit requires objective, atomic acceptance criteria and a reproducible denominator, but no equal-weight assumption, Completed/Partial/Pending numeric mapping, phase aggregation formula or deferred-work exclusion rule is treated as approved here. Before recalculating, record the owner's explicit decision for: (1) atomic criterion definition, (2) status-to-credit mapping, (3) criterion weights, (4) phase aggregation, (5) overall aggregation across phases, and (6) treatment of parked/deferred/cancelled work. Until then, retain legacy percentages only as historical estimates and publish no replacement score.
 
@@ -1271,3 +1296,4 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Completed a repository-wide Supabase reference cross-check: no active application-source/package dependency was found; remaining references are historical documentation, setup scripts, Postman and Copilot instructions.
 - **2026-12-29:** Reconciled Phase 2 provenance against the owner-approved 2026-12-12 decision register. Added PROV-001 for the missing LineUp target, assertion-aspect/conflict-review semantics, manual publish warning/unverified flag and incomplete per-kind ingestion evidence enforcement; narrowed DEC-001 to additional identity/biographical target scope. Added TEST-011 for missing PostgreSQL Evidence CHECK/FK violation tests and decomposed the Phase 2 acceptance items.
 - **2026-12-29:** Cross-checked RP-002 against the owner-approved Person biographical decision: V1 explicitly has no Place entity, but Person's approved birth/death ISO country codes and normalized place search keys are absent from Domain/configuration/API/UI. Added GEO-001 and DOC-031 to separate this concrete gap from the conflicting broader Country/Region/City roadmap requirement.
+- **2026-12-29:** Decomposed Phase 3 image acceptance into manual upload/read/replace/gallery tests, restore gap, runtime persistence, backup/retention and agent-suggested image workflow. Added IMG-003 because IngestionItemKind has no Image proposal kind; this is a roadmap-pending workflow, not a manual CRUD defect.

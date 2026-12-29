@@ -375,6 +375,7 @@ The following items are still open. They are work to complete the inventory, not
 
 5. **Query and request efficiency**
    - **Progress:** Extended the Application scan beyond the initial Genre/ReleaseMedia findings. Confirmed per-association lookups in RecordingArtist, RecordingCredit, ReleaseTitle and TrackArtist result paths, plus per-ID validation loops for Recording, Release and Track creation. These are separate from the already-recorded UI HTTP fan-out.
+   - **False-positive checks:** `AgentDefinitionStore` loads existing keys once before adding missing seed definitions; `IngestionExecutionService` batches duplicate searches by entity type through `SearchCatalogBatchAsync`; `ImageUseCases.SetPrimaryImage` iterates an already-loaded gallery in memory; and `CatalogStores` builds Genre filters into one deferred IQueryable rather than executing a query per group. These loops are not per-row database N+1 patterns.
    - Distinguish true N+1/fan-out from legitimate single-entity lookups.
    - Identify existing batch endpoints/projections and missing tests; specifically cross-check whether the newly identified association/command paths have bounded-query regression coverage.
    - Record measured query/request counts only where automated tests or instrumentation provide evidence.

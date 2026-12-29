@@ -481,18 +481,23 @@ The 29 Markdown files under docs/architecture are now classified at a first-pass
    - Synchronize README, roadmap and Issue #149 only after reconciliation.
 
 
-### ARCH-002 — MudBlazor JavaScript asset is included without a documented component-level exception inventory
+### ARCH-002 — MudBlazor JavaScript asset is required by selected components, but the policy exception is undocumented
 
 - **Area:** Frontend / accepted no-JavaScript policy
-- **Status:** Compliance review required; direct application JS interop was not found in the targeted source search.
+- **Status:** Third-party interop is confirmed for components currently used; whether to approve these dependencies as exceptions or replace the components remains an owner decision.
 - **Evidence:**
-  - ADR-003 (blob 7a820810114f6caf409901ccae63812cb140b3c9) prohibits JavaScript for Rockpedia application features, requires individual review of third-party component interop, and says not to include or invoke MudBlazor's JavaScript asset merely by copying default installation instructions.
-  - src/Rockpedia.Web/wwwroot/index.html (blob 013012503a4133d760a4188d8ae0f689d161fcb6) includes _content/MudBlazor/MudBlazor.min.js.
-  - Repository searches for direct IJSRuntime,JSImport,JSInvokable and application JavaScript interop returned no code matches. The Blazor WebAssembly framework script is required by the host; the MudBlazor script is a separate third-party asset.
-  - Rockpedia.Web references MudBlazor 9.15.0. The current source uses MudPopoverProvider and MudDialogProvider in MainLayout, MudDialog in ImageGallery/IngestionDialog, MudFileUpload in PrimaryImageEditor and MudDatePicker in Audit. MudHidden is not used in the indexed Web source. The official MudBlazor installation guide includes MudBlazor.min.js as part of its standard setup (https://mudblazor.com/getting-started/installation), but that general instruction is not a substitute for the project's required component-by-component policy review. The source review has not yet established which selected components require the asset internally and which work without it.
-- **Impact:** The project may be shipping a third-party JavaScript runtime asset without a documented necessity or approved exception, contrary to the accepted policy. Removing it blindly could also break components that legitimately require MudBlazor interop.
-- **Required follow-up:** Build a component-level interop matrix for MudBlazor components actually used in the Web project. Identify the minimum components requiring the JS asset, document why no viable Blazor/.NET alternative exists for each, and obtain owner approval for any exception. Remove the asset if no selected component requires it. Do not add custom JavaScript or IJSRuntime wrappers as a workaround.
-
+  - ADR-003 (blob `7a820810114f6caf409901ccae63812cb140b3c9`) prohibits JavaScript for Rockpedia application features, requires individual review of third-party component interop, and says not to include or invoke MudBlazor's JavaScript asset merely by copying default installation instructions.
+  - `src/Rockpedia.Web/wwwroot/index.html` (blob `013012503a4133d760a4188d8ae0f689d161fcb6`) includes `_content/MudBlazor/MudBlazor.min.js`. `Rockpedia.Web.csproj` references MudBlazor 9.15.0.
+  - The actual MudBlazor v9.15.0 source confirms these dependencies:
+    - **MudFileUpload — required:** injects `IJSRuntime` and calls `mudInput.resetValue`, `mudFileUpload.openFilePicker` and `mudFileUpload.getRelativePaths` ([source](https://github.com/MudBlazor/MudBlazor/blob/v9.15.0/src/MudBlazor/Components/FileUpload/MudFileUpload.razor.cs)).
+    - **MudPopoverProvider — required:** its `PopoverService` calls the JS interop for provider count, initialization, connect/disconnect and disposal ([service source](https://github.com/MudBlazor/MudBlazor/blob/v9.15.0/src/MudBlazor/Services/Popover/PopoverService.cs)).
+    - **MudDatePicker — required for keyboard interception:** it inherits `MudPicker`, whose disposal unsubscribes through `KeyInterceptorService`; that service uses JS interop ([picker source](https://github.com/MudBlazor/MudBlazor/blob/v9.15.0/src/MudBlazor/Components/Picker/MudPicker.razor.cs), [service source](https://github.com/MudBlazor/MudBlazor/blob/v9.15.0/src/MudBlazor/Services/KeyInterceptor/KeyInterceptorService.cs)).
+    - **MudDialog — required for keyboard interception:** `MudDialogContainer` unsubscribes its key interceptor through the same JS-backed service ([dialog source](https://github.com/MudBlazor/MudBlazor/blob/v9.15.0/src/MudBlazor/Components/Dialog/MudDialogContainer.razor.cs)).
+  - Rockpedia uses `MudPopoverProvider` and `MudDialogProvider` in `MainLayout`, `MudDialog` in `ImageGallery` and `IngestionDialog`, `MudFileUpload` in `PrimaryImageEditor`, and `MudDatePicker` in `Audit`. `MudHidden` was not found in the indexed Web source.
+  - MudBlazor's official installation guide includes `MudBlazor.min.js` in its standard setup ([installation guide](https://mudblazor.com/getting-started/installation)); that is corroboration, not the reason for the dependency. The reason is the component/service source above.
+  - Repository searches for direct application `IJSRuntime`, `JSImport`, `JSInvokable` and custom application JavaScript interop returned no code matches. The Blazor WebAssembly framework script is separate and required by the host.
+- **Impact:** Removing `MudBlazor.min.js` without replacing or disabling these selected components would break file-picker operations, popover positioning/registration and keyboard-interaction behavior. Keeping it is a third-party JavaScript dependency that needs an explicit, component-scoped policy exception; the current audit has not established that there is no viable Blazor/.NET replacement.
+- **Required follow-up:** Record an explicit owner decision for each selected component: approve the narrowly scoped MudBlazor interop dependency, or plan replacement with a Blazor/native alternative. Do not remove the asset blindly, do not add custom JavaScript or `IJSRuntime` wrappers, and do not describe the asset as unused.
 
 ### 5.1 Domain and persistence inventory baseline (enumeration complete; reconciliation ongoing)
 

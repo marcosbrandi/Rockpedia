@@ -160,26 +160,23 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 - **Impact:** Administrators cannot browse subsequent pages or inspect the full unfiltered list in the UI; search is a workaround, not full pagination.
 - **Required follow-up:** Decide whether administrative lists need page navigation, then implement consistent page/count controls and test next/previous navigation. Do not report this as an absolute inability to locate records beyond the first 50, and do not generalize it to public catalog pages.
 
-### UI-004 — Soft-deleted primary and child catalog records are hidden from the lists that expose Restore actions
+### UI-004 — Soft-deleted primary and child catalog records cannot be recovered through the current editor lists
 
 - **Area:** Administrative lifecycle / recovery
-- **Status:** Confirmed cross-cutting UI/API query gap.
+- **Status:** Confirmed cross-cutting UI/API query gap, with an additional mismatch between child Restore buttons and active-only lists.
 - **Primary entities:**
-  - `ArtistStore.SearchAsync` in `src/Rockpedia.Infrastructure/Catalog/ArtistStore.cs` (blob `dfd6be9ddf5e46afc7cc0fb016e0c80a0814d7f1`) unconditionally filters `!artist.IsDeleted`; its search signature has no `includeDeleted` argument.
-  - `PersonStore.SearchAsync` in `src/Rockpedia.Infrastructure/Catalog/PersonCreditStores.cs` (blob `29956035eb8780d20aae4342e8854ca3ad0b8716`) unconditionally filters `!person.IsDeleted`.
-  - `TitleStore.SearchAsync` and `SongStore.SearchAsync` in `src/Rockpedia.Infrastructure/Catalog/CatalogStores.cs` (blob `79f35189ae0096bb1a76b3c753364919cb9d4cbf`) unconditionally filter deleted rows.
-  - `ReleaseStore.SearchAsync` and `RecordingStore.ListBySongAsync` in `src/Rockpedia.Infrastructure/Catalog/ReleaseRecordingStores.cs` (blob `e92b5b416ff1fb575288a15d13c12ed90312e02c`) unconditionally filter deleted Releases/Recordings.
-  - The six corresponding editors expose lifecycle Restore controls for selected rows but do not expose a deleted-record filter or separate recovery list: `ArtistsEditor.razor` (blob `9fe294b880882633dc3b52c4e3753d87a5957d4a`), `PersonsEditor.razor` (`fac40f3916ac55ea60c49ffb3825a97b00331093`), `TitlesEditor.razor` (`94c8592f8d61d6baeb1bb738eadd6451dd745cbc`), `SongsEditor.razor` (`8b7310ad1212961d8dc2f1708bb0f72c6499bf98`), `ReleasesEditor.razor` (`4cb9d937b2c5b2785d22221b8f7a8165a571d7d3`) and `RecordingsEditor.razor` (`40eb43faf6ec6dee2b37067a69c277105dd1b850`). Recording search is scoped by Song.
+  - ArtistStore.SearchAsync in ArtistStore.cs (blob dfd6be9ddf5e46afc7cc0fb016e0c80a0814d7f1), PersonStore.SearchAsync in PersonCreditStores.cs (blob 29956035eb8780d20aae4342e8854ca3ad0b8716), TitleStore/SearchAsync and SongStore/SearchAsync in CatalogStores.cs (blob 79f35189ae0096bb1a76b3c753364919cb9d4cbf), ReleaseStore.SearchAsync and RecordingStore.ListBySongAsync in ReleaseRecordingStores.cs (blob e92b5b416ff1fb575288a15d13c12ed90312e02c) unconditionally filter deleted rows and expose no includeDeleted parameter.
+  - ArtistsEditor, PersonsEditor, TitlesEditor, SongsEditor, ReleasesEditor and RecordingsEditor use LifecycleButtons for primary records. LifecycleButtons renders Restore only when IsDeleted is true, but the list queries only return non-deleted records. The Restore branch is therefore unreachable through these editors.
 - **Child/relationship records:**
-  - LineUp listing filters deleted rows in `CatalogStores.cs` (`ListByArtistAsync`); ArtistsEditor nevertheless renders a Restore lifecycle control for each returned LineUp.
-  - LineUpMember listing filters deleted rows in `PersonCreditStores.cs` (`ListMembersByLineUpAsync`); ArtistsEditor renders a Restore button.
-  - TitleSong listing filters deleted rows in `CatalogStores.cs`; TitlesEditor renders a Restore button for each returned entry.
-  - Title/Song credit lists filter deleted rows in `PersonCreditStores.cs`; `CreditsEditor.razor` renders Restore controls but its collection read has no deleted-record switch.
-  - Person activity-period listing filters deleted rows in `PersonCreditStores.cs`; PersonsEditor renders Restore controls but the list query has no include-deleted option.
-  - RecordingVersion query handling explicitly calls `ListVersionsAsync(... includeDeleted: false)`; ReleaseMedium query handling calls `ListMediaAsync(... includeDeleted: false)`; Track listing uses `ListTrackReadRowsAsync`, whose store query filters `!track.IsDeleted`. The visible editor also offers Restore for versions/media/tracks. These query paths therefore omit deleted rows before the Restore action can be selected.
-- **Impact:** The Restore commands/buttons exist, but administrators cannot discover the deleted records through the normal editor list. This is not a public visibility issue; it is an administrative recovery-path defect.
-- **Scope exclusions:** The auxiliary catalog editors Genre, Role, TitleType, PersonActivityType and ReleaseFormat, plus Source/Evidence, have `includeDeleted` support and visible deleted-record toggles in the inspected current source. Do not report those as part of this finding. Person/Artist aliases remain separately tracked in UI-002 because their list contracts do not expose `includeDeleted`.
-- **Required follow-up:** Design a consistent Admin-only deleted-record recovery path for primary entities and child records, either through `includeDeleted` query support or dedicated recovery lists. Keep public reads filtered. Add end-to-end tests proving soft-delete → discover → restore → visible again for each supported entity family; do not treat the presence of a Restore button alone as coverage.
+  - LineUp and LineUpMember list queries filter deleted rows; ArtistsEditor has Restore actions for returned LineUp/member items, but those items are active.
+  - TitleSong list query filters deleted rows; TitlesEditor displays a Restore action for each returned active tracklist entry.
+  - Title/Song credit lists filter deleted rows; CreditsEditor displays Restore actions for returned active credits.
+  - Person activity-period list filters deleted rows; PersonsEditor displays Restore actions for returned active periods.
+  - RecordingVersion list explicitly uses includeDeleted:false; ReleaseMedium list uses includeDeleted:false; Track read rows filter !IsDeleted. ReleasesEditor/RecordingsEditor nevertheless display Restore actions for the returned active media/tracks/versions.
+  - GenreAssignmentEditor also displays Restore actions while its collection query returns active assignments only.
+- **Impact:** Deleted records cannot be discovered for restoration. For primary entities, the conditional Restore control never appears. For child records and aliases, a Restore button can appear beside an active row and fail because the record is not deleted; it does not provide a route to discover the deleted record. This is an administrative recovery-path defect, not a public visibility issue.
+- **Scope exclusions:** Auxiliary catalog editors Genre, Role, TitleType, PersonActivityType and ReleaseFormat, plus Source/Evidence, have includeDeleted support and visible deleted-record toggles in the inspected current source. Do not report those as part of this finding. Person/Artist aliases remain separately tracked in UI-002 because their list contracts do not expose includeDeleted.
+- **Required follow-up:** Design a consistent Admin-only deleted-record recovery path for primary entities and child records, either through includeDeleted query support or dedicated recovery lists. Keep public reads filtered. Add end-to-end tests proving soft-delete → discover → restore → visible again for each supported entity family; do not treat the presence of a Restore button alone as coverage.
 
 ### COMM-001 — Public comment list on master is unbounded and has no pagination
 
@@ -825,3 +822,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Checked the no-JavaScript policy against the current Blazor host: no direct application IJSRuntime/JSImport usage was found, but MudBlazor.min.js is still included. Recorded the component-level interop audit requirement as ARCH-002.
 
 - **2026-12-29:** Reconciled the 2026-12-04 domain-refinement/entity-catalog proposals against later owner decisions and current Domain implementation; recorded superseded open-decision tables as DOC-027.
+
+- **2026-12-29:** Refined UI-004 after checking LifecycleButtons and child editor controls: primary Restore is unreachable because active-only lists never set IsDeleted; child Restore buttons are shown for active rows while deleted rows are filtered out.

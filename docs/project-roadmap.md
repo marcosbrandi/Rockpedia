@@ -176,7 +176,7 @@ The following separates the overlapping candidate groups. These are proposed acc
 | P1-D17 | Bounded alias-ambiguity reads | Count batched ambiguity lookup separately from alias administration, collision policy and deleted-alias recovery. |
 
 
-The five auxiliary catalogs in P1-D09 and five public list pages in P1-D10 require separate outcome checks per entity. P1-D15–D17 are bounded-read outcomes, not substitutes for functional acceptance or the outstanding HTTP fan-out gaps. Shared lifecycle and visibility must be counted once, subject to the scope crosswalk. No Phase 1 or overall percentage is inferred from this partial decomposition.
+The expanded rows above now decompose the P1-D01–D17 candidate slices into distinct counting boundaries, including the five auxiliary catalogs, five public list pages, relationship workflows, credits, merge, default roles and bounded-read outcomes. This is still not a complete denominator: every candidate must be reconciled against owner-approved active scope, current code, required relational/UI tests and exact-SHA evidence. The 14 RP-001 gaps must be mapped into these outcomes where they are subcriteria, not automatically added as 14 more points; otherwise alias recovery, admin reachability, relational tests and query fan-out could be double-counted. Shared lifecycle and visibility remains one cross-cutting candidate. No Phase 1 or overall percentage is inferred from this decomposition.
 
 **Phase 1 crosswalk — auxiliary catalogs and public navigation**
 

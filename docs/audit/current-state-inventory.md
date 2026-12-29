@@ -665,6 +665,18 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** Existing restore command/route availability is not equivalent to regression coverage. The lifecycle paths for five primary catalog entity types can regress without a focused test detecting it. This does not establish that the current handlers are defective.
 - **Required follow-up:** After the inventory is complete, add Application lifecycle tests for Person, Title, Song, Release and Recording, including soft-delete → restore state and status behavior, authorization and audit snapshots. Add API tests for route mapping and fail-closed behavior. Add PostgreSQL assertions only where provider-enforced uniqueness/FK/transaction behavior is part of the restore invariant. Keep UI-004 (records cannot be rediscovered in the current editors) separate from this test-coverage finding.
 
+### TEST-007 — Release/Recording child restore commands lack focused lifecycle regression coverage
+
+- **Area:** Application / API / PostgreSQL child-record lifecycle test coverage
+- **Status:** Confirmed gap in the current Release/Recording test-directory and restore-symbol crosswalk.
+- **Evidence:**
+  - Current Application and API source define restore operations for `RecordingVersion`, `ReleaseMedium` and `Track` in `ReleaseRecordingUseCases.cs` and `CatalogReleaseRecordingEndpoints.cs`.
+  - `tests/Rockpedia.Infrastructure.Tests/ReleaseRecordingIntegrationTests.cs` exercises RecordingVersion soft-delete, but the inspected flow does not invoke `RestoreRecordingVersionCommand`; no focused restore invocation was found for ReleaseMedium or Track.
+  - The current Infrastructure.Tests directory contains `ReleaseTracklistBatchPostgresTests.cs` for bounded tracklist reads and `ReleaseRecordingIntegrationTests.cs` for InMemory workflow behavior, but no dedicated PostgreSQL Release/Recording lifecycle restore suite.
+  - `TitleSongPostgresTests.cs` covers the separate TitleSong association and does not exercise ReleaseMedium, Track or RecordingVersion restoration.
+- **Impact:** The child-record restore routes are not protected by focused regression coverage for lifecycle transitions, parent/child consistency, audit behavior or provider-enforced uniqueness/position constraints. This is a test-coverage gap, not evidence that the current handlers are defective.
+- **Required follow-up:** After the inventory is complete, add Application tests for soft-delete → restore on RecordingVersion, ReleaseMedium and Track, including repeated operations, authorization and audit snapshots. Add PostgreSQL tests for relevant unique-position, FK and partial-index constraints during restore; add API tests for route binding and fail-closed behavior. Keep UI-004's deleted-row discoverability problem separate.
+
 ### DOC-011 — Existing catalog-closure reconciliation contains stale and internally contradictory Evidence/reference claims
 
 - **Area:** Audit documentation quality
@@ -948,6 +960,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Completed the Person activity-period test-directory crosswalk across Domain, Application, Infrastructure and API projects; confirmed that creation/validation and the ongoing/end-date domain invariant are tested, but the update command and API route are not.
 - **2026-12-29:** Completed the Person/Artist alias lifecycle test crosswalk. Delete/restore handlers and API routes exist, but the relevant Application/Infrastructure/API suites cover alias creation, ambiguity and list batching only; recorded TEST-005, including the partial-unique-index restore-collision case.
 - **2026-12-29:** Extended the lifecycle test crosswalk to primary catalog entities: Artist restore has a focused Application test, but no focused restore invocation was found for Person, Title, Song, Release or Recording; TitleSong association restore coverage does not substitute for entity restore. Recorded TEST-006.
+- **2026-12-29:** Extended the Release/Recording child lifecycle crosswalk: RecordingVersion soft-delete is covered, but restore for RecordingVersion, ReleaseMedium and Track has no focused lifecycle regression test or dedicated PostgreSQL restore suite. Recorded TEST-007.
 - **2026-12-29:** Cross-checked roadmap Phase 6 against current master and its own later delivery history; recorded the remaining stale SignalR/branch-local SSE narrative as DOC-016.
 - **2026-12-29:** Refreshed the PR interpretation section to include the open canonical inventory PR #152 and explicitly distinguish it from merged PR #151 and deferred branch-cleanup scope.
 - **2026-12-29:** Compared the Docker/Aspire development guide with the current path-classified validation workflow and separate scheduled soak; recorded the stale all-PR Docker-smoke description as DOC-017.

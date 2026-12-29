@@ -202,18 +202,17 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 - **Impact:** The current master supports basic comments and direct Admin hide/unhide/delete, but not user-submitted comment/catalog reports, reporter history/reconsideration, or a private Admin review queue. These capabilities must not be reported as implemented until PR #65 (or a reviewed replacement) is integrated.
 - **Required follow-up:** Treat PR #65 as the candidate implementation and perform a full current-master rebase/diff review after the inventory is complete and with explicit authorization. Revalidate all tests, migrations, workflow and production fail-closed behavior on the resulting exact head. Do not merge the existing diverged branch as-is.
 
-### UI-005 — Draft/Archived image metadata and gallery reads omit the Development Admin visibility flag
+### UI-005 — Withdrawn: image metadata and gallery reads receive the Development Admin visibility flag automatically
 
 - **Area:** Images / administrative UI visibility
-- **Status:** Confirmed current UI/API contract defect.
+- **Status:** False positive withdrawn after tracing the shared API client.
 - **Evidence:**
-  - `PrimaryImage.razor` (blob `1051d71bc6bbf76709ab7967603ea646227dd161`) appends `includeUnpublished=true` to the image content URL for Admin, but its metadata request at `/api/catalog/images/{ownerType}/{ownerId}/metadata` omits the flag.
-  - `PrimaryImageEditor.razor` (blob `9f7a51d7c18f5c9a4b952a1bd84d16b084e808f8`) appends the flag to content URLs but `LoadAsync` requests `GalleryUrl` without it.
-  - `ImageGallery.razor` (blob `ec1034c7bd1159d656cc7da20f0f31157c01437e`) appends the flag to content URLs but its gallery metadata request omits it.
-  - `CatalogImageEndpoints.cs` (blob `e19e042712363428c58464d47ee23c6cdaaf3474`) accepts `includeUnpublished` for primary metadata and gallery reads and delegates actor resolution to `CatalogEndpointSupport.ReadActor`; Development Admin is recognized only when the flag is true.
-  - The earlier RP-001 pass 12 in `docs/project-roadmap.md` and `docs/architecture/catalog-closure-audit.md` already identified this exact mismatch; the current master components still retain it.
-- **Impact:** Admin can retrieve the content URL for an image on a Draft/Archived Artist, Person or Title, but cannot load the primary-image metadata or gallery list needed to display/manage it in Development.
-- **Required follow-up:** Centralize the Development Admin query-flag rule and apply it consistently to primary metadata and gallery list requests as well as content URLs. Add component/API tests for Draft, Published and Archived owners; verify Visitor requests remain unable to see unpublished images and that the flag is ignored outside Development.
+  - PrimaryImage.razor (blob 1051d71bc6bbf76709ab7967603ea646227dd161) calls CatalogApiClient.TryGetAsync for the metadata route.
+  - PrimaryImageEditor.razor (blob 9f7a51d7c18f5c9a4b952a1bd84d16b084e808f8) and ImageGallery.razor (blob ec1034c7bd1159d656cc7da20f0f31157c01437e) use CatalogApiClient.GetListAsync for gallery metadata.
+  - CatalogApiClient.cs (blob 8af65cec3bcd2fdabeb67c66285b6d784172e11c) applies WithUnpublished(url, true) in GetAsync, GetListAsync and TryGetAsync. For authorized Development Admin mode it appends includeUnpublished=true to all GET URLs under /api/catalog/, unless explicitly disabled or already supplied.
+  - CatalogImageEndpoints.cs accepts the flag and resolves the Development Admin actor through CatalogEndpointSupport.ReadActor.
+- **Correction:** The fact that the component source does not spell out includeUnpublished on the metadata/gallery URL is not a defect; the shared client injects it. The earlier UI-005 claim is withdrawn. Do not add redundant query parameters to these components or weaken the shared client.
+- **Separate issue retained:** Image bytes use local disk and have no persistent API-container volume configured in the inspected AppHost; that durability concern remains tracked independently as IMG-001.
 
 ### IMG-001 — Image bytes use local container disk without a configured persistent API volume
 
@@ -853,3 +852,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Refined UI-004 after checking LifecycleButtons and child editor controls: primary Restore is unreachable because active-only lists never set IsDeleted; child Restore buttons are shown for active rows while deleted rows are filtered out.
 
 - **2026-12-29:** Corrected the structural persistence inventory after counting the current model snapshot: it has 67 distinct ToTable mappings, not 50; 50 DbSets and 19 migrations remain confirmed.
+
+- **2026-12-29:** Withdrawn the apparent Draft/Archived image metadata/gallery visibility defect after verifying CatalogApiClient automatically injects includeUnpublished for all authorized Development Admin catalog GETs; retained the separate image-byte persistence concern.

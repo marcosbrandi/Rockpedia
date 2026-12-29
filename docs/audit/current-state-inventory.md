@@ -599,6 +599,22 @@ The roadmap §3 queue is a proposed ordering, not authorization to implement. Th
 
 The RP-001 subqueue in roadmap §3 also requires reconciliation: its original six items predate the additional lifecycle, test and documentation findings in this register. Preserve the existing ordering until the owner approves a revised executable queue. Do not treat a historical delivery entry or a draft PR as acceptance evidence for an unfinished criterion.
 
+### 5.10 Phase 1 acceptance items — first decomposition
+
+This is a traceability checkpoint, not a complete acceptance checklist or a release score. Status describes current master only.
+
+| Acceptance item | Status | Evidence / remaining gate |
+|---|---|---|
+| Artist classification supports the approved three types | Missing | DOM-001: entity/configuration/migration lack Type; existing-row backfill policy requires a decision. |
+| Person activity periods can be created and updated | Partial | Application/API update exists; UI editing absent (UI-001), focused update regression absent (TEST-001). |
+| Deleted Person/Artist aliases can be recovered | Partial | Restore commands/routes exist; list contracts hide deleted rows (UI-002); lifecycle tests missing (TEST-005). |
+| Primary and child catalog records can be recovered | Partial | Restore commands exist but editor discovery is missing (UI-004); focused lifecycle tests remain incomplete (TEST-006–010). |
+| Administrative lists can navigate the full result set | Partial | Five editors fetch the first page without navigation (UI-003); search is available and public pagination is separate. |
+| Relationship integrity is enforced | Partial | §5.1 records verified composite FK and uniqueness rules; TEST-004 identifies remaining PostgreSQL constraint coverage. |
+| Administrative reads are bounded across collections | Partial | PERF-001–004/006–007 identify UI HTTP fan-out and separate database query fan-out; TEST-003 tracks missing regression evidence. |
+
+The Person activity-period API passes the Development Admin actor to the update/delete/restore commands (CatalogPersonEndpoints.cs, blob a479851a07b01129a48304b68cac6af73596c502); this does not establish production authorization. PersonActivityUseCases.cs (blob 671cca17460501c8522506d7c37c786cdaa9d314) implements the lifecycle operations and audit commits. AUTH-001 remains the separate runtime identity boundary gate.
+
 **Scoring method: not yet approved.** The audit requires objective, atomic acceptance criteria and a reproducible denominator, but no equal-weight assumption, Completed/Partial/Pending numeric mapping, phase aggregation formula or deferred-work exclusion rule is treated as approved here. Before recalculating, record the owner's explicit decision for: (1) atomic criterion definition, (2) status-to-credit mapping, (3) criterion weights, (4) phase aggregation, (5) overall aggregation across phases, and (6) treatment of parked/deferred/cancelled work. Until then, retain legacy percentages only as historical estimates and publish no replacement score.
 
 ## 6. Audit completion criteria

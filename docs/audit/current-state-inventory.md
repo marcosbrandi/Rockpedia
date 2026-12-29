@@ -181,6 +181,30 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 - **Scope exclusions:** The auxiliary catalog editors Genre, Role, TitleType, PersonActivityType and ReleaseFormat, plus Source/Evidence, have `includeDeleted` support and visible deleted-record toggles in the inspected current source. Do not report those as part of this finding. Person/Artist aliases remain separately tracked in UI-002 because their list contracts do not expose `includeDeleted`.
 - **Required follow-up:** Design a consistent Admin-only deleted-record recovery path for primary entities and child records, either through `includeDeleted` query support or dedicated recovery lists. Keep public reads filtered. Add end-to-end tests proving soft-delete → discover → restore → visible again for each supported entity family; do not treat the presence of a Restore button alone as coverage.
 
+### COMM-001 — Public comment list on master is unbounded and has no pagination
+
+- **Area:** Community UI / API / query efficiency
+- **Status:** Confirmed gap on current master; a complete candidate implementation exists only in unmerged Draft PR #65.
+- **Evidence:**
+  - Current CommunityEndpoints.cs (blob 721e23362e4c79a50ae26d9ff3c7f8de56d24f51) maps GET /api/community/comments without cursor, page-size or sort-direction parameters.
+  - Current CommunityUseCases.cs (blob 89a3948f8e8ea1ac601ce6169df59ecc228b1b08) defines ListCommentsQuery without pagination fields and calls ICommunityStore.ListCommentsAsync returning the entire list.
+  - Current CommunityStore.cs (blob c4800c0a56e384c81b88f49239a68647b94617c5) orders comments and calls ToListAsync with no Take/cursor bound. CommentsSection.razor (blob aa6f95229f441f142cfdafdc6ccc715ebbe69337) loads and renders all returned comments.
+  - Owner-approved community design requires bounded, paginated comment lists. Draft PR #65 contains cursor-bound 20-item keyset pagination, newest-first by default, optional oldest-first, visibility filtering before pagination, and PostgreSQL-backed HTTP cursor tests. This code is not present on master.
+- **Impact:** Public comment read cost and DOM size grow with the full comment count for a target; no continuation contract bounds the response.
+- **Required follow-up:** Review the PR #65 implementation against current master after its stale/diverged base is reconciled. Do not implement a second pagination solution or merge the old branch without rebase, current-head CI and review. Preserve the owner-approved cursor integrity/key-ring requirements.
+
+### COMM-002 — Comment and catalog reporting/review workflows are absent from master
+
+- **Area:** Community reports / moderation workflow
+- **Status:** Confirmed product gap on current master; a substantial implementation is parked in Draft PR #65.
+- **Evidence:**
+  - Current CommunityEndpoints.cs maps rating, collection, comment create/edit/delete and hide/unhide routes, but repository-wide search finds no CommentReport, CatalogInformationReport, report submission, reporter history, reconsideration or Admin report-review model/handler/endpoint in master.
+  - Current CommunityUseCases.cs contains rating, collection and comment command/query types only; current CommunityStore.cs persists comments but no report entities.
+  - Draft PR #65 adds CommentReport and CatalogInformationReport Domain entities, Application submit/reconsider/review handlers, typed PostgreSQL persistence and append-only review history, reporter and Admin APIs, MyReports and CommunityReports pages, safe-text rendering, and corresponding Domain/Application/API/PostgreSQL tests. Its latest documented validation passed on its own stale head, not on current master.
+  - The roadmap Phase 5 correctly says the report/moderation expansion in PR #65 is parked and is not part of master. The PR remains Draft/open/unmerged and GitHub reports a dirty merge state against its original base.
+- **Impact:** The current master supports basic comments and direct Admin hide/unhide/delete, but not user-submitted comment/catalog reports, reporter history/reconsideration, or a private Admin review queue. These capabilities must not be reported as implemented until PR #65 (or a reviewed replacement) is integrated.
+- **Required follow-up:** Treat PR #65 as the candidate implementation and perform a full current-master rebase/diff review after the inventory is complete and with explicit authorization. Revalidate all tests, migrations, workflow and production fail-closed behavior on the resulting exact head. Do not merge the existing diverged branch as-is.
+
 ### PERF-001 — Artist detail and Artist editor perform per-LineUp member requests
 
 - **Area:** UI/API request efficiency
@@ -300,12 +324,13 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 
 ## 4. Open PR and tracking interpretation
 
-The following Rockpedia PRs are documentation/audit work or historical context; their content must not be treated as integrated until GitHub confirms merge. Live status was refreshed on 2026-12-29:
+The following Rockpedia PRs are documentation/audit work or historical context; their content must not be treated as integrated until GitHub confirms merge:
 
-- PR #148 — open documentation/inventory work; head `c0224c12826fbfda0e1d97bafd784f3a0bde31a5`; its base is still `5f59b46974cbe1455c7ad44d8cb4298558aadf03`, behind current `master` `6d2e82f2db4450122dd73aa6a59373f5b682e504`.
-- PR #150 — open Draft documentation/inventory work; head `7ec8a17ee68819d84eef1547264a2abda34eca22`; its base is also `5f59b46974cbe1455c7ad44d8cb4298558aadf03`, behind current `master`.
-- PR #151 — merged into the audit baseline as `6d2e82f2db4450122dd73aa6a59373f5b682e504`; branch-cleanup automation is outside the active inventory scope and remains deferred.
-- PR #152 — this canonical inventory document plus proposed repository-memory synchronization; open, documentation-only, not merged, based on current `master`. Its head changes with each inventory update; use the live [PR #152 page](https://github.com/marcosbrandi/Rockpedia/pull/152) for the exact current SHA and check status.
+- **PR #65 — P2-17 comment and catalog information reports:** Draft/open/unmerged. Base SHA ead48252dc39fe872e104775ee3cc956e788b7b5; head SHA 81469e0cb15fc64e2789b87ce9bab4b21ad3f81d. It contains 235 commits, 58 files, 7,298 additions and 200 deletions. Comparison against current master 6d2e82f2db4450122dd73aa6a59373f5b682e504 reports a diverged history (235 commits ahead, 117 behind) and GitHub reports mergeable_state=dirty. It overlaps current master in CommunityEndpoints, CommunityUseCases/Store, Program, CommentsSection, API tests, migrations, CatalogDbContext model snapshot, workflow and AppHost. The branch includes report domain/Application/API/UI, Admin review queues/history, comment keyset pagination, protected cursors, safe-text rendering and PostgreSQL integration tests. Its latest recorded workflow #692 passed on its own head, but that predates integration with the 117 newer master commits and is not current-base validation. **Do not merge or rebase as part of this inventory; explicit authorization and a focused rebase/review are required after the current-state audit.**
+- PR #148 — open documentation/inventory work; its base was reported stale at the time of inspection.
+- PR #150 — open Draft documentation/inventory work.
+- PR #151 — merged into the audit baseline as 6d2e82f2db4450122dd73aa6a59373f5b682e504; branch-cleanup automation is outside the active inventory scope and remains deferred.
+- PR #152 — this canonical inventory document; open, documentation-only, not merged. Exact-head CI must be checked on the current PR head before review/merge.
 
 These PR references must be refreshed from GitHub before any later status report. Their presence does not make proposed content current implementation. Branch cleanup is deferred and must not be mixed into the remaining Rockpedia product/documentation inventory.
 
@@ -647,3 +672,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Extended the Application-layer N+1 scan to RecordingArtist, RecordingCredit, ReleaseTitle and TrackArtist result mapping, and to per-ID validation loops in Recording/Release/Track create commands; recorded PERF-005 and PERF-006 pending bounded-query test crosswalk.
 - **2026-12-29:** Reconciled the pre-approval Genre taxonomy proposal against the approved two-level hierarchy/alias decision and current Domain/Application/Infrastructure/API/UI implementation; recorded DOC-019.
 - **2026-12-29:** Reconciled the ranking proposal documents against the current five-tier migration, Application/API settings flow, Admin preview UI and tests; recorded the stale and internally contradictory tier-status statements as DOC-021.
+
+- **2026-12-29:** Cross-checked current master community endpoints/store/UI against Draft PR #65. Recorded unbounded master comment reads and missing report workflows, and captured PR #65's 235-ahead/117-behind diverged history, 58-file scope, overlapping migration/runtime files and stale exact-head CI as a post-audit review requirement.

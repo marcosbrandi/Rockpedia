@@ -200,6 +200,14 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 - **Impact:** HTTP request count grows with the number of media/Recordings; backend query count per medium is bounded and should not be mislabeled as an N+1 SQL query.
 - **Required follow-up:** Consider a batch endpoint returning all tracks grouped by ReleaseMedium (or an equivalent Release detail projection) and a batch RecordingVersion read, then verify with request-count tests. Keep existing per-medium SQL bounded-query tests. Do not assume the API already offers a Release-wide tracklist endpoint.
 
+### PERF-003 — Release media query performs one database lookup per medium format
+
+- **Area:** Application/Infrastructure query efficiency
+- **Status:** Confirmed database N+1 pattern; runtime impact not benchmarked.
+- **Evidence:** `src/Rockpedia.Application/ReleaseRecording/ReleaseRecordingUseCases.cs` (blob `ba77a515acbf5209fa35eb68651f551fde58d353`), `ListReleaseMediaQuery` handler around lines 2205–2228, loads the media collection once and then loops over every medium, awaiting `releaseStore.FindFormatByIdAsync(...)` for each row.
+- **Impact:** Database round trips grow with the number of ReleaseMedia rows in a Release.
+- **Required follow-up:** Replace per-medium lookups with a single projection/join or one batched format read and an in-memory ID map. Add a query-count regression test that remains bounded as the number of media grows. Keep soft-deleted format visibility semantics intact.
+
 ### PERF-004 — Title/Song genre listing performs one database lookup per assignment
 
 - **Area:** Application/Infrastructure query efficiency
@@ -493,7 +501,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** Normative architecture documents disagree about a settled browser security boundary and could lead future work toward rejected alternatives.
 - **Required follow-up:** Update target-architecture to state that the BFF choice is accepted while implementation and exact consumer contract remain pending validation. Reconcile the conditional alternative text in local-user-lifecycle without erasing its historical decision trail.
 
-### DOC-016 — Discography/Songbook implementation status is contradictory in the architecture reference
+### DOC-018 — Discography/Songbook implementation status is contradictory in the architecture reference
 
 - **Area:** Discography, Songbook and Line-up architecture documentation
 - **Status:** Confirmed stale/contradictory status text.
@@ -506,7 +514,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** The architecture reference and product-workflow text can make already-delivered read models appear unimplemented and can reintroduce the rejected many-to-many model.
 - **Required follow-up:** Update the top status and proposed endpoint section to distinguish the implemented Person/Line-up routes from any remaining design notes. Mark the many-to-many proposal superseded by PC-05 and the optional single `Title.LineUpId` model. Preserve the historical decision trail.
 
-### DOC-017 — Community comments implementation is incorrectly described as entirely unimplemented
+### DOC-019 — Community comments implementation is incorrectly described as entirely unimplemented
 
 - **Area:** Community capabilities / architecture documentation
 - **Status:** Confirmed documentation mismatch; report workflows remain unimplemented.
@@ -547,4 +555,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Cross-checked roadmap Phase 6 against current master and its own later delivery history; recorded the remaining stale SignalR/branch-local SSE narrative as DOC-016.
 - **2026-12-29:** Refreshed the PR interpretation section to include the open canonical inventory PR #152 and explicitly distinguish it from merged PR #151 and deferred branch-cleanup scope.
 - **2026-12-29:** Compared the Docker/Aspire development guide with the current path-classified validation workflow and separate scheduled soak; recorded the stale all-PR Docker-smoke description as DOC-017.
+- **2026-12-29:** Reconciled Person/Line-up Discography and Songbook as implemented despite stale proposal text, documented CommunityComment as implemented while reports remain proposed, and restored the separate ReleaseMedia database N+1 finding (PERF-003).
 - **2026-12-29:** Compared README, AGENTS.md, the domain decision register and PROJECT_MEMORY.md; recorded the contradictory implementation-gate statements as DOC-018 and kept the scoped-release boundary explicit.

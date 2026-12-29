@@ -742,6 +742,18 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** The document can cause contributors to treat existing schema and functionality as unauthorized or incomplete, while its stale decision table may reopen settled semantics.
 - **Required follow-up:** Mark the old proposal/implementation-gate statements as historical and superseded by the current approved register and integrated implementation. Reconcile each PC row individually against the latest owner decisions; retain only questions that remain genuinely open (for example, scope choices not covered by existing implementation). Do not infer that implementation itself settles every future product-policy question.
 
+### DOC-027 — Domain-refinement and entity-catalog proposals retain superseded open decisions
+
+- **Area:** Domain decision register / conceptual entity catalog
+- **Status:** Confirmed stale proposal documents; later owner decisions and current implementation supersede many listed open items.
+- **Evidence:**
+  - docs/architecture/domain-refinement-proposal.md (blob 13f7ad8c651b6cff45107d0717f65ca1466704f5) still lists DM-02 through DM-09 as proposed/open: LineUp/membership, credits, multi-Artist Titles, Song vs Recording, Genre, provenance, rating target and collection target.
+  - The later owner decision register in docs/architecture/domain-closure-proposal.md closes these topics: LineUp is the official membership fact; TitleCredit/SongCredit are separate; a Title has exactly one Artist; Recording/RecordingVersion are part of the approved model; Genre uses a controlled hierarchy and aliases; Source/Evidence is typed; ratings target canonical Title and Song; personal collection is Title-based.
+  - Current master implements these concepts in LineUp/Credits/PersonActivity domain types (Credits.cs blob 838de5f644c6478f605cc96af907c7d78c901fb3; PersonActivity.cs blob 976659a999cf5b0c9f4bec8af3729cd404e5e6e7), Title.cs (blob 75b074721faccc9bb91f729e98716d3f76dfabc5), Recording/RecordingVersion in ReleaseRecording.cs (blob e95ca354ef3d0739bebcdc51ed89cf3e67251ae8), Genre hierarchy/aliases in Genre.cs (blob 555ae7c8f074c83fbde380fc865b00ef0b2e2105), and Source/Evidence in SourceEvidence.cs (blob 4e9129ce3b1b19a02e84ff6061fbc1632d47396a). Community.cs and its migration/UI implement canonical Title/Song ratings and Title collection.
+  - docs/architecture/domain-entity-catalog.md (blob 0d896220d08cb1b357f71d1a7fdfad144ef9469f) still presents ArtistKind as a candidate with Band, Solo, Project, Other; it is a conceptual proposal, not the current authority, and conflicts with the accepted Band/SoloArtist/Project values.
+- **Impact:** Contributors can reopen settled decisions or build against obsolete alternatives. The documents are useful historical rationale but not reliable current status or schema guidance.
+- **Required follow-up:** Mark both proposals as historical/superseded by the owner decision register, retain useful rationale, and replace old “open” tables with links to current implementation/status. Keep only genuinely unresolved questions; do not re-open closed DM items.
+
 ### DEC-001 — Evidence target scope beyond current typed facts remains a product decision
 
 - **Area:** Domain scope / provenance model
@@ -792,3 +804,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Reconciled ADR-003's stale SignalR open question against the later accepted SSE-only ADR-006 and current master; recorded DOC-024.
 
 - **2026-12-29:** Checked the no-JavaScript policy against the current Blazor host: no direct application IJSRuntime/JSImport usage was found, but MudBlazor.min.js is still included. Recorded the component-level interop audit requirement as ARCH-002.
+
+- **2026-12-29:** Reconciled the 2026-12-04 domain-refinement/entity-catalog proposals against later owner decisions and current Domain implementation; recorded superseded open-decision tables as DOC-027.

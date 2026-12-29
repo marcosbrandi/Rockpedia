@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-27 (PR #142 dashboard SSE navigation lifecycle regression and PR #145 catalog audit reconciliation integrated and validated)
+**Last updated:** 2026-12-29 (current-state inventory proposed in PR #152; master baseline includes merged PR #151)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
@@ -4023,3 +4023,20 @@ This section supersedes earlier chronological snapshots below that describe PRs 
 - PR #151 is open against `master`; current proposed head: `a6717298bc691ecdf6bc9b4234e8687cf1cb5a71`.
 - Exact-head GitHub Actions validation run [52579248467](https://github.com/marcosbrandi/Rockpedia/actions/runs/52579248467) completed successfully.
 - This confirms the repository's configured CI for the PR head only. The cleanup workflow has not yet been merged or executed; no branch deletion is claimed.
+
+
+## Rockpedia-only current-state inventory — 2026-12-29
+
+- Current `master` baseline for this audit: `6d2e82f2db4450122dd73aa6a59373f5b682e504` (includes PR #151 merged). Earlier sections below that describe `master` at `db7ed044efba7d173350cd7e86a31d024d865345` or PR #151 as open are historical snapshots and are superseded.
+- Canonical consolidated audit register: [`docs/audit/current-state-inventory.md`](docs/audit/current-state-inventory.md), proposed in [PR #152](https://github.com/marcosbrandi/Rockpedia/pull/152), branch `docs/current-state-inventory-2026-12-29`. The live PR page is the source for its current head SHA; this section is a pointer, not a branch-head cache.
+- Tracking issue: [#149](https://github.com/marcosbrandi/Rockpedia/issues/149). Audit status: **In progress**. The register separates confirmed gaps, documentation mismatches, superseded historical findings and unresolved decisions. No new product implementation is authorized by the inventory.
+- Current pass scope is Rockpedia only. Other repositories, cross-repository contract validation and branch inventory/cleanup are deferred. Branch cleanup remains outside the current audit.
+- Confirmed implementation/documentation gaps include: Artist.Type remains absent from the current domain/persistence model despite the accepted values Band/SoloArtist/Project; Person activity-period editing is absent from the editor and has no focused update regression test identified; Person/Artist alias deleted rows cannot be rediscovered; soft-deleted primary and child catalog records are hidden from editor list queries even where Restore controls exist; administrative editors lack page navigation (server-side search remains a workaround).
+- Confirmed request/query fan-out includes per-LineUp member HTTP requests in ArtistDetail/ArtistsEditor; per-medium track requests in ReleaseDetail/ReleasesEditor; per-Recording version requests in ReleasesEditor; per-medium ReleaseFormat database lookups in ListReleaseMediaQuery; and per-assignment Genre lookups in ListTitleGenresQuery/ListSongGenresQuery. These are code/query-count findings, not runtime latency benchmarks.
+- Authentication status: the owner-approved Rockpedia-owned BFF is selected architecturally but not implemented in the current runtime. Development uses a development Admin actor and the local AppHost explicitly warns that unauthenticated mutations are reachable only in Development; non-Development mutations and user-specific endpoints fail closed. Do not treat Development behavior as production security.
+- Documentation reconciliation includes stale README/roadmap percentages, architecture/product workflow statements that predate current implementation, the stale target-architecture BFF-selection statement, legacy contributor/setup guidance, a legacy Postman collection that targets the separate legacy API rather than `/api/catalog/*`, and this memory's superseded 2026-12-27 baseline snapshot.
+- Verified corrections to old audit notes: CatalogApiClient injects `includeUnpublished` for authorized Development Admin reads; Source/Evidence and auxiliary catalog deleted-record toggles exist; LineUp/member period editing and Person + solo Artist creation exist; Evidence edit/restore and CatalogReference sections for Artist/Person/Title/Song exist; Release date/Track edit prefill and Title tracklist batching are present. Do not reintroduce these as open gaps.
+- PostgreSQL test coverage is selective, not absent: ReleaseTracklistBatchPostgresTests verifies a fixed four-reader-command count per medium; separate Postgres suites cover selected CatalogReference, Evidence visibility, alias ambiguity, Person+solo Artist, TitleSong and restore constraints. PersonCreditIntegrationTests and ReleaseRecordingIntegrationTests still use EF Core InMemory and do not prove all relational invariants.
+- Open product decision: whether V1 Evidence should directly target LineUp existence/dates and Artist/Person/Title/Song identity/biographical assertions. Do not expand the Evidence schema without an explicit decision.
+- Exact-SHA PR validation for #152 is tracked on the PR. Do not merge #152 or any other PR without explicit owner authorization. No direct `master` changes were made by this audit.
+

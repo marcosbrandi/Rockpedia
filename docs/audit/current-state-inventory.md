@@ -425,6 +425,17 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** RP-001 historical notes contain stale gaps that could cause duplicate work or misstate current capabilities if treated as live backlog.
 - **Required follow-up:** Preserve the historical chronology, but add a dated correction/supersession note to `catalog-closure-audit.md` and `catalog-closure-audit-reconciliation.md`. Reconcile remaining claims against current code before importing any older item into the active roadmap.
 
+### DOC-016 — Roadmap Phase 6 still describes SignalR and an unmerged SSE prototype
+
+- **Area:** Roadmap / realtime implementation status
+- **Status:** Confirmed stale and contradictory current-state description.
+- **Evidence:**
+  - `docs/project-roadmap.md` (blob `d4f21995c1a80ff58867e7277732f50e234a36df`) Phase 6, around lines 287–306, still lists “Real-time updates through SignalR — PR #29” as delivered and describes SSE as branch-local/in progress on the old PR #134 branch. It says SignalR remains available during comparison and that browser rendering, long-duration connections, reconnect and multi-instance delivery remain outstanding.
+  - The same roadmap's earlier “Current architectural decision” and “Latest completed delivery” sections already record the SSE-only decision and merged/post-merge-validated PRs #137 and #138. Later entries record PRs #140 and #142 as merged browser lifecycle/navigation coverage.
+  - Current master has the SSE endpoint `/api/events/dashboard`, PostgreSQL outbox/listener and no SignalR runtime registration, hub mapping, client package or negotiate endpoint. The only residual is the stale `/hubs/` Nginx proxy block (ARCH-001).
+  - Current workflow/test evidence is summarized in section 5.6 of this register: PostgreSQL listener/outbox tests, 128-subscriber stream tests, browser lifecycle tests, two-replica smoke and weekly 128-stream soak.
+- **Impact:** Phase 6 materially misstates the selected transport and the implementation/validation status, and may cause a future contributor to reintroduce a rejected SignalR path or duplicate the already-merged SSE work.
+- **Required follow-up:** Rewrite Phase 6 to describe SSE as the exclusive accepted and integrated transport, distinguish merged implementation and tests from remaining runtime/operational evidence, and remove the obsolete branch-local PR #134 narrative and SignalR delivery bullet. Keep the Dashboard visual redesign (#66) separately deferred. Do not change phase percentages until the full criteria-based roadmap reconciliation is complete.
 ### DOC-015 — Repository PROJECT_MEMORY is stale relative to current master
 
 - **Area:** Repository memory / current-state handoff
@@ -480,3 +491,4 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Enumerated the domain catalog entity set, CatalogDbContext DbSets, persistence configuration files and migration directory; refined Artist.Type backfill uncertainty and admin pagination findings; marked ReleaseDetail and targeted SignalR searches complete.
 - **2026-12-29:** Completed the first SSE/outbox implementation-to-test crosswalk, including listener reconnect behavior, bounded retention cleanup, public invalidation endpoint semantics, PostgreSQL integration coverage, and the scheduled 128-client soak workflow. Operational production evidence remains separate.
 - **2026-12-29:** Completed the Person activity-period test-directory crosswalk across Domain, Application, Infrastructure and API projects; confirmed that creation/validation and the ongoing/end-date domain invariant are tested, but the update command and API route are not.
+- **2026-12-29:** Cross-checked roadmap Phase 6 against current master and its own later delivery history; recorded the remaining stale SignalR/branch-local SSE narrative as DOC-016.

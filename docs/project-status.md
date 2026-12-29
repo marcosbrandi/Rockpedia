@@ -126,6 +126,22 @@ The audited tree contains 351 tracked files under `src/`, distributed as follows
 | `Rockpedia.Web` | 126 |
 | **Total** | **351** |
 
+### Documentation inventory
+
+The audited master contains 43 files under `docs/`:
+
+| Documentation area | Files | Purpose |
+|---|---:|---|
+| `docs/architecture/` | 29 | Domain decisions, architecture, product workflows, source/evidence, assessments and historical audits |
+| `docs/decisions/` | 6 | Accepted/proposed Architecture Decision Records (ADR-001 through ADR-006) |
+| `docs/development/` | 2 | Docker/Aspire development and GitHub Codespaces |
+| `docs/governance/` | 1 | Repo-Governance adoption record |
+| `docs/ingestion/` | 4 | Artist, Person, Song and Title research-agent definitions |
+| `docs/project-roadmap.md` | 1 | Detailed phase plan and acceptance criteria |
+| **Total** | **43** | |
+
+This is a file inventory, not a claim that all 43 documents are current. The stale/contradictory architecture and active-guidance documents are tracked separately in DOC-07/DOC-08 and Issue #149.
+
 The five test projects contain 56 C# files plus five project files (61 tracked files total):
 
 | Test project | C# files | Total tracked files | Primary scope |

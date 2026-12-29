@@ -634,7 +634,7 @@ These are proposed verification items derived from the roadmap's existing criter
 | 5 | Moderate comments and handle reports | Comment foundation exists; report workflow remains parked in draft #65. |
 | 6 | Aggregate dashboard data and publish invalidation via SSE | Implemented; automated evidence crosswalk in §5.6. |
 | 6 | Validate representative scale and browser behavior | PERF-005 and runtime evidence remain open; visual redesign is deferred. |
-| 7 | Review ingestion proposals before explicit promotion | Initial slice exists; full criteria-driven workflow and provider coverage remain open (DOC-020). |
+| 7 | Review ingestion proposals before explicit promotion | Initial slice exists; full criteria-driven workflow, evidence enforcement (PROV-001), provider coverage and durable execution remain open (DOC-020/ING-001). The worker dispatch queue is an in-process unbounded `Channel<Guid>`; no persisted dispatch/lease or startup recovery query exists in `IIngestionStore`. |
 | 8 | Implement Rockpedia-side BFF identity boundary | Approved design; runtime integration pending (AUTH-001). |
 | 8 | Consume provider and monitoring integrations | Rockpedia-side contracts/runtime acceptance remain pending; no sibling repository readiness claim. |
 | 9 | Enforce authenticated roles and ownership outside Development | Non-Development fail-closed behavior exists; real identity integration remains pending. |
@@ -1162,6 +1162,20 @@ This pass compared earlier audit notes with the actual `master` source and the e
   - The complete `tests/Rockpedia.Infrastructure.Tests` tree contains no CommunityStore/PostgreSQL ownership-isolation test; `tests/Rockpedia.Browser.Tests` contains Dashboard SSE tests only, not authenticated multi-user collection/rating flows.
 - **Impact:** The application contract and SQL predicates are owner-scoped, but there is no regression test proving that the real EF/PostgreSQL query boundary preserves isolation between two persisted users, nor a browser/API test proving identity resolution and authorization across distinct authenticated principals.
 - **Required follow-up:** After Auth-Gateway/BFF implementation is authorized, add PostgreSQL tests with two local users covering list/get/update/delete isolation for collection and ratings, plus API/browser tests proving each authenticated principal maps to its own local user. Keep the existing Development-only and non-Development fail-closed behavior until then. Do not treat this evidence gap as proof of a current cross-user leak.
+
+### ING-001 — Ingestion dispatch is volatile and has no restart recovery path
+
+- **Area:** Intelligent ingestion / background execution reliability
+- **Status:** Confirmed implementation limitation; durable/distributed execution remains incomplete.
+- **Evidence:**
+  - `CatalogIngestionEndpoints` persists a new run through `IngestionHandlers`, then enqueues its ID in `IIngestionRunQueue` after the database commit.
+  - `IngestionRunQueue` is an in-process `Channel<Guid>` created with `Channel.CreateUnbounded<Guid>()`; the channel contents are not persisted.
+  - `IngestionRunWorker.ExecuteAsync` only consumes IDs from that channel. Its startup path does not query persisted Pending/Running runs or re-enqueue them.
+  - `IIngestionStore` exposes `FindRunAsync`, Add/list methods for one run's events/items and save operations, but no list-pending/running or claim/lease operation.
+  - `IngestionRun` persists Pending and Running states. A process termination after the run is committed but before the worker completes can therefore leave a persisted Pending/Running run without any restart dispatch mechanism in the current host.
+- **Test evidence:** `IngestionTests` covers start validation, execution, duplicate detection, promotion, idempotent promotion and cancellation using in-memory fakes. `IngestionDuplicateSearchPostgresTests` covers batched duplicate queries. No worker restart/recovery, durable dispatch, lease or multi-worker concurrency test was found.
+- **Impact:** The current single-process robot-button slice works as a development foundation, but it does not guarantee that queued/running work resumes after API process restart or supports safe multi-instance worker execution.
+- **Required follow-up:** Before treating ingestion as durable, design a persisted dispatch state/claim lease and startup recovery/retry policy, including idempotent execution and stale-running handling; add PostgreSQL restart/recovery and concurrency tests. Keep the current feature described as an initial single-process slice. Do not implement this during the inventory pass.
 
 ### Corrections to prior findings
 

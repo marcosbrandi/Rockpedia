@@ -650,6 +650,21 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** Contributors may reopen closed owner decisions, implement duplicate settings or mistakenly believe the feature is only a proposal. Conflicting prose also makes it unclear which ranking rules are normative.
 - **Required follow-up:** Reconcile both documents to one current statement: five initial tiers and deterministic tie-break are owner-approved and implemented; Admin can edit and preview unsaved settings. Keep genuinely open items (rating update/removal lifecycle, other query dimensions and policy choices not yet decided) clearly separate. Preserve historical proposals without presenting them as current status.
 
+
+### DOC-022 — Product-workflows document still marks the approved catalog lifecycle as open
+
+- **Area:** Product workflow / catalog publication lifecycle
+- **Status:** Confirmed stale decision-status statement; current Domain lifecycle behavior is implemented.
+- **Evidence:**
+  - docs/architecture/product-workflows.md (blob ea4c0621a0fb7c5e979c0682819bb91f92d32ce7), at the end of its owner-approved lifecycle section, says the transition graph, public visibility of Draft/Archived, Published edit/revision behavior and restore semantics remain open.
+  - README.md (blob 321811aea609260892d8ccaf58e620fa6849be8a) and docs/architecture/domain-closure-proposal.md record these lifecycle decisions as owner-approved under P2-13/P2-18.
+  - CatalogStatus.cs (blob 830a34dc9a73fab0dde9c96c956f0a782e9f0616) defines Draft, Published and Archived.
+  - CatalogEntity.cs (blob 66feadaf6713c11d4bfdf41cb6a18a3e1bd6fc2a) implements the approved transitions: new records start Draft; Draft can Publish; Published can Archive; Archived can Republish; direct unpublish and Draft-to-Archived are disallowed; soft-delete is orthogonal and Restore preserves the pre-delete status; merged records cannot be restored.
+  - Current catalog list stores filter public reads to Published and allow Admin visibility of unpublished records through the existing Development Admin actor boundary.
+- **Impact:** The design document may prompt contributors to reopen closed lifecycle decisions or assume the current state machine has not been implemented.
+- **Required follow-up:** Replace the stale “remain open” sentence with the owner-approved transition matrix and a current implementation/test summary. Keep Published edit/revision behavior separate if it has a distinct, still-open policy; do not imply the entire lifecycle graph remains undecided.
+
+
 ### DOC-020 — Community comments implementation is incorrectly described as entirely unimplemented
 
 - **Area:** Community capabilities / architecture documentation
@@ -700,3 +715,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Reconciled the ranking proposal documents against the current five-tier migration, Application/API settings flow, Admin preview UI and tests; recorded the stale and internally contradictory tier-status statements as DOC-021.
 
 - **2026-12-29:** Cross-checked current master community endpoints/store/UI against Draft PR #65. Recorded unbounded master comment reads and missing report workflows, and captured PR #65's 235-ahead/117-behind diverged history, 58-file scope, overlapping migration/runtime files and stale exact-head CI as a post-audit review requirement.
+
+- **2026-12-29:** Verified the CatalogEntity Draft/Published/Archived state machine against the owner-approved P2-13/P2-18 decision and recorded the stale open-decision statement in product-workflows.md as DOC-022.

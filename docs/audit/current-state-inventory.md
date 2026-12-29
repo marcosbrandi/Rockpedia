@@ -1527,16 +1527,29 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Correction:** The formula is normative and does not require another owner decision. Remaining work is to decompose the roadmap into atomic non-overlapping criteria, reconcile each criterion's status and exact evidence, identify the active denominator, and calculate phase/global progress using the adopted formula. No percentage is calculated by this correction.
 - **Required follow-up:** Apply this formula consistently when the roadmap-to-codebase reconciliation is complete; update README and tracking issue together, with exact numerator/denominator and evidence. Do not average phase percentages or silently alter the active scope.
 
-### DOC-034 — Active agent instructions use the incorrect Rockpedia product casing
+### DOC-034 — Active instructions and integration documentation use the incorrect Rockpedia product casing
 
-- **Area:** Repository-wide contributor/agent instructions and canonical naming
+- **Area:** Repository-wide contributor/agent instructions, architecture documentation and canonical naming
 - **Status:** Confirmed active-documentation inconsistency on `master`.
 - **Evidence:**
   - Current root `AGENTS.md` identifies the project correctly in its title, but repeatedly uses `RockPedia` in the cross-repository memory rules (lines 7, 9 and 10), the MudBlazor/architecture instructions (lines 51 and 60), and the ecosystem scope statement (line 130).
+  - Current `docs/architecture/auth-gateway-integration-contract.md` also uses `RockPedia` in its status, scope and browser-integration sections.
   - The owner-established canonical product/repository spelling is `Rockpedia`; the incorrect capitalization is not a separate product or repository.
   - The proposed `AGENTS.md` content in PRs #148 and #150 has the same incorrect spellings (the files have identical blob SHAs), so integrating either proposal unchanged would preserve this inconsistency.
-- **Impact:** Active instructions create avoidable naming drift in future documentation, code comments and cross-repository references, and undermine the requirement to use the canonical project name consistently.
-- **Required follow-up:** Normalize the active `AGENTS.md` references to `Rockpedia` in the single consolidated documentation proposal. Preserve literal historical repository/file names only where they are exact identifiers. Recheck all active top-level instructions for product-name casing without mechanically rewriting historical provenance or proper repository names.
+- **Impact:** Active instructions and architecture documentation create avoidable naming drift in future documentation, code comments and cross-repository references, and undermine consistent project identity.
+- **Required follow-up:** Normalize active Rockpedia-owned references to `Rockpedia` in the single consolidated documentation proposal. Preserve literal historical repository/file names only where they are exact identifiers. Recheck active instructions and architecture documents for product-name casing without mechanically rewriting historical provenance or proper repository names.
+
+### DOC-035 — Rockpedia's Auth-Gateway contract links to a deleted source branch
+
+- **Area:** Cross-repository architecture reference / documentation navigation
+- **Status:** Confirmed stale external branch reference; only Rockpedia-owned documentation requires correction.
+- **Evidence:**
+  - `docs/architecture/auth-gateway-integration-contract.md` links to Auth-Gateway's `foundation/identity-architecture` branch for `docs/architecture/oidc-authentication-authorization-lifecycle.md`.
+  - A read-only lookup of that exact path on Auth-Gateway ref `foundation/identity-architecture` returned no commit for the ref.
+  - The same document exists on Auth-Gateway `master` at blob `3fe34e6446eeeec0349f7d3073f70e659805e3b3`.
+  - Auth-Gateway's current `PROJECT_MEMORY.md` identifies `master` as its canonical implementation branch at the time of this check; no Auth-Gateway files or branches were changed.
+- **Impact:** Readers following the Rockpedia integration contract reach a nonexistent branch reference and may miss the current Auth-Gateway protocol/decision status.
+- **Required follow-up:** Update the Rockpedia-owned link to the current Auth-Gateway `master` document (or a stable commit permalink after the target content is reviewed). Do not edit Auth-Gateway from this Rockpedia workstream; recheck the target ref before finalizing the link.
 
 ### Corrections to prior findings
 

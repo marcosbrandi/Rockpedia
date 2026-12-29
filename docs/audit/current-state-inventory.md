@@ -862,6 +862,29 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** Readers may reintroduce already-resolved work into the active backlog or treat a historical audit note as more authoritative than current code.
 - **Required follow-up:** Preserve passes 11–16 as chronology, but append a dated supersession note referencing DOC-011/DOC-013 and the current inventory. Explicitly withdraw the auxiliary-catalog restore, Source/Evidence edit/restore, general CatalogReference and image metadata visibility false positives. Keep only genuinely open gaps such as Person/Artist alias recovery, primary/child recovery, image restore and the unbounded comment list.
 
+### DOC-029 — Historical catalog-closure audit violates the repository English-only documentation policy
+
+- **Area:** Repository documentation language policy
+- **Status:** Confirmed policy inconsistency; the file is historical, but no localization exception is recorded.
+- **Evidence:**
+  - README.md states that all code, comments, documentation, roadmaps, project memory, commit messages, issues and pull requests must be written in English, with exceptions only for explicitly localized user-facing content and proper names.
+  - docs/architecture/catalog-closure-audit.md (blob 4c16e22c1d3f4d57e6e9a31f4d3bbef4) contains extensive Portuguese headings and prose in its historical RP-001 audit chronology.
+  - The later catalog-closure-audit-reconciliation.md and current-state-inventory.md are in English and preserve the audit's relevant findings/evidence.
+- **Impact:** The repository's own historical audit record is inconsistent with the stated language policy and is harder to maintain alongside the current English documentation set.
+- **Required follow-up:** Translate the historical audit chronology into English without deleting decisions, dates, source evidence or links. Preserve it as historical; do not treat it as a current capability matrix. If the owner wants a language exception instead, record it explicitly in the repository policy.
+
+### DOC-030 — CI has no Markdown syntax/link validation
+
+- **Area:** Documentation validation / pull-request quality gates
+- **Status:** Confirmed workflow inventory gap.
+- **Evidence:**
+  - Current .github/workflows contains only cleanup-merged-branches.yml, dashboard-sse-soak.yml and validate-dev-scaffold.yml.
+  - Repository searches found no markdownlint, lychee, markdown-link-check or remark-cli configuration/steps.
+  - validate-dev-scaffold.yml runs .NET build/test partitions and conditionally runs Docker/runtime checks; it does not lint Markdown, validate local documentation links or check repository-language policy.
+  - The current inventory file passed a manual structural check (balanced code fences, no duplicate headings, and no malformed local Markdown link targets detected), but that is not an automated documentation quality gate.
+- **Impact:** Documentation-only PRs can pass CI despite broken relative links, malformed Markdown or policy violations. PR #152's .NET test checks do not validate the Markdown artifact itself.
+- **Required follow-up:** After the inventory is complete, add a lightweight Markdown lint/link-check step for documentation changes, with repository-relative links validated against the target branch. Keep Docker image builds skipped for docs-only changes and do not make the new check dependent on local .NET/Docker availability.
+
 ### DEC-001 — Evidence target scope beyond current typed facts remains a product decision
 
 - **Area:** Domain scope / provenance model
@@ -939,3 +962,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Compared RP-001 passes 11–16 in docs/project-roadmap.md against current stores, editors, CatalogApiClient and detail pages; recorded remaining false-positive historical backlog statements as DOC-028.
 
 - **2026-12-29:** Removed an unsupported equal-weight assumption from the progress-methodology notes. The user-required standardization is retained, but the exact weighting rule must be confirmed from an authoritative in-scope decision before recalculating any phase/global percentage.
+
+- **2026-12-29:** Added the English-only documentation-policy inconsistency for the historical Portuguese catalog audit and confirmed no Markdown lint/link validation in the three-workflow inventory (DOC-029/DOC-030).

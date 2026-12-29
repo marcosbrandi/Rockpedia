@@ -735,6 +735,31 @@ These are proposed verification items derived from the roadmap's existing criter
 | Durable dispatch, restart recovery and multi-worker concurrency | Not implemented | Persisted run/events/proposals are dispatched through a process-local unbounded Channel; no startup recovery, persisted claim/lease or concurrency test exists (ING-001). |
 | Production authorization and multi-user review | Not implemented in runtime | Ingestion endpoints are Development-only and use the Development Admin actor; non-Development returns 404 until the approved BFF identity integration (AUTH-001). |
 
+### 5.18 Phase 8 acceptance items — external integration boundaries (Rockpedia-only evidence)
+
+| Integration | Current Rockpedia-side evidence | Remaining acceptance gate |
+|---|---|---|
+| Auth-Gateway / OIDC / BFF | Owner-approved Rockpedia-owned BFF boundary and integration contract are documented; LocalUser supports issuer+subject mapping; AUTH-001 records the runtime gap. | No AddAuthentication/UseAuthentication/OIDC middleware, BFF session/cookie/CSRF endpoints or token validation exists in Program.cs. Production user-specific endpoints fail closed. Implement only after the approved BFF contract and client registration are ready. |
+| MusicHub provider discovery | README/roadmap describe the intended provider discovery and external Song links boundary. | No provider-link/external-provider model, provider ID fields, availability API or Song provider-link UI were found in Rockpedia source; searches for Spotify, Deezer, providerId and ExternalProvider returned no code results. Do not inspect or infer MusicHub repository readiness in this Rockpedia-only audit. |
+| AI-Gateway | Rockpedia has an OpenAI-compatible AiGatewayLlmClient used by the initial ingestion slice, configured by Ingestion:LlmBaseUrl/ApiKey/Model. | This is a narrow ingestion adapter, not broad AI orchestration; live configured execution is not evidenced. No other repository or provider runtime was inspected. |
+| Sentinel | README/roadmap and architecture docs describe future monitoring direction. | No Sentinel client, contract, synchronization, webhook or UI integration was found in Rockpedia source. Sibling-repository readiness is outside scope. |
+
+### 5.19 Phase 9 acceptance items — security, runtime and operational readiness
+
+| Acceptance item | Status | Evidence and remaining gate |
+|---|---|---|
+| Build/test/Docker validation and development scaffold | Implemented baseline | GitHub Actions validates .NET build/test and Docker build where applicable; CI provisions PostgreSQL 17 and sets ROCKPEDIA_TEST_POSTGRES. AppHost and health endpoints exist. |
+| Non-Development fail-closed behavior | Implemented baseline | Program.cs rejects API mutations and user-specific endpoints outside Development until real authentication/local authorization is integrated; API tests verify representative rejection paths. This is a safety gate, not production authentication. |
+| Real authentication, local roles and ownership enforcement | Not implemented in runtime | AUTH-001: approved BFF boundary is documented, but no OIDC/BFF authentication middleware or session boundary exists. Community and ingestion are Development-only. |
+| Trusted proxy/client-IP handling | Defective against approved Q10 decision | SEC-002: Program.cs enables forwarded headers while clearing KnownProxies and KnownNetworks, which removes the allow-list and processes headers from any peer; approved trust-nothing-by-default behavior is not met. |
+| Access-log privacy, retention and anonymization | Incomplete | SEC-003: Q10 requires retention/anonymization and production privacy gates that are not operationalized; access logging exists but does not satisfy the full approved controls. |
+| Audit integrity, external checkpoint and retention | Incomplete | AUDIT-001: Q9 daily external checkpoint, partition/retention and least-privilege database controls are missing or not evidenced. |
+| Secrets and Data Protection key persistence | Not validated / not yet integrated | Ingestion secrets are read from external configuration, not committed appsettings. No BFF cookie/Data Protection key-ring setup or production secret-rotation evidence exists; reassess when BFF implementation is authorized. |
+| Database migration, backup and recovery operations | Not accepted | Migrations are versioned in source, but no production migration/recovery run or backup/restore acceptance evidence was found. No production operational readiness claim. |
+| Browser/E2E and operational security review | Incomplete | Browser.Tests currently covers dashboard SSE lifecycle/reconnect only; TEST-013 records search/navigation gaps and TEST-012 records missing authenticated multi-user tests. No complete product E2E or production security review is evidenced. |
+
+**Phase 9 boundary:** these findings describe repository evidence only. They do not authorize production deployment, infrastructure changes, migration execution or changes outside Rockpedia.
+
 **Scoring method: not yet approved.** The audit requires objective, atomic acceptance criteria and a reproducible denominator, but no equal-weight assumption, Completed/Partial/Pending numeric mapping, phase aggregation formula or deferred-work exclusion rule is treated as approved here. Before recalculating, record the owner's explicit decision for: (1) atomic criterion definition, (2) status-to-credit mapping, (3) criterion weights, (4) phase aggregation, (5) overall aggregation across phases, and (6) treatment of parked/deferred/cancelled work. Until then, retain legacy percentages only as historical estimates and publish no replacement score.
 
 ## 6. Audit completion criteria
@@ -1426,6 +1451,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Decomposed Phase 4 search/pagination/navigation against GlobalSearchReadStore, GlobalSearch.razor, public CatalogPagination pages and the complete Browser.Tests directory. Added TEST-013 because no browser regression tests cover global search, public pagination or catalog detail navigation; existing read-store tests cover aliases/visibility/per-group pagination only.
 - **2026-12-29:** Decomposed Phase 5 against Community Domain/Application/API/Infrastructure/UI and tests. Confirmed Title/Song ratings and Title collection with private PersonalNote are implemented; CommunityStore scopes queries by UserId, but current API identity is a fixed Development user and production user-specific endpoints fail closed. TEST-012 covers the missing PostgreSQL and authenticated multi-principal isolation proof; COMM-002 and PERF-008 remain separate report/pagination gaps.
 - **2026-12-29:** Added Phase 6/7 item-level acceptance matrices. Phase 6 distinguishes tested SSE reconnect/multi-replica soak evidence from production-scale benchmarking and owner-deferred redesign. Phase 7 distinguishes the implemented AI-Gateway adapter/read-only proposal-review/promotion slice from live provider validation, per-kind evidence gaps (PROV-001), and the volatile in-process dispatch limitation (ING-001).
+- **2026-12-29:** Added Phase 8/9 acceptance matrices using Rockpedia repository evidence only. Confirmed no OIDC/BFF runtime, no MusicHub provider-link model/API/UI and no Sentinel integration code; AI-Gateway support is limited to the ingestion adapter. Phase 9 crosswalks existing CI/health/fail-closed behavior with AUTH-001, SEC-002/003 and AUDIT-001; no production readiness is claimed.
 
 - **2026-12-29:** Extended the executive summary and Phase 9 acceptance crosswalk with SEC-002/SEC-003 so the security findings are reflected in the phase-level assessment; no percentages or runtime configuration were changed.
 

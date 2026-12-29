@@ -224,6 +224,29 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 - **Impact:** Query count is bounded, but memory use and transferred rows grow with the complete catalog/community dataset, even when the dashboard request uses restrictive filters or small chart limits.
 - **Required follow-up:** Benchmark with representative and growth-scale data. If measured thresholds justify it, move high-volume aggregates/filters into SQL projections or dedicated read models while preserving the existing deterministic dashboard contract. Do not misclassify this as N+1 or optimize without a measured threshold.
 
+### PERF-005 — Recording and Release association reads perform per-item lookups
+
+- **Area:** Application query efficiency / Recording and Release read models
+- **Status:** Confirmed database N+1 patterns; runtime latency not benchmarked.
+- **Evidence:** `src/Rockpedia.Application/ReleaseRecording/ReleaseRecordingUseCases.cs` (blob `ba77a515acbf5209fa35eb68651f551fde58d353`) contains four affected paths:
+  - `ListRecordingArtistsQuery` (around lines 1053–1080) loads RecordingArtist associations, then calls `artistStore.FindByIdAsync` once per association.
+  - `ListRecordingCreditsQuery` (around lines 1101–1129) loads credits, then calls `personStore.FindByIdAsync` and `roleStore.FindByIdAsync` separately for each credit.
+  - `ListReleaseTitlesQuery` (around lines 2173–2198) loads ReleaseTitle associations, then calls `titleStore.FindByIdAsync` once per association.
+  - `BuildTrackArtistResultsAsync` (around lines 2107–2125) loads TrackArtist associations for a Track, then resolves each Artist individually when building the mutation result.
+- **Impact:** Database round trips scale with association count. Recording credits can perform approximately two additional lookups per credit; visibility checks and soft-delete behavior are applied inside these loops.
+- **Required follow-up:** Add batch store reads or joined projections for Artists, Persons, Roles and Titles; preserve Admin/public visibility and deleted-row semantics. Add query-count tests for list endpoints and mutation-result mapping.
+
+### PERF-006 — Multi-ID create commands validate each referenced entity with a separate lookup
+
+- **Area:** Application command efficiency / batch validation
+- **Status:** Confirmed per-ID database lookup loops for command payloads containing collections.
+- **Evidence:** `src/Rockpedia.Application/ReleaseRecording/ReleaseRecordingUseCases.cs` (blob `ba77a515acbf5209fa35eb68651f551fde58d353`) contains:
+  - `CreateRecordingCommand` (around lines 400–420): loops over distinct `ArtistIds` and awaits `artistStore.FindByIdAsync` for each ID before creating the Recording and RecordingArtist rows.
+  - `CreateReleaseCommand` (around lines 1240–1255): loops over distinct `TitleIds` and awaits `titleStore.FindByIdAsync` for each ID before creating ReleaseTitle rows.
+  - Track creation (around lines 1570–1585): loops over distinct `ArtistIds`, loads each Artist individually, then creates the Track and TrackArtist rows.
+- **Impact:** Validation round trips grow linearly with the number of referenced IDs, despite the request already providing the full identifier set.
+- **Required follow-up:** Add set-based FindMany/validation reads that return the matching IDs in one query, compare against the requested distinct IDs, and preserve the current not-found and visibility semantics. Do not replace these with parallel per-ID requests; the desired contract is bounded database access.
+
 ### LEGACY-001 — Contributor and local setup instructions describe an obsolete stack
 
 - **Area:** Developer experience / setup
@@ -317,9 +340,9 @@ The following items are still open. They are work to complete the inventory, not
    - Inventory loading/error/empty states, edit/restore workflows, and duplicate request paths.
 
 5. **Query and request efficiency**
-   - Search all Blazor components and Application/Infrastructure data access for per-item HTTP/database loops.
+   - **Progress:** Extended the Application scan beyond the initial Genre/ReleaseMedia findings. Confirmed per-association lookups in RecordingArtist, RecordingCredit, ReleaseTitle and TrackArtist result paths, plus per-ID validation loops for Recording, Release and Track creation. These are separate from the already-recorded UI HTTP fan-out.
    - Distinguish true N+1/fan-out from legitimate single-entity lookups.
-   - Identify existing batch endpoints/projections and missing tests.
+   - Identify existing batch endpoints/projections and missing tests; specifically cross-check whether the newly identified association/command paths have bounded-query regression coverage.
    - Record measured query/request counts only where automated tests or instrumentation provide evidence.
 
 6. **Realtime and infrastructure remnants**
@@ -621,5 +644,6 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Reconciled Person/Line-up Discography and Songbook as implemented despite stale proposal text, documented CommunityComment as implemented while reports remain proposed, and restored the separate ReleaseMedia database N+1 finding (PERF-003).
 - **2026-12-29:** Compared README, AGENTS.md, the domain decision register and PROJECT_MEMORY.md; recorded the contradictory implementation-gate statements as DOC-018 and kept the scoped-release boundary explicit.
 - **2026-12-29:** Cross-checked the intelligent-ingestion design against current Domain/Application/API/Infrastructure/UI and tests; recorded the initial integrated robot-button ingestion slice and the still-deferred broader program as DOC-020.
+- **2026-12-29:** Extended the Application-layer N+1 scan to RecordingArtist, RecordingCredit, ReleaseTitle and TrackArtist result mapping, and to per-ID validation loops in Recording/Release/Track create commands; recorded PERF-005 and PERF-006 pending bounded-query test crosswalk.
 - **2026-12-29:** Reconciled the pre-approval Genre taxonomy proposal against the approved two-level hierarchy/alias decision and current Domain/Application/Infrastructure/API/UI implementation; recorded DOC-019.
 - **2026-12-29:** Reconciled the ranking proposal documents against the current five-tier migration, Application/API settings flow, Admin preview UI and tests; recorded the stale and internally contradictory tier-status statements as DOC-021.

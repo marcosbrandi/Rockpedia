@@ -215,6 +215,19 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 - **Impact:** Admin can retrieve the content URL for an image on a Draft/Archived Artist, Person or Title, but cannot load the primary-image metadata or gallery list needed to display/manage it in Development.
 - **Required follow-up:** Centralize the Development Admin query-flag rule and apply it consistently to primary metadata and gallery list requests as well as content URLs. Add component/API tests for Draft, Published and Archived owners; verify Visitor requests remain unable to see unpublished images and that the flag is ignored outside Development.
 
+### IMG-001 — Image bytes use local container disk without a configured persistent API volume
+
+- **Area:** Image persistence / runtime durability
+- **Status:** Confirmed storage implementation; persistent-volume wiring is not present in the inspected AppHost configuration.
+- **Evidence:**
+  - `LocalDiskImageStorage.cs` (blob `e85cdc98961b32417241574d33224d3b7624f11c`) writes content-addressed image blobs to the configured local root, using a temporary file followed by an atomic move; it protects against path traversal and deduplicates identical content.
+  - `Rockpedia.Api/Program.cs` (blob `d1a0353dad1d3f9c53be41edbb363865df4cff96`) defaults `Images:StoragePath` to `{ContentRootPath}/App_Data/images` unless explicitly configured.
+  - `Rockpedia.AppHost/Program.cs` (blob `e61334668798d31766d035c75732fa4e11aad55d`) configures a PostgreSQL data volume but does not configure a persistent volume or shared storage path for the API image directory. No `Images:StoragePath` override or Compose volume mapping for image bytes was found in the repository search.
+  - `LocalDiskImageStorageTests.cs` verifies local Save/Open/Delete round-trip behavior, but no container-recreation or multi-replica shared-storage test was identified.
+  - The storage implementation's own summary says the configured directory becomes a Compose volume in the final phase or the implementation is swapped behind `IImageStorage`; that wiring is not present in the inspected AppHost.
+- **Impact:** PostgreSQL can retain image metadata/storage keys while the actual bytes live in the API container's writable layer. Recreating/replacing the API container can therefore orphan image metadata or lose image bytes; separate API replicas would not automatically share locally written files.
+- **Required follow-up:** Keep the local-disk abstraction, configure an explicit persistent/shared volume path for the API container, and add a restart/read-back test plus a multi-replica visibility test before treating image persistence as complete. Do not reassess hosting providers; this is a repository runtime-wiring gap.
+
 ### PERF-001 — Artist detail and Artist editor perform per-LineUp member requests
 
 - **Area:** UI/API request efficiency

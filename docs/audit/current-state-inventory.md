@@ -823,6 +823,24 @@ This pass reconciles high-risk relational mappings against the current EF config
 
 
 
+### 5.23 Community, image, ingestion and audit persistence crosswalk
+
+This pass extends the persistence review beyond the Release/Recording/Track subset. It records EF model declarations and their boundaries; it does not claim that every migration has been applied or that every constraint has a negative PostgreSQL test. The full-chain migration limitation and MIG-001 remain applicable (TEST-015/MIG-001).
+
+| Area | Current EF persistence declarations | Validation boundary / remaining evidence |
+|---|---|---|
+| Local user identity | `LocalUserConfiguration` maps the nullable issuer/subject pair with an exactly-both-or-neither CHECK and a partial unique index on live non-null issuer+subject. | This is a database identity mapping, not authentication. AUTH-001 remains: runtime identity/BFF is not integrated. |
+| Ratings | TitleRating and SongRating each require UserId plus their target FK; score CHECK enforces integer 1–5; partial unique indexes enforce one live rating per user/target. | Application and Domain tests exist, but the API uses a fixed Development identity and EF InMemory in the relevant endpoint flow. No two-principal PostgreSQL/API isolation proof was found (TEST-012). |
+| Collection | CollectionItem requires LocalUser and Title FKs; status CHECK limits values to owned/wishlist; partial unique index enforces one live item per user/title. PersonalNote is bounded by its configured maximum. | The owner-vs-stranger test uses the fake Application store; the PostgreSQL persistence boundary is not directly tested for cross-user isolation (TEST-012). |
+| Comments | Comment requires an author FK and exactly one Title/Artist/Song target via CHECK; target FKs are RESTRICT; moderation state and body length have CHECK constraints; target/author indexes are declared. | The mapping does not provide pagination. Current handler requests hidden rows then filters in Application, and the UI materializes the full list (COMM-001/PERF-008). No dedicated negative PostgreSQL test for exactly-one-target was identified in this pass. |
+| Images | CatalogImage requires exactly one Title/Artist/Person owner via CHECK and corresponding FKs; content type, positive bounded size, optional positive dimensions, credit/caption lengths and positive position have CHECK constraints. Partial unique indexes allow one live primary per owner; owner/position indexes support gallery ordering. | The metadata model does not persist image bytes. IMG-001/002 remain separate storage-durability and restore-path gaps; image handler/API tests cover lifecycle operations but do not prove shared/restart storage. |
+| Agent definitions and versions | AgentDefinition constrains target, key/name lengths and current version; key is unique. AgentDefinitionVersion has parent FK, positive version, content-length and 64-character hash checks, and unique (definition, version). | These declarations support immutable version history at the model layer; tests cover version management, but full migration-chain execution remains unproven (TEST-015). |
+| Ingestion runs/events/proposals | Runs constrain status, target and agent version; events require positive sequence and unique (run, sequence); proposals constrain kind/status, require a Run FK, and enforce unique (run, clientRef). Proposal payload is JSONB. | Proposal promoted-entity and duplicate references are polymorphic IDs without typed catalog FKs in this mapping. The process-local Channel still lacks durable dispatch/recovery/lease (ING-001); schema shape alone does not provide worker recovery or referential integrity for those polymorphic IDs. |
+| Audit events | AuditEvent has positive sequence, allowed actor/outcome checks, 64-character hashes and failure-reason requirement; sequence is unique, with entity-history, actor, correlation and BRIN time indexes. Hash chaining and redaction are implemented in the writer/domain creation path. | The configuration comment explicitly leaves partitioning and restricted DB privileges to later hardening. Application-level immutability/hash chaining does not itself establish database-enforced append-only behavior or external verification/retention; see AUDIT-001. |
+| Access logs | AccessLogEntry constrains HTTP status 100–599 and non-negative duration; stores path template, actor fields, resolved IP, raw forwarded header, user agent, referer and correlation ID with time/path/status indexes. | The configuration comment explicitly defers retention/anonymization jobs and restricted DB privileges. Raw and resolved IP are separate fields, but trusted-proxy handling and Q10 privacy lifecycle remain incomplete (SEC-002/SEC-003). |
+
+**Crosswalk conclusion:** these mappings declare meaningful FK, CHECK, uniqueness and indexing rules. They must not be reported as proven PostgreSQL enforcement unless a test applies the relevant schema and attempts both valid and invalid writes. The existing evidence remains specific: TEST-011 for Evidence target violations, TEST-012 for Community owner isolation, TEST-004 for Release/Recording/Track relational violations, TEST-015 for the full migration chain, and AUDIT-001/SEC-002/SEC-003 for operational audit/access-log controls. No new migration or runtime behavior was introduced by this review.
+
 ## 6. Audit completion criteria
 
 The current-state inventory is complete only when all of the following are satisfied:
@@ -1450,6 +1468,9 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **General references:** Do not list the absence of Artist/Person/Title/Song CatalogReference UI as an open gap; current detail pages contain the section. RecordingDetail has no `CatalogReferencesSection` in the inspected source, but no accepted requirement for general Recording references has yet been established.
 
 ## 8. Change log
+
+- **2026-12-29:** Extended the persistence invariant crosswalk to Community, image, ingestion, agent-version, AuditEvent and AccessLogEntry mappings. Distinguished declared PostgreSQL constraints from negative-write tests and from application/operational controls; linked existing TEST-004/011/012/015, ING-001, AUDIT-001 and SEC-002/003. No code, migration or runtime changes.
+
 
 - **2026-12-29:** Initial consolidated register created from the Rockpedia-only audit findings recorded in Issue #149 and prior code/document inspections. Initial baseline was `master` commit `6d2e82f2db4450122dd73aa6a59373f5b682e504`.
 - **2026-12-29:** Added source-backed cross-checks for Person activity-period update test coverage, relational test fidelity, and corrections to stale/contradictory Evidence and CatalogReference audit statements. Withdrawn the apparent Source/Evidence visibility defect after verifying automatic query injection in CatalogApiClient. Reconciled additional superseded RP-001 findings against current editors/stores.

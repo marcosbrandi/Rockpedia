@@ -43,7 +43,7 @@ Commit distance is measured against the audited `master` SHA using GitHub's comp
 |---|---|---:|---:|---|---|
 | `master` | `5f59b46974cbe1455c7ad44d8cb4298558aadf03` | 0 | 0 | Yes | Default branch; retain |
 | `automation/validated-branch-cleanup-2026-12-29` | `cb912512c1af890b7e8bb3d835331ef9553b1371` | 4 | 0 | No | PR #151 open; preserve pending review |
-| `docs/repository-state-and-branch-inventory-2026-12-28` | `0a1e11c81e3dca5b033541f2ec4c2595be33a92c` | 122 | 0 | No | PR #148 open; preserve pending review; exact-head CI run #52582988680 in progress |
+| `docs/repository-state-and-branch-inventory-2026-12-28` | Tracked by live PR metadata | n/a | n/a | No | PR #148 open; preserve pending review; exact-head CI is maintained in the PR because this snapshot updates its own branch |
 | `docs/withdraw-unverified-roadmap-percentages-2026-12-28` | `7ec8a17ee68819d84eef1547264a2abda34eca22` | 67 | 0 | No | PR #150 open Draft; preserve pending review |
 | `copilot/complete-implementation-plan` | `59385ba709e2c174f0254b5de54997b30b2c2c23` | 0 | 851 | No | No unique commits relative to master; retirement candidate |
 | `copilot/featurescaffold-rockpedia` | `38203bfd6f77fe803346ac9aa83865c86eb85714` | 1 | 859 | No | One branch-only commit; compare reports no changed files; retirement candidate |

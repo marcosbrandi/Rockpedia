@@ -449,6 +449,19 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** Contributors may expect Docker integration checks on every documentation PR or misunderstand which workflow tier validates browser/SSE behavior.
 - **Required follow-up:** Update the guide's automated-validation section to describe the path classifier, always-run build/test partitions, conditional Docker/SSE/browser checks, and the separate capacity soak. Keep its limitations about local Aspire/browser/data-persistence validation accurate; CI success is not proof of a complete local runtime cycle.
 
+
+### DOC-018 — Implementation-gate status conflicts across normative project documents
+
+- **Area:** Repository instructions / domain decision register / implementation authorization
+- **Status:** Confirmed internal documentation contradiction; owner-approved scoped release is described in README, while other normative documents still say the gate is closed.
+- **Evidence:**
+  - `README.md` (blob `321811aea609260892d8ccaf58e620fa6849be8a`), under “Domain decision authority”, says the implementation gate is partially released and construction may proceed in owner-approved vertical slices with green CI before each merge.
+  - `AGENTS.md` (blob `4597c70e1be08893090740559d7227fe6e29d8b2`) under “Current music-catalog domain authority” says the implementation gate is not released and warns against writing EF mappings/migrations until release.
+  - `docs/architecture/domain-closure-proposal.md` (blob `17fae102e33a384dd383b65566d9b219a8b0091a`) §13.7 says the gate is not released, no EF mapping/migration may be written, and owner implementation authorization remains outstanding. That conflicts with the later scoped construction release recorded in README and with the substantial implemented schema/migrations now present on master.
+  - `PROJECT_MEMORY.md` (blob `84abfa97e80213ee64e797ca88dd758669ddee50`) has a stale current-state snapshot and does not provide a reliable current resolution; its last sections still describe PR #151 as open and master at the previous SHA.
+- **Impact:** Contributors receive incompatible instructions about whether implementation is authorized, which can either block approved work or encourage work outside the approved vertical-slice gate.
+- **Required follow-up:** Reconcile `AGENTS.md`, the owner decision register, README and repository memory to one precise statement: the scoped construction release permits only owner-approved vertical slices with green exact-SHA CI and does not authorize unrelated scope, production authentication rollout, deployment or unapproved schema/product decisions. Preserve the Artist.Type backfill approval requirement and the current audit-first instruction. Do not infer that the scoped release authorizes work on every pending finding.
+
 ### DOC-015 — Repository PROJECT_MEMORY is stale relative to current master
 
 - **Area:** Repository memory / current-state handoff
@@ -534,3 +547,4 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Cross-checked roadmap Phase 6 against current master and its own later delivery history; recorded the remaining stale SignalR/branch-local SSE narrative as DOC-016.
 - **2026-12-29:** Refreshed the PR interpretation section to include the open canonical inventory PR #152 and explicitly distinguish it from merged PR #151 and deferred branch-cleanup scope.
 - **2026-12-29:** Compared the Docker/Aspire development guide with the current path-classified validation workflow and separate scheduled soak; recorded the stale all-PR Docker-smoke description as DOC-017.
+- **2026-12-29:** Compared README, AGENTS.md, the domain decision register and PROJECT_MEMORY.md; recorded the contradictory implementation-gate statements as DOC-018 and kept the scoped-release boundary explicit.

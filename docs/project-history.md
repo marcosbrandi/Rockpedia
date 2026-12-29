@@ -163,6 +163,16 @@ Documentation PRs must not be confused with new product features. PR #65 remains
 - Runtime validation covered Rockpedia's DEV environment only. The sibling repositories were not cloned or runtime-integrated; this did not validate cross-service integration, HML/PRD or production readiness.
 - The configuration supports an optional multi-root workspace for Auth-Gateway, MusicHub and AI-Gateway with scoped repository permissions. Future Codespaces use remains on-demand and quota-conscious; see the [Codespaces guide](development/github-codespaces.md).
 
+
+### Roadmap and progress-governance baseline — PR #73 (2026-12-20)
+
+**Status: Integrated; initial estimates are historical.**
+
+- PR [#73](https://github.com/marcosbrandi/Rockpedia/pull/73) introduced the first versioned `docs/project-roadmap.md` and the roadmap tracking Issue #72, establishing a shared criteria-based progress record. Merge: `436816899709a1f4148ba61449332ebdf0c503fc`; PR head: `0cac264c1124fc51031743bd995bc044d5a806d1`.
+- Exact PR-head workflow [#50671689039](https://github.com/marcosbrandi/Rockpedia/actions/runs/50671689039) succeeded. No workflow run was found for the merge SHA itself in the available Actions records.
+- The initial roadmap carried an 83.3% / 15-criterion Phase 0 estimate and related early phase tables. Those values are historical and were withdrawn because the active denominator/evidence was not reproducible. The current criteria-based correction is proposed in PR #150 and is not integrated on master.
+- Issue #72 still contains old tables and a stale statement that PR #73 is awaiting checks/merge; synchronize that tracking issue only after the current README/roadmap proposals are reviewed and integrated.
+
 ## Initial architecture foundation — PR #4 (2026-12-12)
 
 - PR [#4](https://github.com/marcosbrandi/Rockpedia/pull/4) merged 2026-12-12 as `5f48cfb8a54050e10948e0fafb348775848d7e91`; validated PR head `bcd7be01c92e48b492f71853de2e147db17a9160`.

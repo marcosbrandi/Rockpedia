@@ -213,7 +213,7 @@ Count the shared behavior once, not once per entity. This is a candidate outcome
 
 **Remaining denominator-repair work (required before any percentage):**
 
-1. Split the compound/overlapping P1-D candidates above into distinct, non-duplicated acceptance outcomes.
+1. Validate the expanded decomposition against every owner-approved active catalog invariant/workflow; add any missing outcome, split any remaining compound criterion, and ensure each requirement maps to exactly one criterion.
 2. Cross-check the resulting criteria against the owner decision register (including Q decisions and P1-A to P1-D), current Domain/Application/Infrastructure/API/UI code, EF mappings/migrations and both unit and PostgreSQL tests.
 3. Mark domain-approved but not yet authorized implementation as gated rather than silently counting it as active delivery; record explicit owner authorization before admitting each new implementation slice.
 4. Assign every active criterion to one phase only, retain exact evidence for Completed/Partial states, and exclude parked/deferred work until explicitly re-scoped.

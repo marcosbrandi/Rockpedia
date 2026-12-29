@@ -851,6 +851,17 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** Contributors can reopen settled decisions or build against obsolete alternatives. The documents are useful historical rationale but not reliable current status or schema guidance.
 - **Required follow-up:** Mark both proposals as historical/superseded by the owner decision register, retain useful rationale, and replace old “open” tables with links to current implementation/status. Keep only genuinely unresolved questions; do not re-open closed DM items.
 
+### DOC-028 — Roadmap RP-001 passes 11–16 retain false-positive findings after their own correction
+
+- **Area:** Roadmap audit history / current backlog integrity
+- **Status:** Confirmed historical findings that are superseded by current source; the roadmap needs an explicit dated supersession note.
+- **Evidence:**
+  - docs/project-roadmap.md lines 512–528 preserve RP-001 passes 11–16. Passes 11, 15 and 16 claim Source/Evidence visibility and Evidence edit/restore are missing; pass 16 also says general CatalogReference tabs are absent. Current CatalogApiClient automatically injects includeUnpublished for Development Admin catalog GETs; SourcesEditor/EvidenceSection expose deleted-record toggles; EvidenceSection supports Note/Locator edit/save and Restore; ArtistDetail, PersonDetail, TitleDetail and SongDetail contain CatalogReferencesSection. These claims are superseded (VIS-001, DOC-011, DOC-013).
+  - Passes 13–14 claim Genre, Role, TitleType, PersonActivityType and ReleaseFormat cannot be rediscovered for restoration, and Genre/Role aliases have the same limitation. Current stores support includeDeleted and the corresponding editors expose “Show deleted records” toggles for these auxiliary catalogs and Genre/Role aliases. These claims are superseded by the current store/editor crosswalk; do not reopen them.
+  - Pass 15 correctly withdraws the Source/Evidence/image metadata visibility premise, but still repeats the false claims that Evidence cannot edit/restore and general bibliography is missing. Pass 16 then repeats those same claims after pass 15, so the roadmap's latest historical audit note remains misleading.
+- **Impact:** Readers may reintroduce already-resolved work into the active backlog or treat a historical audit note as more authoritative than current code.
+- **Required follow-up:** Preserve passes 11–16 as chronology, but append a dated supersession note referencing DOC-011/DOC-013 and the current inventory. Explicitly withdraw the auxiliary-catalog restore, Source/Evidence edit/restore, general CatalogReference and image metadata visibility false positives. Keep only genuinely open gaps such as Person/Artist alias recovery, primary/child recovery, image restore and the unbounded comment list.
+
 ### DEC-001 — Evidence target scope beyond current typed facts remains a product decision
 
 - **Area:** Domain scope / provenance model
@@ -924,3 +935,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Extended ARCH-002 with the actual MudBlazor providers/components used by Rockpedia and the official installation reference; the component-level JS requirement review remains open.
 
 - **2026-12-29:** Added first-pass classification for ADRs, shared-governance adoption record, embedded ingestion prompts and development setup guides; explicitly retained the Codespaces guide as optional, not an active prerequisite.
+
+- **2026-12-29:** Compared RP-001 passes 11–16 in docs/project-roadmap.md against current stores, editors, CatalogApiClient and detail pages; recorded remaining false-positive historical backlog statements as DOC-028.

@@ -691,6 +691,20 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** The activity-period delete/restore handlers and routes have no focused regression protection for state transitions, repeated operations, authorization, audit snapshots or restoration after deletion. This is a test-coverage gap; it does not prove the current handlers are defective.
 - **Required follow-up:** After the inventory is complete, add Application tests for soft-delete → restore, repeated delete/restore, non-admin rejection and audit snapshots; add API tests for DELETE/restore route binding and fail-closed behavior. Add PostgreSQL coverage only if a provider-enforced constraint is part of the lifecycle invariant. Keep deleted-row discovery in UI-004 separate.
 
+### TEST-009 — Relationship-record restore commands lack focused lifecycle regression coverage
+
+- **Area:** Application / API / PostgreSQL relationship lifecycle test coverage
+- **Status:** Confirmed gap in the current restore-command and test-directory crosswalk.
+- **Evidence:**
+  - Current Application and API source define restore operations for `TitleGenre` and `SongGenre` in `GenreUseCases.cs` / `CatalogGenreEndpoints.cs`; `LineUp` in `LineUpUseCases.cs` / `CatalogLineUpEndpoints.cs`; and `LineUpMember`, `TitleCredit` and `SongCredit` in `CreditUseCases.cs` / `CatalogCreditEndpoints.cs`.
+  - Exact-symbol searches for `RestoreTitleGenreCommand`, `RestoreSongGenreCommand`, `RestoreLineUpCommand`, `RestoreLineUpMemberCommand`, `RestoreTitleCreditCommand` and `RestoreSongCreditCommand` returned the Application and API definitions but no test invocations.
+  - `GenreIntegrationTests.cs` tests Genre and GenreAlias restore (including collision behavior), but does not invoke the TitleGenre/SongGenre restore commands.
+  - `PersonCreditIntegrationTests.cs` covers credit creation and Person activity-period/default-role creation, but no LineUp, LineUpMember, TitleCredit or SongCredit restore invocation was found. `ArtistUseCaseIntegrationTests.cs` has no LineUp restore invocation.
+  - Existing `TitleSongPostgresTests.cs` covers the separate TitleSong association and cannot be treated as coverage for Genre assignments, LineUp membership or credits.
+  - This finding excludes entity and child-record families already covered by TEST-005 through TEST-008, and does not assert that the current restore handlers are defective.
+- **Impact:** Six existing relationship restore paths lack focused regression protection for state transitions, authorization, audit snapshots, parent/child consistency and relevant database uniqueness constraints.
+- **Required follow-up:** After the inventory is complete, add Application lifecycle tests for soft-delete → restore and repeated operations across these six relationship types; add API tests for route binding and fail-closed behavior. Add PostgreSQL tests only for provider-enforced uniqueness/FK constraints that materially affect restore. Keep the deleted-row discovery problem in UI-004 separate.
+
 ### DOC-011 — Existing catalog-closure reconciliation contains stale and internally contradictory Evidence/reference claims
 
 - **Area:** Audit documentation quality
@@ -977,6 +991,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Extended the lifecycle test crosswalk to primary catalog entities: Artist restore has a focused Application test, but no focused restore invocation was found for Person, Title, Song, Release or Recording; TitleSong association restore coverage does not substitute for entity restore. Recorded TEST-006.
 - **2026-12-29:** Extended the Release/Recording child lifecycle crosswalk: RecordingVersion soft-delete is covered, but restore for RecordingVersion, ReleaseMedium and Track has no focused lifecycle regression test or dedicated PostgreSQL restore suite. Recorded TEST-007.
 - **2026-12-29:** Extended the lifecycle regression crosswalk to Person activity periods. Delete/restore handlers and API routes exist, but no focused test invocation was found; recorded TEST-008 separately from the update-command gap in TEST-001 and the deleted-row discoverability gap in UI-004.
+- **2026-12-29:** Extended restore lifecycle test crosswalk to relationship records: TitleGenre, SongGenre, LineUp, LineUpMember, TitleCredit and SongCredit have Application commands and API routes, but no focused test invocations were found. Recorded TEST-009; existing Genre/GenreAlias and TitleSong tests are not substitutes.
 - **2026-12-29:** Cross-checked roadmap Phase 6 against current master and its own later delivery history; recorded the remaining stale SignalR/branch-local SSE narrative as DOC-016.
 - **2026-12-29:** Refreshed the PR interpretation section to include the open canonical inventory PR #152 and explicitly distinguish it from merged PR #151 and deferred branch-cleanup scope.
 - **2026-12-29:** Compared the Docker/Aspire development guide with the current path-classified validation workflow and separate scheduled soak; recorded the stale all-PR Docker-smoke description as DOC-017.

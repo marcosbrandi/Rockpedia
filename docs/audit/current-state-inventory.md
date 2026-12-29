@@ -615,6 +615,31 @@ This is a traceability checkpoint, not a complete acceptance checklist or a rele
 
 The Person activity-period API passes the Development Admin actor to the update/delete/restore commands (CatalogPersonEndpoints.cs, blob a479851a07b01129a48304b68cac6af73596c502); this does not establish production authorization. PersonActivityUseCases.cs (blob 671cca17460501c8522506d7c37c786cdaa9d314) implements the lifecycle operations and audit commits. AUTH-001 remains the separate runtime identity boundary gate.
 
+### 5.11 Remaining phase acceptance items — traceability queue
+
+These are proposed verification items derived from the roadmap's existing criteria, not newly approved scope. A delivered component is not equivalent to acceptance of the complete workflow. Exact runtime/test evidence and owner decisions remain to be attached where indicated.
+
+| Phase | Acceptance item | Current evidence / gap |
+|---|---|---|
+| 0 | Build and test solution | CI workflow exists; exact-head result required for each change. |
+| 0 | Run API/Web/PostgreSQL through Aspire and verify persistence after restart | Scaffold exists; complete runtime evidence not established. |
+| 0 | Resolve third-party JavaScript policy exceptions | ARCH-002 identifies component-level interop; owner decision required. |
+| 2 | Attach sources/evidence to supported facts and relationships | Existing typed targets and UI; DEC-001 identifies scope still requiring decision. |
+| 2 | Normalize Country/Region/City and maintain aliases | Not implemented; domain/import policy remains open (RP-002). |
+| 3 | Upload, read, order and select primary images | Manual workflows and tests exist; runtime acceptance not established. |
+| 3 | Recover deleted images and preserve bytes across restart | IMG-001/002; persistence and recovery validation remain open. |
+| 4 | Search, filter, paginate and navigate public catalog | Implemented baseline; complete browser acceptance evidence remains open (RP-005). |
+| 4 | Bound administrative list and association requests | UI-003 and PERF-001–004/006–007; distinguish HTTP from SQL fan-out. |
+| 5 | Maintain own collection and ratings with authenticated ownership | Development flows exist; AUTH-001 and per-user isolation acceptance remain open. |
+| 5 | Moderate comments and handle reports | Comment foundation exists; report workflow remains parked in draft #65. |
+| 6 | Aggregate dashboard data and publish invalidation via SSE | Implemented; automated evidence crosswalk in §5.6. |
+| 6 | Validate representative scale and browser behavior | PERF-005 and runtime evidence remain open; visual redesign is deferred. |
+| 7 | Review ingestion proposals before explicit promotion | Initial slice exists; full criteria-driven workflow and provider coverage remain open (DOC-020). |
+| 8 | Implement Rockpedia-side BFF identity boundary | Approved design; runtime integration pending (AUTH-001). |
+| 8 | Consume provider and monitoring integrations | Rockpedia-side contracts/runtime acceptance remain pending; no sibling repository readiness claim. |
+| 9 | Enforce authenticated roles and ownership outside Development | Non-Development fail-closed behavior exists; real identity integration remains pending. |
+| 9 | Validate recovery, operational configuration and security | CI/scaffold exist; production acceptance evidence remains open. |
+
 **Scoring method: not yet approved.** The audit requires objective, atomic acceptance criteria and a reproducible denominator, but no equal-weight assumption, Completed/Partial/Pending numeric mapping, phase aggregation formula or deferred-work exclusion rule is treated as approved here. Before recalculating, record the owner's explicit decision for: (1) atomic criterion definition, (2) status-to-credit mapping, (3) criterion weights, (4) phase aggregation, (5) overall aggregation across phases, and (6) treatment of parked/deferred/cancelled work. Until then, retain legacy percentages only as historical estimates and publish no replacement score.
 
 ## 6. Audit completion criteria

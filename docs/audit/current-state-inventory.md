@@ -391,6 +391,19 @@ The following items are still open. They are work to complete the inventory, not
    - Rebuild atomic roadmap criteria, statuses and evidence; calculate progress from the exact denominator and numerator.
    - Synchronize README, roadmap and Issue #149 only after reconciliation.
 
+### 5.1 Domain and persistence inventory baseline (enumeration complete; reconciliation ongoing)
+
+- **Domain source areas enumerated:** `Catalog` (16 source files), `Community` (2), `Auditing` (2), `Ingestion` (2) and `Common` (6). The source files intentionally group related entity types (for example, aliases, credits, release/recording and source/evidence); file count is not entity count.
+- **EF model:** `src/Rockpedia.Infrastructure/Persistence/CatalogDbContext.cs` (blob `678f26f841750459686184557cfff0a14a514bfe`) exposes 50 DbSets and applies configuration classes from the Infrastructure assembly.
+  - Catalog and relationship sets: Artists, LineUps, Titles, Songs, TitleSongs, TitleTypes, Persons, Roles, RoleContexts, RoleAliases, LineUpMembers, LineUpMemberRoles, TitleCredits, SongCredits, PersonActivityTypes, PersonActivityPeriods, PersonDefaultRoles, PersonAliases, ArtistAliases, Genres, GenreAliases, TitleGenres, SongGenres, Recordings, RecordingArtists, RecordingVersions, RecordingCredits, ReleaseFormats, Releases, ReleaseTitles, ReleaseMedia, Tracks and TrackArtists.
+  - Community sets: Users (LocalUser), TitleRatings, SongRatings, RankingThresholdTiers, CollectionItems and Comments.
+  - Source/metadata sets: Sources, Evidence, CatalogReferences and CatalogImages.
+  - Operational sets: AuditEvents, AccessLogs, AgentDefinitions, AgentDefinitionVersions, IngestionRuns, IngestionRunEvents and IngestionProposalItems.
+- **Persistence configuration inventory:** 21 files under `src/Rockpedia.Infrastructure/Persistence/Configurations`, including grouped configurations for Community, Genre, Images, Ingestion, Person/Credits, Release/Recording and Source/Evidence. Configuration is assembly-discovered; a one-file-per-entity assumption would be incorrect.
+- **Migration inventory:** 19 migration classes plus `CatalogDbContextModelSnapshot.cs` under `src/Rockpedia.Infrastructure/Persistence/Migrations`. The migrations cover initial catalog core, concurrency, Person/Credits, Genre, Release/Recording, ratings/collection/comments, descriptive fields, Source/Evidence, images, merge, access log, agents, ingestion, image gallery, Title.LineUpId, Song ratings/scale, ranking tiers, CatalogReferences and Dashboard outbox.
+- **Important confirmed omission:** Artist.Type is absent from the Artist entity, its configuration and the current model snapshot; no Artist.Type migration exists. Its accepted values are Band, SoloArtist and Project. Existing-row backfill/default policy remains unresolved and must not be guessed.
+- **Limit of this inventory:** Enumeration is complete for these current source directories, DbSets, configuration files and migration classes. The full entity-to-configuration-to-migration-to-test matrix, constraint semantics, seed/backfill behavior and lifecycle coverage are still open tasks in item 1 above.
+
 ### 5.6 SSE/outbox implementation-to-test crosswalk (completed for current CI evidence)
 
 The approved realtime mechanism is SSE only (ADR-006); SignalR is rejected. The following is a current-master implementation/test crosswalk, not a production-readiness claim.

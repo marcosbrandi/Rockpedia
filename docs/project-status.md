@@ -1,6 +1,6 @@
 # Project Status and Complete Branch Inventory
 
-**Audit date:** 2026-12-28  
+**Audit date:** 2026-12-29  
 **Repository:** `marcosbrandi/Rockpedia`  
 **Default branch:** `master`  
 **Audited master SHA:** `5f59b46974cbe1455c7ad44d8cb4298558aadf03`  
@@ -13,9 +13,9 @@ This is a replaceable snapshot of the implementation and branch state. The detai
 ## 1. Audit result
 
 - GitHub reports `master` as the default branch. Its current tip is `5f59b46974cbe1455c7ad44d8cb4298558aadf03`, the merge commit for PR #147.
-- The original inventory baseline contained **19 branches** (`master` plus 18 non-default refs). The live GitHub list now contains **22 branches**: `master` plus **21 non-default branches**, including the documentation proposal branches PR #148 and PR #150 and the cleanup-workflow proposal branch PR #151 added after the baseline capture.
+- The original inventory baseline contained **19 branches** (`master` plus 18 non-default refs). The refreshed live GitHub list on 2026-12-29 contains **22 branches**: `master` plus **21 non-default branches**. Three post-baseline proposal refs are recorded individually in the inventory table: PR #148, PR #150 and PR #151.
 - Only `master` is marked protected by GitHub. All 21 other current branch refs report `protected: false`.
-- At baseline capture, PR #65 (Draft) and PR #122 (non-Draft) were open. PR #148 and PR #151 are open, non-Draft proposals; PR #150 is open Draft. Preserve all five source branches pending their respective owner/review decisions.
+- The live open PR heads are #65 (Draft), #122, #148, #150 (Draft) and #151. Preserve all five source branches pending their respective owner/review decisions.
 - One closed, unmerged branch is explicitly documented as retained historical provenance: `docs/record-pr37-merge-2026-12-15` (PR #38).
 - Fourteen other branches are stale/abandoned candidates for owner-authorized retirement, subject to the individual notes below. They are not eligible for the current merged-PR cleanup workflow because their associated PRs were closed without merging or no merged PR association was established.
 - The separate `main` branch is 850 commits behind `master`, has no commits absent from `master`, and is explicitly excluded by the cleanup workflow. Its retirement is a separate owner decision.
@@ -42,6 +42,9 @@ Commit distance is measured against the audited `master` SHA using GitHub's comp
 | Branch | Current tip SHA | Ahead | Behind | GitHub protected | PR / current disposition |
 |---|---|---:|---:|---|---|
 | `master` | `5f59b46974cbe1455c7ad44d8cb4298558aadf03` | 0 | 0 | Yes | Default branch; retain |
+| `automation/validated-branch-cleanup-2026-12-29` | `cb912512c1af890b7e8bb3d835331ef9553b1371` | 4 | 0 | No | PR #151 open; preserve pending review |
+| `docs/repository-state-and-branch-inventory-2026-12-28` | `0a1e11c81e3dca5b033541f2ec4c2595be33a92c` | 122 | 0 | No | PR #148 open; preserve pending review; exact-head CI run #52582988680 in progress |
+| `docs/withdraw-unverified-roadmap-percentages-2026-12-28` | `7ec8a17ee68819d84eef1547264a2abda34eca22` | 67 | 0 | No | PR #150 open Draft; preserve pending review |
 | `copilot/complete-implementation-plan` | `59385ba709e2c174f0254b5de54997b30b2c2c23` | 0 | 851 | No | No unique commits relative to master; retirement candidate |
 | `copilot/featurescaffold-rockpedia` | `38203bfd6f77fe803346ac9aa83865c86eb85714` | 1 | 859 | No | One branch-only commit; compare reports no changed files; retirement candidate |
 | `copilot/featurescaffold-rockpedia-again` | `fa12253096028f8f8f5f7c22c842b9ec024158ef` | 1 | 859 | No | One branch-only commit; compare reports no changed files; retirement candidate |

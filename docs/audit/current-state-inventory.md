@@ -326,7 +326,7 @@ The audit is **not complete**. The remaining work is to finish the entity/config
 
 - **Area:** Developer experience / setup
 - **Status:** Confirmed documentation/configuration mismatch.
-- **Evidence:** `CONTRIBUTING.md` (blob `725445cb06f5443c151b6141044a0334d9f4c4f3`) refers to .NET 10, Supabase CLI, branches from `main` and Supabase tests. `dev/dev-start.sh` (blob `2148b66641663a115db44bf14116a68e2ac779d0`), `dev/dev-stop.sh` (blob `eb22ada8b6b629dd9b17080fc0ccf847e41918e6`) and `dev/validate-setup.sh` (blob `dadb1f8c1b8042df23e69d0b1d896373bf9243f4`) still reference Supabase CLI and/or .NET 10.
+- **Evidence:** `CONTRIBUTING.md` (blob `725445cb06f5443c151b6141044a0334d9f4c4f3`) refers to .NET 10, Supabase CLI, branches from `main` and Supabase tests. `dev/dev-start.sh` (blob `2148b66641663a115db44bf14116a68e2ac779d0`), `dev/dev-stop.sh` (blob `eb22ada8b6b629dd9b17080fc0ccf847e41918e6`) and `dev/validate-setup.sh` (blob `dadb1f8c1b8042df23e69d0b1d896373bf9243f4`) still reference Supabase CLI and/or .NET 10. Repository-wide searches for `Supabase`, `SupabaseClient`, `supabase.com` and `supabaseJwt` found no current application-source or project-package references; the remaining hits are historical docs, setup scripts, Postman and old Copilot instructions. This indicates the Supabase references are legacy tooling/documentation rather than an active runtime dependency on master.
 - **Current stack evidence:** `global.json` pins .NET SDK 11.0.100 (blob `568ee5c91401cfc126595155c98277b177329594`); `Directory.Build.props` sets C# 15 (blob `c16cdd3d80810b7cdd9c7c70d2790c74de73dd1b`).
 - **Impact:** New contributors may follow invalid setup instructions or use obsolete tools.
 - **Required follow-up:** Reconcile Windows-first development instructions and scripts with the actual .NET 11/PostgreSQL/Docker/Aspire workflow. Keep platform-specific scripts only when they remain supported and tested.
@@ -966,3 +966,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Added the English-only documentation-policy inconsistency for the historical Portuguese catalog audit and confirmed no Markdown lint/link validation in the three-workflow inventory (DOC-029/DOC-030).
 
 - **2026-12-29:** Corrected the catalog-closure-audit.md blob SHA in DOC-029 after re-fetching the exact master file.
+
+- **2026-12-29:** Completed a repository-wide Supabase reference cross-check: no active application-source/package dependency was found; remaining references are historical documentation, setup scripts, Postman and Copilot instructions.

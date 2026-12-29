@@ -1,6 +1,6 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-29 (current-state inventory proposed in PR #152; master baseline includes merged PR #151)
+**Last updated:** 2026-12-29 (current-state inventory proposed in PR #152; master baseline includes merged PRs #151 and #153)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 

@@ -38,11 +38,17 @@ Every material finding should identify its source path, relevant symbol/section,
 
 ## 2. Executive summary
 
-The audit has already identified material divergence between current implementation and several architecture/product documents, unresolved domain/UI capability gaps, avoidable request fan-out in administrative/detail views, and legacy development/API examples that no longer describe the current stack.
+The audit has identified material divergence between current implementation and several architecture/product documents, unresolved domain/UI capability gaps, avoidable request/query fan-out, and legacy development/API examples that no longer describe the current stack.
+
+Confirmed current-master gaps include: Artist.Type absent despite an accepted three-value decision; Person activity-period update missing from the editor and without focused update tests; deleted Person/Artist aliases and primary/child catalog records not recoverable through current list queries; no admin page navigation; unbounded comment reads and no report/review workflow on master (candidate work is parked in diverged Draft PR #65); and no persistent/shared API image-storage volume in the current AppHost configuration. Authentication remains fail-closed outside Development, but the approved Rockpedia-owned BFF is not implemented; legacy public GET routes remain mapped alongside the new catalog API. MudBlazor's JS asset is included without a completed component-level interop exception matrix.
+
+The audit also identified request/query fan-out across LineUp members, Release media/tracks, Recording versions, Genre assignments, Recording/Release associations and multi-ID create validation. These are source-level findings, not measured latency claims. Dashboard full-snapshot aggregation and image durability are tracked separately from N+1.
+
+Several older audit claims were withdrawn after current-source verification: CatalogApiClient automatically injects Development Admin visibility flags for catalog GETs (including Source/Evidence and image metadata/gallery); LineUp/member period editing, Person+solo Artist creation, Evidence edit/restore, CatalogReference UI, Release date/Track prefill and Title tracklist batching already exist. Do not reintroduce these as open gaps.
 
 The README and roadmap still expose legacy functional-progress percentages. They are not reproducible from the currently visible roadmap acceptance criteria and must not be treated as validated progress metrics until the criteria, statuses, numerator and denominator are reconciled under the adopted equal-weight calculation.
 
-The audit is **not complete**. The remaining work is to finish the code/test/API/UI crosswalk, complete repository-wide searches for obsolete transport and legacy configuration references, reconcile every active roadmap criterion against implementation and exact-SHA validation, and record remaining uncertainties. No functional implementation is authorized by this inventory.
+The audit is **not complete**. The remaining work is to finish the entity/configuration/migration/test crosswalk, verify the uncovered PostgreSQL relational constraints and bounded-query tests, reconcile every active roadmap criterion against implementation and exact-SHA validation, and record remaining uncertainties. No functional implementation, merge or branch cleanup is authorized by this inventory.
 
 ## 3. Confirmed findings and evidence register
 
@@ -855,3 +861,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Corrected the structural persistence inventory after counting the current model snapshot: it has 67 distinct ToTable mappings, not 50; 50 DbSets and 19 migrations remain confirmed.
 
 - **2026-12-29:** Withdrawn the apparent Draft/Archived image metadata/gallery visibility defect after verifying CatalogApiClient automatically injects includeUnpublished for all authorized Development Admin catalog GETs; retained the separate image-byte persistence concern.
+
+- **2026-12-29:** Expanded the executive summary to include the confirmed community, authentication/legacy API and image-storage gaps, the MudBlazor JS review, and the false-positive corrections; no implementation or roadmap percentage was claimed.

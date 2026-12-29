@@ -868,7 +868,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Status:** Confirmed policy inconsistency; the file is historical, but no localization exception is recorded.
 - **Evidence:**
   - README.md states that all code, comments, documentation, roadmaps, project memory, commit messages, issues and pull requests must be written in English, with exceptions only for explicitly localized user-facing content and proper names.
-  - docs/architecture/catalog-closure-audit.md (blob 4c16e22c1d3f4d57e6e9a31f4d3bbef4) contains extensive Portuguese headings and prose in its historical RP-001 audit chronology.
+  - docs/architecture/catalog-closure-audit.md (blob c848a931b025f6f80c716d7e5f47650c727f23e2) contains extensive Portuguese headings and prose in its historical RP-001 audit chronology.
   - The later catalog-closure-audit-reconciliation.md and current-state-inventory.md are in English and preserve the audit's relevant findings/evidence.
 - **Impact:** The repository's own historical audit record is inconsistent with the stated language policy and is harder to maintain alongside the current English documentation set.
 - **Required follow-up:** Translate the historical audit chronology into English without deleting decisions, dates, source evidence or links. Preserve it as historical; do not treat it as a current capability matrix. If the owner wants a language exception instead, record it explicitly in the repository policy.
@@ -964,3 +964,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Removed an unsupported equal-weight assumption from the progress-methodology notes. The user-required standardization is retained, but the exact weighting rule must be confirmed from an authoritative in-scope decision before recalculating any phase/global percentage.
 
 - **2026-12-29:** Added the English-only documentation-policy inconsistency for the historical Portuguese catalog audit and confirmed no Markdown lint/link validation in the three-workflow inventory (DOC-029/DOC-030).
+
+- **2026-12-29:** Corrected the catalog-closure-audit.md blob SHA in DOC-029 after re-fetching the exact master file.

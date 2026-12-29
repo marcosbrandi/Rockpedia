@@ -4008,3 +4008,18 @@ This section supersedes earlier chronological snapshots below that describe PRs 
 - The README retains its prior phase/global estimates. These are legacy scope estimates and have not yet been recalculated from atomic equal-weight acceptance criteria required by adopted Repo-Governance v1.5.0. Do not claim a new percentage or increase progress until the criteria, numerator and denominator are reconciled. The README remains unchanged in this synchronization because its summary values did not change and PR #122 is still open against that file.
 - Tracking Issue #72 must be refreshed after this roadmap/memory synchronization PR is integrated; until then, its older body remains a stale summary and the latest RP-001 queue is defined by the roadmap and current-state reconciliation document.
 
+
+
+## Validated merged-branch cleanup harmonization — 2026-12-29
+
+- Proposed on branch `automation/validated-branch-cleanup-2026-12-29`; this work is not integrated until its pull request is merged.
+- The cleanup workflow now supports immediate post-merge validation, scheduled backfill of successful exact-SHA push validations, and controlled manual verification by validation run ID (manual mode defaults to dry-run).
+- Deletion is limited to one confirmed merged same-repository PR for the exact validated merge SHA. Open-PR heads, protected/retained branches, and source branches whose current head differs from the merged PR head are preserved.
+- No branch was deleted by this change. The workflow change itself requires review and exact-SHA CI before merge.
+
+
+## Branch cleanup PR validation — 2026-12-29
+
+- PR #151 is open against `master`; current proposed head: `a6717298bc691ecdf6bc9b4234e8687cf1cb5a71`.
+- Exact-head GitHub Actions validation run [52579248467](https://github.com/marcosbrandi/Rockpedia/actions/runs/52579248467) completed successfully.
+- This confirms the repository's configured CI for the PR head only. The cleanup workflow has not yet been merged or executed; no branch deletion is claimed.

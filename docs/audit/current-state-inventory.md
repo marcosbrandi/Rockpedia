@@ -244,6 +244,7 @@ The audit is **not complete**. The remaining work is to finish the entity/config
   - `ImageStore.cs` (blob `4ada2ddaba29a030ffaccff4bd3635ac37831b43`) filters `!IsDeleted` from live owner/ID queries and has no deleted-image list/recovery query.
   - `CatalogImageEndpoints.cs` (blob `e19e042712363428c58464d47ee23c6cdaaf3474`) maps upload/update/order/primary/delete and read routes, but no restore route.
   - `PrimaryImageEditor.razor` (blob `9f7a51d7c18f5c9a4b952a1bd84d16b084e808f8`) loads only the live gallery and offers soft-delete, with no “show deleted” toggle or Restore action.
+  - `CatalogEndpointTests.cs` covers gallery removal but has no restore scenario; `ImageHandlerTests.cs` covers upload/update/order/primary/delete but no restore handler exists to exercise.
   - The Application comment says soft-deleted image bytes are retained so an image can be restored, but no user-reachable restore path exists in the inspected layers.
 - **Impact:** An Admin can soft-delete an image, but cannot rediscover or restore it through the current API/UI even though the Domain supports restoration and the blob is retained.
 - **Required follow-up:** Add an Admin-only deleted-image query, restore command/endpoint and editor recovery UI. Test primary-image replacement, gallery ordering, owner visibility, duplicate content-addressed blobs and restore behavior. Keep this separate from the withdrawn UI-005 false positive and the persistent-volume concern (IMG-001).
@@ -948,6 +949,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Expanded the executive summary to include the confirmed community, authentication/legacy API and image-storage gaps, the MudBlazor JS review, and the false-positive corrections; no implementation or roadmap percentage was claimed.
 
 - **2026-12-29:** Added the confirmed image soft-delete recovery gap (IMG-002) and corrected the preliminary Phase 3 roadmap crosswalk to state that UI-005 is withdrawn; IMG-001 remains the separate persistence concern.
+- **2026-12-29:** Completed the image lifecycle test crosswalk: API integration and Application handler suites cover image creation/update/removal but no image restore scenario; storage tests do not establish restart durability or multi-replica visibility.
 
 - **2026-12-29:** Corrected DOC-026: the community document is a proposal and does not falsely claim that its proposal created no code; the actual gap is a missing current implementation-status addendum and a stale catalog-lifecycle sentence.
 

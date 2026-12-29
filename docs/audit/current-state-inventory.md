@@ -48,6 +48,8 @@ Several older audit claims were withdrawn after current-source verification: Cat
 
 The README and roadmap still expose legacy functional-progress percentages. They are not reproducible from the currently visible roadmap acceptance criteria and must not be treated as validated progress metrics until the criteria, statuses, numerator and denominator are reconciled under an explicitly agreed, reproducible calculation method; the exact weighting rule must be confirmed before recalculation.
 
+The adopted documentation standard is also not fully reflected in the repository structure: `docs/project-history.md` and `docs/decisions/README.md` are absent even though the repository contains six ADR records and significant historical narratives distributed across the README, roadmap and working memory (DOC-032).
+
 The audit is **not complete**. The remaining work is to finish the entity/configuration/migration/test crosswalk, verify the uncovered PostgreSQL relational constraints and bounded-query tests, reconcile every active roadmap criterion against implementation and exact-SHA validation, and record remaining uncertainties. No functional implementation, merge or branch cleanup is authorized by this inventory.
 
 ## 3. Confirmed findings and evidence register
@@ -1461,6 +1463,19 @@ This pass compared earlier audit notes with the actual `master` source and the e
   - The migration's Up operation adds `titles.line_up_id`, the LineUp (Id, ArtistId) alternate key, index and composite FK. The initial `InitialCatalogCore` migration (blob `aaa0ccb723a85cf76343664ba58eea279122c6c6`) creates `titles` without `line_up_id`, while `TitleConfiguration` (blob `edd1f11d9404b0043c339b1d941270afc9f7fb52`) and the current `CatalogDbContextModelSnapshot` (blob `dd0a9705560501170150863827bd79e4aca1c2ca`) include it and the composite relationship.
 - **Impact:** EF Core's migration assembly discovers migrations through their migration metadata. With no discoverable metadata or Designer declaration, this source class is not included in the discovered migration sequence; a database upgraded through EF migrations will not receive the Title.LineUp column and same-Artist FK from this migration. This is a schema/runtime mismatch, not merely missing test coverage.
 - **Required follow-up:** Add the correct CatalogDbContext and migration-ID metadata to the migration class (or restore its Designer file), then verify the migration assembly enumerates it and that a disposable PostgreSQL database upgraded through the ordered chain contains `line_up_id`, the alternate key and composite FK. Do not modify migration source or execute schema changes during this inventory-only pass.
+
+### DOC-032 — Canonical project history and decision index are missing
+
+- **Area:** Documentation structure / adopted governance conformance
+- **Status:** Confirmed documentation-structure gap against the adopted Repo-Governance v1.5.0 baseline.
+- **Evidence:**
+  - The adopted [Shared Project Documentation Standard](https://github.com/marcosbrandi/Repo-Governance/blob/40defd73fb4fbb11e5aa0f53969fd5989dab745b/docs/governance/PROJECT-DOCUMENTATION-STANDARD.md) §2 defines `docs/project-history.md` as the canonical record for significant completed events and `docs/decisions/README.md` as the decision index.
+  - The current `master` `docs/` directory contains `architecture/`, `decisions/`, `development/`, `governance/`, `ingestion/` and `project-roadmap.md`, but no `project-history.md`.
+  - `docs/decisions/` contains ADR-001 through ADR-006 but no `README.md` index. The README links to the decision directory and to `docs/architecture/domain-closure-proposal.md`, but there is no canonical index that identifies the current status and supersession relationships of all decision records.
+  - The root-level `STATUS.md`, `IMPLEMENTATION_SUMMARY.md`, quick-start snapshots and `PROJECT_MEMORY.md` are not substitutes: the README explicitly marks several as superseded historical snapshots, while the shared standard assigns working memory a separate handoff role.
+  - The README and roadmap contain chronological PR/activity narratives, but neither is designated or maintained as the canonical project-history record.
+- **Impact:** Significant completed events and decision status are dispersed across documents with different purposes. Readers lack the canonical navigation point for decisions and cannot reliably distinguish current decision status from historical activity without reconstructing it from multiple files.
+- **Required follow-up:** Create the canonical project-history and decision-index records through a focused documentation PR after the current inventory is complete. Populate the index with the six ADRs and the domain decision register, clearly identify current/superseded status, and reconstruct only significant historical events with exact PR/SHA/CI evidence. Preserve source evidence; do not turn the README or roadmap back into chronological logs.
 
 ### Corrections to prior findings
 

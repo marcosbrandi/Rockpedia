@@ -52,12 +52,13 @@ Actions:
 3. Complete the entity/configuration/migration/test crosswalk and the relational-invariant, migration-discovery and migration-execution checks.
 4. Complete the roadmap-to-code evidence crosswalk for all phases and RP-001–RP-012, including the explicit counting treatment for shared outcomes so criteria are not double-counted.
 5. Finish semantic verification of retained owner decisions and cross-project references. Record sibling-repository observations as external dependencies only; do not edit sibling repositories in this Rockpedia workstream.
-6. Refresh live PR, branch and workflow state. Keep branch-retirement eligibility separate from active/open/protected branches; any cleanup must use the prescribed automation, never manual deletion.
+6. Refresh live PR, remote-branch and workflow state. Inventory every remote branch, record its exact tip SHA, associated PR lifecycle, ancestry against master, protection/retention status and cleanup-workflow eligibility. Keep branch-retirement eligibility separate from active/open/protected branches; any cleanup must use the prescribed automation, never manual deletion.
 7. Record unresolved owner decisions and missing evidence explicitly. Do not describe the inventory as complete while any required coverage remains unassessed.
 
 **Exit criteria:**
 
 - Every in-scope audit area has an explicit coverage status and source evidence.
+- Every remote branch is inventoried and classified as integrated/retained, open/unintegrated, closed-unmerged, protected, or eligible only through the prescribed cleanup workflow.
 - Every material finding has a unique ID, impact, current classification, next action and objective closure condition.
 - All false positives/withdrawn findings remain visible with their correction rationale.
 - Current owner decisions and project boundaries are cross-checked; uncertainties are listed rather than hidden.
@@ -69,7 +70,7 @@ Actions:
 
 Actions:
 
-1. Treat PR #152 as the audit-register proposal and preserve its 87 uniquely identified findings/corrections as the current proposed inventory baseline.
+1. Treat PR #152 as the audit-register proposal and preserve its 89 uniquely identified findings/corrections as the current proposed inventory baseline.
 2. Reconcile shared README, roadmap, `AGENTS.md` and project-history content in PRs #148 and #150. Do not create a third competing copy or merge stale snapshots independently.
 3. Preserve the distinct useful material from each proposal: project-status/branch inventory and memory audit; roadmap/progress decomposition; architecture/Codespaces corrections; and the canonical audit register.
 4. Resolve the duplicate `docs/project-history.md` proposal once, and add the missing `docs/decisions/README.md` index required by the adopted documentation standard.
@@ -203,7 +204,7 @@ Do not use a single aggregate percentage for audit completion unless the audit i
 - No new feature or product-evolution work before G1 and G2.
 - No direct commits to `master`.
 - No merge, PR closure, force-push, rebase or branch-protection change without the required authorization.
-- No manual branch deletion. Branch cleanup is exclusively the prescribed automation after successful exact-SHA post-merge validation.
+- No manual branch deletion. The read-only branch inventory is part of Workstream A; branch cleanup is exclusively the prescribed automation after successful exact-SHA post-merge validation.
 - No edits to Auth-Gateway, AI-Gateway, MusicHub, Sentinel or Repo-Governance from this Rockpedia workstream.
 - No reopening of settled hosting decisions as part of this audit.
 - No SignalR fallback or reintroduction.

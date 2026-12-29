@@ -652,6 +652,19 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** The command handlers and routes exist, but their soft-delete, restore, audit, authorization and duplicate-live-alias behavior are not protected by focused regression tests. This is separate from UI-002 (deleted aliases cannot be rediscovered in the editor) and TEST-002 (provider-specific relational coverage).
 - **Required follow-up:** After the inventory is complete, add Application tests for both owner types covering delete/restore state transitions, repeated operations, authorization and audit snapshots; add API tests for DELETE/restore route binding and fail-closed behavior; add PostgreSQL tests proving restoration succeeds when unique and rejects a same-owner live normalized-alias collision without corrupting state. Keep the include-deleted list/UI gap (UI-002) separate.
 
+### TEST-006 — Primary catalog restore commands lack focused regression coverage beyond Artist
+
+- **Area:** Application / API / persistence lifecycle test coverage
+- **Status:** Confirmed gap in the focused test crosswalk for primary catalog restore operations.
+- **Evidence:**
+  - Restore commands and API routes exist for Person (`RestorePersonCommand`), Title (`RestoreTitleCommand`), Song (`RestoreSongCommand`), Release (`RestoreReleaseCommand`) and Recording (`RestoreRecordingCommand`); the corresponding use-case and endpoint definitions are present in the current master source.
+  - The focused test search finds `RestoreArtistCommand` in `tests/Rockpedia.Application.Tests/Artists/ArtistHandlerTests.cs`, where `SoftDelete_ThenRestore_ReturnsToPreviousStatus` verifies the Artist lifecycle.
+  - No focused test invocation was found for the Person, Title, Song, Release or Recording restore commands in the current test-project crosswalk. `PersonSoloArtistTests.cs`, `PersonCreditIntegrationTests.cs` and `ReleaseRecordingIntegrationTests.cs` do not cover these primary restore commands.
+  - `TitleSongPostgresTests.cs` verifies restore of the TitleSong association, not restoration of the Title or Song entity itself. Genre/Role restore suites likewise cover different entity families.
+  - The current `CatalogEndpointTests.cs` has no focused route/request test for these primary restore endpoints.
+- **Impact:** Existing restore command/route availability is not equivalent to regression coverage. The lifecycle paths for five primary catalog entity types can regress without a focused test detecting it. This does not establish that the current handlers are defective.
+- **Required follow-up:** After the inventory is complete, add Application lifecycle tests for Person, Title, Song, Release and Recording, including soft-delete → restore state and status behavior, authorization and audit snapshots. Add API tests for route mapping and fail-closed behavior. Add PostgreSQL assertions only where provider-enforced uniqueness/FK/transaction behavior is part of the restore invariant. Keep UI-004 (records cannot be rediscovered in the current editors) separate from this test-coverage finding.
+
 ### DOC-011 — Existing catalog-closure reconciliation contains stale and internally contradictory Evidence/reference claims
 
 - **Area:** Audit documentation quality
@@ -934,6 +947,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Completed the first SSE/outbox implementation-to-test crosswalk, including listener reconnect behavior, bounded retention cleanup, public invalidation endpoint semantics, PostgreSQL integration coverage, and the scheduled 128-client soak workflow. Operational production evidence remains separate. The DashboardStore's fixed 17-query full-snapshot materialization is separately tracked as PERF-005, not misclassified as N+1.
 - **2026-12-29:** Completed the Person activity-period test-directory crosswalk across Domain, Application, Infrastructure and API projects; confirmed that creation/validation and the ongoing/end-date domain invariant are tested, but the update command and API route are not.
 - **2026-12-29:** Completed the Person/Artist alias lifecycle test crosswalk. Delete/restore handlers and API routes exist, but the relevant Application/Infrastructure/API suites cover alias creation, ambiguity and list batching only; recorded TEST-005, including the partial-unique-index restore-collision case.
+- **2026-12-29:** Extended the lifecycle test crosswalk to primary catalog entities: Artist restore has a focused Application test, but no focused restore invocation was found for Person, Title, Song, Release or Recording; TitleSong association restore coverage does not substitute for entity restore. Recorded TEST-006.
 - **2026-12-29:** Cross-checked roadmap Phase 6 against current master and its own later delivery history; recorded the remaining stale SignalR/branch-local SSE narrative as DOC-016.
 - **2026-12-29:** Refreshed the PR interpretation section to include the open canonical inventory PR #152 and explicitly distinguish it from merged PR #151 and deferred branch-cleanup scope.
 - **2026-12-29:** Compared the Docker/Aspire development guide with the current path-classified validation workflow and separate scheduled soak; recorded the stale all-PR Docker-smoke description as DOC-017.

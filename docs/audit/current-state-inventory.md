@@ -200,6 +200,14 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 - **Impact:** HTTP request count grows with the number of media/Recordings; backend query count per medium is bounded and should not be mislabeled as an N+1 SQL query.
 - **Required follow-up:** Consider a batch endpoint returning all tracks grouped by ReleaseMedium (or an equivalent Release detail projection) and a batch RecordingVersion read, then verify with request-count tests. Keep existing per-medium SQL bounded-query tests. Do not assume the API already offers a Release-wide tracklist endpoint.
 
+### PERF-004 — Title/Song genre listing performs one database lookup per assignment
+
+- **Area:** Application/Infrastructure query efficiency
+- **Status:** Confirmed database N+1 pattern; runtime impact not benchmarked.
+- **Evidence:** `src/Rockpedia.Application/Genres/GenreUseCases.cs` (blob `c1acad53d11b779dac8ed441cee843e51c1e5540`), `ListTitleGenresQuery` around lines 841–869 and `ListSongGenresQuery` around lines 875–900, first loads the assignment collection and then awaits `genreStore.FindByIdAsync(...)` once for each assignment.
+- **Impact:** Database round trips grow with the number of Genre assignments for a Title or Song.
+- **Required follow-up:** Batch-load the distinct Genre IDs once (or return a joined projection from the store), map by ID and preserve public active-only versus Admin visibility semantics. Add query-count regression tests for both Title and Song lists.
+
 ### LEGACY-001 — Contributor and local setup instructions describe an obsolete stack
 
 - **Area:** Developer experience / setup

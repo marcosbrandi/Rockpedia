@@ -109,6 +109,36 @@ These are not merged-PR cleanup failures. The current automated workflow intenti
 
 The application-code audit in PR #145 reviewed `master` at `256812754aebb7d72cd7351dd43ef6ee85a4172f`. PRs #145, #146 and #147 after that baseline changed documentation, project memory and GitHub Actions workflows only. No application-code changes landed after the audit baseline, so the static code findings remain applicable to current master `5f59b46974cbe1455c7ad44d8cb4298558aadf03`.
 
+
+### Source and test project inventory
+
+The audited tree contains 351 tracked files under `src/`, distributed as follows. Counts are repository files, not LOC or a measure of feature completeness.
+
+| Source project | Tracked files |
+|---|---:|
+| `Rockpedia.Api` | 48 |
+| `Rockpedia.AppHost` | 2 |
+| `Rockpedia.Application` | 44 |
+| `Rockpedia.Domain` | 29 |
+| `Rockpedia.Infrastructure` | 82 |
+| `Rockpedia.Shared.Models` | 15 |
+| `Rockpedia.Shared.UI` | 5 |
+| `Rockpedia.Web` | 126 |
+| **Total** | **351** |
+
+The five test projects contain 56 C# files plus five project files (61 tracked files total):
+
+| Test project | C# files | Total tracked files | Primary scope |
+|---|---:|---:|---|
+| `Rockpedia.Api.Tests` | 5 | 6 | HTTP endpoint and API integration |
+| `Rockpedia.Application.Tests` | 13 | 14 | Use cases, handlers and application workflows |
+| `Rockpedia.Browser.Tests` | 2 | 3 | Browser-level Dashboard SSE lifecycle/reconnection |
+| `Rockpedia.Domain.Tests` | 13 | 14 | Domain entities and invariants |
+| `Rockpedia.Infrastructure.Tests` | 23 | 24 | Persistence, read stores, PostgreSQL and integration behavior |
+| **Total** | **56** | **61** | **Five test projects** |
+
+These counts describe the tracked tree only. They do not imply that every UI workflow has browser coverage or that every integration path has PostgreSQL-backed regression tests; the remaining evidence gaps are listed in the roadmap and Issue #149.
+
 The following deliveries are present on master and have the validation evidence recorded in the roadmap/project memory:
 
 - Person plus solo-Artist creation is implemented as one application operation with atomic persistence/audit behavior.

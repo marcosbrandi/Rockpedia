@@ -440,7 +440,39 @@ The following items are still open. They are work to complete the inventory, not
 
 8. **Documentation and roadmap reconciliation**
    - **Progress — first classification pass:** `domain-closure-proposal.md` is the owner decision register (with the stale implementation-gate text tracked in DOC-018); `product-concept-assessment.md` is the owner-defined product baseline; `catalog-bibliographic-references.md` is a current implementation design to verify against its code; `auth-gateway-integration-contract.md` and `local-user-lifecycle.md` describe the approved BFF/identity boundary, not implemented runtime; `vertical-slice-example.md` is explicitly a structural example, not code. `reference-project-assessment.md` and `source-repository-assessment.md` are dated source assessments; `domain-entity-catalog.md` and `domain-refinement-proposal.md` are early conceptual proposals; `title-format-song-model.md` is explicitly superseded in full; `title-release-song-recording.md` is historical exploration whose closing owner register prevails; `catalog-closure-audit.md` is historical passes with a later reconciliation document. These are initial classifications, not a completed classification of all architecture/product documents. Root `IMPLEMENTATION_SUMMARY.md`, `STATUS.md`, `QUICKSTART.md`, `QUICK_START.md`, `SETUP_DOCKER.md` and `Rockpedia — Complete Implementation.md` explicitly identify themselves as historical/superseded; retain them as history and do not use their old .NET 10/Supabase claims as current. `docs/ingestion/agents/*.md` are not inert proposals: AgentSeedCatalog embeds them as version-1 runtime seed prompts; the persisted Admin-editable database versions become authoritative after initial seed, and the seed process does not overwrite existing definitions. `docs/governance/SHARED-GOVERNANCE.md` is a local adoption record; the external governance source was not re-audited in this Rockpedia-only pass.
-   - Classify each remaining architecture/product document as current normative, current descriptive, proposal, historical/reference or superseded.
+   | Architecture document | First-pass classification | Current-state note |
+|---|---|---|
+| README.md | Architecture index / current descriptive | Its runtime-started/SSE-prototype status is stale (DOC-003). |
+| artist-membership-and-credits.md | Historical design proposal | Persistence/implementation boundary and old Artist identity examples are stale (DOC-023, DOC-025). |
+| auth-gateway-integration-contract.md | Current approved integration contract | BFF boundary is approved; Rockpedia runtime integration is not implemented (AUTH-001). |
+| catalog-bibliographic-references.md | Implemented design reference | RP-001.4 is implemented; status/remaining scope needs reconciliation (DOC-023). |
+| catalog-closure-audit-reconciliation.md | Historical audit reconciliation | Contains contradictory/stale capability claims; preserve chronology and supersede inaccurate claims (DOC-011, DOC-013). |
+| catalog-closure-audit.md | Historical audit chronology | Not a current capability matrix; use the later reconciliation plus current source. |
+| catalog-search-and-rankings.md | Proposal/design reference with implemented features | Ranking/filter/settings implementation exists; tier status is internally contradictory (DOC-005, DOC-021). |
+| community-comments-and-catalog-reports.md | Owner-approved capability proposal | Basic comments are implemented for Development; reports remain absent on master and candidate code is in PR #65 (DOC-026, COMM-002). |
+| discography-and-songbook.md | Mixed design and implementation record | Artist/Person/LineUp read models are implemented; earlier “no code” statements are stale (DOC-023). |
+| domain-closure-proposal.md | Normative owner decision register | Decision content is authoritative; implementation-gate status is stale (DOC-018). |
+| domain-entity-catalog.md | Early conceptual entity proposal | Candidate ArtistKind values are superseded by Band/SoloArtist/Project (DOM-001, DOC-027). |
+| domain-model.md | Current descriptive domain model with stale section | §13 still claims no schema/runtime implementation (DOC-007). |
+| domain-refinement-proposal.md | Early conceptual proposal | DM-02–DM-09 open/proposed statuses are superseded by later owner decisions (DOC-027). |
+| genre-classification.md | Early taxonomy proposal | No-hierarchy/no-alias statements are superseded by the approved two-level taxonomy (DOC-019). |
+| intelligent-catalog-ingestion.md | Future-program design reference | Initial robot-button ingestion slice is implemented; broader program remains future work (DOC-020). |
+| local-user-lifecycle.md | Approved BFF/user-lifecycle design | BFF is owner-selected, not conditional; runtime remains unimplemented (DOC-014, AUTH-001). |
+| product-concept-assessment.md | Current owner-defined product baseline | Use as product intent; reconcile each capability with current implementation and roadmap. |
+| product-workflows.md | Current workflow reference with stale status claims | Several implemented flows and approved lifecycle decisions are still marked open/deferred (DOC-004, DOC-022). |
+| ratings-and-collection-proposal.md | Historical design proposal | Ratings, collection, comments and ranking settings exist; exact tier/open-status claims are stale (DOC-021). |
+| reference-project-assessment.md | Historical source/reference assessment | Dated comparison; not current Rockpedia capability status. |
+| relational-model-proposal.md | Historical relational proposal | No-schema/closed-gate statements are superseded by current migrations and scoped release (DOC-010, DOC-018). |
+| solution-boundaries.md | Initial architecture proposal | Preserve as design history; current solution split and implemented persistence supersede its initial gate text. |
+| source-capability-assessment.md | Historical capability snapshot | Dated 2026-12-04; several “missing” capabilities now exist. Do not use as current matrix (DOC-011). |
+| source-evidence-model.md | Current design with implementation addendum | §10 supersedes earlier no-implementation text; top-level status remains stale and Evidence target scope remains open (DOC-023, DEC-001). |
+| source-repository-assessment.md | Historical source assessment | Dated assessment; not a current Rockpedia-only implementation matrix. |
+| target-architecture.md | Target architecture reference with stale decision status | BFF selection and current implementation stages need reconciliation (DOC-014). |
+| title-format-song-model.md | Superseded model proposal | Replaced by the Title/Release/Song/Recording model; retain for history only. |
+| title-release-song-recording.md | Historical domain exploration | Closing owner decision register and current domain model prevail; gate status is stale (DOC-018). |
+| vertical-slice-example.md | Structural example | Illustrates architecture; it is not an implemented product feature. |
+
+The 29 Markdown files under docs/architecture are now classified at a first-pass level. The remaining work is section-level status/content reconciliation and repair of material contradictions; this table does not imply that each document has already been edited.
    - Repair obsolete links and outdated contributor/setup/API examples after the code crosswalk is complete.
    - Rebuild atomic roadmap criteria, statuses and evidence; calculate progress from the exact denominator and numerator.
    - Synchronize README, roadmap and Issue #149 only after reconciliation.
@@ -884,3 +916,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Corrected DOC-026: the community document is a proposal and does not falsely claim that its proposal created no code; the actual gap is a missing current implementation-status addendum and a stale catalog-lifecycle sentence.
 
 - **2026-12-29:** Extended the documentation classification to include root historical/superseded runbooks, embedded runtime agent prompts and the local shared-governance adoption record; no sibling repository was inspected.
+
+- **2026-12-29:** Enumerated all 29 docs/architecture Markdown files and added a first-pass classification table with current-state notes and linked finding IDs.

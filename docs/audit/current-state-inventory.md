@@ -411,7 +411,7 @@ The following Rockpedia PRs are documentation/audit work or historical context; 
 - **PR #150 — architecture/roadmap documentation work:** Open Draft; same stale base, 6 commits behind and 67 ahead/diverged. It changes `AGENTS.md`, `README.md`, `docs/architecture/product-workflows.md`, `source-evidence-model.md`, `target-architecture.md`, `docs/development/github-codespaces.md`, `docs/project-history.md` and `docs/project-roadmap.md` (8 files; 837 additions). It directly overlaps documents with confirmed stale statements in this inventory; review and reconcile before any integration.
 - PR #151 — merged as `6d2e82f2db4450122dd73aa6a59373f5b682e504`.
 - PR #153 — merged as current master `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c`; its only file change is `.github/workflows/cleanup-merged-branches.yml`. The workflow's branch-cleanup behavior remains outside the active inventory scope and is deferred.
-- PR #152 — this canonical inventory and alignment-plan proposal; open, documentation-only, not merged, based on previous master `6d2e82f2db4450122dd73aa6a59373f5b682e504` and one commit behind current master `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c` after PR #153. Its current net diff is exactly three documentation files (`docs/audit/current-state-inventory.md`, `docs/audit/alignment-execution-plan.md` and `PROJECT_MEMORY.md`); no product code, tests, workflow or runtime configuration is changed. The latest head `7ec6c90e50fcdc67d0f7efb0a0098c13832c6a4c` passed build and all five test partitions plus aggregate tests in exact-head workflow run [#52633486866](https://github.com/marcosbrandi/Rockpedia/actions/runs/52633486866); Docker build was skipped for documentation-only changes. Do not rebase/update the branch without authorization; the one-commit base drift remains to be resolved before integration.
+- PR #152 — this canonical inventory and alignment-plan proposal; open, documentation-only, not merged, based on merge-base `6d2e82f2db4450122dd73aa6a59373f5b682e504`, one commit behind current master `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c`. Its current head is `d9ae540444c002536699fdfa2ea04a1eef3116a1`; comparison reports 223 commits ahead and 1 behind/diverged. Its net diff is exactly three documentation files (`docs/audit/current-state-inventory.md`, `docs/audit/alignment-execution-plan.md` and `PROJECT_MEMORY.md`); no product code, tests, workflow or runtime configuration is changed. Exact-head workflow [#52636326194](https://github.com/marcosbrandi/Rockpedia/actions/runs/52636326194) passed build, all five test partitions and aggregate tests; Docker build was skipped for documentation-only changes. Do not rebase/update the branch without authorization; the one-commit base drift remains unresolved.
 
 These PR references must be refreshed from GitHub before any later status report. Their presence does not make proposed content current implementation. Branch cleanup is deferred and must not be mixed into the remaining Rockpedia product/documentation inventory.
 
@@ -827,6 +827,8 @@ This pass reconciles high-risk relational mappings against the current EF config
 | TitleSong pair and position | Partial unique (TitleId, SongId)/(TitleId, DefaultPosition) and positive-position check | `TitleSongPostgresTests` executes duplicate pair/position, soft-delete reuse and restore conflict against PostgreSQL | Direct PG enforcement coverage exists for this relationship; do not duplicate TEST-004. |
 
 **Migration execution boundary:** the catalog has 19 migration source classes and a current model snapshot, but only 18 have EF migration-discovery metadata; `AddTitleLineUpAssociation` is missing `[DbContext]`/`[Migration]` attributes and a `.Designer.cs` file (MIG-001). API startup and AppHost do not apply CatalogDbContext migrations; `docs/development/docker-aspire.md` explicitly describes migration execution as a separately controlled task. CI's direct Docker smoke uses PostgreSQL without catalog migrations. PostgreSQL tests generally use `EnsureCreatedAsync`; CatalogReference tests manually apply one migration after EnsureCreated and comment that the historical full chain has unrelated legacy failures. Model-snapshot parity checks metadata, not migration execution. See MIG-001 for the undiscoverable Title.LineUp migration and TEST-015 for the full-chain validation gap.
+**Two-context boundary (verified):** `src/Rockpedia.Api/Program.cs` always registers the legacy `RockpediaDbContext` against `ConnectionStrings:rockpedia` (falling back to `DefaultConnection`); the legacy `ApiEndpoints.MapEndpoints` routes and `/health/ready` still use it. Its 2025 `InitialCreate` migration/snapshot belongs to `Rockpedia.Api`. Separately, when `ConnectionStrings:rockpedia-db` is configured, Program registers `CatalogDbContext` through `AddCatalogPersistence`; the new catalog endpoints and all Domain-based stores use it, with migrations in `Rockpedia.Infrastructure` and history table `__ef_migrations_history`. AppHost provisions both databases and waits for both. These are intentionally separate databases/contexts, not duplicate migrations targeting one database; do not remove the legacy context merely because the new catalog is primary. However, `/health/ready` checks only the legacy context, not the configured catalog database; this is recorded as OPS-001 below.
+
 
 
 
@@ -861,7 +863,7 @@ This pass extends the persistence review beyond the Release/Recording/Track subs
 | `copilot/featurescaffold-rockpedia-again` | `fa12253096028f8f8f5f7c22c842b9ec024158ef` | PR #2 closed, unmerged | Diverged / not contained | Retain; no merged-PR cleanup evidence. |
 | `docs/auth-gateway-bff-contract-sync-2026-12-14` | `e225c22adafa92dfd160ca7e93f431e9a91bbe35` | PR #32 closed, unmerged | Diverged / not contained | Retain; no merged-PR cleanup evidence. |
 | `docs/auth-gateway-bff-contract-sync-rebased-2026-12-14` | `7040ade230bef343d1d7582fdb3624a3fde0949a` | PR #35 closed, unmerged | Diverged / not contained | Retain; no merged-PR cleanup evidence. |
-| `docs/current-state-inventory-2026-12-29` | `b0880d2c061cb388b8a71811a36249e81e403062` | PR #152 open | Diverged; PR is 221 commits ahead and 1 behind the current base comparison | Retain; open PR. |
+| `docs/current-state-inventory-2026-12-29` | `d9ae540444c002536699fdfa2ea04a1eef3116a1` | PR #152 open | Diverged; 223 commits ahead and 1 behind `master` at `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c` | Retain; open PR. |
 | `docs/project-memory-sync-2026-12-18` | `5d08deaa15059b773ed54e56f63741ebd9d4bc30` | PR #70 closed, unmerged | Diverged / not contained | Retain pending an explicit disposition; no merged-PR cleanup evidence. |
 | `docs/readme-ecosystem-governance-clarification-2026-12-23` | `ad024903e362ca205a406f7c7191d44a0f173518` | PR #122 open | Diverged / not contained | Retain; open PR. |
 | `docs/record-pr37-merge-2026-12-15` | `d044db7f2f0f5ad297eb60abc44a6a79bde500c7` | PR #38 closed, unmerged | Diverged / not contained | Retain; no merged-PR cleanup evidence. |
@@ -880,11 +882,23 @@ This pass extends the persistence review beyond the Release/Recording/Track subs
 
 **Cleanup decision:** zero branches are currently demonstrated eligible for deletion by the prescribed workflow. Two non-master tips are contained in `master`; `main` is explicitly retained by the workflow, and `copilot/complete-implementation-plan` does not satisfy the workflow's merged-PR-to-`master` and exact-SHA validation requirements. The remaining 18 branches are not contained in `master` and/or are associated with open or closed-unmerged PRs. The cleanup workflow on current `master` (blob `bc78d4cc7ceaf90e3bf1e0d00612c4e330924bd7`) only deletes a same-repository PR source branch after a successful exact-merge-SHA push validation for a merged PR targeting `master`, and also preserves retained names, protected branches, open-PR heads and moved branch tips. Its scheduled backfill does not justify bypassing those checks. Do not delete any branch manually; re-evaluate through the workflow after the required evidence exists.
 
+### OPS-001 — API readiness checks only the legacy database, not the active catalog database
+
+- **Area:** Runtime health/readiness and dual-database persistence
+- **Status:** Confirmed readiness-coverage gap when the catalog connection is configured; no runtime outage is inferred.
+- **Evidence:**
+  - `src/Rockpedia.Api/Program.cs` (blob `d1a0353dad1d3f9c53be41edbb363865df4cff96`) requires the legacy `rockpedia`/ `DefaultConnection` string and registers `RockpediaDbContext`; it separately registers `CatalogDbContext` only when `rockpedia-db` is present.
+  - The same Program maps the new catalog API only when `rockpedia-db` is configured. `src/Rockpedia.AppHost/Program.cs` (blob `e61334668798d31766d035c75732fa4e11aad55d`) provisions both databases, passes both connection strings and waits for both resources.
+  - `src/Rockpedia.Api/Endpoints/HealthEndpoints.cs` (blob `a9618bacda687947b0b7d0a53dbfe152e07cf347`) implements `GET /health/ready` by calling `CanConnectAsync` only on `RockpediaDbContext`; it never checks `CatalogDbContext`. The separate `/health/dashboard-events` checks listener state, not general catalog database readiness.
+  - `docs/development/docker-aspire.md` (blob `529a7568b47c9c9b714e33f1ff6492e72b03ef06`) describes `/health/ready` as database connectivity readiness and AppHost provisions both databases.
+- **Impact:** If the legacy database remains reachable while `rockpedia-db` becomes unavailable after startup, the API readiness endpoint can continue returning 200 although all new catalog endpoints depend on the unavailable catalog database. This can mislead orchestrators/monitoring.
+- **Required follow-up:** Define readiness semantics for optional versus configured catalog persistence, then make the readiness check verify every database required by the enabled API surface. Add endpoint tests for legacy-only mode, both-database healthy mode, and catalog-database failure while legacy remains reachable. Keep liveness separate. Do not change startup/migration behavior as part of this audit.
+
 ## 6. Audit completion criteria
 
 The current-state inventory is complete only when all of the following are satisfied:
 
-- [ ] Domain entities, value objects, configurations and migrations are inventoried and reconciled.
+- [ ] Domain entities, value objects, configurations and migrations are inventoried and reconciled, including the intentional legacy/catalog DbContext boundary and each context's migration history.
 - [ ] Application commands/queries, handlers, validators, stores and API endpoints are mapped for all active product areas.
 - [ ] Public and administrative UI flows are mapped to API/Application capabilities.
 - [ ] The approved BFF architecture, current authentication implementation status and production fail-closed behavior are accurately documented.
@@ -893,6 +907,7 @@ The current-state inventory is complete only when all of the following are satis
 - [ ] Query/request fan-out review is complete across UI and data-access layers.
 - [ ] Realtime/SSE implementation and all residual SignalR references are fully cross-checked.
 - [ ] Repository configuration, contributor instructions and API examples match the current stack and routes.
+- [ ] Liveness/readiness semantics cover every database required by the configured API surface.
 - [ ] Architecture/product docs are classified and every material current-state contradiction is logged.
 - [ ] Every active roadmap criterion has objective acceptance evidence and a defensible status.
 - [ ] README/roadmap progress is reproducible using the adopted v1.5.0 equal-weight formula, with atomic criteria, evidence, statuses and phase/global numerators and denominators reconciled; otherwise percentages are omitted until it is.
@@ -1121,7 +1136,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Evidence:**
   - `docs/project-roadmap.md` (blob `d4f21995c1a80ff58867e7277732f50e234a36df`) Phase 6, around lines 287–306, still lists “Real-time updates through SignalR — PR #29” as delivered and describes SSE as branch-local/in progress on the old PR #134 branch. It says SignalR remains available during comparison and that browser rendering, long-duration connections, reconnect and multi-instance delivery remain outstanding.
   - The same roadmap's earlier “Current architectural decision” and “Latest completed delivery” sections already record the SSE-only decision and merged/post-merge-validated PRs #137 and #138. Later entries record PRs #140 and #142 as merged browser lifecycle/navigation coverage.
-  - Current master has the SSE endpoint `/api/events/dashboard`, PostgreSQL outbox/listener and no SignalR runtime registration, hub mapping, client package or negotiate endpoint. The only residual is the stale `/hubs/` Nginx proxy block (ARCH-001).
+  - Current master has the SSE endpoint `/api/events/dashboard`, PostgreSQL outbox/listener and no SignalR runtime registration, hub mapping, client package or negotiate endpoint. Residual stale references include the `/hubs/` Nginx proxy block (ARCH-001), the Application DI comment that still describes a SignalR-backed notifier (DOC-024), and the older architecture/ADR text already captured in DOC-005, DOC-016 and DOC-024.
   - Current workflow/test evidence is summarized in section 5.6 of this register: PostgreSQL listener/outbox tests, 128-subscriber stream tests, browser lifecycle tests, two-replica smoke and weekly 128-stream soak.
 - **Impact:** Phase 6 materially misstates the selected transport and the implementation/validation status, and may cause a future contributor to reintroduce a rejected SignalR path or duplicate the already-merged SSE work.
 - **Required follow-up:** Rewrite Phase 6 to describe SSE as the exclusive accepted and integrated transport, distinguish merged implementation and tests from remaining runtime/operational evidence, and remove the obsolete branch-local PR #134 narrative and SignalR delivery bullet. Keep the Dashboard visual redesign (#66) separately deferred. Do not change phase percentages until the full criteria-based roadmap reconciliation is complete.
@@ -1592,6 +1607,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 ## 8. Change log
 
 - **2026-12-29:** Added a read-only inventory of all 21 remote branches, correlated current branch tips with PR lifecycle and master ancestry, and evaluated each against the exact-SHA automated cleanup workflow. No branch was deleted; zero branches currently meet the demonstrated cleanup eligibility conditions.
+- **2026-12-29:** Added OPS-001 after verifying that `/health/ready` checks only the legacy database although AppHost configures both legacy and catalog databases; clarified that the two DbContexts target separate databases and have separate migration histories.
 
 - **2026-12-29:** Extended the persistence invariant crosswalk to Community, image, ingestion, agent-version, AuditEvent and AccessLogEntry mappings. Distinguished declared PostgreSQL constraints from negative-write tests and from application/operational controls; linked existing TEST-004/011/012/015, ING-001, AUDIT-001 and SEC-002/003. No code, migration or runtime changes.
 

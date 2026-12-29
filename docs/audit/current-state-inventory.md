@@ -719,6 +719,18 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** Six existing relationship restore paths lack focused regression protection for state transitions, authorization, audit snapshots, parent/child consistency and relevant database uniqueness constraints.
 - **Required follow-up:** After the inventory is complete, add Application lifecycle tests for soft-delete → restore and repeated operations across these six relationship types; add API tests for route binding and fail-closed behavior. Add PostgreSQL tests only for provider-enforced uniqueness/FK constraints that materially affect restore. Keep the deleted-row discovery problem in UI-004 separate.
 
+### TEST-010 — Auxiliary catalog restore commands lack focused regression coverage
+
+- **Area:** Application / API catalog lifecycle test coverage
+- **Status:** Confirmed gap in the restore-command to test-invocation crosswalk.
+- **Evidence:**
+  - Current Application/API source defines restore operations for `TitleType`, `PersonActivityType` and `ReleaseFormat`, and the corresponding administrative editors expose deleted-record recovery toggles.
+  - Exact-symbol searches for `RestoreTitleTypeCommand`, `RestorePersonActivityTypeCommand` and `RestoreReleaseFormatCommand` returned the Application and API definitions but no test invocations.
+  - Existing tests cover adjacent auxiliary/reference families: Genre and GenreAlias (`GenreIntegrationTests` / `GenreRestorePostgresTests`), Role and RoleAlias (`RoleRestoreIntegrationTests` / `RoleRestorePostgresTests`), and Source/Evidence (`SourceHandlerTests`). Those tests do not cover TitleType, PersonActivityType or ReleaseFormat.
+  - This finding is separate from TEST-009's relationship records and from UI-004's administrative deleted-row discoverability crosswalk.
+- **Impact:** Three existing restore handlers/routes lack focused regression protection for lifecycle transitions, authorization, audit snapshots and any relevant uniqueness conflicts. This is a test-coverage gap, not evidence that the current handlers are defective.
+- **Required follow-up:** After the inventory is complete, add focused Application tests for soft-delete → restore, repeated operations, non-admin rejection and audit snapshots for TitleType, PersonActivityType and ReleaseFormat. Add PostgreSQL tests only where provider-enforced uniqueness materially affects restore; add API route tests where route binding/fail-closed behavior is not already covered.
+
 ### DOC-011 — Existing catalog-closure reconciliation contains stale and internally contradictory Evidence/reference claims
 
 - **Area:** Audit documentation quality
@@ -1006,6 +1018,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Extended the Release/Recording child lifecycle crosswalk: RecordingVersion soft-delete is covered, but restore for RecordingVersion, ReleaseMedium and Track has no focused lifecycle regression test or dedicated PostgreSQL restore suite. Recorded TEST-007.
 - **2026-12-29:** Extended the lifecycle regression crosswalk to Person activity periods. Delete/restore handlers and API routes exist, but no focused test invocation was found; recorded TEST-008 separately from the update-command gap in TEST-001 and the deleted-row discoverability gap in UI-004.
 - **2026-12-29:** Extended restore lifecycle test crosswalk to relationship records: TitleGenre, SongGenre, LineUp, LineUpMember, TitleCredit and SongCredit have Application commands and API routes, but no focused test invocations were found. Recorded TEST-009; existing Genre/GenreAlias and TitleSong tests are not substitutes.
+- **2026-12-29:** Completed the auxiliary catalog restore test crosswalk. TitleType, PersonActivityType and ReleaseFormat have restore handlers/routes and deleted-record toggles but no focused restore tests; existing Source/Evidence, Genre/Role and CatalogReference coverage was preserved. Recorded TEST-010.
 - **2026-12-29:** Identified the unreferenced legacy `DataSeeder` in the API project. It seeds `Rockpedia.Shared.Models.Entities` through the separate legacy `RockpediaDbContext`, has no call site in current `Program.cs` or code search, and cannot establish a backfill for current Catalog `Artist.Type`. Recorded LEGACY-005 without removing the legacy code.
 - **2026-12-29:** Refined DOM-001 backfill evidence: current Catalog model seed data includes reference catalogs but not Artist; the only sample Artist seeder is the unreferenced legacy `RockpediaDbContext` routine (LEGACY-005). No deployed Catalog Artist row inventory can be inferred from repository source.
 - **2026-12-29:** Cross-checked roadmap Phase 6 against current master and its own later delivery history; recorded the remaining stale SignalR/branch-local SSE narrative as DOC-016.

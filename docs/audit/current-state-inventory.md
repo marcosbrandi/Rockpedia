@@ -75,7 +75,7 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 
 - **Area:** Product workflows / domain capability documentation
 - **Status:** Confirmed documentation mismatch; section-by-section reconciliation pending.
-- **Evidence:** `docs/architecture/product-workflows.md` (blob `ea4c0621a0fb7c5e979c0682819bb91f92d32ce7`, 667 lines) contains statements that UI CRUD/read-first behavior is absent (around line 48), credit roles/catalog subjects/Recording remain open (around lines 220–221), SignalR is proposed/unvalidated and no outbox/notification mechanism exists (around lines 259–261), and Person Songbook / TitleLineUp persistence or UI is deferred (around lines 426, 431 and 500).
+- **Evidence:** `docs/architecture/product-workflows.md` (blob `ea4c0621a0fb7c5e979c0682819bb91f92d32ce7`, 667 lines) contains statements that UI CRUD/read-first behavior is absent (around line 48), credit roles/catalog subjects/Recording remain open (around lines 220–221), SignalR is proposed/unvalidated and no outbox/notification mechanism exists (around lines 259–261), and Person Songbook / TitleLineUp persistence or UI is deferred (around lines 426, 431 and 500). It also retains the obsolete `TitleFormat` term in the release/tracklist workflow (around line 415), despite the current model using `TitleType` plus Release-level `ReleaseFormat`.
 - **Impact:** The document combines historical proposals with current behavior without consistently marking what has since been implemented or decided.
 - **Required follow-up:** Crosswalk each section against current Domain, Application, Infrastructure, API, Web and tests; classify each statement as current, approved/planned, historical, superseded or unresolved. Preserve decision rationale rather than deleting history wholesale.
 
@@ -91,7 +91,7 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 
 - **Area:** Ratings and collection
 - **Status:** Confirmed documentation mismatch; detailed implementation crosswalk pending.
-- **Evidence:** `docs/architecture/ratings-and-collection-proposal.md` (blob `1dd68e96293ff6875a91dc1f754ca391f4ab5c8c`), around line 238, says exact tier values remain open, while owner-approved initial tiers and ranking settings implementation are recorded in project decisions/code.
+- **Evidence:** `docs/architecture/ratings-and-collection-proposal.md` (blob `1dd68e96293ff6875a91dc1f754ca391f4ab5c8c`), around line 238, says exact tier values remain open, while owner-approved initial tiers and ranking settings implementation are recorded in project decisions/code. `docs/architecture/product-workflows.md` (blob `ea4c0621a0fb7c5e979c0682819bb91f92d32ce7`) repeats the stale “exact tier values remain open” statement around line 78, even though the same document lists the owner-approved initial defaults around line 443.
 - **Impact:** A proposal document obscures an already-made product decision.
 - **Required follow-up:** Verify the exact current values and settings behavior in code/tests, then mark the proposal section as superseded or link the accepted decision and implementation.
 
@@ -400,6 +400,27 @@ This pass compared earlier audit notes with the actual `master` source and the e
   - **General CatalogReference UI (old passes 11 and 16):** Current Artist, Person, Title and Song detail pages contain `CatalogReferencesSection`; see DOC-011. The older claim that all four lack general references is superseded.
 - **Impact:** RP-001 historical notes contain stale gaps that could cause duplicate work or misstate current capabilities if treated as live backlog.
 - **Required follow-up:** Preserve the historical chronology, but add a dated correction/supersession note to `catalog-closure-audit.md` and `catalog-closure-audit-reconciliation.md`. Reconcile remaining claims against current code before importing any older item into the active roadmap.
+
+### AUTH-001 — Auth-Gateway BFF is the approved architecture but is not implemented in the current Rockpedia runtime
+
+- **Area:** Authentication / authorization / user capabilities
+- **Status:** Confirmed implementation gap; current production behavior is intentionally fail-closed.
+- **Evidence:**
+  - `src/Rockpedia.Api/Program.cs` (blob `d1a0353dad1d3f9c53be41edbb363865df4cff96`) has no authentication middleware registration/use. Outside Development, its guard returns 404 for all API mutations and for user-specific data paths; public reads remain available.
+  - `src/Rockpedia.Api/Endpoints/Catalog/CatalogEndpointSupport.cs` (blob `0c3de3bc4371edc91f7db671cc75d25b2a11c730`) creates a hard-coded `development-admin` actor for writes in Development. Catalog reads become Admin only when `includeUnpublished=true` is requested in Development; otherwise they use Visitor.
+  - `src/Rockpedia.Application/Common/ActorContext.cs` (blob `1a6d167b125d3fc3de87d6bbaee79152ac33e400`) explicitly says the actor is supplied by the caller and the BFF will derive it from the authenticated local user when Auth-Gateway integration lands.
+  - Repository searches for `AddAuthentication`, `UseAuthentication` and `RequireAuthorization` returned no code matches. The legacy `ApiEndpoints.cs` routes are also mapped in Development without an authentication requirement in the inspected code.
+  - Current product decisions select a Rockpedia-owned BFF; see `local-user-lifecycle.md` (blob `7bc5e9062a58bdaca9f73dfe85dc755651058175`) and `product-workflows.md` (blob `ea4c0621a0fb7c5e979c0682819bb91f92d32ce7`).
+- **Impact:** Production currently offers a public read-only surface; authenticated voting, collections, comments/reports and catalog administration are not operational through the intended BFF. Development write paths use a development actor rather than a validated user identity and must not be treated as production security.
+- **Required follow-up:** Preserve the non-Development fail-closed guard. When the authorized integration phase is reached, implement the selected BFF/session boundary, derive ActorContext server-side from validated OIDC/local-user state, enforce local roles/ownership at the Application/API boundary, and validate cookie/CSRF/session/logout behavior with exact-SHA browser and API tests. No other repository was inspected as part of this Rockpedia-only audit.
+
+### DOC-014 — Target architecture contradicts the owner-approved BFF selection
+
+- **Area:** Architecture decision consistency
+- **Status:** Confirmed documentation mismatch.
+- **Evidence:** `docs/architecture/target-architecture.md` (blob `5e69254c91013d16fa49930cff62f42eda10c70a`), around line 138, says the browser integration is “not yet selected” and presents BFF, token-mediating backend and public Blazor WebAssembly as alternatives. Current `local-user-lifecycle.md` (blob `7bc5e9062a58bdaca9f73dfe85dc755651058175`), around lines 179 and 234, and `product-workflows.md` (blob `ea4c0621a0fb7c5e979c0682819bb91f92d32ce7`), around lines 632–637, state that the Rockpedia-owned BFF is owner-approved/selected. `local-user-lifecycle.md` also retains conditional “If BFF is selected” / token-mediating alternatives in its earlier lifecycle section despite the later explicit selection.
+- **Impact:** Normative architecture documents disagree about a settled browser security boundary and could lead future work toward rejected alternatives.
+- **Required follow-up:** Update target-architecture to state that the BFF choice is accepted while implementation and exact consumer contract remain pending validation. Reconcile the conditional alternative text in local-user-lifecycle without erasing its historical decision trail.
 
 ### DEC-001 — Evidence target scope beyond current typed facts remains a product decision
 

@@ -217,13 +217,18 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 - **Impact:** Automated contributors may receive instructions that conflict with current architecture and repository policy.
 - **Required follow-up:** Rewrite only after the complete architecture and contributor-documentation crosswalk; keep instructions concise and consistent with current canonical docs.
 
-### LEGACY-003 — Postman collection contains legacy routes and Supabase JWT assumptions
+### LEGACY-003 — Postman collection exercises the legacy API surface, not the current catalog API
 
-- **Area:** API examples / manual testing
-- **Status:** Confirmed legacy examples; endpoint compatibility not yet tested.
-- **Evidence:** `postman/Rockpedia-API-collection.json` (blob `09c10145fe1180886d98afb708c84a300ee1ff59`) uses legacy `/api/titles`, `/api/releases`, `/api/artists`, `/api/songs` routes and `Bearer {{supabaseJwt}}`.
-- **Impact:** API consumers/testers may execute invalid routes or authentication assumptions.
-- **Required follow-up:** Compare every collection request against current Minimal API route definitions, authorization policies and a supported token flow; update or clearly archive incompatible requests.
+- **Area:** API examples / manual testing / authentication assumptions
+- **Status:** Confirmed route mapping; collection-to-current-catalog coverage gap and authentication assumptions require correction.
+- **Evidence:**
+  - `postman/Rockpedia-API-collection.json` (blob `09c10145fe1180886d98afb708c84a300ee1ff59`) calls `/api/artists`, `/api/titles`, `/api/songs`, `/api/releases`, `/api/ratings`, `/api/usercollection` and sync/upload placeholders.
+  - These legacy routes are still mapped: `src/Rockpedia.Api/Program.cs` (blob `d1a0353dad1d3f9c53be41edbb363865df4cff96`) calls `ApiEndpoints.MapEndpoints(app)`; `src/Rockpedia.Api/Endpoints/ApiEndpoints.cs` (blob `7d327ce57e76f28648e3b211b59d11351569dffd`) maps those legacy routes against `RockpediaDbContext` and `Rockpedia.Shared.Models.Entities`.
+  - The same `Program.cs` separately registers/maps the new catalog API when the `rockpedia-db` connection string is present; its routes are under `/api/catalog/*`. The Postman collection contains no requests for this current catalog API.
+  - The collection sends `Authorization: Bearer {{supabaseJwt}}` on some requests, but the legacy handlers do not inspect the Authorization header. Searches for `AddAuthentication`, `UseAuthentication` and `RequireAuthorization` returned no code matches. The non-Development guard in `Program.cs` blocks mutations and user-specific endpoints with 404; it is not JWT validation. In Development, the legacy mutation handlers are mapped without an authentication requirement in the inspected code.
+  - The `/api/sync/*` and `/api/uploads/process` routes are explicitly placeholder handlers returning “to be implemented” messages.
+- **Impact:** The collection is not a reliable test suite for the current catalog API. Its Supabase JWT variable gives a false impression that those requests are authenticated. Legacy routes are still part of the mapped API surface, so they must not be described as nonexistent.
+- **Required follow-up:** Decide whether the legacy API is retained as a compatibility surface or retired. Label its Postman folder accordingly; create a separate current-catalog collection using `/api/catalog/*`, current request DTOs and the actual supported Development/production authorization model. Explicitly document the development-only unauthenticated mutation behavior or change it in a separately authorized security task. Do not silently repurpose legacy requests as current-catalog tests.
 
 ### ARCH-001 — Residual SignalR reverse-proxy configuration remains
 

@@ -148,8 +148,8 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 
 - **Area:** Administrative UI / alias lifecycle
 - **Status:** Confirmed defect in list/query contract.
-- **Evidence:** Person/Artist alias list queries do not expose an `includeDeleted` option; `AliasQueryHandlers` call `ListPersonAliasesAsync` / `ListArtistAliasesAsync`, and `PersonCreditStores` filters deleted aliases. The editors expose Delete and Restore, but the list path hides deleted aliases. Genre/Role alias endpoints already support `includeDeleted` and their editors expose a “Show deleted records” toggle.
-- **Impact:** A deleted Person/Artist alias cannot be found through the corresponding editor to invoke Restore.
+- **Evidence:** Person/Artist alias list queries do not expose an includeDeleted option; AliasQueryHandlers call ListPersonAliasesAsync/ListArtistAliasesAsync, and PersonCreditStores filters deleted aliases. ArtistsEditor and PersonsEditor expose Restore actions on returned aliases, but their list paths hide deleted aliases; the visible Restore action is therefore attached to an active alias and cannot restore a deleted one. Genre/Role alias endpoints already support includeDeleted and their editors expose a “Show deleted records” toggle.
+- **Impact:** A deleted Person/Artist alias cannot be found through the corresponding editor to invoke Restore; active aliases may display a Restore action that cannot succeed.
 - **Required follow-up:** Compare all four alias types end-to-end (API query, handler, store, editor, tests), then align Person/Artist behavior with the established Genre/Role pattern if no domain-specific reason prevents it.
 
 ### UI-003 — Administrative editors have no page navigation for broad result sets

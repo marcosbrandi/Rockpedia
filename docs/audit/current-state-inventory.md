@@ -1289,18 +1289,19 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** The repository's own historical audit record is inconsistent with the stated language policy and is harder to maintain alongside the current English documentation set.
 - **Required follow-up:** Translate the historical audit chronology into English without deleting decisions, dates, source evidence or links. Preserve it as historical; do not treat it as a current capability matrix. If the owner wants a language exception instead, record it explicitly in the repository policy.
 
-### DOC-030 — CI has no Markdown syntax/link validation
+### DOC-030 — CI omits the adopted local Markdown-link validation workflow
 
 - **Area:** Documentation validation / pull-request quality gates
-- **Status:** Confirmed workflow inventory gap.
-- **Evidence:**
-  - Current .github/workflows contains only cleanup-merged-branches.yml, dashboard-sse-soak.yml and validate-dev-scaffold.yml.
-  - Repository searches found no markdownlint, lychee, markdown-link-check or remark-cli configuration/steps.
-  - validate-dev-scaffold.yml runs .NET build/test partitions and conditionally runs Docker/runtime checks; it does not lint Markdown, validate local documentation links or check repository-language policy.
-  - The current inventory file passed a manual structural check (balanced code fences, no duplicate finding IDs, and no malformed local Markdown link targets detected), but that is not an automated documentation quality gate.
-  - A separate manual link-target pass fetched all 29 `docs/architecture/*.md` files plus `README.md`, `CONTRIBUTING.md`, `docs/project-roadmap.md`, `docs/development/docker-aspire.md` and all six ADRs under `docs/decisions` (39 Markdown files total), then compared every relative file target against the tracked `master` tree: no missing relative targets were found. This pass does not validate heading anchors, external URLs, link semantics or Markdown rendering.
-- **Impact:** Documentation-only PRs can pass CI despite broken relative links, malformed Markdown or policy violations. PR #152's .NET test checks do not validate the Markdown artifact itself.
-- **Required follow-up:** After the inventory is complete, add a lightweight Markdown lint/link-check step for documentation changes, with repository-relative links validated against the target branch. Keep Docker image builds skipped for docs-only changes and do not make the new check dependent on local .NET/Docker availability.
+- **Status:** Confirmed local implementation gap against the adopted Repo-Governance v1.5.0 baseline.
+- **Normative requirement:** The adopted [Documentation Validation](https://github.com/marcosbrandi/Repo-Governance/blob/40defd73fb4fbb11e5aa0f53969fd5989dab745b/docs/governance/DOCUMENTATION-VALIDATION.md) document specifies `.github/workflows/docs-validation.yml` on pull requests targeting `master` and pushes to `master`, invoking `scripts/validate_docs.py` using the Python standard library. The validator checks repository-local Markdown file/directory targets only; it deliberately does not crawl external URLs or claim to validate heading anchors, Markdown style or spelling.
+- **Local evidence:**
+  - The current `.github/workflows` directory contains only `cleanup-merged-branches.yml`, `dashboard-sse-soak.yml` and `validate-dev-scaffold.yml`; `docs-validation.yml` is absent.
+  - The expected `scripts/validate_docs.py` path is absent from the repository.
+  - `validate-dev-scaffold.yml` runs .NET build/test partitions and conditional Docker/runtime checks; it does not implement the adopted local Markdown-link validator.
+  - A manual link-target pass fetched 39 Markdown files (the 29 `docs/architecture/*.md` files plus README, CONTRIBUTING, roadmap, development guide and six ADRs) and found no missing relative file targets. This manual result is not an automated CI gate and does not cover every Markdown file, heading anchors, external URLs or Markdown rendering.
+- **Impact:** The project has adopted the shared documentation-validation baseline but has not implemented its prescribed local-link validation workflow. Documentation-only changes can therefore pass CI without the required automated repository-relative link check.
+- **Required follow-up:** Implement the dependency-free `scripts/validate_docs.py` and `.github/workflows/docs-validation.yml` as specified by the adopted standard, triggering on PRs to `master` and pushes to `master`. Keep the scope to repository-local Markdown file/directory links; do not add external-link crawling, heading-anchor validation or Markdown linting unless a later project decision establishes that need. Preserve the docs-only Docker skip. Do not add the workflow during the current inventory pass.
+
 
 ### DEC-001 — Evidence target scope beyond current typed facts remains a product decision
 

@@ -197,6 +197,29 @@ These are separate candidate outcomes, not newly awarded completion points. PR [
 
 Before counting, verify each outcome against the current source, applicable owner decisions and required tests. The current infrastructure test inventory includes Genre and Role restore suites, including PostgreSQL restore-conflict regressions; no dedicated TitleType, ReleaseFormat or PersonActivityType restore test file was identified. Inspect broader existing suites for equivalent assertions before treating those three catalog workflows as test-verified. Shared pagination mechanics are not a sixth public-list outcome. Catalog recovery is not evidence of alias recovery for Artist or Person. The exact-SHA CI links above establish automated validation, not browser acceptance or independent proof of every catalog invariant. The inspected test-project inventory contains only the infrastructure slice suites plus smoke tests in Application/Domain; `GenreIntegrationTests` directly covers Genre soft-delete listing and restore collision, and `RoleRestoreIntegrationTests` covers the corresponding Role behavior (with separate PostgreSQL restore suites). `ReleaseRecordingIntegrationTests` consumes seeded ReleaseFormat values but does not test its administrative lifecycle; `GenreIntegrationTests` consumes seeded TitleType values but does not test TitleType administration; `PersonCreditIntegrationTests` exercises Person activity-period behavior but does not establish PersonActivityType create/update/deactivate/restore coverage. Therefore the five auxiliary-catalog candidate outcomes are not uniformly test-verified: Genre and Role have focused lifecycle coverage, while TitleType, ReleaseFormat and PersonActivityType need focused assertions or an identified equivalent suite before being marked Completed.
 
+**Phase 1 crosswalk — RP-001 gap mapping (not additional points by default)**
+
+The 14 RP-001 findings must be mapped into the distinct outcomes above before any denominator is accepted. A gap is not automatically another point: alias recovery and editor reachability are separate acceptance outcomes; relational PostgreSQL suites are evidence gates attached to the relevant feature outcomes; gated work is excluded until explicitly authorized.
+
+| RP-001 gap | Candidate outcome mapping | Counting treatment |
+|---|---|---|
+| RP-001.01 — Artist.Type | Owner-approved Artist.Type decision; no current P1-D implementation slice | **Gated / excluded** until explicit implementation and backfill authorization. Do not infer values from names or line-ups. |
+| RP-001.02 — Artist alias recovery | P1-D11 Artist alias administration | Separate restore criterion from live-alias CRUD/collision handling; currently pending. |
+| RP-001.03 — Person alias recovery | P1-D11 Person alias administration | Separate restore criterion from live-alias CRUD/collision handling; currently pending. |
+| RP-001.04 — Person activity-period editing | Person activity-period workflow; not P1-D14 default-role assignments | Separate workflow criterion; currently partial. Do not treat PersonActivityType catalog CRUD as activity-period editing. |
+| RP-001.05 — Artist LineUp member reads | P1-D07 LineUpMember relationship area | Separate bounded-read/request-count criterion from membership/period/role editing; currently pending. |
+| RP-001.06 — Release Track reads | P1-D08 Track/Release workflow | Separate bounded HTTP request criterion from P1-D16's database-query-count optimization; currently pending. |
+| RP-001.07 — RecordingVersion reads | P1-D08 RecordingVersion/Release workflow | Separate bounded-read criterion; currently pending. |
+| RP-001.08 — Artist Admin editor reachability | P1-D01 Artist administration | Separate Admin navigation/reachability criterion from P1-D10 public Artist pagination; currently pending. |
+| RP-001.09 — Person Admin editor reachability | P1-D02 Person administration | Separate Admin navigation/reachability criterion from P1-D10 public Person pagination; currently pending. |
+| RP-001.10 — Title Admin editor reachability | P1-D04 Title administration | Separate Admin navigation/reachability criterion from P1-D10 public Title pagination; currently pending. |
+| RP-001.11 — Song Admin editor reachability | P1-D05 Song administration | Separate Admin navigation/reachability criterion from P1-D10 public Song pagination; currently pending. |
+| RP-001.12 — Release Admin editor reachability | P1-D08 Release administration | Separate Admin navigation/reachability criterion from P1-D10 public Release pagination; currently pending. |
+| RP-001.13 — Person-credit relational tests | P1-D13 contextual Person credits | Required PostgreSQL evidence gate attached to the relevant credit outcome, not a separate feature point; currently pending. |
+| RP-001.14 — Release/Recording relational tests | P1-D08 Release/Recording and P1-D13 RecordingCredit | Required PostgreSQL evidence gate attached to the relevant outcomes, not a separate feature point; currently pending. |
+
+This mapping distinguishes public-list paging from Admin editor reachability, database query-count optimization from HTTP request fan-out, and catalog administration from related period/credit workflows. The remaining denominator review must still verify that every owner-approved active requirement maps to exactly one criterion and that no approved workflow is missing from P1-D01–D17 or this gap map.
+
 **Phase 1 crosswalk — shared lifecycle and visibility (P2-13 / P2-18)**
 
 Count the shared behavior once, not once per entity. This is a candidate outcome, not an additional completed point until the required coverage is reconciled.

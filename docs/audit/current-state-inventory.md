@@ -682,6 +682,18 @@ These are proposed verification items derived from the roadmap's existing criter
 | Backup, retention and reference-aware blob cleanup | Policy/runtime acceptance open | Bytes are retained on metadata soft-delete/replacement; no reference-aware cleanup job or validated backup/restore policy was identified. |
 | Agent-suggested image review and approval | Not implemented; roadmap pending | IngestionItemKind has no Image kind; no proposal/content acquisition/review/promotion contract exists (IMG-003). Keep distinct from manual CRUD. |
 
+### 5.14 Phase 4 acceptance items — search, pagination and navigation
+
+| Acceptance item | Status | Evidence and remaining gate |
+|---|---|---|
+| Global search across Artist, Person, Title and Song | Implemented baseline | SearchCatalog API + GlobalSearchReadStore perform bounded server-side filtering, alias matching for Artist/Person, publication visibility and deterministic paging. GlobalSearchReadStoreTests covers aliases, visibility/merge exclusion and per-group pagination. |
+| Search UI paging and navigation | Implemented in UI; browser acceptance missing | GlobalSearch.razor presents four result groups with independent Previous/Next paging and canonical detail links. It issues a fixed four parallel requests per search, not a request per returned item. No dedicated browser test was found (TEST-013). |
+| Public list pagination | Implemented baseline | Artists, Persons, Titles, Songs and Releases use CatalogPagination with server-side page state; do not confuse this with the separate first-50 admin-editor limitation (UI-003). |
+| Artist/Person/LineUp Discography and Songbook | Implemented baseline | Read models, API endpoints and detail tabs are present and paginated; current audit found no source-level claim that these read models are absent. Browser workflow validation remains open. |
+| Multi-genre filtering and ranking navigation | Implemented baseline | Dashboard and ranking filters include multi-genre selection; dashboard/SSE tests cover realtime behavior, not the complete catalog search/navigation journey. |
+| Cross-screen consistency of filters, sort, pagination and detail links | Not fully validated | Roadmap explicitly requires a consistency audit; Browser.Tests currently contains only DashboardLiveUpdatesLifecycleTests and DashboardSseBrowserTests. No dedicated end-to-end search, public pagination or catalog-navigation browser test exists (TEST-013). |
+| Admin list reachability and association request bounds | Known gaps | Five Admin editors fetch only page 1/pageSize 50 (UI-003); UI/API collection fan-out is recorded separately in PERF-001–007. |
+
 **Scoring method: not yet approved.** The audit requires objective, atomic acceptance criteria and a reproducible denominator, but no equal-weight assumption, Completed/Partial/Pending numeric mapping, phase aggregation formula or deferred-work exclusion rule is treated as approved here. Before recalculating, record the owner's explicit decision for: (1) atomic criterion definition, (2) status-to-credit mapping, (3) criterion weights, (4) phase aggregation, (5) overall aggregation across phases, and (6) treatment of parked/deferred/cancelled work. Until then, retain legacy percentages only as historical estimates and publish no replacement score.
 
 ## 6. Audit completion criteria
@@ -1189,6 +1201,18 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** The application contract and SQL predicates are owner-scoped, but there is no regression test proving that the real EF/PostgreSQL query boundary preserves isolation between two persisted users, nor a browser/API test proving identity resolution and authorization across distinct authenticated principals.
 - **Required follow-up:** After Auth-Gateway/BFF implementation is authorized, add PostgreSQL tests with two local users covering list/get/update/delete isolation for collection and ratings, plus API/browser tests proving each authenticated principal maps to its own local user. Keep the existing Development-only and non-Development fail-closed behavior until then. Do not treat this evidence gap as proof of a current cross-user leak.
 
+### TEST-013 — Search and public catalog navigation lack browser regression coverage
+
+- **Area:** Browser acceptance / search, pagination and detail navigation
+- **Status:** Confirmed browser-test coverage gap; server-side functional tests and UI components exist.
+- **Evidence:**
+  - The complete tests/Rockpedia.Browser.Tests directory contains only DashboardLiveUpdatesLifecycleTests.cs and DashboardSseBrowserTests.cs; neither covers GlobalSearch, public list pagination or catalog detail navigation.
+  - tests/Rockpedia.Infrastructure.Tests/GlobalSearchReadStoreTests.cs (blob 954b7c52a01f1cd2735749d93b221fbf5c51348b) verifies alias matching, publication/merge visibility and deterministic per-group pagination at the read-store layer.
+  - src/Rockpedia.Web/Pages/GlobalSearch.razor (blob fc0166d0c8e49e9c8c9800af7b164b49fa536512) renders independent paged result groups and canonical links; public Artists/Persons/Titles/Songs/Releases pages use CatalogPagination.
+  - tests/Rockpedia.Api.Tests/CatalogEndpointTests.cs (blob 9b3fe9d5f0813fb59e39cc96edcde21aeb2f0871) has no GlobalSearch endpoint assertion; its paging examples exercise Artist API reads only.
+- **Impact:** The 100% Phase 4 criterion explicitly requires browser-validated search/navigation. Read-store tests do not verify Blazor interaction, URL transitions, per-group page state, detail links or public list pagination in a real browser.
+- **Required follow-up:** Add browser tests for global search across all four groups, alias results, independent group paging, visibility, canonical detail navigation and at least one public list pagination flow. Keep UI-003 Admin paging and PERF request-fan-out tests separate.
+
 ### ING-001 — Ingestion dispatch is volatile and has no restart recovery path
 
 - **Area:** Intelligent ingestion / background execution reliability
@@ -1297,3 +1321,4 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Reconciled Phase 2 provenance against the owner-approved 2026-12-12 decision register. Added PROV-001 for the missing LineUp target, assertion-aspect/conflict-review semantics, manual publish warning/unverified flag and incomplete per-kind ingestion evidence enforcement; narrowed DEC-001 to additional identity/biographical target scope. Added TEST-011 for missing PostgreSQL Evidence CHECK/FK violation tests and decomposed the Phase 2 acceptance items.
 - **2026-12-29:** Cross-checked RP-002 against the owner-approved Person biographical decision: V1 explicitly has no Place entity, but Person's approved birth/death ISO country codes and normalized place search keys are absent from Domain/configuration/API/UI. Added GEO-001 and DOC-031 to separate this concrete gap from the conflicting broader Country/Region/City roadmap requirement.
 - **2026-12-29:** Decomposed Phase 3 image acceptance into manual upload/read/replace/gallery tests, restore gap, runtime persistence, backup/retention and agent-suggested image workflow. Added IMG-003 because IngestionItemKind has no Image proposal kind; this is a roadmap-pending workflow, not a manual CRUD defect.
+- **2026-12-29:** Decomposed Phase 4 search/pagination/navigation against GlobalSearchReadStore, GlobalSearch.razor, public CatalogPagination pages and the complete Browser.Tests directory. Added TEST-013 because no browser regression tests cover global search, public pagination or catalog detail navigation; existing read-store tests cover aliases/visibility/per-group pagination only.

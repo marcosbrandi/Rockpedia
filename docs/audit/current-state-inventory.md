@@ -261,13 +261,14 @@ The audit is **not complete**. The remaining work is to finish the code/test/API
 
 ## 4. Open PR and tracking interpretation
 
-The audit has previously recorded the following Rockpedia documentation work as proposed, not integrated:
+The following Rockpedia PRs are documentation/audit work or historical context; their content must not be treated as integrated until GitHub confirms merge:
 
 - PR #148 — open documentation/inventory work; its base was reported stale at the time of inspection.
 - PR #150 — open Draft documentation/inventory work.
-- PR #151 — merged into the audit baseline as `6d2e82f2db4450122dd73aa6a59373f5b682e504`; this PR concerns branch cleanup automation and is outside the active inventory scope.
+- PR #151 — merged into the audit baseline as `6d2e82f2db4450122dd73aa6a59373f5b682e504`; branch-cleanup automation is outside the active inventory scope and remains deferred.
+- PR #152 — this canonical inventory document; open, documentation-only, not merged. Exact-head CI must be checked on the current PR head before review/merge.
 
-These PR references must be refreshed from GitHub before any later status report. Their presence does not make their proposed content current implementation. Branch cleanup is deferred and must not be mixed into the remaining Rockpedia product/documentation inventory.
+These PR references must be refreshed from GitHub before any later status report. Their presence does not make proposed content current implementation. Branch cleanup is deferred and must not be mixed into the remaining Rockpedia product/documentation inventory.
 
 Issue #149 remains the audit tracking thread. Use it for concise progress and links to this canonical register; avoid duplicating the full finding text in issue comments.
 
@@ -448,7 +449,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 ### AUTH-001 — Auth-Gateway BFF is the approved architecture but is not implemented in the current Rockpedia runtime
 
 - **Area:** Authentication / authorization / user capabilities
-- **Status:** Confirmed implementation gap; current production behavior is intentionally fail-closed.
+- **Status:** Confirmed implementation gap; Production fails closed for mutations and user-specific reads while intended public read endpoints remain available.
 - **Evidence:**
   - `src/Rockpedia.Api/Program.cs` (blob `d1a0353dad1d3f9c53be41edbb363865df4cff96`) has no authentication middleware registration/use. Outside Development, its guard returns 404 for all API mutations and for user-specific data paths; public reads remain available.
   - `src/Rockpedia.Api/Endpoints/Catalog/CatalogEndpointSupport.cs` (blob `0c3de3bc4371edc91f7db671cc75d25b2a11c730`) creates a hard-coded `development-admin` actor for writes in Development. Catalog reads become Admin only when `includeUnpublished=true` is requested in Development; otherwise they use Visitor.
@@ -493,3 +494,4 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Completed the first SSE/outbox implementation-to-test crosswalk, including listener reconnect behavior, bounded retention cleanup, public invalidation endpoint semantics, PostgreSQL integration coverage, and the scheduled 128-client soak workflow. Operational production evidence remains separate.
 - **2026-12-29:** Completed the Person activity-period test-directory crosswalk across Domain, Application, Infrastructure and API projects; confirmed that creation/validation and the ongoing/end-date domain invariant are tested, but the update command and API route are not.
 - **2026-12-29:** Cross-checked roadmap Phase 6 against current master and its own later delivery history; recorded the remaining stale SignalR/branch-local SSE narrative as DOC-016.
+- **2026-12-29:** Refreshed the PR interpretation section to include the open canonical inventory PR #152 and explicitly distinguish it from merged PR #151 and deferred branch-cleanup scope.

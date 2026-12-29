@@ -204,17 +204,17 @@ The 14 RP-001 findings must be mapped into the distinct outcomes above before an
 | RP-001 gap | Candidate outcome mapping | Counting treatment |
 |---|---|---|
 | RP-001.01 — Artist.Type | Owner-approved Artist.Type decision; no current P1-D implementation slice | **Gated / excluded** until explicit implementation and backfill authorization. Do not infer values from names or line-ups. |
-| RP-001.02 — Artist alias recovery | P1-D11 Artist alias administration | Separate restore criterion from live-alias CRUD/collision handling; currently pending. |
-| RP-001.03 — Person alias recovery | P1-D11 Person alias administration | Separate restore criterion from live-alias CRUD/collision handling; currently pending. |
-| RP-001.04 — Person activity-period editing | Person activity-period workflow; not P1-D14 default-role assignments | Separate workflow criterion; currently partial. Do not treat PersonActivityType catalog CRUD as activity-period editing. |
-| RP-001.05 — Artist LineUp member reads | P1-D07 LineUpMember relationship area | Separate bounded-read/request-count criterion from membership/period/role editing; currently pending. |
-| RP-001.06 — Release Track reads | P1-D08 Track/Release workflow | Separate bounded HTTP request criterion from P1-D16's database-query-count optimization; currently pending. |
-| RP-001.07 — RecordingVersion reads | P1-D08 RecordingVersion/Release workflow | Separate bounded-read criterion; currently pending. |
-| RP-001.08 — Artist Admin editor reachability | P1-D01 Artist administration | Separate Admin navigation/reachability criterion from P1-D10 public Artist pagination; currently pending. |
-| RP-001.09 — Person Admin editor reachability | P1-D02 Person administration | Separate Admin navigation/reachability criterion from P1-D10 public Person pagination; currently pending. |
-| RP-001.10 — Title Admin editor reachability | P1-D04 Title administration | Separate Admin navigation/reachability criterion from P1-D10 public Title pagination; currently pending. |
-| RP-001.11 — Song Admin editor reachability | P1-D05 Song administration | Separate Admin navigation/reachability criterion from P1-D10 public Song pagination; currently pending. |
-| RP-001.12 — Release Admin editor reachability | P1-D08 Release administration | Separate Admin navigation/reachability criterion from P1-D10 public Release pagination; currently pending. |
+| RP-001.02 — Artist alias recovery | P1-D11 Artist alias administration | Restore command/API and button exist, but the list/store filters out deleted aliases and the editor has no include-deleted read toggle; Admin cannot retrieve a deleted alias to invoke Restore. Separate UI/read-path criterion; pending. |
+| RP-001.03 — Person alias recovery | P1-D11 Person alias administration | Restore command/API and button exist, but the list/store filters out deleted aliases and the editor has no include-deleted read toggle; Admin cannot retrieve a deleted alias to invoke Restore. Separate UI/read-path criterion; pending. |
+| RP-001.04 — Person activity-period editing | Person activity-period workflow; not P1-D14 default-role assignments | Application update command and API endpoint exist; `PersonsEditor` has Add/Delete/Restore but no period selection, edit form or Save action. Separate UI workflow criterion; partial. Do not treat PersonActivityType catalog CRUD as activity-period editing. |
+| RP-001.05 — Artist LineUp member reads | P1-D07 LineUpMember relationship area | Replace the per-LineUp HTTP requests in Artist detail/editor with a bounded batch/aggregate read; separate from membership/period/role editing; pending. |
+| RP-001.06 — Release Track reads | P1-D08 Track/Release workflow | Replace one Track-list HTTP request per ReleaseMedium with a bounded batch/aggregate API read. Separate from P1-D16 database-query-count optimization; pending. |
+| RP-001.07 — RecordingVersion reads | P1-D08 RecordingVersion/Release workflow | `ReleasesEditor.LoadVersionsAsync` issues one RecordingVersion list request per Recording; batch/aggregate this read and assert bounded request count; pending. |
+| RP-001.08 — Artist Admin editor paging/search | P1-D01 Artist administration | Separate Admin editor paging/search criterion from P1-D10 public Artist pagination; the editor is fixed to the first 50 records; pending. |
+| RP-001.09 — Person Admin editor paging/search | P1-D02 Person administration | Separate Admin editor paging/search criterion from P1-D10 public Person pagination; the editor is fixed to the first 50 records; pending. |
+| RP-001.10 — Title Admin editor paging/search | P1-D04 Title administration | Separate Admin editor paging/search criterion from P1-D10 public Title pagination; the editor is fixed to the first 50 records; pending. |
+| RP-001.11 — Song Admin editor paging/search | P1-D05 Song administration | Separate Admin editor paging/search criterion from P1-D10 public Song pagination; the editor is fixed to the first 50 records; pending. |
+| RP-001.12 — Release Admin editor paging/search | P1-D08 Release administration | Separate Admin editor paging/search criterion from P1-D10 public Release pagination; the editor is fixed to the first 50 records; pending. |
 | RP-001.13 — Person-credit relational tests | P1-D13 contextual Person credits | Required PostgreSQL evidence gate attached to the relevant credit outcome, not a separate feature point; currently pending. |
 | RP-001.14 — Release/Recording relational tests | P1-D08 Release/Recording and P1-D13 RecordingCredit | Required PostgreSQL evidence gate attached to the relevant outcomes, not a separate feature point; currently pending. |
 

@@ -4253,3 +4253,10 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 
 - Rechecked the five apparently “no-PR” divergent branches against their older PR numbers outside the most recent 100-PR API page: `copilot/featurescaffold-rockpedia` (#1), `copilot/featurescaffold-rockpedia-again` (#2), the two Auth-Gateway BFF contract branches (#32/#35), and `docs/record-pr37-merge-2026-12-15` (#38) are all closed/unmerged PR heads.
 - Corrected the 21-ref classification: 5 open PR heads, 14 closed-unmerged PR heads, PR #3 merged to `main`, and PR #5 merged to `master` with source branch `main` explicitly retained by cleanup workflow. Only `main` and `copilot/complete-implementation-plan` are exact tip ancestors of master; 19 others diverge. **0/21** eligible for current automated cleanup.
+
+
+## 2026-12-30 audit handoff — latest exact-head validation
+
+- PR #152 current head `51793e84c0db8b353b6005ae34fe0ee5922cf8e2` passed exact-head workflow [#52775089067](https://github.com/marcosbrandi/Rockpedia/actions/runs/52775089067): change detection, build, Domain, Application, API, Infrastructure, Browser unit tests and aggregate `dotnet-test` all succeeded; Docker was skipped by the documentation-only classifier.
+- PR #152 remains open/unmerged with exactly three documentation files and GitHub reports mergeable/clean. No review comments or submitted reviews were present at the last check. The branch has an unusually long commit history relative to its net diff; no rebase/merge is authorized.
+- Corrected branch lifecycle classification is 5 open PR heads, 14 closed-unmerged PR heads, PR #3 merged to `main`, and PR #5 merged to `master` with `main` explicitly retained; 0/21 non-master refs meet the current automated cleanup criteria.

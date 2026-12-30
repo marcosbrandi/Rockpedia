@@ -1325,8 +1325,8 @@ The current-state inventory is complete only when all of the following are satis
 - [ ] Architecture/product docs are classified and every material current-state contradiction is logged.
 - [ ] Every active roadmap criterion has objective acceptance evidence and a defensible status.
 - [ ] README/roadmap progress is reproducible using the adopted v1.5.0 equal-weight formula, with atomic criteria, evidence, statuses and phase/global numerators and denominators reconciled; otherwise percentages are omitted until it is.
-- [ ] Read-only remote branch inventory identifies the exact branch heads, PR states, integration status, protection/retention status and automated-cleanup eligibility; no manual deletion is performed.
-- [ ] Tracking issue #149 links to this register and reflects the remaining actionable queue.
+- [x] Read-only remote branch inventory identifies the exact branch heads (snapshot §5.24), PR states, integration/ancestry, protection/retention status and automated-cleanup eligibility (§5.46); no manual deletion is performed.
+- [x] Tracking issue #149 links to this register and execution plan and reflects the current findings, open gates and remaining actionable queue (body refreshed 2026-12-30).
 - [ ] All remaining uncertainties and unverified claims are explicitly listed.
 
 Completion of this checklist means the inventory is ready for review. It does not itself authorize feature implementation, merges, branch deletion or changes outside Rockpedia.
@@ -2353,3 +2353,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 
 - **2026-12-30:** Revalidated PR #152 exact head `fee725d390951b1216dd729936a7b8da46efc89c`; workflow run #52770201697 completed successfully (`dotnet-build`, Domain/Application/API/Infrastructure/Browser unit tests all success; Docker build skipped by docs-only path classification). PR #152 remains open and one commit behind current master #153; no rebase/merge.
 - **2026-12-30:** Refreshed PR #122/#148/#150/#152 metadata against current master `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c`; #122 is 38 commits behind, #148/#150 six commits behind and #152 one commit behind. Recomputed memory line deltas: #152 retains 4,025/4,026 current-master lines and adds 103 nonblank audit lines; #148 omits 478 line occurrences (403 distinct values, 402 nonblank) and adds 37; #150 omits 15 line occurrences (9 unique nonblank) and adds none. No PR was rebased, closed or merged.
+
+- **2026-12-30:** Synchronized tracking issue #149 with the current baseline, PR #152 head/CI state, 107-finding/27-TEST register, 50-entity partial crosswalk, 11 PERF recheck and 22-branch/0-eligible inventory. The issue body now links directly to the inventory and execution plan; historical comments were preserved. Audit completion remains open.

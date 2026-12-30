@@ -4188,3 +4188,10 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 
 - Updated issue #149's body with current master/governance baseline, PR #152 current head/CI state, 107 findings/27 TEST findings, 50-entity partial crosswalk, all 11 PERF findings, 22-branch classification and zero cleanup eligibility.
 - The issue body links directly to the inventory and execution plan; prior comments were preserved. The inventory completion checklist now marks only the read-only branch inventory and issue synchronization criteria complete. All broader inventory/context/roadmap gates remain open.
+
+
+## 2026-12-30 audit handoff — uncertainty register
+
+- Added §9 to the inventory, consolidating remaining unverified claims across catalog data/backfill, deployed migration state, production authentication, branch protection/retirement, dual-database readiness/CI, SSE operations, forwarded-header trust, access-log privacy, Q9 audit controls, Evidence semantics, geographic data, PostgreSQL/test coverage, performance measurement, documentation validation/history, roadmap arithmetic, UI acceptance and current PR validation.
+- Each item now names the evidence or owner decision required to close it. No uncertainty is hidden behind a percentage or inferred from a neighboring test.
+- PR #152 current head at this checkpoint: `dd2b96f6632ae7f94a8abf51dc596fdf7e25ba07`; exact-head workflow #52771542371 was in progress. No review threads/reviews were present.

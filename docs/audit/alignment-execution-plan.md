@@ -64,6 +64,16 @@ Actions:
 - Current owner decisions and project boundaries are cross-checked; uncertainties are listed rather than hidden.
 - The owner can review the inventory and understand exactly what is known, unknown and blocked.
 
+**Current progress snapshot (2026-12-29):**
+
+- Inventory register: 94 unique findings/corrections, including 21 TEST findings; independent ID scan found no duplicates. Workstream A remains in progress and the inventory is not complete.
+- Domain/persistence: the entity/configuration/migration/test crosswalk is materially expanded in §§5.22–5.23, including the intentional dual-DbContext boundary, migration-discovery defect MIG-001, full-chain execution gap TEST-015, and explicit PostgreSQL evidence gaps TEST-004/011/016–020. Property/index/FK/seed-by-seed semantic closure remains open.
+- API composition: §5.25 verifies 25 conditionally mapped catalog/community/dashboard/audit endpoint modules, all 47 registered Application handlers referenced by endpoints, and exact parity between 29 Application store/unit-of-work ports and 29 Infrastructure registrations. The legacy API surface remains separately mapped.
+- Operation/UI trace: §5.26 maps LineUp lifecycle/membership, Artist/Person/LineUp Discography/Songbook and Admin ranking settings through API, handlers, stores, UI and tests. The broader route-by-route trace remains open. Additional UI request inspection confirmed only the already-recorded child-dependent fan-out in PERF-001/PERF-002; no new per-row loop was added. GlobalSearch's four concurrent category calls are fixed fan-out.
+- API test evidence: `CatalogEndpointTests.cs` has 31 HTTP-level scenarios, but uses EF InMemory. TEST-021 records missing HTTP-level coverage for the LineUp lifecycle/membership, Artist/Person/LineUp catalog-read and Admin ranking-settings endpoint families; selected Artist/Person read-store tests also use EF InMemory.
+- Branch inventory: the 22-ref snapshot and zero automated-cleanup-eligible branches remain read-only; no branch was deleted. Refresh exact tips and PR/workflow state before closeout.
+- Still required for G1: finish remaining operation-level traces and UI acceptance, complete all entity/configuration/migration/test and documentation/decision cross-checks, verify every outstanding security/operations/documentation item, reconcile all roadmap criteria, and record residual uncertainties. Do not proceed to feature/remediation implementation or roadmap percentage publication before the applicable gates.
+
 ### Workstream B — Reconcile proposal overlap and establish one documentation change set
 
 **Inputs:** open PRs #148, #150 and #152; current `master`; Issue #149.

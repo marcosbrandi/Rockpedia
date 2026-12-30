@@ -4213,3 +4213,10 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 
 - Corrected §5.46 and GOV-001 after checking PR #3: `copilot/complete-implementation-plan` is the source of merged PR #3 targeting `main`. Its exact tip is now in master ancestry through the later `main` integration, but it does not satisfy the cleanup workflow's merged-PR-to-`master` exact-SHA validation requirement.
 - `main` is explicitly listed in the cleanup workflow's retained branch patterns and must not be deleted by that workflow. The other branch classifications/counts remain 5 open PR heads, 9 closed-unmerged PR heads, 5 no-PR divergent tips; 0/21 non-master refs eligible.
+
+
+## 2026-12-30 audit handoff — PR #3 branch lifecycle and issue sync
+
+- PR #3 is merged to `main`, not `master`; `copilot/complete-implementation-plan` is therefore an integrated exact-tip ancestor through `main`, but it is not eligible for the current merged-PR-to-default-branch cleanup. The `main` branch is explicitly retained by `cleanup-merged-branches.yml`.
+- Corrected the live branch classification to 5 open PR heads, 9 closed-unmerged PR heads, one PR #3 merged-to-main head, retained main and five no-PR divergent tips; 0/21 non-master refs eligible.
+- Issue #149 body refreshed with this corrected classification and current audit artifacts. No branch was deleted or protection changed.

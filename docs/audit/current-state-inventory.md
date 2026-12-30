@@ -1340,7 +1340,7 @@ The current-state inventory is complete only when all of the following audit-cov
 - [ ] Application commands/queries, handlers, validators, stores and API endpoints are mapped for every active product area; unimplemented or unregistered capabilities are explicitly identified.
 - [ ] Public and administrative UI flows are mapped to their API/Application capabilities, including visibility, authorization, pagination, lifecycle/recovery and empty/error states; absent or incomplete UI flows are tracked.
 - [x] The approved BFF architecture, current authentication implementation status and production fail-closed behavior are accurately documented: Auth-Gateway BFF is selected but not implemented, and non-Development mutations/user-specific reads remain fail-closed (AUTH-001).
-- [ ] Every soft-delete/restore workflow is inventoried and mapped to its API/Application operation, Admin discovery/recovery path and test evidence; missing recovery paths or lifecycle tests are explicit findings.
+- [x] Every soft-delete/restore workflow is inventoried and mapped to its API/Application operation, Admin discovery/recovery path and test evidence; missing recovery paths or lifecycle tests are explicit findings (UI-002/UI-004 and TEST-005–010/021–024 retain the uncovered recovery, lifecycle and route gaps; the check marks inventory coverage, not implemented recovery).
 - [ ] Unit, integration, PostgreSQL, browser and workflow test coverage is cross-referenced with the relevant capabilities and constraints; provider/test-fidelity limitations are explicit.
 - [ ] Query/request fan-out review is complete across UI, API, Application and data-access layers; SQL N+1, fixed request fan-out, unbounded reads and full-table materialization are distinguished from measured performance.
 - [x] Realtime/SSE implementation and all residual SignalR references are fully cross-checked (runtime, tests, workflows, proxy config, DI comment and historical design references; stale items remain logged, not silently cleaned).
@@ -2423,6 +2423,8 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-30:** Expanded the DOC-030 manual local-link check from 39 selected files to all 54 Markdown files in the current master tree. A regex-assisted pass detected 184 repository-local Markdown/HTML file/directory targets and found no missing targets. This does not replace the required dependency-free CI validator and does not claim anchor, external URL, rendering or style validation.
 
 - **2026-12-30:** Reconciled the README and detailed roadmap estimates: the ten phase values match exactly (85/85/80/90/90/75/80/45/10/25), while the roadmap additionally states ~68% overall functional scope, ~85% core catalog, ~55% local-execution readiness and ~25% production readiness. The scopes are not interchangeable, and no adopted-formula numerators/denominators are published; all remain unverified.
+
+- **2026-12-30:** Marked the soft-delete/restore audit-coverage criterion complete after mapping root entities, child associations, aliases, auxiliary catalogs, provenance and Release/Recording families to their API/Application operations, Admin discovery paths and test evidence. The actual recovery gaps remain open under UI-002/UI-004 and TEST-005–010/021–024; the check marks inventory coverage only.
 
 ## 9. Remaining uncertainties and unverified claims
 

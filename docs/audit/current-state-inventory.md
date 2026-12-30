@@ -2359,6 +2359,10 @@ This pass compared earlier audit notes with the actual `master` source and the e
 
 - **2026-12-30:** Added §9, a consolidated register of remaining uncertainties and unverified claims, with each area tied to existing finding IDs and objective closure evidence. The inventory completion checklist now marks the uncertainty-listing criterion complete; the underlying product, operational, test and documentation gaps remain open.
 
+- **2026-12-30:** Refined §5.46/GOV-001 after verifying PR #3 and the cleanup workflow: `copilot/complete-implementation-plan` was merged to `main`, not `master`; `main` is explicitly retained. Both exact tips are ancestors of master, but neither is eligible for the current merged-PR-to-master cleanup workflow. The 21 non-master classification remains 5 open PR heads, 9 closed-unmerged PR heads, one PR #3 merged-to-main head, retained main and 5 no-PR divergent heads; 0/21 eligible.
+- **2026-12-30:** Expanded §9 to include the full current UI/community/image, ingestion, architecture, security, operations, migration, test, performance, documentation and roadmap uncertainty set. Marked only the uncertainty-listing criterion complete; underlying findings remain open.
+- **2026-12-30:** Refreshed issue #149 with current baseline, inventory/plan links, 107 findings/27 TEST findings, 50-entity crosswalk, 11 PERF findings and branch lifecycle classification. Prior comments preserved; no merge/rebase/deletion or runtime change.
+
 ## 9. Remaining uncertainties and unverified claims
 
 

@@ -4227,3 +4227,9 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Repository-wide search confirmed no SignalR runtime/hub/client package or negotiation endpoint remains. The only live-code matches are stale configuration/commentary: Nginx `/hubs/` WebSocket proxy block and a stale comment in Application DependencyInjection.cs saying the API registers a SignalR-backed notifier.
 - Verified the actual API registers `DashboardChangeBroadcaster` and publishes via `DashboardEventStream` (SSE); the broadcaster XML summary explicitly states SSE-only transport. Updated ARCH-001 and §9 to include both remnants; older ADR-003/product-workflow/search docs remain tracked by DOC-004/005/016/024.
 - No runtime code/configuration changed.
+
+
+## 2026-12-30 audit handoff — SSE/SignalR cross-check completion
+
+- Marked the SSE/SignalR inventory criterion complete after searching all current-master references and inspecting the actual API broadcaster registration. Runtime is SSE-only; stale Nginx `/hubs/` proxy and Application DI comment remain logged under ARCH-001; ADR-003/product-workflow/search references remain logged under DOC-004/005/016/024.
+- Clarified TEST-014: current tests prove restart invalidation, not active PostgreSQL connection-loss fault injection through the hosted listener's automatic retry loop. External monitoring and that deterministic fault-injection test remain open.

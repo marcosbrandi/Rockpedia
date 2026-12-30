@@ -1270,6 +1270,28 @@ A fresh count of `CatalogDbContext.cs` confirms **50 DbSet declarations**. The g
 
 **Coverage boundary:** the independent structural inventory still establishes 50 DbSet entity types, 50 explicit `IEntityTypeConfiguration<T>` registrations, 50 unique physical table names and 19 migration source classes (with the separate MIG-001 discovery defect and TEST-015 full-chain execution gap). The current sections establish that no DbSet family is absent from the partial crosswalk; the remaining work is depth and evidence within each family, not adding 48 previously unreviewed entity families. Workstream A remains open for detailed semantic reconciliation, complete route/UI acceptance, outstanding test/security/operations/documentation items, roadmap criteria and uncertainty closure.
 
+### 5.45 Cross-check of the registered performance findings against current source
+
+All 11 registered PERF findings were rechecked against the current audit baseline. The categories must remain distinct; do not call every item an SQL N+1.
+
+| Finding | Rechecked current behavior | Classification |
+|---|---|---|
+| PERF-001 | ArtistDetail and ArtistsEditor loop over LineUps and issue one member-list HTTP request per LineUp. | UI/API request fan-out |
+| PERF-002 | ReleasesEditor loads tracks per medium and RecordingVersions per Recording; ReleaseDetail loads tracks per medium. The per-medium PostgreSQL tracklist query itself has a fixed four-reader-command bound. | UI/API request fan-out; backend tracklist query bounded |
+| PERF-003 | ListReleaseMediaQuery loops over media and awaits FindFormatByIdAsync once per medium. | SQL N+1 |
+| PERF-004 | ListTitleGenresQuery and ListSongGenresQuery load assignments, then await FindByIdAsync once per Genre assignment. | SQL N+1 |
+| PERF-005 | DashboardStore executes 17 fixed reads, materializing full catalog/community snapshots before application-side aggregation. | Fixed-query full-table materialization; not N+1 |
+| PERF-006 | Recording artist/credit, Release title and TrackArtist result mapping resolve related entities per association. | SQL N+1 |
+| PERF-007 | Recording, Release and Track create commands validate each distinct Artist/Title ID through separate lookups. | SQL N+1 / collection-input validation fan-out |
+| PERF-008 | Comment handler requests hidden rows for all callers, filters in Application and materializes the entire target history; the store can filter in SQL but has no paging contract. | Unbounded collection read and in-memory overfetch; not N+1 |
+| PERF-009 | Multi-image selection uploads each file through a sequential HTTP request. | User-triggered HTTP fan-out; not SQL N+1 |
+| PERF-010 | IngestionPromoter performs per-selected-item catalog/relationship lookups; the earlier duplicate-candidate stage is already batched and Source URL resolution is cached within the run. | Batch-operation SQL fan-out |
+| PERF-011 | MergeStore loads 28 complete tables before planning the requested pair, even for invalid/blocking pairs. | Fixed-query full-table materialization; not N+1 |
+
+**Additional negative checks:** Reviewed TitleStore.SearchAsync and SongStore.SearchAsync (count plus one paged query each), GenreFilterExpansion (one taxonomy load plus set-based predicates), TitleSongStore.ListByTitleAsync (one joined projection), CreditQueryHandlers (batch Person IDs and Role reads), SourceStore evidence-by-source (one evidence/source join plus at most one visibility query per distinct target kind; five target kinds, bounded and verified by EvidenceVisibilityBatchPostgresTests) and CatalogReferenceStore.ListByTargetAsync (one joined projection). No new item-dependent database lookup loop was identified in those paths.
+
+**Measurement boundary:** These are source/query-shape findings, not measured latency claims. Existing fixed-query PostgreSQL tests prove only their stated scenarios; query-count/scale tests remain required for PERF-003/004/006/007/010/011 where specified. Do not replace sequential per-ID queries with parallel calls; use batch endpoints, set-based predicates, joined projections or bounded collection reads as appropriate.
+
 ## 6. Audit completion criteria
 
 The current-state inventory is complete only when all of the following are satisfied:

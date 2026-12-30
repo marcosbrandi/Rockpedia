@@ -4307,3 +4307,12 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Marked §6 criterion 3 complete as a UI-flow inventory/crosswalk criterion. Browser acceptance remains separately open under TEST-013; this check does not claim browser journeys passed.
 - Coverage is now 12/16 criteria checked, four remain open. Finding count remains 111 unique IDs; no new finding ID or source/UI/test code change was made.
 - Audit branch head after inventory/plan updates: `0fe0882fd8ce4b89a48e1dfee5304b78d5c635bf`; PR #152 remains open/unmerged. Exact-head CI pending confirmation.
+
+
+## 2026-12-30 audit handoff — core Artist/Person operation trace
+
+- Added §5.53 for Artist and Person API operations. It maps route/request DTO → command/query handler → Domain validation/visibility → Application store port → EF implementation/query shape → audit/actor result → named unit/API/PostgreSQL test.
+- Artist coverage includes paged search/detail/merge redirects, create/rename/details, publish/archive/republish/restore/soft-delete; Person adds existing/new Artist link rules, atomic Person+SoloArtist creation with two audit entries, aliases, activity periods/types and default roles.
+- Confirmed Artist and Person search each use count+page queries; Person/credit relationship reads use batch store calls. Person+SoloArtist PostgreSQL test proves rollback when Person insert fails. Existing gaps remain explicit: UI-001/002, DOM-001/GEO-001, TEST-001/005/008/018/021/022 and related findings.
+- This closes only Artist/Person operation slices; criterion 2 remains open for Title/Song, LineUp/credits, Genre/Role, Release/Recording/Track, Source/Evidence/Reference, Community, Images, Merge, Audit/Access, Agents/Ingestion, GlobalSearch and Dashboard. No code/tests were changed.
+- Audit branch latest checkpoint after inventory/plan update: `e30afa5e13cda1c83371c635b45a37136f542396`; PR #152 remains open/unmerged; exact-head CI pending confirmation.

@@ -4334,3 +4334,12 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Existing tests include `LineUpChronologyWarning_DoesNotBlockSaving`, `LineUpDiscographyAndSongbook_UseExplicitAssociationAndDeduplicateSongs`, `FullPersonCreditFlow_PublishesAndListsWithVisibility`, alias ambiguity/collision and Domain credit normalization. Focused API routes and PostgreSQL negative FK/RESTRICT/RoleContext tests remain absent (TEST-017/021/022/026). UI-003/UI-004 remain first-50 and deleted-row recovery gaps.
 - Criterion 2 remains open for Genre, Release/Recording/Track, Source/Evidence/Reference, Community, Images, Merge, Audit/Access, Agents/Ingestion, GlobalSearch and Dashboard. No source/test code changed.
 - Audit branch checkpoint after inventory/plan updates: `9704a49d883d28f51b4635e23e6eac861fe8dc52`; PR #152 remains open/unmerged; exact-head CI pending confirmation.
+
+
+## 2026-12-30 audit handoff — Genre taxonomy/tagging operation trace
+
+- Added §5.56 mapping Genre CRUD/parent/activation/deactivation/soft-delete/restore, aliases, TitleGenre/SongGenre association lifecycle and Title/Song search filter expansion through routes, handlers, `IGenreStore`, EF query paths and test evidence.
+- Confirmed the taxonomy is intentionally depth-two; selected parents expand direct live subgenres by default; OR/AND filtering uses set-based association predicates; alias ambiguity is batch queried. `IsActive=false` is distinct from soft delete; reference list is unpaged by design.
+- Evidence includes Domain Genre tests, GenreIntegrationTests, PostgreSQL restore collision tests and API `GenreEndpoints_SeededListAndDevelopmentTagging`. Missing direct PostgreSQL association FK/unique checks and complete HTTP filter matrix remain TEST-017/025; Admin assignment restore mismatch remains UI-004.
+- Criterion 2 remains open for Release/Recording/Track, Source/Evidence/Reference, Community, Images, Merge, Audit/Access, Agents/Ingestion, GlobalSearch and Dashboard. No source/test code changed.
+- Audit branch checkpoint after inventory/plan updates: `1eec986b1bb5d6fdd6cbc4a220a0a8e5447c7e27`; PR #152 remains open/unmerged; exact-head CI pending confirmation.

@@ -4361,3 +4361,13 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Evidence tests include bounded PostgreSQL query-count visibility, Source handler/Domain tests and consolidated API flow; CatalogReference tests include PostgreSQL typed-FK/active uniqueness and API lifecycle. Broader provenance semantics remain PROV-001/DEC-001; browser acceptance TEST-013/026 remains open.
 - Criterion 2 remains open for Community, Images, Merge, Audit/Access, Agents/Ingestion, GlobalSearch and Dashboard. No source/test code changed.
 - Audit branch checkpoint after inventory/plan updates: `fe5e0702a3eb8c0a03e789c856f3e7e8791613b6`; PR #152 remains open/unmerged; exact-head CI pending confirmation.
+
+
+## 2026-12-30 audit handoff — Community and Catalog Images operation traces
+
+- Added §5.59 mapping Title/Song ratings, rating summaries, ranking, private collections, comments/moderation and Development LocalUser provisioning through routes, Application handlers, `ICommunityStore`, EF configuration and Domain/Application/API tests. Collection listing is one joined projection. Comment listing remains unpaged and the handler fetches hidden rows before filtering (`COMM-001`/`PERF-008`).
+- Added `PERF-012`: Title/Song rating summaries materialize all live ratings for the target and calculate aggregates in Application; ranking materializes all eligible rating rows, groups/sorts and applies `Take(limit)` in memory. This is unbounded result materialization, not N+1; PostgreSQL aggregate/query-volume tests are absent.
+- Added §5.60 mapping primary image and gallery reads/writes, ETag/cache behavior, magic-byte/type/size validation, SHA-256 content-addressed storage, `IImageStore`/`IImageStorage`, and typed-owner/primary/position constraints. Manual image CRUD is covered by Application/Domain/API tests.
+- Existing image gaps remain explicit: local disk default without AppHost persistent volume wiring (IMG-001); Domain restore exists but no Application/store/API/UI restore path (IMG-002); no image proposal kind or agent image review/promotion flow (IMG-003); sequential per-file uploads remain PERF-009. Browser acceptance TEST-013 and direct PostgreSQL constraint tests TEST-017 remain open.
+- Criterion 2 remains open for Merge, Audit/Access, Agents/Ingestion, GlobalSearch and Dashboard. No source, test, migration, schema or runtime code changed.
+- Audit branch checkpoint after inventory/plan updates: `e68d70d3bb4d942c6de3ca5d66f4664321a6367e`; PR #152 remains open/unmerged; exact-head CI pending confirmation.

@@ -4113,3 +4113,13 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Confirmed the current PersonCreditIntegrationTests activity scenario tests create and invalid ongoing/end-date behavior plus default-role create/list, but not the activity update command; TEST-001 and TEST-008 remain distinct. The broad integration suite uses EF Core InMemory.
 - Confirmed CreditQueryHandlers batches Person reads by distinct IDs and Role reads in one collection operation for LineUp membership and Title/Song credits; no per-credit/per-member database lookup loop was identified in those paths.
 - No runtime, test, schema, migration or workflow code changed. Overall inventory remains incomplete and PR #152 remains unmerged.
+
+
+## 2026-12-30 audit handoff — Source, Evidence and CatalogReference
+
+- Added §5.40 to the audit inventory, separating the Source/Evidence fact-provenance model (five relationship targets) from general CatalogReference bibliography (four top-level targets).
+- Verified Source/Evidence and CatalogReference Domain/EF/migration/Application/API/UI paths. SourcesEditor exposes deleted records and restore; EvidenceSection exposes edit Note/Locator, soft-delete, show-deleted and restore; CatalogReferencesSection provides the analogous general-reference lifecycle. Artist, Person, Title and Song detail pages render CatalogReferencesSection; RecordingDetail renders EvidenceSection for RecordingCredit.
+- Confirmed CatalogApiClient automatically injects `includeUnpublished=true` for authorized Development Admin catalog GETs; do not reintroduce the earlier Source/Evidence visibility false positive (VIS-001). The old catalog-closure-audit/roadmap statements about missing Evidence edit/restore and general references are historical and already tracked for supersession by DOC-011/DOC-013.
+- Confirmed `EvidenceVisibilityBatchPostgresTests` exercises all five target types and bounded query counts (2 reads for 14 same-type evidence rows; 5 reads when all five target types are present) on an `EnsureCreatedAsync` schema. `CatalogReferencePostgresTests` applies the actual CatalogReferences migration operations and verifies four valid typed targets, active uniqueness/soft-delete reuse and zero-target rejection; it does not explicitly test invalid typed FKs.
+- Expanded TEST-011 to cover Source title/type/year checks and invalid Source/Evidence/CatalogReference FK/cardinality writes. Existing positive/visibility/uniqueness coverage remains distinct; TEST-015 remains the full ordered migration-chain gate.
+- PROV-001 remains open for LineUp Evidence target and assertion/review/publish semantics; DEC-001 remains narrowed to additional identity/biographical targets. No new feature, runtime or schema change was made.

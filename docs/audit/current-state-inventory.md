@@ -2367,6 +2367,8 @@ This pass compared earlier audit notes with the actual `master` source and the e
 
 - **2026-12-30:** Completed the repository-wide SSE/SignalR cross-check: verified SSE broadcaster/listener/outbox, tests and workflows; classified every remaining `SignalR` search result as either correct rejection/removal history, stale `/hubs/` proxy config, stale DI comment or superseded architecture proposal. Marked the inventory cross-check criterion complete; ARCH-001 and DOC-004/005/016/024 remain open for cleanup/reconciliation.
 
+- **2026-12-30:** Exact-head workflow run #52773751271 for PR #152 head `a11ddd34a125a3a074af6000ee5504941c7b3c22` completed successfully: change detection, build, Domain/Application/API/Infrastructure/Browser unit tests and aggregate `dotnet-test` succeeded; Docker build was skipped by docs-only classification. This validates that head only; later commits require new validation.
+
 ## 9. Remaining uncertainties and unverified claims
 
 
@@ -2400,7 +2402,7 @@ This register distinguishes confirmed gaps from facts that cannot be established
 | Image behavior | Image bytes are on local container disk without a configured persistent API volume; image soft-delete has no restore route/Admin recovery list; agent-proposed image workflow is not represented in ingestion. | IMG-001/IMG-002/IMG-003. No persistent storage or recovery behavior is inferred from metadata CRUD. |
 | Ingestion recovery | The ingestion dispatch queue is process-local/volatile and has no restart recovery path. | ING-001. Batch duplicate search is implemented; durable queue/restart semantics are not. |
 | Documentation classification | Current/history contradictions remain in implementation-gate language, project-history/decision indexing, product casing, deleted branch links and the PR #148 memory-delta report. | DOC-018/DOC-032/DOC-034/DOC-035/DOC-036, plus DOC-003–DOC-029. Historical evidence must be classified, not silently erased. |
-| Current audit delivery | PR #152 remains open/unmerged; current head `aedf0430e6a4b006840a0bf46fb5cff297539620` has a queued exact-head workflow. The PR has 410 commits ahead of its merge-base, but the net diff is only three documentation files and GitHub reports mergeable=true/clean; no review threads or submitted reviews were present. | Prior head `c9d5cbd2dce6918ddc0a5d8332f93e3abb6c63af` passed all build/test jobs; current head still needs exact-head CI. Recheck before any review/closeout; no merge/rebase is authorized. |
+| Current audit delivery | PR #152 remains open/unmerged. At this checkpoint, exact head `a11ddd34a125a3a074af6000ee5504941c7b3c22` passed workflow #52773751271: build and all five test partitions plus aggregate `dotnet-test` succeeded; Docker was skipped for docs-only changes. The PR has 410 commits ahead of its merge-base, but the net diff is only three documentation files and GitHub reports mergeable=true/clean; no review threads or submitted reviews were present. | The live PR and issue #149 are authoritative for any later head; each subsequent commit requires its own exact-head validation. No merge/rebase is authorized. |
 
 **Completion rule:** each row must either be closed with direct evidence, converted into an explicit owner decision, or retained as a clearly stated residual uncertainty. This section does not authorize implementation, migrations, production changes, PR integration or branch cleanup.
 

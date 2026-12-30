@@ -1162,6 +1162,23 @@ The API test gap does not imply missing routes or handlers. Keep HTTP compositio
 
 **Result:** Artist/Person properties that currently exist have explicit configuration and corresponding migration/snapshot evidence for the reviewed fields. The material mismatches are approved-but-absent Artist.Type and Person birth/death country codes/search keys; the Person.ArtistId unique FK enforces cardinality but not the SoloArtist semantic. Full-chain execution and PostgreSQL constraint-violation evidence remain separate open items.
 
+### 5.35 Title and Song property crosswalk (partial)
+
+| Domain | EF mapping | Migration / validation evidence |
+|---|---|---|
+| Title.ArtistId | Required artist_id, restricted Artist FK and index | Initial catalog schema; exactly one owning Artist. |
+| Title.TitleTypeId | Required title_type_id, restricted TitleType FK and index | Initial catalog schema; domain guards nonempty ID. |
+| Title.LineUpId | Nullable line_up_id; composite FK (LineUpId, ArtistId) to LineUp (Id, ArtistId), restricted delete | AddTitleLineUpAssociation is not discoverable (MIG-001); snapshot alone is not deployment evidence. Domain AssignLineUp checks same Artist. |
+| Title.Name | Required name | Domain Guard.RequiredText; no maximum length in mapping. |
+| Title.OriginalReleaseDate | Owned PartialDate value and precision columns | Shared partial-date mapping; distinct from Release edition date. |
+| Title.Description | Optional description, long-text maximum | Domain OptionalLongText normalization; descriptive-fields migration. |
+| Song.Name | Required name | Domain Guard.RequiredText; no maximum length in mapping. |
+| Song.Description | Optional description, long-text maximum | Domain OptionalLongText normalization; descriptive-fields migration. |
+| Title/Song.MergedIntoId | Nullable indexed self-FK, restricted delete, no-self CHECK | RecordMerge migration; MarkMergedInto soft-deletes; redirect chain maintenance is not automatic reversal. |
+| Both shared lifecycle fields | CatalogEntityConfiguration | Same shared status, timestamps, soft-delete and concurrency mapping as §5.34. |
+
+Song is a composition and has no owning Artist; Title has exactly one. The composite Title/LineUp association is a database enforcement boundary as well as a domain check. Its presence in the snapshot does not prove the deployed migration chain creates it. The property-level mapping is not yet a complete test crosswalk: inspect Title/Song handler, PostgreSQL and HTTP tests and negative constraint cases before closing this slice. TEST-015 and MIG-001 remain open. No runtime or migration changes.
+
 ## 6. Audit completion criteria
 
 The current-state inventory is complete only when all of the following are satisfied:

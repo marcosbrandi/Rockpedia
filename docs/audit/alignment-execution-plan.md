@@ -101,6 +101,8 @@ Actions:
 
 - **Artist/Person operation trace (2026-12-30):** §5.53 follows each core Artist and Person route family through request DTOs, command/query handlers, domain validation, `IArtistStore`/`IPersonStore` and related ports, EF query shape, audit/actor outcomes and named unit/API/PostgreSQL tests. It confirms bounded count+page reads, merge-aware detail visibility, Development-only mutations and atomic Person+SoloArtist creation/rollback. UI-001/002 and TEST-001/005/008/018/021/022 remain explicit gaps. This closes only two product slices; criterion 2 remains open for the other endpoint families.
 
+- **Title/Song/TitleSong operation trace (2026-12-30):** §5.54 follows search/detail/create/update/type/LineUp/lifecycle and tracklist operations through DTOs, handlers, ports, EF query shapes, Development authorization/audit and named tests. It confirms set-based genre filters, bounded count+page search and a single-query TitleSong join projection. TEST-017/022/025 and MIG-001/TEST-015 remain explicit constraint, HTTP-route and migration gates. This closes only the Title/Song/TitleSong slices; criterion 2 remains open.
+
 ### Workstream B — Reconcile proposal overlap and establish one documentation change set
 
 **Inputs:** open PRs #148, #150 and #152; current `master`; Issue #149.

@@ -1055,7 +1055,7 @@ The API test gap does not imply missing routes or handlers. Keep HTTP compositio
 
 ### 5.30 Migration inventory and reversibility cross-check
 
-**Catalog migration set:** 19 migration source classes are present under `Rockpedia.Infrastructure/Persistence/Migrations`, plus `CatalogDbContextModelSnapshot`. The initial migration through the CatalogReference migration and the later DashboardChangeOutbox migration were inspected as a set; every source class inspected implements both `Up` and `Down`.
+**Catalog migration set:** 19 migration source classes are present under `Rockpedia.Infrastructure/Persistence/Migrations`, plus `CatalogDbContextModelSnapshot`. All 19 source classes implement both `Up` and `Down`. The migration CreateTable operations produce 50 distinct table names, matching the 50 unique table names in the snapshot and the 50 CatalogDbContext DbSets; the snapshot has 67 `ToTable` mapping calls because table mappings are repeated alongside entity constraints.
 
 | Migration group | Discovery metadata | Operation shape | Audit result |
 |---|---|---|---|
@@ -1069,7 +1069,7 @@ The API test gap does not imply missing routes or handlers. Keep HTTP compositio
 **Important distinctions:**
 
 - A missing Designer file is not itself a defect when the migration source carries both required EF attributes; this is true for SongRatingsAndFivePointScale, RankingThresholdTiers and DashboardChangeOutbox.
-- AddTitleLineUpAssociation is different: its source class has neither attribute and no companion Designer file. This is the single discovery gap found in the 19-class scan (MIG-001).
+- AddTitleLineUpAssociation is different: its source class has neither attribute and no companion Designer file. It adds `titles.line_up_id`, the composite LineUp/Artist FK and unique constraint; these are present in the model snapshot but absent from the EF-discoverable migration set. This is the single discovery gap found in the 19-class scan (MIG-001), and it means a fresh database created through the discoverable migration sequence will not receive that association schema.
 - The presence of `Up` and `Down` methods is only source-level reversibility evidence. It does not prove that the complete ordered chain applies or rolls back against PostgreSQL, nor that SQL transformations preserve production data.
 - TEST-015 remains open: no inspected CI/test path executes the complete 19-class migration sequence against an empty PostgreSQL database and verifies the final model/schema. The current PostgreSQL tests instead use EnsureCreatedAsync; CatalogReferencePostgresTests drops/recreates only catalog_references and applies only CatalogReferences through IMigrationsAssembly, while DashboardPostgresListenerTests applies only DashboardChangeOutbox directly. Neither is a full-chain test. The missing migration metadata must be resolved in a separately reviewed migration change before a complete-chain test can pass.
 - No migration, snapshot, database or schema was changed during this audit.
@@ -2046,3 +2046,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Extended the Application N+1 scan to the multi-item ingestion promotion path. Although the initial duplicate-candidate search is batched, IngestionPromoter still executes per-item SearchCatalog/Find/Exists queries (up to 200 proposal items), with source URL caching as a bounded exception. Added PERF-010 and expanded TEST-003; no query-count benchmark or runtime change was made.
 
 - **2026-12-29:** Extended the Infrastructure scan to MergeStore. Both merge preview and execution load every row from 28 catalog/community/evidence tables into one tracked workspace before planning; no PostgreSQL scale/query-count test exists. Added PERF-011 as full-table materialization (not N+1) and expanded TEST-003; no code or database changes.
+
+- **2026-12-29:** Cross-matched migration CreateTable operations against the CatalogDbContext model snapshot: 50 distinct tables are created by migration source and exactly match the 50 unique snapshot table names/50 DbSets. Clarified that 67 snapshot ToTable calls are mapping occurrences, not distinct tables, and that the undiscoverable AddTitleLineUpAssociation adds schema present in the snapshot but absent from the discovered migration sequence. No migration/database changed.

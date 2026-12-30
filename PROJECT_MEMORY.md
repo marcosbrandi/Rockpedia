@@ -4149,3 +4149,11 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Confirmed AuditEvent valid-path rows/hashes are asserted in PostgreSQL-backed integration flows and CatalogUnitOfWork uses a transaction-scoped advisory lock, but no focused negative-write or concurrent-writer/fork regression suite was identified. TEST-020 and AUDIT-001 remain open and distinct.
 - Confirmed AccessLogEntry DB checks/indexes and middleware persistence; no PostgreSQL append/query/negative-CHECK suite was found. SEC-002/SEC-003 continue to cover forwarded-header trust and privacy/retention controls.
 - No new finding ID or performance finding was added. No runtime, test, schema or migration code changed.
+
+
+## 2026-12-30 audit handoff — 50-entity coverage map
+
+- Added §5.44, mapping all 50 `CatalogDbContext` DbSet entity types exactly once to partial crosswalk sections §§5.34–5.43:
+  - §5.34: 2; §§5.35–5.37: 3; §5.38: 10; §5.39: 8; §5.40: 3; §5.41: 7; §5.42: 10; §5.43: 7.
+- Rechecked the complete `CatalogDbContext.cs` file: 50 DbSet declarations (the first quick regex that required single-line property initializers undercounted the three multiline declarations; the source itself is consistent with 50). Prior structural inventory remains 50 explicit configuration registrations, 50 unique physical table names and 19 migration source classes.
+- This closes the family coverage map, not semantic audit completion. Every entity family has at least a partial property/configuration/migration/Application/API/test crosswalk, but exhaustive property/constraint/seed/migration/route/UI/PostgreSQL evidence reconciliation remains open. Workstream A remains in progress; no feature/remediation work is authorized.

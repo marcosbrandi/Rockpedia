@@ -1771,6 +1771,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Evidence:**
   - Current root `AGENTS.md` identifies the project correctly in its title, but repeatedly uses `RockPedia` in the cross-repository memory rules (lines 7, 9 and 10), the MudBlazor/architecture instructions (lines 51 and 60), and the ecosystem scope statement (line 130).
   - Current `docs/architecture/auth-gateway-integration-contract.md` also uses `RockPedia` in its status, scope and browser-integration sections.
+  - Current `docs/development/github-codespaces.md` repeatedly uses `RockPedia` and documents `/workspaces/RockPedia` as the primary folder, although the canonical repository slug is `Rockpedia`; verify/correct the case-sensitive workspace path rather than assuming the mixed-case path exists. PR #150 modifies this guide but retains the incorrect product/path casing.
   - The owner-established canonical product/repository spelling is `Rockpedia`; the incorrect capitalization is not a separate product or repository.
   - The proposed `AGENTS.md` content in PRs #148 and #150 has the same incorrect spellings (the files have identical blob SHAs), so integrating either proposal unchanged would preserve this inconsistency.
 - **Impact:** Active instructions and architecture documentation create avoidable naming drift in future documentation, code comments and cross-repository references, and undermine consistent project identity.

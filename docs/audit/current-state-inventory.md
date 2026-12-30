@@ -1320,7 +1320,7 @@ The current-state inventory is complete only when all of the following are satis
 - [ ] Every soft-delete/restore workflow has a discoverable Admin recovery path and end-to-end coverage.
 - [ ] Unit, integration, browser and workflow test coverage is cross-referenced with the relevant capabilities.
 - [ ] Query/request fan-out review is complete across UI and data-access layers.
-- [ ] Realtime/SSE implementation and all residual SignalR references are fully cross-checked.
+- [x] Realtime/SSE implementation and all residual SignalR references are fully cross-checked (runtime, tests, workflows, proxy config, DI comment and historical design references; stale items remain logged, not silently cleaned).
 - [ ] Repository configuration, contributor instructions and API examples match the current stack and routes.
 - [ ] Liveness/readiness semantics cover every database required by the configured API surface.
 - [ ] Architecture/product docs are classified and every material current-state contradiction is logged.
@@ -2365,6 +2365,8 @@ This pass compared earlier audit notes with the actual `master` source and the e
 
 - **2026-12-30:** Expanded ARCH-001 after repository-wide SignalR search: in addition to the stale Nginx `/hubs/` proxy block, Application DependencyInjection.cs retains a comment describing a SignalR-backed notifier. Verified API Program actually registers DashboardChangeBroadcaster -> DashboardEventStream (SSE), and no SignalR runtime/package/hub remains. DOC-004/005/016/024 retain the superseded architecture-doc references. No runtime code was changed.
 
+- **2026-12-30:** Completed the repository-wide SSE/SignalR cross-check: verified SSE broadcaster/listener/outbox, tests and workflows; classified every remaining `SignalR` search result as either correct rejection/removal history, stale `/hubs/` proxy config, stale DI comment or superseded architecture proposal. Marked the inventory cross-check criterion complete; ARCH-001 and DOC-004/005/016/024 remain open for cleanup/reconciliation.
+
 ## 9. Remaining uncertainties and unverified claims
 
 
@@ -2381,7 +2383,7 @@ This register distinguishes confirmed gaps from facts that cannot be established
 | Branch retirement | No non-master branch currently qualifies for the adopted merged-PR exact-SHA cleanup workflow. Whether closed-unmerged/no-PR branches should be retired requires a separate policy/authorization path. | §5.46 and Repo-Governance v1.5.0 Branch Lifecycle. No manual deletion or unprotect operation is authorized. |
 | Database readiness | `/health/ready` currently checks only the legacy context; catalog database failure may not make readiness unhealthy. | OPS-001. No live dual-database outage/fault-injection evidence exists. |
 | CI database topology | The two CI runtime workflows currently inject one connection string into both contexts, while AppHost provisions separate databases. | OPS-002. Workflow source is confirmed; actual table-collision behavior under a full CI run is not claimed without the relevant isolation test. |
-| SSE operations | SSE/outbox implementation and internal soak/browser lifecycle evidence exist; external monitoring and listener-reconnection/failure evidence remain outstanding. | §5.6, TEST-014 and DOC-005/008/016. SignalR remains retired; no fallback is authorized. |
+| SSE operations | SSE/outbox implementation and internal soak/browser lifecycle evidence exist; external monitoring and fault-injection of an active listener connection failure remain outstanding. Existing tests cover restart invalidation, not the hosted listener's automatic retry loop. | §5.6, TEST-014 and DOC-005/008/016. SignalR remains retired; no fallback is authorized. |
 | Forwarded headers | Trusted proxy/network ranges are not constrained; spoofed forwarded headers may influence resolved client IP. | SEC-002. No production ingress/proxy trust configuration was verified. |
 | Access-log privacy | Raw forwarded-for/user-agent/referer values are persisted without the approved Q10 retention, anonymization and production privacy controls. | SEC-003. No production retention job or anonymization policy was verified. |
 | Audit integrity operations | External chain checkpoints, daily verification, retention/partition strategy, least-privilege DB roles and concurrent-writer/fork regression evidence remain incomplete. | AUDIT-001 and TEST-020. Valid-path hash/transaction tests do not prove operational controls. |

@@ -107,6 +107,8 @@ Actions:
 
 - **Genre taxonomy/tagging operation trace (2026-12-30):** §5.56 maps Genre CRUD/parent lifecycle, aliases and ambiguity, independent Title/Song associations and OR/AND/subgenre search expansion through endpoint groups, handlers, `IGenreStore`, EF queries and named Domain/Integration/PostgreSQL/API tests. Confirms batched alias ambiguity and set-based search filters. TEST-017/025 and UI-004 remain open; criterion 2 remains open for remaining families.
 
+- **Release/Recording/Track operation trace (2026-12-30):** §5.57 maps Recording, Artist associations, Versions/Credits, Release/Format/Titles, Media/Tracks/TrackArtists through endpoints, handlers, stores, validation, visibility/audit and tests. The PostgreSQL tracklist test proves fixed query count and batched TrackArtist reads. Negative FK/unique/RESTRICT and full route coverage remain TEST-017/021/022; criterion 2 remains open for remaining families.
+
 ### Workstream B — Reconcile proposal overlap and establish one documentation change set
 
 **Inputs:** open PRs #148, #150 and #152; current `master`; Issue #149.

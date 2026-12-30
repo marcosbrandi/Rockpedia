@@ -1008,6 +1008,29 @@ The API test gap does not imply missing routes or handlers. Keep HTTP compositio
 
 **Result:** the major remaining endpoint families now have a feature-level route → handler → store → UI → test map. The complete operation-level matrix for every route/verb, validator branch, SQL projection, response/error code and focused test remains open; do not mark Workstream A complete on the basis of this feature-family map alone.
 
+### 5.30 Migration inventory and reversibility cross-check
+
+**Catalog migration set:** 19 migration source classes are present under `Rockpedia.Infrastructure/Persistence/Migrations`, plus `CatalogDbContextModelSnapshot`. The initial migration through the CatalogReference migration and the later DashboardChangeOutbox migration were inspected as a set; every source class inspected implements both `Up` and `Down`.
+
+| Migration group | Discovery metadata | Operation shape | Audit result |
+|---|---|---|---|
+| Initial Catalog core through ImageGallery (the first 14 migrations) | Generated Designer files provide `[DbContext]` and `[Migration]` metadata. | Primarily EF migration operations for schema, indexes and seed rows. | Discovery metadata present; full-chain execution remains unproven (TEST-015). |
+| AddTitleLineUpAssociation | No Designer file and no `[DbContext]`/`[Migration]` attributes on the partial migration class. | Adds nullable Title.LineUpId, alternate key/FK and supporting index; Down removes them. | **MIG-001 confirmed:** EF migration discovery cannot enumerate this class as a normal CatalogDbContext migration. The current model snapshot already includes the association, so snapshot presence does not repair migration discovery. |
+| SongRatingsAndFivePointScale | Attributes embedded in the migration source file; no separate Designer file. | Includes SQL data transformation plus schema operations; Down includes a reverse SQL transformation. | Discovery metadata present; conversion correctness/round-trip behavior still needs PostgreSQL migration tests. |
+| RankingThresholdTiers | Attributes embedded in the migration source file; no separate Designer file. | Creates/seeds tier table and indexes; Down drops the table. | Discovery metadata present; seed/state compatibility still needs end-to-end migration validation. |
+| CatalogReferences | Generated Designer file supplies discovery metadata. | Creates table, indexes and seed/reference schema. | Discovery metadata present; full-chain execution remains unproven. |
+| DashboardChangeOutbox | Attributes embedded in the migration source file; no separate Designer file. | Raw SQL creates outbox and trigger/function infrastructure; Down removes the SQL objects. | Discovery metadata present; raw SQL apply/rollback is not covered by the existing complete-chain test gap. |
+
+**Important distinctions:**
+
+- A missing Designer file is not itself a defect when the migration source carries both required EF attributes; this is true for SongRatingsAndFivePointScale, RankingThresholdTiers and DashboardChangeOutbox.
+- AddTitleLineUpAssociation is different: its source class has neither attribute and no companion Designer file. This is the single discovery gap found in the 19-class scan (MIG-001).
+- The presence of `Up` and `Down` methods is only source-level reversibility evidence. It does not prove that the complete ordered chain applies or rolls back against PostgreSQL, nor that SQL transformations preserve production data.
+- TEST-015 remains open: no inspected CI/test path executes the entire discoverable 19-migration sequence against an empty PostgreSQL database and verifies the final model/schema. The missing migration metadata must be resolved in a separately reviewed migration change before a complete-chain test can pass.
+- No migration, snapshot, database or schema was changed during this audit.
+
+**Required follow-up:** before remediation, decide whether AddTitleLineUpAssociation is intended to be part of the authoritative history (the current snapshot and later migrations imply that it is). Then repair migration metadata using EF's generated pattern, verify migration IDs/order and snapshot consistency, and add PostgreSQL tests for empty-database full-chain apply, pending-migration count, representative constraints, and safe rollback/data transformation where rollback is supported. Do not regenerate or rewrite migration history in this audit PR.
+
 ## 6. Audit completion criteria
 
 The current-state inventory is complete only when all of the following are satisfied:
@@ -1937,3 +1960,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Extended the UI request-count review to PrimaryImageEditor. Multi-select image upload loops over files and awaits one single-IFormFile API upload per file; no batch upload route exists. Added PERF-009 as user-triggered sequential request fan-out with explicit follow-up to decide per-file versus bounded multipart batch semantics. No latency claim or runtime defect is asserted; no code changed.
 
 - **2026-12-29:** Added §5.29 to trace Sources/Evidence, CatalogReference, image/gallery, Community, Dashboard, Merge, Audit/Access and AgentDefinition API families through handlers, stores, UI consumers and existing test evidence. Confirmed collection rendering is not per-row HTTP fan-out in the inspected components; user-triggered actions remain separate. The remaining global gap is the operation-level matrix for every route/verb, validator, SQL projection, response semantics and test. No runtime or test code changed.
+
+- **2026-12-29:** Added §5.30 migration inventory: counted 19 Catalog migration classes, distinguished three hand-authored migrations with embedded discovery attributes from the single AddTitleLineUpAssociation class lacking both attributes and Designer metadata, and checked source-level Up/Down presence. Kept MIG-001 and TEST-015 separate: discovery metadata is missing on one class, while full ordered PostgreSQL chain execution/rollback remains unproven. No migration or database changed.

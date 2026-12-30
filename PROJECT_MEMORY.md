@@ -4316,3 +4316,12 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Confirmed Artist and Person search each use count+page queries; Person/credit relationship reads use batch store calls. Person+SoloArtist PostgreSQL test proves rollback when Person insert fails. Existing gaps remain explicit: UI-001/002, DOM-001/GEO-001, TEST-001/005/008/018/021/022 and related findings.
 - This closes only Artist/Person operation slices; criterion 2 remains open for Title/Song, LineUp/credits, Genre/Role, Release/Recording/Track, Source/Evidence/Reference, Community, Images, Merge, Audit/Access, Agents/Ingestion, GlobalSearch and Dashboard. No code/tests were changed.
 - Audit branch latest checkpoint after inventory/plan update: `e30afa5e13cda1c83371c635b45a37136f542396`; PR #152 remains open/unmerged; exact-head CI pending confirmation.
+
+
+## 2026-12-30 audit handoff — Title/Song/TitleSong operation trace
+
+- Added §5.54 mapping Title/Song/TitleSong routes, request DTOs, commands/queries, handlers, store ports, EF implementations/query shapes, Development actor/write guards, audit outcomes and named tests.
+- Confirmed Title/Song search each uses count+page and set-based TitleGenre/SongGenre predicates; TitleSong tracklist is one projected query joining Song and merge survivor. Title creation validates live Artist/active TitleType; Title.LineUp requires same Artist; publishing with unpublished Artist requires explicit Admin confirmation; TitleSong add checks live parents and positive position.
+- API test scenarios cover Title/Song as prerequisites in ReleaseRecording/Community/Source flows, not as dedicated operation suites. TEST-025 tracks Title/Song operation HTTP/lifecycle gaps; TEST-022 TitleSong routes; TEST-017 relational negative writes; MIG-001/TEST-015 migration discovery/full-chain. UI-004 remains recovery gap.
+- Criterion 2 remains open for remaining feature families. No source, API, test, schema or migration code changed.
+- Audit branch checkpoint after inventory/plan updates: `85e54ff9539406644647e8e7987a46d26d28c387`; PR #152 remains open/unmerged; exact-head CI pending confirmation.

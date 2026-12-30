@@ -4195,3 +4195,9 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Added §9 to the inventory, consolidating remaining unverified claims across catalog data/backfill, deployed migration state, production authentication, branch protection/retirement, dual-database readiness/CI, SSE operations, forwarded-header trust, access-log privacy, Q9 audit controls, Evidence semantics, geographic data, PostgreSQL/test coverage, performance measurement, documentation validation/history, roadmap arithmetic, UI acceptance and current PR validation.
 - Each item now names the evidence or owner decision required to close it. No uncertainty is hidden behind a percentage or inferred from a neighboring test.
 - PR #152 current head at this checkpoint: `dd2b96f6632ae7f94a8abf51dc596fdf7e25ba07`; exact-head workflow #52771542371 was in progress. No review threads/reviews were present.
+
+
+## 2026-12-30 audit handoff — uncertainty register expanded
+
+- Expanded §9 to cover ARCH-001/002/003, UI-001–004, COMM-001/002, IMG-001–003, ING-001 and the remaining documentation classification findings in addition to the previously listed auth/security/operations/roadmap/migration uncertainties.
+- The uncertainty table distinguishes confirmed implementation gaps from unverified deployment/data claims and identifies the finding IDs and closure evidence. The checklist remains open until the full semantic and route/UI/test crosswalk is complete.

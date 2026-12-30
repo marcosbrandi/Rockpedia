@@ -4371,3 +4371,12 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Existing image gaps remain explicit: local disk default without AppHost persistent volume wiring (IMG-001); Domain restore exists but no Application/store/API/UI restore path (IMG-002); no image proposal kind or agent image review/promotion flow (IMG-003); sequential per-file uploads remain PERF-009. Browser acceptance TEST-013 and direct PostgreSQL constraint tests TEST-017 remain open.
 - Criterion 2 remains open for Merge, Audit/Access, Agents/Ingestion, GlobalSearch and Dashboard. No source, test, migration, schema or runtime code changed.
 - Audit branch checkpoint after inventory/plan updates: `e68d70d3bb4d942c6de3ca5d66f4664321a6367e`; PR #152 remains open/unmerged; exact-head CI pending confirmation.
+
+
+## 2026-12-30 audit handoff — Merge and Audit/Access operation traces
+
+- Added §5.61 mapping `/api/catalog/merge/preview` and `/execute`, Artist/Person/Title/Song planner paths, conflict/blocker handling, survivor-wins repoint/dedup rules, merged-record redirects and the single audited unit-of-work commit. Both operations load a 28-table tracked workspace; PERF-011 records this full-table materialization. Application tests use a fake store; API integration uses EF InMemory; PostgreSQL scale/transaction tests are absent.
+- Added §5.62 mapping Q9 audit event search/detail/history/integrity/export and Q10 access capture/search/statistics/reveal. Search paths use SQL filters and bounded pages; export caps at 10,000 rows; reveal/export are audit-logged. Full-chain integrity and access statistics materialize all selected rows in memory.
+- `AUDIT-001` remains open for partitioning, least-privilege DB roles, daily verification, external checkpoints, retention/archive and PostgreSQL chain/concurrency tests. `SEC-002` remains forwarded-header trust; `SEC-003` remains raw-data retention/anonymization/privacy/legal approval and incomplete Q10 metrics. All audit/access API operations remain Development-only until production authentication.
+- Criterion 2 remains open for Agents/Ingestion, GlobalSearch and Dashboard. No runtime/source/test/schema/workflow code changed.
+- Audit branch checkpoint after inventory/plan updates: `3d5aee680f950f7d9b07626f142e9af59b5d14b0`; PR #152 remains open/unmerged; exact-head CI pending confirmation.

@@ -4399,3 +4399,11 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Criterion 1 is checked as source-level inventory coverage; known implementation/validation gaps remain MIG-001 (undiscoverable AddTitleLineUpAssociation), MIG-002 (lossy Song-rating Down), MIG-003 (legacy snapshot version drift), TEST-015 (no full ordered chain), direct PostgreSQL constraint tests and no legacy data bridge. Criterion 2 is also checked. Checklist now 14/16; only atomic roadmap criterion mapping and reproducible progress remain open.
 - Finding register now contains 113 unique findings/corrections, including PERF-012 and MIG-003. No runtime, source, test, migration, schema or workflow code changed.
 - Audit branch checkpoint after inventory/plan updates: `e7a99fed7f86678c23c1ab1143f7d44c57a9da95`; PR #152 remains open/unmerged; exact-head CI pending confirmation.
+
+
+## 2026-12-30 audit handoff — legacy migration boundary and final persistence exception
+
+- §5.65 cross-references legacy `RockpediaDbContext`'s nine DbSets/tables, inline mappings, single discoverable `20250129000000_InitialCreate` migration and `RockpediaDbContextModelSnapshot`, separately from the new 50-DbSet Catalog context. The two databases and migration history tables are intentionally distinct. Legacy routes remain mapped; production blocks legacy writes and user-data reads but leaves unfiltered public catalog GETs. Sync/upload endpoints are placeholders. `DataSeeder` has no call site; no legacy-to-catalog data bridge or startup migration execution was found.
+- Added `MIG-003` for the legacy snapshot's EF `ProductVersion` 10.0.2 vs current API EF Design/Npgsql 11.0.0 packages. This is a verified version mismatch, not proof of runtime/schema failure; inspect EF 11 pending model changes before any future legacy migration.
+- Updated §6 current status: criteria 1 and 2 checked; inventory is 14/16. Remaining open criteria are (12) every active roadmap criterion mapped to evidence/status with atomic scope, and (13) reproducible equal-weight progress with phase/global numerators/denominators. Existing 113 findings/corrections remain explicit; no implementation work is authorized.
+- Audit branch checkpoint after inventory/plan updates: `b1e75615de7710f9d74a2befc28f52fa22957ec4`; PR #152 remains open/unmerged; exact-head CI pending confirmation.

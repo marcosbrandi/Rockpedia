@@ -115,6 +115,8 @@ Actions:
 
 - **Merge and Audit/Access operation trace (2026-12-30):** §§5.61–5.62 map merge preview/execution, four supported entity types, planner resolution, single audited transaction and merged-record redirects; also map Q9 audit search/history/detail/integrity/export and Q10 request capture/search/statistics/reveal. `PERF-011` remains the 28-table merge workspace risk; `AUDIT-001` and `SEC-002/003` retain hash-chain operations, partition/checkpoint/retention, forwarded-header trust and privacy gaps. PostgreSQL merge/audit concurrency evidence remains open (TEST-017/021). Criterion 2 remains open for Agents/Ingestion, GlobalSearch and Dashboard.
 
+- **Remaining operation-family crosswalk completed (2026-12-30):** §§5.63–5.64 map Agent Definition and ingestion run/research/validation/promotion flows, GlobalSearch, Dashboard, ranking settings, PostgreSQL outbox/listener and SSE. The full API/Application operation-family criterion is now checked in §6 (13/16 inventory criteria checked). This does not close ING-001, PERF-005/010/011, AUDIT-001, SEC-002/003, TEST-013/014/015/017/021/026, or the roadmap/progress criteria. No runtime implementation is authorized by this inventory milestone.
+
 ### Workstream B — Reconcile proposal overlap and establish one documentation change set
 
 **Inputs:** open PRs #148, #150 and #152; current `master`; Issue #149.

@@ -4280,3 +4280,12 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - UI-001–004 remain distinct: Person activity-period UI edit path, Person/Artist alias deleted-row discovery, first-50 Admin editor pagination, and primary/child soft-delete recovery. TEST-013 remains open for browser journeys beyond dashboard SSE/lifecycle. Criterion 3 remains open; source inspection and API tests are not browser acceptance.
 - Inventory now has 111 unique findings/corrections (27 TEST findings; UI-006 added) and 11/16 §6 criteria checked. No runtime/UI source, tests, routes or configuration were changed; only the audit register and execution plan were updated.
 - Audit branch head after this pass: `46005b9954a9306ccb3ff9431e7dca6e3bd7b830`; PR #152 remains open/unmerged. Exact-head CI for this commit is not yet confirmed; previous commits are being validated separately. Current master baseline remains `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c`.
+
+
+## 2026-12-30 audit handoff — DbSet/snapshot/migration structural parity
+
+- Added §5.50 after re-reading `CatalogDbContext.cs`, `CatalogDbContextModelSnapshot.cs` and all 19 catalog migration source classes on current master `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c`.
+- Exact structural result: 50/50 DbSet entity types map to 50 unique snapshot table names; all 50 EF `CreateTable` names are present in the snapshot; no snapshot DbSet table is missing a creating migration source. Later additive migrations are mapped for DescriptiveFields, RecordMerge, ImageGallery and AddTitleLineUpAssociation. The raw-SQL Dashboard outbox table is outside the DbSet/snapshot set and remains cross-referenced in §5.6.
+- Snapshot property counts are recorded per entity in §5.50. They include inherited lifecycle/concurrency fields and are not represented as a count of Domain-declared properties. The 50-entity property/configuration/constraint/test semantics remain partial in §§5.34–5.43.
+- `AddTitleLineUpAssociation` remains the known migration-discovery exception (MIG-001); its column is in the snapshot and source but EF metadata/Designer are missing. Full migration-chain execution (TEST-015), lossy rollback (MIG-002) and PostgreSQL negative constraint tests remain independent gates. Criterion 1 remains open despite closing structural table parity.
+- Inventory and plan are documentation-only. No schema, migration, runtime or test changes. Audit branch latest head at this checkpoint: `af52f480a6be2a88671268589069026b5b1e92d5`; PR #152 remains open/unmerged and exact-head CI is pending confirmation.

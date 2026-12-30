@@ -1183,6 +1183,13 @@ Song is a composition and has no owning Artist; Title has exactly one. The compo
 
 `TitleSongPostgresTests.TrackUniquenessSoftDeleteAndRestoreUsePostgresConstraints` creates an isolated PostgreSQL database with EnsureCreatedAsync, creates an Artist, Title and two Songs, and exercises duplicate song/position conflicts, soft-delete reuse, restore conflict and a direct unique-violation insert. It proves the tested TitleSong constraints on the model-created schema, not the ordered migration chain (TEST-015). It returns early when ROCKPEDIA_TEST_POSTGRES is absent; a passing test run alone does not prove this database path ran. It is not evidence for the Title/LineUp composite FK, Title/Song merge constraints or descriptive fields. Continue the separate handler and HTTP test crosswalk before closing this slice.
 
+### 5.37 Title and Song application boundary (partial)
+
+- `TitleUseCases.cs`: creation requires Admin, an existing non-deleted Artist and active TitleType; domain exceptions become validation failures. Successful writes use the catalog unit of work and audit snapshot (description length, not text). The handler also exposes rename, details, type, LineUp assignment and lifecycle commands.
+- `SongUseCases.cs`: Song creation requires Admin; the domain validates name and description. The command handler exposes rename, details, publish, archive, republish, soft-delete and restore; snapshots retain description length rather than content.
+- `CatalogTitleEndpoints.cs`: GET search and detail use actor-aware queries; POST and PUT shown in the route module are guarded by WritesAllowed and construct a DevelopmentAdmin actor. The write guard returns 404 when writes are not allowed. Title search defaults to page 1, size 20, OR genre matching and inclusion of subgenres. Title songs have a separate read route.
+- The PostgreSQL TitleSong test is not blanket coverage for Title or Song lifecycle. The handler/HTTP operation-level test matrix and remaining store query review are still open; do not infer absence of tests from a search for command names alone.
+
 ## 6. Audit completion criteria
 
 The current-state inventory is complete only when all of the following are satisfied:

@@ -1134,6 +1134,34 @@ The API test gap does not imply missing routes or handlers. Keep HTTP compositio
 - **Impact:** The CI smoke and SSE soak environments do not reproduce the database isolation that AppHost uses and that the architecture comment explicitly requires. They may introduce cross-context table/schema interference and cannot prove that the legacy and catalog contexts operate correctly against their separate databases. A passing smoke/soak run is therefore weaker evidence for the intended deployment topology than the workflow names suggest.
 - **Required follow-up:** Provision both `rockpedia` and `rockpedia-db` in each workflow, assign distinct connection strings to the two API contexts and both replicas, wait for both databases, and make smoke/soak assertions cover the catalog and legacy paths separately. Keep this as a workflow-only remediation proposal; do not modify CI during the inventory pass.
 
+### 5.34 Artist and Person property-to-configuration-to-migration crosswalk (partial)
+
+**Scope:** Artist and Person only. This closes one slice of the 50-entity mapping; it does not imply that the remaining entities have completed property-level reconciliation.
+
+| Domain property | EF mapping / physical column | Migration evidence | Constraint / behavior |
+|---|---|---|---|
+| Shared CatalogEntity lifecycle | `CatalogEntityConfiguration`: `id`, `status`, `is_deleted`, `created_at_utc`, `updated_at_utc`, `first_published_at_utc`, `published_at_utc`; PostgreSQL `xmin` is the concurrency token. | Initial catalog migration creates the base columns; snapshot maps the concurrency token. | Status CHECK is on the entity table; soft-delete and publication timestamps are persisted separately. |
+| Artist.Name | Required `name` column. | `InitialCatalogCore` creates the Artist table and required name. | Domain `Guard.RequiredText`; no maximum length is declared in the current Artist mapping. |
+| Artist.OriginCountryCode | Nullable `origin_country_code`, varchar(2). | `DescriptiveFields` adds the column. | DB CHECK accepts NULL or uppercase ISO alpha-2 pattern; domain normalizer validates/canonicalizes the value. |
+| Artist.OriginCity | Nullable `origin_city`, varchar(200). | `DescriptiveFields` adds the column. | Optional short text. |
+| Artist.FormedDate / EndedDate | Each owned `PartialDate` maps to value + `_precision` columns on `artists`. | `DescriptiveFields` adds both value/precision pairs. | Shared check requires both NULL or a supported YYYY[/MM[/DD]] form plus one of exact/circa/before/after/on_or_before/on_or_after. |
+| Artist.Biography | Nullable `biography`, varchar(5,000). | `DescriptiveFields` adds the column. | Optional long text. |
+| Person.BirthName | Required `birth_name`, varchar(200). | `PersonCredits` creates the `persons` table. | DB CHECK enforces char_length 1–200; Domain normalization collapses whitespace and enforces the same maximum. |
+| Person.ArtistId | Nullable `artist_id` FK to `artists`, RESTRICT delete. | `PersonCredits` creates the FK and unique filtered index. | Unique among live Person rows where `artist_id IS NOT NULL AND NOT is_deleted`; this enforces one-to-one, but cannot enforce the approved SoloArtist kind while Artist.Type is absent (DOM-001). |
+| Person.BirthDate / DeathDate | Each owned `PartialDate` maps to value + `_precision` columns on `persons`. | `DescriptiveFields` adds both pairs. | Same shared partial-date CHECK pattern as Artist. |
+| Person.BirthPlace / DeathPlace | Nullable `birth_place` / `death_place`, varchar(200). | `DescriptiveFields` adds both columns. | Optional short text; approved birth/death country codes and normalized place search keys remain absent (GEO-001). |
+| Person.Biography | Nullable `biography`, varchar(5,000). | `DescriptiveFields` adds the column. | Optional long text. |
+| Artist/Person.MergedIntoId | Nullable self-FK `merged_into_id`, RESTRICT delete, indexed. | `RecordMerge` adds columns, indexes, self-FKs and no-self CHECK constraints. | Domain disallows self-merge; DB also rejects a self-reference. Merge is not automatically reversible in V1. |
+
+**Test crosswalk:**
+- `ArtistHandlerTests` covers create, validation, lifecycle, public/Admin visibility and soft-delete/restore with a fake store.
+- `PersonSoloArtistTests` covers atomic Person+Artist creation and one-to-one application behavior with test doubles.
+- `PersonSoloArtistPostgresTests` uses PostgreSQL to force a Person insert failure and verify the paired Artist, Person and audit rows roll back atomically; it calls `EnsureCreatedAsync`, so it is not evidence that the ordered migration chain is discoverable or executable (TEST-015).
+- `TEST-018` records missing direct PostgreSQL violation tests for the Artist/Person descriptive-field CHECK constraints; the existence of EF mappings and migration SQL is not proof that PostgreSQL rejects invalid rows.
+- The current test set does not prove the missing Artist kind or the Person-to-SoloArtist restriction because the domain/API/schema have no Artist.Type field (DOM-001).
+
+**Result:** Artist/Person properties that currently exist have explicit configuration and corresponding migration/snapshot evidence for the reviewed fields. The material mismatches are approved-but-absent Artist.Type and Person birth/death country codes/search keys; the Person.ArtistId unique FK enforces cardinality but not the SoloArtist semantic. Full-chain execution and PostgreSQL constraint-violation evidence remain separate open items.
+
 ## 6. Audit completion criteria
 
 The current-state inventory is complete only when all of the following are satisfied:

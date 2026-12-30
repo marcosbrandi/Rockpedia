@@ -51,7 +51,7 @@ The README and roadmap still expose legacy functional-progress percentages. They
 
 The adopted documentation standard is also not fully reflected in the current `master` structure: `docs/project-history.md` and `docs/decisions/README.md` are absent. Open PRs #148 and #150 both propose the same `docs/project-history.md`, but neither is integrated and neither adds the missing decision index; their duplicate history proposal requires reconciliation rather than a third copy (DOC-032).
 
-The current register contains **102 uniquely numbered findings/corrections**, including 23 test-evidence findings and one governance-configuration finding (GOV-001); an independent scan found no duplicate IDs. A read-only branch/ruleset check found 22 remote branches, only `master` protected by active ruleset `29373490`, and zero non-master branches eligible for the adopted automated cleanup. All 21 non-master branches are currently unprotected; GOV-001 records the conflict between the owner-specific active-work-branch protection requirement and the cleanup workflow's protected-branch exclusion and missing Administration permission. No branch or GitHub setting was changed. PERF-009 records sequential per-file uploads in the multi-image UI; it is not a database N+1 or measured latency claim.
+The current register contains **103 uniquely numbered findings/corrections**, including 24 test-evidence findings and one governance-configuration finding (GOV-001); an independent scan found no duplicate IDs. A read-only branch/ruleset check found 22 remote branches, only `master` protected by active ruleset `29373490`, and zero non-master branches eligible for the adopted automated cleanup. All 21 non-master branches are currently unprotected; GOV-001 records the conflict between the owner-specific active-work-branch protection requirement and the cleanup workflow's protected-branch exclusion and missing Administration permission. No branch or GitHub setting was changed. PERF-009 records sequential per-file uploads in the multi-image UI; it is not a database N+1 or measured latency claim.
 
 The proposal review also found that PR #150's Phase 2 correctly parks the geographic Place hierarchy under the owner-approved no-Place V1 decision, while its Phase 0 P0-05 remains compound and must be split before accepting the proposed 89.3% denominator. PR #148's memory audit is a useful structural map, but its proposed 404-line reduction is not semantically approved; the unique information and current cross-project decisions still require review.
 
@@ -1808,6 +1808,21 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** Query binding, paging/type filters, HTTP error/serialization behavior for GlobalSearch and the start/poll/promote/cancel contract for ingestion can regress without endpoint-level coverage. This is separate from TEST-013 browser acceptance, ING-001 volatile queue/recovery, and TEST-019 relational constraint evidence.
 - **Required follow-up:** Add API tests for GlobalSearch query/type/page/pageSize binding, empty/invalid input and public/Admin visibility; add a deterministic ingestion API test host with fake LLM/web-fetcher services to cover successful start/202 response, persisted run polling, selected-item promotion, cancel/reject behavior and fail-closed configuration/environment cases. Keep PostgreSQL persistence and worker durability tests separate. Do not change runtime code during this inventory pass.
 
+
+### TEST-024 — Line-up and credit mutation lifecycles lack focused integration coverage
+
+- **Area:** Application/Infrastructure integration tests / LineUp membership and catalog credits
+- **Status:** Confirmed focused test-coverage gap; the underlying handlers and API routes exist.
+- **Implementation evidence:**
+  - `LineUpCommandHandlers` exposes create, rename, set-dates, set-differentiator, publish, archive, republish, soft-delete and restore commands.
+  - `CreditCommandHandlers` exposes add/update/soft-delete/restore operations for TitleCredit and SongCredit, plus add/update-dates/soft-delete/restore for LineUpMember and add/remove role operations.
+  - `CatalogLineUpEndpoints.cs` and `CatalogCreditEndpoints.cs` map these operations to the corresponding handlers; writes are guarded to Development and use the development Admin actor.
+- **Existing test evidence:**
+  - `tests/Rockpedia.Infrastructure.Tests/PersonCreditIntegrationTests.cs` contains one broad `FullPersonCreditFlow_PublishesAndListsWithVisibility` scenario. It creates and publishes a LineUp, adds a member, checks duplicate-member conflict, adds a valid role and rejects an invalid role, and creates/lists TitleCredit and SongCredit while checking duplicate and invalid credit outcomes.
+  - That scenario does not exercise LineUp rename/date/differentiator/archive/republish/delete/restore; LineUpMember date update/delete/restore; member-role removal; or TitleCredit/SongCredit update/delete/restore.
+  - Repository search for the corresponding command types found only the Application implementation and API endpoint files, not focused test invocations. The API test suite also has no LineUp/member/credit HTTP route invocation (TEST-021/022).
+- **Impact:** Core lifecycle operations can regress in domain/application-to-persistence behavior without a focused regression test. The existing end-to-end integration scenario proves a useful create/visibility subset, but should not be interpreted as coverage of the full command surface.
+- **Required follow-up:** Add focused integration tests grouped by LineUp lifecycle, membership lifecycle/roles, and TitleCredit/SongCredit lifecycle. Cover successful update/delete/restore, invalid chronology/role combinations, duplicate/idempotent behavior, public visibility and audit events. Add HTTP-level route tests separately under TEST-021/022. Do not alter runtime code during this inventory pass.
 ### MIG-001 — Title.LineUp migration is not discoverable by EF Core
 
 - **Area:** PostgreSQL schema migration / Title-LineUp relationship integrity
@@ -2062,3 +2077,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Cross-matched migration CreateTable operations against the CatalogDbContext model snapshot: 50 distinct tables are created by migration source and exactly match the 50 unique snapshot table names/50 DbSets. Clarified that 67 snapshot ToTable calls are mapping occurrences, not distinct tables, and that the undiscoverable AddTitleLineUpAssociation adds schema present in the snapshot but absent from the discovered migration sequence. No migration/database changed.
 
 - **2026-12-29:** Reviewed SongRatingsAndFivePointScale Up/Down SQL. Up rounds legacy 0–10 half-point ratings to whole 1–5; Down explicitly cannot restore original half-point values and only restores the legacy type/constraint. Added MIG-002 as an intentional lossy-rollback/data-recovery gate and extended TEST-015; no migration or data changed.
+
+- **2026-12-29:** Expanded operation-level test review for LineUp, membership and credits. Existing PersonCreditIntegrationTests covers create/visibility and selected conflict/role validation, but not the remaining lifecycle commands; API-level gaps are tracked separately in TEST-021/022. Added TEST-024; no implementation or tests changed.

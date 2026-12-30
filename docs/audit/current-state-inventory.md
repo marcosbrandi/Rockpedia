@@ -1379,6 +1379,40 @@ The GitHub branches API returned **22 refs**: protected `master` plus **21 non-m
 
 **Closure assessment:** This completes the classification pass for the 29 architecture documents and six ADRs. It does not close the individual content corrections, per-feature implementation crosswalks or owner decisions referenced above. The architecture index, product workflow, ranking, domain proposal and other stale text must still be corrected in the later documentation-alignment workstream; no historical rationale should be deleted merely to make the current status concise.
 
+### DOC-037 — Active contributor and Copilot instructions describe the superseded .NET 10/Supabase repository
+
+- **Area:** Contributor onboarding / AI-agent instructions / repository configuration
+- **Status:** Confirmed active-documentation mismatch on current `master`; correction deferred to the documentation-alignment workstream.
+- **Evidence:**
+  - `CONTRIBUTING.md` still requires the .NET 10 SDK, Supabase CLI and a globally installed `dotnet-ef`; it describes the old `Shared.UI`/Shared.Models/Api structure, asks contributors to branch from `main`, and prescribes Supabase startup, direct host-process execution, migration/seeder commands and manual UI testing.
+  - The current repository default branch is `master`; `global.json` pins .NET SDK `11.0.100`, and `.config/dotnet-tools.json` pins the Aspire CLI `17.0.1`. The canonical local workflow is the Docker + Aspire guide, which requires Docker and the repository-pinned SDK/tool manifest and explicitly says not to start the legacy Supabase stack.
+  - `.github/copilot-instructions.md` repeats and amplifies the obsolete baseline: .NET 10, Supabase/PostgreSQL, GitHub Pages, Supabase Auth, old entity/project layout, old API endpoint-file location, legacy connection string and ports, and a Supabase JWT/Postman workflow. It is an active instruction file, not marked historical.
+  - `dev/dev-start.sh` and `dev/dev-stop.sh` still start/stop Supabase; `CONTRIBUTING.md` links to them as the required test setup. The canonical current guide explicitly says not to use the legacy Supabase workflow.
+- **Impact:** Contributors and coding agents can follow conflicting startup, branch, project-layout, authentication and testing instructions, producing changes against a retired architecture or attempting to run unavailable/unsupported services.
+- **Required follow-up:** Rewrite `CONTRIBUTING.md` around the canonical Docker + Aspire guide, the current solution layout, `master`-based PR workflow and actual CI validation tiers. Replace `.github/copilot-instructions.md` with concise current project instructions that defer to `AGENTS.md`, `PROJECT_MEMORY.md`, Repo-Governance and the current architecture rather than duplicating stale setup or route details. Decide separately whether legacy Supabase scripts are retained with explicit historical warnings or removed in a later approved cleanup; do not delete them during this inventory.
+
+### DOC-038 — Setup-validation script enforces obsolete prerequisites and commands
+
+- **Area:** Developer setup tooling
+- **Status:** Confirmed executable guidance mismatch; no script was run or changed during this read-only audit.
+- **Evidence:**
+  - `dev/validate-setup.sh` treats .NET 10 as the expected SDK, requires the Supabase CLI and a globally installed `dotnet-ef`, then recommends `dev/dev-start.sh`, direct `dotnet ef database update`, the old `dotnet run -- seed` command and direct Web project execution.
+  - Current `global.json` pins .NET `11.0.100`; `.config/dotnet-tools.json` pins Aspire CLI `17.0.1`; the supported setup is documented in `docs/development/docker-aspire.md` and starts the containerized AppHost via the restored local Aspire tool.
+  - The script is referenced by `CONTRIBUTING.md`, so its outdated checks are reachable from the active contributor entry point. Supabase startup scripts remain in `dev/` but are not the supported current workflow.
+- **Impact:** A developer with the supported current toolchain can be incorrectly warned or blocked, while a developer can pass obsolete checks without verifying the actual Aspire prerequisites and workflow.
+- **Required follow-up:** Replace the script with a Windows-first PowerShell validation path consistent with the repository's canonical guide (or retain a cross-platform script with parity), checking the pinned SDK, Docker availability and local tool restore/Aspire CLI. Validate the supported commands without automatically applying migrations or starting an obsolete Supabase stack. Keep this as a planned correction, not an action in the inventory phase.
+
+### DOC-039 — API HTTP sample calls an unregistered template endpoint
+
+- **Area:** API examples / developer tooling
+- **Status:** Confirmed stale sample on current `master`.
+- **Evidence:**
+  - `src/Rockpedia.Api/Rockpedia.Api.http` contains only `GET http://localhost:5248/weatherforecast/`.
+  - Current `Program.cs` maps `/health/*`, `ApiEndpoints.MapEndpoints` and catalog endpoints; the current `ApiEndpoints.cs` contains no `weatherforecast` route. The current catalog API exposes real paths such as `/api/catalog/dashboard`.
+  - The current Docker + Aspire guide documents container-discovered endpoints and same-origin `/api` proxying, not the old standalone launch profile/port in the sample.
+- **Impact:** The default API request sample returns a route-not-found response and gives contributors no valid current API smoke-test example.
+- **Required follow-up:** Replace the template request with a safe current health/read endpoint and document the correct Aspire-discovered base URL or same-origin Web proxy. Keep mutation examples out of the default sample because non-Development catalog mutations and user-specific reads deliberately fail closed pending authentication.
+
 ## 6. Audit completion criteria
 
 **Scope distinction:** These are inventory-closure criteria, not requirements that every product gap be implemented or every test already exist. The inventory may be complete while the repository still has open defects, missing capabilities, unverified operations or test gaps, provided each is accurately mapped, uniquely tracked, supported by evidence, and assigned a concrete closure condition. Remediation belongs to Workstream D and remains separately gated; inventory completion does not authorize implementation.
@@ -1393,7 +1427,7 @@ The current-state inventory is complete only when all of the following audit-cov
 - [x] Unit, integration, PostgreSQL, browser and workflow test coverage is cross-referenced with the relevant capabilities and constraints; provider/test-fidelity limitations are explicit (TEST-001–027 and §§5.6/5.22–5.43 distinguish fake stores, EF InMemory, EnsureCreated, migration execution and exact-SHA CI evidence).
 - [x] Query/request fan-out review is complete across UI, API, Application and data-access layers; SQL N+1, fixed request fan-out, unbounded reads and full-table materialization are distinguished from measured performance (§§5.25/5.37–5.45 recheck PERF-001–011 and the inspected batch paths; these are source/query-shape findings, not latency measurements).
 - [x] Realtime/SSE implementation and all residual SignalR references are fully cross-checked (runtime, tests, workflows, proxy config, DI comment and historical design references; stale items remain logged, not silently cleaned).
-- [ ] Repository configuration, contributor instructions, setup guides and API examples are compared with the current stack and routes; every mismatch or unverified example is tracked rather than silently assumed correct.
+- [x] Repository configuration, contributor instructions, setup guides and API examples are compared with the current stack and routes; confirmed stale instructions and examples are tracked in GOV-001, OPS-002, DOC-017/018 and DOC-037–039, with corrections deferred to the alignment workstream.
 - [x] Liveness/readiness semantics and health probes are assessed against every database required by each configured API surface; the CatalogDbContext readiness gap and AppHost liveness-only probe are explicitly recorded (OPS-001).
 - [x] Architecture/product documents are classified (current, approved/planned, exploratory, historical, superseded or unresolved) across all 29 `docs/architecture/*.md` files and six ADRs (§5.48); material known contradictions remain individually tracked (DOC-003–008, DOC-011–029, DOC-031 and related domain/UI findings).
 - [ ] Every active roadmap criterion is mapped to implementation and acceptance evidence with a defensible status; compound, duplicated, missing or unverified criteria are explicitly identified and parked/deferred scope is kept out of the active denominator.
@@ -2478,6 +2512,8 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-30:** Marked test-evidence cross-referencing and query/request fan-out review complete as audit-coverage criteria. TEST-001–027 and §§5.6/5.22–5.43 map the relevant test providers/limits; §§5.25/5.37–5.45 recheck all 11 PERF findings and inspected batch paths. The underlying missing tests and performance risks remain open findings; this does not claim every workflow is fully tested or performance measured.
 
 - **2026-12-30:** Completed §5.48 classification of all 29 architecture/product Markdown documents and six ADRs. The matrix separates owner-approved requirements, proposed design, implemented subsets, historical/source assessments, superseded models and current contradictions; it does not mark the underlying document-correction work as complete. Audit criterion 11 is now checked.
+
+- **2026-12-30:** Completed the contributor/setup/API-example comparison for criterion 9. Confirmed .NET 10/Supabase/main-era guidance in `CONTRIBUTING.md`, `.github/copilot-instructions.md`, `dev/validate-setup.sh`, `dev/dev-start.sh` and `dev/dev-stop.sh`, plus the unregistered `/weatherforecast/` API sample. Added DOC-037–039 and checked criterion 9; no legacy script was executed or deleted.
 
 ## 9. Remaining uncertainties and unverified claims
 

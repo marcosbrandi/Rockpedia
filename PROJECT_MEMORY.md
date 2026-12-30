@@ -4174,3 +4174,11 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Exact-head workflow run `52770201697` for PR #152 head `fee725d390951b1216dd729936a7b8da46efc89c` completed successfully: build and Domain/Application/API/Infrastructure/Browser unit tests passed; Docker build was skipped by the docs-only path classifier.
 - PR #122 remains open/non-draft and 38 commits behind current master. PR #148 remains open/non-draft and PR #150 open/draft; both are based on the 2026-12-28 master snapshot and are 6 commits behind current master.
 - Refreshed exact-line PROJECT_MEMORY comparisons: #152 retains 4,025/4,026 current master lines (only the old Last updated header is replaced) and adds 103 nonblank audit handoff lines; #148 has 478 line occurrences absent (403 distinct values, 402 nonblank) plus 37 additions; #150 has 15 line occurrences absent (9 unique nonblank) and no additions, reflecting post-base master updates. No memory reduction or consolidation is accepted.
+
+
+## 2026-12-30 audit handoff — live branch inventory
+
+- Refreshed GitHub branches API: 22 refs total, 21 non-master, all 21 unprotected; only master is protected.
+- Matched all 21 branch names to current PRs and compared exact tip commits against master `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c`. Five are open PR heads (#65/#122/#148/#150/#152); nine are closed-unmerged PR heads (#54/#58/#59/#60/#61/#63/#70/#98/#99); seven have no current PR.
+- Of the seven no-PR branches, `main` and `copilot/complete-implementation-plan` are exact commit ancestors of master; five other tips diverge. The two ancestors have no merged-PR/exact-SHA validation record and therefore are not eligible for the current automatic cleanup workflow. The other 19 non-master tips diverge from master, though content may have been cherry-picked elsewhere; no such content integration is inferred.
+- **0/21** non-master refs currently meet the adopted automatic cleanup criteria. PR #151/#153 source branches are absent, consistent with prior automated cleanup. No branch was deleted, protected, unprotected, merged or closed. GOV-001 remains open.

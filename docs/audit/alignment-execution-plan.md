@@ -95,6 +95,8 @@ Actions:
 
 - **DbSet/snapshot/migration parity (2026-12-30):** §5.50 re-read the CatalogDbContext, snapshot and all 19 migration sources. It maps 50/50 DbSet entity types to 50 unique snapshot tables and maps every EF-created table to its creating/additive migration source; the raw-SQL dashboard outbox is called out separately. `AddTitleLineUpAssociation` remains present in source/snapshot but undiscoverable by EF (MIG-001). This closes the structural table parity sub-check only; property semantics, constraints/seeds, legacy context, full-chain execution, rollback and PostgreSQL enforcement remain open, so criterion 1 stays unchecked.
 
+- **Validation/HTTP outcome crosswalk (2026-12-30):** §5.51 documents Domain guards/normalizers, `UseCaseResult` status mapping, the only dedicated `IngestionProposalValidator`, image magic-byte inspection, Development actor/write guards and shared HTTP outcome translation. The 47 registered handlers are referenced by endpoint modules and the 29 Application store ports match 29 Infrastructure adapters. This is still a composition/validation overview, not a complete per-route validator→store→SQL→UI→test matrix; criterion 2 remains open.
+
 ### Workstream B — Reconcile proposal overlap and establish one documentation change set
 
 **Inputs:** open PRs #148, #150 and #152; current `master`; Issue #149.

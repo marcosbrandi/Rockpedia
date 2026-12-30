@@ -4201,3 +4201,9 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 
 - Expanded §9 to cover ARCH-001/002/003, UI-001–004, COMM-001/002, IMG-001–003, ING-001 and the remaining documentation classification findings in addition to the previously listed auth/security/operations/roadmap/migration uncertainties.
 - The uncertainty table distinguishes confirmed implementation gaps from unverified deployment/data claims and identifies the finding IDs and closure evidence. The checklist remains open until the full semantic and route/UI/test crosswalk is complete.
+
+
+## 2026-12-30 audit handoff — uncertainty listing criterion
+
+- Cross-checked §9 against all finding families: DOM/UI/COMM/IMG/PERF/ARCH/GOV/OPS/AUTH/DEC/PROV/GEO/ING/SEC/AUDIT/TEST/MIG/DOC. Added explicit references for listener-reconnection tests (TEST-014) and the no-Place roadmap conflict (DOC-031).
+- Marked the checklist criterion for explicitly listing all currently identified uncertainties as complete. This does not close the underlying findings or the overall inventory.

@@ -113,6 +113,8 @@ Actions:
 
 - **Community and Images operation trace (2026-12-30):** §§5.59–5.60 map ratings, ranking, private collections, comments/moderation, LocalUser provisioning and primary/gallery image operations through endpoints, handlers, stores, persistence and tests. Confirms joined collection reads and image content-addressing/ETags, while retaining `COMM-001`/`PERF-008`, `IMG-001–003`, `PERF-009`, and TEST-017/013 gaps. New `PERF-012` records full rating-set materialization for summary/ranking aggregates. Criterion 2 remains open for Merge, Audit/Access, Agents/Ingestion, GlobalSearch and Dashboard.
 
+- **Merge and Audit/Access operation trace (2026-12-30):** §§5.61–5.62 map merge preview/execution, four supported entity types, planner resolution, single audited transaction and merged-record redirects; also map Q9 audit search/history/detail/integrity/export and Q10 request capture/search/statistics/reveal. `PERF-011` remains the 28-table merge workspace risk; `AUDIT-001` and `SEC-002/003` retain hash-chain operations, partition/checkpoint/retention, forwarded-header trust and privacy gaps. PostgreSQL merge/audit concurrency evidence remains open (TEST-017/021). Criterion 2 remains open for Agents/Ingestion, GlobalSearch and Dashboard.
+
 ### Workstream B — Reconcile proposal overlap and establish one documentation change set
 
 **Inputs:** open PRs #148, #150 and #152; current `master`; Issue #149.

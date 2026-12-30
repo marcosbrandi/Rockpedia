@@ -117,6 +117,8 @@ Actions:
 
 - **Remaining operation-family crosswalk completed (2026-12-30):** §§5.63–5.64 map Agent Definition and ingestion run/research/validation/promotion flows, GlobalSearch, Dashboard, ranking settings, PostgreSQL outbox/listener and SSE. The full API/Application operation-family criterion is now checked in §6 (13/16 inventory criteria checked). This does not close ING-001, PERF-005/010/011, AUDIT-001, SEC-002/003, TEST-013/014/015/017/021/026, or the roadmap/progress criteria. No runtime implementation is authorized by this inventory milestone.
 
+- **Persistence/entity inventory completed at source level (2026-12-30):** §5.65 maps the legacy `RockpediaDbContext` (9 DbSets/9 tables/one InitialCreate migration/default history table) separately from the new `CatalogDbContext` (50 DbSets/50 tables/19 migration sources/custom history table plus raw-SQL outbox). §§5.34–5.44 and §5.50 cross-reference all current entity families, shared/owned value mappings, configurations, snapshot tables, seeds and migration sources. Criterion 1 is checked in §6 as inventory coverage; MIG-001/002/003, TEST-015, PostgreSQL constraint gaps and absence of a legacy-to-catalog data bridge remain explicit. Checklist status is now 14/16; only roadmap criterion decomposition and reproducible progress remain open.
+
 ### Workstream B — Reconcile proposal overlap and establish one documentation change set
 
 **Inputs:** open PRs #148, #150 and #152; current `master`; Issue #149.

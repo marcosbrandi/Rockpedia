@@ -900,6 +900,18 @@ This pass extends the persistence review beyond the Release/Recording/Track subs
 
 **Cleanup decision:** zero branches are currently demonstrated eligible for deletion by the prescribed workflow. Two non-master tips are contained in `master`; `main` is explicitly retained by the workflow, and `copilot/complete-implementation-plan` does not satisfy the workflow's merged-PR-to-`master` and exact-SHA validation requirements. The remaining 19 non-master branches are not contained in `master`; five are heads of currently open PRs and fourteen are associated with closed-unmerged or otherwise unmerged work. The cleanup workflow on current `master` (blob `bc78d4cc7ceaf90e3bf1e0d00612c4e330924bd7`) only deletes a same-repository PR source branch after a successful exact-merge-SHA push validation for a merged PR targeting `master`, and also preserves retained names, protected branches, open-PR heads and moved branch tips. Its scheduled backfill does not justify bypassing those checks. Do not delete any branch manually; re-evaluate through the workflow after the required evidence exists.
 
+### GOV-001 — Active work branches are not covered by the required protection lifecycle
+
+- **Area:** Repository governance / branch protection and automated cleanup
+- **Status:** Confirmed configuration gap against the owner-established local policy; no GitHub settings were changed.
+- **Evidence:**
+  - The GitHub repository rulesets endpoint returns one active ruleset, ID `29373490`, named `master protection`. Its only included ref is `refs/heads/master`; rules enforce deletion/force-push protection, pull-request integration and required `dotnet-build`, `dotnet-test` and `docker-build` status checks. No bypass actors are configured.
+  - The live branches API returns 22 branches. Only `master` reports `protected: true`; all 21 non-master branches report `protected: false`, including all five current open-PR heads.
+  - Repo-Governance v1.5.0 `BRANCH-STRATEGY.md` requires default-branch protection and PR-based changes. `BRANCH-LIFECYCLE.md` permits automatic deletion only for merged PR source branches after successful exact-resulting-SHA post-merge validation; protected branches are excluded. Closed-unmerged branches require separate explicit authorization and are not part of the automatic merged-branch path.
+  - The owner-established Rockpedia local preference is stricter: protect `master` and unintegrated/unvalidated work branches; integrated and validated branches need not remain protected.
+- **Impact:** The current ruleset does not enforce the requested protection against deletion/force-push or required checks for active work branches. Conversely, a blanket rule protecting every non-default branch would cause the existing cleanup workflow to skip validated merged source branches because protected branches are excluded.
+- **Required follow-up:** Design a protection lifecycle compatible with the exact-SHA cleanup workflow: active unintegrated/unvalidated branches must be protected, and protection may be removed only after the merged result is validated, through explicitly authorized automation or another reviewed mechanism. Keep the default branch protected throughout. Do not manually delete or unprotect branches; do not change GitHub settings until the lifecycle, permissions and cleanup interaction are reviewed and explicitly authorized.
+
 ### TEST-021 — Selected catalog endpoint families lack HTTP-level regression tests
 
 - **Area:** API composition / LineUp, catalog read models and ranking settings

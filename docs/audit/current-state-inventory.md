@@ -1050,7 +1050,7 @@ The API test gap does not imply missing routes or handlers. Keep HTTP compositio
 
 **Required follow-up:** before remediation, decide whether AddTitleLineUpAssociation is intended to be part of the authoritative history (the current snapshot and later migrations imply that it is). Then repair migration metadata using EF's generated pattern, verify migration IDs/order and snapshot consistency, and add PostgreSQL tests for empty-database full-chain apply, pending-migration count, representative constraints, and safe rollback/data transformation where rollback is supported. Do not regenerate or rewrite migration history in this audit PR.
 
-### 5.30 Domain → EF Core model → migration crosswalk
+### 5.31 Domain → EF Core model → migration crosswalk
 
 **Implementation baseline:** master at 36dc85e5b9b75872d2d0c7acd96eb0e64d31632c.
 
@@ -2013,6 +2013,6 @@ This pass compared earlier audit notes with the actual `master` source and the e
 
 - **2026-12-29:** Re-fetched all four overlapping PR #148/#150 files and confirmed byte identity for AGENTS.md as well as README, project-history and project-roadmap. Recomputed PROJECT_MEMORY line comparisons against current master and both branches: PR #152 omits one master line occurrence and adds 42 new nonblank lines; PR #148 omits 478 master line occurrences (403 distinct line values) and adds 37 new lines. Counts are snapshot-specific structural evidence only; semantic review remains mandatory.
 
-- **2026-12-29:** Added §5.30: compared all 50 CatalogDbContext DbSets with the 50 snapshot entity types (exact set parity after namespace normalization), cross-checked the 50 explicit entity configurations, and verified the separate catalog migration-history table. Confirmed the snapshot contains Title.LineUpId composite index/FK while AddTitleLineUpAssociation lacks EF discovery attributes; the next three inspected migrations have metadata. TEST-015 remains open for full PostgreSQL chain execution. No runtime or migration files changed.
+- **2026-12-29:** Added §5.31: compared all 50 CatalogDbContext DbSets with the 50 snapshot entity types (exact set parity after namespace normalization), cross-checked the 50 explicit entity configurations, and verified the separate catalog migration-history table. Confirmed the snapshot contains Title.LineUpId composite index/FK while AddTitleLineUpAssociation lacks EF discovery attributes; the next three inspected migrations have metadata. TEST-015 remains open for full PostgreSQL chain execution. No runtime or migration files changed.
 
 - **2026-12-29:** Compared PR #148's project-memory delta audit baseline (`17401b7...`) with the live current master memory (`84abfa...`). The proposal audit reports 18 removed headings, but the current master has 236 headings versus 223 in PR #148 and 20 current headings are absent; two 2026-12-29 branch-lifecycle headings postdate its source baseline. Added DOC-036; no memory content was removed or consolidated.

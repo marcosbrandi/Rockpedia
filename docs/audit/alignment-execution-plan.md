@@ -62,7 +62,7 @@ Actions:
 - Every in-scope audit area has an explicit coverage status and source evidence.
 - Every remote branch is inventoried and classified as integrated/retained, open/unintegrated, closed-unmerged, protected, or eligible only through the prescribed cleanup workflow.
 - Every material finding has a unique ID, impact, current classification, next action and objective closure condition, including OPS-001 for the dual-database readiness gap.
-- All false positives/withdrawn findings remain visible with their correction rationale.
+- All false positives/withdrawn findings remain visible with their correction rationale. §9 consolidates current unverified claims and the evidence/decision required to close or retain each.
 - Current owner decisions and project boundaries are cross-checked; uncertainties are listed rather than hidden.
 - The owner can review the inventory and understand exactly what is known, unknown and blocked.
 

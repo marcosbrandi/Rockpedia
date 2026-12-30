@@ -4132,3 +4132,11 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Added TEST-027 for missing PostgreSQL negative-write coverage of LocalUser issuer/subject pairing and uniqueness; Title/Song rating score/FK/live uniqueness; CollectionItem status/FK/live uniqueness; and RankingThresholdTier range/order/unique constraints. TEST-012 continues to own distinct-user isolation; AUTH-001 the non-Development authentication boundary; MIG-002 the title-rating rollback transformation.
 - The Community/ratings migration initially creates TitleRating with the prior half-point 0–10 scale; `20261216120000_SongRatingsAndFivePointScale` transitions to the current whole-number 1–5 contract and adds SongRating. Ranking tiers are created and seeded by `20261216150000_RankingThresholdTiers`. Full ordered migration execution remains TEST-015.
 - No runtime, test, schema or migration code changed. Inventory count now **107 unique findings/corrections**, including **27 TEST findings**; PR #152 remains unmerged.
+
+
+## 2026-12-30 audit handoff — Genre, Role, aliases and TitleType
+
+- Added §5.42 to the audit inventory for Genre, GenreAlias, TitleGenre, SongGenre, Role, RoleContext, RoleAlias, PersonAlias, ArtistAlias and TitleType.
+- Confirmed EF configuration/migration declarations for Genre parent/normalized-name/slug/display-order, alias type and uniqueness, Title/Song assignment FKs/uniqueness, Role category/display order/contexts, and TitleType eligibility flags/unique code.
+- Existing PostgreSQL suites `GenreRestorePostgresTests` and `RoleRestorePostgresTests` prove selected uniqueness/restore-collision paths on `EnsureCreatedAsync` schemas, not all relational constraints or full migration execution. Expanded TEST-017 with Genre parent/display-order/alias-type/assignment checks. TEST-005 and TEST-010 retain their distinct alias and auxiliary restore scopes.
+- No new finding ID, performance finding, or runtime/test/schema/migration change.

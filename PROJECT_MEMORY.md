@@ -4298,3 +4298,12 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Composition parity remains 47 registered command/query handler classes referenced by endpoint modules and 29 Application store/unit-of-work ports matched to 29 Infrastructure adapters. This does not prove route-by-route behavior or test coverage.
 - Criterion 2 remains open: §§5.25–5.29 and §5.51 do not yet map every route/verb/query parameter to exact DTO validation branch, handler, store method/SQL, actor/visibility, UI control and focused unit/API/PostgreSQL/browser test. No source or runtime code changed.
 - Audit branch head after inventory/plan updates: `4345dc5b02616e3e1c4d4e9aa648688a249978ee`; PR #152 remains open/unmerged. Exact-head CI pending confirmation.
+
+
+## 2026-12-30 audit handoff — UI/Admin flow inventory criterion closed
+
+- Added §5.52 after reading the primary Admin editors, shared UI components and their endpoint groups. Together with §§5.25–5.29 and §5.49, it maps public lists/details, search/ranking/dashboard, community, all major Admin editors, Sources/Evidence/References, images, merge/ingestion and operational Admin tools to API/Application capability families.
+- Explicitly records the Development-only AdminMode/CanEditCatalog simulation, `includeUnpublished` behavior, public pagination vs first-50 Admin lists, deleted-row recovery, child restore mismatches, empty/error/loading states and the related UI findings. UI-001–006 and linked AUTH/IMG/COMM/PERF/TEST findings retain every identified incomplete path.
+- Marked §6 criterion 3 complete as a UI-flow inventory/crosswalk criterion. Browser acceptance remains separately open under TEST-013; this check does not claim browser journeys passed.
+- Coverage is now 12/16 criteria checked, four remain open. Finding count remains 111 unique IDs; no new finding ID or source/UI/test code change was made.
+- Audit branch head after inventory/plan updates: `0fe0882fd8ce4b89a48e1dfee5304b78d5c635bf`; PR #152 remains open/unmerged. Exact-head CI pending confirmation.

@@ -103,6 +103,8 @@ Actions:
 
 - **Title/Song/TitleSong operation trace (2026-12-30):** §5.54 follows search/detail/create/update/type/LineUp/lifecycle and tracklist operations through DTOs, handlers, ports, EF query shapes, Development authorization/audit and named tests. It confirms set-based genre filters, bounded count+page search and a single-query TitleSong join projection. TEST-017/022/025 and MIG-001/TEST-015 remain explicit constraint, HTTP-route and migration gates. This closes only the Title/Song/TitleSong slices; criterion 2 remains open.
 
+- **LineUp/member/credit/Role operation trace (2026-12-30):** §5.55 maps LineUp lifecycle and read models, members/member roles, Title/Song credits and Role/RoleAlias through routes, handlers, stores, authorization/audit and test evidence. Confirms LineUp Songbook uses a bounded count/page/batched-title query pattern rather than N+1. Missing direct API and PostgreSQL negative tests remain TEST-017/021/022/026; criterion 2 remains open for remaining areas.
+
 ### Workstream B — Reconcile proposal overlap and establish one documentation change set
 
 **Inputs:** open PRs #148, #150 and #152; current `master`; Issue #149.

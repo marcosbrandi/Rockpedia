@@ -4085,10 +4085,22 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 ## 2026-12-30 audit handoff — Title/Song crosswalk
 
 - Audit branch: `docs/current-state-inventory-2026-12-29`; the consolidated audit remains documentation-only and unmerged.
-- The inventory and execution plan were extended with the Title/Song property, Application, HTTP and persistence-query review (§§5.35–5.37). The register now contains **105 uniquely numbered findings/corrections**, including **25 TEST findings**; no audit-completion claim is made.
+- The inventory and execution plan were extended with the Title/Song property, Application, HTTP and persistence-query review (§§5.35–5.37). The register now contains **106 uniquely numbered findings/corrections**, including **26 TEST findings**; no audit-completion claim is made.
 - Added TEST-025 for missing focused Title/Song mutation and search/detail regression coverage. TEST-006 continues to own primary-entity restore coverage; TEST-022 continues to own TitleSong/association route coverage; TEST-015 and MIG-001 remain separate migration-chain/discovery gates.
 - Verified `TitleSongPostgresTests.TrackUniquenessSoftDeleteAndRestoreUsePostgresConstraints`: isolated PostgreSQL database, `EnsureCreatedAsync`, duplicate pair/position, soft-delete reuse, restore conflict and direct unique-violation assertion. It does not exercise the ordered migration chain or Title/Song entity lifecycle.
 - `CatalogReplicationIntegrationTests`, `ReleaseRecordingIntegrationTests` and `GenreIntegrationTests` use EF InMemory for the reviewed Title/Song workflows. API tests create/publish Title/Song records as setup in broader scenarios but do not directly test their search/detail, rename/details, TitleType/LineUp mutation, archive, republish or soft-delete routes.
 - Reviewed `TitleStore.SearchAsync`, `SongStore.SearchAsync`, `GenreFilterExpansion` and `TitleSongStore.ListByTitleAsync`: count + paged query for Title/Song search; one taxonomy load for subgenre expansion; correlated set-based `Any` predicates; one joined/projected query for Title tracklists. No additional per-item I/O/N+1 was identified in these paths. Static review is not query-count/scale evidence.
 - Inventory blob SHA: `f6478ad7b26cab4186d21d926647d4f882eb90c8`. Execution-plan blob SHA after count correction: `023b74b3dab13aeb3d788de3f4b82462cdf132d2`. The pre-memory-update branch head was `8f86c15c515261853a7b511e8df4b73b2917ce6f`.
 - Workflow run `52766569772` was still in progress when inspected on earlier head `e0ec9ea23d432bbb1f543af2b26d31ba31ac7d8b`; it is not evidence for the later audit commits. Recheck exact-head PR CI after this handoff update.
+
+
+## 2026-12-30 audit handoff — Release/Recording crosswalk
+
+- Continued on audit branch `docs/current-state-inventory-2026-12-29`; PR #152 remains documentation-only and unmerged.
+- Added §5.38 to the inventory: partial Domain → EF configuration → migration → Application → API → test crosswalk for Recording, RecordingArtist, RecordingVersion, RecordingCredit, ReleaseFormat, Release, ReleaseTitle, ReleaseMedium, Track and TrackArtist.
+- Added TEST-026 for Release/Recording HTTP coverage. Existing API coverage consists of one integrated Development happy path and one Production fail-closed Release-create test; the remaining read/mutation route families are not directly exercised. This is a test-evidence gap, not proof of route defects.
+- Verified the ten-entity configuration and the `20261213000000_ReleaseRecording.cs` migration declarations. Ordered migration-chain execution remains unproven (TEST-015); negative PostgreSQL relational enforcement remains TEST-004.
+- Confirmed `ReleaseRecordingIntegrationTests` uses EF Core InMemory for workflow semantics. `ReleaseTracklistBatchPostgresTests` uses PostgreSQL with `EnsureCreatedAsync` and checks bounded read-command counts over a 20-track medium; it does not validate migration-chain execution or negative writes.
+- No new performance finding was added: Recording/Release association read loops are already PERF-006; Release media format lookup is PERF-003; multi-ID Recording artist/Release title/Track artist validation loops are PERF-007. Tracklist reads use batched projections and have the existing bounded-query PostgreSQL test.
+- Inventory register: **106 uniquely numbered findings/corrections**, including **26 TEST findings**. The execution plan and handoff were synchronized; inventory completion is still not claimed.
+- No application code, tests, migrations, schema, workflows, runtime configuration, PR state, branch protection or branch deletion was changed.

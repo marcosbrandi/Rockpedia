@@ -1846,6 +1846,18 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Impact:** Readers following the Rockpedia integration contract reach a nonexistent branch reference and may miss the current Auth-Gateway protocol/decision status.
 - **Required follow-up:** Update the Rockpedia-owned link to the current Auth-Gateway `master` document (or a stable commit permalink after the target content is reviewed). Do not edit Auth-Gateway from this Rockpedia workstream; recheck the target ref before finalizing the link.
 
+### DOC-036 — PR #148's memory-delta audit is based on a stale master snapshot
+
+- **Area:** Project memory consolidation / proposal evidence integrity
+- **Status:** Confirmed stale comparison baseline; no memory consolidation is approved.
+- **Evidence:**
+  - PR #148's `docs/project-memory-audit.md` section “Master-to-proposal memory delta audit — 2026-12-28” explicitly compares master `PROJECT_MEMORY.md` blob `17401b7cd5639a3d3708f4c2d2a51f4db495e8c5` against proposal blob `18e982a0b9ffab03d6bbaa49ba436fee9977335e`, and claims 234 source headings, 223 proposal headings, 18 removed headings and 7 added headings.
+  - The current audited master `PROJECT_MEMORY.md` is blob `84abfa97e80213ee64e797ca88dd758669ddee50` and has 236 headings. PR #148's current proposal blob `18e982a0b9ffab03d6bbaa49ba436fee9977335e` has 223 headings; a direct heading comparison finds 20 current-master headings absent from the proposal.
+  - Two current-master headings absent from the older delta list are “Validated merged-branch cleanup harmonization” and “Branch cleanup PR validation” (2026-12-29). The PR #148 delta table does not account for these later source additions, so its “all removed headings” conclusion is not current.
+  - A separate exact-line comparison against the current master snapshot found 478 master line occurrences absent from PR #148's proposal (403 distinct line values), with 37 proposal-only line occurrences. These are structural counts, not a semantic classification of every removed statement.
+- **Impact:** The proposed audit cannot establish preservation/completeness of the current owner decisions or recent branch-lifecycle instructions. Treating its 2026-12-28 delta as exhaustive risks dropping later authoritative project context.
+- **Required follow-up:** Re-run the memory heading and line-delta audit against the live current master SHA, account for every removed and added heading, and semantically trace each owner decision, long-lived engineering rule, unresolved gate and cross-project constraint to an authoritative destination. Do not merge PR #148's memory reduction or treat its current delta report as complete until this review passes.
+
 ### Corrections to prior findings
 
 - **UI-002 (Person/Artist aliases):** Still confirmed. The current `AliasUseCases.cs` blob `47df72a2f97d9170da01bad77dbcfc452e80d542` defines list queries without an `includeDeleted` parameter; the store list contract likewise has no such parameter. The editors' Restore controls do not make deleted aliases discoverable.
@@ -2002,3 +2014,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Re-fetched all four overlapping PR #148/#150 files and confirmed byte identity for AGENTS.md as well as README, project-history and project-roadmap. Recomputed PROJECT_MEMORY line comparisons against current master and both branches: PR #152 omits one master line occurrence and adds 42 new nonblank lines; PR #148 omits 478 master line occurrences (403 distinct line values) and adds 37 new lines. Counts are snapshot-specific structural evidence only; semantic review remains mandatory.
 
 - **2026-12-29:** Added §5.30: compared all 50 CatalogDbContext DbSets with the 50 snapshot entity types (exact set parity after namespace normalization), cross-checked the 50 explicit entity configurations, and verified the separate catalog migration-history table. Confirmed the snapshot contains Title.LineUpId composite index/FK while AddTitleLineUpAssociation lacks EF discovery attributes; the next three inspected migrations have metadata. TEST-015 remains open for full PostgreSQL chain execution. No runtime or migration files changed.
+
+- **2026-12-29:** Compared PR #148's project-memory delta audit baseline (`17401b7...`) with the live current master memory (`84abfa...`). The proposal audit reports 18 removed headings, but the current master has 236 headings versus 223 in PR #148 and 20 current headings are absent; two 2026-12-29 branch-lifecycle headings postdate its source baseline. Added DOC-036; no memory content was removed or consolidated.

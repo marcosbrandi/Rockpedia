@@ -4157,3 +4157,12 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
   - §5.34: 2; §§5.35–5.37: 3; §5.38: 10; §5.39: 8; §5.40: 3; §5.41: 7; §5.42: 10; §5.43: 7.
 - Rechecked the complete `CatalogDbContext.cs` file: 50 DbSet declarations (the first quick regex that required single-line property initializers undercounted the three multiline declarations; the source itself is consistent with 50). Prior structural inventory remains 50 explicit configuration registrations, 50 unique physical table names and 19 migration source classes.
 - This closes the family coverage map, not semantic audit completion. Every entity family has at least a partial property/configuration/migration/Application/API/test crosswalk, but exhaustive property/constraint/seed/migration/route/UI/PostgreSQL evidence reconciliation remains open. Workstream A remains in progress; no feature/remediation work is authorized.
+
+
+## 2026-12-30 audit handoff — Performance finding source recheck
+
+- Added §5.45 and rechecked all 11 PERF findings against current source.
+- Confirmed current SQL N+1 paths: Release media format lookup (PERF-003); Title/Song Genre assignment listing (PERF-004); Recording/Release association reads (PERF-006); multi-ID Recording/Release/Track validation (PERF-007); and IngestionPromoter per-item catalog/relationship resolution (PERF-010).
+- Confirmed non-N+1 categories: Artist/Release UI request fan-out (PERF-001/002); Dashboard 17 fixed full-snapshot reads (PERF-005); unbounded comment history/filtering (PERF-008); sequential per-image HTTP uploads (PERF-009); MergeStore's 28 full-table reads (PERF-011).
+- Confirmed the earlier duplicate-search phase in ingestion uses SearchCatalogBatchAsync, and source URL resolution is cached within a promotion. Confirmed batched read paths for Title/Song search, TitleSong tracklist, CreditQueryHandlers, SourceStore evidence visibility (bounded by five target kinds) and CatalogReferenceStore; no additional item-dependent lookup loops were identified.
+- No new performance finding or runtime change. These remain source/query-shape findings without latency benchmarks; query-count tests are still required as specified.

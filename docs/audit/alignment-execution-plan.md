@@ -119,6 +119,8 @@ Actions:
 
 - **Persistence/entity inventory completed at source level (2026-12-30):** §5.65 maps the legacy `RockpediaDbContext` (9 DbSets/9 tables/one InitialCreate migration/default history table) separately from the new `CatalogDbContext` (50 DbSets/50 tables/19 migration sources/custom history table plus raw-SQL outbox). §§5.34–5.44 and §5.50 cross-reference all current entity families, shared/owned value mappings, configurations, snapshot tables, seeds and migration sources. Criterion 1 is checked in §6 as inventory coverage; MIG-001/002/003, TEST-015, PostgreSQL constraint gaps and absence of a legacy-to-catalog data bridge remain explicit. Checklist status is now 14/16; only roadmap criterion decomposition and reproducible progress remain open.
 
+- **Legacy context/migration boundary and final persistence exception (2026-12-30):** §5.65 distinguishes the nine-table legacy `RockpediaDbContext` and its single discoverable InitialCreate migration from the 50-table `CatalogDbContext` and its 19 migration sources. It records the separate DB/history-table configuration, unconditional legacy route mapping, unfiltered legacy public reads, no startup migration execution, no data bridge, unused legacy seeder and placeholders. `MIG-003` records the legacy EF 10.0.2 snapshot vs EF 11.0.0 package drift as unverified tooling risk. Criteria 1 and 2 are now checked; the inventory is 14/16. Only roadmap atomic criterion mapping and reproducible equal-weight progress remain open.
+
 ### Workstream B — Reconcile proposal overlap and establish one documentation change set
 
 **Inputs:** open PRs #148, #150 and #152; current `master`; Issue #149.

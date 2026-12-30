@@ -4233,3 +4233,11 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 
 - Marked the SSE/SignalR inventory criterion complete after searching all current-master references and inspecting the actual API broadcaster registration. Runtime is SSE-only; stale Nginx `/hubs/` proxy and Application DI comment remain logged under ARCH-001; ADR-003/product-workflow/search references remain logged under DOC-004/005/016/024.
 - Clarified TEST-014: current tests prove restart invalidation, not active PostgreSQL connection-loss fault injection through the hosted listener's automatic retry loop. External monitoring and that deterministic fault-injection test remain open.
+
+
+## 2026-12-30 audit handoff — PR #152 commit-history and CI state
+
+- PR #152 remains open/non-draft, mergeable clean, and changes exactly three files (`PROJECT_MEMORY.md`, inventory and execution plan). Its current base is `6d2e82f2db4450122dd73aa6a59373f5b682e504`; current master `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c` is one commit beyond that base.
+- GitHub compare against the PR base reports 410 commits ahead/0 behind, despite the three-file net diff. Treat this as an unusual long commit history requiring review; do not rebase or merge without explicit authorization.
+- Exact-head runs #52770201697 (`fee725...`) and #52772956206 (`c9d5...`) passed build and all five test partitions; Docker was skipped for docs-only changes. Current head `aedf0430e6a4b006840a0bf46fb5cff297539620` is queued in run #52773299952.
+- No review threads or submitted reviews were present at the last check.

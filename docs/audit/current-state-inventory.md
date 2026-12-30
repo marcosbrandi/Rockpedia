@@ -1327,7 +1327,7 @@ The current-state inventory is complete only when all of the following are satis
 - [ ] README/roadmap progress is reproducible using the adopted v1.5.0 equal-weight formula, with atomic criteria, evidence, statuses and phase/global numerators and denominators reconciled; otherwise percentages are omitted until it is.
 - [x] Read-only remote branch inventory identifies the exact branch heads (snapshot §5.24), PR states, integration/ancestry, protection/retention status and automated-cleanup eligibility (§5.46); no manual deletion is performed.
 - [x] Tracking issue #149 links to this register and execution plan and reflects the current findings, open gates and remaining actionable queue (body refreshed 2026-12-30).
-- [ ] All remaining uncertainties and unverified claims are explicitly listed.
+- [x] All currently identified uncertainties and unverified claims are explicitly listed in §9 with finding IDs and closure evidence; re-open the list if later cross-checks reveal additional items.
 
 Completion of this checklist means the inventory is ready for review. It does not itself authorize feature implementation, merges, branch deletion or changes outside Rockpedia.
 
@@ -2356,9 +2356,11 @@ This pass compared earlier audit notes with the actual `master` source and the e
 
 - **2026-12-30:** Synchronized tracking issue #149 with the current baseline, PR #152 head/CI state, 107-finding/27-TEST register, 50-entity partial crosswalk, 11 PERF recheck and 22-branch/0-eligible inventory. The issue body now links directly to the inventory and execution plan; historical comments were preserved. Audit completion remains open.
 
+- **2026-12-30:** Added §9, a consolidated register of remaining uncertainties and unverified claims, with each area tied to existing finding IDs and objective closure evidence. The inventory completion checklist now marks the uncertainty-listing criterion complete; the underlying product, operational, test and documentation gaps remain open.
+
 ## 9. Remaining uncertainties and unverified claims
 
-- **2026-12-30:** Expanded §9 to include all current UI/community/image, ingestion recovery, architecture exception, and documentation classification uncertainties (UI-001–004, COMM-001/002, IMG-001–003, ING-001, ARCH-001–003, DOC-018/032/034/035/036). No additional finding ID was required; these remain mapped to existing findings.
+
 
 This register distinguishes confirmed gaps from facts that cannot be established from the repository/CI evidence currently available. It is intentionally explicit so that missing evidence is not silently converted into an assumption.
 
@@ -2372,13 +2374,13 @@ This register distinguishes confirmed gaps from facts that cannot be established
 | Branch retirement | No non-master branch currently qualifies for the adopted merged-PR exact-SHA cleanup workflow. Whether closed-unmerged/no-PR branches should be retired requires a separate policy/authorization path. | §5.46 and Repo-Governance v1.5.0 Branch Lifecycle. No manual deletion or unprotect operation is authorized. |
 | Database readiness | `/health/ready` currently checks only the legacy context; catalog database failure may not make readiness unhealthy. | OPS-001. No live dual-database outage/fault-injection evidence exists. |
 | CI database topology | The two CI runtime workflows currently inject one connection string into both contexts, while AppHost provisions separate databases. | OPS-002. Workflow source is confirmed; actual table-collision behavior under a full CI run is not claimed without the relevant isolation test. |
-| SSE operations | SSE/outbox implementation and internal soak/browser lifecycle evidence exist; external monitoring and additional runtime/failure evidence remain outstanding. | §5.6 and DOC-005/008/016. SignalR remains retired; no fallback is authorized. |
+| SSE operations | SSE/outbox implementation and internal soak/browser lifecycle evidence exist; external monitoring and listener-reconnection/failure evidence remain outstanding. | §5.6, TEST-014 and DOC-005/008/016. SignalR remains retired; no fallback is authorized. |
 | Forwarded headers | Trusted proxy/network ranges are not constrained; spoofed forwarded headers may influence resolved client IP. | SEC-002. No production ingress/proxy trust configuration was verified. |
 | Access-log privacy | Raw forwarded-for/user-agent/referer values are persisted without the approved Q10 retention, anonymization and production privacy controls. | SEC-003. No production retention job or anonymization policy was verified. |
 | Audit integrity operations | External chain checkpoints, daily verification, retention/partition strategy, least-privilege DB roles and concurrent-writer/fork regression evidence remain incomplete. | AUDIT-001 and TEST-020. Valid-path hash/transaction tests do not prove operational controls. |
 | Evidence semantics | LineUp target support, assertion-aspect semantics, conflict/review state, manual-publish warning/unverified flag and per-kind ingestion Evidence enforcement remain owner-approved but unresolved. | DEC-001/PROV-001. Current five typed Evidence targets are implemented; no additional target is implied. |
-| Geographic data | Person birth/death country-code persistence and normalized place search remain absent. | GEO-001. No Place entity or V1 Place catalog is approved; do not introduce one by inference. |
-| PostgreSQL/test evidence | Multiple declared constraints and lifecycle/route families lack negative PostgreSQL, full migration-chain or focused HTTP regression tests. | TEST-004/006–027. EF InMemory, fake-store, model-metadata and positive-path tests are not interchangeable with PostgreSQL enforcement proof. |
+| Geographic data | Person birth/death country-code persistence and normalized place search remain absent; Phase 2 roadmap geography language must not imply a V1 Place entity. | GEO-001 and DOC-031. No Place entity or V1 Place catalog is approved; do not introduce one by inference. |
+| PostgreSQL/test evidence | Multiple declared constraints and lifecycle/route families lack negative PostgreSQL, full migration-chain, focused HTTP or browser regression tests; some bounded-query/listener failure tests are also absent. | TEST-001–027. EF InMemory, fake-store, model-metadata and positive-path tests are not interchangeable with PostgreSQL enforcement proof. |
 | Performance | The 11 PERF findings are source/query-shape findings; not all have query-count/scale tests or measured latency benchmarks. | §5.45 and PERF-001–011. Do not claim measured performance degradation or boundedness beyond explicit test evidence. |
 | Documentation validation | The adopted local Markdown-link validation workflow/script is absent. | DOC-030. No external URL crawler or Markdown linter is required by the normative scope; the dependency-free local-link validator remains to be implemented after the inventory gate. |
 | Documentation/history | Canonical `docs/project-history.md` and `docs/decisions/README.md` are absent from current master; proposal copies are not integrated. | DOC-032 and open PRs #148/#150. Reconcile once; do not create competing copies. |

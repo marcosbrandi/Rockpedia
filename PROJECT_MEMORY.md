@@ -4140,3 +4140,12 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Confirmed EF configuration/migration declarations for Genre parent/normalized-name/slug/display-order, alias type and uniqueness, Title/Song assignment FKs/uniqueness, Role category/display order/contexts, and TitleType eligibility flags/unique code.
 - Existing PostgreSQL suites `GenreRestorePostgresTests` and `RoleRestorePostgresTests` prove selected uniqueness/restore-collision paths on `EnsureCreatedAsync` schemas, not all relational constraints or full migration execution. Expanded TEST-017 with Genre parent/display-order/alias-type/assignment checks. TEST-005 and TEST-010 retain their distinct alias and auxiliary restore scopes.
 - No new finding ID, performance finding, or runtime/test/schema/migration change.
+
+
+## 2026-12-30 audit handoff — Agents, ingestion and audit/access logs
+
+- Added §5.43 to the audit inventory, mapping AgentDefinition/AgentDefinitionVersion, IngestionRun/IngestionRunEvent/IngestionProposalItem, AuditEvent and AccessLogEntry properties to EF configuration, migration and test evidence.
+- Confirmed PostgreSQL migrations `20261213130801_AgentDefinitions` and `20261213144100_IngestionRuns` declare the relevant checks/FKs/unique indexes; the current focused PostgreSQL ingestion suite tests duplicate-search batching, not all persistence constraints. TEST-019 remains open.
+- Confirmed AuditEvent valid-path rows/hashes are asserted in PostgreSQL-backed integration flows and CatalogUnitOfWork uses a transaction-scoped advisory lock, but no focused negative-write or concurrent-writer/fork regression suite was identified. TEST-020 and AUDIT-001 remain open and distinct.
+- Confirmed AccessLogEntry DB checks/indexes and middleware persistence; no PostgreSQL append/query/negative-CHECK suite was found. SEC-002/SEC-003 continue to cover forwarded-header trust and privacy/retention controls.
+- No new finding ID or performance finding was added. No runtime, test, schema or migration code changed.

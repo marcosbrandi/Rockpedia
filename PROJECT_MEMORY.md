@@ -4166,3 +4166,11 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Confirmed non-N+1 categories: Artist/Release UI request fan-out (PERF-001/002); Dashboard 17 fixed full-snapshot reads (PERF-005); unbounded comment history/filtering (PERF-008); sequential per-image HTTP uploads (PERF-009); MergeStore's 28 full-table reads (PERF-011).
 - Confirmed the earlier duplicate-search phase in ingestion uses SearchCatalogBatchAsync, and source URL resolution is cached within a promotion. Confirmed batched read paths for Title/Song search, TitleSong tracklist, CreditQueryHandlers, SourceStore evidence visibility (bounded by five target kinds) and CatalogReferenceStore; no additional item-dependent lookup loops were identified.
 - No new performance finding or runtime change. These remain source/query-shape findings without latency benchmarks; query-count tests are still required as specified.
+
+
+## 2026-12-30 audit handoff — PR freshness and exact-head validation
+
+- Current Rockpedia master is `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c` (PR #153). PR #152 is open/non-draft, based on its parent `6d2e82f2db4450122dd73aa6a59373f5b682e504`, and one commit behind master. It changes only `PROJECT_MEMORY.md`, the consolidated inventory and the execution plan. No rebase, close or merge was performed.
+- Exact-head workflow run `52770201697` for PR #152 head `fee725d390951b1216dd729936a7b8da46efc89c` completed successfully: build and Domain/Application/API/Infrastructure/Browser unit tests passed; Docker build was skipped by the docs-only path classifier.
+- PR #122 remains open/non-draft and 38 commits behind current master. PR #148 remains open/non-draft and PR #150 open/draft; both are based on the 2026-12-28 master snapshot and are 6 commits behind current master.
+- Refreshed exact-line PROJECT_MEMORY comparisons: #152 retains 4,025/4,026 current master lines (only the old Last updated header is replaced) and adds 103 nonblank audit handoff lines; #148 has 478 line occurrences absent (403 distinct values, 402 nonblank) plus 37 additions; #150 has 15 line occurrences absent (9 unique nonblank) and no additions, reflecting post-base master updates. No memory reduction or consolidation is accepted.

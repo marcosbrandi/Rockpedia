@@ -4104,3 +4104,12 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - No new performance finding was added: Recording/Release association read loops are already PERF-006; Release media format lookup is PERF-003; multi-ID Recording artist/Release title/Track artist validation loops are PERF-007. Tracklist reads use batched projections and have the existing bounded-query PostgreSQL test.
 - Inventory register: **106 uniquely numbered findings/corrections**, including **26 TEST findings**. The execution plan and handoff were synchronized; inventory completion is still not claimed.
 - No application code, tests, migrations, schema, workflows, runtime configuration, PR state, branch protection or branch deletion was changed.
+
+
+## 2026-12-30 audit handoff — LineUp, membership, credits and Person activity
+
+- Added §5.39 to the audit inventory, cross-checking LineUp, LineUpMember, LineUpMemberRole, TitleCredit, SongCredit, PersonActivityType, PersonActivityPeriod and PersonDefaultRole domain properties against EF configuration and migrations.
+- Expanded TEST-017 to include LineUp differentiator/date checks, LineUpMember date/unique constraints, Role category and RoleContext checks, credit length/order/uniqueness, PersonActivityPeriod date/ongoing checks, PersonDefaultRole checks and existing Genre assignment constraints. No new finding ID was added; this remains the same PostgreSQL constraint-evidence family.
+- Confirmed the current PersonCreditIntegrationTests activity scenario tests create and invalid ongoing/end-date behavior plus default-role create/list, but not the activity update command; TEST-001 and TEST-008 remain distinct. The broad integration suite uses EF Core InMemory.
+- Confirmed CreditQueryHandlers batches Person reads by distinct IDs and Role reads in one collection operation for LineUp membership and Title/Song credits; no per-credit/per-member database lookup loop was identified in those paths.
+- No runtime, test, schema, migration or workflow code changed. Overall inventory remains incomplete and PR #152 remains unmerged.

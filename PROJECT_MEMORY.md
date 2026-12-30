@@ -1,8 +1,22 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-27 (PR #142 dashboard SSE navigation lifecycle regression and PR #145 catalog audit reconciliation integrated and validated)
+**Last updated:** 2026-12-28 (complete repository branch inventory and current project status snapshot)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
+
+## Current repository status and complete branch inventory — 2026-12-28
+- Corrective work is tracked in [Issue #149](https://github.com/marcosbrandi/Rockpedia/issues/149); the ordered remediation plan is in `docs/project-status.md` and the roadmap. It covers progress recalculation, README/PR #122 reconciliation, roadmap/history separation, branch protection, per-branch retirement review, a separate approved retirement workflow, and non-destructive drift/documentation checks. No destructive or settings changes are authorized by the plan itself.
+- PR [#148](https://github.com/marcosbrandi/Rockpedia/pull/148) is an open, non-Draft documentation/inventory proposal based on canonical `master` `5f59b46974cbe1455c7ad44d8cb4298558aadf03`. Its live head SHA and exact-head CI are maintained in PR metadata and the current execution snapshot in [Issue #149](https://github.com/marcosbrandi/Rockpedia/issues/149); re-fetch both before continuing because every documentation commit changes the head. It contains the live branch inventory, branch-specific retirement manifest, remediation/status snapshot, synchronized README/roadmap/history and a 116-heading memory audit map. Not integrated.
+- PR [#150](https://github.com/marcosbrandi/Rockpedia/pull/150) is an open Draft documentation proposal based on this same master baseline. It withdraws unreconciled percentages, decomposes Phase 0, documents Phase 1 compound/overlapping candidate criteria, includes the omitted P2-13/P2-18 lifecycle/visibility outcome in the denominator crosswalk, separates chronological history, and corrects Source/Evidence current-state documentation. Its current head SHA and exact-head CI result are maintained in live PR metadata and [Issue #149](https://github.com/marcosbrandi/Rockpedia/issues/149); refresh both after every update. Not integrated.
+
+
+- Canonical `master` is `5f59b46974cbe1455c7ad44d8cb4298558aadf03` (PR #147 merge). Exact-SHA post-merge validation run #991 succeeded; cleanup run #41 succeeded.
+- The detailed current snapshot and all 21 live branch refs (full tip SHAs, ahead/behind counts, GitHub protection flags, PR disposition and retirement classification) are maintained in [`docs/project-status.md`](docs/project-status.md).
+- Baseline branch disposition: 2 open-PR branches preserved (#65 Draft and #122); 1 closed-unmerged branch explicitly retained as historical provenance (`docs/record-pr37-merge-2026-12-15`); 14 stale closed-unmerged/unassociated branches are candidates for owner-authorized retirement; `main` is separately excluded by the cleanup workflow and requires an owner decision. No merged-PR source branch was confirmed to be awaiting automatic cleanup. PR #148's temporary audit branch was created after the 19-ref baseline capture and is documented separately in `docs/project-status.md`.
+- Only `master` is marked protected by GitHub; all 20 non-default refs report `protected: false`. Reconcile this with the project owner preference for protection of unintegrated/unvalidated work branches.
+- No persistent application catalog database exists and catalog population has not begun, per the owner clarification. CI PostgreSQL is ephemeral test infrastructure, not a populated catalog source.
+- The roadmap remains authoritative for priorities and acceptance criteria. The application code audit baseline remains `256812754aebb7d72cd7351dd43ef6ee85a4172f`; no application-code changes landed after that audit. Current `master` is documentation/workflow-only beyond that baseline.
+- The roadmap's current-master snapshot SHA was corrected from the pre-merge PR #147 base (`db7ed044...`) to the actual merged `master` SHA (`5f59b469...`).
 
 ## RP-001 — catalog query batching integrated and validated (2026-12-27)
 
@@ -1688,52 +1702,7 @@ At the owner's approval, a label/header reconciliation pass was executed on `fou
 
 ## PR #4 review, CI evidence and merge — 2026-12-12
 
-After the B1 reconciliation pass above, the remaining PR-level conditions were
-closed on 2026-12-12 with the owner's explicit authorization at each step:
-
-- Exact-head CI evidence: `validate-dev-scaffold.yml` already contained
-  `workflow_dispatch`, but GitHub only offers manual dispatch once the workflow
-  file exists on the default branch. Push validation was extended to `master`
-  in commit `bcd7be01` ("ci: validate pushes to master", edited via the GitHub
-  web interface because the GitHub App lacks the `workflows` permission), and
-  run #323 of "Validate Rockpedia development scaffold" passed on that exact
-  head (`dotnet-build` and `docker-build`; build/image evidence only, not
-  runtime validation).
-- Formal review: a comment review was posted on PR #4 recording the review
-  findings, with B1 and exact-head CI marked resolved and the remaining
-  findings/gates listed. No approval was recorded in the owner's name.
-- Ready and merge: the owner explicitly authorized marking PR #4 ready and
-  merging it, accepting that the implementation gate remains closed. PR #4,
-  "Establish Rockpedia architecture foundation", was merged into `master` on
-  2026-12-12 (merge commit `5f48cfb8`); the `foundation/architecture` branch
-  was not deleted.
-
-**Implementation gate — still NOT released (reassessed 2026-12-12, post-merge):**
-the architecture foundation is now on `master`, and the domain-decision
-blockers remain cleared (P0 reconciled; Q1–Q11 including Q8/Q9/Q10 subpoints;
-P1-A to P1-D; P2-13 to P2-18; step 3). The merge does not authorize
-implementation. Remaining gates: (1) Auth-Gateway integration gates — validate
-the proposed `AuthGateway.Bff` public API in a compiled consumer sample;
-real-browser Blazor and antiforgery/cookie tests; exact OIDC client
-configuration/scopes/audience; durable BFF session/ticket storage and Data
-Protection; cookie/CSRF/topology; logout/revocation alignment; public-
-registration policy for Rockpedia still open; (2) final local validation of
-the scaffold — Aspire startup and container health/readiness, browser access
-to Blazor WebAssembly and same-origin API routing, PostgreSQL runtime
-readiness/migrations/persistence across container restarts, authentication
-integration with Auth-Gateway, per-application PostgreSQL least-privilege
-provisioning in the integrated AppHost, real user workflows/end-to-end tests.
-Per the owner's instruction on 2026-12-12, everything requiring the owner's
-local machine is grouped into a final phase, after everything that can be
-done remotely with the owner's approvals. Production-only dependencies also
-remain: joint HML/PRD hosting/domains/reverse-proxy/TLS/registry/CI-CD/
-deployment decisions across AI-Gateway, Auth-Gateway and Rockpedia;
-production trusted-proxy CIDR values; and the Q10 privacy/legal review before
-enabling production access logging with full IP addresses. Do not create or
-modify schema, migrations, endpoints, contracts, UI, agent runtime or
-production infrastructure until the owner explicitly releases the
-implementation gate and the integration/validation gates relevant to the
-slice in question are satisfied.
+The completed architecture-foundation delivery and exact merge/head/CI evidence are preserved in [project history](docs/project-history.md#initial-architecture-foundation--pr-4-2026-12-12). The PR description's old Draft/implementation-gate text is a historical snapshot; current repository decisions and later validation evidence govern.
 
 ## Open registration, sequencing and scoped construction release — 2026-12-12
 
@@ -3171,250 +3140,15 @@ authorized by this follow-up approval.
 
 ## Artist Discography and Songbook — PR #39 merged (2026-12-16)
 
-Owner explicitly authorized the squash merge after exact-head validation and
-final review. PR #39 was squash-merged into `master` on 2026-12-16.
-
-- PR: https://github.com/marcosbrandi/Rockpedia/pull/39
-- Merged head: `8cb611720d37ea73d5ef2add8245b34e6a38ef01`
-- Squash merge commit: `b37d9e548a5e3d3f93d5fa7e9d8ead55f6870c41`
-- Exact-head workflow #453 (run ID `49677381580`) completed successfully:
-  `docker-build`, `dotnet-build` (API, Web and Aspire AppHost) and
-  `dotnet-test` all passed.
-- The merged slice includes the read-only Artist Discography and Songbook
-  queries, paginated API endpoints, Artist detail UI with independent
-  server-side pagination (20 items per view), canonical Song deduplication,
-  Title appearance context and public/admin visibility filtering.
-- No persisted view entities, schema migration, write endpoint, auth change
-  or JavaScript was introduced.
-- PR #39 is confirmed closed and merged by GitHub. Merge commit:
-  `b37d9e548a5e3d3f93d5fa7e9d8ead55f6870c41`.
-
-This entry is being recorded on a documentation-only branch based on the
-merge commit; it does not alter application code. The stale documentation PR #38 was closed without merge during this reconciliation; its historical branch remains unchanged. PR #40 is the current documentation record for the PR #39 merge.
-
-
-## Documentation reconciliation — PR #40 merged (2026-12-16)
-
-Owner explicitly authorized the squash merge of the documentation-only PR #40.
-
-- PR: https://github.com/marcosbrandi/Rockpedia/pull/40
-- PR head: `197f5ba238ae31459478cf4cf3d21e94192d40b7`
-- Squash merge commit on `master`: `d6c731028251bb8f73dc48af96c9512ea995e1f7`
-- Exact-head workflow #456 (run ID `49681748539`) completed successfully:
-  `dotnet-build`, `dotnet-test` and `docker-build` all passed.
-- The PR changed only this file, recording the PR #39 merge and the closure
-  of stale PR #38 without merge; the historical #38 branch was retained.
-- PR #40 is confirmed closed and merged by GitHub. Its squash merge commit is
-  now the base for this follow-up repository-memory update.
-- No application code, domain behavior, schema, or runtime configuration changed.
-
-Repository state correction: the earlier historical validation note above
-that described PR #38 as open and unmerged is superseded by the reconciliation
-recorded with PR #39/#40: PR #38 was closed without merge on 2026-12-16 and
-its branch was intentionally preserved. PR #40 is also now closed and merged.
-
-
-## Documentation reconciliation — PR #41 merged (2026-12-16)
-
-Owner explicitly authorized the squash merge of the documentation-only PR #41.
-
-- PR: https://github.com/marcosbrandi/Rockpedia/pull/41
-- PR head: `b82e2fdbfccdfb4617f0ed8f22f5344f431ace5f`
-- Squash merge commit on `master`: `3af5779f0acf5c770fdb3def6ed2ee47308afd60`
-- Exact-head CI passed all three validation jobs: `dotnet-build` (API, Web and Aspire AppHost), `dotnet-test` and `docker-build`.
-- The PR changed only `PROJECT_MEMORY.md`, recording PR #40's merge and reconciling the historical PR #38 status. No application code, domain behavior, schema or runtime configuration changed.
-- PR #41 is confirmed closed and merged by GitHub. Its merge commit is the base for this follow-up memory update.
-
-Continue preserving historical branches unless explicitly authorized otherwise. Keep this repository memory synchronized with every material project change.
-
-
-## Documentation reconciliation — PR #42 merged (2026-12-16)
-
-Owner explicitly authorized the squash merge of the documentation-only PR #42.
-
-- PR: https://github.com/marcosbrandi/Rockpedia/pull/42
-- PR head: `84b4f88bc6c0a81b1241ccdd286b3392736366cd`
-- Squash merge commit on `master`: `e57669973efd6a78585d4f9f50a7e07afd01389c`
-- Exact-head workflow #459 (run ID `49688935258`) completed successfully:
-  `dotnet-build` (API, Web and Aspire AppHost), `dotnet-test` and
-  `docker-build` all passed.
-- The PR changed only `PROJECT_MEMORY.md`, recording PR #41's merge and
-  its exact-head CI evidence. No application code, domain behavior, schema
-  or runtime configuration changed.
-- PR #42 is confirmed closed and merged by GitHub. This merge commit is
-  the base for the next repository-memory update.
-
-Continue preserving historical branches unless explicitly authorized otherwise.
-Keep this repository memory synchronized with every material project change.
-
-
-## Person Discography and Songbook semantics reconciliation — 2026-12-16
-
-The owner-approved Person catalog read-model rules are now explicit in docs/architecture/discography-and-songbook.md:
-
-- Person Discography contains distinct Titles where the Person has a TitleCredit or at least one explicit SongCredit on a Song associated with that Title through TitleSong.
-- Person Songbook contains only distinct Songs with an explicit SongCredit for that Person. All explicit Roles are retained in the result; a Song may show its associated Title/Artist appearances as context.
-- A TitleCredit alone is sufficient for Person Discography but does not propagate to Songs and never qualifies a Song for Person Songbook.
-- Person Default Roles are templates/suggestions, not actual credits, and do not establish Discography or Songbook membership.
-- This is a documentation reconciliation only. The Person read views remain the next implementation slice; no Person endpoints, UI, persistence or schema changes are introduced by this documentation PR.
-
-PR #43 (docs: record PR #42 merge in repository memory) was explicitly approved and squash-merged into master on 2026-12-16:
-- PR: https://github.com/marcosbrandi/Rockpedia/pull/43
-- Head: d6c79259b52b7227247507c88cb2d66877adec6f
-- Merge commit: 3132301fde4f91c7e9ec9e05298029db41ece297
-- Exact-head workflow #460 (run ID 49689475167) passed dotnet-build, dotnet-test and docker-build.
-- PR #43 changed only PROJECT_MEMORY.md; no application code changed.
-
-This documentation reconciliation is proposed in PR #44, based on the PR #43 merge commit. Implementation remains subject to a separate review and authorization process.
-
-
-## Person Discography and Songbook implementation — 2026-12-16
-
-Following the approved documentation reconciliation (PR #44, squash merge
-`431b3fdb31c2869fb433ccbbbcf1e24f9e898d42`), the first implementation slice
-is prepared on branch `feat/person-discography-songbook-2026-12-16`.
-
-Scope implemented in this proposal:
-- Read-only Application queries and persistence port for Person Discography
-  and Person Songbook; no persisted view entities.
-- Person Discography selects distinct Titles from the union of explicit
-  `TitleCredit` and explicit `SongCredit → TitleSong → Title` relationships.
-- Person Songbook selects distinct Songs only from explicit `SongCredit`
-  rows, retains all explicit Roles, and includes associated Title/Artist
-  appearances as context. TitleCredit is never propagated.
-- Server-side pagination (default 20, maximum 100), deterministic ordering,
-  and public/admin visibility consistent with Artist catalog views.
-- API GET endpoints under `/api/catalog/persons/{personId}/discography`
-  and `/songbook`.
-- Person detail UI has independent Discography and Songbook tabs with
-  independent pagination; the existing Info content remains available.
-- Infrastructure tests cover union/deduplication, explicit SongCredit-only
-  Songbook membership, multiple Roles/Title appearances, visibility and
-  paging validation.
-
-No migration, schema change, write endpoint, new persisted domain entity or
-JavaScript is intended. PR review and CI are pending; no merge has been
-authorized. The next repository-memory update must record the final PR,
-validated head SHA, CI results and merge commit after explicit approval.
-
-### Review refinement — 2026-12-16
-- During PR #45 review, Person Discography's SongCredit path was tightened to join the canonical Song and exclude soft-deleted/merged Songs; public results also require the credited Song to be Published. This prevents historical credits on merged/deleted or unpublished Songs from incorrectly adding a Title to a public Person Discography.
-- Added regression coverage for a merged Song association.
-- Removed the unrelated CommentsSection addition from PersonDetail; the PR remains scoped to the approved Discography/Songbook read views.
-- These refinements are committed on the PR branch; CI must be re-run against the latest head before requesting merge authorization.
-
-### PR #45 CI correction — 2026-12-16
-- Workflow #468 (run 49694709936) validated head 404411c7e191581ae48805f24e4c023b2e21bdaa: dotnet-build and docker-build passed, while dotnet-test failed to compile the new regression test because the merged Song fixture variables were referenced but not declared.
-- Corrected the fixture by creating a merged Song, its published Title appearance, and adding both to the test context. Also replaced a filtered Assert.Single pattern with the predicate overload.
-- New head after correction: 0ac85131520d553c5e405b37b118735b076c09bf. Await a fresh complete CI run before considering PR #45 ready for review/merge authorization.
-
+Completed delivery and exact merge/CI evidence are preserved in [project history](docs/project-history.md#artist-discography-and-songbook--pr-39). The canonical Discography/Songbook semantics are maintained in `docs/architecture/discography-and-songbook.md`.
 
 ## Person Discography and Songbook — PR #45 merged (2026-12-16)
 
-Owner explicitly authorized the squash merge of the Person Discography and
-Songbook implementation after final review and exact-head CI validation.
+Completed delivery and exact merge/CI evidence are preserved in [project history](docs/project-history.md#person-discography-and-songbook--pr-45). The canonical Person credit/Discography/Songbook semantics are maintained in `docs/architecture/discography-and-songbook.md` and `docs/architecture/artist-membership-and-credits.md`.
 
-- PR: https://github.com/marcosbrandi/Rockpedia/pull/45
-- Validated PR head: `5e1c56898737cc0bb3622e4b72f30f26e3426cad`.
-- Exact-head workflow #470 (run ID `49695259121`) completed successfully:
-  `dotnet-build`, `dotnet-test` and `docker-build` all passed.
-- Squash merge commit on `master`: `c6e47608daed9483e8439f6f351d9919abda62f0`.
-- GitHub confirms PR #45 is closed and merged on 2026-12-16.
-- The implementation adds read-only Person Discography and Songbook queries,
-  paginated GET endpoints, independent Person detail tabs/pagination and
-  Infrastructure regression tests. Discography uses the distinct union of
-  explicit TitleCredit and SongCredit → TitleSong → Title membership;
-  Songbook requires explicit SongCredit and preserves Roles and Title
-  appearances. The review also excludes soft-deleted/merged Songs and
-  requires Published credited Songs for public Discography results.
-- No migration, persisted view entity, write endpoint or JavaScript was
-  introduced. The implementation is now part of `master`.
-- Historical implementation branch is retained; no branch cleanup was done.
+## Line-up Discography and Songbook implementation — PR #48 merged (2026-12-16)
 
-The repository memory is updated on the merge commit so the canonical
-project record reflects the merged implementation and exact CI evidence.
-
-
-## Line-up Discography and Songbook semantics reconciliation — 2026-12-16
-
-A consistency review after the Person Discography/Songbook merge found that
-some architecture documents still described the superseded many-to-many
-`TitleLineUp` plus per-Song `TitleLineUpSong` model. The owner-approved
-decision in PC-05 (2026-12-06), already recorded in this memory and in
-`docs/architecture/artist-membership-and-credits.md`, is authoritative:
-
-- A Title may belong to zero or one Line-up; a Line-up may have zero or many
-  Titles.
-- The Line-up must belong to the same Artist as the Title.
-- A Title with a Line-up contributes all canonical Songs linked through
-  `TitleSong` to that Line-up's Songbook; there is no per-Song Line-up
-  attribution.
-- Selecting a Line-up as a creation template does not persist the Title
-  association; an Administrator explicitly confirms it.
-- This relationship does not create Person TitleCredits or SongCredits.
-
-Updated `docs/architecture/discography-and-songbook.md` and
-`docs/architecture/domain-model.md` to align the Line-up Discography and
-Songbook paths with PC-05 and the owner-approved Q4 `TitleSong` uniqueness
-rule. No schema, EF mapping, migration, endpoint, API contract, UI or
-application code was changed. The existing
-`docs/architecture/artist-membership-and-credits.md` already records the
-authoritative PC-05 rule and was not changed.
-
-This documentation-only reconciliation is proposed in PR #47. Line-up
-Discography/Songbook implementation remains a subsequent, separately
-reviewed vertical slice; no merge is authorized by this documentation work.
-
-## Line-up Discography and Songbook implementation — 2026-12-16
-
-PR #48 implements the owner-approved PC-05 Line-up catalog slice on branch
-`feat/lineup-discography-songbook-2026-12-16` (PR remains open as draft; no
-merge authorization has been given).
-
-- Added nullable `Title.LineUpId`; Line-up and Title ownership by the same
-  Artist is enforced in the command handler and by a composite EF/database
-  foreign key `(LineUpId, ArtistId)` to Line-up `(Id, ArtistId)`, with
-  migration `20261216090000_AddTitleLineUpAssociation`.
-- Added Admin-only explicit set/clear command and PUT endpoint. Failed and
-  successful assignment attempts are audited. No template auto-assignment.
-- Added paginated read-only Line-up Discography and Songbook queries and GET
-  endpoints. Discography lists Titles explicitly associated with the Line-up.
-  Songbook traverses TitleSong, deduplicates canonical Songs and retains the
-  associated Title appearances.
-- Public reads require Published Line-up/Title/Song and exclude deleted or
-  merged Titles/Songs; Admin read context can include unpublished catalog
-  records.
-- Added Line-up detail page with independent Discography/Songbook tabs and
-  pagination, explicit association selector in the Admin Title editor,
-  Line-up links from Artist and Title details, and matching Web DTOs.
-- Regression tests cover same-Artist validation, assignment/clear, audit
-  records, Discography pagination, Songbook deduplication and appearances.
-- No JavaScript was introduced. No per-Song Line-up attribution, Person
-  credits, automatic template association, or unrelated write endpoints were
-  added.
-- An earlier CI run for head `57099e52345ce6cba508099428de68ea9ac4ccfc`
-  passed, but a later test run exposed a null-handling issue in an audit
-  assertion (`AfterJson` may be null for failed operations). The test was
-  corrected to treat a null audit payload as an empty string.
-- Exact-head CI for final implementation/test correction
-  `34f9faf6b3e280960762fa251bef8fa3c35de7d5` passed on workflow run
-  `49813038679`: `dotnet-build`, `dotnet-test`, and `docker-build` all
-  completed successfully (3/3 jobs).
-- Final review confirmed the composite same-Artist foreign key and migration,
-  explicit Admin association command, read-model membership/deduplication,
-  visibility filters, independent pagination and UI wiring. No unrelated
-  schema or write behavior was introduced.
-- PR #48 was marked ready for review and squash-merged on 2026-12-16 after
-  the owner explicitly authorized the merge. Merge commit:
-  `382a82ba4e643da005a3c91ea90d7b5d1b3dbe25`.
-- Exact implementation/test head `34f9faf6b3e280960762fa251bef8fa3c35de7d5`
-  passed workflow `49813038679` (dotnet-build, dotnet-test, docker-build: 3/3).
-  The final follow-up commit only updated `PROJECT_MEMORY.md` and did not alter
-  application code. Post-merge master workflow `49814119751` subsequently
-  completed successfully: `dotnet-build`, `dotnet-test` and `docker-build`
-  all passed (3/3 jobs).
-- PR #48 is closed/merged. Its historical feature branch is retained.
-
+Completed delivery and exact merge/CI evidence are preserved in [project history](docs/project-history.md#line-up-discography-and-songbook--pr-48). The canonical association, visibility and query semantics are maintained in `docs/architecture/discography-and-songbook.md` and `docs/architecture/artist-membership-and-credits.md`.
 
 ## Repository memory PR #49 merged — 2026-12-16
 
@@ -3485,132 +3219,23 @@ The owner-authorized documentation-only PR #52 was squash-merged into `master`.
 - PR #52 changed only `PROJECT_MEMORY.md`, recording PR #51's merge. No application code changed.
 - Historical branches are retained.
 
-## Global Catalog Search — PR #53 merged — 2026-12-16
+## Global Catalog Search — PR #53 merged (2026-12-16)
 
-The owner explicitly authorized the squash merge of the Global Catalog Search implementation after exact-head CI passed.
-
-- PR: https://github.com/marcosbrandi/Rockpedia/pull/53
-- Branch: `feat/global-search-2026-12-16`.
-- Validated PR head: `c377b9c0c43379ecc02053969c6ff53511ede230`.
-- Exact-head workflow run `49899444029` (workflow run #511) completed successfully: `dotnet-build`, `dotnet-test` and `docker-build` all passed (3/3 jobs). The Docker Web image build initially encountered Docker Hub HTTP 429 rate limiting on retries; the final rerun succeeded, including both API and Web image builds.
-- Squash merge commit on `master`: `54da88f39874b432287fd8b6ef0a1bade56fef55`.
-- GitHub confirms PR #53 is closed and merged on 2026-12-16.
-- The slice adds server-side global search across Artist, Person, Title and Song; Artist/Person aliases resolve to canonical records; public/Admin visibility rules exclude deleted and merged identities; each category is independently paginated server-side; the AppBar search entry point supports button and Enter; and the grouped `/search` page provides independent pagination by category.
-- Regression tests cover alias matching, visibility and paging.
-- No schema changes, migrations, write endpoints, JavaScript or Auth-Gateway changes were introduced.
-- The post-merge workflow lookup for merge commit `54da88f` returned no push-triggered workflow runs; the validated exact-head PR workflow above is the CI evidence. No separate post-merge CI pass is claimed.
-- Historical feature branch is retained.
-
-Continue preserving historical branches unless explicitly authorized otherwise. Keep this repository memory synchronized with every material project change.
-
+Completed delivery and exact merge/CI evidence are preserved in [project history](docs/project-history.md#global-catalog-search--pr-53). Search semantics and category/alias behavior remain in `docs/architecture/catalog-search-and-rankings.md`.
 
 ## Dashboard multi-genre filters — PR #56 merged (2026-12-16)
 
-The owner explicitly authorized the squash merge of the dashboard multi-genre filters after exact-final-head CI passed.
+Completed delivery and exact merge/CI evidence are preserved in [project history](docs/project-history.md#dashboard-multi-genre-filters--pr-56). Current ranking/filter semantics remain in `docs/architecture/catalog-search-and-rankings.md`.
 
-- PR: https://github.com/marcosbrandi/Rockpedia/pull/56
-- Branch: `feature/dashboard-multi-genre-filters-2026-12-16`.
-- Final validated PR head: `96aa8fd480acade54be1d207cd675b136fa479f2`.
-- Exact-head workflow #518 (run ID `49919648178`) completed successfully: `dotnet-build`, `dotnet-test` and `docker-build` all passed (3/3).
-- Squash merge commit on `master`: `3b041c75c4caad1aeb303157c4c30ce1ec241d8d`.
-- GitHub confirms PR #56 is closed and merged on 2026-12-16.
-- Replaces the single-genre dashboard filter with a MudBlazor multi-select; OR is the default matching mode, with explicit AND and include-subgenres options. Selected genre IDs and matching options persist in query parameters and dashboard refresh requests.
-- Title and Artist ranking filters use TitleGenre; Song ranking filters use direct SongGenre tags.
-- No schema changes, migrations, JavaScript or Auth-Gateway changes were introduced.
-- A real runtime screenshot was not captured; CI success does not substitute for visual runtime validation.
-- The post-merge workflow lookup for merge commit `3b041c7` returned no push-triggered workflow run. Exact-final-head PR CI above is the validation evidence; no separate post-merge CI pass is claimed.
-- Historical feature branch is retained.
+## Song ratings and ranking settings — integrated (2026-12-16)
 
-Continue preserving historical branches unless explicitly authorized otherwise. Keep this repository memory synchronized with every material project change.
+PR [#62](https://github.com/marcosbrandi/Rockpedia/pull/62) is merged into `master` as `d0ca9a8c8db31e095589df6361fd8bc695c21b7d`. Final PR head `4cb7159f47175fa140ac41cdb221559590b08b08` passed exact-head CI [#49934094388](https://github.com/marcosbrandi/Rockpedia/actions/runs/49934094388) (build, solution tests and Docker). The earlier PRs #58–#61 were superseded and closed unmerged. Detailed scope and validation evidence are in [project history](docs/project-history.md#independent-song-ratings-and-configurable-ranking-settings--pr-62-2026-12-16). No ranking-settings implementation branch remains active.
+## Codespaces DEV environment — integrated and Rockpedia runtime-validated (2026-12-17)
 
+PR [#64](https://github.com/marcosbrandi/Rockpedia/pull/64) merged as `deb7e92c0fe47fed103718e185fd8f9aa133d8a2`. Final PR head `ac6ba78b598516c8037fe7167f2aaed5147d9477` passed exact-head CI [#50179916940](https://github.com/marcosbrandi/Rockpedia/actions/runs/50179916940) (build, solution tests and Docker). A real Codespace on 2026-12-17 built the solution with zero errors and started the Rockpedia AppHost; Web returned 200, the API responded, and PostgreSQL plus the Aspire dashboard were healthy. Sibling repositories and cross-service runtime integration were not validated. Codespaces use remains deferred/on-demand and quota-conscious; see [the guide](docs/development/github-codespaces.md) and [project history](docs/project-history.md#github-codespaces-multi-repository-devcontainer--pr-64-2026-12-17).
+## Historical roadmap-maintenance note — superseded (2026-12-19)
 
-## Independent Song Ratings and Configurable Ranking Settings — implementation in progress (2026-12-16)
-
-Owner-authorized implementation is being developed on the preserved feature branch
-`feature/admin-ranking-settings-2026-12-16`, based on `c0ed1c2cda67d9832f69aaa1295c2085e575d441`.
-
-- Current implementation head at this memory update: `8e0471f4757a2b7a00199c607d0e246974428e1d`.
-- Title ratings and Song ratings are separate resources and tables. Both use whole-number scores 1–5; TitleRating legacy values are normalized by dividing by two, rounding midpoint ties upward, then clamping to 1–5. Audit metadata is retained.
-- SongRating now has its own domain entity, EF mapping, persistence, API write/read endpoints, application handlers, public rating summary, and a MudBlazor panel on Song detail. A user can have one active rating per Song; removing soft-deletes it and re-rating restores the row.
-- Song merge planning now repoints SongRating rows and resolves a duplicate user rating by keeping the survivor's row and soft-deleting the loser's row.
-- Dashboard Top Songs uses only direct SongRating values. Title ratings are not propagated to Songs. Existing TitleType/Artist/year filtering remains based on eligible containing Titles; SongGenre filtering remains direct. Dashboard community totals, rating distribution, and global vote thresholds include both rating types.
-- The five persisted ranking tiers are seeded as (minimum registered users, minimum global votes, minimum votes per item): (0, 0, 1), (50, 100, 2), (200, 500, 3), (500, 1,500, 5), and (1,000, 5,000, 10).
-- Administration → Settings → Rankings is implemented with validation, audited save, and an unsaved preview that reuses the Dashboard aggregation. The comparison shows current/proposed Top Titles, Artists and Songs, entries/exits/position changes, and the individual records excluded for insufficient votes.
-- Tests were updated or added for the five-point scale, independent SongRating behavior, API endpoints, configurable Dashboard thresholds, and ranking-settings validation/preview.
-- Schema migrations added: `20261216120000_SongRatingsAndFivePointScale` and `20261216150000_RankingThresholdTiers`.
-- Draft PRs #58, #59, #60 and #61 were closed as superseded; none was merged. PR #62 is open and unmerged.
-- Earlier CI iterations found and corrected: the old 21-point rating-distribution expectation, a missing Genres argument in the new settings test fixture, legacy 0–10 values in MergeHandlerTests, and a duplicated test-file header. These fixes are part of the final PR head.
-- Exact-head workflow run `49933713278` for commit `8e0471f4757a2b7a00199c607d0e246974428e1d` passed all three jobs: `dotnet-build` (API, Web and Aspire AppHost), `dotnet-test` (all solution test projects), and `docker-build` (API and Web containers).
-- No local `dotnet test` result is claimed; validation was performed by GitHub Actions. Code review remains required. Do not merge without explicit owner authorization.
-- Historical branches are retained.
-
-
-
-## GitHub Codespaces development environment — in progress (2026-12-17)
-
-A cloud development-container configuration is proposed on branch
-`chore/codespaces-devcontainer-2026-12-17`, based on master
-`d0ca9a8c8db31e095589df6361fd8bc695c21b7d`.
-
-- Added `.devcontainer/devcontainer.json` with .NET SDK 11, Docker
-  outside-of-Docker (Buildx and Compose), Git, and recommended VS Code
-  extensions for C#, Blazor and Docker.
-- Configured private forwarded ports for the Aspire dashboard (18888) and
-  Rockpedia Web (8080).
-- Added `docs/development/github-codespaces.md` with creation, startup,
-  stop/persistence, security and runtime-validation instructions.
-- Updated README local-development entry point to link both Codespaces and
-  the canonical Docker + Aspire guide.
-- The container post-create command restores the repository-pinned Aspire CLI.
-  It does not start the application automatically; the owner explicitly starts
-  Aspire from the terminal after the Codespace is ready.
-- No secrets, production configuration, database credentials, or application
-  code were added. No HML/PRD hosting or deployment was introduced.
-- This is configuration/documentation only. Codespace provisioning, Docker
-  engine access, Aspire startup, browser access and PostgreSQL persistence have
-  not yet been runtime-validated. Exact-head GitHub Actions run #543
-  (`50044357699`) passed `dotnet-build`, `dotnet-test` and `docker-build`
-  (3/3); this is CI evidence only, not Codespaces/runtime validation. Do not
-  claim the app is executable or screenshot-ready until the owner creates and
-  runs the Codespace and the runtime checks pass.
-- No merge has been authorized. Preserve this branch until review and explicit
-  merge approval.
-
-
-## Codespaces PR #64 AI-Gateway scope and CI validation — 2026-12-17
-
-- Owner clarified that AI-Gateway must be represented as an integral Rockpedia service dependency in the shared Codespaces workspace, while remaining independently developed, versioned and stored in its own repository.
-- PR #64 now includes AI-Gateway alongside Auth-Gateway and MusicHub in the optional sibling workspace and requests only `contents: write` and `pull_requests: write` for that repository. This is workspace access only; it does not implement or validate Rockpedia ↔ AI-Gateway runtime integration, agent orchestration, deployment or authentication.
-- Cross-project roles remain distinct: Auth-Gateway centralizes identity/OIDC; MusicHub provides deterministic direct music-provider discovery; AI-Gateway supplies AI capabilities to Rockpedia-specific catalog agents. AI agents are not a MusicHub capability.
-- The PR head `05ba34e3b4bf1d9544c2549e4efc6cd37fbc72e6` passed workflow run `50043994014` (workflow #542): `dotnet-build`, `dotnet-test` and `docker-build` all succeeded (3/3). This is CI evidence for the exact head only; no Codespaces provisioning/runtime/browser/database validation has occurred.
-- A documentation review corrected the guide's permission list, removed an unsupported claim that all sibling repositories pin the same .NET SDK, and clarified that the Rockpedia AppHost does not automatically start sibling services. The corrected documentation is on this branch; exact-head workflow run #543 (`50044357699`) for `db5f18cf1ac11c947373dfa32fc0936221718fe7` completed successfully with all three jobs passing.
-- PR #64 remains Draft/open and unmerged. Codespaces use remains deferred under the owner's quota-conscious policy.
-
-## Codespaces multi-repository scope and deferred-use policy — 2026-12-17
-
-PR #64 remains Draft/open and unmerged. Its proposed Codespaces setup is intended as a **single on-demand multi-root workspace**, anchored to Rockpedia and able to clone the independent Auth-Gateway, MusicHub and AI-Gateway repositories as sibling folders.
-
-- The workspace models the ecosystem boundaries: Auth-Gateway is the central identity/OIDC service; MusicHub is the independent provider discovery/integration service used by Rockpedia's direct discovery path; AI-Gateway is an independent AI capability service consumed by Rockpedia's specialized catalog agents. AI agents remain Rockpedia-specific and do not become a MusicHub capability.
-- AI-Gateway is an integral Rockpedia service dependency, but its source repository, implementation lifecycle and versioning remain independent. This Codespaces change only provides workspace access; it does not implement, alter or validate the Rockpedia ↔ AI-Gateway runtime contract, orchestration, deployment or authentication.
-- The devcontainer requests least-privilege additional Codespaces repository permissions for `marcosbrandi/Auth-Gateway`, `marcosbrandi/MusicHub` and `marcosbrandi/AI-Gateway`: `contents: write` and `pull_requests: write` only. GitHub requires the owner to review/authorize these permissions during creation of a new Codespace. No `write-all`, PAT or secret is introduced.
-- GitHub does not apply changed repository permissions to an existing Codespace, even after rebuild. A future Codespace must be created from a branch containing the merged configuration.
-- Documentation explains sibling clones, multi-root workspace use, separate Git histories/branches, per-repository SDK/tooling and independent Docker/Aspire/database lifecycles. Opening repositories together does not imply shared persistence or automatic service startup.
-- The devcontainer no longer hardcodes `Rockpedia.slnx` as the globally selected solution, so the editor can work across separate repository roots.
-- Owner policy: Codespaces are deferred and used only for important runtime/integration/visual validation; normal development remains GitHub branches/PRs and GitHub Actions. At most one active Codespace, smallest suitable machine, 15-minute idle timeout, no prebuilds, stop promptly and delete when no longer needed.
-- No Codespace has been created or runtime-validated. No screenshots are available from this configuration. CI and runtime validation remain separate gates.
-- This work is workspace configuration/documentation only. It does not merge PR #64 or authorize changes to the AI-Gateway repository, implementation of runtime integration, deployment or production use.
-
-
-## Roadmap Mestre e atualização contínua (2026-12-19)
-
-- Documento canônico de acompanhamento: `docs/project-roadmap.md`.
-- Issue de acompanhamento: https://github.com/marcosbrandi/Rockpedia/issues/72.
-- O roadmap contém fases, atividades concluídas/parciais/pendentes/adiadas, percentuais por atividade e fase, total geral ponderado e fila priorizada.
-- **Regra permanente:** ao concluir cada atividade, atualizar `docs/project-roadmap.md` e Issue #72 antes de iniciar a próxima. Atualizar percentuais da atividade, fase e total geral; registrar evidência concreta (PR/commit merged, CI no SHA exato, testes e validação runtime quando aplicável), data, status e próxima atividade.
-- Ao reordenar, dividir, adiar ou cancelar atividade por decisão do responsável, atualizar o roadmap e Issue #72 imediatamente, preservando histórico e justificativa.
-- Não contar código em PR aberta/Draft como concluído no master. Distinguir implementação, validação local/runtime e prontidão para produção.
-- Não retomar PR #65 / Issue #71 nem Issue #66 enquanto estacionadas/adiadas, salvo orientação explícita.
-- Percentuais iniciais são estimativas de escopo, não métricas de código; recalibrar com critérios de aceite verificáveis conforme as auditorias avancem.
+The 2026-12-19 local roadmap-maintenance instructions and Issue #72 references are historical. Current roadmap maintenance follows the adopted Repo-Governance v1.5.0 process and the current `docs/project-roadmap.md`. Issue #149 tracks the present documentation/roadmap reconciliation. Do not use the old estimate-based progress rule or treat Issue #72 as the current execution tracker.
 
 ## RP-001.5 closeout (2026-12-21)
 
@@ -3915,21 +3540,7 @@ Added in-process regression tests for 128 concurrent subscriptions, fan-out and 
 
 ## PR #130 — bounded test-job diagnostics (2026-12-27)
 
-- On branch `perf/batch-ingestion-duplicate-detection`, commit `082d5b74414e503c5888e060c192cf1474c57111` updates `.github/workflows/validate-dev-scaffold.yml`.
-- Replaces the single solution-wide `dotnet test Rockpedia.slnx` job with five independent matrix jobs: API, Application, Domain, Infrastructure and non-BrowserSmoke Browser tests. Each job receives its own PostgreSQL service so database-backed tests retain their configured execution path.
-- Each matrix job has a 15-minute job timeout, emits normal console output and a TRX result, and enables the .NET test hang collector with a five-minute threshold and mini dump. TestResults artifacts are uploaded on success or failure for seven days. Matrix fail-fast is disabled so one project's failure does not hide the outcomes of the others.
-- Prior exact-head workflow run #52135377725 was cancelled by the owner while the solution-wide test step was still running. Build and Docker jobs had succeeded; the test job had not produced a completed result. No test failure is inferred from the cancellation.
-- The first matrix attempt #52138719819 started against intermediate workflow commit `3ae95b0da5532d023dd93fd378d60240005cf668`. A follow-up commit explicitly enabled `--blame-hang` and retained TRX/hang diagnostics as artifacts; therefore #52138719819 does not validate the final workflow revision.
-- Exact-head CI run [#52138805059](https://github.com/marcosbrandi/Rockpedia/actions/runs/52138805059) completed successfully on `93aeca98e2501850c9d12e3041ee0c6c855592cd`. All seven jobs passed: `dotnet-build`; API, Application, Domain, Infrastructure and Browser unit test matrix jobs; and `docker-build`. Docker validation completed container startup, direct and Nginx-proxied SSE handshake/flush, two-replica dashboard invalidation, concurrent SSE connection/resource checks, and browser SSE/reconnection smoke. Five project test-diagnostics artifacts (TRX/hang diagnostics) were uploaded and remain available through 2027-01-03.
-- The workflow change is branch-local and exact-head CI validated; PR #130 remains open and Draft. No merge, rebase or branch deletion was performed. No roadmap progress or runtime performance claim is changed.
-
-
-## PR #130 — integration authorization and final head validation (2026-12-27)
-
-- The owner explicitly authorized proceeding with PR #130 integration after the passing implementation/workflow validation on `93aeca98e2501850c9d12e3041ee0c6c855592cd`.
-- The subsequent documentation-only synchronization commit `c15264abec7710c4b552ae6f500cd1f97106f7dd` was not covered by that CI run. A fresh exact-head CI run is required before merge; the earlier result is not attributed to this newer SHA.
-- Integration method planned: squash merge, followed by the repository's required post-merge validation on the exact resulting `master` SHA. The source branch must remain until post-merge validation succeeds and the governed cleanup workflow confirms deletion eligibility.
-
+The completed ingestion batching and validation-diagnostics delivery, including final exact-head CI, is preserved in [project history](docs/project-history.md#latest-completed-delivery). Source of truth: ingestion application/store code, regression tests and `.github/workflows/validate-dev-scaffold.yml`.
 
 ## Query-efficiency standard — canonical reference
 
@@ -3938,74 +3549,37 @@ The mandatory no-N+1 and batch-by-default engineering standard is defined in [AG
 
 ## CI validation tiers and SSE capacity separation — PR #146 (2026-12-28)
 
-- Owner-authorized CI reorganization is proposed in Draft PR [#146](https://github.com/marcosbrandi/Rockpedia/pull/146), branch `ci/optimize-validation-workflows-2026-12-28`, based on `master` commit `47f8bd6280cf8bdc265e0f30fb7ab8abe89c08a4`.
-- `.github/workflows/validate-dev-scaffold.yml` retains the workflow name `Validate Rockpedia development scaffold` and the existing required job identifiers `dotnet-build`, `dotnet-test` and `docker-build`.
-- `dotnet-build` and the five-project `dotnet-test-project` matrix continue to run for every PR. A path-classification job determines whether Docker/container integration work is applicable. The required `docker-build` job is skipped for documentation-only/non-application changes and runs for application, browser-test, Docker or development-infrastructure changes. If path classification fails, `docker-build` runs and fails closed instead of silently skipping.
-- Direct API SSE handshake/header checks and Nginx flush checks run only for dashboard/SSE-related changes. Two-replica notification fan-out runs only for listener, broadcaster, outbox or corresponding test changes. Browser SSE/reconnection smoke tests run only for Web, browser-test or SSE-related changes.
-- Removed the 128-client concurrent connection/resource-sampling step from routine PR validation. The existing `.github/workflows/dashboard-sse-soak.yml` remains the dedicated capacity workflow: it now supports both manual dispatch and a weekly schedule (Sunday at 03:00 UTC), retains its 30-minute/128-client/two-replica exercise, and uses a concurrency group to avoid overlapping soak runs.
-- The main validation workflow name and its exact-SHA master push completion event remain unchanged, so `cleanup-merged-branches.yml` continues to validate the exact post-merge SHA before automated branch cleanup. No branch-protection ruleset or cleanup workflow was changed.
-- Workflow implementation commits: `5648959a64888c8402d1a5c15bf836e7d21cdf3b`, `4360c01e1e12dd7bf160466fa8b38325f307485b`, `a2d487268330c189d4232520c0e36de705edf71d`, `99a47b4072495b6d227641a577cfe3112e987150`, and `ed68ec8bdc13e261734d61a0bec5b3f49afd136f`. This memory synchronization is a subsequent commit on the same PR branch.
-- Exact PR-head validation is pending. The PR's workflow-file change deliberately enables all integration tiers so the classifier, Docker smoke path, SSE checks, replica fan-out and browser checks are exercised together. No merge, deployment, application/runtime behavior change or functional roadmap percentage change is claimed.
+The completed CI-tier and scheduled SSE-soak delivery, including exact-head validation, is preserved in [project history](docs/project-history.md#ci-validation-tiers-and-sse-capacity-separation--pr-146). The current workflow files are authoritative; no application/runtime behavior changed in that PR.
 
+## Historical integration snapshot — 2026-12-28 (superseded by current repository status above)
 
-## PR #146 — exact PR-head CI validation (2026-12-28)
-
-- The workflow implementation and its first project-memory synchronization were validated successfully on exact PR head `f2f57cf17bfe436d60eb167bbfdc2010ad052108` by [Validate Rockpedia development scaffold run #987](https://github.com/marcosbrandi/Rockpedia/actions/runs/52291243308).
-- All nine jobs passed: `changes`, `dotnet-build`, five test partitions (API, Application, Domain, Infrastructure and Browser unit), aggregate `dotnet-test`, and `docker-build`.
-- Docker smoke passed API/Web image builds, PostgreSQL and API/Web startup, direct SSE handshake/headers, Nginx SSE flush, two-replica notification fan-out, browser SSE/reconnection, and container cleanup.
-- The dedicated 128-client/30-minute capacity soak was not run in PR validation; it remains separate under manual dispatch and the new weekly schedule.
-- This is PR-head validation only. PR #146 remains Draft/open/unmerged. Exact-SHA post-merge validation and governed source-branch cleanup remain pending integration authorization.
-- This documentation-only validation record advances the PR branch after the tested SHA; the resulting new PR head requires its own exact-head CI run before any merge decision.
-
-## Current integration and RP-001 reconciliation — 2026-12-28
-
-This section supersedes earlier chronological snapshots below that describe PRs #112, #143, #145 or #146 as open, Draft, pending validation or awaiting cleanup. The current canonical branch is `master` at `db7ed044efba7d173350cd7e86a31d024d865345`.
+This dated snapshot records the repository state when `master` was at `db7ed044efba7d173350cd7e86a31d024d865345`. It is superseded by the current repository status and branch inventory at the top of this file, which records audited `master` at `5f59b46974cbe1455c7ad44d8cb4298558aadf03`. The five intervening commits changed documentation, project memory and GitHub Actions workflows only; no application source changed. The historical details below must not be used as the live branch/PR/CI snapshot.
 
 ### PR #145 — RP-001 current-state audit reconciliation
 
-- PR: https://github.com/marcosbrandi/Rockpedia/pull/145
-- Branch: `docs/rp001-audit-reconciliation-2026-12-27`.
-- Final PR head: `50379778611e5825c2649685b5aaa6db99d23561`; exact-head CI [run #979](https://github.com/marcosbrandi/Rockpedia/actions/runs/52167211455) passed all eight jobs.
-- Squash merge commit: `fae1d9324964ae61eaec9c09d0529f8ae2dc65ea); exact-SHA post-merge CI [run #980](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024) passed all eight jobs.
-- Governed cleanup [run #37](https://github.com/marcosbrandi/Rockpedia/actions/runs/52169061480) succeeded; branch lookup confirmed the source branch is absent.
-- Added `docs/architecture/catalog-closure-audit-reconciliation.md`, marked Passes 1–17 as historical observations, and reconciled `source-evidence-model.md` with the implemented Source/Evidence/CatalogReference behavior.
-- This was a focused static audit and documentation change only. No application code, schema or migration changed; no browser/runtime validation was performed; functional progress percentages did not change.
+Historical closeout and exact-head CI are preserved in [project history](docs/project-history.md#rp-001-catalog-closure-audit-reconciliation--pr-145). The active RP-001 gaps and current acceptance criteria are maintained in `docs/project-roadmap.md` and `docs/project-status.md`.
 
 ### PR #143 — Dashboard SSE navigation lifecycle documentation closeout
 
-- PR: https://github.com/marcosbrandi/Rockpedia/pull/143
-- Final PR head: `48ab56552c72a6454bcadc6b35e255ec7f6beac0`; exact-head CI [run #981](https://github.com/marcosbrandi/Rockpedia/actions/runs/52169773098) passed all eight jobs.
-- Merge commit: `78361733047b58e5f9145c6ec451f051e41f1cec); exact-SHA post-merge CI [run #982](https://github.com/marcosbrandi/Rockpedia/actions/runs/52171794601) passed all eight jobs.
-- Governed cleanup [run #38](https://github.com/marcosbrandi/Rockpedia/actions/runs/52172486628) succeeded; source branch confirmed absent.
-- Documentation-only synchronization of PR #142. No application code or functional percentage changed.
+Historical documentation closeout and exact-head CI are preserved in [project history](docs/project-history.md#dashboard-sse-navigation-lifecycle-documentation--pr-143).
 
 ### PR #112 — mandatory batch-query / no-N+1 standard
 
-- PR: https://github.com/marcosbrandi/Rockpedia/pull/112
-- Final PR head: `28e76045c9510f49735d57d74ed4aa0285e0b4d0`; exact-head CI [run #984](https://github.com/marcosbrandi/Rockpedia/actions/runs/52287396386) passed all eight jobs.
-- Merge commit: `47f8bd6280cf8bdc265e0f30fb7ab8abe89c08a4`; exact-SHA post-merge CI [run #985](https://github.com/marcosbrandi/Rockpedia/actions/runs/52288733012) passed all eight jobs.
-- Governed cleanup [run #39](https://github.com/marcosbrandi/Rockpedia/actions/runs/52289607996) succeeded; source branch confirmed absent.
-- The repository-wide batch-by-default/no-N+1 standard is integrated and referenced by this memory through `AGENTS.md`. This PR did not change application behavior or functional progress.
+The current rule is in `AGENTS.md` under **Mandatory query-efficiency standard — no N+1**. PR #112's exact merge and CI evidence are preserved in [project history](docs/project-history.md#mandatory-batch-query--no-n1-standard--pr-112).
 
 ### PR #146 — routine CI and SSE capacity validation separation
 
-- PR: https://github.com/marcosbrandi/Rockpedia/pull/146
-- Branch: `ci/optimize-validation-workflows-2026-12-28`.
-- Final PR head: `cf2bd48cfd87bdaeca25332540c79b1212c355f7`; exact-head CI [run #988](https://github.com/marcosbrandi/Rockpedia/actions/runs/52292282901) passed all nine jobs.
-- Squash merge commit and current `master` HEAD: `db7ed044efba7d173350cd7e86a31d024d865345`; exact-SHA post-merge CI [run #989](https://github.com/marcosbrandi/Rockpedia/actions/runs/52293551010) passed all nine jobs.
-- Governed cleanup [run #40](https://github.com/marcosbrandi/Rockpedia/actions/runs/52294337249) succeeded; source branch confirmed absent.
-- Routine PR validation retains the required build/test/Docker status contexts and runs build plus the five test partitions. Docker integration checks are selected by changed paths while the required `docker-build` context remains present and fails closed if classification fails.
-- The 128-client/30-minute SSE capacity soak is no longer repeated on every routine PR. It remains available by manual dispatch and runs weekly on Sunday at 03:00 UTC, with concurrency protection. This is a CI scheduling change, not product functionality or a functional progress increase.
+Historical closeout and exact-head CI are preserved in [project history](docs/project-history.md#ci-validation-tiers-and-sse-capacity-separation--pr-146); the active workflow files remain the implementation source of truth.
 
 ### Current RP-001 status and next gate
 
 - The current audit reconciliation is [`docs/architecture/catalog-closure-audit-reconciliation.md`](docs/architecture/catalog-closure-audit-reconciliation.md). It was reviewed against `master` at `256812754aebb7d72cd7351dd43ef6ee85a4172f`.
-- A comparison from that audit baseline to current `master` `db7ed044efba7d173350cd7e86a31d024d865345` shows only documentation, project-memory and GitHub Actions workflow changes; no application-code changes occurred after the audit baseline. The remaining findings therefore remain applicable to the current application code.
+- A comparison from that audit baseline to current `master` `5f59b46974cbe1455c7ad44d8cb4298558aadf03` shows only documentation, project-memory and GitHub Actions workflow changes; no application-code changes occurred after the audit baseline. The remaining findings therefore remain applicable to the current application code.
 - RP-001 remains **In progress**. The next action is to obtain explicit owner approval for implementing the already-decided `Artist.Type` enum (`Band`, `SoloArtist`, `Project`) together with a reviewed backfill/default policy for every existing Artist. Do not infer a type from Artist names or LineUps, and do not implement the schema/API/UI slice before that approval.
 - Remaining RP-001 queue: (1) Admin recovery for soft-deleted Artist/Person aliases; (2) Person activity-period editing; (3) bounded batch/aggregate reads for LineUp members, ReleaseMedium tracks and RecordingVersions; (4) pagination or bounded search in the five admin editors; (5) focused PostgreSQL coverage for Person-credit and Release/Recording invariants; (6) explicit Evidence scope decision for LineUp existence/dates and identity/biographical assertions.
 - RP-002 geographic normalization remains behind RP-001. PR #65 and Issue #71 remain parked; do not resume them without explicit reprioritization.
-- The open PR list at this snapshot contains PR #122 (README ecosystem clarification; open and not mergeable against an old base) and PR #65 (parked Draft). No RP-001 implementation PR is open. Do not rebase or close PR #122 without authorization; its description still references the older v1.1.0 governance baseline while Rockpedia has adopted v1.5.0.
-- The README retains its prior phase/global estimates. These are legacy scope estimates and have not yet been recalculated from atomic equal-weight acceptance criteria required by adopted Repo-Governance v1.5.0. Do not claim a new percentage or increase progress until the criteria, numerator and denominator are reconciled. The README remains unchanged in this synchronization because its summary values did not change and PR #122 is still open against that file.
+- Current open PRs include PR #65 (parked Draft), PR #122 (non-Draft README clarification, head `ad024903e362ca205a406f7c7191d44a0f173518`, base `650f2dc869021ba21a5677b1d11cc3a742962be1`, GitHub reports mergeable), and the documentation proposals PR #148 (non-Draft) and PR #150 (Draft). No RP-001 implementation PR is open. PR #122's useful README changes—Repo-Governance in the ecosystem table and RockCatalog separated as a historical reference—are incorporated in the PR #148/#150 proposal README with the v1.5.0 baseline. Its remaining v1.1.0 wording is superseded; do not rebase or close PR #122 without owner authorization.
+- Canonical `master` README still retains legacy progress estimates and the older ecosystem summary until a documentation proposal is integrated. The PR #148/#150 proposal README withdraws the unsupported estimates, uses the reconciled Phase 0 score (12.5 / 14 = 89.3% after moving shared multi-application PostgreSQL composition to Phase 9 as P9-01), records the v1.5.0 governance adoption, and moves RockCatalog out of the active ecosystem table. Do not treat proposal-branch content as integrated on master.
 - Tracking Issue #72 must be refreshed after this roadmap/memory synchronization PR is integrated; until then, its older body remains a stale summary and the latest RP-001 queue is defined by the roadmap and current-state reconciliation document.
 
 

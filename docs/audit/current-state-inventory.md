@@ -1252,6 +1252,24 @@ Song is a composition and has no owning Artist; Title has exactly one. The compo
 - **Transactional boundary:** `CatalogUnitOfWork` commits catalog changes and audit events together using a PostgreSQL transaction-scoped advisory lock. Existing integration tests assert valid audit rows/hashes, but no concurrent-writer/fork regression test was identified; AUDIT-001 retains the external checkpoint, daily verification, retention/partition and database-privilege gaps.
 - No new finding ID or performance finding was added. No runtime, test, schema or migration code was changed during this audit pass.
 
+### 5.44 Complete DbSet-to-crosswalk coverage map (partial semantic coverage)
+
+A fresh count of `CatalogDbContext.cs` confirms **50 DbSet declarations**. The groups below account for all 50 entity types exactly once; each has at least a partial property/configuration/migration/Application/API/test crosswalk in the referenced sections. This closes the *coverage map* question only. It does not mean that every property, constraint, seed, migration transition, route, UI acceptance criterion or PostgreSQL negative case has been exhaustively verified.
+
+| Crosswalk | DbSet entity types | Count |
+|---|---|---:|
+| §5.34 | Artist, Person | 2 |
+| §§5.35–5.37 | Title, Song, TitleSong | 3 |
+| §5.38 | Recording, RecordingArtist, RecordingVersion, RecordingCredit, ReleaseFormat, Release, ReleaseTitle, ReleaseMedium, Track, TrackArtist | 10 |
+| §5.39 | LineUp, LineUpMember, LineUpMemberRole, TitleCredit, SongCredit, PersonActivityType, PersonActivityPeriod, PersonDefaultRole | 8 |
+| §5.40 | Source, Evidence, CatalogReference | 3 |
+| §5.41 | LocalUser, TitleRating, SongRating, CollectionItem, Comment, CatalogImage, RankingThresholdTier | 7 |
+| §5.42 | Genre, GenreAlias, TitleGenre, SongGenre, Role, RoleContext, RoleAlias, PersonAlias, ArtistAlias, TitleType | 10 |
+| §5.43 | AgentDefinition, AgentDefinitionVersion, IngestionRun, IngestionRunEvent, IngestionProposalItem, AuditEvent, AccessLogEntry | 7 |
+| **Total** | **All CatalogDbContext DbSet entity types** | **50** |
+
+**Coverage boundary:** the independent structural inventory still establishes 50 DbSet entity types, 50 explicit `IEntityTypeConfiguration<T>` registrations, 50 unique physical table names and 19 migration source classes (with the separate MIG-001 discovery defect and TEST-015 full-chain execution gap). The current sections establish that no DbSet family is absent from the partial crosswalk; the remaining work is depth and evidence within each family, not adding 48 previously unreviewed entity families. Workstream A remains open for detailed semantic reconciliation, complete route/UI acceptance, outstanding test/security/operations/documentation items, roadmap criteria and uncertainty closure.
+
 ## 6. Audit completion criteria
 
 The current-state inventory is complete only when all of the following are satisfied:

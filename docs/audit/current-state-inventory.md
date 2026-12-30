@@ -1314,26 +1314,28 @@ The GitHub branches API returned **22 refs**: protected `master` plus **21 non-m
 
 ## 6. Audit completion criteria
 
-The current-state inventory is complete only when all of the following are satisfied:
+**Scope distinction:** These are inventory-closure criteria, not requirements that every product gap be implemented or every test already exist. The inventory may be complete while the repository still has open defects, missing capabilities, unverified operations or test gaps, provided each is accurately mapped, uniquely tracked, supported by evidence, and assigned a concrete closure condition. Remediation belongs to Workstream D and remains separately gated; inventory completion does not authorize implementation.
 
-- [ ] Domain entities, value objects, configurations and migrations are inventoried and reconciled, including the intentional legacy/catalog DbContext boundary and each context's migration history.
-- [ ] Application commands/queries, handlers, validators, stores and API endpoints are mapped for all active product areas.
-- [ ] Public and administrative UI flows are mapped to API/Application capabilities.
-- [ ] The approved BFF architecture, current authentication implementation status and production fail-closed behavior are accurately documented.
-- [ ] Every soft-delete/restore workflow has a discoverable Admin recovery path and end-to-end coverage.
-- [ ] Unit, integration, browser and workflow test coverage is cross-referenced with the relevant capabilities.
-- [ ] Query/request fan-out review is complete across UI and data-access layers.
+The current-state inventory is complete only when all of the following audit-coverage criteria are satisfied:
+
+- [ ] Every domain entity/value object, EF configuration, physical table, migration and model-snapshot mapping is inventoried and cross-referenced; missing/discoverability/rollback/full-chain gaps are explicit. Include the intentional legacy/catalog DbContext boundary and each context's migration history.
+- [ ] Application commands/queries, handlers, validators, stores and API endpoints are mapped for every active product area; unimplemented or unregistered capabilities are explicitly identified.
+- [ ] Public and administrative UI flows are mapped to their API/Application capabilities, including visibility, authorization, pagination, lifecycle/recovery and empty/error states; absent or incomplete UI flows are tracked.
+- [ ] The approved BFF architecture, current authentication implementation status and production fail-closed behavior are accurately documented; no planned architecture is presented as implemented.
+- [ ] Every soft-delete/restore workflow is inventoried and mapped to its API/Application operation, Admin discovery/recovery path and test evidence; missing recovery paths or lifecycle tests are explicit findings.
+- [ ] Unit, integration, PostgreSQL, browser and workflow test coverage is cross-referenced with the relevant capabilities and constraints; provider/test-fidelity limitations are explicit.
+- [ ] Query/request fan-out review is complete across UI, API, Application and data-access layers; SQL N+1, fixed request fan-out, unbounded reads and full-table materialization are distinguished from measured performance.
 - [x] Realtime/SSE implementation and all residual SignalR references are fully cross-checked (runtime, tests, workflows, proxy config, DI comment and historical design references; stale items remain logged, not silently cleaned).
-- [ ] Repository configuration, contributor instructions and API examples match the current stack and routes.
-- [ ] Liveness/readiness semantics cover every database required by the configured API surface.
-- [ ] Architecture/product docs are classified and every material current-state contradiction is logged.
-- [ ] Every active roadmap criterion has objective acceptance evidence and a defensible status.
+- [ ] Repository configuration, contributor instructions, setup guides and API examples are compared with the current stack and routes; every mismatch or unverified example is tracked rather than silently assumed correct.
+- [ ] Liveness/readiness semantics and health probes are assessed against every database required by each configured API surface; any mismatch between endpoint behavior, AppHost probes and documentation is explicitly recorded.
+- [ ] Architecture/product documents are classified (current, approved/planned, exploratory, historical, superseded or unresolved) and every material current-state contradiction is logged with its authoritative evidence.
+- [ ] Every active roadmap criterion is mapped to implementation and acceptance evidence with a defensible status; compound, duplicated, missing or unverified criteria are explicitly identified and parked/deferred scope is kept out of the active denominator.
 - [ ] README/roadmap progress is reproducible using the adopted v1.5.0 equal-weight formula, with atomic criteria, evidence, statuses and phase/global numerators and denominators reconciled; otherwise percentages are omitted until it is.
-- [x] Read-only remote branch inventory identifies the exact branch heads (snapshot §5.24), PR states, integration/ancestry, protection/retention status and automated-cleanup eligibility (§5.46); no manual deletion is performed.
+- [x] Read-only remote branch inventory identifies the exact branch heads (timestamped snapshot §5.24), PR states, integration/ancestry, protection/retention status and automated-cleanup eligibility (§5.46); no manual deletion is performed.
 - [x] Tracking issue #149 links to this register and execution plan and reflects the current findings, open gates and remaining actionable queue (body refreshed 2026-12-30).
 - [x] All currently identified uncertainties and unverified claims are explicitly listed in §9 with finding IDs and closure evidence; re-open the list if later cross-checks reveal additional items.
 
-Completion of this checklist means the inventory is ready for review. It does not itself authorize feature implementation, merges, branch deletion or changes outside Rockpedia.
+Completion of this checklist means the inventory is ready for review with all known gaps and uncertainties visible. It does not mean those gaps have been remediated, and it does not authorize feature implementation, code/schema/workflow changes, merges, deployment, branch deletion or changes outside Rockpedia.
 
 ## 7. Follow-up cross-checks and corrections — 2026-12-29
 
@@ -2385,6 +2387,8 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-30:** Reconciled the high-level persistence matrix in §5.22 with the deeper TitleSong review: its partial unique indexes and restore-conflict behavior are exercised against PostgreSQL, but the positive-position CHECK is not directly violated in a test and remains in TEST-017. Clarified this distinction so the summary does not overstate relational test coverage.
 
 - **2026-12-30:** Extended TEST-017 after checking every current test source for the Title/LineUp composite FK: `TitleConfiguration` and the migration source declare it, while the existing same-Artist workflow test uses EF InMemory and no PostgreSQL invalid-pair write test was found. This remains separate from MIG-001 (migration discovery) and TEST-015 (full-chain execution).
+
+- **2026-12-30:** Reframed §6 completion criteria to distinguish audit coverage from product remediation. An inventory can be complete while implementation/test/operations gaps remain open, provided each is evidenced, tracked and has a closure condition; remediation stays in separately gated Workstream D. This avoids making the pre-implementation audit gate impossible by requiring all discovered defects to be fixed before the audit itself can close.
 
 ## 9. Remaining uncertainties and unverified claims
 

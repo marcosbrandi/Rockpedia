@@ -80,7 +80,7 @@ Actions:
 
 Actions:
 
-1. Treat PR #152 as the audit-register proposal and preserve its 97 uniquely identified findings/corrections as the current proposed inventory baseline.
+1. Treat PR #152 as the audit-register proposal and preserve its 98 uniquely identified findings/corrections as the current proposed inventory baseline.
 2. Reconcile the shared README across PRs #122, #148 and #150; reconcile `AGENTS.md`, project history and roadmap across PRs #148 and #150. Do not create competing copies or merge stale snapshots independently.
 3. Reconcile the `PROJECT_MEMORY.md` overlap between PRs #148 and #152: #148 proposes a broader memory audit/reorganization, while #152 retains the current master memory with audit pointers and handoff state. The current line comparison shows #152 retains 4,025 of 4,026 master lines and adds 31 nonblank lines; #148 removes 404 exact master lines and adds 37 nonblank lines. Treat this only as structural evidence: complete the semantic heading/content mapping and unresolved cross-project checks before accepting any memory reduction. Preserve all still-valid information in one canonical memory update.
 4. Preserve the distinct useful material from each proposal: project-status/branch inventory and memory audit; roadmap/progress decomposition; architecture/Codespaces corrections; ecosystem-boundary README correction; and the canonical audit register.
@@ -97,6 +97,7 @@ Actions:
 - PR #150's `docs/development/github-codespaces.md` still uses `RockPedia` and `/workspaces/RockPedia`; it does not resolve DOC-034. The Rockpedia Auth-Gateway contract link to a deleted Auth-Gateway branch remains DOC-035 and is not changed by the proposal.
 - PR #148's `docs/project-memory-audit.md` maps 116 owner/decision/design headings and separately maps 18 removed headings / 7 added headings. Direct source comparison confirms 404 unique master lines absent from PR #148's memory and 37 proposal additions. The map is useful structural evidence, but line-level semantic preservation and current cross-project checks remain mandatory; no memory reduction is accepted by this review.
 - PR #148's `docs/project-status.md` is a replaceable 2026-12-28 snapshot, not current live GitHub state. The current audit's 22-ref branch inventory and live PR metadata remain authoritative until refreshed again at closeout.
+- GOV-001 confirms the only active Rockpedia ruleset (ID `29373490`) protects `refs/heads/master`; all 21 non-master refs, including five open-PR heads, are unprotected. The owner-specific work-branch protection preference must be reconciled with Repo-Governance's cleanup exclusion for protected branches. Do not apply blanket protection or add a separate closed-unmerged retirement workflow without an approved lifecycle and explicit authorization; no settings or branches were changed.
 
 **Exit criteria:**
 

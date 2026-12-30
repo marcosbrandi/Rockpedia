@@ -4343,3 +4343,12 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Evidence includes Domain Genre tests, GenreIntegrationTests, PostgreSQL restore collision tests and API `GenreEndpoints_SeededListAndDevelopmentTagging`. Missing direct PostgreSQL association FK/unique checks and complete HTTP filter matrix remain TEST-017/025; Admin assignment restore mismatch remains UI-004.
 - Criterion 2 remains open for Release/Recording/Track, Source/Evidence/Reference, Community, Images, Merge, Audit/Access, Agents/Ingestion, GlobalSearch and Dashboard. No source/test code changed.
 - Audit branch checkpoint after inventory/plan updates: `1eec986b1bb5d6fdd6cbc4a220a0a8e5447c7e27`; PR #152 remains open/unmerged; exact-head CI pending confirmation.
+
+
+## 2026-12-30 audit handoff — Release/Recording/Track operation trace
+
+- Added §5.57 mapping Recording CRUD/lifecycle, RecordingArtist/Version/Credit, Release/Format/Title associations, ReleaseMedium/Track/TrackArtist through API route, DTO, handler, store, validation, actor/visibility/audit and test evidence.
+- Confirmed Release search is Count+page; `ReleaseTracklistBatchPostgresTests.TracklistReadUsesFixedQueryCountAndPreservesPublicAndAdminVisibility` proves fixed query count and batched TrackArtist rows for page Track IDs. This is query-shape evidence, not a latency benchmark.
+- Existing Integration/Domain/API tests cover the consolidated full flow and release-without-title publication rule; direct negative PostgreSQL FK/unique/RESTRICT and per-route HTTP coverage remain TEST-017/021/022; deleted-child recovery remains UI-004.
+- Criterion 2 remains open for Source/Evidence/Reference, Community, Images, Merge, Audit/Access, Agents/Ingestion, GlobalSearch and Dashboard. No runtime or test code changed.
+- Audit branch checkpoint after inventory/plan updates: `aa04e8ba21504af413c3e7622de775de3e348977`; PR #152 remains open/unmerged; exact-head CI pending confirmation.

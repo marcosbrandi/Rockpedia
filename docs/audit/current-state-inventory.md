@@ -1179,6 +1179,10 @@ The API test gap does not imply missing routes or handlers. Keep HTTP compositio
 
 Song is a composition and has no owning Artist; Title has exactly one. The composite Title/LineUp association is a database enforcement boundary as well as a domain check. Its presence in the snapshot does not prove the deployed migration chain creates it. The property-level mapping is not yet a complete test crosswalk: inspect Title/Song handler, PostgreSQL and HTTP tests and negative constraint cases before closing this slice. TEST-015 and MIG-001 remain open. No runtime or migration changes.
 
+### 5.36 Title/Song relational test evidence
+
+`TitleSongPostgresTests.TrackUniquenessSoftDeleteAndRestoreUsePostgresConstraints` creates an isolated PostgreSQL database with EnsureCreatedAsync, creates an Artist, Title and two Songs, and exercises duplicate song/position conflicts, soft-delete reuse, restore conflict and a direct unique-violation insert. It proves the tested TitleSong constraints on the model-created schema, not the ordered migration chain (TEST-015). It returns early when ROCKPEDIA_TEST_POSTGRES is absent; a passing test run alone does not prove this database path ran. It is not evidence for the Title/LineUp composite FK, Title/Song merge constraints or descriptive fields. Continue the separate handler and HTTP test crosswalk before closing this slice.
+
 ## 6. Audit completion criteria
 
 The current-state inventory is complete only when all of the following are satisfied:

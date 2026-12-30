@@ -4220,3 +4220,10 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - PR #3 is merged to `main`, not `master`; `copilot/complete-implementation-plan` is therefore an integrated exact-tip ancestor through `main`, but it is not eligible for the current merged-PR-to-default-branch cleanup. The `main` branch is explicitly retained by `cleanup-merged-branches.yml`.
 - Corrected the live branch classification to 5 open PR heads, 9 closed-unmerged PR heads, one PR #3 merged-to-main head, retained main and five no-PR divergent tips; 0/21 non-master refs eligible.
 - Issue #149 body refreshed with this corrected classification and current audit artifacts. No branch was deleted or protection changed.
+
+
+## 2026-12-30 audit handoff — SignalR remnant verification
+
+- Repository-wide search confirmed no SignalR runtime/hub/client package or negotiation endpoint remains. The only live-code matches are stale configuration/commentary: Nginx `/hubs/` WebSocket proxy block and a stale comment in Application DependencyInjection.cs saying the API registers a SignalR-backed notifier.
+- Verified the actual API registers `DashboardChangeBroadcaster` and publishes via `DashboardEventStream` (SSE); the broadcaster XML summary explicitly states SSE-only transport. Updated ARCH-001 and §9 to include both remnants; older ADR-003/product-workflow/search docs remain tracked by DOC-004/005/016/024.
+- No runtime code/configuration changed.

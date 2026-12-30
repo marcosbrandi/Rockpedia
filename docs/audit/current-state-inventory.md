@@ -1310,19 +1310,19 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Required follow-up:** Update the guide's automated-validation section to describe the path classifier, always-run build/test partitions, conditional Docker/SSE/browser checks, and the separate capacity soak. Keep its limitations about local Aspire/browser/data-persistence validation accurate; CI success is not proof of a complete local runtime cycle.
 
 
-### DOC-018 — Implementation-gate status conflicts across normative project documents
+### DOC-018 — Implementation-gate status is not consistently propagated across project instructions
 
 - **Area:** Repository instructions / domain decision register / implementation authorization
-- **Status:** Confirmed internal documentation contradiction; owner-approved scoped release is described in README, while other normative documents still say the gate is closed.
+- **Status:** Confirmed documentation inconsistency. The owner-approved scoped construction release exists and is explicit in the decision register, but contributor instructions and later gate-reassessment text retain conflicting closed-gate wording.
 - **Evidence:**
-  - `README.md` (blob `321811aea609260892d8ccaf58e620fa6849be8a`), under “Domain decision authority”, says the implementation gate is partially released and construction may proceed in owner-approved vertical slices with green CI before each merge.
-  - `AGENTS.md` (blob `4597c70e1be08893090740559d7227fe6e29d8b2`) under “Current music-catalog domain authority” says the implementation gate is not released and warns against writing EF mappings/migrations until release.
-  - `docs/architecture/domain-closure-proposal.md` (blob `17fae102e33a384dd383b65566d9b219a8b0091a`) §13.7 says the gate is not released, no EF mapping/migration may be written, and owner implementation authorization remains outstanding. That conflicts with the later scoped construction release recorded in README and with the substantial implemented schema/migrations now present on master.
-  - `PROJECT_MEMORY.md` (blob `84abfa97e80213ee64e797ca88dd758669ddee50`) has a stale current-state snapshot and does not provide a reliable current resolution; its last sections still describe PR #151 as open and master at the previous SHA.
-  - PRs #148/#150 propose byte-identical `AGENTS.md` files that retain the same “implementation gate is not released” wording. PR #150's proposed README instead says the gate is partially released. The proposal therefore preserves the contradiction rather than resolving it.
-- **Impact:** Contributors receive incompatible instructions about whether implementation is authorized, which can either block approved work or encourage work outside the approved vertical-slice gate.
-- **Required follow-up:** Reconcile `AGENTS.md`, the owner decision register, README and repository memory to one precise statement: the scoped construction release permits only owner-approved vertical slices with green exact-SHA CI and does not authorize unrelated scope, production authentication rollout, deployment or unapproved schema/product decisions. PR #150's proposed `AGENTS.md` must be corrected before adoption; it does not resolve this conflict. Preserve the Artist.Type backfill approval requirement and the current audit-first instruction. Do not infer that the scoped release authorizes work on every pending finding.
-
+  - `README.md` under “Domain decision authority” says the implementation gate is partially released and construction may proceed in owner-approved vertical slices with green CI before each merge.
+  - `docs/architecture/domain-closure-proposal.md` contains a 2026-12-12 scoped construction release note stating that owner-approved vertical-slice construction may proceed, while authentication/protected writes, final local validation, HML/PRD, delivery and Q10 sign-off remain gated. The note explicitly says it prevails over conflicting statements in the later retained gate reassessment.
+  - The same `domain-closure-proposal.md` still contains a later section headed “Implementation gate — NOT released” with broad prohibitions that are not consistently qualified by the scoped release note. This is internally confusing even though the note establishes precedence.
+  - `AGENTS.md` says the implementation gate is not released and warns against EF mappings/migrations until release, without restating the scoped construction authorization or its per-slice approval/CI limits.
+  - PRs #148/#150 propose byte-identical `AGENTS.md` files that retain the closed-gate wording. PR #150's proposed README instead says the gate is partially released, so the proposal preserves the contributor-instruction contradiction.
+  - The current `PROJECT_MEMORY.md` at master has a stale current-state snapshot; PR #152's branch-local handoff is a proposed synchronization, not yet integrated.
+- **Impact:** Contributors may either block owner-approved vertical-slice work or mistake the scoped release for blanket authorization. The allowed scope and remaining security/production gates are not presented consistently at the entry points contributors are instructed to follow.
+- **Required follow-up:** Reconcile `AGENTS.md`, the decision register's retained reassessment text, README and repository memory to one precise statement: construction is permitted only in explicitly owner-approved vertical slices with green exact-SHA CI before merge; this does not authorize unrelated scope, bypass the inventory/audit-first instruction currently in force, enable production authentication/protected writes, or release deployment/HML/PRD/Q10 gates. Preserve the explicit precedence of the 2026-12-12 scoped-release decision. Do not interpret this documentation correction as new implementation authorization.
 
 ### DOC-019 — Genre classification document predates the approved hierarchy and alias model
 

@@ -72,7 +72,7 @@ The audit is **not complete**. The remaining work is to finish the entity/config
 
 - **Area:** Project roadmap
 - **Status:** Confirmed documentation issue; full criterion reconciliation pending.
-- **Evidence:** `docs/project-roadmap.md` (blob `d4f21995c1a80ff58867e7277732f50e234a36df`) labels its status snapshot as 2026-12-28 and identifies an older reconciliation baseline `db7ed044efba7d173350cd7e86a31d024d865345`. Its introductory text retains legacy estimates and explicitly says they have not yet been recalculated under the adopted v1.5.0 formula.
+- **Evidence:** `docs/project-roadmap.md` (blob `d4f21995c1a80ff58867e7277732f50e234a36df`) labels its status snapshot as 2026-12-28 and identifies an older reconciliation baseline `db7ed044efba7d173350cd7e86a31d024d865345`. Its introductory text retains legacy estimates and explicitly says they have not yet been recalculated under the adopted v1.5.0 formula. A direct structural read of the current master file finds ten phases (0–9), 633 lines and zero checkbox-marked acceptance items (`[ ]`/`[x]`); progress is expressed through prose/badges and phase descriptions rather than an atomic criterion register with reproducible numerators/denominators. The roadmap includes phase percentages ranging from 10% to 90% plus a 68% overall README estimate; these values remain unverified.
 - **Impact:** Roadmap status is not a current, reproducible representation of the audited `master` baseline.
 - **Required follow-up:** Reconcile all roadmap phases/criteria against baseline `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c`, update exact evidence references, separate active work from parked/deferred items, and then synchronize the README and tracking issue.
 
@@ -2417,6 +2417,8 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-30:** Added §5.47 after enumerating the current Domain source tree: the sole persisted domain value object is `PartialDate`; 20 Domain enum declarations comprise 17 persisted values and three derived-from-FK discriminants; Application `UseCaseStatus` is not persisted; legacy Shared.Models enums remain in the separate legacy context. This closes the enum/value-object inventory, not the broader 50-entity semantic crosswalk or PostgreSQL test gaps.
 
 - **2026-12-30:** Expanded TEST-017's TitleSong gap to include direct PostgreSQL proof of its required Title/Song FKs and RESTRICT delete behavior, not only the positive-position CHECK. The existing test's valid-parent setup and uniqueness violations do not exercise those FK failures/deletes.
+
+- **2026-12-30:** Refreshed the roadmap structure check against current master: `docs/project-roadmap.md` has ten phases (0–9), 633 lines and no checkbox-marked acceptance items. This supports DOC-002's finding that atomic criteria/status denominators are not currently reproducible; the README's 68% and phase estimates remain unverified and were not recalculated.
 
 ## 9. Remaining uncertainties and unverified claims
 

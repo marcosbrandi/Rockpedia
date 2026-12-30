@@ -4,10 +4,10 @@ The canonical repository-wide project memory is `PROJECT_MEMORY.md`. It belongs 
 
 ## Mandatory cross-repository memory consultation
 
-Auth-Gateway and RockPedia are coupled projects. Before **every task or continuation** in either repository, consult the latest repository-wide `PROJECT_MEMORY.md` in the other repository as well as the current repository's memory. Do not rely only on a prior conversation summary or an old copy.
+Auth-Gateway and Rockpedia are coupled projects. Before **every task or continuation** in either repository, consult the latest repository-wide `PROJECT_MEMORY.md` in the other repository as well as the current repository's memory. Do not rely only on a prior conversation summary or an old copy.
 
-- When working in **RockPedia**, read the latest Auth-Gateway `PROJECT_MEMORY.md` first, then RockPedia's. Verify live branch heads, relevant implementation branches, open PRs and exact-SHA CI evidence before making assumptions about identity, OIDC, client registration, BFF, sessions, refresh, cookies or logout.
-- When working in **Auth-Gateway** on any consumer-facing contract or behavior, read the latest RockPedia `PROJECT_MEMORY.md` too; verify its current integration needs and implementation state.
+- When working in **Rockpedia**, read the latest Auth-Gateway `PROJECT_MEMORY.md` first, then Rockpedia's. Verify live branch heads, relevant implementation branches, open PRs and exact-SHA CI evidence before making assumptions about identity, OIDC, client registration, BFF, sessions, refresh, cookies or logout.
+- When working in **Auth-Gateway** on any consumer-facing contract or behavior, read the latest Rockpedia `PROJECT_MEMORY.md` too; verify its current integration needs and implementation state.
 - Treat each repository's memory as the authoritative evolving handoff for that repository, but verify material claims against live GitHub branches, files, PRs and CI. Distinguish proposed/design-only, implemented, tested, integrated and production-ready states.
 - If a change affects a shared contract or integration decision, update the relevant memory and documentation in **both repositories**, on their owning development branches, with explicit branch targets and current SHAs. Do not merge or consolidate branches without authorization.
 - At closeout, reconcile both memories with the cross-project impact, exact branch heads, CI evidence and remaining work. If the other repository's memory or live state cannot be consulted, stop short of making integration assumptions and report the blocker.
@@ -48,7 +48,7 @@ The owner supplied reference repositories whose existing concepts and implementa
 
 ## Mandatory UI standard — MudBlazor and dashboard home
 
-- MudBlazor is the standard component library for RockPedia pages, layouts, navigation, forms, tables, dialogs and dashboard visualizations wherever suitable components exist.
+- MudBlazor is the standard component library for Rockpedia pages, layouts, navigation, forms, tables, dialogs and dashboard visualizations wherever suitable components exist.
 - The home page is an expandable, filterable statistics dashboard over the catalog, not a static landing page. Indicators must support drill-down to the underlying records.
 - Design the dashboard for incremental extension: new indicators and supported filter dimensions should not require restructuring the page or unrelated indicators.
 - Define concrete indicators, filter dimensions, expansion behavior and preference persistence only after the domain, query capabilities and UI workflows are sufficiently defined.
@@ -57,7 +57,7 @@ The owner supplied reference repositories whose existing concepts and implementa
 
 ## Mandatory architecture style — Clean Architecture + Vertical Slices
 
-All RockPedia solution and feature work must follow **Clean Architecture + Vertical Slices** together. This is a project-wide architectural constraint, not an optional pattern.
+All Rockpedia solution and feature work must follow **Clean Architecture + Vertical Slices** together. This is a project-wide architectural constraint, not an optional pattern.
 
 - Clean Architecture defines dependency direction and boundaries: Domain is independent; Application owns use cases and ports; Infrastructure implements persistence/external adapters; API is the HTTP composition/transport boundary; Web owns presentation and API consumption.
 - Vertical Slices organize use cases by business capability/feature across the projects that participate in that use case. Avoid global technical folders that collect every command, handler, validator or endpoint for unrelated features.
@@ -127,7 +127,7 @@ After each completed activity, update the detailed roadmap and tracking issue, a
 
 ## Mandatory query-efficiency standard — no N+1
 
-This rule applies to every repository, branch, feature and service that contributes to RockPedia, including the consolidated repository and all source/reference repositories used during assimilation.
+This rule applies to every repository, branch, feature and service that contributes to Rockpedia, including the consolidated repository and all source/reference repositories used during assimilation.
 
 - Prefer collection-level/batch read contracts and set-based database queries (EF Core projections, joins, grouped aggregates, and bounded IN queries) whenever loading related collections.
 - Review both HTTP/API request fan-out in UI/components and database-command fan-out in Application handlers, Infrastructure stores/repositories, and ORM queries. A single HTTP endpoint is not considered batched if its handler still performs one database read per child.

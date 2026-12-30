@@ -79,9 +79,11 @@ Press `Ctrl+C` in the terminal running Aspire or the relevant application. Stop 
 - The current RockPedia AppHost deliberately forces the API into Development mode because protected identity integration is not complete. The RockPedia ↔ AI-Gateway runtime contract/orchestration is also a separate integration gate; opening both repositories in one workspace does not implement or validate it.
 - Repository permissions are scoped to Auth-Gateway, MusicHub and AI-Gateway, and to code push/pull-request operations. Do not broaden them without a specific approved need.
 
-## Runtime validation still required
+## Runtime validation evidence and remaining scope
 
-The configuration and GitHub Actions checks do not prove Codespaces runtime behavior. When the owner eventually creates the environment, validate only the project needed for that session:
+**Rockpedia DEV was runtime-validated on 2026-12-17** in Codespace `special-halibut-579qjg55rjf9qq`: the solution built with zero errors; the Rockpedia AppHost started; Web returned HTTP 200; the API responded; and PostgreSQL plus the Aspire dashboard were healthy. The exact PR #64 head also passed GitHub Actions run [#50179916940](https://github.com/marcosbrandi/Rockpedia/actions/runs/50179916940). This is historical evidence for that Rockpedia DEV session, not a claim of current Codespaces availability, sibling-repository runtime integration, HML/PRD validation or production readiness.
+
+For a future session or any sibling repository, validate only the project needed for that session:
 
 1. Devcontainer setup completes and the expected .NET SDK is selected.
 2. Docker CLI can reach the Codespaces host engine.
@@ -90,4 +92,4 @@ The configuration and GitHub Actions checks do not prove Codespaces runtime beha
 5. Its database readiness and persistence survive an application restart.
 6. Git access works only for the explicitly authorized repositories.
 
-Record actual outcomes and screenshots after these checks. Do not describe any project as runtime-validated or screenshot-ready before then.
+Codespaces use remains deferred/on-demand under the owner's quota-conscious policy. Record new outcomes and screenshots only after those checks; do not generalize the 2026-12-17 Rockpedia DEV validation to another project or environment.

@@ -1,9 +1,66 @@
 # Source and Evidence model
 
-**Status:** Owner-approved direction for administrator-curated catalog provenance and optional manual references; exact schema and implementation remain open.  
-**Date:** 2026-12-06
+**Status:** Historical proposal dated 2026-12-06. The former statement that schema and implementation remain open is superseded by the current-state reconciliation below.  
+**Original proposal date:** 2026-12-06
 
 This document proposes the minimum provenance model for curated RockPedia facts. It covers evidence for historical Artist formations, official membership and its temporal boundaries, and Person credits on studio Titles and Songs. It is a domain proposal only: no entities, mappings, migrations, endpoints, CRUD screens or research automation are authorized by this document.
+
+## Current implementation and remaining scope — verified 2026-12-28
+
+This section describes the implementation integrated on the audited master source baseline. The historical proposal below is retained as design history, not as a description of the current schema.
+
+### Source
+
+The implemented Source catalog stores:
+- required Title and a controlled Type: Book, Website, LinerNotes, Interview or Other;
+- optional AuthorOrPublisher, integer Year and HTTP/HTTPS URL;
+- IsActive and IsDeleted lifecycle flags, timestamps and PostgreSQL xmin concurrency;
+- Admin create/update/activate/deactivate/soft-delete/restore operations and public filtering of inactive/deleted Sources.
+
+The current shape is intentionally smaller than the historical proposal. Separate publication date, publisher, language, external identifier, accessed date and archived URL fields are not part of the implemented model and must not be assumed to exist.
+
+Implementation references: `src/Rockpedia.Domain/Catalog/SourceEvidence.cs`, `src/Rockpedia.Application/Sources/SourceUseCases.cs`, `src/Rockpedia.Infrastructure/Catalog/SourceStore.cs`, and migration `20261213040358_SourceEvidence`.
+
+### Evidence
+
+The implemented Evidence record stores:
+- a required SourceId;
+- exactly one of five typed target FKs: LineUpMemberId, TitleCreditId, SongCreditId, RecordingCreditId or PersonActivityPeriodId;
+- optional Note (maximum 1,000 characters) and Locator (maximum 200 characters);
+- soft-delete and timestamps.
+
+The domain validates one target and the migration defines the database check constraint `ck_evidence_exactly_one_target` plus real foreign keys. Evidence is optional for manual catalog CRUD; missing evidence does not block saving a catalog fact.
+
+The API supports add, update, soft-delete, list and restore. The integrated Evidence UI is used at the relevant LineUpMember, TitleCredit, SongCredit, RecordingCredit and PersonActivityPeriod facts, including Admin editing and restore flows. Source and Evidence reads respect public visibility and Admin include-deleted behavior.
+
+Implementation references: `SourceEvidence.cs`, `CatalogSourceEndpoints.cs`, `SourceUseCases.cs`, `SourceStore.cs`, and `EvidenceSection` usages in Artist, Person, Title, Song and Recording detail pages.
+
+### General bibliographic references are a separate implemented concept
+
+`CatalogReference` links a Source to exactly one top-level Artist, Person, Title or Song through typed FKs. It supports optional Note/Locator, soft-delete, restore, optimistic concurrency, audited Admin CRUD and a shared References section on the four detail pages. It does not prove a specific membership, date, credit or biographical assertion; those require Evidence.
+
+Implementation and validation references: `src/Rockpedia.Domain/Catalog/CatalogReference.cs`, `src/Rockpedia.Application/CatalogReferences/CatalogReferenceUseCases.cs`, `CatalogReferencePostgresTests`, and merged PR [#90](https://github.com/marcosbrandi/Rockpedia/pull/90).
+
+### Validation evidence
+
+- `SourceEvidenceTests` covers domain validation and lifecycle.
+- `SourceHandlerTests` covers Admin-only writes, visibility, soft-deleted Source/Evidence reads and restore behavior.
+- `EvidenceVisibilityBatchPostgresTests` covers bounded query behavior and visibility against PostgreSQL.
+- `CatalogReferencePostgresTests` exercises typed FKs, the exactly-one-target check, active-link uniqueness and audit behavior against PostgreSQL.
+- The current application-source baseline passed exact-SHA build/test/Docker validation in [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). The later current-master documentation/workflow-only head passed build/tests in [run #52299580237](https://github.com/marcosbrandi/Rockpedia/actions/runs/52299580237); Docker was correctly skipped for documentation-only changes.
+
+### Remaining owner decisions and verification gaps
+
+1. The five implemented Evidence targets do not include LineUp existence/name/formation dates or direct Artist/Person/Title/Song identity and biographical assertions. The owner must decide whether those assertions are required in V1 and define their typed targets/aspects before schema or contract changes.
+2. The richer proposal fields — assertion statement/excerpt, aspect, stance, categorical confidence, review status, reviewer and review timestamp — are not present in the current Evidence schema. Reconcile their exact V1 requirement against the current simpler Note/Locator model before implementation; do not silently add fields.
+3. The migration contains the exactly-one-target check and five target FKs, but the current test inventory does not identify a dedicated PostgreSQL regression that deliberately violates the Evidence target check/FKs. Add one if required by the accepted validation standard.
+4. Source metadata remains the smaller implemented shape above. Any need for publication/access dates, language, separate publisher, external identifiers or archive URLs requires an explicit scope decision.
+
+The owner-approved domain decision register in `docs/architecture/domain-closure-proposal.md` remains normative for provenance policy. In particular, manual Admin CRUD is not blocked by missing Evidence; agent-ingested facts have a stricter approval gate. General CatalogReference bibliography and claim-specific Evidence must remain separate.
+
+## Historical proposal (2026-12-06)
+
+The sections below preserve the original conceptual proposal and candidate fields. They are historical design material; use the current implementation section and the owner decision register for present behavior.
 
 ## 1. Separate a source from the evidence extracted from it
 
@@ -162,33 +219,6 @@ Evidence remains associated with the exact factual assertion it supports or cont
 Manual Administrator CRUD may save catalog facts without Sources or Evidence; references can be added later. Future intelligent ingestion should populate the proposed facts and their Sources/Evidence together, then submit the complete package for Administrator review. This future Agent workflow remains deferred until conventional CRUD is complete and operational.
 
 
-## 10. Implemented state — current reconciliation (2026-12-27)
+## Historical implementation reconciliation — 2026-12-27 (superseded)
 
-**This section supersedes the historical status statements above that describe implementation as wholly open or state that no entities, mappings, migrations, endpoints or CRUD screens exist.** Sections 1–9 remain design rationale where compatible with the implemented model; they are not a complete current implementation specification.
-
-### Implemented source and evidence model
-
-- `Source` is a reusable bibliographic record with Title, Type (`book`, `website`, `liner_notes`, `interview`, `other`), optional AuthorOrPublisher, Year, optional HTTP(S) URL, active state and soft deletion.
-- `Evidence` records a source plus optional Note and Locator and exactly one typed target FK. Current targets are `LineUpMember`, `TitleCredit`, `SongCredit`, `RecordingCredit` and `PersonActivityPeriod`.
-- Domain validation and PostgreSQL constraints enforce the single-target shape. Source and Evidence have application handlers, persistence, migrations and API endpoints. Source supports create/update/activate/deactivate/soft-delete/restore. Evidence supports create/update/soft-delete/restore and target/source listing.
-- `SourcesEditor` supports showing and restoring soft-deleted Sources. `EvidenceSection` supports adding, editing Note/Locator, soft-deleting and restoring Evidence, including an explicit show-deleted filter.
-- PostgreSQL integration coverage includes the typed FK/check/active-uniqueness behavior for CatalogReference, and other focused PostgreSQL tests cover selected restore/uniqueness cases. The current Infrastructure test suite is run with a PostgreSQL service in GitHub Actions.
-
-### Separate general bibliographic references
-
-General entity-level bibliography is implemented separately from claim-specific Evidence:
-
-- `CatalogReference` associates a Source with exactly one Artist, Person, Title or Song using typed FK columns.
-- The API and MudBlazor `CatalogReferencesSection` support list, add, edit, soft-delete and restore, including showing deleted references.
-- Artist, Person, Title and Song detail pages include the shared References section.
-- `CatalogReferencePostgresTests` verifies the migration's typed foreign keys and active-link uniqueness.
-- Design and behavior are documented in [catalog-bibliographic-references.md](catalog-bibliographic-references.md). The implementation was merged in commit `b7a281acc7a9d47e21335a6a32c427dcda8c85f0`; exact-SHA CI run [#50688320835](https://github.com/marcosbrandi/Rockpedia/actions/runs/50688320835) passed.
-
-### Remaining scope boundaries and gaps
-
-1. The current Evidence targets do not include a direct `LineUp` target or direct identity-level targets for Artist/Person, Title or Song. General `CatalogReference` links are bibliography, not proof of a specific fact. Whether Evidence must cover LineUp existence/dates or identity/biographical assertions remains a domain-scope decision; do not infer that the original proposal's full assertion model was implemented.
-2. Evidence currently has no excerpt, stance (supports/contradicts/qualifies), confidence, assertion-aspect vocabulary or editorial review workflow. These remain proposal concepts, not implemented fields.
-3. The current Source record does not include every metadata candidate from the original proposal (for example retrieval/access date, archive URL or language).
-4. The future agent research/proposal/approval pipeline remains deferred. Current Source/Evidence and CatalogReference workflows are manually curated.
-
-The historical proposal above must not be used to claim these unimplemented fields or workflows exist. Conversely, its older statements that general References, Evidence editing/restoration or deleted Source/Evidence recovery are absent are superseded by the implementation described here.
+The 2026-12-27 current-state reconciliation was merged through PR [#145](https://github.com/marcosbrandi/Rockpedia/pull/145) and is superseded by the more complete **Current implementation and remaining scope — verified 2026-12-28** section at the top of this document. Its merged audit and evidence remain available in [catalog-closure-audit-reconciliation.md](catalog-closure-audit-reconciliation.md) and PR #145. This historical marker is not a second current implementation specification.

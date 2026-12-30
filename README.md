@@ -2,26 +2,39 @@
 
 # Rockpedia
 
-Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Rock and Heavy Metal bands — not a new-releases catalog. This repository is undergoing a deliberate architectural redesign; legacy implementation material is retained only as reference and must not be mistaken for the current target.
+Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Rock and Heavy Metal bands — not a new-releases catalog. The current application is built on .NET 11, Blazor WebAssembly, MudBlazor and PostgreSQL; older setup guides and implementation snapshots are historical references, not the current product target.
 
 ## Project progress overview
 
-**Estimated overall functional progress: 68%.** These estimates describe delivered product scope on `master`; they are not code-completion or production-readiness metrics. The detailed roadmap defines scope, evidence, dependencies and acceptance criteria.
+**Overall project progress remains withheld** until all active phases are reconciled under the adopted Repo-Governance v1.5.0 equal-weight method. Phase 0 has been decomposed and reconciled: 12.5 / 14 criteria = 89.3%. Other phase percentages remain unavailable until their criteria and evidence are audited.
 
 | Phase | Progress |
-|---|---:|
-| Technical foundation and architecture | 85% |
-| Main catalog and administrative CRUD | 85% |
-| Sources, evidence and reference data | 80% |
-| Images and media | 90% |
-| Query, search and navigation | 90% |
-| Collection, ratings and user participation | 75% |
-| Dashboard and statistics | 80% |
-| Intelligent ingestion and agents | 45% |
-| External integrations | 10% |
-| Security, runtime and production | 25% |
+|---|---|
+| Technical foundation and architecture | 89.3% (12.5 / 14) |
+| Main catalog and administrative CRUD | Not recalculated |
+| Sources, evidence and reference data | Not recalculated |
+| Images and media | Not recalculated |
+| Query, search and navigation | Not recalculated |
+| Collection, ratings and user participation | Not recalculated |
+| Dashboard and statistics | Not recalculated |
+| Intelligent ingestion and agents | Not recalculated |
+| External integrations | Not recalculated |
+| Security, runtime and production | Not recalculated |
+| **Overall project progress** | **Not recalculated** |
 
-Recent work merged into `master` includes the merged-branch cleanup workflow and exact merge-SHA validation correction (PR #125), the main logo, dashboard SSE lifecycle regression coverage (PRs #140 and #142), and catalog query batching across Title tracklists, Release tracklists, alias ambiguity, Evidence visibility and ingestion duplicate detection (PRs #111, #127–#130). The latest batching merge, PR #130, passed exact-SHA post-merge validation including all .NET test partitions and Docker/SSE/browser smoke checks. These query-count regressions do not constitute a runtime performance benchmark or change functional progress percentages. Browser/runtime validation remains a separate gate. See the [detailed project roadmap](docs/project-roadmap.md) for evidence and the execution queue.
+## Current capabilities
+
+The following capabilities are implemented on the canonical `master` branch. Their presence does not imply that every workflow has completed browser/runtime validation or that production deployment is ready.
+
+- Admin-managed catalog records for Artists, People, Titles, Songs, Releases, Recordings, line-ups, credits and related reference catalogs.
+- Public catalog navigation with global search, paginated lists, Artist/Person/Line-up Discography and Songbook views.
+- Catalog provenance through Sources, typed Evidence and bibliographic References.
+- Catalog image upload, primary-image selection and multi-image galleries.
+- Dashboard aggregates, rankings, genre filters and live invalidation through the exclusive SSE + HTTP architecture.
+- Ratings, personal collection and community-interaction foundations. Real identity integration and end-to-end per-user authorization remain dependent on Auth-Gateway.
+- Initial agent definitions, research files and review-oriented ingestion foundations. The complete governed proposal/approval/promotion workflow and AI-Gateway runtime integration remain pending.
+
+See the [detailed project roadmap](docs/project-roadmap.md) for acceptance criteria, verified gaps, dependencies and current execution status.
 
 ---
 
@@ -55,12 +68,13 @@ HML and PRD hosting, domains, reverse proxy, TLS, registry, CI/CD and deployment
 Rockpedia is an independent product within a broader ecosystem of cooperating services. Each repository has its own scope, roadmap and release authority. The relationships below describe intended responsibilities; they do not imply that every integration is already implemented or that one project governs another.
 
 | Project | Relationship to Rockpedia | Responsibility and boundary | Status |
+| [Repo-Governance](https://github.com/marcosbrandi/Repo-Governance) | Shared process governance | Defines reusable repository-management processes such as roadmap maintenance, branch lifecycle, validation evidence and release publication. It does not own Rockpedia's product scope, architecture, technical standards, priorities or release decisions. | v1.1.0 adopted; later governance versions require a separate Rockpedia-owned adoption PR. |
 |---|---|---|---|
+| [Repo-Governance](https://github.com/marcosbrandi/Repo-Governance) | Shared process governance | Defines reusable repository-management processes such as roadmap maintenance, branch lifecycle, validation evidence and release publication. It does not own Rockpedia's product scope, architecture, technical standards, priorities or release decisions. | v1.5.0 adopted at commit [`40defd73`](https://github.com/marcosbrandi/Repo-Governance/tree/40defd73fb4fbb11e5aa0f53969fd5989dab745b). |
 | [Auth-Gateway](https://github.com/marcosbrandi/Auth-Gateway) | Identity provider | Central authentication and identity platform. Rockpedia will delegate authentication to Auth-Gateway and consume validated identity/role information; Rockpedia remains responsible for its own application authorization and catalog rules. | Architecture and contract defined; runtime integration pending. |
 | [AI-Gateway](https://github.com/marcosbrandi/AI-Gateway) | AI infrastructure provider | Supplies AI capabilities to Rockpedia's own intelligent catalog-ingestion agents. Agent criteria, catalog governance, research workflow and approval remain Rockpedia responsibilities. AI-Gateway is not the owner of Rockpedia's domain or catalog. | Integration and runtime orchestration pending. |
 | [MusicHub](https://github.com/marcosbrandi/MusicHub) | Music discovery/provider service | Deterministically discovers music providers and external destinations for Songs. Rockpedia retains its canonical catalog and presents provider links; MusicHub does not own Rockpedia records, user collections or playback. | Independent project; consumer contract, external ID mapping and Rockpedia UI integration pending. |
 | [Sentinel](https://github.com/marcosbrandi/Sentinel) | Future monitoring integration | Intended to monitor selected Title and Release information and report relevant changes to Rockpedia. | Future direction only; contract and integration not implemented. |
-| [RockCatalog](https://github.com/marcosbrandi/RockCatalog) | Reference project, not a runtime dependency | Provides workflow concepts and prior experience for criteria-driven research, orchestration, evidence, duplicate resolution and controlled catalog promotion. Rockpedia adapts those concepts to its own domain and architecture. | Reference/design input; no runtime dependency. |
 
 ### Shared ecosystem principles
 
@@ -72,6 +86,10 @@ Rockpedia is an independent product within a broader ecosystem of cooperating se
 - MusicHub is a deterministic discovery integration, not an AI agent, streaming player, playlist manager or personal music library.
 - Sentinel is not a current dependency and must not be represented as an implemented integration.
 - Shared HML/PRD hosting, domains, TLS, reverse proxy, registry, CI/CD and observability are coordinated across the relevant projects; each project's functional scope and release decisions remain independent.
+
+### Historical reference repositories
+
+- [RockCatalog](https://github.com/marcosbrandi/RockCatalog) is a historical reference repository, not an active Rockpedia ecosystem component, dependency, integration partner or source of governance authority. Its prior research and catalog-workflow concepts may be consulted as reference material when relevant; Rockpedia owns its implementation and domain decisions.
 
 ## Logo and brand assets
 
@@ -110,6 +128,10 @@ The implementation gate is partially released: construction may proceed in owner
 - `src/Rockpedia.Shared.Models`: shared model types.
 - `src/Rockpedia.Shared.UI`: reusable Razor components.
 - `docs/architecture`: target architecture, domain model and contracts.
+- [Detailed project roadmap](docs/project-roadmap.md): active phases, atomic acceptance criteria, status and evidence.
+- [Project history](docs/project-history.md): dated milestones, completed deliveries and validation records.
+- [Architecture documentation index](docs/architecture/README.md): architecture, domain model and contracts.
+- [Docker + Aspire development guide](docs/development/docker-aspire.md): canonical local development entry point.
 - `docs/decisions/ADR-006-live-ui-updates-sse.md`: accepted ecosystem-wide SSE-only live-update decision.
 - `docs/architecture/reference-project-assessment.md`: source inventory and assessment of the owner-supplied reference projects.
 - `docs/architecture/source-evidence-model.md`: administrator-curated bibliographic Sources and typed Evidence provenance for catalog assertions; persistence/provenance design owner-approved in step 3 (3.1, 2026-12-12).
@@ -117,7 +139,7 @@ The implementation gate is partially released: construction may proceed in owner
 - `docs/architecture/genre-classification.md`: optional, multi-valued controlled Genre tags for Titles and Songs; taxonomy owner-approved in step 3 (3.3, 2026-12-12).
 - `docs/architecture/catalog-search-and-rankings.md`: composable Genre-filtered catalog queries and Dashboard Top 10 Artist/Title/Song ranking semantics.
 - `docs/architecture/discography-and-songbook.md`: Discography and Songbook query semantics for Artists, People and Line-ups.
-- `docs/architecture/intelligent-catalog-ingestion.md`: owner-approved direction for criteria-driven intelligent ingestion. The agent-definition/ingestion foundation is implemented on master (PRs #27–#28); the complete governed workflow and AI-Gateway runtime integration remain pending (roadmap Phase 7, 45%).
+- `docs/architecture/intelligent-catalog-ingestion.md`: owner-approved direction for criteria-driven intelligent ingestion. The agent-definition/ingestion foundation is implemented on master (PRs #27–#28); the complete governed workflow and AI-Gateway runtime integration remain pending (roadmap Phase 7).
 - `docs/decisions`: accepted and proposed architecture decisions.
 - `docs/development`: development workflows.
 

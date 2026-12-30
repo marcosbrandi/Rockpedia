@@ -2358,6 +2358,8 @@ This pass compared earlier audit notes with the actual `master` source and the e
 
 ## 9. Remaining uncertainties and unverified claims
 
+- **2026-12-30:** Expanded §9 to include all current UI/community/image, ingestion recovery, architecture exception, and documentation classification uncertainties (UI-001–004, COMM-001/002, IMG-001–003, ING-001, ARCH-001–003, DOC-018/032/034/035/036). No additional finding ID was required; these remain mapped to existing findings.
+
 This register distinguishes confirmed gaps from facts that cannot be established from the repository/CI evidence currently available. It is intentionally explicit so that missing evidence is not silently converted into an assumption.
 
 | Area | Uncertainty or unverified claim | Current evidence / closure condition |
@@ -2381,8 +2383,13 @@ This register distinguishes confirmed gaps from facts that cannot be established
 | Documentation validation | The adopted local Markdown-link validation workflow/script is absent. | DOC-030. No external URL crawler or Markdown linter is required by the normative scope; the dependency-free local-link validator remains to be implemented after the inventory gate. |
 | Documentation/history | Canonical `docs/project-history.md` and `docs/decisions/README.md` are absent from current master; proposal copies are not integrated. | DOC-032 and open PRs #148/#150. Reconcile once; do not create competing copies. |
 | Roadmap progress | The complete active atomic criterion denominator, evidence/status mapping and phase/global arithmetic are not yet reconciled. | DOC-001/002/033. Existing 68%/phase estimates remain unsupported; no replacement percentage is published. |
-| UI acceptance | Some Admin pagination, alias deleted-record recovery and image restore paths remain incomplete or lack browser evidence. | UI-002/UI-003/IMG-002/TEST-013. Do not infer API/domain capability equals user-visible acceptance. |
-| Current audit delivery | PR #152 remains open/unmerged; its current exact-head workflow is still running and there are no review threads or submitted reviews. | Current PR head `dd2b96f6632ae7f94a8abf51dc596fdf7e25ba07`, workflow #52771542371 in progress. Earlier passing heads do not validate the current head. |
+| UI/community/image acceptance | Person activity periods cannot be edited in the UI; deleted Person/Artist aliases and some primary/child records cannot be recovered from current editors; Admin editors lack page navigation; image restore is absent; comment reports/review and image-ingestion proposal workflows are missing. | UI-001–UI-004, IMG-002/IMG-003, COMM-002 and TEST-013. Do not infer API/domain capability equals user-visible acceptance. |
+| Runtime architecture exceptions | Nginx retains a stale `/hubs/` reverse-proxy block after SignalR retirement; selected MudBlazor components require a JavaScript asset despite the no-JavaScript policy; AppHost does not provision the required PostgreSQL application role. | ARCH-001/ARCH-002/ARCH-003. These are distinct config/policy/runtime issues; SSE remains exclusive. |
+| Community behavior | Comment history is unbounded and hidden rows are filtered after materialization; user-facing report/review workflows are absent. | COMM-001/COMM-002 and PERF-008. Moderation state storage does not imply report/review workflow completion. |
+| Image behavior | Image bytes are on local container disk without a configured persistent API volume; image soft-delete has no restore route/Admin recovery list; agent-proposed image workflow is not represented in ingestion. | IMG-001/IMG-002/IMG-003. No persistent storage or recovery behavior is inferred from metadata CRUD. |
+| Ingestion recovery | The ingestion dispatch queue is process-local/volatile and has no restart recovery path. | ING-001. Batch duplicate search is implemented; durable queue/restart semantics are not. |
+| Documentation classification | Current/history contradictions remain in implementation-gate language, project-history/decision indexing, product casing, deleted branch links and the PR #148 memory-delta report. | DOC-018/DOC-032/DOC-034/DOC-035/DOC-036, plus DOC-003–DOC-029. Historical evidence must be classified, not silently erased. |
+| Current audit delivery | PR #152 remains open/unmerged; exact current head and CI state are maintained in the live PR and tracking issue #149; no review threads or submitted reviews were present at the last check. Earlier passing heads do not validate a later head. | Recheck PR #152 head and its exact-head workflow immediately before any review/closeout; no merge/rebase is authorized. |
 
 **Completion rule:** each row must either be closed with direct evidence, converted into an explicit owner decision, or retained as a clearly stated residual uncertainty. This section does not authorize implementation, migrations, production changes, PR integration or branch cleanup.
 

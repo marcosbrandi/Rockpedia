@@ -4180,7 +4180,7 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 
 - Refreshed GitHub branches API: 22 refs total, 21 non-master, all 21 unprotected; only master is protected.
 - Matched all 21 branch names to current PRs and compared exact tip commits against master `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c`. Five are open PR heads (#65/#122/#148/#150/#152); nine are closed-unmerged PR heads (#54/#58/#59/#60/#61/#63/#70/#98/#99); seven have no current PR.
-- Of the seven no-PR branches, `main` and `copilot/complete-implementation-plan` are exact commit ancestors of master; five other tips diverge. The two ancestors have no merged-PR/exact-SHA validation record and therefore are not eligible for the current automatic cleanup workflow. The other 19 non-master tips diverge from master, though content may have been cherry-picked elsewhere; no such content integration is inferred.
+- Of the 21 non-master branches, five are open PR heads, nine are closed-unmerged PR heads, PR #3's merged-to-`main` head is `copilot/complete-implementation-plan`, `main` is explicitly retained, and five no-PR tips diverge from master. `main` and the Copilot tip are exact commit ancestors of master; `main` is retained by the workflow, while PR #3 targeted `main` rather than `master`, so neither satisfies current automatic cleanup eligibility. The remaining 19 tips diverge from master, though content may have been cherry-picked elsewhere; no such content integration is inferred.
 - **0/21** non-master refs currently meet the adopted automatic cleanup criteria. PR #151/#153 source branches are absent, consistent with prior automated cleanup. No branch was deleted, protected, unprotected, merged or closed. GOV-001 remains open.
 
 

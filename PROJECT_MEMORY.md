@@ -4325,3 +4325,12 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - API test scenarios cover Title/Song as prerequisites in ReleaseRecording/Community/Source flows, not as dedicated operation suites. TEST-025 tracks Title/Song operation HTTP/lifecycle gaps; TEST-022 TitleSong routes; TEST-017 relational negative writes; MIG-001/TEST-015 migration discovery/full-chain. UI-004 remains recovery gap.
 - Criterion 2 remains open for remaining feature families. No source, API, test, schema or migration code changed.
 - Audit branch checkpoint after inventory/plan updates: `85e54ff9539406644647e8e7987a46d26d28c387`; PR #152 remains open/unmerged; exact-head CI pending confirmation.
+
+
+## 2026-12-30 audit handoff — LineUp/member/credit/Role operation trace
+
+- Added §5.55 mapping LineUp CRUD/lifecycle and Artist/LineUp discography/songbook routes, membership and member roles, Title/Song credits, Role and RoleAlias through request/route, handler, validation, store/EF query, visibility/audit and tests.
+- `LineUpCatalogReadStore` Songbook performs distinct count, paged Song query and one batched title-appearance query for page Song IDs; no per-song N+1. Credit list paths batch Person IDs and member-role rows. Successful writes use unit-of-work audit; writes are Development Admin only.
+- Existing tests include `LineUpChronologyWarning_DoesNotBlockSaving`, `LineUpDiscographyAndSongbook_UseExplicitAssociationAndDeduplicateSongs`, `FullPersonCreditFlow_PublishesAndListsWithVisibility`, alias ambiguity/collision and Domain credit normalization. Focused API routes and PostgreSQL negative FK/RESTRICT/RoleContext tests remain absent (TEST-017/021/022/026). UI-003/UI-004 remain first-50 and deleted-row recovery gaps.
+- Criterion 2 remains open for Genre, Release/Recording/Track, Source/Evidence/Reference, Community, Images, Merge, Audit/Access, Agents/Ingestion, GlobalSearch and Dashboard. No source/test code changed.
+- Audit branch checkpoint after inventory/plan updates: `9704a49d883d28f51b4635e23e6eac861fe8dc52`; PR #152 remains open/unmerged; exact-head CI pending confirmation.

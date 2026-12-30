@@ -93,6 +93,8 @@ Actions:
 
 - **UI route/access/state crosswalk (2026-12-30):** §5.49 inventories public list/detail routes, search/ranking/dashboard, community, reference administration and Admin operational pages; it confirms the Development-only AdminModeSection boundary, the existing public pagination/error/loading/empty behavior and UI-006's missing explicit empty feedback on five public list pages and six reference pages. UI-001–004 remain distinct activity-edit, alias-discovery, Admin-pagination and soft-delete recovery gaps. Criterion 3 remains open: route-by-route operation/authorization/visibility/recovery mapping and browser acceptance for public, community and Admin journeys are not complete.
 
+- **DbSet/snapshot/migration parity (2026-12-30):** §5.50 re-read the CatalogDbContext, snapshot and all 19 migration sources. It maps 50/50 DbSet entity types to 50 unique snapshot tables and maps every EF-created table to its creating/additive migration source; the raw-SQL dashboard outbox is called out separately. `AddTitleLineUpAssociation` remains present in source/snapshot but undiscoverable by EF (MIG-001). This closes the structural table parity sub-check only; property semantics, constraints/seeds, legacy context, full-chain execution, rollback and PostgreSQL enforcement remain open, so criterion 1 stays unchecked.
+
 ### Workstream B — Reconcile proposal overlap and establish one documentation change set
 
 **Inputs:** open PRs #148, #150 and #152; current `master`; Issue #149.

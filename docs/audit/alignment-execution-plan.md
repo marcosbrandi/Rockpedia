@@ -109,6 +109,8 @@ Actions:
 
 - **Release/Recording/Track operation trace (2026-12-30):** §5.57 maps Recording, Artist associations, Versions/Credits, Release/Format/Titles, Media/Tracks/TrackArtists through endpoints, handlers, stores, validation, visibility/audit and tests. The PostgreSQL tracklist test proves fixed query count and batched TrackArtist reads. Negative FK/unique/RESTRICT and full route coverage remain TEST-017/021/022; criterion 2 remains open for remaining families.
 
+- **Source/Evidence/CatalogReference operation trace (2026-12-30):** §5.58 maps Source lifecycle, five typed Evidence target types and four CatalogReference target types through route, handler, validation, store/query and tests. It confirms joined Source projections and bounded grouped visibility queries with PostgreSQL query-count evidence. Broader provenance semantics remain PROV-001/DEC-001; criterion 2 remains open for remaining families.
+
 ### Workstream B — Reconcile proposal overlap and establish one documentation change set
 
 **Inputs:** open PRs #148, #150 and #152; current `master`; Issue #149.

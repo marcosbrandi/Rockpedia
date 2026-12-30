@@ -1,7 +1,7 @@
 # Rockpedia Current-State Inventory and Audit Register
 
 **Status:** In progress — inventory baseline, not a completion or release report.  
-**Audit snapshot:** 2026-12-29  
+**Audit snapshot:** 2026-12-30 (initial inventory started 2026-12-29)  
 **Authoritative implementation branch:** `master`  
 **Baseline commit:** `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c`  
 **Tracking issue:** [#149](https://github.com/marcosbrandi/Rockpedia/issues/149)  
@@ -53,7 +53,7 @@ The adopted documentation standard is also not fully reflected in the current `m
 
 The current register contains **107 uniquely numbered findings/corrections**, including 27 test-evidence findings and two operations findings (OPS-001/OPS-002), plus one governance-configuration finding (GOV-001); an independent scan found no duplicate IDs. A read-only branch/ruleset check found 22 remote branches, only `master` protected by active ruleset `29373490`, and zero non-master branches eligible for the adopted automated cleanup. All 21 non-master branches are currently unprotected; GOV-001 records the conflict between the owner-specific active-work-branch protection requirement and the cleanup workflow's protected-branch exclusion and missing Administration permission. No branch or GitHub setting was changed. PERF-009 records sequential per-file uploads in the multi-image UI; it is not a database N+1 or measured latency claim.
 
-The proposal review also found that PR #150's Phase 2 correctly parks the geographic Place hierarchy under the owner-approved no-Place V1 decision, while its Phase 0 P0-05 remains compound and must be split before accepting the proposed 89.3% denominator. PR #148's memory audit is a useful structural map, but its proposed 404-line reduction is not semantically approved; the unique information and current cross-project decisions still require review.
+The proposal review also found that PR #150's Phase 2 correctly parks the geographic Place hierarchy under the owner-approved no-Place V1 decision, while its Phase 0 P0-05 remains compound and must be split before accepting the proposed 89.3% denominator. PR #148's memory audit is a useful structural map, but a refreshed comparison against current master finds 478 line occurrences absent (403 distinct line values, 402 nonblank) plus 37 proposal additions; this is not a semantically approved memory reduction. The unique information and current cross-project decisions still require review.
 
 The audit is **not complete**. The remaining work is to finish the entity/configuration/migration/test crosswalk, verify the uncovered PostgreSQL relational constraints and bounded-query tests, reconcile every active roadmap criterion against implementation and exact-SHA validation, and record remaining uncertainties. No functional implementation, merge or branch cleanup is authorized by this inventory.
 

@@ -1200,12 +1200,13 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **Area:** Roadmap/domain decision consistency
 - **Status:** Confirmed normative-document mismatch; no geographic implementation is authorized by this finding.
 - **Evidence:**
-  - docs/project-roadmap.md Phase 2 (lines 214–228) says to create/normalize Country, Region and City, including reference data and an import/alias policy.
-  - docs/architecture/domain-closure-proposal.md §3.1 (owner-approved 2026-12-12) specifies Person birth/death place text plus ISO country codes and explicitly says there is no Place entity in V1; a place catalog may be extracted later.
+  - Current `master` `docs/project-roadmap.md` Phase 2 (lines 214–228) says to create/normalize Country, Region and City, including reference data and an import/alias policy.
+  - `docs/architecture/domain-closure-proposal.md` §3.1 (owner-approved 2026-12-12) specifies Person birth/death place text plus ISO country codes and explicitly says there is no Place entity in V1; a place catalog may be extracted later.
   - Current Person code implements only free-text BirthPlace/DeathPlace and omits the separately approved country-code and normalized-search fields (GEO-001). Artist uses OriginCountryCode plus free-text OriginCity.
-  - RP-002 is queued as pending in the roadmap; no later explicit owner decision approving a full Country/Region/City entity hierarchy was found in this in-scope pass.
+  - RP-002 is queued as pending in current `master`; no later explicit owner decision approving a full Country/Region/City entity hierarchy was found in this in-scope pass.
+  - The unmerged PR #150 roadmap proposal (head `7ec8a17ee68819d84eef1547264a2abda34eca22`) explicitly parks RP-002 outside the active Phase 2 denominator and states that Person V1 has no Place entity. This is a useful corrective proposal, not integrated master content.
 - **Impact:** The roadmap appears to authorize a larger geographic catalog than the owner-approved V1 domain decision. Implementing it without reconciliation could violate the approved minimal Person model or create unneeded scope.
-- **Required follow-up:** Reconcile Phase 2/RP-002 against the domain decision. Keep the already-approved Person country-code/search-key fields as a concrete implementation gap; treat a full Country/Region/City catalog, aliases and historical names as deferred/decision-required unless the owner explicitly supersedes the no-Place V1 decision.
+- **Required follow-up:** Preserve the PR #150 correction when consolidating the roadmap: keep the already-approved Person country-code/search-key fields as a concrete implementation gap (GEO-001), and treat a full Country/Region/City catalog, aliases and historical names as deferred/decision-required unless the owner explicitly supersedes the no-Place V1 decision. Do not treat the PR #150 proposal as integrated until the reconciled documentation set is approved and merged.
 
 ### DOC-011 — Existing catalog-closure reconciliation contains stale and internally contradictory Evidence/reference claims
 

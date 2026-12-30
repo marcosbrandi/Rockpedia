@@ -1788,7 +1788,7 @@ This pass compared earlier audit notes with the actual `master` source and the e
   - The current `.github/workflows` directory contains only `cleanup-merged-branches.yml`, `dashboard-sse-soak.yml` and `validate-dev-scaffold.yml`; `docs-validation.yml` is absent.
   - The expected `scripts/validate_docs.py` path is absent from the repository.
   - `validate-dev-scaffold.yml` runs .NET build/test partitions and conditional Docker/runtime checks; it does not implement the adopted local Markdown-link validator.
-  - A manual link-target pass fetched 39 Markdown files (the 29 `docs/architecture/*.md` files plus README, CONTRIBUTING, roadmap, development guide and six ADRs) and found no missing relative file targets. This manual result is not an automated CI gate and does not cover every Markdown file, heading anchors, external URLs or Markdown rendering.
+  - A manual regex-assisted local-link target pass fetched all 54 Markdown files present in the current `master` Git tree and examined 184 detected repository-local Markdown/HTML file or directory targets; no missing target was found. The scan ignored fenced/inline code and skipped external URLs and anchor-only links. It is a manual static check, not the adopted automated CI gate; it does not validate heading anchors, external URL reachability, complex/nested Markdown parsing, Markdown rendering or style.
 - **Impact:** The project has adopted the shared documentation-validation baseline but has not implemented its prescribed local-link validation workflow. Documentation-only changes can therefore pass CI without the required automated repository-relative link check.
 - **Required follow-up:** Implement the dependency-free `scripts/validate_docs.py` and `.github/workflows/docs-validation.yml` as specified by the adopted standard, triggering on PRs to `master` and pushes to `master`. Keep the scope to repository-local Markdown file/directory links; do not add external-link crawling, heading-anchor validation or Markdown linting unless a later project decision establishes that need. Preserve the docs-only Docker skip. Do not add the workflow during the current inventory pass.
 
@@ -2419,6 +2419,8 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-30:** Expanded TEST-017's TitleSong gap to include direct PostgreSQL proof of its required Title/Song FKs and RESTRICT delete behavior, not only the positive-position CHECK. The existing test's valid-parent setup and uniqueness violations do not exercise those FK failures/deletes.
 
 - **2026-12-30:** Refreshed the roadmap structure check against current master: `docs/project-roadmap.md` has ten phases (0–9), 633 lines and no checkbox-marked acceptance items. This supports DOC-002's finding that atomic criteria/status denominators are not currently reproducible; the README's 68% and phase estimates remain unverified and were not recalculated.
+
+- **2026-12-30:** Expanded the DOC-030 manual local-link check from 39 selected files to all 54 Markdown files in the current master tree. A regex-assisted pass detected 184 repository-local Markdown/HTML file/directory targets and found no missing targets. This does not replace the required dependency-free CI validator and does not claim anchor, external URL, rendering or style validation.
 
 ## 9. Remaining uncertainties and unverified claims
 

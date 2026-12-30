@@ -4180,7 +4180,7 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 
 - Refreshed GitHub branches API: 22 refs total, 21 non-master, all 21 unprotected; only master is protected.
 - Matched all 21 branch names to current PRs and compared exact tip commits against master `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c`. Five are open PR heads (#65/#122/#148/#150/#152); nine are closed-unmerged PR heads (#54/#58/#59/#60/#61/#63/#70/#98/#99); seven have no current PR.
-- Of the 21 non-master branches, five are open PR heads, nine are closed-unmerged PR heads, PR #3's merged-to-`main` head is `copilot/complete-implementation-plan`, `main` is explicitly retained, and five no-PR tips diverge from master. `main` and the Copilot tip are exact commit ancestors of master; `main` is retained by the workflow, while PR #3 targeted `main` rather than `master`, so neither satisfies current automatic cleanup eligibility. The remaining 19 tips diverge from master, though content may have been cherry-picked elsewhere; no such content integration is inferred.
+- Of the 21 non-master branches, five are open PR heads, fourteen are closed-unmerged PR heads, PR #3's merged-to-`main` head is `copilot/complete-implementation-plan`, and PR #5's merged-to-`master` branch `main` is explicitly retained. `main` and the Copilot tip are exact commit ancestors of master; `main` is retained by the workflow, while PR #3 targeted `main` rather than `master`, so neither satisfies current automatic cleanup eligibility. The remaining 19 tips diverge from master, though content may have been cherry-picked elsewhere; no such content integration is inferred.
 - **0/21** non-master refs currently meet the adopted automatic cleanup criteria. PR #151/#153 source branches are absent, consistent with prior automated cleanup. No branch was deleted, protected, unprotected, merged or closed. GOV-001 remains open.
 
 
@@ -4247,3 +4247,9 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 
 - Exact-head workflow run `52773751271` for PR #152 head `a11ddd34a125a3a074af6000ee5504941c7b3c22` completed successfully. Change detection, `dotnet-build`, Domain, Application, API, Infrastructure, Browser unit tests and aggregate `dotnet-test` all succeeded; Docker was skipped by the documentation-only path classifier.
 - This validates head `a11ddd...` only. Any later branch commit needs its own exact-head run. PR #152 remains open/unmerged, mergeable clean, three documentation files only, 410 commits ahead of its merge-base, and has no submitted reviews/review threads.
+
+
+## 2026-12-30 audit handoff — closed PR branch association correction
+
+- Rechecked the five apparently “no-PR” divergent branches against their older PR numbers outside the most recent 100-PR API page: `copilot/featurescaffold-rockpedia` (#1), `copilot/featurescaffold-rockpedia-again` (#2), the two Auth-Gateway BFF contract branches (#32/#35), and `docs/record-pr37-merge-2026-12-15` (#38) are all closed/unmerged PR heads.
+- Corrected the 21-ref classification: 5 open PR heads, 14 closed-unmerged PR heads, PR #3 merged to `main`, and PR #5 merged to `master` with source branch `main` explicitly retained by cleanup workflow. Only `main` and `copilot/complete-implementation-plan` are exact tip ancestors of master; 19 others diverge. **0/21** eligible for current automated cleanup.

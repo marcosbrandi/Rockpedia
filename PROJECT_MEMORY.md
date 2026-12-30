@@ -4352,3 +4352,12 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Existing Integration/Domain/API tests cover the consolidated full flow and release-without-title publication rule; direct negative PostgreSQL FK/unique/RESTRICT and per-route HTTP coverage remain TEST-017/021/022; deleted-child recovery remains UI-004.
 - Criterion 2 remains open for Source/Evidence/Reference, Community, Images, Merge, Audit/Access, Agents/Ingestion, GlobalSearch and Dashboard. No runtime or test code changed.
 - Audit branch checkpoint after inventory/plan updates: `aa04e8ba21504af413c3e7622de775de3e348977`; PR #152 remains open/unmerged; exact-head CI pending confirmation.
+
+
+## 2026-12-30 audit handoff — Source/Evidence/CatalogReference operation trace
+
+- Added §5.58 mapping Source CRUD/activation, Evidence add/update/restore/delete and target/source list, and CatalogReference list/create/update/delete/restore through API, Application handlers, store implementations, target validation/visibility and test evidence.
+- Evidence is restricted to five typed targets (LineUpMember, TitleCredit, SongCredit, RecordingCredit, PersonActivityPeriod); CatalogReference supports four primary targets (Artist, Person, Title, Song). They are separate domain capabilities, not interchangeable. Both read models join Source; Evidence source-side visibility groups IDs by target type and uses bounded queries.
+- Evidence tests include bounded PostgreSQL query-count visibility, Source handler/Domain tests and consolidated API flow; CatalogReference tests include PostgreSQL typed-FK/active uniqueness and API lifecycle. Broader provenance semantics remain PROV-001/DEC-001; browser acceptance TEST-013/026 remains open.
+- Criterion 2 remains open for Community, Images, Merge, Audit/Access, Agents/Ingestion, GlobalSearch and Dashboard. No source/test code changed.
+- Audit branch checkpoint after inventory/plan updates: `fe5e0702a3eb8c0a03e789c856f3e7e8791613b6`; PR #152 remains open/unmerged; exact-head CI pending confirmation.

@@ -105,6 +105,8 @@ Actions:
 
 - **LineUp/member/credit/Role operation trace (2026-12-30):** §5.55 maps LineUp lifecycle and read models, members/member roles, Title/Song credits and Role/RoleAlias through routes, handlers, stores, authorization/audit and test evidence. Confirms LineUp Songbook uses a bounded count/page/batched-title query pattern rather than N+1. Missing direct API and PostgreSQL negative tests remain TEST-017/021/022/026; criterion 2 remains open for remaining areas.
 
+- **Genre taxonomy/tagging operation trace (2026-12-30):** §5.56 maps Genre CRUD/parent lifecycle, aliases and ambiguity, independent Title/Song associations and OR/AND/subgenre search expansion through endpoint groups, handlers, `IGenreStore`, EF queries and named Domain/Integration/PostgreSQL/API tests. Confirms batched alias ambiguity and set-based search filters. TEST-017/025 and UI-004 remain open; criterion 2 remains open for remaining families.
+
 ### Workstream B — Reconcile proposal overlap and establish one documentation change set
 
 **Inputs:** open PRs #148, #150 and #152; current `master`; Issue #149.

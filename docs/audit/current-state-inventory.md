@@ -1444,6 +1444,73 @@ The GitHub branches API returned **22 refs**: protected `master` plus **21 non-m
 - **Impact:** A legitimate empty catalog, no search match or unavailable reference data can appear as a blank table/list, leaving the user unable to distinguish “no records” from a rendering/data issue.
 - **Required follow-up:** During the later UI alignment workstream, add consistent context-specific empty messages (including search/no-match distinction where relevant) and browser assertions for empty and populated states. Do not add placeholder or fabricated catalog data to make the screens appear populated.
 
+### 5.50 CatalogDbContext entity-to-snapshot-table-to-migration parity (structural crosswalk)
+
+**Baseline:** current `master` `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c`. Re-read `CatalogDbContext.cs`, `CatalogDbContextModelSnapshot.cs` and all 19 catalog migration source classes. The comparison is structural: each DbSet type is matched to its snapshot table, and each table is matched to the migration that creates it plus any later migration that adds columns.
+
+| DbSet entity | Snapshot table | Snapshot property mappings | Creating / additive migration sources |
+|---|---|---:|---|
+| Artist | `artists` | 13 | InitialCatalogCore; DescriptiveFields; RecordMerge |
+| LineUp | `line_ups` | 11 | InitialCatalogCore |
+| Title | `titles` | 14 | InitialCatalogCore; DescriptiveFields; RecordMerge; AddTitleLineUpAssociation* |
+| Song | `songs` | 11 | InitialCatalogCore; DescriptiveFields; RecordMerge |
+| TitleSong | `title_songs` | 8 | InitialCatalogCore |
+| TitleType | `title_types` | 10 | InitialCatalogCore |
+| Person | `persons` | 14 | PersonCredits; DescriptiveFields; RecordMerge |
+| Role | `roles` | 12 | PersonCredits |
+| RoleContext | `role_contexts` | 7 | PersonCredits |
+| RoleAlias | `role_aliases` | 9 | PersonCredits |
+| LineUpMember | `line_up_members` | 7 | PersonCredits |
+| LineUpMemberRole | `line_up_member_roles` | 7 | PersonCredits |
+| TitleCredit | `title_credits` | 12 | PersonCredits |
+| SongCredit | `song_credits` | 12 | PersonCredits |
+| PersonActivityType | `person_activity_types` | 8 | PersonCredits |
+| PersonActivityPeriod | `person_activity_periods` | 9 | PersonCredits |
+| PersonDefaultRole | `person_default_roles` | 8 | PersonCredits |
+| PersonAlias | `person_aliases` | 11 | PersonCredits |
+| ArtistAlias | `artist_aliases` | 11 | PersonCredits |
+| Genre | `genres` | 12 | Genre |
+| GenreAlias | `genre_aliases` | 10 | Genre |
+| TitleGenre | `title_genres` | 7 | Genre |
+| SongGenre | `song_genres` | 7 | Genre |
+| Recording | `recordings` | 11 | ReleaseRecording; DescriptiveFields |
+| RecordingArtist | `recording_artists` | 7 | ReleaseRecording |
+| RecordingVersion | `recording_versions` | 9 | ReleaseRecording |
+| RecordingCredit | `recording_credits` | 12 | ReleaseRecording |
+| ReleaseFormat | `release_formats` | 9 | ReleaseRecording |
+| Release | `releases` | 13 | ReleaseRecording; DescriptiveFields |
+| ReleaseTitle | `release_titles` | 7 | ReleaseRecording |
+| ReleaseMedium | `release_media` | 9 | ReleaseRecording |
+| Track | `tracks` | 10 | ReleaseRecording |
+| TrackArtist | `track_artists` | 7 | ReleaseRecording |
+| LocalUser | `users` | 8 | RatingCollectionComments |
+| TitleRating | `title_ratings` | 8 | RatingCollectionComments |
+| SongRating | `song_ratings` | 8 | SongRatingsAndFivePointScale |
+| RankingThresholdTier | `ranking_threshold_tiers` | 8 | RankingThresholdTiers |
+| CollectionItem | `collection_items` | 10 | RatingCollectionComments |
+| Comment | `comments` | 12 | RatingCollectionComments |
+| Source | `sources` | 11 | SourceEvidence |
+| Evidence | `evidence` | 13 | SourceEvidence |
+| CatalogReference | `catalog_references` | 12 | CatalogReferences |
+| CatalogImage | `catalog_images` | 19 | CatalogImages; ImageGallery |
+| AuditEvent | `audit_events` | 16 | InitialCatalogCore |
+| AccessLogEntry | `access_logs` | 13 | AccessLog |
+| AgentDefinition | `agent_definitions` | 9 | AgentDefinitions |
+| AgentDefinitionVersion | `agent_definition_versions` | 9 | AgentDefinitions |
+| IngestionRun | `ingestion_runs` | 14 | IngestionRuns |
+| IngestionRunEvent | `ingestion_run_events` | 6 | IngestionRuns |
+| IngestionProposalItem | `ingestion_proposal_items` | 17 | IngestionRuns |
+
+**Structural result:** all 50 DbSet entity types have a corresponding snapshot table; the snapshot contains 50 unique table names, and the 19 migration source classes account for all 50 EF `CreateTable` table names plus later `AddColumn` operations. No DbSet table was missing from the snapshot, and no EF-created table in this set was absent from the snapshot. Snapshot property counts include inherited lifecycle/concurrency fields and other EF-mapped properties; they are not a count of only the declared Domain properties. The property-by-property Domain/configuration review remains in §§5.34–5.43 and is still partial.
+
+**Important exclusions and caveats:**
+- The Dashboard outbox table is created by raw SQL in `20261225120000_DashboardChangeOutbox`, outside the 50 DbSet/snapshot table set; its schema and trigger behavior are separately mapped in §5.6.
+- Later migrations add columns to existing tables: `DescriptiveFields` adds date/description/geographic/release metadata; `RecordMerge` adds `merged_into_id`; `ImageGallery` adds gallery caption/primary/position fields; and `AddTitleLineUpAssociation` adds `titles.line_up_id`.
+- *`AddTitleLineUpAssociation` is the known exception: its operations are present in source and the snapshot but the migration lacks EF discovery attributes and a Designer file (MIG-001). Structural table/column parity therefore does not establish that EF will discover or execute that change.
+- The migration sources all have `Up` and `Down` methods, but the lossy Song rating rollback (MIG-002), full ordered-chain execution (TEST-015), and PostgreSQL negative-constraint evidence (TEST-004/011/016–020/027) remain separate gates. This table is not proof of a fresh-database migration run.
+
+**Closure boundary:** This closes the DbSet-to-snapshot-table and table-to-migration-source structural parity check. It does not close the §6 criterion for exhaustive property semantics, every FK/CHECK/index/seed/backfill, legacy `RockpediaDbContext` migration boundary, migration discoverability/rollback or full-chain execution.
+
 ## 6. Audit completion criteria
 
 **Scope distinction:** These are inventory-closure criteria, not requirements that every product gap be implemented or every test already exist. The inventory may be complete while the repository still has open defects, missing capabilities, unverified operations or test gaps, provided each is accurately mapped, uniquely tracked, supported by evidence, and assigned a concrete closure condition. Remediation belongs to Workstream D and remains separately gated; inventory completion does not authorize implementation.
@@ -2547,6 +2614,8 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-30:** Completed the contributor/setup/API-example comparison for criterion 9. Confirmed .NET 10/Supabase/main-era guidance in `CONTRIBUTING.md`, `.github/copilot-instructions.md`, `dev/validate-setup.sh`, `dev/dev-start.sh` and `dev/dev-stop.sh`, plus the unregistered `/weatherforecast/` API sample. Added DOC-037–039 and checked criterion 9; no legacy script was executed or deleted.
 
 - **2026-12-30:** Added §5.49, a partial routed-page/access-state crosswalk for public catalog lists/details, search/ranking/dashboard, community, reference administration and Admin operational tools. It confirms Development-only AdminModeSection gating, identifies existing pagination/error/loading/empty behavior and records the absence of explicit empty messages on five public list pages and six reference pages as UI-006. Criterion 3 remains open because route-level browser acceptance and full operation/lifecycle/error/empty-state mapping are not complete.
+
+- **2026-12-30:** Added §5.50 after re-reading the CatalogDbContext, model snapshot and all 19 migration sources. It maps all 50 DbSet types to 50 unique snapshot tables and their creating/additive migration sources; the 50 EF-created table names have exact snapshot parity. The raw-SQL dashboard outbox is explicitly outside this DbSet set. `AddTitleLineUpAssociation` remains the undiscoverable migration exception (MIG-001); full-chain execution, lossy rollback and negative PostgreSQL enforcement remain open. This closes the structural table/snapshot parity sub-check, not the full §6 persistence criterion.
 
 ## 9. Remaining uncertainties and unverified claims
 

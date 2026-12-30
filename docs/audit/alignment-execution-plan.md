@@ -99,6 +99,8 @@ Actions:
 
 - **UI editor/flow inventory closure (2026-12-30):** §5.52 adds the full Admin editor/shared-component map across Artists, Persons, Titles, Songs, Releases, Recordings, reference catalogs, Sources/Evidence/References, credits, images, community, merge, ingestion and operational Admin tools. Together with §§5.25–5.29 and §5.49, it maps routed surfaces to API/Application capabilities, Development-only visibility/authorization, pagination, lifecycle/recovery and empty/error behavior. All incomplete paths are logged (UI-001–006 and linked findings). Criterion 3 is checked as a crosswalk criterion; browser acceptance remains separate under TEST-013 and is not claimed.
 
+- **Artist/Person operation trace (2026-12-30):** §5.53 follows each core Artist and Person route family through request DTOs, command/query handlers, domain validation, `IArtistStore`/`IPersonStore` and related ports, EF query shape, audit/actor outcomes and named unit/API/PostgreSQL tests. It confirms bounded count+page reads, merge-aware detail visibility, Development-only mutations and atomic Person+SoloArtist creation/rollback. UI-001/002 and TEST-001/005/008/018/021/022 remain explicit gaps. This closes only two product slices; criterion 2 remains open for the other endpoint families.
+
 ### Workstream B — Reconcile proposal overlap and establish one documentation change set
 
 **Inputs:** open PRs #148, #150 and #152; current `master`; Issue #149.

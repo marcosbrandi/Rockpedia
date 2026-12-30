@@ -4207,3 +4207,9 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 
 - Cross-checked §9 against all finding families: DOM/UI/COMM/IMG/PERF/ARCH/GOV/OPS/AUTH/DEC/PROV/GEO/ING/SEC/AUDIT/TEST/MIG/DOC. Added explicit references for listener-reconnection tests (TEST-014) and the no-Place roadmap conflict (DOC-031).
 - Marked the checklist criterion for explicitly listing all currently identified uncertainties as complete. This does not close the underlying findings or the overall inventory.
+
+
+## 2026-12-30 audit handoff — branch ancestry correction
+
+- Corrected §5.46 and GOV-001 after checking PR #3: `copilot/complete-implementation-plan` is the source of merged PR #3 targeting `main`. Its exact tip is now in master ancestry through the later `main` integration, but it does not satisfy the cleanup workflow's merged-PR-to-`master` exact-SHA validation requirement.
+- `main` is explicitly listed in the cleanup workflow's retained branch patterns and must not be deleted by that workflow. The other branch classifications/counts remain 5 open PR heads, 9 closed-unmerged PR heads, 5 no-PR divergent tips; 0/21 non-master refs eligible.

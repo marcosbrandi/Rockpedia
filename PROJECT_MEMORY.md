@@ -4289,3 +4289,12 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Snapshot property counts are recorded per entity in §5.50. They include inherited lifecycle/concurrency fields and are not represented as a count of Domain-declared properties. The 50-entity property/configuration/constraint/test semantics remain partial in §§5.34–5.43.
 - `AddTitleLineUpAssociation` remains the known migration-discovery exception (MIG-001); its column is in the snapshot and source but EF metadata/Designer are missing. Full migration-chain execution (TEST-015), lossy rollback (MIG-002) and PostgreSQL negative constraint tests remain independent gates. Criterion 1 remains open despite closing structural table parity.
 - Inventory and plan are documentation-only. No schema, migration, runtime or test changes. Audit branch latest head at this checkpoint: `af52f480a6be2a88671268589069026b5b1e92d5`; PR #152 remains open/unmerged and exact-head CI is pending confirmation.
+
+
+## 2026-12-30 audit handoff — validation and HTTP outcome architecture
+
+- Added §5.51 after re-reading `CatalogEndpointSupport`, `DependencyInjection` in Application/Infrastructure, `UseCaseResult`, `CatalogUseCaseSupport`, `IngestionProposalValidator`, `ImageContentInspector` and `ImageUseCases` on current master `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c`.
+- Validation is distributed: Domain `Guard`/normalizers/`DomainException`; typed `UseCaseResult` outcomes and shared concurrency/unique-conflict mapping; one dedicated `IngestionProposalValidator` (200-item cap, unique client refs, item-kind payload checks, partial dates and required absolute HTTP(S) source); `ImageContentInspector` magic-byte checks for JPEG/PNG/WebP; API actor/write guard and HTTP status mapping. No generic `IValidator<T>`/FluentValidation pipeline was found.
+- Composition parity remains 47 registered command/query handler classes referenced by endpoint modules and 29 Application store/unit-of-work ports matched to 29 Infrastructure adapters. This does not prove route-by-route behavior or test coverage.
+- Criterion 2 remains open: §§5.25–5.29 and §5.51 do not yet map every route/verb/query parameter to exact DTO validation branch, handler, store method/SQL, actor/visibility, UI control and focused unit/API/PostgreSQL/browser test. No source or runtime code changed.
+- Audit branch head after inventory/plan updates: `4345dc5b02616e3e1c4d4e9aa648688a249978ee`; PR #152 remains open/unmerged. Exact-head CI pending confirmation.

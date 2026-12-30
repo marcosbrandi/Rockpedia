@@ -1102,6 +1102,20 @@ The API test gap does not imply missing routes or handlers. Keep HTTP compositio
 
 **Result:** the sampled request/handler path has a coherent typed DTO → command/query → handler → result-to-HTTP mapping, with Development-only write gates and distributed validation. Remaining work is route-by-route coverage and explicit documentation of this validation strategy; do not introduce a generic validation framework solely because it appears as an optional target-architecture example.
 
+### 5.33 Core Artist, Person, Title and Song HTTP regression-test matrix
+
+**Implementation baseline:** master at 36dc85e5b9b75872d2d0c7acd96eb0e64d31632c. This matrix is based on the 31 named scenarios in `CatalogEndpointTests.cs`; it records what the current HTTP tests actually exercise, not the full endpoint surface.
+
+| Test scenario | Verified HTTP behavior | Important untested neighboring operations |
+|---|---|---|
+| `DevelopmentWrite_ThenPublicRead_SeesOnlyPublished` | Artist create returns 201/Draft; Draft detail is hidden from Visitor; publish returns 200; published detail and list search work. | Artist rename, full edit, archive, republish, restore and delete; pagination boundaries and include-deleted behavior. |
+| `DescriptiveFields_DevelopmentWriteThenPublicRead` | Artist create with origin/formation data; publish; details update with chronology warning and null biography; Person create with birth data; Release create with edition metadata. | Person descriptive update and identity/link lifecycle; Artist descriptive-field clearing and invalid-country/date cases. |
+| `PersonAndRoleEndpoints_DevelopmentWriteThenPublicRead` | Role list and context data; Person create, Draft-hidden/public-published read, alias create/list, and activity-type list. | Person rename/details/link/replace/unlink; alias update/delete/restore; activity-period create/update/delete/restore; default-role add/remove. Some gaps are tracked by TEST-001/005/008/022. |
+| `ReleaseRecordingEndpoints_DevelopmentWriteThenPublicRead` | ReleaseFormat list; Artist/Song create and publish; community rating; Recording create, blocked publish without Artist, Artist association and successful publish; default version; Title create/publish; Release create, medium/track creation and Release publish; public track list. | TitleSong, Genre assignment, SongCredit, Release/Recording child update/delete/restore and additional invalid relationship branches. TEST-022 tracks the missing route families; TEST-004/016/017 track relational negative tests. |
+| `ProductionWrite_FailsClosedWithNotFound`, `PersonWrite_InProduction_FailsClosedWithNotFound`, related feature-specific cases | Representative production mutation requests return 404; separate tests cover Community, Genre, Release, Image, Merge, Audit/Access, Agent and CatalogReference fail-closed paths. | This is sampled feature coverage, not a per-route proof that every mutation endpoint remains fail-closed. |
+
+**Coverage interpretation:** the 31 scenarios are broad feature-level HTTP integration tests, not one test per route or command. They provide representative create/publish/public-read and environment-guard evidence, but do not close the complete operation-level matrix. API route gaps already tracked by TEST-021/022/023 should be resolved by route-family test plans rather than counting the number of existing scenarios as proof of endpoint completeness. The InMemory test factory still does not establish PostgreSQL behavior.
+
 ## 6. Audit completion criteria
 
 The current-state inventory is complete only when all of the following are satisfied:

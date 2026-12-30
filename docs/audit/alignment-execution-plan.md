@@ -111,6 +111,8 @@ Actions:
 
 - **Source/Evidence/CatalogReference operation trace (2026-12-30):** §5.58 maps Source lifecycle, five typed Evidence target types and four CatalogReference target types through route, handler, validation, store/query and tests. It confirms joined Source projections and bounded grouped visibility queries with PostgreSQL query-count evidence. Broader provenance semantics remain PROV-001/DEC-001; criterion 2 remains open for remaining families.
 
+- **Community and Images operation trace (2026-12-30):** §§5.59–5.60 map ratings, ranking, private collections, comments/moderation, LocalUser provisioning and primary/gallery image operations through endpoints, handlers, stores, persistence and tests. Confirms joined collection reads and image content-addressing/ETags, while retaining `COMM-001`/`PERF-008`, `IMG-001–003`, `PERF-009`, and TEST-017/013 gaps. New `PERF-012` records full rating-set materialization for summary/ranking aggregates. Criterion 2 remains open for Merge, Audit/Access, Agents/Ingestion, GlobalSearch and Dashboard.
+
 ### Workstream B — Reconcile proposal overlap and establish one documentation change set
 
 **Inputs:** open PRs #148, #150 and #152; current `master`; Issue #149.

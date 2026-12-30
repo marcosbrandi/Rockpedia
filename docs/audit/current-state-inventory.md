@@ -1321,13 +1321,13 @@ The current-state inventory is complete only when all of the following audit-cov
 - [ ] Every domain entity/value object, EF configuration, physical table, migration and model-snapshot mapping is inventoried and cross-referenced; missing/discoverability/rollback/full-chain gaps are explicit. Include the intentional legacy/catalog DbContext boundary and each context's migration history.
 - [ ] Application commands/queries, handlers, validators, stores and API endpoints are mapped for every active product area; unimplemented or unregistered capabilities are explicitly identified.
 - [ ] Public and administrative UI flows are mapped to their API/Application capabilities, including visibility, authorization, pagination, lifecycle/recovery and empty/error states; absent or incomplete UI flows are tracked.
-- [ ] The approved BFF architecture, current authentication implementation status and production fail-closed behavior are accurately documented; no planned architecture is presented as implemented.
+- [x] The approved BFF architecture, current authentication implementation status and production fail-closed behavior are accurately documented (AUTH-001; implementation remains intentionally unimplemented and fail-closed outside Development). no planned architecture is presented as implemented.
 - [ ] Every soft-delete/restore workflow is inventoried and mapped to its API/Application operation, Admin discovery/recovery path and test evidence; missing recovery paths or lifecycle tests are explicit findings.
 - [ ] Unit, integration, PostgreSQL, browser and workflow test coverage is cross-referenced with the relevant capabilities and constraints; provider/test-fidelity limitations are explicit.
 - [ ] Query/request fan-out review is complete across UI, API, Application and data-access layers; SQL N+1, fixed request fan-out, unbounded reads and full-table materialization are distinguished from measured performance.
 - [x] Realtime/SSE implementation and all residual SignalR references are fully cross-checked (runtime, tests, workflows, proxy config, DI comment and historical design references; stale items remain logged, not silently cleaned).
 - [ ] Repository configuration, contributor instructions, setup guides and API examples are compared with the current stack and routes; every mismatch or unverified example is tracked rather than silently assumed correct.
-- [ ] Liveness/readiness semantics and health probes are assessed against every database required by each configured API surface; any mismatch between endpoint behavior, AppHost probes and documentation is explicitly recorded.
+- [x] Liveness/readiness semantics and health probes are assessed against every database required by each configured API surface; the CatalogDbContext readiness gap and AppHost liveness-only probe are explicitly recorded (OPS-001).
 - [ ] Architecture/product documents are classified (current, approved/planned, exploratory, historical, superseded or unresolved) and every material current-state contradiction is logged with its authoritative evidence.
 - [ ] Every active roadmap criterion is mapped to implementation and acceptance evidence with a defensible status; compound, duplicated, missing or unverified criteria are explicitly identified and parked/deferred scope is kept out of the active denominator.
 - [ ] README/roadmap progress is reproducible using the adopted v1.5.0 equal-weight formula, with atomic criteria, evidence, statuses and phase/global numerators and denominators reconciled; otherwise percentages are omitted until it is.
@@ -2389,6 +2389,8 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-30:** Extended TEST-017 after checking every current test source for the Title/LineUp composite FK: `TitleConfiguration` and the migration source declare it, while the existing same-Artist workflow test uses EF InMemory and no PostgreSQL invalid-pair write test was found. This remains separate from MIG-001 (migration discovery) and TEST-015 (full-chain execution).
 
 - **2026-12-30:** Reframed §6 completion criteria to distinguish audit coverage from product remediation. An inventory can be complete while implementation/test/operations gaps remain open, provided each is evidenced, tracked and has a closure condition; remediation stays in separately gated Workstream D. This avoids making the pre-implementation audit gate impossible by requiring all discovered defects to be fixed before the audit itself can close.
+
+- **2026-12-30:** Marked the AUTH-001 and OPS-001 audit-coverage criteria complete in §6. This means the selected BFF boundary/fail-closed implementation status and the dual-database readiness/probe mismatch have been verified and documented; it does not mean the BFF or readiness remediation has been implemented.
 
 ## 9. Remaining uncertainties and unverified claims
 

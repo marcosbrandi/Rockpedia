@@ -51,7 +51,7 @@ The README and roadmap still expose legacy functional-progress percentages. They
 
 The adopted documentation standard is also not fully reflected in the current `master` structure: `docs/project-history.md` and `docs/decisions/README.md` are absent. Open PRs #148 and #150 both propose the same `docs/project-history.md`, but neither is integrated and neither adds the missing decision index; their duplicate history proposal requires reconciliation rather than a third copy (DOC-032).
 
-The current register contains **103 uniquely numbered findings/corrections**, including 24 test-evidence findings and one governance-configuration finding (GOV-001); an independent scan found no duplicate IDs. A read-only branch/ruleset check found 22 remote branches, only `master` protected by active ruleset `29373490`, and zero non-master branches eligible for the adopted automated cleanup. All 21 non-master branches are currently unprotected; GOV-001 records the conflict between the owner-specific active-work-branch protection requirement and the cleanup workflow's protected-branch exclusion and missing Administration permission. No branch or GitHub setting was changed. PERF-009 records sequential per-file uploads in the multi-image UI; it is not a database N+1 or measured latency claim.
+The current register contains **104 uniquely numbered findings/corrections**, including 24 test-evidence findings and two operations findings (OPS-001/OPS-002), plus one governance-configuration finding (GOV-001); an independent scan found no duplicate IDs. A read-only branch/ruleset check found 22 remote branches, only `master` protected by active ruleset `29373490`, and zero non-master branches eligible for the adopted automated cleanup. All 21 non-master branches are currently unprotected; GOV-001 records the conflict between the owner-specific active-work-branch protection requirement and the cleanup workflow's protected-branch exclusion and missing Administration permission. No branch or GitHub setting was changed. PERF-009 records sequential per-file uploads in the multi-image UI; it is not a database N+1 or measured latency claim.
 
 The proposal review also found that PR #150's Phase 2 correctly parks the geographic Place hierarchy under the owner-approved no-Place V1 decision, while its Phase 0 P0-05 remains compound and must be split before accepting the proposed 89.3% denominator. PR #148's memory audit is a useful structural map, but its proposed 404-line reduction is not semantically approved; the unique information and current cross-project decisions still require review.
 
@@ -1116,6 +1116,18 @@ The API test gap does not imply missing routes or handlers. Keep HTTP compositio
 
 **Coverage interpretation:** the 31 scenarios are broad feature-level HTTP integration tests, not one test per route or command. They provide representative create/publish/public-read and environment-guard evidence, but do not close the complete operation-level matrix. API route gaps already tracked by TEST-021/022/023 should be resolved by route-family test plans rather than counting the number of existing scenarios as proof of endpoint completeness. The InMemory test factory still does not establish PostgreSQL behavior.
 
+### OPS-002 — CI smoke and SSE soak workflows collapse the two isolated databases into one
+
+- **Area:** AppHost topology / CI and operational validation
+- **Status:** Confirmed workflow-configuration divergence from the owner-approved two-database topology; no current CI failure is inferred.
+- **Evidence:**
+  - `src/Rockpedia.AppHost/Program.cs` declares two PostgreSQL databases: `rockpedia` for the legacy API context and `rockpedia-db` for the new catalog context. Its comment explicitly says they are separate so same-named tables never collide; the API receives each resource through separate `WithReference` calls.
+  - `src/Rockpedia.Api/Program.cs` registers `RockpediaDbContext` from `rockpedia` or `DefaultConnection`, and separately registers catalog persistence from `rockpedia-db`.
+  - `.github/workflows/validate-dev-scaffold.yml` creates one database, `rockpedia_test`, and passes the exact same connection string as both `ConnectionStrings__DefaultConnection` and `ConnectionStrings__rockpedia-db` for the primary API container (lines 182, 187–188) and second API replica (lines 254, 258–259).
+  - `.github/workflows/dashboard-sse-soak.yml` likewise creates one `rockpedia_test` database and passes the same connection string to both contexts (lines 34, 38–39).
+- **Impact:** The CI smoke and SSE soak environments do not reproduce the database isolation that AppHost uses and that the architecture comment explicitly requires. They may introduce cross-context table/schema interference and cannot prove that the legacy and catalog contexts operate correctly against their separate databases. A passing smoke/soak run is therefore weaker evidence for the intended deployment topology than the workflow names suggest.
+- **Required follow-up:** Provision both `rockpedia` and `rockpedia-db` in each workflow, assign distinct connection strings to the two API contexts and both replicas, wait for both databases, and make smoke/soak assertions cover the catalog and legacy paths separately. Keep this as a workflow-only remediation proposal; do not modify CI during the inventory pass.
+
 ## 6. Audit completion criteria
 
 The current-state inventory is complete only when all of the following are satisfied:
@@ -2105,3 +2117,5 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-29:** Reviewed SongRatingsAndFivePointScale Up/Down SQL. Up rounds legacy 0–10 half-point ratings to whole 1–5; Down explicitly cannot restore original half-point values and only restores the legacy type/constraint. Added MIG-002 as an intentional lossy-rollback/data-recovery gate and extended TEST-015; no migration or data changed.
 
 - **2026-12-29:** Expanded operation-level test review for LineUp, membership and credits. Existing PersonCreditIntegrationTests covers create/visibility and selected conflict/role validation, but not the remaining lifecycle commands; API-level gaps are tracked separately in TEST-021/022. Added TEST-024; no implementation or tests changed.
+
+- **2026-12-29:** Compared AppHost's two separately named PostgreSQL databases with both CI runtime workflows. `validate-dev-scaffold.yml` and `dashboard-sse-soak.yml` each inject the same single `rockpedia_test` connection string into both `DefaultConnection` and `rockpedia-db`; AppHost explicitly provisions separate databases to prevent same-named table collisions. Added OPS-002; no workflow or database changed.

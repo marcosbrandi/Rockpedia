@@ -63,7 +63,7 @@ The audit is **not complete**. The remaining work is to finish the entity/config
 
 - **Area:** Project overview / progress reporting
 - **Status:** Confirmed documentation issue; recalculation pending.
-- **Evidence:** `README.md` (blob `321811aea609260892d8ccaf58e620fa6849be8a`) reports overall progress of 68% and ten phase percentages. The values are described as functional-scope estimates, but a reproducible mapping from atomic acceptance criteria to those percentages has not been established in the audit.
+- **Evidence:** `README.md` (blob `321811aea609260892d8ccaf58e620fa6849be8a`) reports overall progress of 68% and ten phase percentages: 85/85/80/90/90/75/80/45/10/25. Those ten values match the phase badges in `docs/project-roadmap.md`; neither source provides reproducible phase/global numerators and denominators. The values are described as functional-scope estimates, but a reproducible mapping from atomic acceptance criteria to those percentages has not been established in the audit.
 - **Impact:** Readers cannot independently reproduce the reported progress; phase averages or subjective estimates could misstate delivery.
 - **Required follow-up:** Reconcile every active roadmap criterion with evidence and status; calculate each phase and overall progress using Completed = 1, Partial = 0.5, Pending = 0; exclude parked/deferred/cancelled/exploratory criteria; publish numerator/denominator; synchronize README only after the roadmap is defensible.
 - **Constraint:** Do not invent replacement percentages or change the denominator silently.
@@ -72,7 +72,7 @@ The audit is **not complete**. The remaining work is to finish the entity/config
 
 - **Area:** Project roadmap
 - **Status:** Confirmed documentation issue; full criterion reconciliation pending.
-- **Evidence:** `docs/project-roadmap.md` (blob `d4f21995c1a80ff58867e7277732f50e234a36df`) labels its status snapshot as 2026-12-28 and identifies an older reconciliation baseline `db7ed044efba7d173350cd7e86a31d024d865345`. Its introductory text retains legacy estimates and explicitly says they have not yet been recalculated under the adopted v1.5.0 formula. A direct structural read of the current master file finds ten phases (0–9), 633 lines and zero checkbox-marked acceptance items (`[ ]`/`[x]`); progress is expressed through prose/badges and phase descriptions rather than an atomic criterion register with reproducible numerators/denominators. The roadmap includes phase percentages ranging from 10% to 90% plus a 68% overall README estimate; these values remain unverified.
+- **Evidence:** `docs/project-roadmap.md` (blob `d4f21995c1a80ff58867e7277732f50e234a36df`) labels its status snapshot as 2026-12-28 and identifies an older reconciliation baseline `db7ed044efba7d173350cd7e86a31d024d865345`. Its introductory text retains legacy estimates and explicitly says they have not yet been recalculated under the adopted v1.5.0 formula. A direct structural read of the current master file finds ten phases (0–9), 633 lines and zero checkbox-marked acceptance items (`[ ]`/`[x]`); progress is expressed through prose/badges and phase descriptions rather than an atomic criterion register with reproducible numerators/denominators. The ten phase badges match the README table (85/85/80/90/90/75/80/45/10/25); the roadmap additionally states ~68% overall functional scope, ~85% core catalog, ~55% local-execution readiness and ~25% production readiness. These are distinct scopes, but none has an auditable numerator/denominator under the adopted standard.
 - **Impact:** Roadmap status is not a current, reproducible representation of the audited `master` baseline.
 - **Required follow-up:** Reconcile all roadmap phases/criteria against baseline `36dc85e5b9b75872d2d0c7acd96eb0e64d31632c`, update exact evidence references, separate active work from parked/deferred items, and then synchronize the README and tracking issue.
 
@@ -2421,6 +2421,8 @@ This pass compared earlier audit notes with the actual `master` source and the e
 - **2026-12-30:** Refreshed the roadmap structure check against current master: `docs/project-roadmap.md` has ten phases (0–9), 633 lines and no checkbox-marked acceptance items. This supports DOC-002's finding that atomic criteria/status denominators are not currently reproducible; the README's 68% and phase estimates remain unverified and were not recalculated.
 
 - **2026-12-30:** Expanded the DOC-030 manual local-link check from 39 selected files to all 54 Markdown files in the current master tree. A regex-assisted pass detected 184 repository-local Markdown/HTML file/directory targets and found no missing targets. This does not replace the required dependency-free CI validator and does not claim anchor, external URL, rendering or style validation.
+
+- **2026-12-30:** Reconciled the README and detailed roadmap estimates: the ten phase values match exactly (85/85/80/90/90/75/80/45/10/25), while the roadmap additionally states ~68% overall functional scope, ~85% core catalog, ~55% local-execution readiness and ~25% production readiness. The scopes are not interchangeable, and no adopted-formula numerators/denominators are published; all remain unverified.
 
 ## 9. Remaining uncertainties and unverified claims
 

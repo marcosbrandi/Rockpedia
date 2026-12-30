@@ -4123,3 +4123,12 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Confirmed `EvidenceVisibilityBatchPostgresTests` exercises all five target types and bounded query counts (2 reads for 14 same-type evidence rows; 5 reads when all five target types are present) on an `EnsureCreatedAsync` schema. `CatalogReferencePostgresTests` applies the actual CatalogReferences migration operations and verifies four valid typed targets, active uniqueness/soft-delete reuse and zero-target rejection; it does not explicitly test invalid typed FKs.
 - Expanded TEST-011 to cover Source title/type/year checks and invalid Source/Evidence/CatalogReference FK/cardinality writes. Existing positive/visibility/uniqueness coverage remains distinct; TEST-015 remains the full ordered migration-chain gate.
 - PROV-001 remains open for LineUp Evidence target and assertion/review/publish semantics; DEC-001 remains narrowed to additional identity/biographical targets. No new feature, runtime or schema change was made.
+
+
+## 2026-12-30 audit handoff — Community, images and ranking tiers
+
+- Added §5.41 to the audit inventory for LocalUser, TitleRating, SongRating, CollectionItem, Comment, CatalogImage and RankingThresholdTier.
+- Expanded TEST-016 to cover all configured Comment checks (exact target, moderation state, body length and FKs) and CatalogImage checks (owner, FKs, supported type, size, dimensions, credit/caption, position and one-live-primary uniqueness). Existing API/Domain tests use EF InMemory/fakes and do not prove PostgreSQL rejection.
+- Added TEST-027 for missing PostgreSQL negative-write coverage of LocalUser issuer/subject pairing and uniqueness; Title/Song rating score/FK/live uniqueness; CollectionItem status/FK/live uniqueness; and RankingThresholdTier range/order/unique constraints. TEST-012 continues to own distinct-user isolation; AUTH-001 the non-Development authentication boundary; MIG-002 the title-rating rollback transformation.
+- The Community/ratings migration initially creates TitleRating with the prior half-point 0–10 scale; `20261216120000_SongRatingsAndFivePointScale` transitions to the current whole-number 1–5 contract and adds SongRating. Ranking tiers are created and seeded by `20261216150000_RankingThresholdTiers`. Full ordered migration execution remains TEST-015.
+- No runtime, test, schema or migration code changed. Inventory count now **107 unique findings/corrections**, including **27 TEST findings**; PR #152 remains unmerged.

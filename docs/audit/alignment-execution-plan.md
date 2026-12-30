@@ -88,6 +88,16 @@ Actions:
 6. Reconcile the PR bases and current heads only through the repository's normal review/change-control process. Do not force-push, close, rebase or merge a PR without the required authorization.
 7. Keep PR #122 open and untouched unless separately authorized; incorporate only independently verified useful content through the approved documentation change set.
 
+**Verified proposal review (2026-12-29):**
+
+- PR #122's unique README content still says Repo-Governance v1.1.0 and carries an older PR #79 recent-work snapshot; do not copy either claim unchanged. PR #150's README includes the adopted v1.5.0 commit, withdraws the unreproducible overall/phase estimates, and relocates RockCatalog to historical references. The three PRs' README overlap remains one consolidation task.
+- PR #150's Phase 0 proposal contains 14 criteria (12 Completed, 1 Partial, 1 Pending) and calculates 12.5/14 = 89.3%. This is reproducible arithmetic, not yet an accepted denominator: P0-05 bundles provider/context setup, migration discoverability and full-chain execution, so split it into atomic outcomes before accepting the denominator. P0-11 remains Partial for missing PostgreSQL competing-writer regression; P0-14 remains Pending for the complete runtime cycle.
+- PR #150's Phase 2 proposal correctly parks RP-002 outside the active denominator and explicitly preserves the owner-approved no-Place-in-V1 decision. This corrects DOC-031 in the proposal, but current master still contains the mismatch until an authorized documentation set is integrated. GEO-001's approved Person country-code/search-key gap remains distinct from a Place hierarchy.
+- PR #150's Source/Evidence current-state section accurately distinguishes the implemented five typed targets and CatalogReference from unresolved assertion aspects/review metadata and PostgreSQL violation tests. Its historical proposal remains labelled historical; do not treat its richer proposed fields as approved schema.
+- PR #150's `docs/development/github-codespaces.md` still uses `RockPedia` and `/workspaces/RockPedia`; it does not resolve DOC-034. The Rockpedia Auth-Gateway contract link to a deleted Auth-Gateway branch remains DOC-035 and is not changed by the proposal.
+- PR #148's `docs/project-memory-audit.md` maps 116 owner/decision/design headings and separately maps 18 removed headings / 7 added headings. Direct source comparison confirms 404 unique master lines absent from PR #148's memory and 37 proposal additions. The map is useful structural evidence, but line-level semantic preservation and current cross-project checks remain mandatory; no memory reduction is accepted by this review.
+- PR #148's `docs/project-status.md` is a replaceable 2026-12-28 snapshot, not current live GitHub state. The current audit's 22-ref branch inventory and live PR metadata remain authoritative until refreshed again at closeout.
+
 **Exit criteria:**
 
 - One canonical version of each document is proposed.

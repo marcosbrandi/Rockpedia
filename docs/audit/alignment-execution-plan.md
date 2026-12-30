@@ -80,7 +80,7 @@ Actions:
 
 Actions:
 
-1. Treat PR #152 as the audit-register proposal and preserve its 99 uniquely identified findings/corrections as the current proposed inventory baseline.
+1. Treat PR #152 as the audit-register proposal and preserve its 100 uniquely identified findings/corrections as the current proposed inventory baseline.
 2. Reconcile the shared README across PRs #122, #148 and #150; reconcile `AGENTS.md`, project history and roadmap across PRs #148 and #150. Do not create competing copies or merge stale snapshots independently.
 3. Reconcile the `PROJECT_MEMORY.md` overlap between PRs #148 and #152: #148 proposes a broader memory audit/reorganization, while #152 retains the current master memory with audit pointers and handoff state. The current line comparison shows #152 retains 4,025 of 4,026 master lines and adds 31 nonblank lines; #148 removes 404 exact master lines and adds 37 nonblank lines. Treat this only as structural evidence: complete the semantic heading/content mapping and unresolved cross-project checks before accepting any memory reduction. Preserve all still-valid information in one canonical memory update.
 4. Preserve the distinct useful material from each proposal: project-status/branch inventory and memory audit; roadmap/progress decomposition; architecture/Codespaces corrections; ecosystem-boundary README correction; and the canonical audit register.

@@ -97,4 +97,48 @@ public sealed class PersonCatalogReadStore(CatalogDbContext db) : IPersonCatalog
             appearanceLookup.GetValueOrDefault(s.Id, []))).ToList();
         return (result, total);
     }
+
+    public async Task<IReadOnlyList<PersonArtistItem>> GetArtistsAsync(
+        Guid personId, bool includeUnpublished, CancellationToken cancellationToken)
+    {
+        // Two bounded queries: the solo-artist link and line-up memberships.
+        var soloQuery = from person in db.Persons.AsNoTracking()
+                        join artist in db.Artists.AsNoTracking()
+                            on person.ArtistId equals artist.Id
+                        where person.Id == personId &&
+                              !artist.IsDeleted && artist.MergedIntoId == null
+                        select artist;
+        if (!includeUnpublished)
+            soloQuery = soloQuery.Where(a => a.Status == CatalogStatus.Published);
+        var soloArtists = await soloQuery.ToListAsync(cancellationToken);
+
+        var memberQuery = from member in db.LineUpMembers.AsNoTracking()
+                          join lineUp in db.LineUps.AsNoTracking()
+                              on member.LineUpId equals lineUp.Id
+                          join artist in db.Artists.AsNoTracking()
+                              on lineUp.ArtistId equals artist.Id
+                          where member.PersonId == personId &&
+                                !member.IsDeleted &&
+                                !lineUp.IsDeleted &&
+                                !artist.IsDeleted && artist.MergedIntoId == null
+                          select new { artist, lineUp };
+        if (!includeUnpublished)
+            memberQuery = memberQuery.Where(x =>
+                x.artist.Status == CatalogStatus.Published &&
+                x.lineUp.Status == CatalogStatus.Published);
+        var memberships = await memberQuery.ToListAsync(cancellationToken);
+
+        var items = soloArtists
+            .Select(a => new PersonArtistItem(
+                a.Id, a.Name, a.Status.ToStorageValue(), "Solo artist", null, null))
+            .Concat(memberships.Select(x => new PersonArtistItem(
+                x.artist.Id, x.artist.Name, x.artist.Status.ToStorageValue(),
+                "Line-up member", x.lineUp.Id, x.lineUp.DisplayName)))
+            .Distinct()
+            .OrderBy(i => i.ArtistName)
+            .ThenBy(i => i.Relationship)
+            .ThenBy(i => i.LineUpName)
+            .ToList();
+        return items;
+    }
 }

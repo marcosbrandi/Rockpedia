@@ -55,6 +55,23 @@ public sealed record ArtistSongbookTitleAppearanceDto(Guid Id, string Name, stri
 public sealed record ArtistSongbookItemDto(Guid Id, string Name, string Status,
     List<ArtistSongbookTitleAppearanceDto> AppearsOn);
 
+public sealed record PersonArtistItemDto(Guid ArtistId, string ArtistName,
+    string ArtistStatus, string Relationship, Guid? LineUpId, string? LineUpName);
+
+public sealed record PersonArtistsResultDto(List<PersonArtistItemDto> Items);
+
+public sealed record TitleReleaseFormatItemDto(Guid MediumId, string FormatCode,
+    string FormatName, int Position, string? Identifier);
+
+public sealed record TitleReleaseItemDto(Guid Id, string? EditionName,
+    PartialDateDto? ReleaseDate, string? CountryCode, string? RecordLabel,
+    string? CatalogNumber, string? Barcode, string Status,
+    List<TitleReleaseFormatItemDto> Formats);
+
+public sealed record SongTitleItemDto(Guid Id, string Name, Guid ArtistId,
+    string ArtistName, string ArtistStatus, int DefaultPosition,
+    PartialDateDto? OriginalReleaseDate, string Status);
+
 public sealed record TitleDto(Guid Id, Guid ArtistId, Guid TitleTypeId, string Name,
     PartialDateDto? OriginalReleaseDate, string? Description, string Status,
     bool IsDeleted, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,

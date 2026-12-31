@@ -160,6 +160,8 @@ if (!string.IsNullOrWhiteSpace(catalogConnectionString))
     app.MapCatalogTitleTypeEndpoints();
     app.MapCatalogPersonEndpoints();
     app.MapCatalogPersonCatalogEndpoints();
+    app.MapCatalogTitleCatalogEndpoints();
+    app.MapCatalogSongCatalogEndpoints();
     app.MapCatalogRoleEndpoints();
     app.MapCatalogCreditEndpoints();
     app.MapCatalogGenreEndpoints();

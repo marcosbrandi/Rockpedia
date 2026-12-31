@@ -14,6 +14,11 @@ internal sealed class ArtistConfiguration : IEntityTypeConfiguration<Artist>
             "ck_artists_origin_country_code",
             "origin_country_code IS NULL OR origin_country_code ~ '^[A-Z]{2}$'"));
         builder.Property(artist => artist.Name).HasColumnName("name").IsRequired();
+        builder.Property(artist => artist.Type).HasColumnName("type").IsRequired()
+            .HasMaxLength(32)
+            .HasConversion(type => type.ToStorageValue(), value => ArtistTypeExtensions.Parse(value));
+        builder.ToTable(table => table.HasCheckConstraint(
+            "ck_artists_type", "type IN ('band','solo_artist','project')"));
         builder.Property(artist => artist.OriginCountryCode)
             .HasColumnName("origin_country_code").HasMaxLength(2);
         builder.Property(artist => artist.OriginCity)

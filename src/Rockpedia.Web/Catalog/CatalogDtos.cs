@@ -9,7 +9,7 @@ public sealed record PartialDateDto(string Value, string Precision)
 
 public sealed record PagedResult<T>(List<T> Items, int Page, int PageSize, int TotalCount);
 
-public sealed record ArtistDto(Guid Id, string Name, string? OriginCountryCode,
+public sealed record ArtistDto(Guid Id, string Name, string Type, string? OriginCountryCode,
     string? OriginCity, PartialDateDto? FormedDate, PartialDateDto? EndedDate,
     string? Biography, bool HasChronologyWarning, string Status, bool IsDeleted,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,

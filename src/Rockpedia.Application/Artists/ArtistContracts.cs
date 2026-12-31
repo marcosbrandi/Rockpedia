@@ -8,6 +8,7 @@ namespace Rockpedia.Application.Artists;
 public sealed record ArtistResult(
     Guid Id,
     string Name,
+    string Type,
     string? OriginCountryCode,
     string? OriginCity,
     PartialDateResult? FormedDate,
@@ -25,6 +26,7 @@ public sealed record ArtistResult(
     public static ArtistResult From(Artist artist) => new(
         artist.Id,
         artist.Name,
+        artist.Type.ToStorageValue(),
         artist.OriginCountryCode,
         artist.OriginCity,
         PartialDateResult.From(artist.FormedDate),
@@ -44,7 +46,7 @@ public sealed record CreateArtistCommand(
     ActorContext Actor, string Name,
     string? OriginCountryCode = null, string? OriginCity = null,
     PartialDateInput? FormedDate = null, PartialDateInput? EndedDate = null,
-    string? Biography = null);
+    string? Biography = null, string? Type = null);
 
 public sealed record RenameArtistCommand(ActorContext Actor, Guid ArtistId, string Name);
 
@@ -86,6 +88,7 @@ internal static class ArtistSnapshot
     {
         id = artist.Id,
         name = artist.Name,
+        type = artist.Type.ToStorageValue(),
         originCountryCode = artist.OriginCountryCode,
         originCity = artist.OriginCity,
         formedDate = artist.FormedDate?.Value,

@@ -33,7 +33,8 @@ public sealed class ArtistCommandHandlers(
                 command.Name, timeProvider.GetUtcNow(),
                 command.OriginCountryCode, command.OriginCity,
                 command.FormedDate?.ToPartialDate(),
-                command.EndedDate?.ToPartialDate(), command.Biography);
+                command.EndedDate?.ToPartialDate(), command.Biography,
+                command.Type is null ? ArtistType.Band : ArtistTypeExtensions.Parse(command.Type));
         }
         catch (DomainException exception)
         {

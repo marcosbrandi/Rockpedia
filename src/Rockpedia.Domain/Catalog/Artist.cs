@@ -8,6 +8,26 @@ namespace Rockpedia.Domain.Catalog;
 /// entered in the owner-approved descriptive-fields step (2026-12-12);
 /// all are optional.
 /// </summary>
+public enum ArtistType { Band, SoloArtist, Project }
+
+public static class ArtistTypeExtensions
+{
+    public static string ToStorageValue(this ArtistType type) => type switch
+    {
+        ArtistType.Band => "band",
+        ArtistType.SoloArtist => "solo_artist",
+        ArtistType.Project => "project",
+        _ => throw new DomainException("Unknown artist type."),
+    };
+    public static ArtistType Parse(string value) => value switch
+    {
+        "band" => ArtistType.Band,
+        "solo_artist" => ArtistType.SoloArtist,
+        "project" => ArtistType.Project,
+        _ => throw new DomainException("Unknown artist type."),
+    };
+}
+
 public sealed class Artist : CatalogEntity
 {
     private Artist()
@@ -21,6 +41,8 @@ public sealed class Artist : CatalogEntity
     }
 
     public string Name { get; private set; } = string.Empty;
+
+    public ArtistType Type { get; private set; } = ArtistType.Band;
 
     /// <summary>Optional ISO 3166-1 alpha-2 origin country code.</summary>
     public string? OriginCountryCode { get; private set; }
@@ -79,9 +101,11 @@ public sealed class Artist : CatalogEntity
         string? originCity = null,
         PartialDate? formedDate = null,
         PartialDate? endedDate = null,
-        string? biography = null)
+        string? biography = null,
+        ArtistType type = ArtistType.Band)
     {
         var artist = new Artist(Guard.RequiredText(name, "Artist name"), now);
+        artist.Type = type;
         artist.SetDescriptiveFields(
             originCountryCode, originCity, formedDate, endedDate, biography);
         return artist;
@@ -90,6 +114,12 @@ public sealed class Artist : CatalogEntity
     public void Rename(string name, DateTimeOffset now)
     {
         Name = Guard.RequiredText(name, "Artist name");
+        Touch(now);
+    }
+
+    public void ChangeType(ArtistType type, DateTimeOffset now)
+    {
+        Type = type;
         Touch(now);
     }
 

@@ -5,7 +5,7 @@ namespace Rockpedia.Api.Endpoints.Catalog;
 public sealed record CreateArtistRequest(
     string Name, string? OriginCountryCode = null, string? OriginCity = null,
     PartialDateRequest? FormedDate = null, PartialDateRequest? EndedDate = null,
-    string? Biography = null);
+    string? Biography = null, string? Type = null);
 public sealed record RenameArtistRequest(string Name);
 public sealed record UpdateArtistDetailsRequest(
     string? OriginCountryCode = null, string? OriginCity = null,
@@ -49,7 +49,7 @@ public static class CatalogArtistEndpoints
                             CatalogEndpointSupport.DevelopmentAdmin(httpContext), request.Name,
                             request.OriginCountryCode, request.OriginCity,
                             request.FormedDate?.ToInput(), request.EndedDate?.ToInput(),
-                            request.Biography),
+                            request.Biography, request.Type),
                         cancellationToken),
                     successStatusCode: 201));
 

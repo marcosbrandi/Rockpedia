@@ -45,3 +45,12 @@ Ahead-of-master commit counts and changed-file counts vs `master`:
 The four admin-ranking-settings variants carry substantial unintegrated or
 superseded work and require content review before retirement. No deletion
 is authorized by this verification.
+
+## Owner decisions (2026-12-30)
+
+- BR-02/03 design approved.
+- `main` enters the retirement allowlist.
+- Admin-ranking-settings variants reviewed: functionality already integrated
+  on master (use cases, endpoints, UI, migration, tests); variants are
+  superseded iterations and enter the allowlist.
+- Phase 1 decomposition rule approved (DOC-01).

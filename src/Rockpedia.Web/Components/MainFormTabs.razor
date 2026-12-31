@@ -1,0 +1,66 @@
+@inject NavigationManager Navigation
+@implements IDisposable
+
+@* Main form tabs (owner requirement, 2026-12-06): Home, Artist, Person,
+   Title, Song and Search above the page content and above any detail-page
+   tabs. Each tab navigates to the existing route, so routes, pages and
+   grouped search are reused unchanged. *@
+<MudTabs ActivePanelIndex="_activeIndex"
+         ActivePanelIndexChanged="OnTabChanged"
+         Rounded="true" Elevation="1" Class="mb-4">
+    <MudTabPanel Text="Home" Icon="@Icons.Material.Filled.Dashboard" />
+    <MudTabPanel Text="Artist" Icon="@Icons.Material.Filled.Groups" />
+    <MudTabPanel Text="Person" Icon="@Icons.Material.Filled.Person" />
+    <MudTabPanel Text="Title" Icon="@Icons.Material.Filled.Album" />
+    <MudTabPanel Text="Song" Icon="@Icons.Material.Filled.MusicNote" />
+    <MudTabPanel Text="Search" Icon="@Icons.Material.Filled.Search" />
+</MudTabs>
+
+@code {
+    private static readonly string[] Routes =
+        ["/", "/artists", "/persons", "/titles", "/songs", "/search"];
+
+    private int _activeIndex;
+
+    protected override void OnInitialized()
+    {
+        _activeIndex = IndexFor(Navigation.Uri);
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        var index = IndexFor(args.Location);
+        if (index != _activeIndex)
+        {
+            _activeIndex = index;
+            InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void OnTabChanged(int index)
+    {
+        if (index < 0 || index >= Routes.Length)
+            return;
+        var path = "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Trim('/');
+        if (path == Routes[index])
+            return;
+        _activeIndex = index;
+        Navigation.NavigateTo(Routes[index]);
+    }
+
+    private int IndexFor(string uri)
+    {
+        var path = "/" + Navigation.ToBaseRelativePath(uri).Split('?', '#')[0].Trim('/');
+        if (path == "/")
+            return 0;
+        for (var i = 1; i < Routes.Length; i++)
+        {
+            if (path == Routes[i] || path.StartsWith(Routes[i] + "/", StringComparison.Ordinal))
+                return i;
+        }
+        return -1;
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

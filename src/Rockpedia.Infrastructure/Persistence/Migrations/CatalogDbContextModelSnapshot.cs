@@ -55,6 +55,11 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("type");
                     b.Property<string>("OriginCountryCode")
                         .HasMaxLength(2)
                         .HasColumnType("character varying(2)")
@@ -77,6 +82,7 @@ namespace Rockpedia.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_artists_status", "status IN ('draft', 'published', 'archived')");
                             t.HasCheckConstraint("ck_artists_merged_into_not_self", "merged_into_id IS NULL OR merged_into_id <> id");
+                            t.HasCheckConstraint("ck_artists_type", "type IN ('band','solo_artist','project')");
                             t.HasCheckConstraint("ck_artists_origin_country_code", "origin_country_code IS NULL OR origin_country_code ~ '^[A-Z]{2}$'");
                             t.HasCheckConstraint("ck_artists_formed_date", "(formed_date IS NULL AND formed_date_precision IS NULL) OR (formed_date ~ '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$' AND formed_date_precision IN ('exact', 'circa', 'before', 'after', 'on_or_before', 'on_or_after'))");
                             t.HasCheckConstraint("ck_artists_ended_date", "(ended_date IS NULL AND ended_date_precision IS NULL) OR (ended_date ~ '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$' AND ended_date_precision IN ('exact', 'circa', 'before', 'after', 'on_or_before', 'on_or_after'))");

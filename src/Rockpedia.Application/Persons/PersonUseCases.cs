@@ -129,7 +129,7 @@ public sealed class PersonCommandHandlers(
         {
             if (command.SoloArtistName is not null)
             {
-                soloArtist = Artist.Create(command.SoloArtistName, timeProvider.GetUtcNow());
+                soloArtist = Artist.Create(command.SoloArtistName, timeProvider.GetUtcNow(), type: ArtistType.SoloArtist);
             }
             person = Person.Create(
                 command.BirthName, soloArtist?.Id ?? command.ArtistId, timeProvider.GetUtcNow(),

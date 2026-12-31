@@ -7,6 +7,11 @@
     <MudText Typo="Typo.h6">New artist</MudText>
     <MudStack Row="true" Spacing="2">
         <MudTextField @bind-Value="_newName" Label="Name" />
+        <MudSelect T="string" @bind-Value="_newType" Label="Type">
+            <MudSelectItem T="string" Value="@("band")">Band</MudSelectItem>
+            <MudSelectItem T="string" Value="@("solo_artist")">Solo artist</MudSelectItem>
+            <MudSelectItem T="string" Value="@("project")">Project</MudSelectItem>
+        </MudSelect>
         <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateAsync">Create draft</MudButton>
     </MudStack>
 </MudPaper>
@@ -17,12 +22,12 @@
 </MudStack>
 @if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
 <MudSimpleTable Hover="true">
-    <thead><tr><th>Name</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>Name</th><th>Type</th><th>Status</th><th></th></tr></thead>
     <tbody>
     @foreach (var artist in _items)
     {
         <tr>
-            <td>@artist.Name</td>
+            <td>@artist.Name</td><td>@artist.Type</td>
             <td><StatusChip Status="@artist.Status" /></td>
             <td><MudButton Size="Size.Small" OnClick="() => SelectAsync(artist)">Edit</MudButton></td>
         </tr>
@@ -196,6 +201,7 @@
 
     private string _term = "";
     private string _newName = "";
+    private string _newType = "band";
     private List<ArtistDto> _items = [];
     private ArtistDto? _selected;
     private string _editName = "";
@@ -311,7 +317,7 @@
     {
         ArtistDto? created = null;
         var ok = await Actions.RunAsync("Artist draft created.", async () =>
-            created = await Api.PostAsync<ArtistDto>("/api/catalog/artists", new { name = _newName }));
+            created = await Api.PostAsync<ArtistDto>("/api/catalog/artists", new { name = _newName, type = _newType }));
         if (ok && created is not null)
         {
             _newName = "";

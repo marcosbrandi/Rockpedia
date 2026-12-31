@@ -514,3 +514,15 @@ The board will be updated and will become the reference for the next steps.
 ## Historical updates
 
 Dated roadmap updates are preserved in [Project History](project-history.md).
+
+## UI navigation reconciliation (2026-12-31)
+
+Owner requirements from 2026-12-06 not yet implemented (verified against master fd1e0eb):
+- Main form tabs Home/Artist/Person/Title/Song/Search above detail tabs — Missing
+- Detail tabs Artist/Title/Song complete; Person missing Artists/References tabs — Partial
+- Role-based tab visibility — Partial
+- Expandable lists with read-only preview everywhere — Missing
+- Search as Home tab + type filter — Missing
+- Dashboard Artist/year-range filters, filtered drill-down, charts/covers, persisted preferences — Missing/Partial
+- Public "Last updated" — Missing
+Percentages must be recomputed including these items.

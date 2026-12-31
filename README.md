@@ -6,21 +6,21 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 
 ## Project progress overview
 
-Percentages were recomputed on 2026-12-31 under the adopted Repo-Governance v1.5.0 equal-weight method (Completed = 1, Partial = 0.5, Pending = 0; Parked excluded), counting each atomic criterion exactly once in exactly one phase. Phases 2, 6, 7, 8 and 9 are excluded because their denominators cannot close yet without double-counting or inventing criteria; the subtotal below is therefore not overall project progress. The interim 66.5% (82.5/124) is superseded. See the roadmap recomputation register for counted criteria and exclusions.
+Percentages were recomputed on 2026-12-31 under the adopted Repo-Governance v1.5.0 equal-weight method (Completed = 1, Partial = 0.5, Pending = 0; Parked excluded), counting each atomic criterion exactly once in exactly one phase. **All Phases 0–9 are included.** Undecided owner scope counts as Pending decision criteria. The interim 66.5% (82.5/124) and closed-denominator subtotal 71.1% (77.5/109) are superseded. See the roadmap recomputation register for every counted criterion.
 
 | Phase | Progress |
-|---|---|
+|---|---:|
 | Technical foundation and architecture | 89.3% (12.5 / 14) |
 | Main catalog and administrative CRUD | 77.4% (41 / 53) |
-| Sources, evidence and reference data | Excluded — undecided Evidence scope |
+| Sources, evidence and reference data | 45.8% (5.5 / 12) |
 | Images and media | 66.7% (4 / 6) |
 | Query, search and navigation | 62.5% (12.5 / 20) |
 | Collection, ratings and user participation | 46.9% (7.5 / 16) |
-| Dashboard and statistics | Excluded — completed core not yet decomposed |
-| Intelligent ingestion and agents | Excluded — completed core not yet decomposed |
-| External integrations | Excluded — criteria not yet decomposed |
-| Security, runtime and production | Excluded — denominator incomplete |
-| **Closed-denominator subtotal (Phases 0, 1, 3, 4, 5 only)** | **71.1% (77.5 / 109)** |
+| Dashboard and statistics | 63.2% (21.5 / 34) |
+| Intelligent ingestion and agents | 60.5% (11.5 / 19) |
+| External integrations | 27.5% (5.5 / 20) |
+| Security, runtime and production | 18.3% (7.5 / 41) |
+| **Overall (all Phases 0–9)** | **54.9% (129 / 235)** |
 
 ## Current capabilities
 

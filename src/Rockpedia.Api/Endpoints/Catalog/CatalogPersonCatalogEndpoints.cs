@@ -30,5 +30,16 @@ public static class CatalogPersonCatalogEndpoints
                     CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished),
                     personId, page ?? 1, pageSize ?? 20),
                 cancellationToken)));
+
+        group.MapGet("/artists", async (
+            Guid personId,
+            PersonCatalogQueryHandlers handlers, bool? includeUnpublished,
+            IHostEnvironment environment, HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+            CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
+                new GetPersonArtistsQuery(
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished),
+                    personId),
+                cancellationToken)));
     }
 }

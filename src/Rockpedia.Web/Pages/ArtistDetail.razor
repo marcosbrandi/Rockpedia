@@ -1,6 +1,8 @@
 @page "/artists/{Id:guid}"
 @inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
 @inject NavigationManager Navigation
+@implements IDisposable
 
 @if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
 else if (_artist is null) { <MudProgressCircular Indeterminate="true" /> }
@@ -9,127 +11,178 @@ else
     <PageTitle>@_artist.Name - Rockpedia</PageTitle>
     <MudText Typo="Typo.h4">@_artist.Name</MudText>
     <StatusChip Status="@_artist.Status" />
-    <div class="mt-4"><PrimaryImage OwnerType="artist" OwnerId="@Id" Alt="@_artist.Name" /></div>
-    <ImageGallery OwnerType="artist" OwnerId="@Id" Alt="@_artist.Name" />
-    @if (_aliases.Count > 0)
-    {
-        <MudText Typo="Typo.body2" Class="mt-2">
-            Also known as: @string.Join(", ", _aliases.Select(a => a.Alias))
-        </MudText>
-    }
-    @if (_artist.OriginCity is not null || _artist.OriginCountryCode is not null
-        || _artist.FormedDate is not null || _artist.EndedDate is not null)
-    {
-        <MudText Typo="Typo.body2" Class="mt-2">
-            @if (_artist.OriginCity is not null || _artist.OriginCountryCode is not null)
+    <MudTabs Class="mt-4" Rounded="true" Elevation="1">
+        <MudTabPanel Text="Info">
+            <div class="mt-4"><PrimaryImage OwnerType="artist" OwnerId="@Id" Alt="@_artist.Name" /></div>
+            <ImageGallery OwnerType="artist" OwnerId="@Id" Alt="@_artist.Name" />
+            <MudText Typo="Typo.body2" Class="mt-2">Type: @TypeLabel(_artist.Type)</MudText>
+            @if (_aliases.Count > 0)
             {
-                <span>Origin: @string.Join(", ", new[] { _artist.OriginCity, _artist.OriginCountryCode }.Where(v => v is not null))</span>
+                <MudText Typo="Typo.body2" Class="mt-2">
+                    Also known as: @string.Join(", ", _aliases.Select(a => a.Alias))
+                </MudText>
             }
-            @if (_artist.FormedDate is not null)
+            @if (_artist.OriginCity is not null || _artist.OriginCountryCode is not null
+                || _artist.FormedDate is not null || _artist.EndedDate is not null)
             {
-                <span> · Formed: @_artist.FormedDate</span>
+                <MudText Typo="Typo.body2" Class="mt-2">
+                    @if (_artist.OriginCity is not null || _artist.OriginCountryCode is not null)
+                    {
+                        <span>Origin: @string.Join(", ", new[] { _artist.OriginCity, _artist.OriginCountryCode }.Where(v => v is not null))</span>
+                    }
+                    @if (_artist.FormedDate is not null)
+                    {
+                        <span> · Formed: @_artist.FormedDate</span>
+                    }
+                    @if (_artist.EndedDate is not null)
+                    {
+                        <span> · Ended: @_artist.EndedDate</span>
+                    }
+                </MudText>
             }
-            @if (_artist.EndedDate is not null)
+            @if (!string.IsNullOrWhiteSpace(_artist.Biography))
             {
-                <span> · Ended: @_artist.EndedDate</span>
+                <MudText Typo="Typo.h6" Class="mt-6">Biography</MudText>
+                <MudText Typo="Typo.body1" Style="white-space:pre-line">@_artist.Biography</MudText>
             }
-        </MudText>
-    }
-    @if (!string.IsNullOrWhiteSpace(_artist.Biography))
-    {
-        <MudText Typo="Typo.h6" Class="mt-6">Biography</MudText>
-        <MudText Typo="Typo.body1" Style="white-space:pre-line">@_artist.Biography</MudText>
-    }
-    <MudText Typo="Typo.h6" Class="mt-6">Line-ups</MudText>
-    @foreach (var lineUp in _lineUps)
-    {
-        <MudPaper Class="pa-4 my-2" Elevation="1">
-            <MudText Typo="Typo.subtitle1"><MudLink Href="@($"/line-ups/{lineUp.Id}")">@lineUp.DisplayName</MudLink></MudText>
-            <MudText Typo="Typo.caption">@lineUp.StartDate – @lineUp.EndDate</MudText>
-            <MudSimpleTable Dense="true">
-                <thead><tr><th>Member</th><th>Period</th><th>Sources</th></tr></thead>
-                <tbody>
-                @foreach (var member in MembersOf(lineUp.Id))
+        </MudTabPanel>
+        @if (ShowTab(_lineUps.Count))
+        {
+            <MudTabPanel Text="Line-up">
+                @if (_lineUps.Count == 0)
                 {
-                    <tr>
-                        <td><MudLink Href="@($"/persons/{member.PersonId}")">@member.PersonBirthName</MudLink> @if (member.PersonStatus is not null and not "published") { <StatusChip Status="@member.PersonStatus" /> }</td>
-                        <td>@member.StartDate – @member.EndDate</td>
-                        <td><EvidenceSection TargetType="line_up_member" TargetId="@member.Id" /></td>
-                    </tr>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-4">
+                        No line-ups yet. Use the Edit section below to add one.
+                    </MudText>
                 }
-                </tbody>
-            </MudSimpleTable>
-        </MudPaper>
-    }
-    <MudText Typo="Typo.h6" Class="mt-6">Discography</MudText>
-    @if (_discography.Count == 0)
-    {
-        <MudText Typo="Typo.body2" Color="Color.Secondary">No titles found.</MudText>
-    }
-    else
-    {
-        <MudSimpleTable Hover="true">
-            <thead><tr><th>Title</th><th>Original release</th><th>Status</th></tr></thead>
-            <tbody>
-            @foreach (var title in _discography)
-            {
-                <tr>
-                    <td><MudLink Href="@($"/titles/{title.Id}")">@title.Name</MudLink></td>
-                    <td>@title.OriginalReleaseDate</td>
-                    <td>@if (title.Status is not "published") { <StatusChip Status="@title.Status" /> }</td>
-                </tr>
-            }
-            </tbody>
-        </MudSimpleTable>
-    }
-    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mt-2">
-        <MudText Typo="Typo.caption">@_discographyTotal titles</MudText>
-        @if (_discographyTotal > PageSize)
-        {
-            <MudPagination Count="@PageCount(_discographyTotal)" Selected="@_discographyPage"
-                           SelectedChanged="OnDiscographyPageChanged" />
+                @foreach (var lineUp in _lineUps)
+                {
+                    <MudPaper Class="pa-4 my-2" Elevation="1">
+                        <MudText Typo="Typo.subtitle1"><MudLink Href="@($"/line-ups/{lineUp.Id}")">@lineUp.DisplayName</MudLink></MudText>
+                        <MudText Typo="Typo.caption">@lineUp.StartDate – @lineUp.EndDate</MudText>
+                        @if (lineUp.Status is not "published") { <StatusChip Status="@lineUp.Status" /> }
+                    </MudPaper>
+                }
+            </MudTabPanel>
         }
-    </MudStack>
-
-    <MudText Typo="Typo.h6" Class="mt-6">Songbook</MudText>
-    @if (_songbook.Count == 0)
-    {
-        <MudText Typo="Typo.body2" Color="Color.Secondary">No songs found.</MudText>
-    }
-    else
-    {
-        <MudSimpleTable Hover="true">
-            <thead><tr><th>Song</th><th>Appears on</th><th>Status</th></tr></thead>
-            <tbody>
-            @foreach (var song in _songbook)
-            {
-                <tr>
-                    <td><MudLink Href="@($"/songs/{song.Id}")">@song.Name</MudLink></td>
-                    <td>
-                        @foreach (var appearance in song.AppearsOn)
+        @if (ShowTab(MemberCount))
+        {
+            <MudTabPanel Text="People / Roles">
+                @if (MemberCount == 0)
+                {
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-4">
+                        No people yet. Use the Edit section below to add line-up members.
+                    </MudText>
+                }
+                else
+                {
+                    <MudSimpleTable Hover="true" Class="mt-4">
+                        <thead><tr><th>Person</th><th>Roles</th><th>Line-up</th><th>Period</th><th>Sources</th></tr></thead>
+                        <tbody>
+                        @foreach (var lineUp in _lineUps)
                         {
-                            <MudLink Class="mr-2" Href="@($"/titles/{appearance.Id}")">@appearance.Name</MudLink>
+                            @foreach (var member in MembersOf(lineUp.Id))
+                            {
+                                <tr>
+                                    <td><MudLink Href="@($"/persons/{member.PersonId}")">@member.PersonBirthName</MudLink> @if (member.PersonStatus is not null and not "published") { <StatusChip Status="@member.PersonStatus" /> }</td>
+                                    <td>
+                                        @foreach (var roleId in member.RoleIds)
+                                        {
+                                            <MudChip T="string" Size="Size.Small" Class="mr-1">@RoleName(roleId)</MudChip>
+                                        }
+                                    </td>
+                                    <td><MudLink Href="@($"/line-ups/{lineUp.Id}")">@lineUp.DisplayName</MudLink></td>
+                                    <td>@member.StartDate – @member.EndDate</td>
+                                    <td><EvidenceSection TargetType="line_up_member" TargetId="@member.Id" /></td>
+                                </tr>
+                            }
                         }
-                    </td>
-                    <td>@if (song.Status is not "published") { <StatusChip Status="@song.Status" /> }</td>
-                </tr>
-            }
-            </tbody>
-        </MudSimpleTable>
-    }
-    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mt-2">
-        <MudText Typo="Typo.caption">@_songbookTotal songs</MudText>
-        @if (_songbookTotal > PageSize)
-        {
-            <MudPagination Count="@PageCount(_songbookTotal)" Selected="@_songbookPage"
-                           SelectedChanged="OnSongbookPageChanged" />
+                        </tbody>
+                    </MudSimpleTable>
+                }
+            </MudTabPanel>
         }
-    </MudStack>
+        @if (ShowTab(_discographyTotal))
+        {
+            <MudTabPanel Text="Titles">
+                @if (_discography.Count == 0)
+                {
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-4">No titles found.</MudText>
+                }
+                else
+                {
+                    <MudSimpleTable Hover="true" Class="mt-4">
+                        <thead><tr><th>Title</th><th>Original release</th><th>Status</th></tr></thead>
+                        <tbody>
+                        @foreach (var title in _discography)
+                        {
+                            <tr>
+                                <td><MudLink Href="@($"/titles/{title.Id}")">@title.Name</MudLink></td>
+                                <td>@title.OriginalReleaseDate</td>
+                                <td>@if (title.Status is not "published") { <StatusChip Status="@title.Status" /> }</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </MudSimpleTable>
+                }
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mt-2">
+                    <MudText Typo="Typo.caption">@_discographyTotal titles</MudText>
+                    @if (_discographyTotal > PageSize)
+                    {
+                        <MudPagination Count="@PageCount(_discographyTotal)" Selected="@_discographyPage"
+                                       SelectedChanged="OnDiscographyPageChanged" />
+                    }
+                </MudStack>
+            </MudTabPanel>
+        }
+        @if (ShowTab(_songbookTotal))
+        {
+            <MudTabPanel Text="Songbook">
+                @if (_songbook.Count == 0)
+                {
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-4">No songs found.</MudText>
+                }
+                else
+                {
+                    <MudSimpleTable Hover="true" Class="mt-4">
+                        <thead><tr><th>Song</th><th>Appears on</th><th>Status</th></tr></thead>
+                        <tbody>
+                        @foreach (var song in _songbook)
+                        {
+                            <tr>
+                                <td><MudLink Href="@($"/songs/{song.Id}")">@song.Name</MudLink></td>
+                                <td>
+                                    @foreach (var appearance in song.AppearsOn)
+                                    {
+                                        <MudLink Class="mr-2" Href="@($"/titles/{appearance.Id}")">@appearance.Name</MudLink>
+                                    }
+                                </td>
+                                <td>@if (song.Status is not "published") { <StatusChip Status="@song.Status" /> }</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </MudSimpleTable>
+                }
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mt-2">
+                    <MudText Typo="Typo.caption">@_songbookTotal songs</MudText>
+                    @if (_songbookTotal > PageSize)
+                    {
+                        <MudPagination Count="@PageCount(_songbookTotal)" Selected="@_songbookPage"
+                                       SelectedChanged="OnSongbookPageChanged" />
+                    }
+                </MudStack>
+            </MudTabPanel>
+        }
+        @if (ShowTab(_referencesCount))
+        {
+            <MudTabPanel Text="References">
+                <CatalogReferencesSection TargetType="artist" TargetId="@Id" />
+            </MudTabPanel>
+        }
+    </MudTabs>
 }
 
 <CommentsSection TargetType="artist" TargetId="@Id" />
-
-<CatalogReferencesSection TargetType="artist" TargetId="@Id" />
 
 <RecordHistory EntityType="Artist" EntityId="@Id" />
 
@@ -145,26 +198,59 @@ else
     private List<AliasDto> _aliases = [];
     private List<LineUpDto> _lineUps = [];
     private Dictionary<Guid, List<LineUpMemberDto>> _members = [];
+    private Dictionary<Guid, string> _roleNames = [];
     private List<ArtistDiscographyItemDto> _discography = [];
     private List<ArtistSongbookItemDto> _songbook = [];
     private int _discographyPage = 1;
     private int _discographyTotal;
     private int _songbookPage = 1;
     private int _songbookTotal;
+    private int _referencesCount;
     private string? _error;
+
+    // Owner decision 2026-12-06: ordinary users see a relationship tab
+    // only when it has content; Admin always sees every tab.
+    private bool ShowTab(int count) => Permissions.CanEditCatalog || count > 0;
+
+    private int MemberCount => _members.Values.Sum(members => members.Count);
 
     private List<LineUpMemberDto> MembersOf(Guid lineUpId) =>
         _members.TryGetValue(lineUpId, out var members) ? members : [];
+
+    private string RoleName(Guid roleId) =>
+        _roleNames.TryGetValue(roleId, out var name) ? name : "—";
+
+    private static string TypeLabel(string type) => type switch
+    {
+        "solo_artist" => "Solo artist",
+        "project" => "Project",
+        _ => "Band",
+    };
 
     private static int PageCount(int totalCount) =>
         Math.Max(1, (int)Math.Ceiling((double)totalCount / PageSize));
 
     protected override async Task OnInitializedAsync()
     {
+        Permissions.Changed += Refresh;
+        await LoadAsync();
+    }
+
+    private void Refresh() => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose() => Permissions.Changed -= Refresh;
+
+    private async Task LoadAsync()
+    {
         try
         {
-            _artist = await Api.GetAsync<ArtistDto>($"/api/catalog/artists/{Id}");
-            if (_artist?.MergedIntoId is { } survivorId)
+            _error = null;
+            var artist = await Api.GetAsync<ArtistDto>($"/api/catalog/artists/{Id}");
+            if (artist?.MergedIntoId is { } survivorId)
             {
                 // P1-C redirect: this id merged into the survivor.
                 Navigation.NavigateTo($"/artists/{survivorId}", replace: true);
@@ -173,14 +259,24 @@ else
 
             _aliases = await Api.GetListAsync<AliasDto>($"/api/catalog/artists/{Id}/aliases");
             _lineUps = await Api.GetListAsync<LineUpDto>($"/api/catalog/artists/{Id}/line-ups");
+            _members = [];
             foreach (var lineUp in _lineUps)
             {
                 _members[lineUp.Id] = await Api.GetListAsync<LineUpMemberDto>(
                     $"/api/catalog/line-ups/{lineUp.Id}/members");
             }
 
+            if (MemberCount > 0)
+            {
+                var roles = await Api.GetListAsync<RoleDto>("/api/catalog/roles");
+                _roleNames = roles.ToDictionary(r => r.Id, r => r.CanonicalName);
+            }
+
             await LoadDiscographyPageAsync();
             await LoadSongbookPageAsync();
+            _referencesCount = (await Api.GetListAsync<CatalogReferenceDto>(
+                $"/api/catalog/references?targetType=artist&targetId={Id}")).Count;
+            _artist = artist;
         }
         catch (Exception ex) { _error = ex.Message; }
     }

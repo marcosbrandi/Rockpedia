@@ -20,7 +20,9 @@ using Rockpedia.Application.PersonCatalog;
 using Rockpedia.Application.Releases;
 using Rockpedia.Application.Roles;
 using Rockpedia.Application.Sources;
+using Rockpedia.Application.SongCatalog;
 using Rockpedia.Application.Songs;
+using Rockpedia.Application.TitleCatalog;
 using Rockpedia.Application.Titles;
 using Rockpedia.Application.TitleSongs;
 using Rockpedia.Application.TitleTypes;
@@ -42,6 +44,8 @@ public static class DependencyInjection
         services.AddScoped<ArtistCatalogQueryHandlers>();
         services.AddScoped<GlobalSearchQueryHandlers>();
         services.AddScoped<PersonCatalogQueryHandlers>();
+        services.AddScoped<TitleCatalogQueryHandlers>();
+        services.AddScoped<SongCatalogQueryHandlers>();
         services.AddScoped<LineUpCommandHandlers>();
         services.AddScoped<LineUpQueryHandlers>();
         services.AddScoped<LineUpCatalogQueryHandlers>();

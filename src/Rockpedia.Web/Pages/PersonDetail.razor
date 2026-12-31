@@ -1,6 +1,8 @@
 @page "/persons/{Id:guid}"
 @inject CatalogApiClient Api
+@inject CatalogPermissions Permissions
 @inject NavigationManager Navigation
+@implements IDisposable
 
 @if (_error is not null) { <MudAlert Severity="Severity.Error">@_error</MudAlert> }
 else if (_person is null) { <MudProgressCircular Indeterminate="true" /> }
@@ -68,7 +70,42 @@ else
                 }
             </MudStack>
         </MudTabPanel>
-        <MudTabPanel Text="Discography">
+        @if (ShowTab(_artists.Count))
+        {
+            <MudTabPanel Text="Artists">
+                @if (_artists.Count == 0)
+                {
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-4">
+                        No artists yet. Use the Edit section below to link a solo artist or add line-up memberships.
+                    </MudText>
+                }
+                else
+                {
+                    <MudSimpleTable Hover="true" Class="mt-4">
+                        <thead><tr><th>Artist</th><th>Relationship</th><th>Line-up</th><th>Status</th></tr></thead>
+                        <tbody>
+                        @foreach (var artist in _artists)
+                        {
+                            <tr>
+                                <td><MudLink Href="@($"/artists/{artist.ArtistId}")">@artist.ArtistName</MudLink></td>
+                                <td>@artist.Relationship</td>
+                                <td>
+                                    @if (artist.LineUpId is not null)
+                                    {
+                                        <MudLink Href="@($"/line-ups/{artist.LineUpId}")">@artist.LineUpName</MudLink>
+                                    }
+                                </td>
+                                <td>@if (artist.ArtistStatus is not "published") { <StatusChip Status="@artist.ArtistStatus" /> }</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </MudSimpleTable>
+                }
+            </MudTabPanel>
+        }
+        @if (ShowTab(_discographyTotal))
+        {
+        <MudTabPanel Text="Titles">
             @if (_discography.Count == 0)
             {
                 <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-4">No titles found.</MudText>
@@ -98,6 +135,9 @@ else
                 }
             </MudStack>
         </MudTabPanel>
+        }
+        @if (ShowTab(_songbookTotal))
+        {
         <MudTabPanel Text="Songbook">
             @if (_songbook.Count == 0)
             {
@@ -139,10 +179,16 @@ else
                 }
             </MudStack>
         </MudTabPanel>
+        }
+        @if (ShowTab(_referencesCount))
+        {
+            <MudTabPanel Text="References">
+                <CatalogReferencesSection TargetType="person" TargetId="@Id" />
+            </MudTabPanel>
+        }
     </MudTabs>
 }
- 
-<CatalogReferencesSection TargetType="person" TargetId="@Id" />
+
 
 <RecordHistory EntityType="Person" EntityId="@Id" />
 <AdminModeSection Title="this person, link, aliases, activity and default roles">
@@ -158,13 +204,19 @@ else
     private List<PersonActivityPeriodDto> _periods = [];
     private List<PersonDefaultRoleDto> _defaultRoles = [];
     private Dictionary<Guid, string> _typeNames = [];
+    private List<PersonArtistItemDto> _artists = [];
     private List<PersonDiscographyItemDto> _discography = [];
     private List<PersonSongbookItemDto> _songbook = [];
     private int _discographyPage = 1;
     private int _discographyTotal;
     private int _songbookPage = 1;
     private int _songbookTotal;
+    private int _referencesCount;
     private string? _error;
+
+    // Owner decision 2026-12-06: ordinary users see a relationship tab
+    // only when it has content; Admin always sees every tab.
+    private bool ShowTab(int count) => Permissions.CanEditCatalog || count > 0;
 
     private string TypeName(Guid? typeId) =>
         typeId is not null && _typeNames.TryGetValue(typeId.Value, out var name) ? name : "—";
@@ -174,10 +226,25 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        Permissions.Changed += Refresh;
+        await LoadAsync();
+    }
+
+    private void Refresh() => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose() => Permissions.Changed -= Refresh;
+
+    private async Task LoadAsync()
+    {
         try
         {
-            _person = await Api.GetAsync<PersonDto>($"/api/catalog/persons/{Id}");
-            if (_person?.MergedIntoId is { } survivorId)
+            _error = null;
+            var person = await Api.GetAsync<PersonDto>($"/api/catalog/persons/{Id}");
+            if (person?.MergedIntoId is { } survivorId)
             {
                 Navigation.NavigateTo($"/persons/{survivorId}", replace: true);
                 return;
@@ -187,8 +254,13 @@ else
             _defaultRoles = await Api.GetListAsync<PersonDefaultRoleDto>($"/api/catalog/persons/{Id}/default-roles");
             var types = await Api.GetListAsync<PersonActivityTypeDto>("/api/catalog/person-activity-types");
             _typeNames = types.ToDictionary(t => t.Id, t => t.Name);
+            _artists = (await Api.GetAsync<PersonArtistsResultDto>(
+                $"/api/catalog/persons/{Id}/artists"))?.Items ?? [];
             await LoadDiscographyPageAsync();
             await LoadSongbookPageAsync();
+            _referencesCount = (await Api.GetListAsync<CatalogReferenceDto>(
+                $"/api/catalog/references?targetType=person&targetId={Id}")).Count;
+            _person = person;
         }
         catch (Exception ex) { _error = ex.Message; }
     }

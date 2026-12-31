@@ -23,3 +23,25 @@ retirement requires BR-02/03 governed workflow and explicit owner approval.
 | `docs/auth-gateway-bff-contract-sync-2026-12-14` | 2026-12-14 | Candidate — superseded by rebased variant, verify |
 | `main` | 2026-12-11 | Decide separately (BR-02/03) |
 | `copilot/complete-implementation-plan` | 2026-02-14 | Candidate — verify unique commits |
+
+## Unique-commit verification (2026-12-30)
+
+Ahead-of-master commit counts and changed-file counts vs `master`:
+
+- `test/81-lifecycle-aliases`: 1 commit, 1 file
+- `docs/rp001-7-postgres`: 3 commits, 3 files
+- `docs/project-memory-sync-2026-12-18`: 2 commits, 1 file
+- `docs/record-ranking-settings-merge-2026-12-16`: 1 commit, 1 file
+- `feature/admin-ranking-settings-2026-12-16-verified`: 33 commits, 35 files
+- `feature/admin-ranking-settings-2026-12-16`: 27 commits, 34 files
+- `feature/admin-ranking-settings-2026-12-16-ci`: 31 commits, 35 files
+- `feature/admin-ranking-settings-2026-12-16-final`: 28 commits, 34 files
+- `docs/record-pr-52-and-53-2026-12-16`: 1 commit, 1 file
+- `docs/record-pr37-merge-2026-12-15`: 1 commit, 1 file
+- `docs/auth-gateway-bff-contract-sync-rebased-2026-12-14`: 3 commits, 2 files
+- `docs/auth-gateway-bff-contract-sync-2026-12-14`: 2 commits, 2 files
+- `copilot/complete-implementation-plan`: 9 commits, 0 files
+
+The four admin-ranking-settings variants carry substantial unintegrated or
+superseded work and require content review before retirement. No deletion
+is authorized by this verification.

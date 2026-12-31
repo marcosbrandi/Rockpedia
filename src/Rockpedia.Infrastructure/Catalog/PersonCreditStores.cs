@@ -312,9 +312,9 @@ public sealed class AliasStore(CatalogDbContext dbContext) : IAliasStore
     public void AddPersonAlias(PersonAlias alias) => dbContext.PersonAliases.Add(alias);
 
     public async Task<IReadOnlyList<PersonAlias>> ListPersonAliasesAsync(
-        Guid personId, CancellationToken cancellationToken) =>
+        Guid personId, CancellationToken cancellationToken, bool includeDeleted = false) =>
         await dbContext.PersonAliases.AsNoTracking()
-            .Where(alias => alias.PersonId == personId && !alias.IsDeleted)
+            .Where(alias => alias.PersonId == personId && (includeDeleted || !alias.IsDeleted))
             .OrderBy(alias => alias.DisplayOrder ?? int.MaxValue)
             .ThenBy(alias => alias.Alias)
             .ThenBy(alias => alias.Id)
@@ -348,9 +348,9 @@ public sealed class AliasStore(CatalogDbContext dbContext) : IAliasStore
     public void AddArtistAlias(ArtistAlias alias) => dbContext.ArtistAliases.Add(alias);
 
     public async Task<IReadOnlyList<ArtistAlias>> ListArtistAliasesAsync(
-        Guid artistId, CancellationToken cancellationToken) =>
+        Guid artistId, CancellationToken cancellationToken, bool includeDeleted = false) =>
         await dbContext.ArtistAliases.AsNoTracking()
-            .Where(alias => alias.ArtistId == artistId && !alias.IsDeleted)
+            .Where(alias => alias.ArtistId == artistId && (includeDeleted || !alias.IsDeleted))
             .OrderBy(alias => alias.DisplayOrder ?? int.MaxValue)
             .ThenBy(alias => alias.Alias)
             .ThenBy(alias => alias.Id)

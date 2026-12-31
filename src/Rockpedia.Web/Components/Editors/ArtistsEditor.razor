@@ -78,12 +78,13 @@
                    OnClick="SaveDetailsAsync">Save descriptive fields</MudButton>
 
         <MudText Typo="Typo.h6" Class="mt-6">Aliases</MudText>
+        <MudSwitch T="bool" @bind-Value="_showDeletedAliases" Label="Show deleted aliases" Color="Color.Primary" @bind-Value:after="ReloadSelectedAsync" />
         <MudSimpleTable Dense="true">
             <tbody>
             @foreach (var alias in _aliases)
             {
                 <tr>
-                    <td>@alias.Alias (@alias.AliasType)@(alias.IsAmbiguous ? " — ambiguous" : "")</td>
+                    <td>@alias.Alias (@alias.AliasType)@(alias.IsAmbiguous ? " — ambiguous" : "")@(alias.IsDeleted ? " — deleted" : "")</td>
                     <td>
                         <MudButton Size="Size.Small" Color="Color.Error"
                                    OnClick="() => DeleteAliasAsync(alias)">Delete</MudButton>
@@ -211,6 +212,7 @@
     private PartialDateFields? _editFormedDate;
     private PartialDateFields? _editEndedDate;
     private List<AliasDto> _aliases = [];
+    private bool _showDeletedAliases;
     private string _aliasText = "";
     private string _aliasType = "former_name";
     private string _aliasNote = "";
@@ -346,7 +348,7 @@
         try
         {
             _aliases = await Api.GetListAsync<AliasDto>(
-                $"/api/catalog/artists/{_selected.Id}/aliases");
+                $"/api/catalog/artists/{_selected.Id}/aliases?includeUnpublished=true&includeDeleted={_showDeletedAliases}");
             _lineUps = await Api.GetListAsync<LineUpDto>(
                 $"/api/catalog/artists/{_selected.Id}/line-ups");
             foreach (var lineUp in _lineUps)

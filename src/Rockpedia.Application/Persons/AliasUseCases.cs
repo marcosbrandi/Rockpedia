@@ -24,8 +24,8 @@ public sealed record SoftDeletePersonAliasCommand(ActorContext Actor, Guid Perso
 public sealed record RestorePersonAliasCommand(ActorContext Actor, Guid PersonAliasId);
 public sealed record SoftDeleteArtistAliasCommand(ActorContext Actor, Guid ArtistAliasId);
 public sealed record RestoreArtistAliasCommand(ActorContext Actor, Guid ArtistAliasId);
-public sealed record ListPersonAliasesQuery(ActorContext? Actor, Guid PersonId);
-public sealed record ListArtistAliasesQuery(ActorContext? Actor, Guid ArtistId);
+public sealed record ListPersonAliasesQuery(ActorContext? Actor, Guid PersonId, bool IncludeDeleted = false);
+public sealed record ListArtistAliasesQuery(ActorContext? Actor, Guid ArtistId, bool IncludeDeleted = false);
 
 public interface IAliasStore
 {
@@ -33,7 +33,7 @@ public interface IAliasStore
         Guid aliasId, bool includeDeleted, CancellationToken cancellationToken);
     void AddPersonAlias(PersonAlias alias);
     Task<IReadOnlyList<PersonAlias>> ListPersonAliasesAsync(
-        Guid personId, CancellationToken cancellationToken);
+        Guid personId, CancellationToken cancellationToken, bool includeDeleted = false);
     Task<int> CountLivePersonAliasesWithNormalizedAsync(
         string normalizedAlias, Guid excludePersonId,
         CancellationToken cancellationToken);
@@ -44,7 +44,7 @@ public interface IAliasStore
         Guid aliasId, bool includeDeleted, CancellationToken cancellationToken);
     void AddArtistAlias(ArtistAlias alias);
     Task<IReadOnlyList<ArtistAlias>> ListArtistAliasesAsync(
-        Guid artistId, CancellationToken cancellationToken);
+        Guid artistId, CancellationToken cancellationToken, bool includeDeleted = false);
     Task<int> CountLiveArtistAliasesWithNormalizedAsync(
         string normalizedAlias, Guid excludeArtistId,
         CancellationToken cancellationToken);
@@ -355,7 +355,8 @@ public sealed class AliasQueryHandlers(
         }
 
         var aliases = await aliasStore.ListPersonAliasesAsync(
-            query.PersonId, cancellationToken);
+            query.PersonId, cancellationToken,
+            includeDeleted: query.IncludeDeleted && query.Actor?.IsAdmin == true);
         var ambiguousNames = aliases.Count == 0
             ? new HashSet<string>(StringComparer.Ordinal)
             : await aliasStore.ListAmbiguousPersonAliasNamesAsync(
@@ -382,7 +383,8 @@ public sealed class AliasQueryHandlers(
         }
 
         var aliases = await aliasStore.ListArtistAliasesAsync(
-            query.ArtistId, cancellationToken);
+            query.ArtistId, cancellationToken,
+            includeDeleted: query.IncludeDeleted && query.Actor?.IsAdmin == true);
         var ambiguousNames = aliases.Count == 0
             ? new HashSet<string>(StringComparer.Ordinal)
             : await aliasStore.ListAmbiguousArtistAliasNamesAsync(

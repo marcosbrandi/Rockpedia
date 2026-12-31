@@ -54,3 +54,10 @@ is authorized by this verification.
   on master (use cases, endpoints, UI, migration, tests); variants are
   superseded iterations and enter the allowlist.
 - Phase 1 decomposition rule approved (DOC-01).
+
+## Retirement executed (2026-12-31)
+
+Dry-run run 52944846728 reported all 14 allowlisted branches with no open
+PRs. Owner authorized LIVE; run 52945124553 deleted 14/14 with no failures.
+Remaining branches: `master` and `feature/comment-reports-2026-12-17`
+(head of open Draft PR #65). BR-01/BR-02/BR-03 closed.

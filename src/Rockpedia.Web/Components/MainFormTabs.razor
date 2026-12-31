@@ -1,10 +1,12 @@
 @inject NavigationManager Navigation
+@inject CatalogPermissions Permissions
 @implements IDisposable
 
 @* Main form tabs (owner requirement, 2026-12-06): Home, Artist, Person,
    Title, Song and Search above the page content and above any detail-page
-   tabs. Each tab navigates to the existing route, so routes, pages and
-   grouped search are reused unchanged. *@
+   tabs; Agents appears only in admin mode (owner wireframe, 2026-12-31:
+   single wireframe, Home is the Dashboard). Each tab navigates to the
+   existing route, so routes, pages and grouped search are reused unchanged. *@
 <MudTabs ActivePanelIndex="_activeIndex"
          ActivePanelIndexChanged="OnTabChanged"
          Rounded="true" Elevation="1" Class="mb-4">
@@ -14,11 +16,16 @@
     <MudTabPanel Text="Title" Icon="@Icons.Material.Filled.Album" />
     <MudTabPanel Text="Song" Icon="@Icons.Material.Filled.MusicNote" />
     <MudTabPanel Text="Search" Icon="@Icons.Material.Filled.Search" />
+    @if (Permissions.CanEditCatalog)
+    {
+        <MudTabPanel Text="Agents" Icon="@Icons.Material.Filled.SmartToy" />
+    }
 </MudTabs>
 
 @code {
-    private static readonly string[] Routes =
-        ["/", "/artists", "/persons", "/titles", "/songs", "/search"];
+    private string[] Routes => Permissions.CanEditCatalog
+        ? ["/", "/artists", "/persons", "/titles", "/songs", "/search", "/agents"]
+        : ["/", "/artists", "/persons", "/titles", "/songs", "/search"];
 
     private int _activeIndex;
 
@@ -26,6 +33,7 @@
     {
         _activeIndex = IndexFor(Navigation.Uri);
         Navigation.LocationChanged += OnLocationChanged;
+        Permissions.Changed += OnPermissionsChanged;
     }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
@@ -36,6 +44,12 @@
             _activeIndex = index;
             InvokeAsync(StateHasChanged);
         }
+    }
+
+    private void OnPermissionsChanged()
+    {
+        _activeIndex = IndexFor(Navigation.Uri);
+        InvokeAsync(StateHasChanged);
     }
 
     private void OnTabChanged(int index)
@@ -62,5 +76,9 @@
         return -1;
     }
 
-    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        Permissions.Changed -= OnPermissionsChanged;
+    }
 }

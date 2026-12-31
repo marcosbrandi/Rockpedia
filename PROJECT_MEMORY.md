@@ -3982,3 +3982,9 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Added `MIG-003` for the legacy snapshot's EF `ProductVersion` 10.0.2 vs current API EF Design/Npgsql 11.0.0 packages. This is a verified version mismatch, not proof of runtime/schema failure; inspect EF 11 pending model changes before any future legacy migration.
 - Updated §6 current status: criteria 1 and 2 checked; inventory is 14/16. Remaining open criteria are (12) every active roadmap criterion mapped to evidence/status with atomic scope, and (13) reproducible equal-weight progress with phase/global numerators/denominators. Existing 113 findings/corrections remain explicit; no implementation work is authorized.
 - Audit branch checkpoint after inventory/plan updates: `b1e75615de7710f9d74a2befc28f52fa22957ec4`; PR #152 remains open/unmerged; exact-head CI pending confirmation.
+
+## Owner decision — single-wireframe main tabs (2026-12-31)
+
+- Everything lives in a single wireframe divided by main tabs: Home is the Dashboard, followed by Artists, Titles, Songs and Search (Person tab from the 2026-12-06 main-tabs requirement remains), and Admin additionally sees an Agents tab (further admin tabs may follow).
+- Main tabs sit above detail-page tabs; same pages/routes for Visitor, regular user and Admin — only tab/edit visibility differs.
+- Implemented locally on master `460d0d4` (PR #181 main tabs merged): Agents tab in `MainFormTabs` visible only in admin mode (`CatalogPermissions.CanEditCatalog`), navigating to `/agents` with active-state tracking. Branch-local until pushed/merged via PR.

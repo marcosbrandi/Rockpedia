@@ -1,6 +1,6 @@
 # Rockpedia — Master Roadmap
 
-> **Project control panel.** Status snapshot updated on 2026-12-31 against canonical `master` at `b49f0b2` (PR #185). This percentage recomputation is branch-local until its own PR/CI/merge; it does not change code or claim runtime validation. Percentages use the adopted Repo-Governance v1.5.0 equal-weight method (Completed = 1, Partial = 0.5, Pending = 0, Parked excluded) over atomic criteria counted exactly once in exactly one phase. Phases 0, 1, 3, 4 and 5 have closed denominators; Phases 2, 6, 7, 8 and 9 are excluded from the subtotal for the explicit reasons in the final section, so the subtotal is not overall project progress. The interim 66.5% (82.5/124) remains superseded. Draft/open PRs do not count as delivered on master.
+> **Project control panel.** Status snapshot updated on 2026-12-31 against canonical `master` at `10429c8` (PR #186). This full-phase decomposition is branch-local until its own PR/CI/merge; it does not change code or claim runtime validation. Percentages use the adopted Repo-Governance v1.5.0 equal-weight method (Completed = 1, Partial = 0.5, Pending = 0, Parked excluded) over atomic criteria counted exactly once in exactly one phase. **All Phases 0–9 are included; overall progress is 129/235 = 54.9%.** Undecided owner scope counts as Pending decision criteria, not as an exclusion. The interim 66.5% (82.5/124) and the closed-denominator subtotal 71.1% (77.5/109) remain superseded. Draft/open PRs do not count as delivered on master.
 
 ## Repository language policy
 
@@ -18,8 +18,8 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 
 ### Ordered queue
 
-1. **DOC-01 — Reconcile progress arithmetic.** **Partial:** percentages were recomputed on 2026-12-31 from the closed atomic denominators of Phases 0, 1, 3, 4 and 5 (closed-denominator subtotal 77.5/109 = 71.1%). Phases 2, 6, 7, 8 and 9 remain excluded until their denominators close without double-counting or inventing criteria; see the final recomputation register. Do not preserve estimated percentages if evidence is insufficient.
-2. **DOC-02 — Reconcile README with current master.** **Integrated in PR #150 (merged 2026-12-30), refreshed again in this 2026-12-31 documentation synchronization (pending PR/CI/merge):** legacy estimates removed; main/detail/Agents tabs, RP-001.01–.04, recomputed closed-denominator percentages and integration gates summarized without duplicating roadmap detail.
+1. **DOC-01 — Reconcile progress arithmetic.** **Completed in this documentation change (pending PR/CI/merge):** Phases 2, 6, 7, 8 and 9 were decomposed into atomic criteria from owner decisions and code evidence; all Phases 0–9 now enter the overall 129/235 = 54.9%. See the final recomputation register.
+2. **DOC-02 — Reconcile README with current master.** **Integrated in PR #150 (merged 2026-12-30), refreshed again in this 2026-12-31 documentation synchronization (pending PR/CI/merge):** legacy estimates removed; main/detail/Agents tabs, RP-001.01–.04, recomputed all-phase percentages and integration gates summarized without duplicating roadmap detail.
 3. **DOC-03 — Reconcile README PR #122.** **Integrated (merged 2026-12-30).**
 4. **DOC-04 — Separate roadmap and project history.** **Integrated in PR #150 (merged 2026-12-30):** dated delivery narratives moved to `docs/project-history.md`. Normalize the roadmap structure and move chronological completed-event narratives to `docs/project-history.md`, preserving all evidence and concise roadmap status.
 5. **GOV-01 — Repair branch protection.** **Partial:** the active `master` ruleset is effective (PR required, required checks, deletion/force-push blocked, no bypass); protection for active unintegrated/unvalidated work branches remains a proposal requiring owner review and cleanup compatibility. No settings change before review.
@@ -51,23 +51,23 @@ Dated delivery records and validation evidence are preserved in [Project History
 
 ## 1. Executive summary
 
-Progress percentages were recomputed on 2026-12-31 from atomic criteria only. **Method:** Completed = 1, Partial = 0.5, Pending = 0; Parked and explicitly gated/undecided scope is excluded; every counted criterion belongs to exactly one phase; umbrella/candidate rows that merely restate itemized atomic criteria are not counted again. The interim 82.5/124 = 66.5% remains superseded because its denominator omitted owner-decision criteria and hid divergences under Completed rows.
+Progress percentages were recomputed on 2026-12-31 from atomic criteria only, including every phase. **Method:** Completed = 1, Partial = 0.5, Pending = 0; Parked work is excluded and undecided owner scope counts as Pending decision criteria; every counted criterion belongs to exactly one phase; umbrella/candidate rows that merely restate itemized atomic criteria are not counted again. The interim 82.5/124 = 66.5% remains superseded because its denominator omitted owner-decision criteria and hid divergences under Completed rows.
 
 | Phase | Completed / Partial / Pending | Numerator / denominator | Progress |
 |---|---:|---:|---:|
 | 0 — Technical foundation and architecture | 12 / 1 / 1 | 12.5 / 14 | **89.3%** |
 | 1 — Main catalog and administrative CRUD | 39 / 4 / 10 | 41 / 53 | **77.4%** |
-| 2 — Sources, evidence and reference data | — | — | **Excluded — denominator cannot close (undecided Evidence scope)** |
+| 2 — Sources, evidence and reference data | 5 / 1 / 6 | 5.5 / 12 | **45.8%** |
 | 3 — Images and media | 4 / 0 / 2 | 4 / 6 | **66.7%** |
 | 4 — Query, search and navigation | 10 / 5 / 5 | 12.5 / 20 | **62.5%** |
 | 5 — Collection, ratings and user participation | 5 / 5 / 6 | 7.5 / 16 | **46.9%** |
-| 6 — Dashboard and statistics | — | — | **Excluded — completed core not yet decomposed into atomic rows** |
-| 7 — Intelligent ingestion and agents | — | — | **Excluded — completed core not yet decomposed into atomic rows** |
-| 8 — External integrations | — | — | **Excluded — integration criteria not yet decomposed** |
-| 9 — Security, runtime and production | — | — | **Excluded — denominator explicitly incomplete** |
-| **Closed-denominator subtotal (Phases 0, 1, 3, 4, 5 only)** | **70 / 15 / 24** | **77.5 / 109** | **71.1%** |
+| 6 — Dashboard and statistics | 16 / 11 / 7 | 21.5 / 34 | **63.2%** |
+| 7 — Intelligent ingestion and agents | 9 / 5 / 5 | 11.5 / 19 | **60.5%** |
+| 8 — External integrations | 5 / 1 / 14 | 5.5 / 20 | **27.5%** |
+| 9 — Security, runtime and production | 4 / 7 / 30 | 7.5 / 41 | **18.3%** |
+| **Overall (all Phases 0–9)** | **109 / 40 / 86** | **129 / 235** | **54.9%** |
 
-The 71.1% subtotal is **not** overall project progress: Phases 2, 6, 7, 8 and 9 contribute neither numerator nor denominator until their active criteria are decomposed and deduplicated. The final section lists the counted criteria and every exclusion.
+Parked work (PR #65 / Issue #71 reports and moderation, RP-002 geographic normalization) and owner-sequenced Issue #66 visual redesign remain outside active denominators until reprioritized; every other active phase is included. Contract/direction criteria in Phase 8 are Completed as decisions only and must not be read as runtime integration.
 
 No new feature work is started by this recomputation. Per owner direction on 2026-12-31, Phase 7/8/9 work starts only after the Rockpedia UI and basic functionality are complete; recording their atomic criteria now does not authorize starting them early.
 
@@ -75,7 +75,7 @@ No new feature work is started by this recomputation. Per owner direction on 202
 
 ### Phase 0 — Technical foundation and architecture
 
-**Atomic reconciliation:** 14 active criteria; 12 Completed, 1 Partial and 1 Pending. Score: `(12 × 1 + 1 × 0.5 + 1 × 0) / 14 = 12.5 / 14 = 89.3%`. The phase score is reproducible from the criteria below and enters the closed-denominator subtotal in the final register; a true overall project percentage remains unavailable until Phases 2, 6, 7, 8 and 9 close.
+**Atomic reconciliation:** 14 active criteria; 12 Completed, 1 Partial and 1 Pending. Score: `(12 × 1 + 1 × 0.5 + 1 × 0) / 14 = 12.5 / 14 = 89.3%`. The phase score is reproducible from the criteria below and enters the overall percentage in the final register.
 
 | ID | Atomic acceptance criterion | Status | Evidence / remaining work |
 |---|---|---|---|
@@ -261,7 +261,7 @@ Count the shared behavior once, not once per entity. This is a candidate outcome
 **Phase 1 closure condition:** every approved entity, relationship and invariant has an atomic acceptance criterion; all criteria are Completed with integrated implementation and required tests, and the administrative workflows can reach and maintain all applicable records.
 
 ### Phase 2 — Sources, evidence and reference data
-**Progress: excluded from the recomputed subtotal.** Recorded rows are 5 Completed and 4 Pending, but P2-P01/P2-P02 are undecided owner scope: deciding them can add, split or remove criteria, so the denominator cannot close yet.
+**Progress: 5.5/12 = 45.8%** (5 Completed, 1 Partial, 6 Pending; atomic register in the final section). P2-P01/P2-P02 undecided owner scope counts as Pending decision criteria.
 
 **Verified implemented slices on master**
 
@@ -280,7 +280,7 @@ Count the shared behavior once, not once per entity. This is a candidate outcome
 | P2-P01 — Evidence assertion coverage | **Pending — owner scope decision** | Decide whether V1 requires Evidence for LineUp existence/name and formation dates, and direct Artist/Person/Title/Song identity or biographical assertions, in addition to the five currently implemented relationship targets. Define the required assertion aspects for each approved target before changing schema or contracts. A generic CatalogReference does not prove an individual fact. |
 | P2-P02 — Provenance review metadata | **Pending — scope reconciliation** | Reconcile the owner-approved direction for assertion aspect, stance, categorical confidence, review status/reviewer and disputed/rejected evidence with the simpler current Evidence model (Source + one typed target + optional Note/Locator). Do not add fields or tables until the exact V1 acceptance scope is approved and mapped. |
 | P2-P04 — Evidence relational-constraint regression | **Pending** | Add a PostgreSQL-backed regression that deliberately violates the Evidence exactly-one-target check and each typed FK, proving the migration constraints reject invalid targets. The migration has the check/FKs, but the current test inventory does not identify this direct constraint test. |
-| P2-P03 — Architecture documentation | **Pending — this documentation PR** | Replace stale claims that Source/Evidence implementation is still open with the verified current model, implementation limits and the explicit unresolved decisions; preserve the original proposal as historical context. |
+| P2-P03 — Architecture documentation | **Partial** | Replace stale claims that Source/Evidence implementation is still open with the verified current model, implementation limits and the explicit unresolved decisions; preserve the original proposal as historical context. |
 
 **Parked dependency:** RP-002 geographic normalization remains behind RP-001 and is not an active Phase 2 criterion. Issue #71 and PR #65 remain parked; do not resume or count geographic-catalog work without explicit reprioritization. The approved Person V1 model uses place text plus ISO country codes and explicitly has no Place entity; do not infer a different domain model from the parked RP-002 label.
 
@@ -359,7 +359,7 @@ Core public Artist/Person/Title/Song/Release list pagination is tracked under Ph
 
 ### Phase 6 — Dashboard and statistics
 
-**Progress: excluded from the recomputed subtotal.** DASH-01–DASH-12 are itemized gap criteria (6 Partial, 6 Pending), but the delivered dashboard core is recorded only as narrative bullets, not atomic rows; counting gaps alone would understate delivered work.
+**Progress: 21.5/34 = 63.2%** (16 Completed, 11 Partial, 7 Pending; delivered core D6-01–D6-16 plus DASH/D6 gap criteria in the final register).
 
 **Integrated on master**
 - Dashboard aggregate queries and rankings — PR #23.
@@ -382,7 +382,7 @@ Core public Artist/Person/Title/Song/Release list pagination is tracked under Ph
 **Important:** the Dashboard's functional foundation is integrated on master. It is incorrect to describe the Dashboard as not yet existing.
 
 ### Phase 7 — Intelligent ingestion and agents
-**Progress: excluded from the recomputed subtotal.** UI-02 is Completed and ING-01–ING-04 are itemized (2 Partial, 2 Pending), but the delivered agents/ingestion core is not decomposed into atomic rows.
+**Progress: 11.5/19 = 60.5%** (9 Completed, 5 Partial, 5 Pending; UI-02, P7-01–P7-14 and ING-01–ING-04 in the final register).
 
 **Delivered on master**
 - Duplicate-candidate search for Person, Title and Song is batched by entity type, preserving per-term limits and explicit duplicate references; this is a bounded-query improvement, not completion of the ingestion approval workflow (PR [#130](https://github.com/marcosbrandi/Rockpedia/pull/130), merge `a21fec53821ee3dbf0005cd68a68a77c85e3c893`, exact-SHA post-merge validation [run #52142919014](https://github.com/marcosbrandi/Rockpedia/actions/runs/52142919014)).
@@ -403,7 +403,7 @@ Core public Artist/Person/Title/Song/Release list pagination is tracked under Ph
 **Dependency:** advanced implementation should only proceed after conventional CRUD and domain closure, as recorded in the decision. The existence of the screen and button does not mean the RockCatalog-inspired workflow is complete.
 
 ### Phase 8 — External integrations
-**Progress: excluded from the recomputed subtotal.** ADM-08/ADM-09 are assigned here, but Auth-Gateway, MusicHub, AI-Gateway and Sentinel acceptance criteria are not decomposed into atomic roadmap rows.
+**Progress: 5.5/20 = 27.5%** (5 Completed, 1 Partial, 14 Pending; Auth-Gateway/MusicHub/AI-Gateway/Sentinel criteria in the final register). Completed rows are contract/direction/adapter criteria, not runtime integration.
 
 **Auth-Gateway**
 - Architectural decision and integration contract documented.
@@ -424,7 +424,7 @@ Core public Artist/Person/Title/Song/Release list pagination is tracked under Ph
 - Contract, synchronization, webhooks, UI and integration have not yet been implemented.
 
 ### Phase 9 — Security, runtime and production
-**Progress: excluded from the recomputed subtotal; the full active denominator remains to be decomposed.**
+**Progress: 7.5/41 = 18.3%** (4 Completed, 7 Partial, 30 Pending; P9/ADM-10/AUD criteria in the final register).
 
 | ID | Atomic acceptance criterion | Status | Evidence / remaining work |
 |---|---|---|---|
@@ -571,8 +571,8 @@ A full reconciliation of owner decisions in `PROJECT_MEMORY.md` and `docs/archit
 
 | ID | Atomic acceptance criterion | Status | Evidence / remaining work |
 |---|---|---|---|
-| DASH-01 | Dashboard filter by Artist. | **Pending** | Genre/TitleType/decade/min-votes/text filters exist; Artist does not |
-| DASH-02 | Dashboard year-range filter (not only a single decade). | **Pending** | Decade field only |
+| DASH-01 | Dashboard filter by Artist. | **Partial** | Query/API accept `artistId`; UI control and URL state missing |
+| DASH-02 | Dashboard year-range filter (not only a single decade). | **Partial** | Query/API accept `yearFrom/yearTo`; UI has decade only |
 | DASH-03 | Every dashboard indicator drills down to its filtered record set, preserving active filters and ranking context; sections expand in place and to a full page. | **Partial** | Cards link to unfiltered lists or nowhere; no full-page drill-down |
 | DASH-04 | Full ranked pages for Artists/Titles/Songs sortable by average, VoteCount, name and year. | **Partial** | Ranking page covers Titles only, without the approved sorts |
 | DASH-05 | Authenticated users' dashboard preferences persist; Visitors keep URL/session state only. | **Pending** | No persistence (depends on real identity, Phase 8/9) |
@@ -620,7 +620,7 @@ A full reconciliation of owner decisions in `PROJECT_MEMORY.md` and `docs/archit
 | AUD-05 | Audit export as a background job for large exports; every export audit-logged. | **Partial** | Synchronous export capped at 10k rows exists |
 | AUD-06 | Q10 access-log retention, anonymization and approved metric definitions. | **Pending** | Append-only log with raw forwarded-for separation exists; retention/anonymization/metrics do not |
 | AUD-07 | Privacy/retention settings screen within approved bounds; raw-log export reason-bound and audit-logged; trusted-proxy CIDRs only from decided HML/PRD topology. | **Pending** | Not implemented |
-| AUD-08 | Production access logging stays disabled or minimized until owner LGPD sign-off; full IP/User-Agent/Referer are not collected in production before that gate. | **Partial** | Verify current non-Development collection behavior against the decided gate and record evidence |
+| AUD-08 | Production access logging stays disabled or minimized until owner LGPD sign-off; full IP/User-Agent/Referer are not collected in production before that gate. | **Pending** | Access-logging middleware runs outside Development whenever a catalog database exists, storing IP/forwarded-for/User-Agent/Referer before the LGPD gate — active divergence |
 
 ### Atomic criteria — ingestion denominator repair (Phase 7)
 
@@ -628,7 +628,7 @@ A full reconciliation of owner decisions in `PROJECT_MEMORY.md` and `docs/archit
 |---|---|---|---|
 | ING-01 | Ingestion proposal kinds cover the approved target set, or the excluded kinds (Release/Recording/Genre/Image/alias) are explicitly gated. | **Partial** | Current kinds are narrower; Phase 7 text understates existing code while overstating completeness |
 | ING-02 | Evidence per assertion is enforced in proposals, with explicit conflicts. | **Partial** | Source/Evidence structure exists; per-assertion enforcement not proven |
-| ING-03 | Ingestion idempotency and concurrency handling proven by tests. | **Pending** | Not evidenced |
+| ING-03 | Ingestion idempotency and concurrency handling proven by tests. | **Partial** | Promotion/seed idempotency and stale-version conflict tested; concurrent promotion and stale-proposal revalidation not proven |
 | ING-04 | Real execution through AI-Gateway validated end-to-end; agents never write canonical records directly. | **Pending** | Proposal/review/Draft-promotion exists; runtime gateway validation does not |
 
 ### Documentation contradictions to synchronize
@@ -644,29 +644,106 @@ A full reconciliation of owner decisions in `PROJECT_MEMORY.md` and `docs/archit
 
 P4-D01–P4-D05 (search/discography/songbook/genre filters) and P5-D03/P5-D04/P5-D05 (collection, comments, ranking settings) move from Completed to **Partial** for the divergences itemized above. Detail-page completeness claims are superseded by UI-06–UI-10. The recomputation below counts the itemized atomic divergences once and does not recount the downgraded umbrella rows.
 
-### Percentage recomputation register (2026-12-31, master `b49f0b2`)
+### Percentage recomputation register (2026-12-31, master `10429c8`, all phases)
 
-**Method.** Equal weight: Completed = 1, Partial = 0.5, Pending = 0. Parked work and explicitly gated/undecided scope are excluded. Each counted criterion is assigned to exactly one phase. Candidate/umbrella rows are evidence indexes only when their outcomes are itemized as atomic criteria; they are not counted a second time. A phase enters the subtotal only when its active denominator closes from recorded atomic criteria without inventing rows. The interim 82.5/124 = 66.5% is superseded and must not be reused.
+**Method.** Equal weight: Completed = 1, Partial = 0.5, Pending = 0. Parked work is excluded; undecided owner scope counts as Pending decision criteria. Each criterion is assigned to exactly one phase; umbrella/candidate rows are evidence indexes only and are not counted again over their atomic decomposition. The interim 66.5% (82.5/124) and closed-denominator subtotal 71.1% (77.5/109) are superseded.
 
-#### Closed denominators
+#### All phases
 
 | Phase | Counted atomic criteria (exactly once) | C / Pa / Pe | Score |
 |---|---|---:|---:|
 | 0 | P0-01–P0-14 as listed in Phase 0. | 12 / 1 / 1 | **12.5/14 = 89.3%** |
-| 1 | 38 decomposed catalog outcomes from the Phase 1 crosswalks (28 initial-decomposition outcomes + 5 auxiliary catalogs + 5 public list pages; 35 Completed, 3 Partial — TitleType, ReleaseFormat and PersonActivityType administration); RP-001.01–RP-001.14 (4 Completed, 10 Pending; .13/.14 counted as distinct PostgreSQL evidence criteria, not as duplicates of the credit/Release workflows); 1 shared lifecycle/visibility criterion (**Partial**). Candidate rows P1-D01–P1-D17 are not recounted. | 39 / 4 / 10 | **41/53 = 77.4%** |
-| 3 | P3-D01–P3-D04 Completed; P3-P01–P3-P02 Pending. Gallery restore is gated/undecided and excluded until admitted. | 4 / 0 / 2 | **4/6 = 66.7%** |
-| 4 | UI-01 and UI-06–UI-10 Completed (6); core outcomes of P4-D01–P4-D04 Completed (4) — grouped alias search and Artist/Person/LineUp Discography/Songbook projections, with their gaps counted only in UI-03–UI-05/UI-13; UI-11, UI-12, UI-13, UI-14, UI-16 Partial (5); UI-03, UI-04, UI-05, UI-15 and P4-P02 browser acceptance Pending (5). P4-D05 is counted in Phase 6, not here; P4-P01 is an umbrella consistency audit over UI-11/UI-14 and is not recounted. | 10 / 5 / 5 | **12.5/20 = 62.5%** |
-| 5 | P5-D01, P5-D02, private-collection core, comments core and P5-D06 local identity foundation Completed (5); COM-02, COM-03, COM-04, ADM-05 and ADM-07 Partial (5); COM-01, ADM-01, ADM-02, ADM-03, ADM-04 and P5-P02 Pending (6). P5-D03/P5-D04 umbrella rows are not recounted over their core + COM divergences; ranking settings (P5-D05/DASH-11/DASH-12) are counted in Phase 6; P5-P01 identity integration is counted in Phase 8; COM-05/P5-P03 is Parked; ADM-06 is the umbrella permission matrix over ADM-01–ADM-05/ADM-07/P5-P02 and is not recounted. | 5 / 5 / 6 | **7.5/16 = 46.9%** |
-| **Subtotal** | **Phases 0, 1, 3, 4 and 5 only.** | **70 / 15 / 24** | **77.5/109 = 71.1%** |
+| 1 | 38 decomposed catalog outcomes (35 Completed, 3 Partial); RP-001.01–RP-001.14 (4 Completed, 10 Pending); 1 shared lifecycle/visibility Partial. P1-D01–P1-D17 not recounted. | 39 / 4 / 10 | **41/53 = 77.4%** |
+| 2 | P2-D01–P2-D05 Completed; P2-P03 Partial; P2-P01, P2-P02, P2-N01, P2-N02, P2-P04, P2-N03 Pending (table below). | 5 / 1 / 6 | **5.5/12 = 45.8%** |
+| 3 | P3-D01–P3-D04 Completed; P3-P01–P3-P02 Pending. Gallery restore gated/undecided, excluded until admitted. | 4 / 0 / 2 | **4/6 = 66.7%** |
+| 4 | UI-01, UI-06–UI-10 and P4-D01–P4-D04 cores Completed (10); UI-11–UI-14, UI-16 Partial (5); UI-03–UI-05, UI-15, P4-P02 Pending (5). | 10 / 5 / 5 | **12.5/20 = 62.5%** |
+| 5 | Rating/collection/comments/identity cores Completed (5); COM-02–COM-04, ADM-05, ADM-07 Partial (5); COM-01, ADM-01–ADM-04, P5-P02 Pending (6). COM-05 Parked. | 5 / 5 / 6 | **7.5/16 = 46.9%** |
+| 6 | D6-01–D6-16 Completed; D6-17–D6-19 and DASH-01–DASH-04, DASH-09–DASH-12 Partial (11); DASH-05–DASH-08 and D6-20–D6-22 Pending (7). P4-D05/P5-D05 cores counted here as D6-10/D6-12/D6-13, not recounted. | 16 / 11 / 7 | **21.5/34 = 63.2%** |
+| 7 | UI-02 and P7-01–P7-08 Completed (9); P7-09, P7-10, ING-01–ING-03 Partial (5); P7-11–P7-14 and ING-04 Pending (5). | 9 / 5 / 5 | **11.5/19 = 60.5%** |
+| 8 | P8-AUTH-01, P8-MH-01, P8-AI-01, P8-AI-02, P8-SE-01 Completed (5); ADM-09 Partial; ADM-08 and remaining P8-* Pending (14). P5-P01 umbrella decomposed here, not recounted. | 5 / 1 / 14 | **5.5/20 = 27.5%** |
+| 9 | P9-02, AUD-C1, AUD-C2, AUD-05b Completed (4); AUD-01b, AUD-06c, P9-08, P9-10, P9-13–P9-15 Partial (7); remaining P9/ADM-10/AUD criteria Pending (30). | 4 / 7 / 30 | **7.5/41 = 18.3%** |
+| **Overall** | **All Phases 0–9.** | **109 / 40 / 86** | **129/235 = 54.9%** |
 
-#### Excluded phases — denominator cannot close yet
+#### Phase 2 atomic criteria
 
-| Phase | Recorded rows | Why excluded |
-|---|---|---|
-| 2 | P2-D01–P2-D05 Completed; P2-P01, P2-P02, P2-P03, P2-P04 Pending | P2-P01/P2-P02 are undecided owner scope for Evidence assertion coverage and provenance metadata. Deciding them can add, split or remove active criteria, so no stable denominator exists. RP-002 remains parked/excluded. |
-| 6 | DASH-01–DASH-12 (6 Partial, 6 Pending), plus P4-D05/P5-D05 assigned here | The delivered dashboard core (aggregates, rankings, filters, URL state, SSE live updates, ranking thresholds) is recorded as narrative, not atomic rows, and SSE monitoring/lifecycle/browser-validation bullets are undecomposed. A gap-only denominator would understate delivered work. |
-| 7 | UI-02 Completed; ING-01–ING-04 (2 Partial, 2 Pending) | Delivered agent definitions, Agents screen, research files, duplicate search and proposal/promotion foundations are not decomposed into atomic rows; the auditable-workflow bullet is an umbrella over ING-01–ING-04. |
-| 8 | ADM-08 Pending, ADM-09 Partial, plus P5-P01 assigned here | Auth-Gateway, MusicHub, AI-Gateway and Sentinel contracts/runtime acceptance are not decomposed into atomic roadmap rows. Contract/direction completion must not be confused with runtime integration. |
-| 9 | P9-01 Pending, ADM-10 Pending, AUD-01–AUD-08 (3 Partial, 5 Pending) | Security, BFF/session, secrets, hosting/HML/PRD, backup/recovery, E2E and operational-security criteria remain undecomposed; the denominator is explicitly incomplete. |
+| ID | Criterion | Status | Evidence / gap |
+|---|---|---|---|
+| P2-D01 | Source lifecycle and public visibility | **Completed** | SourceEvidence/SourceUseCases/SourceStore; SourceHandlerTests |
+| P2-D02 | Typed Evidence, exactly one of five targets, optional for manual CRUD | **Completed** | SourceEvidence, migration check/FKs, SourceEvidenceTests |
+| P2-D03 | Evidence administration, deleted recovery and visibility | **Completed** | CatalogSourceEndpoints, EvidenceSection, handler/PostgreSQL tests |
+| P2-D04 | General CatalogReference for Artist/Person/Title/Song | **Completed** | PR #90; CatalogReferencePostgresTests |
+| P2-D05 | Bounded batch Evidence visibility reads | **Completed** | PR #129; query-count regression |
+| P2-P03 | Architecture documentation matches current model and open decisions | **Partial** | source-evidence-model reconciled; domain-model still claims no implementation |
+| P2-P01 | Owner decision: V1 Evidence assertion coverage and aspects per target | **Pending** | Only five target types implemented |
+| P2-P02 | Owner decision: provenance metadata (aspect/stance/confidence/review and rich Source metadata) | **Pending** | Current model is Source + target + Note/Locator |
+| P2-N01 | Publish without evidence warns with explicit confirmation and internal unverified flag; manual CRUD never blocked | **Pending** | Approved in register; absent from code |
+| P2-N02 | Contradictory/rejected evidence retained and marked disputed until Admin resolution | **Pending** | Depends on P2-P02 |
+| P2-P04 | PostgreSQL regression violating Evidence exactly-one-target check and typed FKs | **Pending** | Constraints exist; direct test absent |
+| P2-N03 | Browser/runtime acceptance of Source/Evidence/References flows | **Pending** | Handler/domain/PostgreSQL tests only |
 
-Therefore **71.1% (77.5/109) is the closed-denominator subtotal, not overall project progress**. Restoring a true overall percentage requires closing Phases 2, 6, 7, 8 and 9 in the same way: list every active criterion once in exactly one phase, merge overlaps, exclude Parked/gated scope, and attach implementation/test/exact-SHA evidence or an explicit gap to each row.
+#### Phase 6 atomic criteria
+
+Completed D6-01–D6-16: catalog totals and Titles by type (Published-only); most-collected with five-collector privacy minimum; most-commented; latest additions; Titles by decade; Top Genres; Top 10 Titles, Artists (pooled Title votes) and Songs (independent SongRating) with exact VoteCount and approved tie-breaks; multi-Genre OR/AND/include-subgenres server-side filtering (P4-D05 core); TitleType/decade/min-votes/text filters with URL state and in-place expansion to 25; configurable ranking threshold tiers with approved defaults; unsaved-threshold preview with current-vs-proposed comparison; SSE-only timestamp invalidation with HTTP refetch, bounded queues and heartbeat; PostgreSQL outbox/LISTEN-NOTIFY multi-replica fan-out with SignalR removed (PR #138, 30-minute/128-stream soak); SSE reconnection/lifecycle/disposal browser coverage (PRs #140/#142). Evidence: DashboardUseCases, Home.razor, DashboardEventStream, DashboardLiveUpdates, DashboardHandlerTests.
+
+Partial: D6-17 community totals (Title/Song ratings combined; approved separation and registered-user presentation missing); D6-18 rating distribution (Title+Song combined); DASH-01 Artist filter (API only); DASH-02 year range (API only); DASH-03 filtered drill-down; DASH-04 full ranked pages/sorts; DASH-09 Top Songs label and rating-scale consistency; DASH-10 contextual Song Genre dimension; DASH-11 Ranking Settings guidance/counts/effective tier; DASH-12 same-routes rule for Ranking Settings; D6-19 database-bounded aggregation (store currently loads tables and aggregates server-side in memory).
+
+Pending: DASH-05 persisted authenticated preferences; DASH-06 real MudBlazor charts; DASH-07 covers/photos in rankings; DASH-08 live-refresh anti-reorder guard; D6-20 external SSE health monitoring; D6-21 extended lifecycle/navigation/disposal race coverage; D6-22 browser/runtime validation with real catalog data. Issue #66 visual redesign remains owner-sequenced outside this denominator.
+
+#### Phase 7 atomic criteria
+
+| ID | Criterion | Status | Evidence / gap |
+|---|---|---|---|
+| UI-02 | Agents tab, Admin-only | **Completed** | PR #182 |
+| P7-01 | Artist/Person/Song/Title research criteria files | **Completed** | docs/ingestion/agents/*.md |
+| P7-02 | Versioned AgentDefinitions with Admin management and stale-version conflict | **Completed** | AgentDefinition use cases/endpoints and tests |
+| P7-03 | Persisted ingestion run lifecycle: start/poll/cancel, ordered events, agent version | **Completed** | IngestionHandlers/endpoints |
+| P7-04 | Read-only tools only, guarded URL fetching, no write tools | **Completed** | IngestionExecutionService, GuardedWebFetcher |
+| P7-05 | Server-side structured-proposal validation with mandatory source | **Completed** | IngestionProposalValidator and tests |
+| P7-06 | Batched duplicate detection with explicit duplicate references | **Completed** | PR #130; PostgreSQL tests |
+| P7-07 | Item-by-item Admin review, selected-only, cancel rejects all | **Completed** | IngestionDialog and handler tests |
+| P7-08 | Transactional Draft promotion in dependency order with audit snapshot | **Completed** | IngestionPromoter and tests |
+| P7-09 | Single canonical criteria source, explicit and versionable | **Partial** | Database copy is editable in-app; repository is seed only, diverging from the approved direction |
+| P7-10 | Approval record and post-promotion report | **Partial** | Audit snapshot exists; final report and real approver absent |
+| ING-01 | Proposal kinds cover approved target set or exclusions are gated | **Partial** | Release/Recording/Genre/Image/alias and new-Artist creation absent |
+| ING-02 | Evidence per assertion enforced, conflicts explicit | **Partial** | Typed Evidence only for some credit/membership kinds |
+| ING-03 | Idempotency and concurrency proven | **Partial** | Promotion/seed idempotency tested; concurrent promotion unproven |
+| P7-11 | Ingestion as default onboarding for a not-yet-existing entity | **Pending** | Start requires an existing target; currently enrichment only |
+| P7-12 | Artist-to-Person orchestration and independent audit stage | **Pending** | Single-agent runs only |
+| ING-04 | Real AI-Gateway execution validated end-to-end | **Pending** | Adapter exists; tests use a fake LLM, no live validation |
+| P7-13 | Durable dispatch, restart recovery, multi-worker concurrency | **Pending** | In-process channel, one worker |
+| P7-14 | API/browser acceptance of the complete ingestion cycle | **Pending** | Only unconfigured/fail-closed API coverage |
+
+#### Phase 8 atomic criteria
+
+| ID | Criterion | Status | Evidence / gap |
+|---|---|---|---|
+| P8-AUTH-01 | Auth-Gateway/BFF contract and boundary approved | **Completed** | Integration contract and ADR-002; contract only, not runtime |
+| ADM-08 | Sign in/Register via BFF/Auth-Gateway with user menu | **Pending** | No sign-in UI |
+| ADM-09 | Idempotent race-safe local provisioning on first validated login | **Partial** | Local mapping and unique index exist; issuer validation and race handling absent |
+| P8-AUTH-02 | OIDC client registration with exact redirects, audience and scopes | **Pending** | Contract gates open; no OIDC code |
+| P8-AUTH-03 | Server-side BFF session, token custody, CSRF defense | **Pending** | Session detail also decomposed in Phase 9 ADM-10.* without recounting identity |
+| P8-AUTH-04 | Token/issuer/subject validation with local roles and ownership enforced | **Pending** | Actor is fabricated in Development |
+| P8-AUTH-05 | Open registration and provider allowlist configured/validated | **Pending** | Decision recorded; runtime configuration absent |
+| P8-MH-01 | MusicHub scope/boundary decided | **Completed** | Direction only |
+| P8-MH-02 | Rockpedia-MusicHub consumer contract | **Pending** | RP-007 queued; no code |
+| P8-MH-03 | External ID association/persistence | **Pending** | No provider-link model |
+| P8-MH-04 | Provider icons/links UI on Song | **Pending** | Absent |
+| P8-MH-05 | MusicHub runtime validation and graceful failure | **Pending** | Nothing to validate yet |
+| P8-AI-01 | AI-Gateway boundary decided | **Completed** | Direction only |
+| P8-AI-02 | Configurable OpenAI-compatible adapter, fail-closed, secrets outside repo | **Completed** | AiGatewayLlmClient; live validation is ING-04 |
+| P8-AI-03 | Runtime orchestration beyond the single ingestion client | **Pending** | Routing/models/quotas scope unconfirmed |
+| P8-SE-01 | Sentinel direction decided: Title/Release monitoring only | **Completed** | Direction only |
+| P8-SE-02 | Sentinel technical contract and identifier mapping | **Pending** | Explicitly undesigned |
+| P8-SE-03 | Monitoring request lifecycle and synchronization | **Pending** | Absent |
+| P8-SE-04 | Listings/alerts consumed in Rockpedia UI | **Pending** | Absent |
+| P8-SE-05 | Webhooks, API scopes and rate limits | **Pending** | Design open |
+
+#### Phase 9 atomic criteria
+
+Completed: P9-02 fail-closed non-Development mutations/user-data endpoints; AUD-C1 transactional append-only hash-chained audit core with integrity verification; AUD-C2 masked access-log capture with audited per-row reveal; AUD-05b every audit export audit-logged.
+
+Partial: AUD-01b default-redacted audit payloads (read-time masking only); AUD-06c Q10 metrics (basic statistics, approved definitions incomplete); P9-08 production secrets management (external configuration and fail-closed behavior, no secret manager/rotation); P9-10 controlled HML/PRD migrations (no automatic production startup migration, no job/runbook/rollback); P9-13 production observability (logging/health/access log, no external metrics/traces/alerts); P9-14 readiness (legacy database only, not CatalogDbContext); P9-15 production image hardening (multi-stage images, floating tags, no non-root user/healthcheck evidence).
+
+Pending: P9-01 integrated DEV PostgreSQL with per-application databases/users; P9-03 legacy surface removal/production protection; ADM-10.1 confidential BFF Authorization Code + PKCE with tokens never reaching WASM; ADM-10.2 exact redirect/post-logout URIs; ADM-10.3 Secure/HttpOnly/host-only session cookie; ADM-10.4 explicit CSRF and CORS/origin policy; ADM-10.5 durable session mapped to issuer/audience/sid/sub with idle/absolute expiry; ADM-10.6 local vs central logout semantics; ADM-10.7 Back-Channel Logout validation and durable revocation; AUD-01a Q9 redaction registry; AUD-02 audit retention; AUD-03 external audit checkpoint; AUD-04 audit-table INSERT/SELECT privileges; AUD-05a background large-export job; AUD-06a access-log retention; AUD-06b access-log anonymization; AUD-07a privacy/retention settings screen; AUD-07b reason-bound raw access-log export; AUD-07c trusted-proxy CIDRs and forwarded-header correctness; AUD-08 LGPD production access-logging gate (active divergence: full collection outside Development); P9-04 HML/PRD topology decision and implementation; P9-05 domain/DNS/TLS/reverse proxy and security headers; P9-06 image registry/publication policy; P9-07 deploy CI/CD with approval, promotion and rollback; P9-09 durable/shared Data Protection key ring; P9-11 full migration chain from empty database and upgrade; P9-12 database backup/restore drill; P9-16 dependency/image/secret vulnerability gate; P9-17 operational security review and sign-off; P9-18 deployed-environment release smoke/E2E.
+
+Therefore **overall progress is 129/235 = 54.9%**, reproducible from the atomic criteria above with Parked work excluded. Recording Phase 7/8/9 criteria does not authorize starting them before the UI and basic functionality are complete.

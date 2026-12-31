@@ -2,8 +2,11 @@
 """Fail when the current-state surfaces diverge.
 
 docs/project-status.md is the single current-state entry point. This check
-keeps it, the README and the roadmap in agreement on the documented master
-baseline and on every phase/overall percentage, requires the README to link
+keeps it, the README, the roadmap and PROJECT_MEMORY.md in agreement on the
+dated snapshot baseline (a snapshot observation, never a claim about the
+live master tip) and on every phase/overall percentage, requires volatile
+PR/issue/branch inventory to be labeled a dated observation, requires the
+README to link
 the status document first, and requires every audit document to carry the
 closed-snapshot seal. Standard library only; run from the repository root:
 
@@ -36,6 +39,10 @@ def check(label, condition, detail=""):
 readme = read("README.md")
 status = read("docs/project-status.md")
 roadmap = read("docs/project-roadmap.md")
+memory = read("PROJECT_MEMORY.md")
+# Only the current section of the memory is a current-state surface; the
+# rest is dated history and must not be held to current values.
+memory_current = memory.split("## Historical repository status")[0]
 
 # --- README links the status document first -------------------------------
 first_link = re.search(r"\]\((docs/[^)]+)\)", readme)
@@ -56,9 +63,15 @@ baselines = {
     "README": baseline("README", readme, r"Documented baseline: `master` at `([0-9a-f]+)`"),
     "status": baseline("status", status, r"Current snapshot[^\n]*\(master `([0-9a-f]+)`\)"),
     "roadmap": baseline("roadmap", roadmap, r"canonical `master` at `([0-9a-f]+)`"),
+    "PROJECT_MEMORY": baseline(
+        "PROJECT_MEMORY", memory_current,
+        r"Documented baseline: `master` at `([0-9a-f]+)`"),
+    "PROJECT_MEMORY heading": baseline(
+        "PROJECT_MEMORY heading", memory_current,
+        r"Current repository status[^\n]*\(master `([0-9a-f]+)`\)"),
 }
 check(
-    "documented baseline agrees across README/status/roadmap",
+    "documented baseline agrees across README/status/roadmap/PROJECT_MEMORY",
     len({value for value in baselines.values() if value}) == 1,
     str(baselines),
 )
@@ -108,6 +121,29 @@ check(
     "real ancestor of `HEAD`" in status and "base `master` tip" in status,
 )
 
+# --- Dated snapshot semantics on every surface ----------------------------
+# The baseline records the master commit observed on the snapshot date,
+# before the change carrying the note; it therefore lags the live tip by
+# at least that change's merge commit. No surface may present it as the
+# current tip, and every surface must carry the same snapshot date.
+snapshot_dates = {}
+for label, text in (("README", readme), ("status", status),
+                    ("roadmap", roadmap), ("PROJECT_MEMORY", memory_current)):
+    match = re.search(r"Snapshot date: (\d{4}-\d{2}-\d{2})", text)
+    check(f"{label} declares a snapshot date", bool(match))
+    if match:
+        snapshot_dates[label] = match.group(1)
+    check(
+        f"{label} states dated-snapshot baseline semantics",
+        "dated snapshot baseline, not the current `master` tip" in text
+        and "never treat this baseline as the current tip" in text,
+    )
+check(
+    "snapshot date agrees across README/status/roadmap/PROJECT_MEMORY",
+    len(set(snapshot_dates.values())) == 1,
+    str(snapshot_dates),
+)
+
 # --- Percentages agree everywhere -----------------------------------------
 # Each value is (numerator, denominator, percent) with percent recomputed.
 def value(num, den, pct):
@@ -136,7 +172,18 @@ def status_values():
     return values
 
 
-surfaces = {"README": readme_values(), "roadmap": roadmap_values(), "status": status_values()}
+def memory_values():
+    phases = re.findall(
+        r"Phase \d+ ([\d.]+)% \(([\d.]+)/(\d+)\)", memory_current)
+    overall = re.search(r"Overall (\d+)/(\d+) = ([\d.]+)%", memory_current)
+    values = [value(num, den, pct) for pct, num, den in phases]
+    if overall:
+        values.append(value(*overall.groups()))
+    return values
+
+
+surfaces = {"README": readme_values(), "roadmap": roadmap_values(),
+            "status": status_values(), "PROJECT_MEMORY": memory_values()}
 for label, values in surfaces.items():
     check(f"{label} lists 10 phases plus overall", len(values) == 11, f"found {len(values)}")
     for num, den, pct in values:
@@ -146,8 +193,9 @@ for label, values in surfaces.items():
             f"declared {pct}%",
         )
 check(
-    "phase/overall percentages agree across README/roadmap/status",
-    surfaces["README"] == surfaces["roadmap"] == surfaces["status"],
+    "phase/overall percentages agree across README/roadmap/status/PROJECT_MEMORY",
+    surfaces["README"] == surfaces["roadmap"] == surfaces["status"]
+    == surfaces["PROJECT_MEMORY"],
     "; ".join(f"{label}={values}" for label, values in surfaces.items()),
 )
 
@@ -176,6 +224,34 @@ check(
     "status declares the owner UI-skeleton priority",
     "UI skeleton with design/layout first" in current_status,
 )
+check("PROJECT_MEMORY declares the audit closed",
+      "Audit: closed" in memory_current)
+check(
+    "PROJECT_MEMORY declares the owner UI-skeleton priority",
+    "UI skeleton with design/layout first" in memory_current,
+)
+check(
+    "PROJECT_MEMORY points at the single current-state entry point",
+    "single current-state entry point" in memory_current,
+)
+
+# --- Volatile inventory is a dated observation, never current state -------
+# Open PRs/issues and remote branches change without any commit to this
+# repository, so no document can keep them current. They may only appear
+# labeled as a dated observation that must be re-checked live.
+for label, text in (("status", current_status),
+                    ("PROJECT_MEMORY", memory_current)):
+    check(
+        f"{label} labels volatile inventory as a dated observation",
+        text.count("Volatile inventory — dated observation") >= 2
+        and "not current state; re-check live" in text,
+    )
+    for stale in ("Open PRs observed", "Open issues observed",
+                  "Remote branches observed"):
+        check(
+            f"{label} has no unlabeled volatile inventory ({stale})",
+            stale not in text,
+        )
 
 # --- Historical audit documents stay sealed -------------------------------
 for path in sorted((ROOT / "docs" / "audit").glob("*.md")):
@@ -199,6 +275,7 @@ print(
     "Current-state consistency check passed: baseline "
     f"{next(iter(baselines.values()))}, overall "
     f"{surfaces['status'][-1][0]:g}/{surfaces['status'][-1][1]} = "
-    f"{surfaces['status'][-1][2]}% agree across README, roadmap and status; "
-    "audit snapshots sealed."
+    f"{surfaces['status'][-1][2]}% agree across README, roadmap, status "
+    "and PROJECT_MEMORY; dated snapshot semantics and volatile-inventory "
+    "labels present; audit snapshots sealed."
 )

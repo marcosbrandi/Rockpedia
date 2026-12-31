@@ -1,6 +1,10 @@
 name: Drift report
 
 on:
+  pull_request:
+  push:
+    branches:
+      - master
   workflow_dispatch:
   schedule:
     # Weekly on Monday at 12:00 UTC.
@@ -13,6 +17,7 @@ permissions:
 
 jobs:
   report:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: List live branches, open pull requests and issues
@@ -66,3 +71,9 @@ jobs:
               .addHeading('Branch-retirement manifest', 2)
               .addRaw(`- ${manifestPath}: ${manifestExists ? 'exists' : 'missing'}\n`)
               .write();
+
+    consistency:
+        runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v4
+          - run: python3 scripts/check-current-state-consistency.py

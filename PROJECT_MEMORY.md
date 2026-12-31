@@ -1,11 +1,21 @@
 # Rockpedia — Persistent Project Memory
 
-**Last updated:** 2026-12-30 (current-state inventory proposed in PR #152; master baseline includes merged PRs #151 and #153)
-**Last updated:** 2026-12-28 (complete repository branch inventory and current project status snapshot)
+**Last updated:** 2026-12-31 (documentation/roadmap/memory synchronization against master `dd0518f`; this synchronization is branch-local until its own PR/CI/merge)
 **Canonical location:** repository root, `PROJECT_MEMORY.md`
 **Scope:** repository-wide status across all relevant branches, not a branch-local work log.
 
-## Current repository status and complete branch inventory — 2026-12-28
+## Current repository status — 2026-12-31 (master `dd0518f`)
+
+- Canonical `master` is `dd0518f`, merge of PR #184. Integrated deliveries include RP-001.01 Artist.Type (PR #175, `f02b176`), RP-001.02/.03 alias recovery (PR #176, `da9bd74`), RP-001.04 activity-period editing (PR #177, `fd1e0eb`), main form tabs Home = Dashboard/Artist/Person/Title/Song/Search (PR #181, `460d0d4`), Admin-only Agents tab (PR #182, `5d663fa`), atomic owner-decision criteria (PR #183, `5a97093`) and entity detail tabs with role visibility UI-06–UI-10 (PR #184, `dd0518f`).
+- The single-wireframe owner decision is: Home tab is the Dashboard; then Artist, Person, Title, Song and Search; Admin additionally sees Agents and possible future admin tabs. Main tabs sit above detail tabs; same pages/routes for Visitor/User/Admin, with only tab/edit visibility differing. Search content still lives on standalone `/search` until UI-03.
+- Open PRs observed 2026-12-31: #178 Maanfee dashboard template reference (not merged; evaluate for Issue #66 when UI work resumes) and #65 Draft parked reports/moderation. Open issues: #180 UI reconciliation, #149 documentation/roadmap/branch governance, #72 roadmap tracking, #71 parked moderation and #66 dashboard redesign sequenced after RP-001 and UI/basic functionality.
+- Remote branches observed before this documentation change: `master`, `docs/maanfee-template-2026-12-31`, `feat/detail-tabs-2026-12-31`, `feature/comment-reports-2026-12-17`, `copilot/featurescaffold-rockpedia` and `copilot/featurescaffold-rockpedia-again`. Do not infer current branch state from this snapshot; re-check live refs and governed cleanup before any lifecycle action.
+- BR-01–BR-03 branch retirement is complete (dry-run #52944846728; owner-authorized LIVE #52945124553 deleted 14/14 allowlisted branches including `main`; closeout PR #162). `master` protection is effective; work-branch protection remains GOV-01 Partial. Drift reporting is integrated (PR #164); deterministic documentation checks remain pending.
+- Percentages: only Phase 0 is publishable (12.5/14 = 89.3%). Interim overall 66.5% (82.5/124) is superseded/withheld because its denominator omitted owner-decision criteria, hid divergences under Completed and predates RP-001.01–.04 and the tab deliveries. Roadmap final section lists explicit row counts and why Phases 1–9 cannot yet be scored without double-counting or inventing denominators.
+- DOC-06/DOC-07/DOC-08 are synchronized in this documentation change: local-user lifecycle RUL-01–RUL-04/RUL-10 approved with genuinely open RUL items explicit; community P2-17 limits/states/workflows marked approved with proposal history retained; open registration through Auth-Gateway recorded across lifecycle/product-workflow/Auth-Gateway-contract docs. DOC-09 remains Partial until this change is integrated and Issue #180 is updated to match.
+- Next gate: integrate this synchronization, update Issue #180, then owner review/redefinition of roadmap priorities. No new feature work and no Phase 7/8/9 start before UI/basic functionality completion and that priority review.
+
+## Historical repository status and complete branch inventory — 2026-12-28 (superseded)
 - Corrective work is tracked in [Issue #149](https://github.com/marcosbrandi/Rockpedia/issues/149); the ordered remediation plan is in `docs/project-status.md` and the roadmap. It covers progress recalculation, README/PR #122 reconciliation, roadmap/history separation, branch protection, per-branch retirement review, a separate approved retirement workflow, and non-destructive drift/documentation checks. No destructive or settings changes are authorized by the plan itself.
 - PR [#148](https://github.com/marcosbrandi/Rockpedia/pull/148) integrated (merged 2026-12-30): documentation/inventory, branch manifest, status snapshot, synchronized README/roadmap/history.
 - PR [#150](https://github.com/marcosbrandi/Rockpedia/pull/150) integrated (merged 2026-12-30): withdrew unreconciled percentages, decomposed Phase 0, documented Phase 1 denominator findings.
@@ -3995,3 +4005,11 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Role visibility: ordinary users see a relationship tab only when it has content (Info always visible); Admin (Development admin mode until Auth-Gateway) always sees every tab with empty-state guidance pointing to the existing Edit section. Pages reload on admin-mode toggle.
 - New bounded read slices (no N+1): `GET /api/catalog/titles/{id}/releases` (TitleCatalog, paged releases + one media/formats query per page), `GET /api/catalog/songs/{id}/titles` (SongCatalog, joined Title/Artist), `GET /api/catalog/persons/{id}/artists` (PersonCatalog solo link + line-up memberships, two bounded queries). Public reads are Published-only; Admin reads include Draft/Archived. Artist People/Roles resolves role names with one bounded roles request; References tab visibility uses one bounded count prefetch.
 - Validation: `dotnet build Rockpedia.slnx` 0 errors (pre-existing warnings only); new `DetailTabsReadStoreTests` compile but local vstest testhost produced no results in this environment — CI on the PR head must validate. Branch-local/uncommitted until pushed via PR; roadmap UI-06–UI-10 stay Partial until merged.
+
+
+## Documentation synchronization closeout — 2026-12-31 (branch-local, pending PR/CI/merge)
+
+- This entry supersedes the branch-local wording in the two preceding tab entries: Agents tab was integrated in PR #182 (`5d663fa`) and detail tabs/role visibility in PR #184 (`dd0518f`). UI-06–UI-10 are Completed on master, not Partial pending merge.
+- Synchronized surfaces in this change: `README.md`, `docs/project-roadmap.md`, `docs/project-status.md`, `docs/project-history.md`, this memory, `docs/architecture/local-user-lifecycle.md`, `docs/architecture/community-comments-and-catalog-reports.md`, `docs/architecture/product-workflows.md`, `docs/architecture/auth-gateway-integration-contract.md`, and superseded DOC-01 score notes under `docs/audit/`.
+- No code, schema, migration, workflow, settings, branch deletion, PR or merge is part of this synchronization. Issue #180 must be updated after integration; until then DOC-09 remains Partial.
+- Auth-Gateway memory was consulted before this change; no shared identity/OIDC/BFF contract changed. Open registration and automatic local provisioning remain Rockpedia product decisions recorded here; enabled upstream providers remain an Auth-Gateway usage/configuration decision.

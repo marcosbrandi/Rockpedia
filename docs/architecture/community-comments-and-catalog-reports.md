@@ -1,7 +1,7 @@
 # Community comments and catalog information reports
 
-**Status:** Owner-approved user capabilities; persistence and workflow details below are architectural recommendations, not approved schema or implementation.  
-**Date:** 2026-12-06  
+**Status:** Owner-approved user capabilities and P2-17 comment/report detail (approved 2026-12-12). The original proposal text is retained as history where it explains the approved values; where P2-17 completed or superseded a proposal, P2-17 and the domain decision register prevail. Approval is not implementation: reports/moderation remain parked in PR #65 / Issue #71, and current master diverges on comment uniqueness, body limit and ordering/pagination (roadmap COM-01–COM-03).
+**Date:** 2026-12-06
 **Target branch:** `foundation/architecture`
 
 This document defines the boundary between public community comments, reports about comments, and reports that shared encyclopedia information may be incorrect. These are separate concepts even if the application later shares parts of their administration UI.
@@ -105,7 +105,7 @@ This avoids a generic review-history `TargetType + TargetId` reference. Do not s
 
 For comment moderation, retain who hid/removed/restored a comment and when. Whether this is represented by status fields plus an action history or another dedicated moderation table remains open.
 
-## 4. Suggested lifecycle (not yet owner-approved)
+## 4. Owner-approved lifecycle (P2-17, 2026-12-12)
 
 ### Comment
 - Visible
@@ -115,18 +115,18 @@ For comment moderation, retain who hid/removed/restored a comment and when. Whet
 The UI should show only comments eligible for public display. Soft deletion is recommended so reports and moderation history do not lose their target. The unique indexes should exclude only comments explicitly deleted by their author (for example, `AuthorDeletedAt IS NULL`), not comments hidden or removed by an Administrator. This prevents an author from evading moderation by immediately publishing a replacement. Keep author deletion separate from moderation visibility/status; a moderator-hidden/removed comment continues to occupy the author's one-current-comment slot. Preserve the row for report and audit references. Retention, restoration and account-deletion behavior require a separate policy decision.
 
 ### Comment report
-Possible states: Submitted, UnderReview, ActionTaken, NoAction, Duplicate, Closed.
+Approved states: Submitted, UnderReview, ActionTaken, NoAction, Duplicate, Closed. `ActionTaken` requires a linked moderation action.
 
 ### Catalog information report
-Possible states: Submitted, UnderReview, CorrectionAccepted, NotSubstantiated, Duplicate, Closed.
+Approved states: Submitted, UnderReview, AcceptedForCorrection, Corrected, NotSubstantiated, Duplicate, UnableToVerify, OutOfScope, Closed. `Corrected` is set only after the separate Admin catalog edit is saved.
 
-These are candidate names only. Do not implement them as final enums until the owner approves the lifecycle and user-visible semantics.
+These state names and transitions are owner-approved in P2-17; the complete transition, reason, duplicate, feedback, rate-limit and retention rules are recorded in the domain decision register.
 
 ## 5. Authorization and application boundaries
 
 - Visitors may read public comments and catalog information, but cannot submit either type of report or publish comments.
 - Registered users may create comments and reports, and may edit/delete only their own comments.
-- Registered users may read their own report submissions if that tracking capability is later approved; access to other users' reports is not implied.
+- Registered users may read their own report submissions through “My reports”; access to other users' reports is not implied.
 - Administrators may review reports and moderate comments.
 - Only Administrators may edit shared catalog records.
 - Every ownership and role check must be enforced in the API/application boundary, not only by hiding UI actions.
@@ -134,22 +134,16 @@ These are candidate names only. Do not implement them as final enums until the o
 
 No Auth-Gateway identity/OIDC/BFF/session contract change is needed. RockPedia uses its existing local-user mapping and local authorization policy.
 
-## 6. Open decisions before implementation
+## 6. Historical open decisions — resolved by P2-17
 
-1. Exact comment maximum length, formatting/markup policy, default ordering, page size and optional sort choices.
-2. Comment deletion semantics, moderation states/actions, restoration and account disable/deletion behavior.
-3. Comment report reason categories, duplicate policy, reporter feedback and rate limits.
-4. Catalog information report target coverage (including LineUp, LineUpMember, credits, Source/Evidence), field/relationship locator format, required explanation and optional suggested value/source.
-5. Report lifecycle/statuses, duplicate handling, user-visible tracking, notifications and appeals.
-6. Audit/retention requirements and whether users may see report outcomes.
-7. Exact EF Core mappings, PostgreSQL CHECK constraints, partial unique indexes, deletion behavior and concurrency strategy.
+The questions originally listed here were resolved by the owner-approved P2-17 detail on 2026-12-12: comment limit/formatting/ordering/pagination; author and moderation lifecycle; report reasons, duplicates, reporter feedback and rate limits; catalog-report target coverage and locator rules; report states/transitions, “My reports”, in-app notifications and reconsideration; and retention/account-lifecycle/privacy rules. The domain decision register is authoritative for the complete approved detail.
 
-The owner-approved capabilities are established; the relational design and lifecycle suggestions in this document remain recommendations. No entity, migration, endpoint, API contract, UI, notification or moderation infrastructure is created by this proposal.
+Exact EF Core mappings, PostgreSQL CHECK constraints, partial unique indexes, deletion behavior and concurrency strategy remain implementation design choices, provided they enforce the approved invariants. This document does not by itself create an entity, migration, endpoint, API contract, UI, notification or moderation infrastructure.
 
 
-## 7. Recommended operational workflows for V1 (proposal, not owner-approved)
+## 7. Owner-approved operational workflows for V1 (P2-17)
 
-The following defaults make the feature usable without turning user reports into a public discussion forum. They are recommendations for owner review, not finalized product requirements.
+The following workflows were maintained and completed by P2-17. Where this retained proposal text differs from the P2-17 register entry, the register prevails.
 
 ### 7.1 Catalog information report
 
@@ -169,16 +163,16 @@ The following defaults make the feature usable without turning user reports into
 **Administrator queue**
 - Default queue order: oldest unreviewed first, with filters for status, target type, reason and submission date.
 - Administrator can open the target record and report together, inspect any supplied URLs, add internal review notes and decide the outcome.
-- Candidate outcomes: Accepted for correction, Corrected, Not substantiated, Duplicate, Unable to verify, Rejected/Out of scope, Withdrawn/Closed.
+- Approved outcomes: AcceptedForCorrection, Corrected, NotSubstantiated, Duplicate, UnableToVerify and OutOfScope, followed by Closed where applicable.
 - If accepted, the administrator performs a separate normal catalog edit. The report workflow must not execute catalog writes or silently promote the user's suggested value.
 - If duplicate, the administrator may link it to the primary report; retain the duplicate report and its reporter attribution rather than deleting it.
-- Resolution note is required for terminal outcomes other than a straightforward duplicate link. The exact requirement remains subject to policy approval.
+- A resolution summary is required for terminal outcomes except a plain duplicate link.
 
 **Reporter experience**
-- Recommended V1 includes a private “My reports” list for the submitting user, showing target, submitted date, current status and final resolution summary.
+- V1 includes a private “My reports” list for the submitting user, showing target, submitted date, current status and final resolution summary.
 - The user sees only their own reports. Other users' submissions and internal administrator notes remain private.
-- Status changes should be visible on next page load; an in-app notification is a later enhancement, not a prerequisite. Email notifications are not assumed.
-- No appeal/reopen mechanism is recommended for V1; the user may submit a new report with materially new evidence.
+- Status changes are visible in “My reports” and through in-app notifications only; email notifications are out of scope.
+- There is no formal appeal in V1; the user may submit materially new evidence or one reconsideration request under P2-17.
 
 ### 7.2 Comment report and moderation
 
@@ -194,7 +188,7 @@ The following defaults make the feature usable without turning user reports into
 - Optional explanation provides context. Reporter identity is always authenticated and server-derived.
 
 **Administrator review**
-- Candidate outcomes: No action, Comment hidden, Comment removed, Duplicate report, Escalated.
+- Approved outcomes use the P2-17 states ActionTaken, NoAction, Duplicate and Closed; hiding/removal are explicit moderation actions.
 - Hiding/removal is an explicit Administrator action; a report alone does not automatically hide content in V1.
 - Preserve the report and moderation action history, including actor, timestamp, reason and optional internal note.
 - The comment author may see that moderation occurred and a concise public-facing reason if policy later defines it; internal reporter identity and private review notes are not exposed.
@@ -204,29 +198,27 @@ The following defaults make the feature usable without turning user reports into
 
 - Do not impose a hard uniqueness constraint on all reports per user/target: two reports may concern different fields or provide materially different evidence.
 - Detect likely duplicates in the administrator queue using target + field/relationship locator + open/terminal state; allow the administrator to link them manually. Preserve each submission.
-- Apply server-side rate limits per authenticated user and abuse monitoring. Exact thresholds should be configured and measured rather than hard-coded as domain rules.
+- Apply the Admin-configurable P2-17 rate limits per authenticated user (comments 5/hour and 20/day; reports 3/hour and 10/day; new-account caps) and abuse monitoring.
 - Do not expose report counts or reporter identities publicly; public counts can enable brigading and reveal reporting behavior.
 - Require authentication for V1 report submission. Anonymous reports are not recommended because identity, abuse control and private status tracking depend on a registered user.
 
-### 7.4 Proposed text limits and validation defaults
-
-Suggested initial limits for review:
+### 7.4 Owner-approved text limits and validation defaults (P2-17)
 - Community comment body: 2,000 characters.
 - Catalog report explanation: 2,000 characters.
 - Suggested correction: 2,000 characters.
 - Optional report details: 1,000 characters.
 - Administrator resolution summary: 2,000 characters.
 
-These are pragmatic starting values, not approved limits. Store plain text in V1; do not accept arbitrary HTML or Markdown rendering. URLs should be parsed and length-limited separately, validated as HTTP/HTTPS, and treated as untrusted external references. A user-provided URL is not automatically a trusted Source/Evidence record.
+These limits are owner-approved. Store plain text in V1; do not accept arbitrary HTML or Markdown rendering. Comment URLs are auto-linked with `rel="nofollow ugc noopener"`, at most 3 per comment. Catalog-report supporting URLs are HTTP/HTTPS, at most 3 and each at most 2,048 characters, treated as untrusted references. A user-provided URL is not automatically a trusted Source/Evidence record.
 
 ### 7.5 Retention, deletion and account lifecycle
 
 - Preserve submitted reports and administrative decisions as audit records; do not cascade-delete reports when a comment is hidden or a catalog record is retired.
 - Use restricted/soft deletion or a tombstone for report targets where necessary to preserve referential integrity. Exact catalog deletion behavior is governed by the catalog lifecycle.
-- On account deletion/disablement, preserve audit integrity while applying the product's future privacy/retention policy. Whether reporter identity is anonymized, retained under legal basis or deleted remains an explicit policy decision; do not silently cascade-delete report history.
-- No public appeal, email notification or automatic threshold-based moderation is recommended for V1.
+- On account deletion/disablement, preserve audit history with anonymization under the P2-17 retention/account-lifecycle/privacy rules; do not silently cascade-delete report history.
+- No formal public appeal, email notification or automatic threshold-based moderation applies in V1; one reconsideration request or materially new evidence is the approved path.
 
-## 8. Suggested initial status models (proposal, not owner-approved)
+## 8. Owner-approved status models (P2-17)
 
 Keep report lifecycle states separate from reasons and from administrator actions.
 
@@ -249,9 +241,9 @@ Keep report lifecycle states separate from reasons and from administrator action
 - Duplicate
 - Closed
 
-A report can be accepted for correction before the catalog edit is performed; `Corrected` should only be set after the separate catalog change has been saved. For comment reports, `ActionTaken` must be accompanied by an explicit moderation action record. Status transitions should be validated server-side and recorded in append-only review history. Exact transition graph and permissions remain to be approved.
+A report can be accepted for correction before the catalog edit is performed; `Corrected` should only be set after the separate catalog change has been saved. For comment reports, `ActionTaken` must be accompanied by an explicit moderation action record. Status transitions should be validated server-side and recorded in append-only review history. The transition graph, reason categories, duplicate handling, reporter feedback, rate limits and permissions are approved in P2-17 and recorded in the domain decision register.
 
-## 9. Target coverage recommendation
+## 9. Owner-approved target coverage (P2-17)
 
 The user-facing entry point should exist wherever a user can inspect a meaningful shared catalog fact. For V1, plan typed target support for:
 - Artist
@@ -260,21 +252,13 @@ The user-facing entry point should exist wherever a user can inspect a meaningfu
 - Song
 - LineUp and LineUpMember
 - TitleCredit and SongCredit
-- TitleFormat, Release and Track
+- Release, ReleaseMedium, Track, Recording and RecordingVersion
 
-Source/Evidence reporting may be added when those records and their public presentation are finalized. This list is target-coverage guidance, not a claim that all those entities or screens are already implemented. The persistence design should use explicit nullable FK columns and a CHECK constraint for exactly one target, or a set of separate report tables if the final schema shows the single-table form has become unwieldy. Never use an unconstrained polymorphic ID.
+Source/Evidence targets wait for the provenance decisions recorded in the register. `TitleFormat` is replaced and drops out. This approved coverage is not a claim that all those entities or screens are already implemented. The persistence design should use explicit nullable FK columns and a CHECK constraint for exactly one target, or a set of separate report tables if the final schema shows the single-table form has become unwieldy. Never use an unconstrained polymorphic ID.
 
-## 10. Decisions deliberately left open
+## 10. Remaining implementation choices
 
-The following must be settled before implementation:
-1. Owner approval of reason lists, status vocabularies and transition rules.
-2. Final text and URL length limits, URL count, accepted URL schemes and whether attachments are ever supported.
-3. Whether “My reports” is part of V1 and exact information visible to the reporter.
-4. Whether in-app notifications are V1; email remains out of scope unless explicitly approved.
-5. Admin permissions for assignment, escalation, hiding/removing/restoring comments and report closure.
-6. Account deletion/anonymization and retention policy.
-7. Exact target table coverage once the complete catalog schema is closed.
-8. Exact relational mapping, EF Core configuration, indexes, concurrency and audit implementation.
+P2-17 closed the owner decisions formerly listed here. Remaining work is implementation and validation, not product re-decision: exact relational mapping, EF Core configuration, indexes, concurrency and audit implementation must enforce the approved invariants; current-master divergences are tracked as roadmap COM-01–COM-05, with reports/moderation parked until explicitly reprioritized.
 
 ## Owner-approved separation from catalog publication (2026-12-08)
 
@@ -285,4 +269,4 @@ The shared catalog lifecycle is Admin-only and uses Draft, Published and Archive
 - CatalogInformationReport is an alert to Admin. It does not modify the target catalog record or create a User editing/approval workflow.
 - Ratings and personal collection entries/observations are also outside catalog publication states.
 
-Exact catalog state transitions and visibility/revision/restore semantics remain open, as do detailed moderation/report transition rules. The separation above is approved and must be preserved regardless of the eventual UI or shared administrative queue design.
+Exact catalog state transitions and visibility/revision/restore semantics were subsequently approved as P2-13/P2-18, and detailed moderation/report transition rules as P2-17. The separation above is approved and must be preserved regardless of the eventual UI or shared administrative queue design.

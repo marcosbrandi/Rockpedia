@@ -1,6 +1,6 @@
 # Rockpedia — Master Roadmap
 
-> **Project control panel.** Status snapshot updated on 2026-12-31 against canonical `master` at `5d663fa` (PR #182). The 2026-12-31 owner-decision reconciliation (final section) found approved requirements that were missing from this roadmap's denominators; therefore all phase and overall percentages — including the interim 66.5% (82.5/124) — are **withheld pending recomputation** from the atomic criteria below under the adopted Repo-Governance v1.5.0 equal-weight method. Draft PRs do not count as delivered on master.
+> **Project control panel.** Status snapshot updated on 2026-12-31 against canonical `master` at `dd0518f` (PR #184). This documentation synchronization is branch-local until its own PR/CI/merge; it does not change code or claim runtime validation. The 2026-12-31 owner-decision reconciliation (final section) found approved requirements that were missing from this roadmap's denominators; therefore all phase percentages except Phase 0, and the overall percentage — including the interim 66.5% (82.5/124) — are **withheld pending recomputation** from the atomic criteria below under the adopted Repo-Governance v1.5.0 equal-weight method. Draft/open PRs do not count as delivered on master.
 
 ## Repository language policy
 
@@ -18,18 +18,18 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 
 ### Ordered queue
 
-1. **DOC-01 — Reconcile progress arithmetic.** **In progress:** Phase 0 is reconciled; Phase 1–9 still require complete active denominators and evidence. Audit each active acceptance criterion against current `master` code/tests; split non-atomic criteria; classify Completed/Partial/Pending; calculate phase and overall percentages with the adopted equal-weight formula. Do not preserve estimated percentages if evidence is insufficient.
-2. **DOC-02 — Reconcile README with current master.** **Integrated in PR #150 (merged 2026-12-30):** legacy estimates removed, current capabilities and integration gates summarized. Refresh capability and recent-delivery summary using verified merged changes through PR #147; synchronize navigation and remove stale status claims.
+1. **DOC-01 — Reconcile progress arithmetic.** **In progress:** Phase 0 is reconciled and publishable; Phase 1–9 percentages remain withheld for the denominator/overlap/evidence reasons in the final reconciliation section. Audit each active acceptance criterion against current `master` code/tests; split non-atomic criteria; classify Completed/Partial/Pending; calculate phase and overall percentages with the adopted equal-weight formula. Do not preserve estimated percentages if evidence is insufficient.
+2. **DOC-02 — Reconcile README with current master.** **Integrated in PR #150 (merged 2026-12-30), refreshed again in this 2026-12-31 documentation synchronization (pending PR/CI/merge):** legacy estimates removed; main/detail/Agents tabs, RP-001.01–.04, withheld percentages and integration gates summarized without duplicating roadmap detail.
 3. **DOC-03 — Reconcile README PR #122.** **Integrated (merged 2026-12-30).**
 4. **DOC-04 — Separate roadmap and project history.** **Integrated in PR #150 (merged 2026-12-30):** dated delivery narratives moved to `docs/project-history.md`. Normalize the roadmap structure and move chronological completed-event narratives to `docs/project-history.md`, preserving all evidence and concise roadmap status.
-5. **GOV-01 — Repair branch protection.** Inspect effective GitHub rulesets and cleanup permissions, then propose protections for active unintegrated/unvalidated work branches without blocking authorized exact-SHA cleanup. No settings change before review.
-6. **BR-01 — Verify branch-retirement candidates.** Review unique commits, complete diffs and PR/issue references for all 14 candidates; publish a per-branch disposition manifest.
-7. **BR-02/03 — Governed retirement.** Design a separate allowlisted, dry-run-first, owner-approved workflow for closed-unmerged branches; decide `main` separately. Never widen merged-PR cleanup to closed-unmerged work.
-8. **GOV-02/DOC-05 — Prevent recurrence.** Add non-destructive branch/governance drift reporting and deterministic documentation consistency checks after canonical records are repaired.
+5. **GOV-01 — Repair branch protection.** **Partial:** the active `master` ruleset is effective (PR required, required checks, deletion/force-push blocked, no bypass); protection for active unintegrated/unvalidated work branches remains a proposal requiring owner review and cleanup compatibility. No settings change before review.
+6. **BR-01 — Verify branch-retirement candidates.** **Completed:** manifest and per-branch disposition recorded (PRs #155–#156, #160).
+7. **BR-02/03 — Governed retirement.** **Completed:** allowlisted dry-run-first workflow integrated (PR #161); dry-run #52944846728 and owner-authorized LIVE #52945124553 deleted 14/14 allowlisted branches including `main`; closeout PR #162. Merged-PR cleanup remains separate.
+8. **GOV-02/DOC-05 — Prevent recurrence.** **Partial:** non-destructive drift-report workflow integrated (PR #164, manual + weekly); deterministic documentation consistency checks remain pending.
 
 ### Completion rule
 
-This workstream is complete only when the README, roadmap, project history, status snapshot and tracking issue agree; progress is reproducible from active criteria and code evidence; branch-protection policy is effective and compatible with cleanup; every retirement candidate has a documented disposition; and all changes pass exact-SHA CI and post-merge validation. The branch-retirement workflow must be tested before any branch is deleted.
+This workstream is complete only when the README, roadmap, project history, status snapshot and tracking issue agree; progress is reproducible from active criteria and code evidence; branch-protection policy is effective and compatible with cleanup; every retirement candidate has a documented disposition; and all changes pass exact-SHA CI and post-merge validation. The branch-retirement workflow was tested by dry-run before the authorized LIVE deletion.
 
 ## Current architectural decision
 
@@ -51,9 +51,9 @@ Dated delivery records and validation evidence are preserved in [Project History
 
 ## 1. Executive summary
 
-Progress percentages are **withheld pending recomputation**. The interim equal-weight calculation (82.5/124 = 66.5%) used an incomplete denominator: owner decisions recorded in `PROJECT_MEMORY.md` and `docs/architecture/*` — notably the 2026-12-06 UI/navigation requirements and local user administration — had never been decomposed into roadmap criteria, and some criteria marked Completed hid divergences. Each atomic criterion in the final reconciliation section must be assigned to exactly one phase, mapped to current implementation and exact-SHA validation evidence, and only then may phase and overall percentages be restored.
+Progress percentages are **withheld pending recomputation**. The interim equal-weight calculation (82.5/124 = 66.5%) used an incomplete denominator: owner decisions recorded in `PROJECT_MEMORY.md` and `docs/architecture/*` — notably the 2026-12-06 UI/navigation requirements and local user administration — had never been decomposed into roadmap criteria, and some criteria marked Completed hid divergences. Atomic criteria in the final reconciliation section are assigned to exactly one phase, but overlapping candidate/atomic rows must still be merged and mapped to current implementation and exact-SHA validation evidence before phase and overall percentages are restored.
 
-The current execution items are the RP-001 remainder, the UI/basic-functionality completion tracked by [Issue #180](https://github.com/marcosbrandi/Rockpedia/issues/180), and then Issue #66. Per owner direction on 2026-12-31, Phase 7/8/9 work starts only after the Rockpedia UI and basic functionality are complete; recording their atomic criteria now does not authorize starting them early.
+No new feature work starts until this documentation synchronization is integrated and the owner reviews/redefines the next roadmap priorities. The known queues awaiting that review are the RP-001 remainder, UI/basic-functionality completion tracked by [Issue #180](https://github.com/marcosbrandi/Rockpedia/issues/180), and then Issue #66. Per owner direction on 2026-12-31, Phase 7/8/9 work starts only after the Rockpedia UI and basic functionality are complete; recording their atomic criteria now does not authorize starting them early.
 
 ## 2. Product phases — detailed progress
 
@@ -158,9 +158,9 @@ The following separates the overlapping candidate groups. These are proposed acc
 | P1-D08 | Release format and medium assignment | Distinguish assignment from the independently administered ReleaseFormat catalog. |
 | P1-D08 | Track association lifecycle | Includes retaining the selected Song and RecordingVersion on edit. |
 | P1-D08 / P1-D13 | RecordingCredit lifecycle | Count once in contextual credits, not Recording core. |
-| P1-D11 | Artist alias administration | Deleted-alias recovery remains RP-001.02, not completed by the existing live-alias flow. |
-| P1-D11 | Person alias administration | Deleted-alias recovery remains RP-001.03, not completed by the existing live-alias flow. |
-| P1-D01 | Artist core identity and lifecycle | Count Artist descriptive fields and create/edit/publish workflow once; exclude Artist.Type (gated), alias recovery and the shared lifecycle/visibility outcome. |
+| P1-D11 | Artist alias administration | Deleted-alias recovery is the separate completed RP-001.02 criterion (PR #176). |
+| P1-D11 | Person alias administration | Deleted-alias recovery is the separate completed RP-001.03 criterion (PR #176). |
+| P1-D01 | Artist core identity and lifecycle | Count Artist descriptive fields and create/edit/publish workflow once; exclude Artist.Type (separate completed RP-001.01), alias recovery and the shared lifecycle/visibility outcome. |
 | P1-D02 | Person core identity and lifecycle | Count Person birth-name, partial-date, place and biography fields plus core create/edit/publish; optional Artist association management is separate. |
 | P1-D02 | Person-to-solo-Artist association management | Count link/unlink/replace of the optional individual-Artist association separately from Person identity and atomic solo creation. |
 | P1-D03 | Atomic solo Person/Artist creation | Count the single transactional creation/rollback outcome once; do not duplicate it under the general Person and Artist lifecycles. |
@@ -188,7 +188,7 @@ These are separate candidate outcomes, not newly awarded completion points. PR [
 | P1-D09 | Role administration | `RolesEditor.razor`, `RoleUseCases.cs`, `CatalogStores.cs`; include deleted records, restore and live-name/alias collision protection. Contextual credit assignments are separate. |
 | P1-D09 | TitleType administration | `TitleTypesEditor.razor`, `TitleTypeUseCases.cs`; include deleted records and restore with live-code collision protection. |
 | P1-D09 | ReleaseFormat administration | `ReleaseFormatsEditor.razor`, `ReleaseRecordingUseCases.cs`; include deleted records and restore with live-code collision protection. Release assignment is separate. |
-| P1-D09 | PersonActivityType administration | `ActivityTypesEditor.razor`, `PersonActivityUseCases.cs`; include deleted records and restore with live-code collision protection. Person activity-period editing remains RP-001.04. |
+| P1-D09 | PersonActivityType administration | `ActivityTypesEditor.razor`, `PersonActivityUseCases.cs`; include deleted records and restore with live-code collision protection. Person activity-period editing is the separate completed RP-001.04 criterion (PR #177). |
 | P1-D10 | Public Artist list navigation | `Pages/Artists.razor` and `Components/CatalogPagination.razor`; server-side paging and total count, search resets page. Admin reachability remains RP-001.08. |
 | P1-D10 | Public Person list navigation | `Pages/Persons.razor` and shared pagination; preserve applied search/filter while paging and reset on search. Admin reachability remains RP-001.09. |
 | P1-D10 | Public Title list navigation | `Pages/Titles.razor` and shared pagination; preserve applied search/filter while paging and reset on search. Admin reachability remains RP-001.10. |
@@ -205,7 +205,7 @@ The 14 RP-001 findings must be mapped into the distinct outcomes above before an
 |---|---|---|
 | RP-001.01 — Artist.Type | Owner-approved Artist.Type decision | **Completed** in PR #175 (empty database, no backfill, no inference from names or line-ups). Count once as its own criterion. |
 | RP-001.02 — Artist alias recovery | P1-D11 Artist alias administration | Include-deleted read path and editor toggle implemented in PR #176. Separate UI/read-path criterion; completed. |
-| RP-001.03 — Person alias recovery | P1-D11 Person alias administration | Restore command/API and button exist, but the list/store filters out deleted aliases and the editor has no include-deleted read toggle; Admin cannot retrieve a deleted alias to invoke Restore. Separate UI/read-path criterion; pending. |
+| RP-001.03 — Person alias recovery | P1-D11 Person alias administration | Include-deleted read path and editor toggle implemented in PR #176. Separate UI/read-path criterion; completed. |
 | RP-001.04 — Person activity-period editing | Person activity-period workflow; not P1-D14 default-role assignments | Editor selection/edit/save flow implemented in PR #177. Separate UI workflow criterion; completed. Do not treat PersonActivityType catalog CRUD as activity-period editing. |
 | RP-001.05 — Artist LineUp member reads | P1-D07 LineUpMember relationship area | Replace the per-LineUp HTTP requests in Artist detail/editor with a bounded batch/aggregate read; separate from membership/period/role editing; pending. |
 | RP-001.06 — Release Track reads | P1-D08 Track/Release workflow | Replace one Track-list HTTP request per ReleaseMedium with a bounded batch/aggregate API read. Separate from P1-D16 database-query-count optimization; pending. |
@@ -359,7 +359,7 @@ Core public Artist/Person/Title/Song/Release list pagination is tracked under Ph
 - Integrate external monitoring for SSE listener/stream health.
 - Extend lifecycle, navigation and disposal race coverage beyond the scenarios already tested.
 - Complete browser/runtime validation for the remaining dashboard workflows and real catalog data.
-- Additional visual redesign, dashboard component and profile work from Issue #66 remains deferred by the project owner's decision; it is not represented as active delivery.
+- Additional visual redesign, dashboard component and profile work from Issue #66 is sequenced after RP-001 and UI/basic-functionality completion; evaluate the Maanfee MudBlazor dashboard template then (reference PR #178 remains open/unmerged).
 
 **Architecture constraint:** SSE is the exclusive approved server-to-browser live-update transport. SignalR is rejected and must not be reintroduced as a fallback, optional adapter or rollback path. See [ADR-006](decisions/ADR-006-live-ui-updates-sse.md).
 
@@ -447,7 +447,7 @@ Core public Artist/Person/Title/Song/Release list pagination is tracked under Ph
 | 11 | RP-011 | Future Sentinel integration for Title/Release | 8 | Planned | Large |
 | 12 | RP-012 | Dashboard visual redesign — Issue #66 | 6 | Deferred | Medium |
 
-The order above is the current proposal. You may reorder by ID, move activities to another phase or add new deliverables.
+The order above is the pre-reconciliation proposal, retained for the owner priority review after this synchronization; it is not the current execution order and does not override the owner sequencing for UI/basic functionality, Issue #66, or Phases 7/8/9.
 
 **RP-001 current-state checkpoint (2026-12-28).** The focused static reconciliation is documented in [catalog-closure-audit-reconciliation.md](architecture/catalog-closure-audit-reconciliation.md). PR [#145](https://github.com/marcosbrandi/Rockpedia/pull/145) merged at `fae1d9324964ae61eaec9c09d0529f8ae2dc65ea`. Exact PR-head validation [run #979](https://github.com/marcosbrandi/Rockpedia/actions/runs/52167211455) passed all eight jobs; exact-SHA post-merge validation [run #980](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024) passed all eight jobs; automated cleanup [run #37](https://github.com/marcosbrandi/Rockpedia/actions/runs/52169061480) succeeded and the source branch was confirmed absent. The audit was static: it changed no application code, schema or migration and did not perform browser/runtime validation. No functional progress percentage changed.
 
@@ -517,7 +517,7 @@ Dated roadmap updates are preserved in [Project History](project-history.md).
 
 ## Owner-decision reconciliation (2026-12-31)
 
-A full reconciliation of owner decisions in `PROJECT_MEMORY.md` and `docs/architecture/*` against this roadmap and the code on `master` `5d663fa` found a systemic failure: this roadmap was never a decomposition of the owner's decisions. Conceptual decisions from 2026-12-06/08/11/12 lived in project memory and architecture documents but many never became atomic roadmap criteria, so they were absent from every denominator and percentage. Three failure classes were confirmed: (1) decided but not in the roadmap and not implemented; (2) implemented but still listed Pending/Missing here; (3) marked Completed while silently diverging from the approved requirement. Tracked by [Issue #180](https://github.com/marcosbrandi/Rockpedia/issues/180).
+A full reconciliation of owner decisions in `PROJECT_MEMORY.md` and `docs/architecture/*` against this roadmap and the code on `master` `5d663fa`, refreshed against `dd0518f` after PR #184 found a systemic failure: this roadmap was never a decomposition of the owner's decisions. Conceptual decisions from 2026-12-06/08/11/12 lived in project memory and architecture documents but many never became atomic roadmap criteria, so they were absent from every denominator and percentage. Three failure classes were confirmed: (1) decided but not in the roadmap and not implemented; (2) implemented but still listed Pending/Missing here; (3) marked Completed while silently diverging from the approved requirement. Tracked by [Issue #180](https://github.com/marcosbrandi/Rockpedia/issues/180).
 
 **Counting rule:** each criterion below is counted exactly once, in exactly one phase, assigned before any percentage is recomputed. Parked work (PR #65 / Issue #71) stays excluded until explicitly reprioritized. Recording a final-phase criterion here does not authorize starting Phase 7/8/9 work before the UI and basic functionality are complete (owner direction, 2026-12-31).
 
@@ -528,8 +528,9 @@ A full reconciliation of owner decisions in `PROJECT_MEMORY.md` and `docs/archit
 | RP-001.01 Artist.Type | **Completed** | PR #175, merge `f02b176` |
 | RP-001.02/.03 Artist/Person alias recovery | **Completed** | PR #176, merge `da9bd74` |
 | RP-001.04 Person activity-period editing | **Completed** | PR #177, merge `fd1e0eb` |
-| UI-01 Main form tabs shell (Home = Dashboard, Artist, Person, Title, Song, Search above detail content, same routes for Visitor/User/Admin) | **Completed** | PR #181, merge `460d0d4`; `MainFormTabs.razor`. Search content is still the standalone page — see UI-03 |
-| UI-02 Agents tab, Admin-only | **Completed** | PR #182, merge `5d663fa`; visible only in admin mode |
+| UI-01 Main form tabs shell (Phase 4; Home = Dashboard, Artist, Person, Title, Song, Search above detail content, same routes for Visitor/User/Admin) | **Completed** | PR #181, merge `460d0d4`; `MainFormTabs.razor`. Search content is still the standalone page — see UI-03 |
+| UI-02 Agents tab, Admin-only (Phase 7) | **Completed** | PR #182, merge `5d663fa`; visible only in admin mode |
+| UI-06–UI-10 Entity detail tabs and role visibility (Phase 4) | **Completed** | PR #184, merge `dd0518f`; Artist/Person/Title/Song detail tabs, bounded Title Releases/Formats, Song Titles and Person Artists reads; ordinary users hide empty relationship tabs, Admin sees all tabs |
 
 ### Atomic criteria — UI, navigation, search (Phase 4 unless noted)
 
@@ -538,11 +539,11 @@ A full reconciliation of owner decisions in `PROJECT_MEMORY.md` and `docs/archit
 | UI-03 | Search is the Home-level Search tab inside the single tabbed wireframe, not a standalone page or modal; top-bar submission lands on that tab with the query preserved. | **Pending** | `/search` is a standalone route (`GlobalSearch.razor`) |
 | UI-04 | Search results can be filtered by entity type (Artist/Person/Title/Song), with per-group counts. | **Pending** | Grouped results, alias matching and per-group pagination exist; no type filter |
 | UI-05 | Every record list uses the global expandable-list standard: at most one row expanded, compact read-only preview, expand control distinct from navigation, canonical name opens the full detail page. Applies to catalog lists, detail-tab lists and search results. | **Pending** | No row-expansion component anywhere in the Web project; lists are plain tables |
-| UI-06 | Artist detail tabs: Info, Line-up, People/Roles, Titles, Songbook, References. | **Partial** | Implemented locally 2026-12-31 (base `5a97093`), pending PR/CI/merge |
-| UI-07 | Person detail tabs: Info, Artists, Titles, Songbook, References. | **Partial** | Implemented locally 2026-12-31 incl. new Person Artists read, pending PR/CI/merge |
-| UI-08 | Title detail tabs: Info, Songs, Line-up, Credits, Releases/Formats, References. | **Partial** | Implemented locally 2026-12-31 incl. new Title Releases/Formats read, pending PR/CI/merge |
-| UI-09 | Song detail tabs: Info, Titles where it appears, Credits, References. | **Partial** | Implemented locally 2026-12-31 incl. new Song Titles read, pending PR/CI/merge |
-| UI-10 | Role-based tab visibility: ordinary users do not see empty relationship tabs (Info always visible); Admin always sees every tab with its create action or empty-state guidance. | **Partial** | Implemented locally 2026-12-31 across UI-06–UI-09, pending PR/CI/merge |
+| UI-06 | Artist detail tabs: Info, Line-up, People/Roles, Titles, Songbook, References. | **Completed** | Integrated in PR #184, merge `dd0518f` |
+| UI-07 | Person detail tabs: Info, Artists, Titles, Songbook, References. | **Completed** | Integrated in PR #184, merge `dd0518f` |
+| UI-08 | Title detail tabs: Info, Songs, Line-up, Credits, Releases/Formats, References. | **Completed** | Integrated in PR #184, merge `dd0518f` |
+| UI-09 | Song detail tabs: Info, Titles where it appears, Credits, References. | **Completed** | Integrated in PR #184, merge `dd0518f` |
+| UI-10 | Role-based tab visibility: ordinary users do not see empty relationship tabs (Info always visible); Admin always sees every tab with its create action or empty-state guidance. | **Completed** | Integrated in PR #184, merge `dd0518f` |
 | UI-11 | Canonical Artist/Person/Title/Song names always link to their detail pages, consistently across lists, tables, credits, memberships, search and drill-downs. | **Partial** | Implemented in details/search/dashboard; inert names remain (e.g. dashboard Artist names, track artists, Title's Artist) |
 | UI-12 | Tag Box multi-select filter pattern where approved: removable chips, option search, multi-select without closing, clear-all; server-side filtering. | **Partial** | Genre filter is a plain multi-select without chips |
 | UI-13 | Discography/Songbook lists support filter and sort in addition to server-side pagination. | **Partial** | Pagination exists; filter/sort do not. Downgrades P4-D02–P4-D04 |
@@ -567,7 +568,7 @@ A full reconciliation of owner decisions in `PROJECT_MEMORY.md` and `docs/archit
 | DASH-11 | Ranking Settings shows the approved explanatory copy, current community counts and the named effective tier. | **Partial** | Tiers/preview exist; guidance/counts/effective-tier naming missing. Downgrades P5-D05 |
 | DASH-12 | Ranking Settings obeys the same-pages/routes rule for Admin/User/Visitor (no separate `/admin` area). | **Partial** | Page is `/admin/settings/rankings`, contradicting the owner rule |
 
-### Atomic criteria — Admin, users, permissions (Phases 5/8/9; final-phase sequencing applies)
+### Atomic criteria — Admin, users, permissions (ADM-01–ADM-07 assigned to Phase 5; ADM-08–ADM-09 to Phase 8; ADM-10 to Phase 9; final-phase sequencing applies)
 
 | ID | Atomic acceptance criterion | Status | Evidence / remaining work |
 |---|---|---|---|
@@ -618,11 +619,30 @@ A full reconciliation of owner decisions in `PROJECT_MEMORY.md` and `docs/archit
 
 | ID | Contradiction | Required synchronization |
 |---|---|---|
-| DOC-06 | `docs/architecture/local-user-lifecycle.md` §12/13 marks lifecycle items Open and gates bootstrap-by-email, while its §3/§5 and `PROJECT_MEMORY.md` record auto-provisioning and `Bootstrap:AdminEmail` as approved. | Sync the open-items table with the approved decisions; keep genuinely open RUL items explicit |
-| DOC-07 | `docs/architecture/community-comments-and-catalog-reports.md` presents limits/workflows as proposals, while P2-17 approved them. | Mark approved content as approved; preserve proposal history |
-| DOC-08 | Architecture documents still describe open registration as undecided; project memory records it as decided. | Sync registration decision across documents |
-| DOC-09 | Roadmap, README, project status, project history, `PROJECT_MEMORY.md` and Issue #180 must agree on criteria, statuses and percentages. | Recompute percentages only from the atomic criteria above; update every surface in the same change |
+| DOC-06 | `docs/architecture/local-user-lifecycle.md` §12/13 marked lifecycle items Open and gated bootstrap-by-email, while its §3/§5 and `PROJECT_MEMORY.md` record auto-provisioning and `Bootstrap:AdminEmail` as approved. | **Synchronized in this documentation change (pending PR/CI/merge):** RUL-01–RUL-04/RUL-10 marked Approved; RUL-05–RUL-09/RUL-11/RUL-12 remain genuinely open |
+| DOC-07 | `docs/architecture/community-comments-and-catalog-reports.md` presented limits/workflows as proposals, while P2-17 approved them. | **Synchronized in this documentation change (pending PR/CI/merge):** P2-17 limits, states, workflows, target coverage and feedback marked approved; proposal history retained and superseded where P2-17 completed it |
+| DOC-08 | Architecture documents described open registration as undecided; project memory records it as decided on 2026-12-12. | **Synchronized in this documentation change (pending PR/CI/merge):** local-user lifecycle, product workflows and Auth-Gateway integration contract now record open registration through Auth-Gateway; upstream providers remain an Auth-Gateway usage/configuration decision |
+| DOC-09 | Roadmap, README, project status, project history, `PROJECT_MEMORY.md` and Issue #180 must agree on criteria, statuses and percentages. | **Partial:** repository surfaces are synchronized in this documentation change (pending PR/CI/merge); Issue #180 still needs the same update after integration, and percentages remain withheld for the denominator reasons below |
 
 ### Downgrades applied in this reconciliation (class 3)
 
 P4-D01–P4-D05 (search/discography/songbook/genre filters) and P5-D03/P5-D04/P5-D05 (collection, comments, ranking settings) move from Completed to **Partial** for the divergences itemized above. Detail-page completeness claims are superseded by UI-06–UI-10. No percentage may be republished until DOC-09 is satisfied.
+
+### Percentage recomputation audit (2026-12-31, master `dd0518f`)
+
+Equal-weight scoring remains Completed = 1, Partial = 0.5, Pending = 0, Parked excluded. Only Phase 0 currently has a complete, non-overlapping denominator with row-level evidence, so only its percentage is publishable. The interim 82.5/124 = 66.5% is superseded and must not be reused: it omitted the atomic criteria above, counted some divergences as Completed, and predates RP-001.01–.04 and UI-01/UI-02/UI-06–UI-10.
+
+| Phase | Explicit rows now recorded | Why no publishable phase percentage yet |
+|---|---|---|
+| 0 | 14 atomic criteria: 12 Completed, 1 Partial, 1 Pending | Publishable: `(12 + 0.5) / 14 = 12.5/14 = 89.3%` |
+| 1 | 17 candidate rows (16 Completed, 1 Partial), RP-001.01–.14 (4 Completed, 10 Pending), plus a 38-row atomic classification recorded only in audit notes | Candidate rows still bundle/overlap outcomes; the 38 classified rows are not listed as roadmap criteria with per-row exact-SHA evidence, and their overlap with candidate/RP-001 rows is not yet mapped one-to-one |
+| 2 | 9 candidate rows: 5 Completed, 4 Pending (including owner-scope P2-P01/P2-P02 and documentation P2-P03) | Undecided owner scope cannot yet be treated as a stable active denominator; per-row evidence must be refreshed on current master |
+| 3 | 6 candidate rows: 4 Completed, 2 Pending | Runtime/backup acceptance remains Pending and per-row exact-SHA evidence must be refreshed before publication |
+| 4 | 5 Partial candidate rows, 2 Pending gates, UI-01/UI-06–UI-10 Completed, and UI-03–UI-05/UI-11–UI-16 (5 Partial, 4 Pending after UI-06–UI-10 completion) | UI criteria overlap P4-D01–P4-D05 and P4-P01 (search tab/filter/preview, discography filter/sort, cross-links/list state); counting both layers would double-count |
+| 5 | Candidate rows D01/D02/D06 Completed, D03–D05 Partial, P01/P02 Pending, P03 Parked; COM-01–COM-04 and ADM-01–ADM-07 assigned here | COM-01–COM-04 itemize divergences already reflected by downgrading P5-D03/P5-D04, and ADM criteria overlap identity/isolation gates; overlaps must be merged into one denominator |
+| 6 | DASH-01–DASH-12: 6 Partial, 6 Pending; earlier proposed denominator was only a count (9 rows: 6 Completed, 1 Partial, 2 Pending) | The completed dashboard criteria behind the proposed count are not listed as roadmap rows, and DASH-11/DASH-12 overlap P5-D05; a gap-only denominator would understate delivered work |
+| 7 | UI-02 Completed plus ING-01–ING-04: 2 Partial, 2 Pending; earlier proposed denominator was only a count (10 rows: 4 Completed, 2 Partial, 4 Pending) | Completed ingestion criteria are not listed as roadmap rows and ING items overlap the proposed Partial/Pending rows |
+| 8 | ADM-08–ADM-09 assigned here (1 Partial, 1 Pending); earlier proposed denominator was only a count (7 rows: 3 Completed, 4 Pending) | Auth-Gateway/MusicHub/AI-Gateway/Sentinel criteria are not decomposed into roadmap rows; contract/direction completion must not be confused with runtime integration |
+| 9 | P9-01 Pending, ADM-10 Pending, AUD-01–AUD-08 (3 Partial, 5 Pending), plus undecomposed security/runtime/production bullets | Denominator is explicitly incomplete; BFF/session, secrets, hosting, backup, E2E and operational-security criteria still require atomic decomposition |
+
+Therefore the overall percentage also remains withheld. Restoring percentages requires, in one reviewed change: list every active criterion once in exactly one phase, merge overlapping candidate/atomic rows, exclude Parked scope, attach implementation/test/exact-SHA evidence or an explicit gap to each row, then apply the equal-weight formula phase by phase and overall.

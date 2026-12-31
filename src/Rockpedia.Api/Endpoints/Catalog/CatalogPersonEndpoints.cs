@@ -161,12 +161,12 @@ public static class CatalogPersonEndpoints
 
         // Aliases
         group.MapGet("/{personId:guid}/aliases", async (
-            Guid personId, AliasQueryHandlers handlers, bool? includeUnpublished,
+            Guid personId, AliasQueryHandlers handlers, bool? includeUnpublished, bool? includeDeleted,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new ListPersonAliasesQuery(
-                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), personId),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), personId, includeDeleted == true),
                 cancellationToken)));
 
         group.MapPost("/{personId:guid}/aliases", async (
@@ -187,12 +187,12 @@ public static class CatalogPersonEndpoints
                     successStatusCode: 201));
 
         app.MapGet("/api/catalog/artists/{artistId:guid}/aliases", async (
-            Guid artistId, AliasQueryHandlers handlers, bool? includeUnpublished,
+            Guid artistId, AliasQueryHandlers handlers, bool? includeUnpublished, bool? includeDeleted,
             IHostEnvironment environment, HttpContext httpContext,
             CancellationToken cancellationToken) =>
             CatalogEndpointSupport.ToHttpResult(await handlers.HandleAsync(
                 new ListArtistAliasesQuery(
-                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), artistId),
+                    CatalogEndpointSupport.ReadActor(httpContext, environment, includeUnpublished), artistId, includeDeleted == true),
                 cancellationToken)))
             .WithTags("Catalog Artists");
 

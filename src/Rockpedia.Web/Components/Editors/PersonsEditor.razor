@@ -89,12 +89,13 @@
         </MudStack>
 
         <MudText Typo="Typo.h6" Class="mt-6">Aliases</MudText>
+        <MudSwitch T="bool" @bind-Value="_showDeletedAliases" Label="Show deleted aliases" Color="Color.Primary" @bind-Value:after="ReloadSelectedAsync" />
         <MudSimpleTable Dense="true">
             <tbody>
             @foreach (var alias in _aliases)
             {
                 <tr>
-                    <td>@alias.Alias (@alias.AliasType)@(alias.IsAmbiguous ? " — ambiguous" : "")</td>
+                    <td>@alias.Alias (@alias.AliasType)@(alias.IsAmbiguous ? " — ambiguous" : "")@(alias.IsDeleted ? " — deleted" : "")</td>
                     <td>
                         <MudButton Size="Size.Small" Color="Color.Error"
                                    OnClick="() => DeleteAliasAsync(alias)">Delete</MudButton>
@@ -195,6 +196,7 @@
     private PartialDateFields? _editDeathDate;
     private Guid? _linkArtistId;
     private List<AliasDto> _aliases = [];
+    private bool _showDeletedAliases;
     private string _aliasText = "";
     private string _aliasType = "stage_name";
     private string _aliasNote = "";
@@ -279,7 +281,7 @@
         try
         {
             _aliases = await Api.GetListAsync<AliasDto>(
-                $"/api/catalog/persons/{_selected.Id}/aliases");
+                $"/api/catalog/persons/{_selected.Id}/aliases?includeUnpublished=true&includeDeleted={_showDeletedAliases}");
             _periods = await Api.GetListAsync<PersonActivityPeriodDto>(
                 $"/api/catalog/persons/{_selected.Id}/activity-periods");
             _defaultRoles = await Api.GetListAsync<PersonDefaultRoleDto>(

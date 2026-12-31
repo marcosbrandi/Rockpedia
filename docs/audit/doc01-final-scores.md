@@ -1,5 +1,8 @@
 # DOC-01 final scores (2026-12-31)
 
+<!-- sealed-closed-snapshot -->
+> **Closed historical snapshot — audit closed 2026-12-31.** This document is audit history, not current state. Its baselines, branch lists and percentages are frozen at capture time and must not be used as the current baseline. Current state, baseline, percentages, priority and next step live only in [Project Status](../project-status.md).
+
 
 > **Superseded 2026-12-31:** these interim scores used an incomplete denominator, omitted owner-decision criteria, counted divergences as Completed and predate RP-001.01–.04 and UI-01/UI-02/UI-06–UI-10. Do not publish or reuse them. Only Phase 0 remains publishable (12.5/14 = 89.3%); see the roadmap percentage recomputation audit.
 

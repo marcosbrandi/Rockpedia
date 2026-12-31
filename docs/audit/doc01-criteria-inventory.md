@@ -1,5 +1,8 @@
 # DOC-01 criteria inventory (2026-12-31)
 
+<!-- sealed-closed-snapshot -->
+> **Closed historical snapshot — audit closed 2026-12-31.** This document is audit history, not current state. Its baselines, branch lists and percentages are frozen at capture time and must not be used as the current baseline. Current state, baseline, percentages, priority and next step live only in [Project Status](../project-status.md).
+
 Roadmap criteria rows on master: 101.
 Statuses present: 47 Completed, 1 Completed as local foundation only,
 2 Partial, 8 Pending, 4 Pending with qualifier, 1 Parked; remaining rows

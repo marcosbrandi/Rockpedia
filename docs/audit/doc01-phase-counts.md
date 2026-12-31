@@ -1,5 +1,8 @@
 # DOC-01 phase counts (2026-12-31)
 
+<!-- sealed-closed-snapshot -->
+> **Closed historical snapshot — audit closed 2026-12-31.** This document is audit history, not current state. Its baselines, branch lists and percentages are frozen at capture time and must not be used as the current baseline. Current state, baseline, percentages, priority and next step live only in [Project Status](../project-status.md).
+
 
 > **Historical snapshot:** counts predate the atomic UI/DASH/ADM/COM/AUD/ING criteria, downgrades and tab deliveries. Current row counts and percentage blockers are in the roadmap final section.
 

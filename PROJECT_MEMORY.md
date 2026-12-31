@@ -4030,3 +4030,10 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Overall with Phases 0, 1, 3, 4 and 5 unchanged: 109 Completed, 40 Partial, 86 Pending; **129/235 = 54.9%**.
 - Corrections exposed: P2-P03 Partial; DASH-01/DASH-02 Partial (API exists, UI missing); ING-03 Partial; AUD-08 Pending as an active LGPD-gate divergence (full access-log collection outside Development).
 - Surfaces updated: roadmap, README, project status and this memory. No code, schema, workflow, settings, branch deletion, PR or merge is part of this change. Auth-Gateway memory was consulted; no shared contract changed. Recording Phase 7/8/9 criteria does not authorize starting them before UI/basic functionality completion.
+
+## Current-state entry point and automatic consistency check (2026-12-31, local, pending PR/CI/merge)
+
+- `docs/project-status.md` is the single current-state entry point (audit closed 2026-12-31, documented baseline `master` `31bf8e8` PR #188, overall 54.9% 129/235, owner UI-skeleton priority, next step). README links it first under "Start here — current state".
+- Every `docs/audit/*.md` document and the historical section of `docs/project-status.md` carry a sealed closed-snapshot banner; their baselines/percentages are frozen history, never current state.
+- `scripts/check-current-state-consistency.py` (stdlib only) fails when README/status/roadmap diverge on documented baseline or any phase/overall percentage, when README stops linking status first, or when an audit seal disappears. Wired into `.github/workflows/drift-report.yml` as a `consistency` job on pull_request, master push, schedule and manual dispatch; the live drift report itself stays schedule/manual only. Making it a required status check is a separate owner/settings decision.
+- No feature code changed; no Auth-Gateway contract affected.

@@ -1,6 +1,6 @@
 # Rockpedia — Master Roadmap
 
-> **Project control panel.** Status snapshot updated on 2026-12-31 against canonical `master` at `10429c8` (PR #186). This full-phase decomposition is branch-local until its own PR/CI/merge; it does not change code or claim runtime validation. Percentages use the adopted Repo-Governance v1.5.0 equal-weight method (Completed = 1, Partial = 0.5, Pending = 0, Parked excluded) over atomic criteria counted exactly once in exactly one phase. **All Phases 0–9 are included; overall progress is 129/235 = 54.9%.** Undecided owner scope counts as Pending decision criteria, not as an exclusion. The interim 66.5% (82.5/124) and the closed-denominator subtotal 71.1% (77.5/109) remain superseded. Draft/open PRs do not count as delivered on master.
+> **Project control panel.** Status snapshot updated on 2026-12-31 against canonical `master` at `31bf8e8` (PR #188). Current state lives in [Project Status](project-status.md), the single entry point; audit documents are closed historical snapshots. This does not claim runtime validation. Percentages use the adopted Repo-Governance v1.5.0 equal-weight method (Completed = 1, Partial = 0.5, Pending = 0, Parked excluded) over atomic criteria counted exactly once in exactly one phase. **All Phases 0–9 are included; overall progress is 129/235 = 54.9%.** Undecided owner scope counts as Pending decision criteria, not as an exclusion. The interim 66.5% (82.5/124) and the closed-denominator subtotal 71.1% (77.5/109) remain superseded. Draft/open PRs do not count as delivered on master.
 
 ## Repository language policy
 
@@ -18,14 +18,14 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 
 ### Ordered queue
 
-1. **DOC-01 — Reconcile progress arithmetic.** **Completed in this documentation change (pending PR/CI/merge):** Phases 2, 6, 7, 8 and 9 were decomposed into atomic criteria from owner decisions and code evidence; all Phases 0–9 now enter the overall 129/235 = 54.9%. See the final recomputation register.
-2. **DOC-02 — Reconcile README with current master.** **Integrated in PR #150 (merged 2026-12-30), refreshed again in this 2026-12-31 documentation synchronization (pending PR/CI/merge):** legacy estimates removed; main/detail/Agents tabs, RP-001.01–.04, recomputed all-phase percentages and integration gates summarized without duplicating roadmap detail.
+1. **DOC-01 — Reconcile progress arithmetic.** **Completed (integrated in PR #187, merge `f1f6a3c`):** Phases 2, 6, 7, 8 and 9 were decomposed into atomic criteria from owner decisions and code evidence; all Phases 0–9 now enter the overall 129/235 = 54.9%. See the final recomputation register.
+2. **DOC-02 — Reconcile README with current master.** **Integrated in PR #150 (merged 2026-12-30), refreshed again in the 2026-12-31 documentation synchronization (PRs #185–#188):** legacy estimates removed; main/detail/Agents tabs, RP-001.01–.04, recomputed all-phase percentages and integration gates summarized without duplicating roadmap detail.
 3. **DOC-03 — Reconcile README PR #122.** **Integrated (merged 2026-12-30).**
 4. **DOC-04 — Separate roadmap and project history.** **Integrated in PR #150 (merged 2026-12-30):** dated delivery narratives moved to `docs/project-history.md`. Normalize the roadmap structure and move chronological completed-event narratives to `docs/project-history.md`, preserving all evidence and concise roadmap status.
 5. **GOV-01 — Repair branch protection.** **Partial:** the active `master` ruleset is effective (PR required, required checks, deletion/force-push blocked, no bypass); protection for active unintegrated/unvalidated work branches remains a proposal requiring owner review and cleanup compatibility. No settings change before review.
 6. **BR-01 — Verify branch-retirement candidates.** **Completed:** manifest and per-branch disposition recorded (PRs #155–#156, #160).
 7. **BR-02/03 — Governed retirement.** **Completed:** allowlisted dry-run-first workflow integrated (PR #161); dry-run #52944846728 and owner-authorized LIVE #52945124553 deleted 14/14 allowlisted branches including `main`; closeout PR #162. Merged-PR cleanup remains separate.
-8. **GOV-02/DOC-05 — Prevent recurrence.** **Partial:** non-destructive drift-report workflow integrated (PR #164, manual + weekly); deterministic documentation consistency checks remain pending.
+8. **GOV-02/DOC-05 — Prevent recurrence.** **Partial:** non-destructive drift-report workflow integrated (PR #164, manual + weekly); deterministic documentation consistency check added locally (status/roadmap/README baseline and percentages, sealed audit snapshots), pending PR/CI/merge.
 
 ### Completion rule
 

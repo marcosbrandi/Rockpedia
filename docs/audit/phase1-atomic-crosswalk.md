@@ -1,5 +1,8 @@
 # Phase 1 atomic crosswalk (DOC-01)
 
+<!-- sealed-closed-snapshot -->
+> **Closed historical snapshot — audit closed 2026-12-31.** This document is audit history, not current state. Its baselines, branch lists and percentages are frozen at capture time and must not be used as the current baseline. Current state, baseline, percentages, priority and next step live only in [Project Status](../project-status.md).
+
 Status: crosswalk prepared under owner-approved decomposition rule
 (2026-12-30). No Phase 1 percentage is published until every atomic
 criterion below carries exact-SHA evidence.

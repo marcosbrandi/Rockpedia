@@ -1,5 +1,8 @@
 # DOC-01 Phase 1 normalization (2026-12-31)
 
+<!-- sealed-closed-snapshot -->
+> **Closed historical snapshot — audit closed 2026-12-31.** This document is audit history, not current state. Its baselines, branch lists and percentages are frozen at capture time and must not be used as the current baseline. Current state, baseline, percentages, priority and next step live only in [Project Status](../project-status.md).
+
 The 38 Phase 1 rows without Completed/Partial/Pending labels are
 crosswalk/decomposition rows awaiting classification and exact-SHA
 evidence, not delivery statuses. Groups: Title/Song associations and

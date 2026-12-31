@@ -1,5 +1,8 @@
 # Phase 1 denominator decomposition — DOC-01 proposal
 
+<!-- sealed-closed-snapshot -->
+> **Closed historical snapshot — audit closed 2026-12-31.** This document is audit history, not current state. Its baselines, branch lists and percentages are frozen at capture time and must not be used as the current baseline. Current state, baseline, percentages, priority and next step live only in [Project Status](../project-status.md).
+
 Status: proposal, pending owner review. No percentage is calculated or
 published by this document.
 

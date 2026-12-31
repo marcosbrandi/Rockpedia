@@ -1,5 +1,8 @@
 # Branch retirement manifest — BR-01 (2026-12-30)
 
+<!-- sealed-closed-snapshot -->
+> **Closed historical snapshot — audit closed 2026-12-31.** This document is audit history, not current state. Its baselines, branch lists and percentages are frozen at capture time and must not be used as the current baseline. Current state, baseline, percentages, priority and next step live only in [Project Status](../project-status.md).
+
 Live branch inventory verified 2026-12-30: 16 branches total including `master`.
 Audit branches from PRs #122/#148/#150/#152/#154 were already removed by the
 validated merged-branch cleanup workflow. No branch is deleted by this manifest;

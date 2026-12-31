@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Fail when the current-state surfaces diverge.
+
+docs/project-status.md is the single current-state entry point. This check
+keeps it, the README and the roadmap in agreement on the documented master
+baseline and on every phase/overall percentage, requires the README to link
+the status document first, and requires every audit document to carry the
+closed-snapshot seal. Standard library only; run from the repository root:
+
+    python3 scripts/check-current-state-consistency.py
+"""
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+errors = []
+
+
+def read(rel):
+    path = ROOT / rel
+    if not path.exists():
+        errors.append(f"missing file: {rel}")
+        return ""
+    return path.read_text(encoding="utf-8")
+
+
+def check(label, condition, detail=""):
+    if not condition:
+        errors.append(f"{label}{': ' + detail if detail else ''}")
+
+
+readme = read("README.md")
+status = read("docs/project-status.md")
+roadmap = read("docs/project-roadmap.md")
+
+# --- README links the status document first -------------------------------
+first_link = re.search(r"\]\((docs/[^)]+)\)", readme)
+check(
+    "README first docs link is the current-state entry point",
+    bool(first_link) and first_link.group(1) == "docs/project-status.md",
+    f"found {first_link.group(1) if first_link else 'none'}",
+)
+
+# --- Documented baseline agrees everywhere --------------------------------
+def baseline(label, text, pattern):
+    match = re.search(pattern, text)
+    check(f"{label} declares a documented baseline", bool(match))
+    return match.group(1) if match else None
+
+
+baselines = {
+    "README": baseline("README", readme, r"Documented baseline: `master` at `([0-9a-f]+)`"),
+    "status": baseline("status", status, r"Current snapshot[^\n]*\(master `([0-9a-f]+)`\)"),
+    "roadmap": baseline("roadmap", roadmap, r"canonical `master` at `([0-9a-f]+)`"),
+}
+check(
+    "documented baseline agrees across README/status/roadmap",
+    len({value for value in baselines.values() if value}) == 1,
+    str(baselines),
+)
+
+# --- Percentages agree everywhere -----------------------------------------
+# Each value is (numerator, denominator, percent) with percent recomputed.
+def value(num, den, pct):
+    return (float(num), int(den), float(pct))
+
+
+def readme_values():
+    section = readme.split("## Project progress overview", 1)[1].split("\n## ", 1)[0]
+    rows = re.findall(r"([\d.]+)% \(([\d.]+) / (\d+)\)", section)
+    return [value(num, den, pct) for pct, num, den in rows]
+
+
+def roadmap_values():
+    section = roadmap.split("## 1. Executive summary", 1)[1].split("\n## ", 1)[0]
+    rows = re.findall(r"\| (?:\*\*)?([\d.]+) / (\d+)(?:\*\*)? \| \*\*([\d.]+)%\*\* \|", section)
+    return [value(num, den, pct) for num, den, pct in rows]
+
+
+def status_values():
+    current = status.split("## Historical inventory")[0]
+    phases = re.findall(r"Phase \d+ ([\d.]+)/(\d+) = ([\d.]+)%", current)
+    overall = re.search(r"Overall: (\d+)/(\d+) = ([\d.]+)%", current)
+    values = [value(num, den, pct) for num, den, pct in phases]
+    if overall:
+        values.append(value(*overall.groups()))
+    return values
+
+
+surfaces = {"README": readme_values(), "roadmap": roadmap_values(), "status": status_values()}
+for label, values in surfaces.items():
+    check(f"{label} lists 10 phases plus overall", len(values) == 11, f"found {len(values)}")
+    for num, den, pct in values:
+        check(
+            f"{label} percentage arithmetic {num}/{den}",
+            abs(round(100 * num / den, 1) - pct) < 0.05,
+            f"declared {pct}%",
+        )
+check(
+    "phase/overall percentages agree across README/roadmap/status",
+    surfaces["README"] == surfaces["roadmap"] == surfaces["status"],
+    "; ".join(f"{label}={values}" for label, values in surfaces.items()),
+)
+
+# --- Audit state and priority are stated in the entry point ---------------
+current_status = status.split("## Historical inventory")[0]
+check("status declares the audit closed", "Audit: closed" in current_status)
+check(
+    "status declares the owner UI-skeleton priority",
+    "UI skeleton with design/layout first" in current_status,
+)
+
+# --- Historical audit documents stay sealed -------------------------------
+for path in sorted((ROOT / "docs" / "audit").glob("*.md")):
+    text = path.read_text(encoding="utf-8")
+    check(
+        f"{path.relative_to(ROOT)} carries the closed-snapshot seal",
+        "sealed-closed-snapshot" in text and "audit closed 2026-12-31" in text,
+    )
+check(
+    "status historical section carries the closed-snapshot seal",
+    "sealed-closed-snapshot" in status,
+)
+
+if errors:
+    print("Current-state consistency check FAILED:")
+    for error in errors:
+        print(f"- {error}")
+    sys.exit(1)
+
+print(
+    "Current-state consistency check passed: baseline "
+    f"{next(iter(baselines.values()))}, overall "
+    f"{surfaces['status'][-1][0]:g}/{surfaces['status'][-1][1]} = "
+    f"{surfaces['status'][-1][2]}% agree across README, roadmap and status; "
+    "audit snapshots sealed."
+)

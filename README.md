@@ -4,6 +4,15 @@
 
 Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Rock and Heavy Metal bands — not a new-releases catalog. The current application is built on .NET 11, Blazor WebAssembly, MudBlazor and PostgreSQL; older setup guides and implementation snapshots are historical references, not the current product target.
 
+## Start here — current state
+
+**[Project Status](docs/project-status.md) is the single current-state entry point** for this repository: audit state, documented `master` baseline, percentages, owner priority and next step. Read it before the roadmap, project memory or any audit document. Audit documents under `docs/audit/` are closed historical snapshots (audit closed 2026-12-31), not current state.
+
+- Audit: **closed** (2026-12-31); roadmap, code, documentation and memory synchronized.
+- Documented baseline: `master` at `31bf8e8` (PR #188).
+- Overall progress: **54.9% (129 / 235)**, all Phases 0–9 included.
+- Owner priority: UI skeleton with design/layout and basic navigation/forms working first; dashboard only after basic UI works.
+
 ## Project progress overview
 
 Percentages were recomputed on 2026-12-31 under the adopted Repo-Governance v1.5.0 equal-weight method (Completed = 1, Partial = 0.5, Pending = 0; Parked excluded), counting each atomic criterion exactly once in exactly one phase. **All Phases 0–9 are included.** Undecided owner scope counts as Pending decision criteria. The interim 66.5% (82.5/124) and closed-denominator subtotal 71.1% (77.5/109) are superseded. See the roadmap recomputation register for every counted criterion.

@@ -1,20 +1,24 @@
 # Project Status and Branch Inventory
 
-## Current snapshot — 2026-12-31 (master `10429c8`)
+## Current snapshot — 2026-12-31 (master `31bf8e8`)
 
-This section supersedes the dated 2026-12-29 inventory below, which is retained as audit history. This full-phase decomposition itself is branch-local until its own PR/CI/merge.
+This is the single current-state entry point for the repository. It supersedes every dated inventory below and every document under `docs/audit/`, which are closed historical snapshots. **Audit: closed** (2026-12-31) — roadmap, code, documentation and memory are synchronized; the audit is not in progress and must not be resumed from historical snapshots.
 
-- Canonical `master`: `10429c8`, merge of PR #186 (recomputed percentages).
+- Documented baseline: canonical `master` at `31bf8e8`, merge of PR #188 (UI-skeleton priority), including PR #187 (all phases decomposed, overall 54.9%).
 - Integrated since the 2026-12-29 snapshot: audit/governance PRs #122/#148/#150/#152–#174; RP-001.01 Artist.Type (PR #175), RP-001.02/.03 alias recovery (PR #176), RP-001.04 activity-period editing (PR #177); UI reconciliation record (PR #179); main form tabs (PR #181), Admin-only Agents tab (PR #182), atomic owner-decision criteria (PR #183) and detail tabs (PR #184).
 - Open PRs observed 2026-12-31: #178 (Maanfee dashboard template reference, not merged) and #65 (Draft, parked reports/moderation). Open issues observed: #180 (UI reconciliation), #149 (documentation/roadmap/branch governance), #72 (roadmap tracking), #71 (parked moderation) and #66 (dashboard redesign, sequenced after RP-001 and UI/basic functionality).
 - Remote branches observed by `git ls-remote` before this documentation change: `master`, `docs/maanfee-template-2026-12-31`, `feat/detail-tabs-2026-12-31`, `feature/comment-reports-2026-12-17`, `copilot/featurescaffold-rockpedia` and `copilot/featurescaffold-rockpedia-again`. Branch state is volatile; governed cleanup may remove merged-PR branches, and no branch deletion is authorized by this snapshot.
-- Branch retirement BR-01–BR-03 is complete: dry-run #52944846728, owner-authorized LIVE #52945124553 deleted 14/14 allowlisted branches including `main`, closeout PR #162. The `master` ruleset is effective; work-branch protection remains GOV-01 Partial. Drift reporting is integrated (PR #164); deterministic documentation checks remain pending.
+- Branch retirement BR-01–BR-03 is complete: dry-run #52944846728, owner-authorized LIVE #52945124553 deleted 14/14 allowlisted branches including `main`, closeout PR #162. The `master` ruleset is effective; work-branch protection remains GOV-01 Partial. Drift reporting is integrated (PR #164); deterministic current-state consistency check added locally, pending PR/CI/merge.
 - Percentages recomputed 2026-12-31 from atomic criteria only, **including all Phases 0–9** (Completed = 1, Partial = 0.5, Pending = 0; Parked excluded; undecided scope counts as Pending decision criteria; each criterion in exactly one phase): Phase 0 12.5/14 = 89.3%, Phase 1 41/53 = 77.4%, Phase 2 5.5/12 = 45.8%, Phase 3 4/6 = 66.7%, Phase 4 12.5/20 = 62.5%, Phase 5 7.5/16 = 46.9%, Phase 6 21.5/34 = 63.2%, Phase 7 11.5/19 = 60.5%, Phase 8 5.5/20 = 27.5%, Phase 9 7.5/41 = 18.3%. **Overall: 129/235 = 54.9%** (109 Completed, 40 Partial, 86 Pending). The interim 66.5% and closed-denominator subtotal 71.1% remain superseded.
-- Next gate: integrate this full-phase decomposition and update Issue #180 to match. No new feature work or Phase 7/8/9 start is authorized by this snapshot.
+- Owner priority (2026-12-31): UI skeleton with design/layout first; basic navigation/routes reachable by browsing and basic forms working without errors; then fill pages, tabs and forms; dashboard only after basic UI works. RP-001, community, Admin/Auth and Phases 7/8/9 come after UI basics.
+- Next step: start the UI skeleton when the owner gives the order. Nothing is running; no Codespace is left running.
 
 ---
 
 ## Historical inventory — 2026-12-29 (superseded)
+
+<!-- sealed-closed-snapshot -->
+> **Closed historical snapshot — audit closed 2026-12-31.** Everything below this heading is frozen audit history, not current state. Use the current snapshot above.
 
 
 **Audit date:** 2026-12-29  

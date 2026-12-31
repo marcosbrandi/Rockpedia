@@ -6,21 +6,21 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 
 ## Project progress overview
 
-**Overall project progress remains withheld.** The interim 66.5% (82.5/124) is superseded: the 2026-12-31 owner-decision reconciliation found approved requirements missing from its denominator and divergences hidden under Completed criteria. Under the adopted Repo-Governance v1.5.0 equal-weight method, only Phase 0 currently has a complete non-overlapping denominator: 12.5 / 14 criteria = 89.3%. Other phase percentages remain unavailable until overlapping candidate/atomic rows are merged into one denominator per phase with row-level evidence; see the roadmap percentage audit.
+Percentages were recomputed on 2026-12-31 under the adopted Repo-Governance v1.5.0 equal-weight method (Completed = 1, Partial = 0.5, Pending = 0; Parked excluded), counting each atomic criterion exactly once in exactly one phase. Phases 2, 6, 7, 8 and 9 are excluded because their denominators cannot close yet without double-counting or inventing criteria; the subtotal below is therefore not overall project progress. The interim 66.5% (82.5/124) is superseded. See the roadmap recomputation register for counted criteria and exclusions.
 
 | Phase | Progress |
 |---|---|
 | Technical foundation and architecture | 89.3% (12.5 / 14) |
-| Main catalog and administrative CRUD | Not recalculated |
-| Sources, evidence and reference data | Not recalculated |
-| Images and media | Not recalculated |
-| Query, search and navigation | Not recalculated |
-| Collection, ratings and user participation | Not recalculated |
-| Dashboard and statistics | Not recalculated |
-| Intelligent ingestion and agents | Not recalculated |
-| External integrations | Not recalculated |
-| Security, runtime and production | Not recalculated |
-| **Overall project progress** | **Not recalculated** |
+| Main catalog and administrative CRUD | 77.4% (41 / 53) |
+| Sources, evidence and reference data | Excluded — undecided Evidence scope |
+| Images and media | 66.7% (4 / 6) |
+| Query, search and navigation | 62.5% (12.5 / 20) |
+| Collection, ratings and user participation | 46.9% (7.5 / 16) |
+| Dashboard and statistics | Excluded — completed core not yet decomposed |
+| Intelligent ingestion and agents | Excluded — completed core not yet decomposed |
+| External integrations | Excluded — criteria not yet decomposed |
+| Security, runtime and production | Excluded — denominator incomplete |
+| **Closed-denominator subtotal (Phases 0, 1, 3, 4, 5 only)** | **71.1% (77.5 / 109)** |
 
 ## Current capabilities
 

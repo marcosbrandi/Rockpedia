@@ -1,0 +1,143 @@
+name: Retire allowlisted branches
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry_run reports only; live deletes allowlisted branches"
+        required: true
+        type: choice
+        default: dry_run
+        options:
+          - dry_run
+          - live
+      branches:
+        description: "Allowlisted branches to retire, separated by commas or new lines"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  retire:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report and retire allowlisted branches
+        uses: actions/github-script@v7
+        env:
+          MODE: ${{ inputs.mode }}
+          BRANCHES: ${{ inputs.branches }}
+        with:
+          script: |
+            const mode = (process.env.MODE || 'dry_run').trim();
+            const protectedBranches = new Set([
+              'master',
+              'feature/comment-reports-2026-12-17',
+            ]);
+            const branches = [...new Set(
+              (process.env.BRANCHES || '')
+                .split(/[\n,]+/)
+                .map((branch) => branch.trim())
+                .filter(Boolean)
+            )];
+
+            if (!['dry_run', 'live'].includes(mode)) {
+              core.setFailed(`Invalid mode: ${mode}`);
+              return;
+            }
+            if (branches.length === 0) {
+              core.setFailed('No branches were provided in the allowlist.');
+              return;
+            }
+
+            const { owner, repo } = context.repo;
+            const rows = [];
+
+            for (const branch of branches) {
+              if (protectedBranches.has(branch)) {
+                core.warning(`Skipping protected branch: ${branch}`);
+                rows.push([branch, '-', '-', 'skipped (protected)']);
+                continue;
+              }
+
+              let headSha;
+              try {
+                const { data: ref } = await github.rest.git.getRef({
+                  owner,
+                  repo,
+                  ref: `heads/${branch}`,
+                });
+                headSha = ref.object.sha;
+              } catch (error) {
+                if (error.status === 404) {
+                  core.warning(`Branch not found: ${branch}`);
+                  rows.push([branch, '-', '-', 'not found']);
+                  continue;
+                }
+                throw error;
+              }
+
+              const [{ data: headPrs }, { data: basePrs }] = await Promise.all([
+                github.rest.pulls.list({
+                  owner,
+                  repo,
+                  state: 'open',
+                  head: `${owner}:${branch}`,
+                  per_page: 100,
+                }),
+                github.rest.pulls.list({
+                  owner,
+                  repo,
+                  state: 'open',
+                  base: branch,
+                  per_page: 100,
+                }),
+              ]);
+              const openPrs = [...new Map(
+                [...headPrs, ...basePrs].map((pr) => [pr.number, pr])
+              ).values()];
+              const openPrList = openPrs.length
+                ? openPrs.map((pr) => `#${pr.number}`).join(', ')
+                : 'none';
+
+              core.info(
+                `${branch}: head SHA ${headSha}; open PRs: ${openPrList}`
+              );
+
+              if (openPrs.length > 0) {
+                core.warning(
+                  `Skipping ${branch}: it has open pull requests (${openPrList}).`
+                );
+                rows.push([branch, headSha, openPrList, 'skipped (open PRs)']);
+                continue;
+              }
+
+              if (mode !== 'live') {
+                core.info(`[dry_run] Would delete branch: ${branch}`);
+                rows.push([branch, headSha, openPrList, 'would delete (dry_run)']);
+                continue;
+              }
+
+              await github.rest.git.deleteRef({
+                owner,
+                repo,
+                ref: `heads/${branch}`,
+              });
+              core.info(`Deleted branch: ${branch} (${headSha})`);
+              rows.push([branch, headSha, openPrList, 'deleted']);
+            }
+
+            await core.summary
+              .addHeading(`Retire allowlisted branches (${mode})`)
+              .addTable([
+                [
+                  { data: 'Branch', header: true },
+                  { data: 'Head SHA', header: true },
+                  { data: 'Open PRs', header: true },
+                  { data: 'Result', header: true },
+                ],
+                ...rows,
+              ])
+              .write();

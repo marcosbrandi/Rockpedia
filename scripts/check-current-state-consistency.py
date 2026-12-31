@@ -10,7 +10,9 @@ closed-snapshot seal. Standard library only; run from the repository root:
     python3 scripts/check-current-state-consistency.py
 """
 
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -61,6 +63,51 @@ check(
     str(baselines),
 )
 
+# --- Documented baseline is real, ancestral and not stale -----------------
+# A baseline that merely agrees across documents can still lag behind master
+# (this happened after PR #189: documents said 31bf8e8, master was b8be1d0,
+# and the check passed). Require the baseline to resolve to a real commit
+# that is an ancestor of HEAD; on pull requests require it to equal the base
+# master tip (first parent of the PR merge commit), so a stale baseline
+# fails CI and must be refreshed in the same PR. Full history is required:
+# the workflow checks out with fetch-depth: 0.
+def git(*args):
+    return subprocess.run(
+        ["git", *args], cwd=ROOT, capture_output=True, text=True
+    )
+
+
+baseline_value = next((value for value in baselines.values() if value), None)
+if baseline_value:
+    resolved = git("rev-parse", "--verify", f"{baseline_value}^{{commit}}")
+    check(
+        "documented baseline resolves to a real commit",
+        resolved.returncode == 0,
+        baseline_value,
+    )
+    if resolved.returncode == 0:
+        full = resolved.stdout.strip()
+        ancestor = git("merge-base", "--is-ancestor", full, "HEAD")
+        check(
+            "documented baseline is an ancestor of HEAD",
+            ancestor.returncode == 0,
+            f"{baseline_value} is not an ancestor of HEAD "
+            "(stale, divergent or shallow history; fetch full history)",
+        )
+        if os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
+            base_tip = git("rev-parse", "--verify", "HEAD^1^{commit}")
+            check(
+                "documented baseline equals the pull-request base master tip",
+                base_tip.returncode == 0 and base_tip.stdout.strip() == full,
+                f"baseline {baseline_value}, base tip "
+                f"{base_tip.stdout.strip()[:7] if base_tip.returncode == 0 else 'unresolved'}; "
+                "refresh the documented baseline in this PR",
+            )
+check(
+    "status explains the baseline semantics",
+    "real ancestor of `HEAD`" in status and "base `master` tip" in status,
+)
+
 # --- Percentages agree everywhere -----------------------------------------
 # Each value is (numerator, denominator, percent) with percent recomputed.
 def value(num, den, pct):
@@ -107,6 +154,24 @@ check(
 # --- Audit state and priority are stated in the entry point ---------------
 current_status = status.split("## Historical inventory")[0]
 check("status declares the audit closed", "Audit: closed" in current_status)
+check("README declares the audit closed", "Audit: **closed**" in readme)
+check("roadmap declares the audit closed", "Audit: closed" in roadmap)
+check(
+    "roadmap documentation/governance workstream is not In progress",
+    "**Status: In progress — tracked by [Issue #149]" not in roadmap
+    and "**Status: Closed — audit closed" in roadmap,
+)
+check(
+    "status references Issue #149 as historical, not in progress",
+    "#149 (historical audit tracker" in current_status
+    and "not an audit in progress" in current_status,
+)
+check("status references Issue #180", "#180" in current_status)
+for label, text in (("README", readme), ("status", current_status), ("roadmap", roadmap)):
+    check(
+        f"{label} carries no stale pending-integration wording",
+        "pending PR/CI/merge" not in text and "added locally" not in text,
+    )
 check(
     "status declares the owner UI-skeleton priority",
     "UI skeleton with design/layout first" in current_status,

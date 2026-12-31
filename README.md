@@ -9,7 +9,7 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 **[Project Status](docs/project-status.md) is the single current-state entry point** for this repository: audit state, documented `master` baseline, percentages, owner priority and next step. Read it before the roadmap, project memory or any audit document. Audit documents under `docs/audit/` are closed historical snapshots (audit closed 2026-12-31), not current state.
 
 - Audit: **closed** (2026-12-31); roadmap, code, documentation and memory synchronized.
-- Documented baseline: `master` at `31bf8e8` (PR #188).
+- Documented baseline: `master` at `b8be1d0` (PR #189). The baseline is the last verified `master` commit before the change carrying this note; the consistency check verifies it is a real ancestor of `HEAD` (and, on pull requests, exactly the base `master` tip), so it may lag only by the merge commit of a documentation change and can never point at a nonexistent or divergent commit.
 - Overall progress: **54.9% (129 / 235)**, all Phases 0–9 included.
 - Owner priority: UI skeleton with design/layout and basic navigation/forms working first; dashboard only after basic UI works.
 

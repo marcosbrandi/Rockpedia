@@ -43,15 +43,15 @@ Commit distance is measured against the audited `master` SHA using GitHub's comp
 |---|---|---:|---:|---|---|
 | `master` | `6d2e82f2db4450122dd73aa6a59373f5b682e504` | 0 | 0 | Yes | Default branch; retain |
 | `automation/validated-branch-cleanup-2026-12-29` | `cb912512c1af890b7e8bb3d835331ef9553b1371` | 4 | 1 | No | PR #151 merged; exact-SHA post-merge validation passed; cleanup run #52586167744 failed before eligibility evaluation; preserve until automation is repaired |
-| `docs/repository-state-and-branch-inventory-2026-12-28` | Tracked by live PR metadata | n/a | n/a | No | PR #148 open; preserve pending review; exact-head CI is maintained in the PR because this snapshot updates its own branch |
-| `docs/withdraw-unverified-roadmap-percentages-2026-12-28` | `7ec8a17ee68819d84eef1547264a2abda34eca22` | 67 | 0 | No | PR #150 open Draft; preserve pending review |
+| `docs/repository-state-and-branch-inventory-2026-12-28` | Tracked by live PR metadata | n/a | n/a | No | PR #148 merged 2026-12-30 |
+| `docs/withdraw-unverified-roadmap-percentages-2026-12-28` | `7ec8a17ee68819d84eef1547264a2abda34eca22` | 67 | 0 | No | PR #150 merged 2026-12-30 |
 | `copilot/complete-implementation-plan` | `59385ba709e2c174f0254b5de54997b30b2c2c23` | 0 | 851 | No | No unique commits relative to master; retirement candidate |
 | `copilot/featurescaffold-rockpedia` | `38203bfd6f77fe803346ac9aa83865c86eb85714` | 1 | 859 | No | One branch-only commit; compare reports no changed files; retirement candidate |
 | `copilot/featurescaffold-rockpedia-again` | `fa12253096028f8f8f5f7c22c842b9ec024158ef` | 1 | 859 | No | One branch-only commit; compare reports no changed files; retirement candidate |
 | `docs/auth-gateway-bff-contract-sync-2026-12-14` | `e225c22adafa92dfd160ca7e93f431e9a91bbe35` | 2 | 160 | No | PR #32 closed unmerged; superseded by later Auth-Gateway contract reconciliation; retirement candidate |
 | `docs/auth-gateway-bff-contract-sync-rebased-2026-12-14` | `7040ade230bef343d1d7582fdb3624a3fde0949a` | 3 | 158 | No | PR #35 closed unmerged; superseded by merged PR #36 from a different source branch; retirement candidate |
 | `docs/project-memory-sync-2026-12-18` | `5d08deaa15059b773ed54e56f63741ebd9d4bc30` | 2 | 112 | No | PR #70 closed unmerged; later project-memory/roadmap synchronization supersedes this snapshot; retirement candidate |
-| `docs/readme-ecosystem-governance-clarification-2026-12-23` | `ad024903e362ca205a406f7c7191d44a0f173518` | 1 | 32 | No | PR #122 open; its useful README changes are incorporated in PR #148/#150 proposals; preserve pending owner decision |
+| `docs/readme-ecosystem-governance-clarification-2026-12-23` | `ad024903e362ca205a406f7c7191d44a0f173518` | 1 | 32 | No | PR #122 merged 2026-12-30 |
 | `docs/record-pr37-merge-2026-12-15` | `d044db7f2f0f5ad297eb60abc44a6a79bde500c7` | 1 | 155 | No | PR #38 closed unmerged; its description explicitly says to retain this branch as historical provenance; preserve |
 | `docs/record-pr-52-and-53-2026-12-16` | `3a7f5e6a6ccd0e62c7a3b065bc080abeacc7d53d` | 1 | 140 | No | PR #54 closed unmerged; later PR #55 merged from a different `-v2` source branch; retirement candidate |
 | `docs/record-ranking-settings-merge-2026-12-16` | `ce04346dd550a1bfd4c326d5c9dddc5888052d26` | 1 | 136 | No | PR #63 closed unmerged; retirement candidate after confirming its memory update is represented on master |

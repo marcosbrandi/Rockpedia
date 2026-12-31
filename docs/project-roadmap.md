@@ -1,6 +1,6 @@
 # Rockpedia — Master Roadmap
 
-> **Project control panel.** Status snapshot updated on 2026-12-28 against canonical `master` at `5f59b46974cbe1455c7ad44d8cb4298558aadf03`. The application inventory was last statically reconciled at `256812754aebb7d72cd7351dd43ef6ee85a4172f` in PR #145; no application-code changes have landed since that audit baseline. Legacy phase and overall percentages are withdrawn pending criterion-by-criterion reconciliation under the adopted Repo-Governance v1.5.0 equal-weight method. Draft PRs do not count as delivered on master.
+> **Project control panel.** Status snapshot updated on 2026-12-31 against canonical `master` at `5d663fa` (PR #182). The 2026-12-31 owner-decision reconciliation (final section) found approved requirements that were missing from this roadmap's denominators; therefore all phase and overall percentages — including the interim 66.5% (82.5/124) — are **withheld pending recomputation** from the atomic criteria below under the adopted Repo-Governance v1.5.0 equal-weight method. Draft PRs do not count as delivered on master.
 
 ## Repository language policy
 
@@ -51,9 +51,9 @@ Dated delivery records and validation evidence are preserved in [Project History
 
 ## 1. Executive summary
 
-Progress percentages are **withheld pending reconciliation**. The legacy estimates do not have an atomic, objectively verifiable active-criteria denominator and were not calculated using the adopted equal-weight method. Each active criterion must be mapped to current implementation and exact-SHA validation evidence before phase and overall percentages can be restored.
+Progress percentages are **withheld pending recomputation**. The interim equal-weight calculation (82.5/124 = 66.5%) used an incomplete denominator: owner decisions recorded in `PROJECT_MEMORY.md` and `docs/architecture/*` — notably the 2026-12-06 UI/navigation requirements and local user administration — had never been decomposed into roadmap criteria, and some criteria marked Completed hid divergences. Each atomic criterion in the final reconciliation section must be assigned to exactly one phase, mapped to current implementation and exact-SHA validation evidence, and only then may phase and overall percentages be restored.
 
-The current execution item is the repository documentation and governance remediation tracked by [Issue #149](https://github.com/marcosbrandi/Rockpedia/issues/149). This corrective work does not supersede or reorder the product roadmap.
+The current execution items are the RP-001 remainder, the UI/basic-functionality completion tracked by [Issue #180](https://github.com/marcosbrandi/Rockpedia/issues/180), and then Issue #66. Per owner direction on 2026-12-31, Phase 7/8/9 work starts only after the Rockpedia UI and basic functionality are complete; recording their atomic criteria now does not authorize starting them early.
 
 ## 2. Product phases — detailed progress
 
@@ -107,7 +107,7 @@ Before calculating Phase 1, complete a crosswalk from each owner-approved active
 | P1-D14 — Person default-role assignments | Admin can maintain a Person's default Role assignments independently of factual LineUp membership and target-specific Title/Song/Recording credits. | **Completed** | PersonCreditIntegrationTests.ActivityPeriodsAndDefaultRoles_FollowP1D; current master exact-source build/test validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). |
 | P1-D13 — Contextual catalog credits | Admin can maintain Person credits and role assignments for Title, Song and Recording contexts; handlers validate the applicable context and role rules. | **Completed** | PersonCreditIntegrationTests and ReleaseRecordingIntegrationTests; current master exact-source build/test validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). These integration suites use EF Core InMemory; PostgreSQL relational coverage remains separately pending below. |
 | P1-D10 — Public catalog pagination | Public Artist, Person, Title, Song and Release lists support server-side paging and retain search/filter state while navigating. | **Completed** | Merged PR [#94](https://github.com/marcosbrandi/Rockpedia/pull/94); exact-SHA validation [run #50793160964](https://github.com/marcosbrandi/Rockpedia/actions/runs/50793160964); CatalogPagination is present on all five list pages. |
-| P1-D11 — Alias administration and ambiguity | Admin can create/manage Artist and Person aliases, apply collision rules and expose ambiguity information in search/selection. | **Completed** | src/Rockpedia.Application/Persons/AliasUseCases.cs, AliasAmbiguityBatchPostgresTests, PersonCreditIntegrationTests; current master exact-source build/test validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). Restoring deleted Artist/Person aliases is separately pending below. |
+| P1-D11 — Alias administration and ambiguity | Admin can create/manage Artist and Person aliases, apply collision rules and expose ambiguity information in search/selection. | **Completed** | src/Rockpedia.Application/Persons/AliasUseCases.cs, AliasAmbiguityBatchPostgresTests, PersonCreditIntegrationTests; current master exact-source build/test validation [run #52168399024](https://github.com/marcosbrandi/Rockpedia/actions/runs/52168399024). Restoring deleted Artist/Person aliases was completed separately as RP-001.02/.03 (PR #176). |
 
 | P1-D15 — Bounded TitleSong display reads | The Title tracklist returns Song display names in its own projection; the UI does not issue one Song-detail HTTP request per TitleSong row. | **Completed** | PR [#111](https://github.com/marcosbrandi/Rockpedia/pull/111), merge `fdc1ece205db8bb1cb94f1aa1287ec7a9d7ab989`; exact-SHA post-merge validation [run #51962343739](https://github.com/marcosbrandi/Rockpedia/actions/runs/51962343739). |
 | P1-D16 — Bounded Release Tracklist database reads | Each Release-medium Track-list query projects Track, RecordingVersion and Recording together; query count is fixed for the covered Tracklist read rather than growing per Track. | **Completed** | PR [#127](https://github.com/marcosbrandi/Rockpedia/pull/127), merge `a7f0bc0613149d383c55c6a02602d429aeda4f16`; PostgreSQL query-count regression and exact-SHA validation [run #51962391815](https://github.com/marcosbrandi/Rockpedia/actions/runs/51962391815). This does not close RP-001.06's separate per-ReleaseMedium HTTP request fan-out. |
@@ -121,10 +121,10 @@ The following are concrete gaps confirmed by the focused static reconciliation a
 
 | Criterion | Status | Verifiable closure condition |
 |---|---|---|
-| RP-001.01 — Artist.Type | Pending — implementation/backfill authorization gate | Confirm the implementation slice and backfill/default policy; then persist the approved `Band`, `SoloArtist`, `Project` values, expose them in contracts/API/editor, and cover existing-row behavior with tests. Never infer type from names or line-ups. |
-| RP-001.02 — Artist alias recovery | Pending | Admin can list and restore soft-deleted Artist aliases through an include-deleted read path; public reads continue excluding deleted aliases. |
-| RP-001.03 — Person alias recovery | Pending | Admin can list and restore soft-deleted Person aliases through an include-deleted read path; public reads continue excluding deleted aliases. |
-| RP-001.04 — Person activity-period editing | Partial | Complete the editor's selection/edit/save flow for dates, activity type, ongoing state and note, using the existing Application/API update path; add focused coverage. |
+| RP-001.01 — Artist.Type | **Completed** | Implemented end-to-end (`Band`/`SoloArtist`/`Project`, no inference; database was empty so no backfill) in PR [#175](https://github.com/marcosbrandi/Rockpedia/pull/175), merge `f02b176`, CI green on the exact head before merge. |
+| RP-001.02 — Artist alias recovery | **Completed** | Admin include-deleted alias read path and editor toggle implemented in PR [#176](https://github.com/marcosbrandi/Rockpedia/pull/176), merge `da9bd74`; public reads continue excluding deleted aliases. |
+| RP-001.03 — Person alias recovery | **Completed** | Admin include-deleted alias read path and editor toggle implemented in PR [#176](https://github.com/marcosbrandi/Rockpedia/pull/176), merge `da9bd74`; public reads continue excluding deleted aliases. |
+| RP-001.04 — Person activity-period editing | **Completed** | Editor selection/edit/save flow for dates, activity type, ongoing state and note, plus update-path validation and focused tests, implemented in PR [#177](https://github.com/marcosbrandi/Rockpedia/pull/177), merge `fd1e0eb`. |
 | RP-001.05 — Artist LineUp member reads | Pending | Replace per-LineUp member requests in Artist detail/editor with a bounded batch/aggregate read; assert request count does not grow with LineUp count. |
 | RP-001.06 — Release track reads | Pending | Replace the remaining per-ReleaseMedium HTTP Track-list requests in Release detail/editor with a bounded batch/aggregate API read; assert HTTP request count does not grow with medium count. PR #127 reduced database work inside each Track-list read by joining Track, RecordingVersion, Recording and Artist data, and its PostgreSQL query-count regression passed; it did not remove the one-HTTP-request-per-medium fan-out. Do not count the database-query optimization as closure of this separate UI/API request criterion. |
 | RP-001.07 — Recording version reads | Pending | Batch RecordingVersion reads in ReleasesEditor; assert request count does not grow with Recording count. |
@@ -203,10 +203,10 @@ The 14 RP-001 findings must be mapped into the distinct outcomes above before an
 
 | RP-001 gap | Candidate outcome mapping | Counting treatment |
 |---|---|---|
-| RP-001.01 — Artist.Type | Owner-approved Artist.Type decision; no current P1-D implementation slice | **Gated / excluded** until explicit implementation and backfill authorization. Do not infer values from names or line-ups. |
-| RP-001.02 — Artist alias recovery | P1-D11 Artist alias administration | Restore command/API and button exist, but the list/store filters out deleted aliases and the editor has no include-deleted read toggle; Admin cannot retrieve a deleted alias to invoke Restore. Separate UI/read-path criterion; pending. |
+| RP-001.01 — Artist.Type | Owner-approved Artist.Type decision | **Completed** in PR #175 (empty database, no backfill, no inference from names or line-ups). Count once as its own criterion. |
+| RP-001.02 — Artist alias recovery | P1-D11 Artist alias administration | Include-deleted read path and editor toggle implemented in PR #176. Separate UI/read-path criterion; completed. |
 | RP-001.03 — Person alias recovery | P1-D11 Person alias administration | Restore command/API and button exist, but the list/store filters out deleted aliases and the editor has no include-deleted read toggle; Admin cannot retrieve a deleted alias to invoke Restore. Separate UI/read-path criterion; pending. |
-| RP-001.04 — Person activity-period editing | Person activity-period workflow; not P1-D14 default-role assignments | Application update command and API endpoint exist; `PersonsEditor` has Add/Delete/Restore but no period selection, edit form or Save action. Separate UI workflow criterion; partial. Do not treat PersonActivityType catalog CRUD as activity-period editing. |
+| RP-001.04 — Person activity-period editing | Person activity-period workflow; not P1-D14 default-role assignments | Editor selection/edit/save flow implemented in PR #177. Separate UI workflow criterion; completed. Do not treat PersonActivityType catalog CRUD as activity-period editing. |
 | RP-001.05 — Artist LineUp member reads | P1-D07 LineUpMember relationship area | Replace the per-LineUp HTTP requests in Artist detail/editor with a bounded batch/aggregate read; separate from membership/period/role editing; pending. |
 | RP-001.06 — Release Track reads | P1-D08 Track/Release workflow | Replace one Track-list HTTP request per ReleaseMedium with a bounded batch/aggregate API read. Separate from P1-D16 database-query-count optimization; pending. |
 | RP-001.07 — RecordingVersion reads | P1-D08 RecordingVersion/Release workflow | `ReleasesEditor.LoadVersionsAsync` issues one RecordingVersion list request per Recording; batch/aggregate this read and assert bounded request count; pending. |
@@ -300,11 +300,11 @@ Count the shared behavior once, not once per entity. This is a candidate outcome
 
 | Candidate criterion | Acceptance outcome | Status | Implementation / exact validation evidence |
 |---|---|---|---|
-| P4-D01 — Global catalog search | Server-side search covers Artist, Person, Title and Song, includes Artist/Person aliases, respects publication visibility, groups results by type and pages each type independently. | **Completed** | GlobalSearchQueries, GlobalSearchReadStore, GlobalSearch.razor; merged PR [#53](https://github.com/marcosbrandi/Rockpedia/pull/53), exact-SHA validation [run #49912881561](https://github.com/marcosbrandi/Rockpedia/actions/runs/49912881561). |
-| P4-D02 — Artist Discography and Songbook | Server-side, separately paginated Artist Title discography and Songbook projections, with public visibility rules and relevant appearances. | **Completed** | ArtistCatalogQueries, ArtistCatalogReadStore, ArtistDetail; merged PR [#39](https://github.com/marcosbrandi/Rockpedia/pull/39), exact-SHA validation [run #49679786060](https://github.com/marcosbrandi/Rockpedia/actions/runs/49679786060). |
-| P4-D03 — Person Discography and Songbook | Server-side, separately paginated Person discography and Songbook projections, including contextual credit roles and Title appearances. | **Completed** | PersonCatalogQueries, PersonCatalogReadStore, PersonDetail; merged PR [#45](https://github.com/marcosbrandi/Rockpedia/pull/45), exact-SHA validation [run #49695738781](https://github.com/marcosbrandi/Rockpedia/actions/runs/49695738781). |
-| P4-D04 — LineUp Discography and Songbook | Server-side, separately paginated LineUp discography and Songbook projections based on the approved LineUp/LineUpMember model and explicit Title association. | **Completed** | LineUpCatalogQueries, LineUpCatalogReadStore, LineUpDetail and Title.LineUpId; merged PR [#48](https://github.com/marcosbrandi/Rockpedia/pull/48), exact-SHA validation [run #49814119751](https://github.com/marcosbrandi/Rockpedia/actions/runs/49814119751). |
-| P4-D05 — Multi-genre ranked filters | Dashboard/ranking filters support multiple Genres, OR/AND semantics and optional inclusion of subgenres, using server-side filtering. | **Completed** | Merged PR [#56](https://github.com/marcosbrandi/Rockpedia/pull/56), exact-SHA validation [run #49920132611](https://github.com/marcosbrandi/Rockpedia/actions/runs/49920132611). |
+| P4-D01 — Global catalog search | Server-side search covers Artist, Person, Title and Song, includes Artist/Person aliases, respects publication visibility, groups results by type and pages each type independently. | **Partial** | GlobalSearchQueries, GlobalSearchReadStore, GlobalSearch.razor; merged PR [#53](https://github.com/marcosbrandi/Rockpedia/pull/53). Downgraded 2026-12-31: Search is still a standalone `/search` page, not the Home Search tab; type filter and expandable previews are missing (UI-03/UI-04/UI-05). |
+| P4-D02 — Artist Discography and Songbook | Server-side, separately paginated Artist Title discography and Songbook projections, with public visibility rules and relevant appearances. | **Partial** | ArtistCatalogQueries, ArtistCatalogReadStore, ArtistDetail; merged PR [#39](https://github.com/marcosbrandi/Rockpedia/pull/39), exact-SHA validation [run #49679786060](https://github.com/marcosbrandi/Rockpedia/actions/runs/49679786060). |
+| P4-D03 — Person Discography and Songbook | Server-side, separately paginated Person discography and Songbook projections, including contextual credit roles and Title appearances. | **Partial** | PersonCatalogQueries, PersonCatalogReadStore, PersonDetail; merged PR [#45](https://github.com/marcosbrandi/Rockpedia/pull/45), exact-SHA validation [run #49695738781](https://github.com/marcosbrandi/Rockpedia/actions/runs/49695738781). |
+| P4-D04 — LineUp Discography and Songbook | Server-side, separately paginated LineUp discography and Songbook projections based on the approved LineUp/LineUpMember model and explicit Title association. | **Partial** | LineUpCatalogQueries, LineUpCatalogReadStore, LineUpDetail and Title.LineUpId; merged PR [#48](https://github.com/marcosbrandi/Rockpedia/pull/48), exact-SHA validation [run #49814119751](https://github.com/marcosbrandi/Rockpedia/actions/runs/49814119751). |
+| P4-D05 — Multi-genre ranked filters | Dashboard/ranking filters support multiple Genres, OR/AND semantics and optional inclusion of subgenres, using server-side filtering. | **Partial** | Merged PR [#56](https://github.com/marcosbrandi/Rockpedia/pull/56), exact-SHA validation [run #49920132611](https://github.com/marcosbrandi/Rockpedia/actions/runs/49920132611). |
 
 Core public Artist/Person/Title/Song/Release list pagination is tracked under Phase 1 (P1-D10); it is not counted a second time here.
 
@@ -326,9 +326,9 @@ Core public Artist/Person/Title/Song/Release list pagination is tracked under Ph
 |---|---|---|---|
 | P5-D01 — Title ratings | A user can create/update one current 1–5 rating for an eligible canonical Title; summaries expose average, count and the caller's own score, and visitors cannot submit ratings. | **Completed** | CommunityUseCases, Community domain model and TitleCommunityPanel; CommunityHandlerTests covers score validation, TitleType eligibility, summary and visitor denial; merged PR [#19](https://github.com/marcosbrandi/Rockpedia/pull/19), exact-SHA validation [run #49058025833](https://github.com/marcosbrandi/Rockpedia/actions/runs/49058025833). |
 | P5-D02 — Independent Song ratings | Song ratings use the canonical Song identity independently of Title ratings, with the same 1–5 scale and separate summary/ownership behavior. | **Completed** | SongRating domain/use cases, SongCommunityPanel and SongRating migration; merged PR [#62](https://github.com/marcosbrandi/Rockpedia/pull/62), exact-SHA validation [run #49934780018](https://github.com/marcosbrandi/Rockpedia/actions/runs/49934780018). |
-| P5-D03 — Private Title collection | A user can add a canonical Title to Owned or Wishlist, maintain a personal note, list their collection and remove an entry; reads and writes are scoped to the owner. | **Completed** | CollectionItem, CommunityUseCases and MyCollection; CommunityHandlerTests.Collection_SetListAndRemove_IsPrivateToOwner; merged PR [#19](https://github.com/marcosbrandi/Rockpedia/pull/19), exact-SHA validation [run #49058025833](https://github.com/marcosbrandi/Rockpedia/actions/runs/49058025833). |
-| P5-D04 — Community comments | Users can add and edit their own comments on supported catalog targets; Admin can hide/unhide; public lists exclude hidden comments and comments on unpublished targets are not exposed. | **Completed** | Comment domain/use cases and community components; CommunityHandlerTests.Comment_AuthorEdits_AdminHides_PublicListExcludesHidden and Comment_OnUnpublishedTarget_IsNotFound; merged PR [#19](https://github.com/marcosbrandi/Rockpedia/pull/19), exact-SHA validation [run #49058025833](https://github.com/marcosbrandi/Rockpedia/actions/runs/49058025833). |
-| P5-D05 — Ranking thresholds and preview | Admin can maintain ordered threshold tiers and preview ranking results using unsaved threshold values without persisting them. | **Completed** | RankingSettingsUseCases, RankingThresholdTier, RankingSettings page and tests Save_ValidatesOrderingAndPersistsAudit / Preview_UsesUnsavedThresholdsWithoutPersisting; PR [#62](https://github.com/marcosbrandi/Rockpedia/pull/62), exact-SHA validation [run #49934780018](https://github.com/marcosbrandi/Rockpedia/actions/runs/49934780018). |
+| P5-D03 — Private Title collection | A user can add a canonical Title to Owned or Wishlist, maintain a personal note, list their collection and remove an entry; reads and writes are scoped to the owner. | **Partial** | CollectionItem, CommunityUseCases and MyCollection; CommunityHandlerTests.Collection_SetListAndRemove_IsPrivateToOwner; PR [#19](https://github.com/marcosbrandi/Rockpedia/pull/19). Downgraded 2026-12-31: personal-note limit is 1,000 characters in code vs the approved 2,000 (COM-04). |
+| P5-D04 — Community comments | Users can add and edit their own comments on supported catalog targets; Admin can hide/unhide; public lists exclude hidden comments and comments on unpublished targets are not exposed. | **Partial** | Comment domain/use cases and community components; PR [#19](https://github.com/marcosbrandi/Rockpedia/pull/19). Downgraded 2026-12-31: no one-current-comment-per-user/target guarantee, body limit 4,000 vs approved 2,000, ordering/pagination/URL rules incomplete (COM-01–COM-03). |
+| P5-D05 — Ranking thresholds and preview | Admin can maintain ordered threshold tiers and preview ranking results using unsaved threshold values without persisting them. | **Partial** | RankingSettingsUseCases, RankingThresholdTier, RankingSettings page and PR [#62](https://github.com/marcosbrandi/Rockpedia/pull/62). Downgraded 2026-12-31: approved explanatory copy, current counts and named effective tier are missing, and the page lives under `/admin/settings/rankings`, contradicting the same-routes rule (DASH-11/DASH-12). |
 | P5-D06 — Local identity mapping foundation | The application can idempotently map an issuer/subject pair to one local user record, without implementing a parallel local password system. | **Completed as a local foundation only** | LocalUser and CommunityUseCases.GetOrCreateLocalUser; CommunityHandlerTests.GetOrCreateLocalUser_ReturnsExistingForSameIdentity. This does not mean Auth-Gateway is integrated or that production identity is validated. |
 
 **Pending identity and authorization gates**
@@ -453,7 +453,7 @@ The order above is the current proposal. You may reorder by ID, move activities 
 
 The application-code audit baseline was `256812754aebb7d72cd7351dd43ef6ee85a4172f`. At the time of that static audit, `master` was `db7ed044efba7d173350cd7e86a31d024d865345`; the intervening commits to the current audited `master` `5f59b46974cbe1455c7ad44d8cb4298558aadf03` changed documentation, project memory and GitHub Actions workflows only, with no application-code changes. The findings therefore remain applicable to the current application code.
 
-The RP-001 implementation queue is decomposed into criteria RP-001.01–RP-001.14 in Phase 1 above. Execute in dependency order: first resolve the owner approval gate for Artist.Type; then alias recovery and Person activity editing; then the three bounded-read fixes; then the five administrative reachability fixes; finally the two PostgreSQL relational-test gaps. Each completed criterion requires its own integrated code/test evidence and exact-SHA validation. The Evidence target/aspect decision is tracked under Phase 2, not RP-001.
+The RP-001 implementation queue is decomposed into criteria RP-001.01–RP-001.14 in Phase 1 above. RP-001.01–.04 are completed (PRs #175–#177). Execute the remainder in dependency order: the three bounded-read fixes (.05–.07); then the five administrative reachability fixes (.08–.12); finally the two PostgreSQL relational-test gaps (.13–.14). Each completed criterion requires its own integrated code/test evidence and exact-SHA validation. The Evidence target/aspect decision is tracked under Phase 2, not RP-001.
 
 RP-001 remains **In progress**. PR #145 reconciled the static audit; it did not authorize any implementation work above. RP-002 remains behind RP-001 in the project queue.
 
@@ -463,7 +463,7 @@ RP-001 remains **In progress**. PR #145 reconciled the static audit; it did not 
 |---|---|---|
 | PR #65 — comments and reports | **Parked / Draft / not merged** | Implementation and CI exist on the PR branch, but they do not count as delivered on master. Do not resume without explicit reprioritization. |
 | Issue #71 — moderation completion | **Backlog / no active work** | Related to PR #65. Preserve the pending work; do not move it into the main queue. |
-| Issue #66 — Dashboard redesign | **Deferred** | The functional Dashboard already exists; only the additional visual evolution is deferred. |
+| Issue #66 — Dashboard redesign | **Sequenced** | Owner direction 2026-12-31: after RP-001 and UI/basic-functionality completion (Issue #180); evaluate the Maanfee MudBlazor dashboard template then. The functional Dashboard already exists; this is its visual/fidelity evolution. |
 | Codespaces runtime | **Deferred for targeted validation** | Configuration/documentation exists; do not claim that the environment was successfully executed. |
 
 ## 5. Delivery history
@@ -478,7 +478,7 @@ See [Project History](project-history.md) for the chronological record of merged
 4. **A green build does not mean runtime has been validated.** Local runtime does not mean production readiness.
 5. One main activity at a time; do not open parallel workstreams without need.
 6. Do not resume PR #65 or Issue #71 without explicit reprioritization.
-7. Do not execute the Dashboard redesign (#66) while it remains deferred.
+7. Execute the Dashboard redesign (#66) only in its owner-sequenced position: after RP-001 and UI/basic-functionality completion.
 8. This roadmap does not authorize any merge, deployment, production migration or change in Auth-Gateway, AI-Gateway, MusicHub or Sentinel.
 9. When an activity is completed or reordered, update this Issue before starting the next one.
 
@@ -515,14 +515,114 @@ The board will be updated and will become the reference for the next steps.
 
 Dated roadmap updates are preserved in [Project History](project-history.md).
 
-## UI navigation reconciliation (2026-12-31)
+## Owner-decision reconciliation (2026-12-31)
 
-Owner requirements from 2026-12-06 not yet implemented (verified against master fd1e0eb):
-- Main form tabs Home/Artist/Person/Title/Song/Search above detail tabs — Missing
-- Detail tabs Artist/Title/Song complete; Person missing Artists/References tabs — Partial
-- Role-based tab visibility — Partial
-- Expandable lists with read-only preview everywhere — Missing
-- Search as Home tab + type filter — Missing
-- Dashboard Artist/year-range filters, filtered drill-down, charts/covers, persisted preferences — Missing/Partial
-- Public "Last updated" — Missing
-Percentages must be recomputed including these items.
+A full reconciliation of owner decisions in `PROJECT_MEMORY.md` and `docs/architecture/*` against this roadmap and the code on `master` `5d663fa` found a systemic failure: this roadmap was never a decomposition of the owner's decisions. Conceptual decisions from 2026-12-06/08/11/12 lived in project memory and architecture documents but many never became atomic roadmap criteria, so they were absent from every denominator and percentage. Three failure classes were confirmed: (1) decided but not in the roadmap and not implemented; (2) implemented but still listed Pending/Missing here; (3) marked Completed while silently diverging from the approved requirement. Tracked by [Issue #180](https://github.com/marcosbrandi/Rockpedia/issues/180).
+
+**Counting rule:** each criterion below is counted exactly once, in exactly one phase, assigned before any percentage is recomputed. Parked work (PR #65 / Issue #71) stays excluded until explicitly reprioritized. Recording a final-phase criterion here does not authorize starting Phase 7/8/9 work before the UI and basic functionality are complete (owner direction, 2026-12-31).
+
+### Implemented since the stale snapshot (class 2 — corrected above)
+
+| Item | Status | Evidence |
+|---|---|---|
+| RP-001.01 Artist.Type | **Completed** | PR #175, merge `f02b176` |
+| RP-001.02/.03 Artist/Person alias recovery | **Completed** | PR #176, merge `da9bd74` |
+| RP-001.04 Person activity-period editing | **Completed** | PR #177, merge `fd1e0eb` |
+| UI-01 Main form tabs shell (Home = Dashboard, Artist, Person, Title, Song, Search above detail content, same routes for Visitor/User/Admin) | **Completed** | PR #181, merge `460d0d4`; `MainFormTabs.razor`. Search content is still the standalone page — see UI-03 |
+| UI-02 Agents tab, Admin-only | **Completed** | PR #182, merge `5d663fa`; visible only in admin mode |
+
+### Atomic criteria — UI, navigation, search (Phase 4 unless noted)
+
+| ID | Atomic acceptance criterion | Status | Evidence / remaining work |
+|---|---|---|---|
+| UI-03 | Search is the Home-level Search tab inside the single tabbed wireframe, not a standalone page or modal; top-bar submission lands on that tab with the query preserved. | **Pending** | `/search` is a standalone route (`GlobalSearch.razor`) |
+| UI-04 | Search results can be filtered by entity type (Artist/Person/Title/Song), with per-group counts. | **Pending** | Grouped results, alias matching and per-group pagination exist; no type filter |
+| UI-05 | Every record list uses the global expandable-list standard: at most one row expanded, compact read-only preview, expand control distinct from navigation, canonical name opens the full detail page. Applies to catalog lists, detail-tab lists and search results. | **Pending** | No row-expansion component anywhere in the Web project; lists are plain tables |
+| UI-06 | Artist detail tabs: Info, Line-up, People/Roles, Titles, Songbook, References. | **Partial** | Stacked sections without tabs; members shown without a separate People/Roles tab |
+| UI-07 | Person detail tabs: Info, Artists, Titles, Songbook, References. | **Partial** | Only Info/Discography/Songbook tabs; Artists and References are not tabs |
+| UI-08 | Title detail tabs: Info, Songs, Line-up, Credits, Releases/Formats, References. | **Partial** | No tabs; Releases/Formats absent from the page |
+| UI-09 | Song detail tabs: Info, Titles where it appears, Credits, References. | **Partial** | No tabs; Titles-where-it-appears absent |
+| UI-10 | Role-based tab visibility: ordinary users do not see empty relationship tabs (Info always visible); Admin always sees every tab with its create action or empty-state guidance. | **Partial** | Only the References section follows this rule today; depends on UI-06–UI-09 |
+| UI-11 | Canonical Artist/Person/Title/Song names always link to their detail pages, consistently across lists, tables, credits, memberships, search and drill-downs. | **Partial** | Implemented in details/search/dashboard; inert names remain (e.g. dashboard Artist names, track artists, Title's Artist) |
+| UI-12 | Tag Box multi-select filter pattern where approved: removable chips, option search, multi-select without closing, clear-all; server-side filtering. | **Partial** | Genre filter is a plain multi-select without chips |
+| UI-13 | Discography/Songbook lists support filter and sort in addition to server-side pagination. | **Partial** | Pagination exists; filter/sort do not. Downgrades P4-D02–P4-D04 |
+| UI-14 | Main catalog lists support sort UI, URL-preserved list state and consistent empty states. | **Partial** | Not uniform across the five lists |
+| UI-15 | Public detail pages show only "Last updated {date}" (no actor), derived from the last successful change; seed/imported records show "Imported". | **Pending** | No occurrence in the Web project (P2-16) |
+| UI-16 | Admin detail header shows last-modified/created timestamp and typed actor (human display name, `Agent: {name}`, `Integration: {name}`, `System job: {name}`, "Former user"), linking to a History tab. | **Partial** | History is a section, not a tab; actor shown as a raw ID |
+
+### Atomic criteria — dashboard (Phase 6)
+
+| ID | Atomic acceptance criterion | Status | Evidence / remaining work |
+|---|---|---|---|
+| DASH-01 | Dashboard filter by Artist. | **Pending** | Genre/TitleType/decade/min-votes/text filters exist; Artist does not |
+| DASH-02 | Dashboard year-range filter (not only a single decade). | **Pending** | Decade field only |
+| DASH-03 | Every dashboard indicator drills down to its filtered record set, preserving active filters and ranking context; sections expand in place and to a full page. | **Partial** | Cards link to unfiltered lists or nowhere; no full-page drill-down |
+| DASH-04 | Full ranked pages for Artists/Titles/Songs sortable by average, VoteCount, name and year. | **Partial** | Ranking page covers Titles only, without the approved sorts |
+| DASH-05 | Authenticated users' dashboard preferences persist; Visitors keep URL/session state only. | **Pending** | No persistence (depends on real identity, Phase 8/9) |
+| DASH-06 | Real charts (MudBlazor chart components) instead of CSS bars. | **Pending** | No `MudChart` in the Web project; evaluate the Maanfee dashboard template (owner reference, 2026-12-31) when UI work resumes |
+| DASH-07 | Covers/photos in dashboard rankings. | **Pending** | Rankings render text only |
+| DASH-08 | Live refresh never reorders a list mid-interaction. | **Pending** | SSE live updates exist; the anti-reorder guard is not evidenced |
+| DASH-09 | Top Songs metric and labels match the approved independent Song rating; one consistent rating scale across panels, dashboard and rankings. | **Partial** | Home labels Songs "pooled from Titles", contradicting independent SongRating; scale presentation is inconsistent |
+| DASH-10 | Contextual Genre dimension for Song rankings behaves as approved (direct vs contextual, OR/AND, subgenres). | **Partial** | Verify against step-3.4 semantics and record evidence |
+| DASH-11 | Ranking Settings shows the approved explanatory copy, current community counts and the named effective tier. | **Partial** | Tiers/preview exist; guidance/counts/effective-tier naming missing. Downgrades P5-D05 |
+| DASH-12 | Ranking Settings obeys the same-pages/routes rule for Admin/User/Visitor (no separate `/admin` area). | **Partial** | Page is `/admin/settings/rankings`, contradicting the owner rule |
+
+### Atomic criteria — Admin, users, permissions (Phases 5/8/9; final-phase sequencing applies)
+
+| ID | Atomic acceptance criterion | Status | Evidence / remaining work |
+|---|---|---|---|
+| ADM-01 | Local user-administration area for Admin, entered via the upper-right user-administration icon, distinct from Sign in/Register; manages Rockpedia-local profiles only, never Auth-Gateway credentials. | **Pending** | Decided 2026-12-06; no UI, endpoint or roadmap item existed before this section |
+| ADM-02 | Admin role assignment (User/Admin) with audit; no custom roles; Visitor is anonymous with no persisted profile. | **Pending** | Only a boolean `ActorContext.IsAdmin` exists; no persisted role/status |
+| ADM-03 | Admin suspend/reactivate of local users with reason and audit; suspension removes writes, keeps Visitor-level read, and never suspends the central Auth-Gateway account. | **Pending** | Not implemented |
+| ADM-04 | First-Admin bootstrap via configured `Bootstrap:AdminEmail`: email is only a bootstrap selector, identity remains the validated `(iss, sub)` pair, no promotion by email afterwards, no account linking/merging by email. | **Pending** | Decided and documented; not implemented |
+| ADM-05 | Persisted local user role/status/email model supporting ADM-01–ADM-04 and the Active/Pending/Suspended/Deleted lifecycle. | **Partial** | `LocalUser` identity mapping exists (P5-D06); role/status persistence does not. Open lifecycle decisions RUL-02/05/06/07/08/09/11 must be closed first |
+| ADM-06 | P2-14 permission matrix enforced end-to-end: User writes only own ratings/collection/comments/reports; Admin additionally owns catalog CRUD, moderation, report review, audit/access logs, settings and role assignment; no impersonation; ownership violations answer as not-found. | **Partial** | Checks are diffuse and the actor is fabricated in Development; comment ownership returns Forbidden instead of NotFound; reports/suspension do not exist |
+| ADM-07 | Admin edit/action buttons appear in each form only for Admin and are hidden from User/Visitor, on the same pages/routes. | **Partial** | Works via the Development-only admin-mode toggle; real role-based visibility awaits Auth-Gateway identity |
+| ADM-08 | Sign in/Register through the BFF/Auth-Gateway hosted flow, with the logged-in user icon/menu at the top-right. | **Pending** | Final phase; no sign-in UI today |
+| ADM-09 | Idempotent auto-provisioning of a local `User` profile on first validated login, race-safe. | **Partial** | Local mapping exists; real issuer validation does not |
+| ADM-10 | Session, back-channel logout and revocation behavior per the Auth-Gateway contract; local logout distinct from central logout. | **Pending** | Final phase; decompose BFF/PKCE/cookie/CSRF/redirect criteria before Phase 8/9 starts so this failure does not repeat |
+
+### Atomic criteria — community divergences (Phase 5)
+
+| ID | Atomic acceptance criterion | Status | Evidence / remaining work |
+|---|---|---|---|
+| COM-01 | Exactly one current comment per user per target, guaranteed by constraint/check, with the moderated-slot rule. | **Pending** | No unique index or handler check |
+| COM-02 | Comment body limit is the approved 2,000 characters. | **Partial** | Code enforces 4,000 (`Comment.BodyMaxLength`) |
+| COM-03 | Comment ordering (newest-first, oldest option), page size 20 cursor pagination, edited marker, max 3 auto-linked URLs, plain text. | **Partial** | Oldest-first without cursor pagination; URL rule absent |
+| COM-04 | Collection personal note (`observations`) limit is the approved 2,000 characters, trimmed, empty stored as NULL. | **Partial** | Code enforces 1,000 (`PersonalNoteMaxLength`). Downgrades P5-D03 |
+| COM-05 | Reports and expanded moderation (CommentReport, CatalogInformationReport, My reports, in-app notifications, rate limits, reconsideration). | **Parked** | PR #65 / Issue #71; excluded from denominators until reprioritized (P5-P03) |
+
+### Atomic criteria — audit and access log (Phase 9)
+
+| ID | Atomic acceptance criterion | Status | Evidence / remaining work |
+|---|---|---|---|
+| AUD-01 | Q9 redaction registry with default-redacted audit payloads. | **Partial** | Append-only hash-chained audit core exists; registry/default-redaction not evidenced |
+| AUD-02 | Q9 audit retention policy enforced. | **Pending** | Not implemented |
+| AUD-03 | Q9 external checkpointing of the audit hash chain. | **Pending** | Not implemented |
+| AUD-04 | Audit table database privileges restricted to INSERT/SELECT for the application role; partitioning if adopted. | **Pending** | Not evidenced |
+| AUD-05 | Audit export as a background job for large exports; every export audit-logged. | **Partial** | Synchronous export capped at 10k rows exists |
+| AUD-06 | Q10 access-log retention, anonymization and approved metric definitions. | **Pending** | Append-only log with raw forwarded-for separation exists; retention/anonymization/metrics do not |
+| AUD-07 | Privacy/retention settings screen within approved bounds; raw-log export reason-bound and audit-logged; trusted-proxy CIDRs only from decided HML/PRD topology. | **Pending** | Not implemented |
+| AUD-08 | Production access logging stays disabled or minimized until owner LGPD sign-off; full IP/User-Agent/Referer are not collected in production before that gate. | **Partial** | Verify current non-Development collection behavior against the decided gate and record evidence |
+
+### Atomic criteria — ingestion denominator repair (Phase 7)
+
+| ID | Atomic acceptance criterion | Status | Evidence / remaining work |
+|---|---|---|---|
+| ING-01 | Ingestion proposal kinds cover the approved target set, or the excluded kinds (Release/Recording/Genre/Image/alias) are explicitly gated. | **Partial** | Current kinds are narrower; Phase 7 text understates existing code while overstating completeness |
+| ING-02 | Evidence per assertion is enforced in proposals, with explicit conflicts. | **Partial** | Source/Evidence structure exists; per-assertion enforcement not proven |
+| ING-03 | Ingestion idempotency and concurrency handling proven by tests. | **Pending** | Not evidenced |
+| ING-04 | Real execution through AI-Gateway validated end-to-end; agents never write canonical records directly. | **Pending** | Proposal/review/Draft-promotion exists; runtime gateway validation does not |
+
+### Documentation contradictions to synchronize
+
+| ID | Contradiction | Required synchronization |
+|---|---|---|
+| DOC-06 | `docs/architecture/local-user-lifecycle.md` §12/13 marks lifecycle items Open and gates bootstrap-by-email, while its §3/§5 and `PROJECT_MEMORY.md` record auto-provisioning and `Bootstrap:AdminEmail` as approved. | Sync the open-items table with the approved decisions; keep genuinely open RUL items explicit |
+| DOC-07 | `docs/architecture/community-comments-and-catalog-reports.md` presents limits/workflows as proposals, while P2-17 approved them. | Mark approved content as approved; preserve proposal history |
+| DOC-08 | Architecture documents still describe open registration as undecided; project memory records it as decided. | Sync registration decision across documents |
+| DOC-09 | Roadmap, README, project status, project history, `PROJECT_MEMORY.md` and Issue #180 must agree on criteria, statuses and percentages. | Recompute percentages only from the atomic criteria above; update every surface in the same change |
+
+### Downgrades applied in this reconciliation (class 3)
+
+P4-D01–P4-D05 (search/discography/songbook/genre filters) and P5-D03/P5-D04/P5-D05 (collection, comments, ranking settings) move from Completed to **Partial** for the divergences itemized above. Detail-page completeness claims are superseded by UI-06–UI-10. No percentage may be republished until DOC-09 is satisfied.

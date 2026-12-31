@@ -4033,7 +4033,14 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 
 ## Current-state entry point and automatic consistency check (2026-12-31, local, pending PR/CI/merge)
 
-- `docs/project-status.md` is the single current-state entry point (audit closed 2026-12-31, documented baseline `master` `31bf8e8` PR #188, overall 54.9% 129/235, owner UI-skeleton priority, next step). README links it first under "Start here — current state".
+- `docs/project-status.md` is the single current-state entry point (audit closed 2026-12-31, documented baseline `master` `b8be1d0` PR #189, overall 54.9% 129/235, owner UI-skeleton priority, next step). README links it first under "Start here — current state".
 - Every `docs/audit/*.md` document and the historical section of `docs/project-status.md` carry a sealed closed-snapshot banner; their baselines/percentages are frozen history, never current state.
 - `scripts/check-current-state-consistency.py` (stdlib only) fails when README/status/roadmap diverge on documented baseline or any phase/overall percentage, when README stops linking status first, or when an audit seal disappears. Wired into `.github/workflows/drift-report.yml` as a `consistency` job on pull_request, master push, schedule and manual dispatch; the live drift report itself stays schedule/manual only. Making it a required status check is a separate owner/settings decision.
 - No feature code changed; no Auth-Gateway contract affected.
+
+## Consistency-check repair (2026-12-31, local, pending PR/CI/merge)
+
+- External context recovery correctly found that PR #189's `consistency` job never ran: `.github/workflows/drift-report.yml` had the job nested under `report` with broken step indentation, so the workflow failed without jobs. The documented baseline also lagged at `31bf8e8` after PR #189 merged as `b8be1d0`, Issue #149 still read as an in-progress audit tracker, and the roadmap workstream still said In progress.
+- Fix in this change: workflow indentation corrected (`consistency` is a top-level job, full-history checkout); baseline updated to `b8be1d0` on README/status/roadmap/memory; roadmap workstream marked Closed with GOV-01 and GOV-02/DOC-05 as Partial follow-ups that do not reopen the audit; Issue #149 explicitly recorded as a historical tracker pending administrative closure, not an audit in progress.
+- `scripts/check-current-state-consistency.py` strengthened so this failure class cannot silently recur: the documented baseline must resolve to a real commit and be an ancestor of `HEAD`, and on pull requests it must equal the base `master` tip (`HEAD^1` of the PR merge commit), so a stale baseline fails CI; README/status/roadmap must all declare Audit: closed; the roadmap workstream must not read In progress; stale "pending PR/CI/merge" / "added locally" wording in the roadmap is rejected; status must reference Issue #149 as historical and Issue #180. Making the check a required status check remains a separate owner/settings decision.
+- No feature code changed; no Auth-Gateway contract affected. Do not claim the automation works until exact-SHA CI on this change is green.

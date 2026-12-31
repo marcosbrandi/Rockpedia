@@ -1,4 +1,21 @@
-# Project Status and Complete Branch Inventory
+# Project Status and Branch Inventory
+
+## Current snapshot — 2026-12-31 (master `dd0518f`)
+
+This section supersedes the dated 2026-12-29 inventory below, which is retained as audit history. This documentation synchronization itself is branch-local until its own PR/CI/merge.
+
+- Canonical `master`: `dd0518f`, merge of PR #184 (entity detail tabs and role visibility, UI-06–UI-10).
+- Integrated since the 2026-12-29 snapshot: audit/governance PRs #122/#148/#150/#152–#174; RP-001.01 Artist.Type (PR #175), RP-001.02/.03 alias recovery (PR #176), RP-001.04 activity-period editing (PR #177); UI reconciliation record (PR #179); main form tabs (PR #181), Admin-only Agents tab (PR #182), atomic owner-decision criteria (PR #183) and detail tabs (PR #184).
+- Open PRs observed 2026-12-31: #178 (Maanfee dashboard template reference, not merged) and #65 (Draft, parked reports/moderation). Open issues observed: #180 (UI reconciliation), #149 (documentation/roadmap/branch governance), #72 (roadmap tracking), #71 (parked moderation) and #66 (dashboard redesign, sequenced after RP-001 and UI/basic functionality).
+- Remote branches observed by `git ls-remote` before this documentation change: `master`, `docs/maanfee-template-2026-12-31`, `feat/detail-tabs-2026-12-31`, `feature/comment-reports-2026-12-17`, `copilot/featurescaffold-rockpedia` and `copilot/featurescaffold-rockpedia-again`. Branch state is volatile; governed cleanup may remove merged-PR branches, and no branch deletion is authorized by this snapshot.
+- Branch retirement BR-01–BR-03 is complete: dry-run #52944846728, owner-authorized LIVE #52945124553 deleted 14/14 allowlisted branches including `main`, closeout PR #162. The `master` ruleset is effective; work-branch protection remains GOV-01 Partial. Drift reporting is integrated (PR #164); deterministic documentation checks remain pending.
+- Percentages: only Phase 0 is publishable (12.5/14 = 89.3%). The interim overall 66.5% (82.5/124) is superseded and withheld because its denominator omitted owner-decision criteria and hid divergences; see the roadmap percentage recomputation audit for explicit row counts and blockers by phase.
+- Next gate: integrate this documentation synchronization, update Issue #180 to match, then owner review/redefinition of roadmap priorities. No new feature work or Phase 7/8/9 start is authorized by this snapshot.
+
+---
+
+## Historical inventory — 2026-12-29 (superseded)
+
 
 **Audit date:** 2026-12-29  
 **Repository:** `marcosbrandi/Rockpedia`  

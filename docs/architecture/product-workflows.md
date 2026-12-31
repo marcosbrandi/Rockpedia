@@ -612,8 +612,8 @@ The tabbed detail-page structure is a product/UI requirement, not approval of sp
 - The application keeps a common MudBlazor shell and navigation structure. The available action buttons vary by effective authorization: Admin sees relevant catalog CRUD actions; User sees only permitted personal/community actions; anonymous Visitor sees no write actions.
 - The MudBlazor template's existing user-administration icon in the upper-right is the entry point to user administration and is visible only to Administrators. It is not the login/register entry point.
 - Provide a RockPedia entry experience for **Sign in** and **Register**. Both initiate the Auth-Gateway flow through the RockPedia BFF; RockPedia does not collect or store provider passwords and does not implement a parallel local credential system. Auth-Gateway owns the hosted authentication experience.
-- Whether Register performs public self-registration, invitation or approval remains governed by the RockPedia OIDC client's Auth-Gateway registration policy and is not decided by the existence of the page/button. Keep the registration option unavailable or show the applicable policy outcome until that client policy is explicitly configured.
-- After successful authentication, RockPedia resolves the local profile using the exact validated `(iss, sub)` pair. Email is not an identity key. A new local profile must never receive Administrator automatically.
+- Registration is open through Auth-Gateway (owner decision, 2026-12-12). Enabled upstream providers are an Auth-Gateway usage/configuration decision, not a Rockpedia product decision.
+- After successful authentication, RockPedia resolves the local profile using the exact validated `(iss, sub)` pair and automatically provisions an unseen identity as `User`/`Active`. Email is not an identity key; the only automatic Administrator assignment is the one-time configured `Bootstrap:AdminEmail` selector when no Administrator exists.
 
 This is a product/access and integration decision. It does not authorize schema, endpoints, BFF package installation, OIDC client registration, migrations, UI components or authentication implementation.
 
@@ -635,7 +635,7 @@ This is a product/access and integration decision. It does not authorize schema,
 - The stable external identity mapping is the validated exact pair `(iss, sub)`; email and display name are profile attributes, never identity keys or automatic account-linking keys.
 - RockPedia's local authorization must be enforced server-side. A successful Auth-Gateway sign-in does not grant RockPedia Administrator privileges.
 - The BFF architecture choice is accepted for RockPedia. The exact public `AuthGateway.Bff` package API, Blazor/browser integration, cookie/CSRF behavior, hosting topology, client registration, scopes/audience and logout/revocation details remain subject to joint contract validation. Do not treat a proposed package contract or isolated POC as a released production package.
-- Public self-registration for the RockPedia OIDC client, account provisioning/activation defaults and client access policy remain open. Do not infer that approving BFF integration also approves open registration.
+- Registration is open through Auth-Gateway, and unseen validated identities are automatically provisioned locally as `User`/`Active` (owner decisions, 2026-12-12). Client registration/scopes/audience and runtime configuration still require final-phase validation; enabled upstream providers remain an Auth-Gateway usage/configuration decision.
 
 ### Login and registration entry
 

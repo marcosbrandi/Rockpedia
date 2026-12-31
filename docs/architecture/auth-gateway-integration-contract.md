@@ -148,7 +148,7 @@ The RockPedia owner has explicitly approved using a **RockPedia-owned server-sid
 - Anonymous visitors may browse without a local account. Authentication is required for registered-user capabilities.
 - Auth-Gateway-hosted login is the intended sign-in experience. RockPedia may provide sign-in/registration entry actions, but does not collect provider credentials or implement a separate local-password system.
 
-This owner decision supersedes the open choice among browser patterns in RPI-01 and the dependent client-type choice in RPI-04. It does **not** approve or freeze the proposed `AuthGateway.Bff` NuGet API, authorize package installation, finalize client registration/scopes/audience, select public self-registration, or resolve all cookie, CSRF, logout, revocation and deployment details.
+This owner decision supersedes the open choice among browser patterns in RPI-01 and the dependent client-type choice in RPI-04. It does **not** approve or freeze the proposed `AuthGateway.Bff` NuGet API, authorize package installation, finalize client registration/scopes/audience, or resolve all cookie, CSRF, logout, revocation and deployment details. Open registration through Auth-Gateway was decided separately by the owner on 2026-12-12; enabled upstream providers are an Auth-Gateway usage/configuration decision.
 
 ### Remaining joint validation gates
 
@@ -159,6 +159,6 @@ This owner decision supersedes the open choice among browser patterns in RPI-01 
 5. Validate Secure, HttpOnly, host-only cookie behavior, SameSite/callback behavior, CSRF defenses and same-origin DEV/HML/PRD topology.
 6. Align local logout, RP-Initiated Logout, Back-Channel Logout, session invalidation and token revocation with the current Auth-Gateway contract.
 7. Complete real-browser end-to-end tests; the isolated Auth-Gateway POC's HTTP smoke tests are not a substitute for this validation.
-8. Decide Auth-Gateway's registration/access policy for the RockPedia OIDC client separately. Public self-registration remains open and is not implied by BFF approval.
+8. Configure and validate the RockPedia OIDC client for the owner-approved open-registration policy. Enabled upstream providers are an Auth-Gateway usage/configuration decision and do not reopen Rockpedia registration.
 
 The decision is architectural and does not authorize implementation, schema/migrations, package installation, client registration or production rollout.

@@ -1,5 +1,8 @@
 # DOC-01 phase counts (2026-12-31)
 
+
+> **Historical snapshot:** counts predate the atomic UI/DASH/ADM/COM/AUD/ING criteria, downgrades and tab deliveries. Current row counts and percentage blockers are in the roadmap final section.
+
 Criteria rows by phase (Completed / Partial / Pending / total rows):
 Phase 0: 12/1/1/14 (reconciled 89.3%); Phase 1: 16/1/0/55;
 Phase 2: 5/0/4/9; Phase 3: 4/0/2/6; Phase 4: 5/0/2/7;

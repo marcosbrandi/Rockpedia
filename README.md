@@ -6,7 +6,7 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 
 ## Project progress overview
 
-**Overall project progress remains withheld** until all active phases are reconciled under the adopted Repo-Governance v1.5.0 equal-weight method. Phase 0 has been decomposed and reconciled: 12.5 / 14 criteria = 89.3%. Other phase percentages remain unavailable until their criteria and evidence are audited.
+**Overall project progress remains withheld.** The interim 66.5% (82.5/124) is superseded: the 2026-12-31 owner-decision reconciliation found approved requirements missing from its denominator and divergences hidden under Completed criteria. Under the adopted Repo-Governance v1.5.0 equal-weight method, only Phase 0 currently has a complete non-overlapping denominator: 12.5 / 14 criteria = 89.3%. Other phase percentages remain unavailable until overlapping candidate/atomic rows are merged into one denominator per phase with row-level evidence; see the roadmap percentage audit.
 
 | Phase | Progress |
 |---|---|
@@ -26,8 +26,9 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 
 The following capabilities are implemented on the canonical `master` branch. Their presence does not imply that every workflow has completed browser/runtime validation or that production deployment is ready.
 
-- Admin-managed catalog records for Artists, People, Titles, Songs, Releases, Recordings, line-ups, credits and related reference catalogs.
-- Public catalog navigation with global search, paginated lists, Artist/Person/Line-up Discography and Songbook views.
+- Admin-managed catalog records for Artists, People, Titles, Songs, Releases, Recordings, line-ups, credits and related reference catalogs, including Artist.Type (`Band`/`SoloArtist`/`Project`), deleted Artist/Person alias recovery, and Person activity-period editing (RP-001.01–.04).
+- Single tabbed wireframe: main tabs Home (Dashboard), Artist, Person, Title, Song and Search, plus an Admin-only Agents tab; Artist/Person/Title/Song detail pages use their approved detail tabs with role-based empty-tab visibility. Search content still lives on the standalone `/search` route until UI-03 is implemented.
+- Public catalog navigation with grouped global search, paginated lists, Artist/Person/Line-up Discography and Songbook views.
 - Catalog provenance through Sources, typed Evidence and bibliographic References.
 - Catalog image upload, primary-image selection and multi-image galleries.
 - Dashboard aggregates, rankings, genre filters and live invalidation through the exclusive SSE + HTTP architecture.
@@ -51,7 +52,7 @@ The accepted target is documented in [Target architecture](docs/architecture/tar
 - PostgreSQL with Entity Framework Core.
 - Blazor WebAssembly.
 - MudBlazor as the UI component standard.
-- An expandable, filterable statistics dashboard as the home page, with drill-down to catalog records.
+- An expandable, filterable statistics dashboard as the Home tab in the single tabbed wireframe, with drill-down to catalog records as the approved target; current drill-down/filter/chart gaps are tracked as DASH-01–DASH-12 in the roadmap.
 - Server-Sent Events (SSE) is the exclusive approved transport for server-to-browser live updates; HTTP remains authoritative for commands and reads. SignalR is rejected and has been removed from Rockpedia's dashboard implementation.
 - Clean Architecture dependency boundaries and vertical slices.
 - Auth-Gateway as the shared identity and authentication platform.
@@ -68,7 +69,6 @@ HML and PRD hosting, domains, reverse proxy, TLS, registry, CI/CD and deployment
 Rockpedia is an independent product within a broader ecosystem of cooperating services. Each repository has its own scope, roadmap and release authority. The relationships below describe intended responsibilities; they do not imply that every integration is already implemented or that one project governs another.
 
 | Project | Relationship to Rockpedia | Responsibility and boundary | Status |
-| [Repo-Governance](https://github.com/marcosbrandi/Repo-Governance) | Shared process governance | Defines reusable repository-management processes such as roadmap maintenance, branch lifecycle, validation evidence and release publication. It does not own Rockpedia's product scope, architecture, technical standards, priorities or release decisions. | v1.1.0 adopted; later governance versions require a separate Rockpedia-owned adoption PR. |
 |---|---|---|---|
 | [Repo-Governance](https://github.com/marcosbrandi/Repo-Governance) | Shared process governance | Defines reusable repository-management processes such as roadmap maintenance, branch lifecycle, validation evidence and release publication. It does not own Rockpedia's product scope, architecture, technical standards, priorities or release decisions. | v1.5.0 adopted at commit [`40defd73`](https://github.com/marcosbrandi/Repo-Governance/tree/40defd73fb4fbb11e5aa0f53969fd5989dab745b). |
 | [Auth-Gateway](https://github.com/marcosbrandi/Auth-Gateway) | Identity provider | Central authentication and identity platform. Rockpedia will delegate authentication to Auth-Gateway and consume validated identity/role information; Rockpedia remains responsible for its own application authorization and catalog rules. | Architecture and contract defined; runtime integration pending. |

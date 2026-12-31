@@ -2,7 +2,21 @@
 
 Historical delivery records and dated reconciliation notes moved from the roadmap. These records describe the state at the time of each entry; the [current roadmap](project-roadmap.md) and current repository evidence govern present status.
 
-## Latest completed delivery
+## Latest completed deliveries
+
+### Owner-decision reconciliation and tabbed wireframe (2026-12-31)
+
+- RP-001.01 Artist.Type integrated in PR #175 (merge `f02b176`): `Band`/`SoloArtist`/`Project`, no inference and no backfill because the database was empty.
+- RP-001.02/.03 Artist/Person deleted-alias recovery integrated in PR #176 (merge `da9bd74`): Admin include-deleted reads/editor toggle; public reads still exclude deleted aliases.
+- RP-001.04 Person activity-period editing integrated in PR #177 (merge `fd1e0eb`).
+- The UI navigation reconciliation was recorded in PR #179 (merge `89d3178`) and tracked by Issue #180. It found that the 2026-12-06 main/detail tab requirements and other owner decisions had not been decomposed into roadmap denominators.
+- Main form tabs integrated in PR #181 (merge `460d0d4`): Home = Dashboard, Artist, Person, Title, Song and Search above detail content, same routes for Visitor/User/Admin. Search content remains the standalone `/search` route (UI-03 pending).
+- Admin-only Agents tab integrated in PR #182 (merge `5d663fa`).
+- Atomic owner-decision criteria UI/DASH/ADM/COM/AUD/ING and DOC-06–DOC-09 were recorded in PR #183 (merge `5a97093`); divergent Completed criteria were downgraded to Partial.
+- Entity detail tabs and role visibility integrated in PR #184 (merge `dd0518f`): Artist/Person/Title/Song tabs, bounded Title Releases/Formats, Song Titles and Person Artists reads; ordinary users hide empty relationship tabs and Admin sees all tabs.
+- The interim DOC-01 overall score 82.5/124 = 66.5% (PR #174) is superseded. It omitted owner-decision criteria, counted divergences as Completed and predates the deliveries above. Only Phase 0 remains publishable at 12.5/14 = 89.3%; all other phase and overall percentages are withheld until overlapping rows are merged into complete denominators with row-level evidence.
+- Branch retirement completed earlier in this audit cycle: dry-run #52944846728 and owner-authorized LIVE #52945124553 deleted 14/14 allowlisted branches including `main`; closeout PR #162.
+
 
 ### Catalog query batching and ingestion test diagnostics (2026-12-27)
 

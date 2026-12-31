@@ -1,10 +1,10 @@
 # Rockpedia local-user lifecycle
 
-**Status:** Owner-approved identity boundary, BFF selection and initial Administrator bootstrap rule; remaining local onboarding/lifecycle policies require decisions before implementation.
+**Status:** Owner-approved identity boundary, BFF selection, open registration through Auth-Gateway, automatic local provisioning as `User`/`Active`, and initial Administrator bootstrap rule; the genuinely open lifecycle items are listed in §12. Implementation remains in the final Auth-Gateway phase.
 **Date:** 2026-12-05
 **Scope:** Rockpedia local application users, identity mapping, authorization and user-owned data.
 
-This is a design proposal, not approval to create schema, migrations, endpoints or production authentication behavior.
+This document records approved product/identity decisions and the remaining open lifecycle policies. It is not approval to create schema, migrations, endpoints or production authentication behavior before the final Auth-Gateway phase.
 
 ## 1. Responsibility boundary
 
@@ -35,7 +35,7 @@ The local database may use its own immutable user ID. Ratings and collection ent
 3. Rockpedia extracts trusted iss and sub.
 4. In one transaction, it looks up the exact (Issuer, Subject) mapping.
 5. If a mapping exists, apply the local account-state rules in section 4.
-6. If none exists, apply the approved local onboarding policy: automatic provisioning, invitation/approval, or disabled provisioning.
+6. If none exists, automatically provision the local profile under the owner-approved default below.
 7. Record provisioning/denial as an auditable event. Never store tokens or full raw claim payloads.
 
 ### Owner-approved default
@@ -61,7 +61,7 @@ Keep Auth-Gateway central Account status separate from Rockpedia local-user stat
 | Suspended | Rockpedia has locally blocked the profile | Deny protected Rockpedia operations even if central authentication succeeds |
 | Deleted | Profile closed; retained as tombstone/anonymized record | Deny access; never silently recreate through first-login provisioning |
 
-Recommendation: if automatic provisioning is approved, start users as Active. Pending is needed only if invitation/approval is selected. A Deleted identity must not be recreated by ordinary sign-in.
+Owner-approved default: automatically provisioned users start as Active. Pending is not the default onboarding state; it remains available only for a future explicitly approved hold/approval flow. A Deleted identity must not be recreated by ordinary sign-in.
 
 Central suspension/disablement is controlled by Auth-Gateway, not Rockpedia. Auth-Gateway must deny new authorization/refresh and propagate revocation under its approved contract. Rockpedia must invalidate or reject affected sessions when a valid revocation signal is received and respect any remaining access-token validity window.
 
@@ -188,16 +188,16 @@ Events should include immutable event ID, UTC timestamp, event type/outcome, act
 
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
-| RUL-01 | Default local onboarding | Automatic provisioning after Auth-Gateway client authorization for public Rockpedia | Open |
-| RUL-02 | Initial local state | Active for automatic provisioning; Pending only with approval/invitation | Open |
-| RUL-03 | New user's local role | Ordinary User, never Admin | Proposed |
-| RUL-04 | Identity key | Unique exact (Issuer, Subject) | Proposed |
+| RUL-01 | Default local onboarding | Automatic provisioning after Auth-Gateway client authorization for public Rockpedia | **Approved** |
+| RUL-02 | Initial local state | Active for automatic provisioning; Pending is not the default onboarding state | **Approved** |
+| RUL-03 | New user's local role | Ordinary User, except the one-time first-Administrator bootstrap in §5 | **Approved** |
+| RUL-04 | Identity key | Unique exact (Issuer, Subject) | **Approved** |
 | RUL-05 | Profile synchronization | Initialize missing fields; preserve user-managed display name | Open |
 | RUL-06 | Local suspension | Rockpedia-only; deny local operations and preserve data | Proposed |
 | RUL-07 | Reactivation authority | Authorized Rockpedia administrator, audited | Proposed |
 | RUL-08 | Account closure/deletion | Controlled anonymization/tombstone; no default hard delete | Open |
 | RUL-09 | User self-deletion | Decide product behavior and retention requirements | Open |
-| RUL-10 | Local admin bootstrap | Separate protected one-time proof; email alone never grants Admin | Open |
+| RUL-10 | Local admin bootstrap | Configured `Bootstrap:AdminEmail` is only the one-time selector after validated Auth-Gateway authentication; identity remains exact `(iss, sub)`, with no email linking/merging or later promotion by email | **Approved** |
 | RUL-11 | Identity reassociation | Explicit recovery; never auto-map changed subject/email | Proposed |
 | RUL-12 | Audit retention | Define duration and privacy/operational controls | Open |
 
@@ -206,9 +206,9 @@ Events should include immutable event ID, UTC timestamp, event type/outcome, act
 Do not create local-user schema, migrations, provisioning endpoints or production authorization until:
 1. Auth-Gateway issuer, client-access, token and revocation contracts are approved for consumer use.
 2. The owner-approved RockPedia BFF integration is implemented and its browser/session boundary is validated.
-3. The owner decides automatic provisioning vs invitation/approval/disabled onboarding.
-4. Local states and account-closure semantics are approved.
-5. Local administrator bootstrap no longer relies on email equality alone.
+3. Automatic provisioning as `User`/`Active` and open registration through Auth-Gateway are implemented under the approved decisions above.
+4. The genuinely open local-state/account-closure semantics in §12 (RUL-05–RUL-09, RUL-11 and RUL-12) are approved.
+5. The approved `Bootstrap:AdminEmail` selector is implemented with the exact `(iss, sub)` identity boundary and one-time/no-email-linking safeguards in §5.
 6. Profile claim mapping and user-editable fields are defined.
 7. Local session invalidation and central logout/revocation are testable.
 8. Tests cover first-login races/idempotency, identity conflicts, suspended/deleted users, privilege escalation, ownership and revocation.
@@ -229,8 +229,8 @@ A public read-only catalog slice may proceed independently. Ratings, collection 
 - Visitor is anonymous and has no persisted local profile, ApplicationUser row or Visitor role. Public browsing does not provision a local account.
 - Anonymous access is read-only. Voting, public comments, personal collection operations, catalog-information reports and administrative operations require an authenticated local profile with the corresponding RockPedia permission.
 - The RockPedia application provides Sign in and Register entry actions. They route through the RockPedia BFF into Auth-Gateway's hosted OIDC experience; RockPedia never collects provider credentials or stores local passwords.
-- Register is an entry point, not an unconditional promise of public self-registration. The per-client Auth-Gateway registration/access policy must be explicitly configured. Public self-registration versus invitation/approval remains open.
-- Successful OIDC authentication is mapped to the local profile by exact validated `(iss, sub)`. New users receive only ordinary User privileges, never Admin.
+- Registration is open through Auth-Gateway (owner decision, 2026-12-12). Which upstream providers Auth-Gateway enables is an Auth-Gateway usage/configuration decision; it does not reopen Rockpedia registration or change the local provisioning/role rules.
+- Successful OIDC authentication is mapped to the local profile by exact validated `(iss, sub)`. New users receive ordinary User privileges, except for the one-time first-Administrator bootstrap in §5.
 - The BFF is the selected browser integration from the beginning of the RockPedia architecture. The Blazor WebAssembly client receives no OAuth tokens; the BFF owns the server-side OIDC callback, token custody and RockPedia browser session.
 
 This section records the approved product boundary and BFF selection, not implementation authorization. The Auth-Gateway BFF public package/API proposal remains provisional; validate the actual consumer integration and browser behavior before treating authentication as operational.

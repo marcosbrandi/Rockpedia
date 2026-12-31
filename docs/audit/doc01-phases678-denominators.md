@@ -8,3 +8,5 @@ Phase 7 (10): 4 Completed, 2 Partial, 4 Pending.
 Phase 8 (7): 3 Completed (contracts/direction), 4 Pending (runtime).
 
 Each row requires exact-SHA evidence before scoring.
+
+Owner approved denominators 2026-12-31.

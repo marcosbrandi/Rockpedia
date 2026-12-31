@@ -240,14 +240,26 @@ public sealed class PersonActivityCommandHandlers(
             () => PersonActivityPeriodResult.From(period), cancellationToken);
     }
 
-    public Task<UseCaseResult<PersonActivityPeriodResult>> HandleAsync(
-        UpdatePersonActivityPeriodCommand command, CancellationToken cancellationToken) =>
-        ExecutePeriodAsync(command.Actor, command.ActivityPeriodId, "update",
+    public async Task<UseCaseResult<PersonActivityPeriodResult>> HandleAsync(
+        UpdatePersonActivityPeriodCommand command, CancellationToken cancellationToken)
+    {
+        if (command.Actor.IsAdmin)
+        {
+            var typeError = await ValidateActivityTypeAsync(
+                command.ActivityTypeId, cancellationToken);
+            if (typeError is not null)
+            {
+                return typeError;
+            }
+        }
+
+        return await ExecutePeriodAsync(command.Actor, command.ActivityPeriodId, "update",
             (period, now) => period.Update(
                 command.ActivityTypeId,
                 command.StartDate?.ToPartialDate(), command.EndDate?.ToPartialDate(),
                 command.IsOngoing, command.Note, now),
             cancellationToken);
+    }
 
     public Task<UseCaseResult<PersonActivityPeriodResult>> HandleAsync(
         SoftDeletePersonActivityPeriodCommand command,

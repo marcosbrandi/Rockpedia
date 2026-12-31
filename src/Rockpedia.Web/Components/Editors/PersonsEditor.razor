@@ -131,8 +131,10 @@
                     <td>@TypeName(period.ActivityTypeId)</td>
                     <td>@period.StartDate</td>
                     <td>@(period.IsOngoing ? "Ongoing" : period.EndDate?.ToString())</td>
-                    <td>@period.Note</td>
+                    <td>@period.Note@(period.HasChronologyWarning ? " — chronology warning" : "")@(period.IsDeleted ? " — deleted" : "")</td>
                     <td>
+                        <MudButton Size="Size.Small"
+                                   OnClick="() => SelectPeriodAsync(period)">Edit</MudButton>
                         <MudButton Size="Size.Small" Color="Color.Error"
                                    OnClick="() => DeletePeriodAsync(period)">Delete</MudButton>
                         <MudButton Size="Size.Small"
@@ -155,6 +157,26 @@
             <MudTextField @bind-Value="_periodNote" Label="Note" />
             <MudButton Variant="Variant.Outlined" OnClick="AddPeriodAsync">Add period</MudButton>
         </MudStack>
+        @if (_editingPeriod is not null)
+        {
+            <MudText Typo="Typo.subtitle1" Class="mt-4">Edit activity period</MudText>
+            <MudSelect T="Guid?" @bind-Value="_editPeriodTypeId" Label="Activity type" Clearable="true">
+                @foreach (var type in _activityTypes)
+                {
+                    <MudSelectItem T="Guid?" Value="@type.Id">@type.Name</MudSelectItem>
+                }
+            </MudSelect>
+            <PartialDateFields @ref="_editPeriodStart" Label="Period start" />
+            <PartialDateFields @ref="_editPeriodEnd" Label="Period end" />
+            <MudStack Row="true" Spacing="2">
+                <MudCheckBox T="bool" @bind-Value="_editPeriodOngoing" Label="Ongoing" />
+                <MudTextField @bind-Value="_editPeriodNote" Label="Note" />
+                <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                           OnClick="SavePeriodAsync">Save period</MudButton>
+                <MudButton Variant="Variant.Outlined"
+                           OnClick="CancelPeriodEdit">Cancel</MudButton>
+            </MudStack>
+        }
 
         <MudText Typo="Typo.h6" Class="mt-6">Default roles (suggestions only)</MudText>
         <MudStack Row="true" Class="flex-wrap">
@@ -210,6 +232,12 @@
     private PartialDateFields? _periodEnd;
     private bool _periodOngoing;
     private string _periodNote = "";
+    private PersonActivityPeriodDto? _editingPeriod;
+    private Guid? _editPeriodTypeId;
+    private PartialDateFields? _editPeriodStart;
+    private PartialDateFields? _editPeriodEnd;
+    private bool _editPeriodOngoing;
+    private string _editPeriodNote = "";
     private List<PersonDefaultRoleDto> _defaultRoles = [];
     private List<RoleDto> _roles = [];
     private Guid? _defaultRoleId;
@@ -263,6 +291,7 @@
 
     private async Task SelectAsync(PersonDto person)
     {
+        _editingPeriod = null;
         _selected = person;
         _editBirthName = person.BirthName;
         _editBirthPlace = person.BirthPlace ?? "";
@@ -394,6 +423,37 @@
                     note = string.IsNullOrWhiteSpace(_periodNote) ? null : _periodNote
                 }));
         if (ok) await ReloadSelectedAsync();
+    }
+
+    private async Task SelectPeriodAsync(PersonActivityPeriodDto period)
+    {
+        _editingPeriod = period;
+        _editPeriodTypeId = period.ActivityTypeId;
+        _editPeriodOngoing = period.IsOngoing;
+        _editPeriodNote = period.Note ?? "";
+        StateHasChanged();
+        await Task.Yield();
+        _editPeriodStart?.Set(period.StartDate);
+        _editPeriodEnd?.Set(period.EndDate);
+    }
+
+    private void CancelPeriodEdit() => _editingPeriod = null;
+
+    private async Task SavePeriodAsync()
+    {
+        if (_editingPeriod is null) return;
+        var ok = await Actions.RunAsync("Activity period saved.", () =>
+            Api.PutAsync<PersonActivityPeriodDto>(
+                $"/api/catalog/person-activity-periods/{_editingPeriod.Id}", new
+                {
+                    activityTypeId = _editPeriodTypeId,
+                    startDate = _editPeriodStart?.ToRequest(),
+                    endDate = _editPeriodOngoing ? null : _editPeriodEnd?.ToRequest(),
+                    isOngoing = _editPeriodOngoing,
+                    note = string.IsNullOrWhiteSpace(_editPeriodNote)
+                        ? null : _editPeriodNote
+                }));
+        if (ok) { _editingPeriod = null; await ReloadSelectedAsync(); }
     }
 
     private async Task DeletePeriodAsync(PersonActivityPeriodDto period)

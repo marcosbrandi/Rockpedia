@@ -139,3 +139,5 @@ This rule applies to every repository, branch, feature and service that contribu
 - Capture baseline and post-fix measurements for representative collection sizes when runtime measurement is feasible. Never claim runtime performance evidence from static inspection alone.
 - Apply the same audit during source-repository assimilation: identify inherited N+1 patterns before copying code, fix them in maintained implementation branches, and record why reference-only code is intentionally left unchanged.
 - Before closing a feature or consolidation task, perform a focused N+1 scan across its UI, API, Application, and Infrastructure paths and record confirmed cases and false positives.
+
+- UI template reference: https://github.com/Maanfee/Maanfee-Dashboard — MudBlazor dashboard template to evaluate as home page when UI development resumes (owner, 2026-12-31). Login part may be reused separately in Auth-Gateway.

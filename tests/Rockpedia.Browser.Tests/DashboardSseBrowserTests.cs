@@ -207,8 +207,11 @@ public sealed class DashboardSseBrowserTests
             var tabsOverflow = await mainTabs.EvaluateAsync<bool>(
                 "element => element.scrollWidth > element.clientWidth + 1");
 
+            var overflowDetails = await appBar.EvaluateAsync<string>(
+                "element => { const root = element.getBoundingClientRect(); return Array.from(element.querySelectorAll('*')).filter(node => node.getBoundingClientRect().right > root.right + 1).map(node => node.tagName.toLowerCase() + '.' + (typeof node.className === 'string' ? node.className : '') + ':' + Math.round(node.getBoundingClientRect().right - root.right) + 'px').join(' | '); }");
+
             Assert.False(appBarOverflows,
-                $"The application header overflows at a viewport width of {width}px.");
+                $"The application header overflows at {width}px (scrollWidth={await appBar.EvaluateAsync<int>("element => element.scrollWidth")}, clientWidth={await appBar.EvaluateAsync<int>("element => element.clientWidth")}). Descendants: {overflowDetails}");
             Assert.False(tabsOverflow,
                 $"The primary tab container overflows at a viewport width of {width}px.");
         }

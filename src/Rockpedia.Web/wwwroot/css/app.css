@@ -134,7 +134,8 @@ code {
     }
 
     .rockpedia-global-search {
-        flex-basis: clamp(6.5rem, 28vw, 9rem);
+        flex-basis: clamp(5rem, 25vw, 8rem);
+        min-width: 5rem;
     }
 
     /* Keep the development role toggle accessible without its long label. */

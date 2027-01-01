@@ -5,7 +5,7 @@
                   OnKeyDown="OnKeyDown" />
     <MudButton Variant="Variant.Outlined" OnClick="LoadAsync">Search</MudButton>
     <MudSelect T="Guid?" Value="Value" ValueChanged="OnValueChanged" Label="@Label"
-               Clearable="@Clearable" Style="min-width:220px">
+               Clearable="@Clearable" Style="min-width:min(220px, 100%)">
         @foreach (var option in _options)
         {
             <MudSelectItem T="Guid?" Value="@option.Id">@option.Name</MudSelectItem>

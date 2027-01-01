@@ -13,6 +13,9 @@ public sealed class ResponsiveFormsBrowserTests
         Assert.False(string.IsNullOrWhiteSpace(baseUrl),
             "ROCKPEDIA_BROWSER_BASE_URL must point to the running Web container.");
 
+        // This browser smoke test uses the existing Development-only Admin-mode
+        // scaffold only to render editor forms for responsive-layout checks. It
+        // does not assert or substitute for production Admin role authorization.
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(
             new BrowserTypeLaunchOptions { Headless = true });

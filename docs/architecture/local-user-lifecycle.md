@@ -1,6 +1,6 @@
 # Rockpedia local-user lifecycle
 
-**Status:** Owner-approved identity boundary, BFF selection, open registration through Auth-Gateway, automatic local provisioning as `User`/`Active`, and initial Administrator bootstrap rule; the genuinely open lifecycle items are listed in §12. Implementation remains in the final Auth-Gateway phase.
+**Status:** Owner-approved identity boundary, BFF selection, open registration through Auth-Gateway, automatic local provisioning as `User`/`Active`, initial Administrator bootstrap rule, and Rockpedia-local role/permission ownership; the genuinely open lifecycle items are listed in §12. Auth-Gateway authenticates; Rockpedia exclusively authorizes. Authentication integration and Rockpedia authorization are separate responsibilities.
 **Date:** 2026-12-05
 **Scope:** Rockpedia local application users, identity mapping, authorization and user-owned data.
 
@@ -204,7 +204,7 @@ Events should include immutable event ID, UTC timestamp, event type/outcome, act
 
 ## 13. Implementation gates
 
-Do not create local-user schema, migrations, provisioning endpoints or production authorization until:
+The following gates govern production identity integration, authenticated user lifecycle and session behavior. They do not make Auth-Gateway responsible for authorization or a prerequisite for implementing Rockpedia's local roles, permissions and authorization policies. Do not enable production operations that require an authenticated identity until:
 1. Auth-Gateway issuer, client-access, token and revocation contracts are approved for consumer use.
 2. The owner-approved RockPedia BFF integration is implemented and its browser/session boundary is validated.
 3. Automatic provisioning as `User`/`Active` and open registration through Auth-Gateway are implemented under the approved decisions above.

@@ -198,9 +198,9 @@ jobs:
 
           # Verify the SPA entry point exposes the Development environment header
           # consumed by Blazor WebAssembly before browser tests rely on admin mode.
-          curl --fail --silent --show-error \\
-            --dump-header "$RUNNER_TEMP/web.headers" \\
-            --output /dev/null \\
+          curl --fail --silent --show-error \
+            --dump-header "$RUNNER_TEMP/web.headers" \
+            --output /dev/null \
             http://127.0.0.1:8081/
           cat "$RUNNER_TEMP/web.headers"
           grep -Eqi '^Blazor-Environment: Development' "$RUNNER_TEMP/web.headers"

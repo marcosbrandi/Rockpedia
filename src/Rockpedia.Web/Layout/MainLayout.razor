@@ -30,15 +30,9 @@
                        ValueChanged="Permissions.SetAdminMode"
                        Color="Color.Warning" Label="Admin mode" />
         }
-        <MudText Typo="Typo.body2">The rock encyclopedia</MudText>
     </MudAppBar>
     <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
         <MudNavMenu>
-            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard">Dashboard</MudNavLink>
-            <MudNavLink Href="/artists" Icon="@Icons.Material.Filled.Groups">Artists</MudNavLink>
-            <MudNavLink Href="/titles" Icon="@Icons.Material.Filled.Album">Titles</MudNavLink>
-            <MudNavLink Href="/songs" Icon="@Icons.Material.Filled.MusicNote">Songs</MudNavLink>
-            <MudNavLink Href="/persons" Icon="@Icons.Material.Filled.Person">People</MudNavLink>
             <MudNavLink Href="/genres" Icon="@Icons.Material.Filled.Category">Genres</MudNavLink>
             <MudNavLink Href="/releases" Icon="@Icons.Material.Filled.LibraryMusic">Releases</MudNavLink>
             <MudNavLink Href="/recordings" Icon="@Icons.Material.Filled.Mic">Recordings</MudNavLink>
@@ -51,14 +45,13 @@
             <MudNavLink Href="/activity-types" Icon="@Icons.Material.Filled.Timeline">Activity types</MudNavLink>
             <MudNavLink Href="/sources" Icon="@Icons.Material.Filled.MenuBook">Sources</MudNavLink>
             <MudDivider Class="my-2" />
-            <MudNavLink Href="/audit" Icon="@Icons.Material.Filled.FactCheck">Audit</MudNavLink>
-            <MudNavLink Href="/access" Icon="@Icons.Material.Filled.MonitorHeart">Access log</MudNavLink>
-            <MudNavLink Href="/agents" Icon="@Icons.Material.Filled.SmartToy">Agents</MudNavLink>
             @if (Permissions.CanEditCatalog)
             {
                 <MudDivider Class="my-2" />
-                <MudText Typo="Typo.overline" Class="px-4">Administration · Settings</MudText>
-                <MudNavLink Href="/admin/settings/rankings" Icon="@Icons.Material.Filled.Tune">Rankings</MudNavLink>
+                <MudText Typo="Typo.overline" Class="px-4">Administration</MudText>
+                <MudNavLink Href="/audit" Icon="@Icons.Material.Filled.FactCheck">Audit</MudNavLink>
+                <MudNavLink Href="/access" Icon="@Icons.Material.Filled.MonitorHeart">Access log</MudNavLink>
+                <MudNavLink Href="/admin/settings/rankings" Icon="@Icons.Material.Filled.Tune">Ranking settings</MudNavLink>
             }
         </MudNavMenu>
     </MudDrawer>

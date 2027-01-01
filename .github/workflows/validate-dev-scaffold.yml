@@ -198,12 +198,16 @@ jobs:
           # and inject it only into this ephemeral CI container, never runtime Nginx.
           docker exec rockpedia-smoke-web sh -c "sed -i '/try_files /i\\        add_header Blazor-Environment Development always;' /etc/nginx/conf.d/default.conf && grep -n -B 2 -A 2 'Blazor-Environment' /etc/nginx/conf.d/default.conf && nginx -t && nginx -s reload"
 
-          # Blazor WebAssembly reads Blazor-Environment from the boot JSON response,
-          # not from index.html. Verify the exact resource consumed by the runtime.
+          # Blazor WebAssembly reads Blazor-Environment from the published boot JSON.
+          # Discover its actual publish path rather than assuming a static URL.
+          boot_file=$(docker exec rockpedia-smoke-web sh -c "find /usr/share/nginx/html -type f -name blazor.boot.json -print -quit")
+          test -n "$boot_file"
+          boot_path="${boot_file#/usr/share/nginx/html}"
+          printf 'Blazor boot resource: %s\\n' "$boot_path"
           curl --fail --silent --show-error \
             --dump-header "$RUNNER_TEMP/web.headers" \
             --output /dev/null \
-            http://127.0.0.1:8081/_framework/blazor.boot.json
+            "http://127.0.0.1:8081$boot_path"
           cat "$RUNNER_TEMP/web.headers"
           grep -Eqi '^Blazor-Environment: Development' "$RUNNER_TEMP/web.headers"
 

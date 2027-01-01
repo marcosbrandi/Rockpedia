@@ -192,12 +192,14 @@ jobs:
             --publish 127.0.0.1:8081:8080 \
             rockpedia-web:ci
 
-          # Standalone Blazor WASM reads its environment from the boot response,
-          # not the nginx process environment. Enable it only in this CI container.
-          docker exec rockpedia-smoke-web sh -c "sed -i '1i add_header Blazor-Environment Development always;' /etc/nginx/conf.d/default.conf && nginx -s reload"
+          # The existing Development-only Admin-mode switch is used here only
+          # as a temporary browser-layout fixture for editor forms. This does not
+          # model production role authorization. Keep the header in the SPA location
+          # and inject it only into this ephemeral CI container, never runtime Nginx.
+          docker exec rockpedia-smoke-web sh -c "sed -i '/location \\/ {/a\\        add_header Blazor-Environment Development always;' /etc/nginx/conf.d/default.conf && nginx -t && nginx -s reload"
 
-          # Verify the SPA entry point exposes the Development environment header
-          # consumed by Blazor WebAssembly before browser tests rely on admin mode.
+          # Blazor WebAssembly reads its environment from the boot response.
+          # Verify the CI-only fixture is active before the browser smoke test.
           curl --fail --silent --show-error \
             --dump-header "$RUNNER_TEMP/web.headers" \
             --output /dev/null \

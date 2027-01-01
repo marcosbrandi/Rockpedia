@@ -192,28 +192,8 @@ jobs:
             --publish 127.0.0.1:8081:8080 \
             rockpedia-web:ci
 
-          # The existing Development-only Admin-mode switch is used here only
-          # as a temporary browser-layout fixture for editor forms. This does not
-          # model production role authorization. Keep the header in the SPA location
-          # and inject it only into this ephemeral CI container, never runtime Nginx.
-          docker exec rockpedia-smoke-web sh -c "sed -i '/try_files /i\\        add_header Blazor-Environment Development always;' /etc/nginx/conf.d/default.conf && grep -n -B 2 -A 2 'Blazor-Environment' /etc/nginx/conf.d/default.conf && nginx -t && nginx -s reload"
-
-          # Blazor WebAssembly reads Blazor-Environment from the published boot JSON.
-          # Discover its actual publish path rather than assuming a static URL.
-          boot_file=$(docker exec rockpedia-smoke-web sh -c "find /usr/share/nginx/html -type f -name blazor.boot.json -print | head -n 1")
-          if [[ -z "$boot_file" ]]; then
-            echo "Published Blazor boot manifest was not found. Published static files:"
-            docker exec rockpedia-smoke-web sh -c "find /usr/share/nginx/html -maxdepth 3 -type f -print | sort | head -n 100"
-            exit 1
-          fi
-          boot_path="${boot_file#/usr/share/nginx/html}"
-          printf 'Blazor boot resource: %s\n' "$boot_path"
-          curl --fail --silent --show-error \
-            --dump-header "$RUNNER_TEMP/web.headers" \
-            --output /dev/null \
-            "http://127.0.0.1:8081$boot_path"
-          cat "$RUNNER_TEMP/web.headers"
-          grep -Eqi '^Blazor-Environment: Development' "$RUNNER_TEMP/web.headers"
+          # The Web image is built with Development only for this ephemeral
+          # browser fixture. The Dockerfile defaults to Production for normal builds.
 
           for attempt in {1..30}; do
             if curl --fail --silent http://127.0.0.1:8082/health/live > /dev/null; then

@@ -11,7 +11,8 @@
 <MudLayout>
     <MudAppBar Elevation="1" Class="rockpedia-appbar">
         <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit"
-                       Edge="Edge.Start" OnClick="() => _drawerOpen = !_drawerOpen" />
+                       Edge="Edge.Start" Size="Size.Small" Class="rockpedia-menu-toggle"
+                       OnClick="() => _drawerOpen = !_drawerOpen" />
         <MudLink Href="/" Color="Color.Inherit" Underline="Underline.None">
             <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
                 <MudImage Src="logo.png" Alt="Rockpedia" Height="36" />
@@ -23,6 +24,7 @@
                       Class="mx-1 rockpedia-global-search"
                       OnKeyDown="HandleGlobalSearchKeyDown" />
         <MudIconButton Icon="@Icons.Material.Filled.Search" Color="Color.Inherit"
+                       Size="Size.Small" Class="rockpedia-global-search-button"
                        OnClick="SearchCatalog" />
         @if (Permissions.IsDevelopment)
         {

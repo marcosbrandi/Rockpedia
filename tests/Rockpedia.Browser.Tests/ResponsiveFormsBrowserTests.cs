@@ -37,13 +37,22 @@ public sealed class ResponsiveFormsBrowserTests
                 await search.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 60_000 });
                 await AssertWithinViewportAsync(search, width, route + " user search");
 
-                var admin = page.Locator(".rockpedia-admin-mode-toggle");
+                var admin = page.GetByRole(AriaRole.Switch, new PageGetByRoleOptions { Name = "Admin mode", Exact = true });
                 await admin.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 30_000 });
                 await admin.ClickAsync();
                 var heading = page.GetByText(editor, new PageGetByTextOptions { Exact = true });
                 await heading.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 30_000 });
                 var paper = heading.Locator("..");
                 await AssertWithinViewportAsync(paper, width, route + " admin form");
+
+                var controls = paper.Locator(".mud-input-control, .mud-button-root, .mud-switch");
+                var controlCount = await controls.CountAsync();
+                Assert.True(controlCount > 0, route + " form should expose interactive controls.");
+                for (var controlIndex = 0; controlIndex < controlCount; controlIndex++)
+                {
+                    await AssertWithinViewportAsync(controls.Nth(controlIndex), width,
+                        $"{route} form control {controlIndex + 1}/{controlCount}");
+                }
 
                 var create = paper.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Create draft" });
                 await create.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });

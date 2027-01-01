@@ -432,3 +432,16 @@ PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134) was merged into `m
 - The separate 30-minute soak workflow was integrated by PR #137 as `588dbf382841e3e9fdaae6f9aaf1c3dd8daf8ddd`; post-merge validation [#51857809620](https://github.com/marcosbrandi/Rockpedia/actions/runs/51857809620) and cleanup [#51858442486](https://github.com/marcosbrandi/Rockpedia/actions/runs/51858442486) succeeded.
 - The owner explicitly decided that no Contabo VPS or SmarterASP validation will be performed in this phase. Provider-specific request-lifetime/proxy checks are deferred until a concrete deployment/provider is selected and are not current blockers.
 - ADR-006 records the Accepted ecosystem-wide SSE-only decision. External monitoring and broader lifecycle/navigation/disposal race coverage remain production-readiness follow-ups. No functional roadmap percentage change.
+
+### Responsive application shell and form layout — PR #192 (2027-01-01)
+
+**Status: Integrated and post-merge validated on `master`.**
+
+- PR [#192](https://github.com/marcosbrandi/Rockpedia/pull/192) delivered logo-only header branding, de-duplicated secondary navigation, Admin-only secondary navigation entries, responsive global-search sizing, compact scrollable primary tabs and narrow-screen wrapping/width constraints for shared Artist, Person, Title and Song form controls.
+- The final PR head was `b4f9f763038595a4562a75e0de1dd93a4000c49f`; exact-head validation [run #1737](https://github.com/marcosbrandi/Rockpedia/actions/runs/53148006405) passed all nine jobs. Drift/consistency [run #54](https://github.com/marcosbrandi/Rockpedia/actions/runs/53148006407) passed.
+- Owner-authorized squash merge commit: `56be91202d67bd577433895d3a504540908e73a1`.
+- Exact-SHA post-merge validation [run #1738](https://github.com/marcosbrandi/Rockpedia/actions/runs/53151570563) passed all nine jobs: solution build, all five test partitions, aggregate test gate, Docker build/smoke, direct/proxied SSE checks, two-replica invalidation and browser smoke. Drift/consistency [run #55](https://github.com/marcosbrandi/Rockpedia/actions/runs/53151570583) passed.
+- Governed cleanup [run #143](https://github.com/marcosbrandi/Rockpedia/actions/runs/53152024719) verified the exact merge SHA and deleted `feat/ui-shell-layout-2026-12-31`; a subsequent branch lookup confirmed it absent. No manual branch deletion was performed.
+- Responsive browser coverage checks shell overflow and Artist/Person/Title/Song form layout at 320px, 375px and 600px. It is layout coverage only, not full CRUD/editor-interaction acceptance or visual review beyond the automated checks.
+- Owner clarification: Auth-Gateway authenticates and supplies validated identity only. Rockpedia exclusively owns local profiles, roles, permissions and authorization. Development/Testing/Production are runtime environments and must not grant or remove Admin privileges. The Development-only switch/fabricated actor remains temporary test scaffolding.
+- No functional roadmap percentage change is claimed; the atomic denominator remains 129/235 = 54.9%. Issue #180 remains open for remaining UI reconciliation and basic form usability.

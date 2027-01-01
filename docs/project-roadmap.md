@@ -1,6 +1,6 @@
 # Rockpedia — Master Roadmap
 
-> **Project control panel.** Snapshot date: 2026-12-31. Status snapshot taken against canonical `master` at `9526037` (PR #191) — a dated snapshot baseline, not the current `master` tip: it records the `master` commit observed on the snapshot date, before the change carrying this note, so it lags the live tip by at least that change's merge commit. Context recovery must fetch the live `master` SHA separately and never treat this baseline as the current tip. **Audit: closed** (2026-12-31). Current state lives in [Project Status](project-status.md), the single entry point; audit documents are closed historical snapshots. This does not claim runtime validation. Percentages use the adopted Repo-Governance v1.5.0 equal-weight method (Completed = 1, Partial = 0.5, Pending = 0, Parked excluded) over atomic criteria counted exactly once in exactly one phase. **All Phases 0–9 are included; overall progress is 129/235 = 54.9%.** Undecided owner scope counts as Pending decision criteria, not as an exclusion. The interim 66.5% (82.5/124) and the closed-denominator subtotal 71.1% (77.5/109) remain superseded. Draft/open PRs do not count as delivered on master.
+> **Project control panel.** Snapshot date: 2027-01-01. Status snapshot taken against canonical `master` at `56be912` (PR #192) — a dated snapshot baseline, not the current `master` tip: it records the `master` commit observed on the snapshot date, before the change carrying this note, so it lags the live tip by at least that change's merge commit. Context recovery must fetch the live `master` SHA separately and never treat this baseline as the current tip. **Audit: closed** (2026-12-31). Current state lives in [Project Status](project-status.md), the single entry point; audit documents are closed historical snapshots. This does not claim runtime validation. Percentages use the adopted Repo-Governance v1.5.0 equal-weight method (Completed = 1, Partial = 0.5, Pending = 0, Parked excluded) over atomic criteria counted exactly once in exactly one phase. **All Phases 0–9 are included; overall progress is 129/235 = 54.9%.** Undecided owner scope counts as Pending decision criteria, not as an exclusion. The interim 66.5% (82.5/124) and the closed-denominator subtotal 71.1% (77.5/109) remain superseded. Draft/open PRs do not count as delivered on master.
 
 ## Repository language policy
 
@@ -458,7 +458,7 @@ Core public Artist/Person/Title/Song/Release list pagination is tracked under Ph
 | 6 | RP-006 | Collection audit and personal-data isolation | 5 | Partial | Medium |
 | 7 | RP-007 | Rockpedia–MusicHub contract: external IDs, lookup and provider links | 8 | Queued | Medium |
 | 8 | RP-008 | Complete ingestion workflow and AI-Gateway integration | 7 | Partial / conditional | Large |
-| 9 | RP-009 | Auth-Gateway integration and real authorization | 9 | Pending | Large |
+| 9 | RP-009 | Auth-Gateway authentication integration and Rockpedia-local authorization | 9 | Pending | Large |
 | 10 | RP-010 | Integrated runtime and HML/PRD preparation with shared architecture | 9 | Pending | Large |
 | 11 | RP-011 | Future Sentinel integration for Title/Release | 8 | Planned | Large |
 | 12 | RP-012 | Dashboard visual redesign — Issue #66 | 6 | Deferred | Medium |
@@ -547,6 +547,7 @@ A full reconciliation of owner decisions in `PROJECT_MEMORY.md` and `docs/archit
 | UI-01 Main form tabs shell (Phase 4; Home = Dashboard, Artist, Person, Title, Song, Search above detail content, same routes for Visitor/User/Admin) | **Completed** | PR #181, merge `460d0d4`; `MainFormTabs.razor`. Search content is still the standalone page — see UI-03 |
 | UI-02 Agents tab, Admin-only (Phase 7) | **Completed** | PR #182, merge `5d663fa`; visible only in admin mode |
 | UI-06–UI-10 Entity detail tabs and role visibility (Phase 4) | **Completed** | PR #184, merge `dd0518f`; Artist/Person/Title/Song detail tabs, bounded Title Releases/Formats, Song Titles and Person Artists reads; ordinary users hide empty relationship tabs, Admin sees all tabs |
+| Responsive application shell and shared Artist/Person/Title/Song form layout | **Completed** | PR #192, squash merge `56be912`; exact-SHA post-merge validation [run #1738](https://github.com/marcosbrandi/Rockpedia/actions/runs/53151570563); responsive browser checks at 320px, 375px and 600px. Layout coverage only; no full CRUD/editor-interaction claim. |
 
 ### Atomic criteria — UI, navigation, search (Phase 4 unless noted)
 

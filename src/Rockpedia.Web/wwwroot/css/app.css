@@ -139,7 +139,7 @@ code {
     }
 
     /* Keep the development role toggle accessible without its long label. */
-    .rockpedia-admin-mode-toggle .mud-switch > span:last-child {
+    .rockpedia-admin-mode-toggle .mud-switch .mud-typography {
         display: none;
     }
 

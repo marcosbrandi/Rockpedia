@@ -13,6 +13,16 @@ This is the single current-state entry point for the repository. It supersedes e
 - Owner priority (2026-12-31): UI skeleton with design/layout first; basic navigation/routes reachable by browsing and basic forms working without errors; then fill pages, tabs and forms; dashboard only after basic UI works. RP-001, community, Admin/Auth and Phases 7/8/9 come after UI basics.
 - UI execution started in PR #192 on `feat/ui-shell-layout-2026-12-31`: logo-only header branding, de-duplicated navigation, Admin-only secondary navigation, responsive global-search sizing, compact scrollable main tabs and narrow-screen wrapping for horizontal form rows. Playwright coverage checks header and primary-tab overflow at 320px, 375px and 600px. The first run exposed header overflow at 320px; a second run still reproduced it after hiding the Development-only Admin mode label. The latest correction also reduces the mobile search field minimum width to 5rem and adds explicit `AriaLabel` to the retained switch; the test now emits descendant overflow diagnostics if needed. The responsive correction passed all three browser smoke tests at commit `a63177cf92189d22398c76d4a78d0a0c5b583e81` (validation run #53073947280); subsequent title-selector and shared editor-control width changes require fresh exact-head validation. The PR remains proposed until merged; continue basic form usability before dashboard redesign. No Phase 7/8/9 work starts before UI/basic functionality completion.
 
+
+## Post-snapshot integration update — 2027-01-01
+
+- PR [#192](https://github.com/marcosbrandi/Rockpedia/pull/192) was squash-merged into `master` as `56be91202d67bd577433895d3a504540908e73a1`. It delivers the responsive application shell/navigation and shared Artist, Person, Title and Song form-layout refinements.
+- Exact-SHA post-merge validation [run #1738](https://github.com/marcosbrandi/Rockpedia/actions/runs/53151570563) passed all nine jobs: solution build, five test partitions, aggregate tests and Docker/SSE/two-replica/browser smoke. Drift/consistency [run #55](https://github.com/marcosbrandi/Rockpedia/actions/runs/53151570583) passed.
+- Governed source-branch cleanup [run #143](https://github.com/marcosbrandi/Rockpedia/actions/runs/53152024719) succeeded. It verified the exact merge SHA and deleted `feat/ui-shell-layout-2026-12-31`; a subsequent branch lookup confirmed the branch is absent.
+- Responsive browser coverage checks shell overflow and Artist/Person/Title/Song form layout at 320px, 375px and 600px. It does not establish full CRUD/editor-interaction acceptance or visual review beyond the automated checks.
+- Owner boundary: Auth-Gateway provides authentication and validated identity only. Rockpedia exclusively owns local profiles, roles, permissions and authorization. Runtime environments do not grant or remove Admin privileges; the Development-only switch/fabricated actor remains temporary test scaffolding.
+- No functional roadmap percentage change is claimed: the atomic denominator remains 129/235 = 54.9%. Issue #180 remains open for the remaining UI reconciliation work.
+
 ---
 
 ## Historical inventory — 2026-12-29 (superseded)

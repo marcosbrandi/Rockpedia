@@ -167,6 +167,53 @@ public sealed class DashboardSseBrowserTests
         Assert.Empty(browserErrors);
     }
 
+    [Fact]
+    [Trait("Category", "BrowserSmoke")]
+    public async Task Shell_RemainsWithinViewportAtMobileWidths()
+    {
+        var baseUrl = Environment.GetEnvironmentVariable("ROCKPEDIA_BROWSER_BASE_URL");
+        Assert.False(string.IsNullOrWhiteSpace(baseUrl),
+            "ROCKPEDIA_BROWSER_BASE_URL must point to the running Web container.");
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(
+            new BrowserTypeLaunchOptions { Headless = true });
+        await using var context = await browser.NewContextAsync();
+        var page = await context.NewPageAsync();
+
+        await page.GotoAsync(baseUrl!, new PageGotoOptions
+        {
+            WaitUntil = WaitUntilState.DOMContentLoaded,
+            Timeout = 60_000
+        });
+        await page.GetByText("Catalog dashboard", new PageGetByTextOptions
+        {
+            Exact = true
+        }).WaitForAsync(new LocatorWaitForOptions
+        {
+            State = WaitForSelectorState.Visible,
+            Timeout = 60_000
+        });
+
+        var appBar = page.Locator(".rockpedia-appbar");
+        var mainTabs = page.Locator(".rockpedia-main-tabs");
+
+        foreach (var width in new[] { 320, 375, 600 })
+        {
+            await page.SetViewportSizeAsync(width, 800);
+
+            var appBarOverflows = await appBar.EvaluateAsync<bool>(
+                element => element.ScrollWidth > element.ClientWidth + 1);
+            var tabsOverflow = await mainTabs.EvaluateAsync<bool>(
+                element => element.ScrollWidth > element.ClientWidth + 1);
+
+            Assert.False(appBarOverflows,
+                $"The application header overflows at a viewport width of {width}px.");
+            Assert.False(tabsOverflow,
+                $"The primary tab container overflows at a viewport width of {width}px.");
+        }
+    }
+
     private static async Task RunDockerCommandAsync(string command, string containerName)
     {
         using var process = new Process

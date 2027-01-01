@@ -200,10 +200,14 @@ jobs:
 
           # Blazor WebAssembly reads Blazor-Environment from the published boot JSON.
           # Discover its actual publish path rather than assuming a static URL.
-          boot_file=$(docker exec rockpedia-smoke-web sh -c "find /usr/share/nginx/html -type f -name blazor.boot.json -print -quit")
-          test -n "$boot_file"
+          boot_file=$(docker exec rockpedia-smoke-web sh -c "find /usr/share/nginx/html -type f -name blazor.boot.json -print | head -n 1")
+          if [[ -z "$boot_file" ]]; then
+            echo "Published Blazor boot manifest was not found. Published static files:"
+            docker exec rockpedia-smoke-web sh -c "find /usr/share/nginx/html -maxdepth 3 -type f -print | sort | head -n 100"
+            exit 1
+          fi
           boot_path="${boot_file#/usr/share/nginx/html}"
-          printf 'Blazor boot resource: %s\\n' "$boot_path"
+          printf 'Blazor boot resource: %s\n' "$boot_path"
           curl --fail --silent --show-error \
             --dump-header "$RUNNER_TEMP/web.headers" \
             --output /dev/null \

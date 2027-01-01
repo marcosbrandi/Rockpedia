@@ -130,12 +130,12 @@ code {
 
 @media (max-width: 600px) {
     .rockpedia-appbar {
-        padding-inline: 0.5rem;
+        padding-inline: 0.25rem;
     }
 
     .rockpedia-global-search {
-        flex-basis: clamp(5rem, 25vw, 8rem);
-        min-width: 5rem;
+        flex-basis: clamp(4rem, 20vw, 7rem);
+        min-width: 4rem;
     }
 
     /* Keep the development role toggle accessible without its long label. */

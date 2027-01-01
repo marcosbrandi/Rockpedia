@@ -9,7 +9,7 @@
 <MudSnackbarProvider />
 
 <MudLayout>
-    <MudAppBar Elevation="1">
+    <MudAppBar Elevation="1" Class="rockpedia-appbar">
         <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit"
                        Edge="Edge.Start" OnClick="() => _drawerOpen = !_drawerOpen" />
         <MudLink Href="/" Color="Color.Inherit" Underline="Underline.None">
@@ -20,7 +20,7 @@
         <MudSpacer />
         <MudTextField @bind-Value="_globalSearch" Placeholder="Search catalog"
                       Margin="Margin.Dense" Variant="Variant.Outlined"
-                      Class="mx-2" Style="max-width:220px"
+                      Class="mx-1 rockpedia-global-search"
                       OnKeyDown="HandleGlobalSearchKeyDown" />
         <MudIconButton Icon="@Icons.Material.Filled.Search" Color="Color.Inherit"
                        OnClick="SearchCatalog" />
@@ -55,7 +55,7 @@
         </MudNavMenu>
     </MudDrawer>
     <MudMainContent>
-        <MudContainer MaxWidth="MaxWidth.Large" Class="py-6">
+        <MudContainer MaxWidth="MaxWidth.Large" Class="py-6 rockpedia-shell-container">
             @* Keyed by admin mode so toggling it reloads the page data:
                admin-mode reads include Draft/Archived records, visitor
                reads only Published, on the same pages/routes. *@

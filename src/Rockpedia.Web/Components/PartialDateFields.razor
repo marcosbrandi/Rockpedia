@@ -1,6 +1,6 @@
 <MudStack Row="true" Spacing="2">
     <MudTextField @bind-Value="Value" Label="@($"{Label} (YYYY, YYYY-MM or YYYY-MM-DD)")" />
-    <MudSelect T="string" @bind-Value="Precision" Label="Precision" Style="min-width:160px">
+    <MudSelect T="string" @bind-Value="Precision" Label="Precision" Style="min-width:min(160px, 100%)">
         <MudSelectItem T="string" Value="@("exact")">Exact</MudSelectItem>
         <MudSelectItem T="string" Value="@("circa")">Circa</MudSelectItem>
         <MudSelectItem T="string" Value="@("before")">Before</MudSelectItem>

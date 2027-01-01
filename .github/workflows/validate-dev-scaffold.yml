@@ -190,8 +190,11 @@ jobs:
 
           docker run --detach --name rockpedia-smoke-web --network rockpedia-smoke \
             --publish 127.0.0.1:8081:8080 \
-            --env ASPNETCORE_ENVIRONMENT=Development \
             rockpedia-web:ci
+
+          # Standalone Blazor WASM reads its environment from the boot response,
+          # not the nginx process environment. Enable it only in this CI container.
+          docker exec rockpedia-smoke-web sh -c 'sed -i "/server_name _;/a\\    add_header Blazor-Environment Development;" /etc/nginx/conf.d/default.conf && nginx -s reload'
 
           for attempt in {1..30}; do
             if curl --fail --silent http://127.0.0.1:8082/health/live > /dev/null; then

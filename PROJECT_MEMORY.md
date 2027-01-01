@@ -6,7 +6,7 @@
 
 ## Current integrated state — 2027-01-01
 
-- Live `master` tip: `56be91202d67bd577433895d3a504540908e73a1`, squash merge of PR [#192](https://github.com/marcosbrandi/Rockpedia/pull/192). The PR integrates responsive application shell/navigation and shared Artist/Person/Title/Song form-layout refinements.
+- Live `master` tip: `37557e502d67bd577433895d3a504540908e73a1`, squash merge of PR [#192](https://github.com/marcosbrandi/Rockpedia/pull/192). The PR integrates responsive application shell/navigation and shared Artist/Person/Title/Song form-layout refinements.
 - Exact-SHA post-merge validation [run #1738](https://github.com/marcosbrandi/Rockpedia/actions/runs/53151570563) passed all nine jobs (build, five test partitions, aggregate tests, Docker/SSE/two-replica/browser smoke). Drift/consistency [run #55](https://github.com/marcosbrandi/Rockpedia/actions/runs/53151570583) passed.
 - Governed cleanup [run #143](https://github.com/marcosbrandi/Rockpedia/actions/runs/53152024719) deleted `feat/ui-shell-layout-2026-12-31` after verifying the exact merge SHA; a subsequent branch lookup confirmed it absent.
 - Browser coverage validates shell overflow and Artist/Person/Title/Song responsive layout at 320px, 375px and 600px. It does not establish full CRUD/editor-interaction acceptance or visual review beyond the automated checks.

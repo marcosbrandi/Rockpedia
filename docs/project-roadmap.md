@@ -407,7 +407,7 @@ Core public Artist/Person/Title/Song/Release list pagination is tracked under Ph
 
 **Auth-Gateway**
 - Architectural decision and integration contract documented.
-- Runtime integration, token/issuer/subject validation, local mapping and Admin/User/Visitor roles are still pending.
+- Runtime authentication integration, token/issuer/subject validation and local identity mapping are still pending. Rockpedia-local roles, permissions and authorization are owned and enforced by Rockpedia; they are not Auth-Gateway responsibilities or dependencies.
 
 **MusicHub**
 - Independent project and approved scope: deterministic provider discovery and external links per Song.
@@ -438,7 +438,7 @@ Core public Artist/Person/Title/Song/Release list pagination is tracked under Ph
 - Documented policy not to use the Development scaffold as production configuration.
 
 **Pending**
-- Auth-Gateway integration and real authorization by roles/ownership.
+- Auth-Gateway authentication integration and Rockpedia-local authorization by roles/ownership.
 - Complete runtime validated in a local environment.
 - Secrets management, durable/shared Data Protection key ring where applicable.
 - Joint definition of HML/PRD, domain, TLS, proxy, registry, CI/CD and observability.
@@ -594,7 +594,7 @@ A full reconciliation of owner decisions in `PROJECT_MEMORY.md` and `docs/archit
 | ADM-04 | First-Admin bootstrap via configured `Bootstrap:AdminEmail`: email is only a bootstrap selector, identity remains the validated `(iss, sub)` pair, no promotion by email afterwards, no account linking/merging by email. | **Pending** | Decided and documented; not implemented |
 | ADM-05 | Persisted local user role/status/email model supporting ADM-01–ADM-04 and the Active/Pending/Suspended/Deleted lifecycle. | **Partial** | `LocalUser` identity mapping exists (P5-D06); role/status persistence does not. Open lifecycle decisions RUL-02/05/06/07/08/09/11 must be closed first |
 | ADM-06 | P2-14 permission matrix enforced end-to-end: User writes only own ratings/collection/comments/reports; Admin additionally owns catalog CRUD, moderation, report review, audit/access logs, settings and role assignment; no impersonation; ownership violations answer as not-found. | **Partial** | Checks are diffuse and the actor is fabricated in Development; comment ownership returns Forbidden instead of NotFound; reports/suspension do not exist |
-| ADM-07 | Admin edit/action buttons appear in each form only for Admin and are hidden from User/Visitor, on the same pages/routes. | **Partial** | Current Development-only toggle is temporary scaffolding, not the product Admin role. Owner clarification (2027-01-01): Admin authorization and visibility must be environment-independent; real role-based visibility awaits Auth-Gateway identity |
+| ADM-07 | Admin edit/action buttons appear in each form only for Admin and are hidden from User/Visitor, on the same pages/routes. | **Partial** | Current Development-only toggle is temporary scaffolding, not the product Admin role. Owner clarification (2027-01-01): Admin authorization and visibility must be environment-independent; real role-based visibility awaits Rockpedia-local persisted roles/permissions and server-side authorization; Auth-Gateway supplies authentication only and does not decide Rockpedia permissions |
 | ADM-08 | Sign in/Register through the BFF/Auth-Gateway hosted flow, with the logged-in user icon/menu at the top-right. | **Pending** | Final phase; no sign-in UI today |
 | ADM-09 | Idempotent auto-provisioning of a local `User` profile on first validated login, race-safe. | **Partial** | Local mapping exists; real issuer validation does not |
 | ADM-10 | Session, back-channel logout and revocation behavior per the Auth-Gateway contract; local logout distinct from central logout. | **Pending** | Final phase; decompose BFF/PKCE/cookie/CSRF/redirect criteria before Phase 8/9 starts so this failure does not repeat |

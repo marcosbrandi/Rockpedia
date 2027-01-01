@@ -203,9 +203,9 @@ public sealed class DashboardSseBrowserTests
             await page.SetViewportSizeAsync(width, 800);
 
             var appBarOverflows = await appBar.EvaluateAsync<bool>(
-                element => element.ScrollWidth > element.ClientWidth + 1);
+                element => element.scrollWidth > element.clientWidth + 1);
             var tabsOverflow = await mainTabs.EvaluateAsync<bool>(
-                element => element.ScrollWidth > element.ClientWidth + 1);
+                element => element.scrollWidth > element.clientWidth + 1);
 
             Assert.False(appBarOverflows,
                 $"The application header overflows at a viewport width of {width}px.");

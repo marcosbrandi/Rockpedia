@@ -73,6 +73,7 @@ Local suspension is independent: a Rockpedia administrator may suspend a profile
 - `Admin` and `User` are local roles assigned to authenticated local profiles. `Visitor` is the anonymous, read-only access role; it has no local profile or persisted role assignment.
 - New authenticated users receive `User`, except when the initial Administrator bootstrap applies.
 - RockPedia roles are local privileges. Never infer them from Auth-Gateway roles, provider groups, email domain, display name or client scopes.
+- **Environment independence (owner clarification, 2027-01-01):** `Development`, `Testing` and `Production` are runtime environments, not application roles. A local `Admin` must receive the same Rockpedia permissions in every environment. Environment checks must never grant, revoke or substitute for the Admin role. Development-only switches/actors are temporary test scaffolding, not product authorization; every protected API operation must continue to enforce the authenticated local user's persisted role server-side.
 - Role changes are server-side and authorized. Hiding UI actions is not authorization; the API is the security boundary.
 
 ### Initial administrator bootstrap — owner-approved

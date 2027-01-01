@@ -156,7 +156,7 @@ jobs:
         run: docker build --file src/Rockpedia.Api/Dockerfile --tag rockpedia-api:ci .
 
       - name: Build Web container
-        run: docker build --file src/Rockpedia.Web/Dockerfile --tag rockpedia-web:ci .
+        run: docker build --build-arg WASM_APPLICATION_ENVIRONMENT_NAME=Development --file src/Rockpedia.Web/Dockerfile --tag rockpedia-web:ci .
 
       - name: Start smoke-test network and PostgreSQL
         run: |

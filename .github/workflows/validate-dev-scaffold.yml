@@ -190,6 +190,7 @@ jobs:
 
           docker run --detach --name rockpedia-smoke-web --network rockpedia-smoke \
             --publish 127.0.0.1:8081:8080 \
+            --env ASPNETCORE_ENVIRONMENT=Development \
             rockpedia-web:ci
 
           for attempt in {1..30}; do

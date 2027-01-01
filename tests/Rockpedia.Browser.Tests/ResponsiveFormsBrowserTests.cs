@@ -150,11 +150,30 @@ public sealed class ResponsiveFormsBrowserTests
         Assert.Equal(2, await page.GetByText("No matches in this group.",
             new PageGetByTextOptions { Exact = true }).CountAsync());
 
-        // Pagination remains independent per group and requests the selected group's next page.
+        // Pagination state is independent for each group and survives switching filters.
         await filter.ClickAsync();
         await page.GetByText("Artists (25)", new PageGetByTextOptions { Exact = true }).ClickAsync();
         await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Next", Exact = true }).ClickAsync();
         await page.GetByText("Artist page 2", new PageGetByTextOptions { Exact = true })
+            .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+
+        await filter.ClickAsync();
+        await page.GetByText("Titles (25)", new PageGetByTextOptions { Exact = true }).ClickAsync();
+        Assert.Equal(1, await page.GetByText("Page 1", new PageGetByTextOptions { Exact = true }).CountAsync());
+        await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Next", Exact = true }).ClickAsync();
+        await page.GetByText("Title page 2", new PageGetByTextOptions { Exact = true })
+            .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+
+        await filter.ClickAsync();
+        await page.GetByText("Artists (25)", new PageGetByTextOptions { Exact = true }).ClickAsync();
+        Assert.Equal(1, await page.GetByText("Page 2", new PageGetByTextOptions { Exact = true }).CountAsync());
+        await page.GetByText("Artist page 2", new PageGetByTextOptions { Exact = true })
+            .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+
+        await filter.ClickAsync();
+        await page.GetByText("Titles (25)", new PageGetByTextOptions { Exact = true }).ClickAsync();
+        Assert.Equal(1, await page.GetByText("Page 2", new PageGetByTextOptions { Exact = true }).CountAsync());
+        await page.GetByText("Title page 2", new PageGetByTextOptions { Exact = true })
             .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
 
         // A new query must clear the selected type and display every returned group again.
@@ -185,7 +204,7 @@ public sealed class ResponsiveFormsBrowserTests
             : type switch
             {
                 "artist" => 25,
-                "title" => 1,
+                "title" => 25,
                 _ => 0
             };
 
@@ -197,7 +216,7 @@ public sealed class ResponsiveFormsBrowserTests
                     Id = Guid.Parse(type == "artist"
                         ? "11111111-1111-1111-1111-111111111111"
                         : "22222222-2222-2222-2222-222222222222"),
-                    Name = type == "artist" && page > 1 ? "Artist page 2" : $"{label} result",
+                    Name = page > 1 ? $"{(type == "artist" ? "Artist" : "Title")} page 2" : $"{label} result",
                     Type = type,
                     Href = type == "artist" ? "/artists/11111111-1111-1111-1111-111111111111" : "/titles/22222222-2222-2222-2222-222222222222",
                     Context = (string?)null,

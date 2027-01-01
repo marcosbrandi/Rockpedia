@@ -73,6 +73,32 @@ public sealed class ResponsiveFormsBrowserTests
         }
     }
 
+    [Fact]
+    [Trait("Category", "BrowserSmoke")]
+    public async Task CatalogSearch_OffersEntityTypeFilter()
+    {
+        var baseUrl = Environment.GetEnvironmentVariable("ROCKPEDIA_BROWSER_BASE_URL");
+        Assert.False(string.IsNullOrWhiteSpace(baseUrl));
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(
+            new BrowserTypeLaunchOptions { Headless = true });
+        await using var context = await browser.NewContextAsync();
+        var page = await context.NewPageAsync();
+
+        await page.GotoAsync(new Uri(new Uri(baseUrl!), "search?q=rock").ToString(),
+            new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 60_000 });
+
+        var filter = page.GetByLabel("Entity type", new PageGetByLabelOptions { Exact = true });
+        await filter.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 60_000 });
+        await filter.ClickAsync();
+        var artist = page.GetByText(new System.Text.RegularExpressions.Regex(@"^Artists? \(\d+\)$"));
+        await artist.ClickAsync();
+        await filter.ClickAsync();
+        var all = page.GetByText("All types", new PageGetByTextOptions { Exact = true });
+        await all.ClickAsync();
+    }
+
     private static async Task AssertWithinViewportAsync(ILocator element, int width, string description)
     {
         var bounds = await element.BoundingBoxAsync();

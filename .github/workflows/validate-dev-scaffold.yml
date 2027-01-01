@@ -194,7 +194,16 @@ jobs:
 
           # Standalone Blazor WASM reads its environment from the boot response,
           # not the nginx process environment. Enable it only in this CI container.
-          docker exec rockpedia-smoke-web sh -c 'sed -i "/server_name _;/a\\    add_header Blazor-Environment Development;" /etc/nginx/conf.d/default.conf && nginx -s reload'
+          docker exec rockpedia-smoke-web sh -c 'sed -i "/location \\/ {/a\\        add_header Blazor-Environment Development always;" /etc/nginx/conf.d/default.conf && nginx -s reload'
+
+          # Verify the SPA entry point exposes the Development environment header
+          # consumed by Blazor WebAssembly before browser tests rely on admin mode.
+          curl --fail --silent --show-error \\
+            --dump-header "$RUNNER_TEMP/web.headers" \\
+            --output /dev/null \\
+            http://127.0.0.1:8081/
+          cat "$RUNNER_TEMP/web.headers"
+          grep -Eqi '^Blazor-Environment: Development' "$RUNNER_TEMP/web.headers"
 
           for attempt in {1..30}; do
             if curl --fail --silent http://127.0.0.1:8082/health/live > /dev/null; then

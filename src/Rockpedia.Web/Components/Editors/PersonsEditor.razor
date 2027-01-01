@@ -187,7 +187,7 @@
             }
         </MudStack>
         <MudStack Row="true" Spacing="2">
-            <MudSelect T="Guid?" @bind-Value="_defaultRoleId" Label="Role" Style="min-width:200px">
+            <MudSelect T="Guid?" @bind-Value="_defaultRoleId" Label="Role" Style="min-width:min(200px, 100%)">
                 @foreach (var role in _roles)
                 {
                     <MudSelectItem T="Guid?" Value="@role.Id">@role.CanonicalName</MudSelectItem>

@@ -5,10 +5,11 @@ namespace Rockpedia.Web.Catalog;
 /// <summary>
 /// Single source of truth for catalog edit visibility. The same pages and
 /// routes serve Visitor, regular user and Admin; only edit buttons/CRUD
-/// visibility differs (owner correction 2026-12-12). Until Auth-Gateway
-/// authentication lands, admin mode is a Development-only toggle; the
-/// future role check replaces <see cref="CanEditCatalog"/> here and no
-/// page changes.
+/// visibility differs (owner correction 2026-12-12). Until Rockpedia's local
+/// authenticated-user context and persisted-role authorization are wired into
+/// the UI, AdminMode is a Development-only test scaffold. The future role check
+/// is Rockpedia-local and replaces <see cref="CanEditCatalog"/> here; it must
+/// not derive permissions from the runtime environment or Auth-Gateway roles.
 /// </summary>
 public sealed class CatalogPermissions(IWebAssemblyHostEnvironment environment)
 {

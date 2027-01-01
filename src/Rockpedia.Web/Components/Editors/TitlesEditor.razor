@@ -7,7 +7,7 @@
     <MudText Typo="Typo.h6">New title</MudText>
     <EntityPicker Label="Artist" SearchUrl="/api/catalog/artists" @bind-Value="_newArtistId" />
     <MudStack Row="true" Spacing="2">
-        <MudSelect T="Guid?" @bind-Value="_newTitleTypeId" Label="Title type" Style="min-width:200px">
+        <MudSelect T="Guid?" @bind-Value="_newTitleTypeId" Label="Title type" Style="min-width:min(200px, 100%)">
             @foreach (var type in _titleTypes)
             {
                 <MudSelectItem T="Guid?" Value="@type.Id">@type.Name</MudSelectItem>
@@ -47,7 +47,7 @@
                              TargetId="_selected.Id" TargetName="@_editName"
                              OnPromoted="LoadAsync" />
             <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RenameAsync">Save</MudButton>
-            <MudSelect T="Guid?" @bind-Value="_editTitleTypeId" Label="Title type" Style="min-width:200px">
+            <MudSelect T="Guid?" @bind-Value="_editTitleTypeId" Label="Title type" Style="min-width:min(200px, 100%)">
                 @foreach (var type in _titleTypes)
                 {
                     <MudSelectItem T="Guid?" Value="@type.Id">@type.Name</MudSelectItem>
@@ -56,7 +56,7 @@
             <MudButton Variant="Variant.Outlined" OnClick="ChangeTypeAsync">Change type</MudButton>
         </MudStack>
         <MudStack Row="true" Spacing="2" Class="mt-2">
-            <MudSelect T="Guid?" @bind-Value="_editLineUpId" Label="Explicit Line-up association" Style="min-width:280px">
+            <MudSelect T="Guid?" @bind-Value="_editLineUpId" Label="Explicit Line-up association" Style="min-width:min(280px, 100%)">
                 <MudSelectItem T="Guid?" Value="@((Guid?)null)">No Line-up</MudSelectItem>
                 @foreach (var lineUp in _availableLineUps)
                 {

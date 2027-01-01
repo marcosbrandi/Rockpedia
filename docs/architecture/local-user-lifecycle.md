@@ -1,6 +1,6 @@
 # Rockpedia local-user lifecycle
 
-**Status:** Owner-approved identity boundary, BFF selection, open registration through Auth-Gateway, automatic local provisioning as `User`/`Active`, and initial Administrator bootstrap rule; the genuinely open lifecycle items are listed in §12. Implementation remains in the final Auth-Gateway phase.
+**Status:** Owner-approved identity boundary, BFF selection, open registration through Auth-Gateway, automatic local provisioning as `User`/`Active`, initial Administrator bootstrap rule, and Rockpedia-local role/permission ownership; the genuinely open lifecycle items are listed in §12. Auth-Gateway authenticates; Rockpedia exclusively authorizes. Authentication integration and Rockpedia authorization are separate responsibilities.
 **Date:** 2026-12-05
 **Scope:** Rockpedia local application users, identity mapping, authorization and user-owned data.
 
@@ -73,6 +73,7 @@ Local suspension is independent: a Rockpedia administrator may suspend a profile
 - `Admin` and `User` are local roles assigned to authenticated local profiles. `Visitor` is the anonymous, read-only access role; it has no local profile or persisted role assignment.
 - New authenticated users receive `User`, except when the initial Administrator bootstrap applies.
 - RockPedia roles are local privileges. Never infer them from Auth-Gateway roles, provider groups, email domain, display name or client scopes.
+- **Environment independence (owner clarification, 2027-01-01):** `Development`, `Testing` and `Production` are runtime environments, not application roles. A local `Admin` must receive the same Rockpedia permissions in every environment. Environment checks must never grant, revoke or substitute for the Admin role. Development-only switches/actors are temporary test scaffolding, not product authorization; every protected API operation must continue to enforce the authenticated local user's persisted role server-side.
 - Role changes are server-side and authorized. Hiding UI actions is not authorization; the API is the security boundary.
 
 ### Initial administrator bootstrap — owner-approved
@@ -203,7 +204,7 @@ Events should include immutable event ID, UTC timestamp, event type/outcome, act
 
 ## 13. Implementation gates
 
-Do not create local-user schema, migrations, provisioning endpoints or production authorization until:
+The following gates govern production identity integration, authenticated user lifecycle and session behavior. They do not make Auth-Gateway responsible for authorization or a prerequisite for implementing Rockpedia's local roles, permissions and authorization policies. Do not enable production operations that require an authenticated identity until:
 1. Auth-Gateway issuer, client-access, token and revocation contracts are approved for consumer use.
 2. The owner-approved RockPedia BFF integration is implemented and its browser/session boundary is validated.
 3. Automatic provisioning as `User`/`Active` and open registration through Auth-Gateway are implemented under the approved decisions above.

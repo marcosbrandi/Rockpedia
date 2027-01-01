@@ -156,7 +156,7 @@ jobs:
         run: docker build --file src/Rockpedia.Api/Dockerfile --tag rockpedia-api:ci .
 
       - name: Build Web container
-        run: docker build --file src/Rockpedia.Web/Dockerfile --tag rockpedia-web:ci .
+        run: docker build --build-arg WASM_APPLICATION_ENVIRONMENT_NAME=Development --file src/Rockpedia.Web/Dockerfile --tag rockpedia-web:ci .
 
       - name: Start smoke-test network and PostgreSQL
         run: |
@@ -191,6 +191,9 @@ jobs:
           docker run --detach --name rockpedia-smoke-web --network rockpedia-smoke \
             --publish 127.0.0.1:8081:8080 \
             rockpedia-web:ci
+
+          # The Web image is built with Development only for this ephemeral
+          # browser fixture. The Dockerfile defaults to Production for normal builds.
 
           for attempt in {1..30}; do
             if curl --fail --silent http://127.0.0.1:8082/health/live > /dev/null; then

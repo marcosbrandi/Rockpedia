@@ -113,3 +113,47 @@ code {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+/* Keep the application shell and horizontal form groups usable on narrow screens. */
+.rockpedia-appbar {
+    gap: 0.25rem;
+}
+
+.rockpedia-global-search {
+    flex: 0 1 220px;
+    min-width: 6.5rem;
+}
+
+.rockpedia-shell-container {
+    min-width: 0;
+}
+
+@media (max-width: 600px) {
+    .rockpedia-appbar {
+        padding-inline: 0.25rem;
+    }
+
+    .rockpedia-global-search {
+        flex-basis: clamp(4rem, 20vw, 7rem);
+        min-width: 4rem;
+    }
+
+    /* Keep the development role toggle accessible without its long label. */
+    .rockpedia-admin-mode-toggle .mud-switch .mud-typography {
+        display: none;
+    }
+
+    .rockpedia-shell-container {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+    }
+
+    .mud-stack-row {
+        flex-wrap: wrap;
+    }
+
+    .mud-stack-row > .mud-input-control {
+        flex: 1 1 12rem;
+        min-width: 0;
+    }
+}

@@ -9,37 +9,33 @@
 <MudSnackbarProvider />
 
 <MudLayout>
-    <MudAppBar Elevation="1">
+    <MudAppBar Elevation="1" Class="rockpedia-appbar">
         <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit"
-                       Edge="Edge.Start" OnClick="() => _drawerOpen = !_drawerOpen" />
+                       Edge="Edge.Start" Size="Size.Small" Class="rockpedia-menu-toggle"
+                       OnClick="() => _drawerOpen = !_drawerOpen" />
         <MudLink Href="/" Color="Color.Inherit" Underline="Underline.None">
             <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
                 <MudImage Src="logo.png" Alt="Rockpedia" Height="36" />
-                <MudText Typo="Typo.h6">Rockpedia</MudText>
             </MudStack>
         </MudLink>
         <MudSpacer />
         <MudTextField @bind-Value="_globalSearch" Placeholder="Search catalog"
                       Margin="Margin.Dense" Variant="Variant.Outlined"
-                      Class="mx-2" Style="max-width:220px"
+                      Class="mx-1 rockpedia-global-search"
                       OnKeyDown="HandleGlobalSearchKeyDown" />
         <MudIconButton Icon="@Icons.Material.Filled.Search" Color="Color.Inherit"
+                       Size="Size.Small" Class="rockpedia-global-search-button"
                        OnClick="SearchCatalog" />
         @if (Permissions.IsDevelopment)
         {
             <MudSwitch T="bool" Value="Permissions.AdminMode"
                        ValueChanged="Permissions.SetAdminMode"
-                       Color="Color.Warning" Label="Admin mode" />
+                       Color="Color.Warning" Label="Admin mode" AriaLabel="Admin mode"
+                       Class="rockpedia-admin-mode-toggle" />
         }
-        <MudText Typo="Typo.body2">The rock encyclopedia</MudText>
     </MudAppBar>
     <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
         <MudNavMenu>
-            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard">Dashboard</MudNavLink>
-            <MudNavLink Href="/artists" Icon="@Icons.Material.Filled.Groups">Artists</MudNavLink>
-            <MudNavLink Href="/titles" Icon="@Icons.Material.Filled.Album">Titles</MudNavLink>
-            <MudNavLink Href="/songs" Icon="@Icons.Material.Filled.MusicNote">Songs</MudNavLink>
-            <MudNavLink Href="/persons" Icon="@Icons.Material.Filled.Person">People</MudNavLink>
             <MudNavLink Href="/genres" Icon="@Icons.Material.Filled.Category">Genres</MudNavLink>
             <MudNavLink Href="/releases" Icon="@Icons.Material.Filled.LibraryMusic">Releases</MudNavLink>
             <MudNavLink Href="/recordings" Icon="@Icons.Material.Filled.Mic">Recordings</MudNavLink>
@@ -51,20 +47,18 @@
             <MudNavLink Href="/release-formats" Icon="@Icons.Material.Filled.DiscFull">Release formats</MudNavLink>
             <MudNavLink Href="/activity-types" Icon="@Icons.Material.Filled.Timeline">Activity types</MudNavLink>
             <MudNavLink Href="/sources" Icon="@Icons.Material.Filled.MenuBook">Sources</MudNavLink>
-            <MudDivider Class="my-2" />
-            <MudNavLink Href="/audit" Icon="@Icons.Material.Filled.FactCheck">Audit</MudNavLink>
-            <MudNavLink Href="/access" Icon="@Icons.Material.Filled.MonitorHeart">Access log</MudNavLink>
-            <MudNavLink Href="/agents" Icon="@Icons.Material.Filled.SmartToy">Agents</MudNavLink>
             @if (Permissions.CanEditCatalog)
             {
                 <MudDivider Class="my-2" />
-                <MudText Typo="Typo.overline" Class="px-4">Administration · Settings</MudText>
-                <MudNavLink Href="/admin/settings/rankings" Icon="@Icons.Material.Filled.Tune">Rankings</MudNavLink>
+                <MudText Typo="Typo.overline" Class="px-4">Administration</MudText>
+                <MudNavLink Href="/audit" Icon="@Icons.Material.Filled.FactCheck">Audit</MudNavLink>
+                <MudNavLink Href="/access" Icon="@Icons.Material.Filled.MonitorHeart">Access log</MudNavLink>
+                <MudNavLink Href="/admin/settings/rankings" Icon="@Icons.Material.Filled.Tune">Ranking settings</MudNavLink>
             }
         </MudNavMenu>
     </MudDrawer>
     <MudMainContent>
-        <MudContainer MaxWidth="MaxWidth.Large" Class="py-6">
+        <MudContainer MaxWidth="MaxWidth.Large" Class="py-6 rockpedia-shell-container">
             @* Keyed by admin mode so toggling it reloads the page data:
                admin-mode reads include Draft/Archived records, visitor
                reads only Published, on the same pages/routes. *@

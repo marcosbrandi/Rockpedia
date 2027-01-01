@@ -1,6 +1,6 @@
 # Project Status and Branch Inventory
 
-## Current snapshot — 2027-01-01 (master `56be912`)
+## Current snapshot — 2027-01-01 (master `37557e5`)
 
 This is the single current-state entry point for the repository. It supersedes every dated inventory below and every document under `docs/audit/`, which are closed historical snapshots. **Audit: closed** (2026-12-31) — roadmap, code, documentation and memory are synchronized; the audit is not in progress and must not be resumed from historical snapshots.
 

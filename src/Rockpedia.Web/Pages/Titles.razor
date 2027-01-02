@@ -40,7 +40,7 @@ else
                 <MudText Typo="Typo.body2">Originally released: @title.OriginalReleaseDate</MudText>
                 @if (!string.IsNullOrWhiteSpace(title.Description))
                 {
-                    <MudText Typo="Typo.body2">@title.Description</MudText>
+                    <MudText Typo="Typo.body2" Class="rockpedia-expand-preview-text">@title.Description</MudText>
                 }
             </MudStack>
         </PreviewTemplate>

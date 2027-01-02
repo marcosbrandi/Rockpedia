@@ -21,7 +21,7 @@
         <MudSpacer />
         <MudTextField @bind-Value="_globalSearch" Placeholder="Search catalog"
                       Margin="Margin.Dense" Variant="Variant.Outlined"
-                      Class="mx-1 rockpedia-global-search"
+                      Immediate="true" Class="mx-1 rockpedia-global-search"
                       OnKeyDown="HandleGlobalSearchKeyDown" />
         <MudIconButton Icon="@Icons.Material.Filled.Search" Color="Color.Inherit"
                        Size="Size.Small" Class="rockpedia-global-search-button"
@@ -84,7 +84,7 @@
     {
         var term = _globalSearch.Trim();
         if (term.Length >= 2)
-            Navigation.NavigateTo($"/search?q={Uri.EscapeDataString(term)}");
+            Navigation.NavigateTo($"/?tab=search&q={Uri.EscapeDataString(term)}");
     }
 
     protected override void OnInitialized() => Permissions.Changed += Refresh;

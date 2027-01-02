@@ -4,6 +4,13 @@
 @inject DashboardLiveUpdates LiveUpdates
 @implements IAsyncDisposable
 
+@if (string.Equals(TabParam, "search", StringComparison.OrdinalIgnoreCase))
+{
+    <PageTitle>Search — Rockpedia</PageTitle>
+    <GlobalSearchPanel Query="@SearchQueryParam" />
+}
+else
+{
 <PageTitle>Rockpedia</PageTitle>
 <MudText Typo="Typo.h4" GutterBottom="true">Catalog dashboard</MudText>
 <MudText Typo="Typo.body1" Class="mb-4">
@@ -241,7 +248,11 @@ else
     </MudGrid>
 }
 
+}
+
 @code {
+    [SupplyParameterFromQuery(Name = "tab")] public string? TabParam { get; set; }
+    [SupplyParameterFromQuery(Name = "q")] public string? SearchQueryParam { get; set; }
     [SupplyParameterFromQuery(Name = "search")] public string? SearchParam { get; set; }
     [SupplyParameterFromQuery(Name = "genreIds")] public Guid[]? GenreIdsParam { get; set; }
     [SupplyParameterFromQuery(Name = "matchAllGenres")] public bool? MatchAllGenresParam { get; set; }
@@ -300,21 +311,62 @@ else
         _appliedDecade = _decade;
         _appliedMinVotes = _minVotes;
         _appliedExpanded = [.. _expanded];
+        if (string.Equals(TabParam, "search", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_dashboardActive)
+            {
+                _dashboardActive = false;
+                UnsubscribeFromLiveUpdates();
+                await LiveUpdates.StopAsync();
+            }
+            _dashboard = null;
+            _error = null;
+            return;
+        }
+
+        if (!_dashboardActive)
+        {
+            _dashboardActive = true;
+            SubscribeToLiveUpdates();
+            await LiveUpdates.StartAsync();
+        }
+
         await LoadAsync();
     }
 
-    protected override void OnInitialized()
+    private bool _dashboardActive;
+    private bool _liveEventsSubscribed;
+
+    private void SubscribeToLiveUpdates()
     {
+        if (_liveEventsSubscribed)
+            return;
+
         LiveUpdates.Changed += ScheduleLiveRefresh;
         LiveUpdates.ConnectionChanged += OnLiveConnectionChanged;
-        _ = LiveUpdates.StartAsync();
+        _liveEventsSubscribed = true;
+    }
+
+    private void UnsubscribeFromLiveUpdates()
+    {
+        if (!_liveEventsSubscribed)
+            return;
+
+        LiveUpdates.Changed -= ScheduleLiveRefresh;
+        LiveUpdates.ConnectionChanged -= OnLiveConnectionChanged;
+        _liveEventsSubscribed = false;
+        _liveConnected = false;
+        _updatedJustNow = false;
+        _liveRefreshDebounce?.Cancel();
+        _liveRefreshDebounce?.Dispose();
+        _liveRefreshDebounce = null;
     }
 
     private void OnLiveConnectionChanged(bool connected)
     {
         _ = InvokeAsync(() =>
         {
-            if (_disposed)
+            if (_disposed || !_dashboardActive)
             {
                 return;
             }
@@ -326,6 +378,9 @@ else
 
     private void ScheduleLiveRefresh()
     {
+        if (_disposed || !_dashboardActive)
+            return;
+
         // Client-side debounce (~1s) on top of the server-side one, so a
         // burst of broadcasts still produces a single refetch.
         _liveRefreshDebounce?.Cancel();
@@ -342,7 +397,7 @@ else
             await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
             await InvokeAsync(async () =>
             {
-                if (_disposed)
+                if (_disposed || !_dashboardActive)
                 {
                     return;
                 }
@@ -365,11 +420,12 @@ else
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
-        LiveUpdates.Changed -= ScheduleLiveRefresh;
-        LiveUpdates.ConnectionChanged -= OnLiveConnectionChanged;
-        _liveRefreshDebounce?.Cancel();
-        _liveRefreshDebounce?.Dispose();
-        await LiveUpdates.StopAsync();
+        UnsubscribeFromLiveUpdates();
+        if (_dashboardActive)
+        {
+            _dashboardActive = false;
+            await LiveUpdates.StopAsync();
+        }
     }
 
     private async Task LoadAsync(bool silent = false)

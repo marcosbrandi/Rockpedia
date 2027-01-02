@@ -1,6 +1,6 @@
 # Rockpedia — Master Roadmap
 
-> **Project control panel.** Snapshot date: 2027-01-01. Status snapshot taken against canonical `master` at `37557e5` (PR #192) — a dated snapshot baseline, not the current `master` tip: it records the `master` commit observed on the snapshot date, before the change carrying this note, so it lags the live tip by at least that change's merge commit. Context recovery must fetch the live `master` SHA separately and never treat this baseline as the current tip. **Audit: closed** (2026-12-31). Current state lives in [Project Status](project-status.md), the single entry point; audit documents are closed historical snapshots. This does not claim runtime validation. Percentages use the adopted Repo-Governance v1.5.0 equal-weight method (Completed = 1, Partial = 0.5, Pending = 0, Parked excluded) over atomic criteria counted exactly once in exactly one phase. **All Phases 0–9 are included; overall progress is 129/235 = 54.9%.** Undecided owner scope counts as Pending decision criteria, not as an exclusion. The interim 66.5% (82.5/124) and the closed-denominator subtotal 71.1% (77.5/109) remain superseded. Draft/open PRs do not count as delivered on master.
+> **Project control panel.** Snapshot date: 2027-01-02. Status snapshot taken against canonical `master` at `448712e` (PR #194) — a dated snapshot baseline, not the current `master` tip: it records the `master` commit observed on the snapshot date, before the change carrying this note, so it lags the live tip by at least that change's merge commit. Context recovery must fetch the live `master` SHA separately and never treat this baseline as the current tip. **Audit: closed** (2026-12-31). Current state lives in [Project Status](project-status.md), the single entry point; audit documents are closed historical snapshots. This does not claim runtime validation. Percentages use the adopted Repo-Governance v1.5.0 equal-weight method (Completed = 1, Partial = 0.5, Pending = 0, Parked excluded) over atomic criteria counted exactly once in exactly one phase. **All Phases 0–9 are included; overall progress is 130/235 = 55.3%.** Undecided owner scope counts as Pending decision criteria, not as an exclusion. The interim 66.5% (82.5/124) and the closed-denominator subtotal 71.1% (77.5/109) remain superseded. Draft/open PRs do not count as delivered on master.
 
 ## Repository language policy
 
@@ -18,7 +18,7 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 
 ### Ordered queue
 
-1. **DOC-01 — Reconcile progress arithmetic.** **Completed (integrated in PR #187, merge `f1f6a3c`):** Phases 2, 6, 7, 8 and 9 were decomposed into atomic criteria from owner decisions and code evidence; all Phases 0–9 now enter the overall 129/235 = 54.9%. See the final recomputation register.
+1. **DOC-01 — Reconcile progress arithmetic.** **Completed (integrated in PR #187, merge `f1f6a3c`):** Phases 2, 6, 7, 8 and 9 were decomposed into atomic criteria from owner decisions and code evidence; all Phases 0–9 now enter the overall 130/235 = 55.3%. See the final recomputation register.
 2. **DOC-02 — Reconcile README with current master.** **Integrated in PR #150 (merged 2026-12-30), refreshed again in the 2026-12-31 documentation synchronization (PRs #185–#188):** legacy estimates removed; main/detail/Agents tabs, RP-001.01–.04, recomputed all-phase percentages and integration gates summarized without duplicating roadmap detail.
 3. **DOC-03 — Reconcile README PR #122.** **Integrated (merged 2026-12-30).**
 4. **DOC-04 — Separate roadmap and project history.** **Integrated in PR #150 (merged 2026-12-30):** dated delivery narratives moved to `docs/project-history.md`. Normalize the roadmap structure and move chronological completed-event narratives to `docs/project-history.md`, preserving all evidence and concise roadmap status.
@@ -51,7 +51,7 @@ Dated delivery records and validation evidence are preserved in [Project History
 
 ## 1. Executive summary
 
-Progress percentages were recomputed on 2026-12-31 from atomic criteria only, including every phase. **Method:** Completed = 1, Partial = 0.5, Pending = 0; Parked work is excluded and undecided owner scope counts as Pending decision criteria; every counted criterion belongs to exactly one phase; umbrella/candidate rows that merely restate itemized atomic criteria are not counted again. The interim 82.5/124 = 66.5% remains superseded because its denominator omitted owner-decision criteria and hid divergences under Completed rows.
+Progress percentages were recomputed on 2027-01-02 from atomic criteria only, including every phase. **Method:** Completed = 1, Partial = 0.5, Pending = 0; Parked work is excluded and undecided owner scope counts as Pending decision criteria; every counted criterion belongs to exactly one phase; umbrella/candidate rows that merely restate itemized atomic criteria are not counted again. The interim 82.5/124 = 66.5% remains superseded because its denominator omitted owner-decision criteria and hid divergences under Completed rows.
 
 | Phase | Completed / Partial / Pending | Numerator / denominator | Progress |
 |---|---:|---:|---:|
@@ -59,13 +59,13 @@ Progress percentages were recomputed on 2026-12-31 from atomic criteria only, in
 | 1 — Main catalog and administrative CRUD | 39 / 4 / 10 | 41 / 53 | **77.4%** |
 | 2 — Sources, evidence and reference data | 5 / 1 / 6 | 5.5 / 12 | **45.8%** |
 | 3 — Images and media | 4 / 0 / 2 | 4 / 6 | **66.7%** |
-| 4 — Query, search and navigation | 10 / 5 / 5 | 12.5 / 20 | **62.5%** |
+| 4 — Query, search and navigation | 11 / 5 / 4 | 13.5 / 20 | **67.5%** |
 | 5 — Collection, ratings and user participation | 5 / 5 / 6 | 7.5 / 16 | **46.9%** |
 | 6 — Dashboard and statistics | 16 / 11 / 7 | 21.5 / 34 | **63.2%** |
 | 7 — Intelligent ingestion and agents | 9 / 5 / 5 | 11.5 / 19 | **60.5%** |
 | 8 — External integrations | 5 / 1 / 14 | 5.5 / 20 | **27.5%** |
 | 9 — Security, runtime and production | 4 / 7 / 30 | 7.5 / 41 | **18.3%** |
-| **Overall (all Phases 0–9)** | **109 / 40 / 86** | **129 / 235** | **54.9%** |
+| **Overall (all Phases 0–9)** | **110 / 40 / 85** | **130 / 235** | **55.3%** |
 
 Parked work (PR #65 / Issue #71 reports and moderation, RP-002 geographic normalization) and owner-sequenced Issue #66 visual redesign remain outside active denominators until reprioritized; every other active phase is included. Contract/direction criteria in Phase 8 are Completed as decisions only and must not be read as runtime integration.
 
@@ -310,13 +310,13 @@ Count the shared behavior once, not once per entity. This is a candidate outcome
 **100% criterion:** all manual image CRUD and gallery operations pass their tests; actual upload/download and persistence survive the runtime restart test; image bytes and metadata are recoverable under the accepted backup policy.
 
 ### Phase 4 — Query, search and navigation
-**Progress: 12.5/20 = 62.5%** (10 Completed, 5 Partial, 5 Pending; closed atomic denominator in the final recomputation register).
+**Progress: 13.5/20 = 67.5%** (11 Completed, 5 Partial, 4 Pending; closed atomic denominator in the final recomputation register).
 
 **Verified implemented slices on master**
 
 | Candidate criterion | Acceptance outcome | Status | Implementation / exact validation evidence |
 |---|---|---|---|
-| P4-D01 — Global catalog search | Server-side search covers Artist, Person, Title and Song, includes Artist/Person aliases, respects publication visibility, groups results by type and pages each type independently. | **Partial** | GlobalSearchQueries, GlobalSearchReadStore, GlobalSearch.razor; merged PR [#53](https://github.com/marcosbrandi/Rockpedia/pull/53). Downgraded 2026-12-31: Search is still a standalone `/search` page, not the Home Search tab; type filter and expandable previews are missing (UI-03/UI-04/UI-05). |
+| P4-D01 — Global catalog search | Server-side search covers Artist, Person, Title and Song, includes Artist/Person aliases, respects publication visibility, groups results by type and pages each type independently. | **Partial** | GlobalSearchQueries, GlobalSearchReadStore, GlobalSearch.razor; merged PR [#53](https://github.com/marcosbrandi/Rockpedia/pull/53). Reconciled 2027-01-02: Search remains a standalone `/search` page until UI-03; the entity-type filter and per-group counts are integrated in PR #194 (UI-04); expandable previews remain UI-05. |
 | P4-D02 — Artist Discography and Songbook | Server-side, separately paginated Artist Title discography and Songbook projections, with public visibility rules and relevant appearances. | **Partial** | ArtistCatalogQueries, ArtistCatalogReadStore, ArtistDetail; merged PR [#39](https://github.com/marcosbrandi/Rockpedia/pull/39), exact-SHA validation [run #49679786060](https://github.com/marcosbrandi/Rockpedia/actions/runs/49679786060). |
 | P4-D03 — Person Discography and Songbook | Server-side, separately paginated Person discography and Songbook projections, including contextual credit roles and Title appearances. | **Partial** | PersonCatalogQueries, PersonCatalogReadStore, PersonDetail; merged PR [#45](https://github.com/marcosbrandi/Rockpedia/pull/45), exact-SHA validation [run #49695738781](https://github.com/marcosbrandi/Rockpedia/actions/runs/49695738781). |
 | P4-D04 — LineUp Discography and Songbook | Server-side, separately paginated LineUp discography and Songbook projections based on the approved LineUp/LineUpMember model and explicit Title association. | **Partial** | LineUpCatalogQueries, LineUpCatalogReadStore, LineUpDetail and Title.LineUpId; merged PR [#48](https://github.com/marcosbrandi/Rockpedia/pull/48), exact-SHA validation [run #49814119751](https://github.com/marcosbrandi/Rockpedia/actions/runs/49814119751). |
@@ -554,7 +554,7 @@ A full reconciliation of owner decisions in `PROJECT_MEMORY.md` and `docs/archit
 | ID | Atomic acceptance criterion | Status | Evidence / remaining work |
 |---|---|---|---|
 | UI-03 | Search is the Home-level Search tab inside the single tabbed wireframe, not a standalone page or modal; top-bar submission lands on that tab with the query preserved. | **Pending** | `/search` is a standalone route (`GlobalSearch.razor`) |
-| UI-04 | Search results can be filtered by entity type (Artist/Person/Title/Song), with per-group counts. | **Pending** | Grouped results, alias matching and per-group pagination exist; no type filter |
+| UI-04 | Search results can be filtered by entity type (Artist/Person/Title/Song), with per-group counts. | **Completed** | PR [#194](https://github.com/marcosbrandi/Rockpedia/pull/194), merge `448712e88928142ef22caa6d47e3e42b56ead67c`; exact-SHA post-merge validation [#53288016853](https://github.com/marcosbrandi/Rockpedia/actions/runs/53288016853); governed cleanup [#53288487043](https://github.com/marcosbrandi/Rockpedia/actions/runs/53288487043) |
 | UI-05 | Every record list uses the global expandable-list standard: at most one row expanded, compact read-only preview, expand control distinct from navigation, canonical name opens the full detail page. Applies to catalog lists, detail-tab lists and search results. | **Pending** | No row-expansion component anywhere in the Web project; lists are plain tables |
 | UI-06 | Artist detail tabs: Info, Line-up, People/Roles, Titles, Songbook, References. | **Completed** | Integrated in PR #184, merge `dd0518f` |
 | UI-07 | Person detail tabs: Info, Artists, Titles, Songbook, References. | **Completed** | Integrated in PR #184, merge `dd0518f` |
@@ -657,13 +657,13 @@ P4-D01–P4-D05 (search/discography/songbook/genre filters) and P5-D03/P5-D04/P5
 | 1 | 38 decomposed catalog outcomes (35 Completed, 3 Partial); RP-001.01–RP-001.14 (4 Completed, 10 Pending); 1 shared lifecycle/visibility Partial. P1-D01–P1-D17 not recounted. | 39 / 4 / 10 | **41/53 = 77.4%** |
 | 2 | P2-D01–P2-D05 Completed; P2-P03 Partial; P2-P01, P2-P02, P2-N01, P2-N02, P2-P04, P2-N03 Pending (table below). | 5 / 1 / 6 | **5.5/12 = 45.8%** |
 | 3 | P3-D01–P3-D04 Completed; P3-P01–P3-P02 Pending. Gallery restore gated/undecided, excluded until admitted. | 4 / 0 / 2 | **4/6 = 66.7%** |
-| 4 | UI-01, UI-06–UI-10 and P4-D01–P4-D04 cores Completed (10); UI-11–UI-14, UI-16 Partial (5); UI-03–UI-05, UI-15, P4-P02 Pending (5). | 10 / 5 / 5 | **12.5/20 = 62.5%** |
+| 4 | UI-01, UI-04, UI-06–UI-10 and P4-D01–P4-D04 cores Completed (11); UI-11–UI-14, UI-16 Partial (5); UI-03, UI-05, UI-15, P4-P02 Pending (4). | 11 / 5 / 4 | **13.5/20 = 67.5%** |
 | 5 | Rating/collection/comments/identity cores Completed (5); COM-02–COM-04, ADM-05, ADM-07 Partial (5); COM-01, ADM-01–ADM-04, P5-P02 Pending (6). COM-05 Parked. | 5 / 5 / 6 | **7.5/16 = 46.9%** |
 | 6 | D6-01–D6-16 Completed; D6-17–D6-19 and DASH-01–DASH-04, DASH-09–DASH-12 Partial (11); DASH-05–DASH-08 and D6-20–D6-22 Pending (7). P4-D05/P5-D05 cores counted here as D6-10/D6-12/D6-13, not recounted. | 16 / 11 / 7 | **21.5/34 = 63.2%** |
 | 7 | UI-02 and P7-01–P7-08 Completed (9); P7-09, P7-10, ING-01–ING-03 Partial (5); P7-11–P7-14 and ING-04 Pending (5). | 9 / 5 / 5 | **11.5/19 = 60.5%** |
 | 8 | P8-AUTH-01, P8-MH-01, P8-AI-01, P8-AI-02, P8-SE-01 Completed (5); ADM-09 Partial; ADM-08 and remaining P8-* Pending (14). P5-P01 umbrella decomposed here, not recounted. | 5 / 1 / 14 | **5.5/20 = 27.5%** |
 | 9 | P9-02, AUD-C1, AUD-C2, AUD-05b Completed (4); AUD-01b, AUD-06c, P9-08, P9-10, P9-13–P9-15 Partial (7); remaining P9/ADM-10/AUD criteria Pending (30). | 4 / 7 / 30 | **7.5/41 = 18.3%** |
-| **Overall** | **All Phases 0–9.** | **109 / 40 / 86** | **129/235 = 54.9%** |
+| **Overall** | **All Phases 0–9.** | **110 / 40 / 85** | **130/235 = 55.3%** |
 
 #### Phase 2 atomic criteria
 
@@ -747,7 +747,7 @@ Partial: AUD-01b default-redacted audit payloads (read-time masking only); AUD-0
 
 Pending: P9-01 integrated DEV PostgreSQL with per-application databases/users; P9-03 legacy surface removal/production protection; ADM-10.1 confidential BFF Authorization Code + PKCE with tokens never reaching WASM; ADM-10.2 exact redirect/post-logout URIs; ADM-10.3 Secure/HttpOnly/host-only session cookie; ADM-10.4 explicit CSRF and CORS/origin policy; ADM-10.5 durable session mapped to issuer/audience/sid/sub with idle/absolute expiry; ADM-10.6 local vs central logout semantics; ADM-10.7 Back-Channel Logout validation and durable revocation; AUD-01a Q9 redaction registry; AUD-02 audit retention; AUD-03 external audit checkpoint; AUD-04 audit-table INSERT/SELECT privileges; AUD-05a background large-export job; AUD-06a access-log retention; AUD-06b access-log anonymization; AUD-07a privacy/retention settings screen; AUD-07b reason-bound raw access-log export; AUD-07c trusted-proxy CIDRs and forwarded-header correctness; AUD-08 LGPD production access-logging gate (active divergence: full collection outside Development); P9-04 HML/PRD topology decision and implementation; P9-05 domain/DNS/TLS/reverse proxy and security headers; P9-06 image registry/publication policy; P9-07 deploy CI/CD with approval, promotion and rollback; P9-09 durable/shared Data Protection key ring; P9-11 full migration chain from empty database and upgrade; P9-12 database backup/restore drill; P9-16 dependency/image/secret vulnerability gate; P9-17 operational security review and sign-off; P9-18 deployed-environment release smoke/E2E.
 
-Therefore **overall progress is 129/235 = 54.9%**, reproducible from the atomic criteria above with Parked work excluded. Recording Phase 7/8/9 criteria does not authorize starting them before the UI and basic functionality are complete.
+Therefore **overall progress is 130/235 = 55.3%**, reproducible from the atomic criteria above with Parked work excluded. Recording Phase 7/8/9 criteria does not authorize starting them before the UI and basic functionality are complete.
 
 ## Owner priority (2026-12-31)
 

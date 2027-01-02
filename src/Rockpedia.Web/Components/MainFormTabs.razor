@@ -25,8 +25,8 @@
 
 @code {
     private string[] Routes => Permissions.CanEditCatalog
-        ? ["/", "/artists", "/persons", "/titles", "/songs", "/search", "/agents"]
-        : ["/", "/artists", "/persons", "/titles", "/songs", "/search"];
+        ? ["/", "/artists", "/persons", "/titles", "/songs", "/?tab=search", "/agents"]
+        : ["/", "/artists", "/persons", "/titles", "/songs", "/?tab=search"];
 
     private int _activeIndex;
 
@@ -57,8 +57,14 @@
     {
         if (index < 0 || index >= Routes.Length)
             return;
-        var path = "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Trim('/');
-        if (path == Routes[index])
+        var current = Navigation.ToAbsoluteUri(Navigation.Uri);
+        var currentPathAndQuery = current.AbsolutePath + current.Query;
+        if (index == 5 &&
+            (current.AbsolutePath == "/search" ||
+             (current.AbsolutePath == "/" &&
+              current.Query.Contains("tab=search", StringComparison.OrdinalIgnoreCase))))
+            return;
+        if (string.Equals(currentPathAndQuery, Routes[index], StringComparison.OrdinalIgnoreCase))
             return;
         _activeIndex = index;
         Navigation.NavigateTo(Routes[index]);
@@ -67,6 +73,9 @@
     private int IndexFor(string uri)
     {
         var path = "/" + Navigation.ToBaseRelativePath(uri).Split('?', '#')[0].Trim('/');
+        if ((path == "/search" || path.StartsWith("/search/", StringComparison.Ordinal)) ||
+            (path == "/" && Navigation.ToAbsoluteUri(uri).Query.Contains("tab=search", StringComparison.OrdinalIgnoreCase)))
+            return 5;
         if (path == "/")
             return 0;
         for (var i = 1; i < Routes.Length; i++)

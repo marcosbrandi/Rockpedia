@@ -116,11 +116,24 @@ public sealed class ResponsiveFormsBrowserTests
             });
         });
 
-        await page.GotoAsync(new Uri(new Uri(baseUrl!), "search?q=rock").ToString(),
+        await page.GotoAsync(new Uri(new Uri(baseUrl!), "").ToString(),
             new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 60_000 });
+
+        var globalSearch = page.GetByPlaceholder("Search catalog", new PageGetByPlaceholderOptions { Exact = true });
+        await globalSearch.FillAsync("rock");
+        var headerNavigation = page.WaitForURLAsync("**/?tab=search&q=rock");
+        await globalSearch.PressAsync("Enter");
+        await headerNavigation;
 
         var filter = page.GetByLabel("Entity type", new PageGetByLabelOptions { Exact = true });
         await filter.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 60_000 });
+
+        var searchQueryInput = page.GetByLabel("Search Artists, People, Titles and Songs",
+            new PageGetByLabelOptions { Exact = true });
+        Assert.Equal("rock", await searchQueryInput.InputValueAsync());
+
+        var searchTab = page.GetByRole(AriaRole.Tab, new PageGetByRoleOptions { Name = "Search", Exact = true });
+        Assert.Equal("true", await searchTab.GetAttributeAsync("aria-selected"));
 
         foreach (var (label, count) in new[]
         {
@@ -180,12 +193,52 @@ public sealed class ResponsiveFormsBrowserTests
         var queryInput = page.GetByLabel("Search Artists, People, Titles and Songs",
             new PageGetByLabelOptions { Exact = true });
         await queryInput.FillAsync("metal");
+        var queryNavigation = page.WaitForURLAsync("**/?tab=search&q=metal");
         await queryInput.PressAsync("Enter");
-        await page.WaitForURLAsync("**/search?q=metal");
-        await page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = "Titles", Exact = true })
+        await queryNavigation;
+        await page.GetByText("1 result(s) for “metal”.",
+            new PageGetByTextOptions { Exact = true })
             .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+        Assert.Equal("metal", await queryInput.InputValueAsync());
         Assert.Equal(3, await page.GetByText("No matches in this group.",
             new PageGetByTextOptions { Exact = true }).CountAsync());
+
+        // Legacy deep links must land on the Home Search tab without losing the query.
+        var legacyNavigation = page.WaitForURLAsync("**/?tab=search&q=legacy%20metal");
+        await page.GotoAsync(new Uri(new Uri(baseUrl!), "search?q=legacy%20metal").ToString(),
+            new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 60_000 });
+        await legacyNavigation;
+        await page.GetByRole(AriaRole.Heading,
+            new PageGetByRoleOptions { Name = "Catalog search", Exact = true })
+            .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+        var legacyQueryInput = page.GetByLabel(
+            "Search Artists, People, Titles and Songs",
+            new PageGetByLabelOptions { Exact = true });
+        await legacyQueryInput.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+        Assert.Equal("legacy metal", await legacyQueryInput.InputValueAsync());
+
+        // Loading the Home Search tab directly must not initialize dashboard
+        // aggregates or the dashboard event stream.
+        var searchPage = await context.NewPageAsync();
+        var dashboardRequests = 0;
+        var dashboardEventRequests = 0;
+        await searchPage.RouteAsync("**/api/catalog/dashboard**", async route =>
+        {
+            dashboardRequests++;
+            await route.ContinueAsync();
+        });
+        await searchPage.RouteAsync("**/api/events/dashboard**", async route =>
+        {
+            dashboardEventRequests++;
+            await route.ContinueAsync();
+        });
+        await searchPage.GotoAsync(new Uri(new Uri(baseUrl!), "?tab=search").ToString(),
+            new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 60_000 });
+        await searchPage.GetByRole(AriaRole.Heading,
+            new PageGetByRoleOptions { Name = "Catalog search", Exact = true })
+            .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+        Assert.Equal(0, dashboardRequests);
+        Assert.Equal(0, dashboardEventRequests);
     }
 
     private static string BuildSearchResponse(string query, string type, int page)

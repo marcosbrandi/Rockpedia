@@ -4,6 +4,13 @@
 @inject DashboardLiveUpdates LiveUpdates
 @implements IAsyncDisposable
 
+@if (string.Equals(TabParam, "search", StringComparison.OrdinalIgnoreCase))
+{
+    <PageTitle>Search — Rockpedia</PageTitle>
+    <GlobalSearchPanel Query="SearchQueryParam" />
+}
+else
+{
 <PageTitle>Rockpedia</PageTitle>
 <MudText Typo="Typo.h4" GutterBottom="true">Catalog dashboard</MudText>
 <MudText Typo="Typo.body1" Class="mb-4">
@@ -241,7 +248,11 @@ else
     </MudGrid>
 }
 
+}
+
 @code {
+    [SupplyParameterFromQuery(Name = "tab")] public string? TabParam { get; set; }
+    [SupplyParameterFromQuery(Name = "q")] public string? SearchQueryParam { get; set; }
     [SupplyParameterFromQuery(Name = "search")] public string? SearchParam { get; set; }
     [SupplyParameterFromQuery(Name = "genreIds")] public Guid[]? GenreIdsParam { get; set; }
     [SupplyParameterFromQuery(Name = "matchAllGenres")] public bool? MatchAllGenresParam { get; set; }

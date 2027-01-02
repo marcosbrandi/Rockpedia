@@ -192,8 +192,10 @@ public sealed class ResponsiveFormsBrowserTests
         var queryNavigation = page.WaitForURLAsync("**/?tab=search&q=metal");
         await queryInput.PressAsync("Enter");
         await queryNavigation;
-        await page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = "Titles", Exact = true })
+        await page.GetByText("1 result(s) for “metal”.",
+            new PageGetByTextOptions { Exact = true })
             .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+        Assert.Equal("metal", await queryInput.InputValueAsync());
         Assert.Equal(3, await page.GetByText("No matches in this group.",
             new PageGetByTextOptions { Exact = true }).CountAsync());
 

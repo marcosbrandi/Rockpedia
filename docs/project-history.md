@@ -9,7 +9,7 @@ Historical delivery records and dated reconciliation notes moved from the roadma
 - UI-04 integrated in PR [#194](https://github.com/marcosbrandi/Rockpedia/pull/194), squash merge `448712e88928142ef22caa6d47e3e42b56ead67c`: catalog search now filters by Artist, Person, Title and Song and shows per-group counts.
 - Exact-SHA post-merge validation [run #53288016853](https://github.com/marcosbrandi/Rockpedia/actions/runs/53288016853) passed build, all test partitions and Docker/browser smoke.
 - Governed cleanup [run #53288487043](https://github.com/marcosbrandi/Rockpedia/actions/runs/53288487043) removed source branch `feat/search-type-filter-2027-01-01` after validation; a subsequent lookup confirmed it absent.
-- UI-03 (Home Search tab integration) remains in progress under PR #195; UI-05 expandable lists remain separate.
+- UI-03 (Home Search tab integration) was completed in PR [#195](https://github.com/marcosbrandi/Rockpedia/pull/195), squash merge `f4d53a9bcf88544801641d4b66677d27a5bac8e5`; exact-SHA post-merge validation, drift/consistency and governed source-branch cleanup all succeeded. UI-05 expandable lists remain separate and Pending.
 
 
 ### Owner-decision reconciliation and tabbed wireframe (2026-12-31)

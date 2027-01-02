@@ -71,7 +71,8 @@
     private int IndexFor(string uri)
     {
         var path = "/" + Navigation.ToBaseRelativePath(uri).Split('?', '#')[0].Trim('/');
-        if (path == "/" && Navigation.ToAbsoluteUri(uri).Query.Contains("tab=search", StringComparison.OrdinalIgnoreCase))
+        if ((path == "/search" || path.StartsWith("/search/", StringComparison.Ordinal)) ||
+            (path == "/" && Navigation.ToAbsoluteUri(uri).Query.Contains("tab=search", StringComparison.OrdinalIgnoreCase)))
             return 5;
         if (path == "/")
             return 0;

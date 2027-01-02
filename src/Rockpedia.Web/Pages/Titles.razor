@@ -23,19 +23,28 @@
 else if (_items is null) { <MudProgressCircular Indeterminate="true" /> }
 else
 {
-    <MudSimpleTable Hover="true">
-        <thead><tr><th>Cover</th><th>Name</th><th>Status</th></tr></thead>
-        <tbody>
-        @foreach (var title in _items)
-        {
-            <tr>
-                <td><PrimaryImage OwnerType="title" OwnerId="@title.Id" Alt="@title.Name" Thumbnail="true" /></td>
-                <td><MudLink Href="@($"/titles/{title.Id}")">@title.Name</MudLink></td>
-                <td><StatusChip Status="@title.Status" /></td>
-            </tr>
-        }
-        </tbody>
-    </MudSimpleTable>
+    <ExpandableRecordList TItem="TitleDto"
+                          Items="@_items"
+                          KeySelector="@(title => title.Id.ToString())"
+                          ColumnCount="3">
+        <HeaderTemplate>
+            <th>Cover</th><th>Name</th><th>Status</th>
+        </HeaderTemplate>
+        <RowTemplate Context="title">
+            <td><PrimaryImage OwnerType="title" OwnerId="@title.Id" Alt="@title.Name" Thumbnail="true" /></td>
+            <td><MudLink Href="@($"/titles/{title.Id}")">@title.Name</MudLink></td>
+            <td><StatusChip Status="@title.Status" /></td>
+        </RowTemplate>
+        <PreviewTemplate Context="title">
+            <MudStack Spacing="1">
+                <MudText Typo="Typo.body2">Originally released: @title.OriginalReleaseDate</MudText>
+                @if (!string.IsNullOrWhiteSpace(title.Description))
+                {
+                    <MudText Typo="Typo.body2" Class="rockpedia-expand-preview-text">@title.Description</MudText>
+                }
+            </MudStack>
+        </PreviewTemplate>
+    </ExpandableRecordList>
     <CatalogPagination Page="@_page" PageSize="@PageSize" Total="@_total" PageChanged="ChangePageAsync" />
 }
 

@@ -28,24 +28,25 @@ else if (_entries.Count == 0)
 }
 else
 {
-    <MudSimpleTable Hover="true">
-        <thead>
-            <tr><th>#</th><th>Title</th><th>Artist</th><th>Average</th><th>Ratings</th></tr>
-        </thead>
-        <tbody>
-        @for (var i = 0; i < _entries.Count; i++)
-        {
-            var entry = _entries[i];
-            <tr>
-                <td>@(i + 1)</td>
-                <td><MudLink Href="@($"/titles/{entry.TitleId}")">@entry.TitleName</MudLink></td>
-                <td><MudLink Href="@($"/artists/{entry.ArtistId}")">@entry.ArtistName</MudLink></td>
-                <td>@entry.AverageScore.ToString("0.00")</td>
-                <td>@entry.RatingCount</td>
-            </tr>
-        }
-        </tbody>
-    </MudSimpleTable>
+    <ExpandableRecordList TItem="RankingEntryDto"
+                          Items="@_entries"
+                          KeySelector="@(entry => entry.TitleId.ToString())"
+                          ColumnCount="5">
+        <HeaderTemplate>
+            <th>#</th><th>Title</th><th>Artist</th><th>Average</th><th>Ratings</th>
+        </HeaderTemplate>
+        <RowTemplate Context="entry">
+            <td>@(_entries!.IndexOf(entry) + 1)</td>
+            <td><MudLink Href="@($"/titles/{entry.TitleId}")">@entry.TitleName</MudLink></td>
+            <td><MudLink Href="@($"/artists/{entry.ArtistId}")">@entry.ArtistName</MudLink></td>
+            <td>@entry.AverageScore.ToString("0.00")</td>
+            <td>@entry.RatingCount</td>
+        </RowTemplate>
+        <PreviewTemplate Context="entry">
+            <MudText Typo="Typo.body2">Average score: @entry.AverageScore.ToString("0.00") / 10</MudText>
+            <MudText Typo="Typo.body2">Based on @entry.RatingCount rating(s); current minimum threshold: @_minVotes.</MudText>
+        </PreviewTemplate>
+    </ExpandableRecordList>
 }
 
 @code {

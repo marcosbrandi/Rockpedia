@@ -157,3 +157,30 @@ code {
         min-width: 0;
     }
 }
+
+
+/* Shared accessible affordance for the global expandable-record-list pattern. */
+.rockpedia-expand-control {
+    width: 3rem;
+    min-width: 3rem;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.rockpedia-expand-preview > td {
+    padding-top: 0 !important;
+    background: var(--mud-palette-background-grey);
+}
+
+.rockpedia-expand-preview .mud-paper {
+    background: transparent;
+}
+
+
+.rockpedia-expand-preview-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}

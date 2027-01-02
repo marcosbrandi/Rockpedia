@@ -1,0 +1,94 @@
+@typeparam TItem
+
+<MudSimpleTable Hover="true" Class="@Class">
+    <thead>
+        <tr>
+            <th scope="col" class="rockpedia-expand-control">
+                <span class="visually-hidden">Expand preview</span>
+            </th>
+            @HeaderTemplate
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Items)
+        {
+            var key = KeySelector(item);
+            var isExpanded = string.Equals(CurrentExpandedKey, key, StringComparison.Ordinal);
+            <tr @key="key">
+                <td class="rockpedia-expand-control">
+                    <MudIconButton Icon="@(isExpanded ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)"
+                                   Size="Size.Small"
+                                   Color="Color.Default"
+                                   AriaLabel="@(isExpanded ? "Collapse preview" : "Expand preview")"
+                                   OnClick="@(() => ToggleAsync(key))" />
+                </td>
+                @RowTemplate(item)
+            </tr>
+            @if (isExpanded)
+            {
+                <tr @key="@($"{key}-preview")" class="rockpedia-expand-preview">
+                    <td colspan="@(ColumnCount + 1)">
+                        <MudPaper Class="pa-3" Elevation="0">
+                            @PreviewTemplate(item)
+                        </MudPaper>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</MudSimpleTable>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<TItem> Items { get; set; } = Array.Empty<TItem>();
+
+    [Parameter, EditorRequired]
+    public Func<TItem, string> KeySelector { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public int ColumnCount { get; set; }
+
+    [Parameter, EditorRequired]
+    public RenderFragment HeaderTemplate { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public RenderFragment<TItem> RowTemplate { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public RenderFragment<TItem> PreviewTemplate { get; set; } = default!;
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    [Parameter]
+    public string? ExpandedKey { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> ExpandedKeyChanged { get; set; }
+
+    private string? _expandedKey;
+
+    private string? CurrentExpandedKey =>
+        ExpandedKeyChanged.HasDelegate ? ExpandedKey : _expandedKey;
+
+    protected override void OnParametersSet()
+    {
+        if (!ExpandedKeyChanged.HasDelegate && _expandedKey is not null
+            && !Items.Any(item => string.Equals(KeySelector(item), _expandedKey, StringComparison.Ordinal)))
+        {
+            _expandedKey = null;
+        }
+    }
+
+    private async Task ToggleAsync(string key)
+    {
+        var next = string.Equals(CurrentExpandedKey, key, StringComparison.Ordinal)
+            ? null
+            : key;
+
+        if (ExpandedKeyChanged.HasDelegate)
+            await ExpandedKeyChanged.InvokeAsync(next);
+        else
+            _expandedKey = next;
+    }
+}

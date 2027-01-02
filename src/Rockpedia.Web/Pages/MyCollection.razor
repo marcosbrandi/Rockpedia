@@ -33,42 +33,37 @@ else if (_items.Count == 0)
 }
 else
 {
-    <MudSimpleTable Hover="true">
-        <thead>
-            <tr>
-                <th>Title</th><th>Artist</th><th>Status</th>
-                <th>Personal note</th><th>Added</th><th></th>
-            </tr>
-        </thead>
-        <tbody>
-        @foreach (var item in _items)
-        {
-            <tr>
-                <td><MudLink Href="@($"/titles/{item.TitleId}")">@item.TitleName</MudLink></td>
-                <td>
-                    @if (item.ArtistId is not null)
-                    {
-                        <MudLink Href="@($"/artists/{item.ArtistId}")">@item.ArtistName</MudLink>
-                    }
-                </td>
-                <td>
-                    <MudChip T="string" Size="Size.Small"
-                             Color="@(item.Status == "owned" ? Color.Success : Color.Info)">
-                        @item.Status
-                    </MudChip>
-                </td>
-                <td>@item.PersonalNote</td>
-                <td>@item.AddedAt.ToLocalTime().ToString("yyyy-MM-dd")</td>
-                <td>
-                    <MudButton Size="Size.Small" Color="Color.Error"
-                               OnClick="() => RemoveAsync(item.TitleId)">
-                        Remove
-                    </MudButton>
-                </td>
-            </tr>
-        }
-        </tbody>
-    </MudSimpleTable>
+    <ExpandableRecordList TItem="CollectionItemDto"
+                          Items="@_items"
+                          KeySelector="@(item => item.Id.ToString())"
+                          ColumnCount="6">
+        <HeaderTemplate>
+            <th>Title</th><th>Artist</th><th>Status</th><th>Personal note</th><th>Added</th><th>Actions</th>
+        </HeaderTemplate>
+        <RowTemplate Context="item">
+            <td><MudLink Href="@($"/titles/{item.TitleId}")">@item.TitleName</MudLink></td>
+            <td>@if (item.ArtistId is not null) { <MudLink Href="@($"/artists/{item.ArtistId}")">@item.ArtistName</MudLink> }</td>
+            <td>
+                <MudChip T="string" Size="Size.Small" Color="@(item.Status == "owned" ? Color.Success : Color.Info)">
+                    @item.Status
+                </MudChip>
+            </td>
+            <td>@item.PersonalNote</td>
+            <td>@item.AddedAt.ToLocalTime().ToString("yyyy-MM-dd")</td>
+            <td>
+                <MudButton Size="Size.Small" Color="Color.Error" OnClick="() => RemoveAsync(item.TitleId)">
+                    Remove
+                </MudButton>
+            </td>
+        </RowTemplate>
+        <PreviewTemplate Context="item">
+            <MudText Typo="Typo.body2">Added: @item.AddedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</MudText>
+            @if (!string.IsNullOrWhiteSpace(item.PersonalNote))
+            {
+                <MudText Typo="Typo.body2">Personal note: @item.PersonalNote</MudText>
+            }
+        </PreviewTemplate>
+    </ExpandableRecordList>
 }
 
 @code {

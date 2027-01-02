@@ -28,35 +28,44 @@ else
         }
     </MudStack>
     <MudText Typo="Typo.h6" Class="mt-6">Versions</MudText>
-    <MudSimpleTable Hover="true">
-        <thead><tr><th>Name</th><th>Kind</th><th>Default</th></tr></thead>
-        <tbody>
-        @foreach (var version in _versions)
-        {
-            <tr>
-                <td>@version.Name</td>
-                <td>@version.Kind</td>
-                <td>@(version.IsDefault ? "Default" : "")</td>
-            </tr>
-        }
-        </tbody>
-    </MudSimpleTable>
+    <ExpandableRecordList TItem="RecordingVersionDto"
+                          Items="@_versions"
+                          KeySelector="@(version => version.Id.ToString())"
+                          ColumnCount="3">
+        <HeaderTemplate>
+            <th>Name</th><th>Kind</th><th>Default</th>
+        </HeaderTemplate>
+        <RowTemplate Context="version">
+            <td>@version.Name</td>
+            <td>@version.Kind</td>
+            <td>@(version.IsDefault ? "Default" : "")</td>
+        </RowTemplate>
+        <PreviewTemplate Context="version">
+            <MudText Typo="Typo.body2">Version kind: @version.Kind</MudText>
+            <MudText Typo="Typo.body2">Default version: @(version.IsDefault ? "Yes" : "No")</MudText>
+        </PreviewTemplate>
+    </ExpandableRecordList>
     <MudText Typo="Typo.h6" Class="mt-6">Credits</MudText>
-    <MudSimpleTable Hover="true">
-        <thead><tr><th>Person</th><th>Role</th><th>Credited as</th><th>Detail</th><th>Sources</th></tr></thead>
-        <tbody>
-        @foreach (var credit in _credits)
-        {
-            <tr>
-                <td><MudLink Href="@($"/persons/{credit.PersonId}")">@credit.PersonBirthName</MudLink> @if (credit.PersonStatus is not null and not "published") { <StatusChip Status="@credit.PersonStatus" /> }</td>
-                <td>@credit.RoleCanonicalName</td>
-                <td>@credit.CreditedAs</td>
-                <td>@credit.CreditDetail</td>
-                <td><EvidenceSection TargetType="recording_credit" TargetId="@credit.Id" /></td>
-            </tr>
-        }
-        </tbody>
-    </MudSimpleTable>
+    <ExpandableRecordList TItem="CreditDto"
+                          Items="@_credits"
+                          KeySelector="@(credit => credit.Id.ToString())"
+                          ColumnCount="5">
+        <HeaderTemplate>
+            <th>Person</th><th>Role</th><th>Credited as</th><th>Detail</th><th>Sources</th>
+        </HeaderTemplate>
+        <RowTemplate Context="credit">
+            <td><MudLink Href="@($"/persons/{credit.PersonId}")">@credit.PersonBirthName</MudLink> @if (credit.PersonStatus is not null and not "published") { <StatusChip Status="@credit.PersonStatus" /> }</td>
+            <td>@credit.RoleCanonicalName</td>
+            <td>@credit.CreditedAs</td>
+            <td>@credit.CreditDetail</td>
+            <td><EvidenceSection TargetType="recording_credit" TargetId="@credit.Id" /></td>
+        </RowTemplate>
+        <PreviewTemplate Context="credit">
+            <MudText Typo="Typo.body2">Role: @credit.RoleCanonicalName</MudText>
+            @if (credit.CreditedAs is not null) { <MudText Typo="Typo.body2">Credited as: @credit.CreditedAs</MudText> }
+            @if (credit.CreditDetail is not null) { <MudText Typo="Typo.body2" Class="rockpedia-expand-preview-text">@credit.CreditDetail</MudText> }
+        </PreviewTemplate>
+    </ExpandableRecordList>
 }
 
 <RecordHistory EntityType="Recording" EntityId="@Id" />

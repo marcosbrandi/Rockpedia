@@ -11,20 +11,27 @@
 else if (_items is null) { <MudProgressCircular Indeterminate="true" /> }
 else
 {
-    <MudSimpleTable Hover="true">
-        <thead><tr><th>Edition</th><th>Release date</th><th>Country</th><th>Status</th></tr></thead>
-        <tbody>
-        @foreach (var release in _items)
-        {
-            <tr>
-                <td><MudLink Href="@($"/releases/{release.Id}")">@(release.EditionName ?? "Release")</MudLink></td>
-                <td>@release.ReleaseDate</td>
-                <td>@release.CountryCode</td>
-                <td><StatusChip Status="@release.Status" /></td>
-            </tr>
-        }
-        </tbody>
-    </MudSimpleTable>
+    <ExpandableRecordList TItem="ReleaseDto"
+                          Items="@_items"
+                          KeySelector="@(release => release.Id.ToString())"
+                          ColumnCount="4">
+        <HeaderTemplate>
+            <th>Edition</th><th>Release date</th><th>Country</th><th>Status</th>
+        </HeaderTemplate>
+        <RowTemplate Context="release">
+            <td><MudLink Href="@($"/releases/{release.Id}")">@(release.EditionName ?? "Release")</MudLink></td>
+            <td>@release.ReleaseDate</td>
+            <td>@release.CountryCode</td>
+            <td><StatusChip Status="@release.Status" /></td>
+        </RowTemplate>
+        <PreviewTemplate Context="release">
+            <MudStack Spacing="1">
+                @if (release.RecordLabel is not null) { <MudText Typo="Typo.body2">Label: @release.RecordLabel</MudText> }
+                @if (release.CatalogNumber is not null) { <MudText Typo="Typo.body2">Catalog number: @release.CatalogNumber</MudText> }
+                @if (release.Barcode is not null) { <MudText Typo="Typo.body2">Barcode: @release.Barcode</MudText> }
+            </MudStack>
+        </PreviewTemplate>
+    </ExpandableRecordList>
     <CatalogPagination Page="@_page" PageSize="@PageSize" Total="@_total" PageChanged="ChangePageAsync" />
 }
 

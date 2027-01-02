@@ -36,7 +36,16 @@ else if (_result is not null)
         @_result.TotalCount result(s) for “@_result.Query”.
     </MudText>
 
-    @foreach (var group in _result.Groups)
+    <MudSelect T="string" @bind-Value="_typeFilter" Label="Entity type"
+               Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-3">
+        <MudSelectItem T="string" Value="@AllTypes">All types</MudSelectItem>
+        @foreach (var group in _result.Groups)
+        {
+            <MudSelectItem T="string" Value="@group.Type">@group.Label (@group.TotalCount)</MudSelectItem>
+        }
+    </MudSelect>
+
+    @foreach (var group in _result.Groups.Where(group => _typeFilter == AllTypes || group.Type == _typeFilter))
     {
         <MudPaper Class="pa-4 mb-4" Elevation="1">
             <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
@@ -92,6 +101,8 @@ else if (_result is not null)
     public string? QueryParameter { get; set; }
 
     private static readonly string[] SearchTypes = ["artist", "person", "title", "song"];
+    private const string AllTypes = "all";
+    private string _typeFilter = AllTypes;
     private readonly Dictionary<string, int> _pages = new(StringComparer.Ordinal);
     private string _query = "";
     private GlobalSearchResultDto? _result;
@@ -103,7 +114,10 @@ else if (_result is not null)
     {
         var incoming = QueryParameter?.Trim() ?? "";
         if (!string.Equals(incoming, _loadedQuery, StringComparison.Ordinal))
+        {
             _pages.Clear();
+            _typeFilter = AllTypes;
+        }
         _query = incoming;
         await LoadAsync();
     }

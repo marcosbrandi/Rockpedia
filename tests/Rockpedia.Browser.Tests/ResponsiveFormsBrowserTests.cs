@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Playwright;
 using Xunit;
 
@@ -71,6 +72,171 @@ public sealed class ResponsiveFormsBrowserTests
                 }
             }
         }
+    }
+
+    [Fact]
+    [Trait("Category", "BrowserSmoke")]
+    public async Task CatalogSearch_FiltersGroupsAndResetsWhenQueryChanges()
+    {
+        var baseUrl = Environment.GetEnvironmentVariable("ROCKPEDIA_BROWSER_BASE_URL");
+        Assert.False(string.IsNullOrWhiteSpace(baseUrl),
+            "ROCKPEDIA_BROWSER_BASE_URL must point to the running Web container.");
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(
+            new BrowserTypeLaunchOptions { Headless = true });
+        await using var context = await browser.NewContextAsync();
+        var page = await context.NewPageAsync();
+
+        // The smoke-test PostgreSQL instance is intentionally schema-free. Stub
+        // only the search API so this test validates the real Blazor UI without
+        // depending on catalog migrations, seed data, or external services.
+        await page.RouteAsync("**/api/catalog/search**", async route =>
+        {
+            var uri = new Uri(route.Request.Url);
+            var parameters = uri.Query.TrimStart('?')
+                .Split('&', StringSplitOptions.RemoveEmptyEntries)
+                .Select(segment => segment.Split('=', 2))
+                .ToDictionary(
+                    pair => Uri.UnescapeDataString(pair[0]),
+                    pair => pair.Length > 1 ? Uri.UnescapeDataString(pair[1]) : "",
+                    StringComparer.OrdinalIgnoreCase);
+
+            var query = parameters.GetValueOrDefault("q", "rock");
+            var type = parameters.GetValueOrDefault("type", "artist");
+            var pageNumber = int.TryParse(parameters.GetValueOrDefault("page"), out var parsedPage)
+                ? parsedPage
+                : 1;
+
+            await route.FulfillAsync(new RouteFulfillOptions
+            {
+                Status = 200,
+                ContentType = "application/json",
+                Body = BuildSearchResponse(query, type, pageNumber)
+            });
+        });
+
+        await page.GotoAsync(new Uri(new Uri(baseUrl!), "search?q=rock").ToString(),
+            new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 60_000 });
+
+        var filter = page.GetByLabel("Entity type", new PageGetByLabelOptions { Exact = true });
+        await filter.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 60_000 });
+
+        foreach (var (label, count) in new[]
+        {
+            ("Artists", 25),
+            ("People", 0),
+            ("Titles", 25),
+            ("Songs", 0)
+        })
+        {
+            await filter.ClickAsync();
+            await page.GetByText($"{label} ({count})", new PageGetByTextOptions { Exact = true }).ClickAsync();
+            await page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = label, Exact = true })
+                .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+            Assert.Equal(1, await page.GetByRole(AriaRole.Heading,
+                new PageGetByRoleOptions { Name = label, Exact = true }).CountAsync());
+
+            foreach (var otherLabel in new[] { "Artists", "People", "Titles", "Songs" }.Where(value => value != label))
+            {
+                Assert.Equal(0, await page.GetByRole(AriaRole.Heading,
+                    new PageGetByRoleOptions { Name = otherLabel, Exact = true }).CountAsync());
+            }
+        }
+
+        // Empty result groups remain selectable and explain that they have no matches.
+        await filter.ClickAsync();
+        await page.GetByText("All types", new PageGetByTextOptions { Exact = true }).ClickAsync();
+        Assert.Equal(2, await page.GetByText("No matches in this group.",
+            new PageGetByTextOptions { Exact = true }).CountAsync());
+
+        // Pagination state is independent for each group and survives switching filters.
+        await filter.ClickAsync();
+        await page.GetByText("Artists (25)", new PageGetByTextOptions { Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Next", Exact = true }).ClickAsync();
+        await page.GetByText("Artist page 2", new PageGetByTextOptions { Exact = true })
+            .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+
+        await filter.ClickAsync();
+        await page.GetByText("Titles (25)", new PageGetByTextOptions { Exact = true }).ClickAsync();
+        Assert.Equal(1, await page.GetByText("Page 1", new PageGetByTextOptions { Exact = true }).CountAsync());
+        await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Next", Exact = true }).ClickAsync();
+        await page.GetByText("Title page 2", new PageGetByTextOptions { Exact = true })
+            .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+
+        await filter.ClickAsync();
+        await page.GetByText("Artists (25)", new PageGetByTextOptions { Exact = true }).ClickAsync();
+        Assert.Equal(1, await page.GetByText("Page 2", new PageGetByTextOptions { Exact = true }).CountAsync());
+        await page.GetByText("Artist page 2", new PageGetByTextOptions { Exact = true })
+            .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+
+        await filter.ClickAsync();
+        await page.GetByText("Titles (25)", new PageGetByTextOptions { Exact = true }).ClickAsync();
+        Assert.Equal(1, await page.GetByText("Page 2", new PageGetByTextOptions { Exact = true }).CountAsync());
+        await page.GetByText("Title page 2", new PageGetByTextOptions { Exact = true })
+            .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+
+        // A new query must clear the selected type and display every returned group again.
+        var queryInput = page.GetByLabel("Search Artists, People, Titles and Songs",
+            new PageGetByLabelOptions { Exact = true });
+        await queryInput.FillAsync("metal");
+        await queryInput.PressAsync("Enter");
+        await page.WaitForURLAsync("**/search?q=metal");
+        await page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = "Titles", Exact = true })
+            .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+        Assert.Equal(3, await page.GetByText("No matches in this group.",
+            new PageGetByTextOptions { Exact = true }).CountAsync());
+    }
+
+    private static string BuildSearchResponse(string query, string type, int page)
+    {
+        var label = type switch
+        {
+            "artist" => "Artists",
+            "person" => "People",
+            "title" => "Titles",
+            "song" => "Songs",
+            _ => type
+        };
+
+        var totalCount = query == "metal"
+            ? type == "artist" ? 1 : 0
+            : type switch
+            {
+                "artist" => 25,
+                "title" => 25,
+                _ => 0
+            };
+
+        object[] items = totalCount == 0
+            ? []
+            : [
+                new
+                {
+                    Id = Guid.Parse(type == "artist"
+                        ? "11111111-1111-1111-1111-111111111111"
+                        : "22222222-2222-2222-2222-222222222222"),
+                    Name = page > 1 ? $"{(type == "artist" ? "Artist" : "Title")} page 2" : $"{label} result",
+                    Type = type,
+                    Href = type == "artist" ? "/artists/11111111-1111-1111-1111-111111111111" : "/titles/22222222-2222-2222-2222-222222222222",
+                    Context = (string?)null,
+                    MatchedByAlias = false
+                }
+            ];
+
+        var response = new
+        {
+            Query = query,
+            Page = page,
+            PageSize = 20,
+            TotalCount = totalCount,
+            Groups = new[]
+            {
+                new { Type = type, Label = label, TotalCount = totalCount, Items = items }
+            }
+        };
+
+        return JsonSerializer.Serialize(response, new JsonSerializerOptions(JsonSerializerDefaults.Web));
     }
 
     private static async Task AssertWithinViewportAsync(ILocator element, int width, string description)

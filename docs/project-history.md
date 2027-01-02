@@ -4,7 +4,7 @@ Historical delivery records and dated reconciliation notes moved from the roadma
 
 ## Latest completed deliveries
 
-## Search type filtering (2027-01-02)
+### Search type filtering (2027-01-02)
 
 - UI-04 integrated in PR [#194](https://github.com/marcosbrandi/Rockpedia/pull/194), squash merge `448712e88928142ef22caa6d47e3e42b56ead67c`: catalog search now filters by Artist, Person, Title and Song and shows per-group counts.
 - Exact-SHA post-merge validation [run #53288016853](https://github.com/marcosbrandi/Rockpedia/actions/runs/53288016853) passed build, all test partitions and Docker/browser smoke.

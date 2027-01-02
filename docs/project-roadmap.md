@@ -65,7 +65,7 @@ Progress percentages were recomputed on 2027-01-02 from atomic criteria only, in
 | 7 — Intelligent ingestion and agents | 9 / 5 / 5 | 11.5 / 19 | **60.5%** |
 | 8 — External integrations | 5 / 1 / 14 | 5.5 / 20 | **27.5%** |
 | 9 — Security, runtime and production | 4 / 7 / 30 | 7.5 / 41 | **18.3%** |
-| **Overall (all Phases 0–9)** | **109 / 40 / 86** | **129 / 235** | **54.9%** |
+| **Overall (all Phases 0–9)** | **110 / 40 / 85** | **130 / 235** | **55.3%** |
 
 Parked work (PR #65 / Issue #71 reports and moderation, RP-002 geographic normalization) and owner-sequenced Issue #66 visual redesign remain outside active denominators until reprioritized; every other active phase is included. Contract/direction criteria in Phase 8 are Completed as decisions only and must not be read as runtime integration.
 

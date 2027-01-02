@@ -4060,3 +4060,10 @@ This section supersedes earlier handoff snapshots in this file that report 85, 8
 - Fix in this change: baseline is now explicitly a dated snapshot baseline, not the current `master` tip, on README/status/roadmap/memory, with one shared snapshot date; recovery must fetch the live `master` SHA separately. Volatile inventory is labeled "Volatile inventory — dated observation, not current state; re-check live" in status and memory. Memory current section synchronized (baseline, Audit: closed, UI-skeleton priority, percentages, next step).
 - `scripts/check-current-state-consistency.py` extended: `PROJECT_MEMORY.md` current section must agree on baseline (body and heading), snapshot date, semantics wording, all phase/overall percentages, Audit: closed and UI priority; unlabeled volatile inventory wording is rejected. Making the check a required status check remains a separate owner/settings decision.
 - No feature code changed; no Auth-Gateway contract affected.
+
+## UI-04 search type filter — PR #194 validation (2027-01-02)
+
+- PR [#194](https://github.com/marcosbrandi/Rockpedia/pull/194) remains open and Draft, targeting `master` at `37557e5849a15ce661e6c33e888aaa321c712365`. No merge authorized or performed.
+- The browser test fixture assertion was corrected from `Titles (1)` to `Titles (25)` in `tests/Rockpedia.Browser.Tests/ResponsiveFormsBrowserTests.cs` at `74ef1590b5f6e50f74761953d0eb727c13ce4d1a`.
+- Exact-head [validation run #1752](https://github.com/marcosbrandi/Rockpedia/actions/runs/53233945432) completed successfully, including .NET build, all test partitions, consistency and Docker/browser smoke. The report job was skipped by design. This is PR-head validation, not post-merge validation.
+- The following documentation-only commit records that evidence; its own exact-head checks must be verified separately. UI-04 remains unmerged; no change to integrated roadmap progress is claimed.

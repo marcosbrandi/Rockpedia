@@ -37,7 +37,7 @@ else
         <PreviewTemplate Context="song">
             @if (!string.IsNullOrWhiteSpace(song.Description))
             {
-                <MudText Typo="Typo.body2">@song.Description</MudText>
+                <MudText Typo="Typo.body2" Class="rockpedia-expand-preview-text">@song.Description</MudText>
             }
             else
             {

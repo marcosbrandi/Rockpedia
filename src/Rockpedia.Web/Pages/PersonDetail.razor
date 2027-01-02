@@ -81,25 +81,28 @@ else
                 }
                 else
                 {
-                    <MudSimpleTable Hover="true" Class="mt-4">
-                        <thead><tr><th>Artist</th><th>Relationship</th><th>Line-up</th><th>Status</th></tr></thead>
-                        <tbody>
-                        @foreach (var artist in _artists)
-                        {
-                            <tr>
+                    <ExpandableRecordList TItem="PersonArtistItemDto"
+                                          Items="@_artists"
+                                          KeySelector="@(artist => artist.ArtistId.ToString())"
+                                          ColumnCount="4"
+                                          Class="mt-4">
+                            <HeaderTemplate>
+                                <th>Artist</th><th>Relationship</th><th>Line-up</th><th>Status</th>
+                            </HeaderTemplate>
+                            <RowTemplate Context="artist">
                                 <td><MudLink Href="@($"/artists/{artist.ArtistId}")">@artist.ArtistName</MudLink></td>
                                 <td>@artist.Relationship</td>
-                                <td>
-                                    @if (artist.LineUpId is not null)
-                                    {
-                                        <MudLink Href="@($"/line-ups/{artist.LineUpId}")">@artist.LineUpName</MudLink>
-                                    }
-                                </td>
+                                <td>@if (artist.LineUpId is not null) { <MudLink Href="@($"/line-ups/{artist.LineUpId}")">@artist.LineUpName</MudLink> }</td>
                                 <td>@if (artist.ArtistStatus is not "published") { <StatusChip Status="@artist.ArtistStatus" /> }</td>
-                            </tr>
-                        }
-                        </tbody>
-                    </MudSimpleTable>
+                            </RowTemplate>
+                            <PreviewTemplate Context="artist">
+                                <MudText Typo="Typo.body2">Relationship: @artist.Relationship</MudText>
+                                @if (artist.LineUpName is not null)
+                                {
+                                    <MudText Typo="Typo.body2">Line-up: @artist.LineUpName</MudText>
+                                }
+                            </PreviewTemplate>
+                        </ExpandableRecordList>
                 }
             </MudTabPanel>
         }
@@ -112,19 +115,24 @@ else
             }
             else
             {
-                <MudSimpleTable Hover="true" Class="mt-4">
-                    <thead><tr><th>Title</th><th>Original release</th><th>Status</th></tr></thead>
-                    <tbody>
-                    @foreach (var title in _discography)
-                    {
-                        <tr>
-                            <td><MudLink Href="@($"/titles/{title.Id}")">@title.Name</MudLink></td>
-                            <td>@title.OriginalReleaseDate</td>
-                            <td>@if (title.Status is not "published") { <StatusChip Status="@title.Status" /> }</td>
-                        </tr>
-                    }
-                    </tbody>
-                </MudSimpleTable>
+                <ExpandableRecordList TItem="PersonDiscographyItemDto"
+                                              Items="@_discography"
+                                              KeySelector="@(title => title.Id.ToString())"
+                                              ColumnCount="3"
+                                              Class="mt-4">
+                                <HeaderTemplate>
+                                    <th>Title</th><th>Original release</th><th>Status</th>
+                                </HeaderTemplate>
+                                <RowTemplate Context="title">
+                                    <td><MudLink Href="@($"/titles/{title.Id}")">@title.Name</MudLink></td>
+                                    <td>@title.OriginalReleaseDate</td>
+                                    <td>@if (title.Status is not "published") { <StatusChip Status="@title.Status" /> }</td>
+                                </RowTemplate>
+                                <PreviewTemplate Context="title">
+                                    <MudText Typo="Typo.body2">Title type: @title.TitleTypeId</MudText>
+                                    <MudText Typo="Typo.body2">Original release: @title.OriginalReleaseDate</MudText>
+                                </PreviewTemplate>
+                            </ExpandableRecordList>
             }
             <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mt-2">
                 <MudText Typo="Typo.caption">@_discographyTotal titles</MudText>
@@ -145,30 +153,29 @@ else
             }
             else
             {
-                <MudSimpleTable Hover="true" Class="mt-4">
-                    <thead><tr><th>Song</th><th>Roles</th><th>Appears on</th><th>Status</th></tr></thead>
-                    <tbody>
-                    @foreach (var song in _songbook)
-                    {
-                        <tr>
-                            <td><MudLink Href="@($"/songs/{song.Id}")">@song.Name</MudLink></td>
-                            <td>
-                                @foreach (var role in song.Roles)
-                                {
-                                    <MudChip T="string" Size="Size.Small" Class="mr-1">@role.RoleName</MudChip>
-                                }
-                            </td>
-                            <td>
-                                @foreach (var appearance in song.AppearsOn)
-                                {
-                                    <MudLink Class="mr-2" Href="@($"/titles/{appearance.Id}")">@appearance.Name</MudLink>
-                                }
-                            </td>
-                            <td>@if (song.Status is not "published") { <StatusChip Status="@song.Status" /> }</td>
-                        </tr>
-                    }
-                    </tbody>
-                </MudSimpleTable>
+                <ExpandableRecordList TItem="PersonSongbookItemDto"
+                                              Items="@_songbook"
+                                              KeySelector="@(song => song.Id.ToString())"
+                                              ColumnCount="4"
+                                              Class="mt-4">
+                                <HeaderTemplate>
+                                    <th>Song</th><th>Roles</th><th>Appears on</th><th>Status</th>
+                                </HeaderTemplate>
+                                <RowTemplate Context="song">
+                                    <td><MudLink Href="@($"/songs/{song.Id}")">@song.Name</MudLink></td>
+                                    <td>@foreach (var role in song.Roles) { <MudChip T="string" Size="Size.Small" Class="mr-1">@role.RoleName</MudChip> }</td>
+                                    <td>@foreach (var appearance in song.AppearsOn) { <MudLink Class="mr-2" Href="@($"/titles/{appearance.Id}")">@appearance.Name</MudLink> }</td>
+                                    <td>@if (song.Status is not "published") { <StatusChip Status="@song.Status" /> }</td>
+                                </RowTemplate>
+                                <PreviewTemplate Context="song">
+                                    <MudText Typo="Typo.body2">Credits: @string.Join(", ", song.Roles.Select(role => role.RoleName))</MudText>
+                                    <MudText Typo="Typo.body2">Appears on @song.AppearsOn.Count title(s).</MudText>
+                                    @foreach (var appearance in song.AppearsOn)
+                                    {
+                                        <MudText Typo="Typo.caption">@appearance.Name</MudText>
+                                    }
+                                </PreviewTemplate>
+                            </ExpandableRecordList>
             }
             <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mt-2">
                 <MudText Typo="Typo.caption">@_songbookTotal songs</MudText>

@@ -128,6 +128,10 @@ public sealed class ResponsiveFormsBrowserTests
         var filter = page.GetByLabel("Entity type", new PageGetByLabelOptions { Exact = true });
         await filter.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 60_000 });
 
+        var searchQueryInput = page.GetByLabel("Search Artists, People, Titles and Songs",
+            new PageGetByLabelOptions { Exact = true });
+        Assert.Equal("rock", await searchQueryInput.InputValueAsync());
+
         var searchTab = page.GetByRole(AriaRole.Tab, new PageGetByRoleOptions { Name = "Search", Exact = true });
         Assert.Equal("true", await searchTab.GetAttributeAsync("aria-selected"));
 

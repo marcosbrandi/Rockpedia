@@ -9,7 +9,7 @@ Historical delivery records and dated reconciliation notes moved from the roadma
 - UI-04 integrated in PR [#194](https://github.com/marcosbrandi/Rockpedia/pull/194), squash merge `448712e88928142ef22caa6d47e3e42b56ead67c`: catalog search now filters by Artist, Person, Title and Song and shows per-group counts.
 - Exact-SHA post-merge validation [run #53288016853](https://github.com/marcosbrandi/Rockpedia/actions/runs/53288016853) passed build, all test partitions and Docker/browser smoke.
 - Governed cleanup [run #53288487043](https://github.com/marcosbrandi/Rockpedia/actions/runs/53288487043) removed source branch `feat/search-type-filter-2027-01-01` after validation; a subsequent lookup confirmed it absent.
-- UI-03 (Home Search tab integration) remains in progress under PR #195; UI-05 expandable lists remain separate.
+- UI-03 (Home Search tab integration) was completed in PR [#195](https://github.com/marcosbrandi/Rockpedia/pull/195), squash merge `f4d53a9bcf88544801641d4b66677d27a5bac8e5`; exact-SHA post-merge validation, drift/consistency and governed source-branch cleanup all succeeded. UI-05 expandable lists remain separate and Pending.
 
 
 ### Owner-decision reconciliation and tabbed wireframe (2026-12-31)
@@ -453,3 +453,14 @@ PR [#134](https://github.com/marcosbrandi/Rockpedia/pull/134) was merged into `m
 - Responsive browser coverage checks shell overflow and Artist/Person/Title/Song form layout at 320px, 375px and 600px. It is layout coverage only, not full CRUD/editor-interaction acceptance or visual review beyond the automated checks.
 - Owner clarification: Auth-Gateway authenticates and supplies validated identity only. Rockpedia exclusively owns local profiles, roles, permissions and authorization. Development/Testing/Production are runtime environments and must not grant or remove Admin privileges. The Development-only switch/fabricated actor remains temporary test scaffolding.
 - No functional roadmap percentage change is claimed; the atomic denominator remains 129/235 = 54.9%. Issue #180 remains open for remaining UI reconciliation and basic form usability.
+
+
+### Home-level Search tab — PR #195 (2027-01-02)
+
+**Status: Integrated and post-merge validated on `master`.**
+
+- PR [#195](https://github.com/marcosbrandi/Rockpedia/pull/195) moved catalog search into the Home-level Search tab within the single tabbed wireframe. Header submission and legacy `/search` links preserve the query; dashboard aggregate loading and SSE subscriptions stay inactive while Search is selected.
+- Owner-authorized squash merge: `f4d53a9bcf88544801641d4b66677d27a5bac8e5`.
+- Exact-SHA post-merge validation [CI #1787](https://github.com/marcosbrandi/Rockpedia/actions/runs/53296528843) passed all jobs, including API, Browser unit, Domain, Application, Infrastructure, solution build and Docker/browser smoke. Drift/consistency [#104](https://github.com/marcosbrandi/Rockpedia/actions/runs/53296528819) passed.
+- Governed source-branch cleanup [#149](https://github.com/marcosbrandi/Rockpedia/actions/runs/53296983059) succeeded and a subsequent branch lookup confirmed `feat/search-home-tab-2027-01-02` absent. No manual branch deletion was performed.
+- UI-03 is Completed; UI-05 remains separate and Pending. Phase 4 is 14.5/20 = 72.5%; overall progress is 131/235 = 55.7%. No other roadmap criteria changed.

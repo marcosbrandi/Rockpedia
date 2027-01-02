@@ -5,11 +5,23 @@
     [SupplyParameterFromQuery(Name = "q")]
     public string? Query { get; set; }
 
+    private string? _destination;
+    private string? _lastNavigatedDestination;
+
     protected override void OnParametersSet()
     {
-        var destination = string.IsNullOrWhiteSpace(Query)
+        _destination = string.IsNullOrWhiteSpace(Query)
             ? "/?tab=search"
             : $"/?tab=search&q={Uri.EscapeDataString(Query.Trim())}";
-        Navigation.NavigateTo(destination, replace: true);
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (string.IsNullOrWhiteSpace(_destination) ||
+            string.Equals(_destination, _lastNavigatedDestination, StringComparison.Ordinal))
+            return;
+
+        _lastNavigatedDestination = _destination;
+        Navigation.NavigateTo(_destination, replace: true);
     }
 }

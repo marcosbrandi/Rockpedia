@@ -18,7 +18,7 @@ After each completed activity, update this roadmap and its tracking issue. Keep 
 
 ### Ordered queue
 
-1. **DOC-01 — Reconcile progress arithmetic.** **Completed (integrated in PR #187, merge `f1f6a3c`):** Phases 2, 6, 7, 8 and 9 were decomposed into atomic criteria from owner decisions and code evidence; all Phases 0–9 now enter the overall 129/235 = 54.9%. See the final recomputation register.
+1. **DOC-01 — Reconcile progress arithmetic.** **Completed (integrated in PR #187, merge `f1f6a3c`):** Phases 2, 6, 7, 8 and 9 were decomposed into atomic criteria from owner decisions and code evidence; all Phases 0–9 now enter the overall 130/235 = 55.3%. See the final recomputation register.
 2. **DOC-02 — Reconcile README with current master.** **Integrated in PR #150 (merged 2026-12-30), refreshed again in the 2026-12-31 documentation synchronization (PRs #185–#188):** legacy estimates removed; main/detail/Agents tabs, RP-001.01–.04, recomputed all-phase percentages and integration gates summarized without duplicating roadmap detail.
 3. **DOC-03 — Reconcile README PR #122.** **Integrated (merged 2026-12-30).**
 4. **DOC-04 — Separate roadmap and project history.** **Integrated in PR #150 (merged 2026-12-30):** dated delivery narratives moved to `docs/project-history.md`. Normalize the roadmap structure and move chronological completed-event narratives to `docs/project-history.md`, preserving all evidence and concise roadmap status.
@@ -59,7 +59,7 @@ Progress percentages were recomputed on 2027-01-02 from atomic criteria only, in
 | 1 — Main catalog and administrative CRUD | 39 / 4 / 10 | 41 / 53 | **77.4%** |
 | 2 — Sources, evidence and reference data | 5 / 1 / 6 | 5.5 / 12 | **45.8%** |
 | 3 — Images and media | 4 / 0 / 2 | 4 / 6 | **66.7%** |
-| 4 — Query, search and navigation | 10 / 5 / 5 | 12.5 / 20 | **62.5%** |
+| 4 — Query, search and navigation | 11 / 5 / 4 | 13.5 / 20 | **67.5%** |
 | 5 — Collection, ratings and user participation | 5 / 5 / 6 | 7.5 / 16 | **46.9%** |
 | 6 — Dashboard and statistics | 16 / 11 / 7 | 21.5 / 34 | **63.2%** |
 | 7 — Intelligent ingestion and agents | 9 / 5 / 5 | 11.5 / 19 | **60.5%** |
@@ -310,7 +310,7 @@ Count the shared behavior once, not once per entity. This is a candidate outcome
 **100% criterion:** all manual image CRUD and gallery operations pass their tests; actual upload/download and persistence survive the runtime restart test; image bytes and metadata are recoverable under the accepted backup policy.
 
 ### Phase 4 — Query, search and navigation
-**Progress: 12.5/20 = 62.5%** (10 Completed, 5 Partial, 5 Pending; closed atomic denominator in the final recomputation register).
+**Progress: 13.5/20 = 67.5%** (11 Completed, 5 Partial, 4 Pending; closed atomic denominator in the final recomputation register).
 
 **Verified implemented slices on master**
 
@@ -747,7 +747,7 @@ Partial: AUD-01b default-redacted audit payloads (read-time masking only); AUD-0
 
 Pending: P9-01 integrated DEV PostgreSQL with per-application databases/users; P9-03 legacy surface removal/production protection; ADM-10.1 confidential BFF Authorization Code + PKCE with tokens never reaching WASM; ADM-10.2 exact redirect/post-logout URIs; ADM-10.3 Secure/HttpOnly/host-only session cookie; ADM-10.4 explicit CSRF and CORS/origin policy; ADM-10.5 durable session mapped to issuer/audience/sid/sub with idle/absolute expiry; ADM-10.6 local vs central logout semantics; ADM-10.7 Back-Channel Logout validation and durable revocation; AUD-01a Q9 redaction registry; AUD-02 audit retention; AUD-03 external audit checkpoint; AUD-04 audit-table INSERT/SELECT privileges; AUD-05a background large-export job; AUD-06a access-log retention; AUD-06b access-log anonymization; AUD-07a privacy/retention settings screen; AUD-07b reason-bound raw access-log export; AUD-07c trusted-proxy CIDRs and forwarded-header correctness; AUD-08 LGPD production access-logging gate (active divergence: full collection outside Development); P9-04 HML/PRD topology decision and implementation; P9-05 domain/DNS/TLS/reverse proxy and security headers; P9-06 image registry/publication policy; P9-07 deploy CI/CD with approval, promotion and rollback; P9-09 durable/shared Data Protection key ring; P9-11 full migration chain from empty database and upgrade; P9-12 database backup/restore drill; P9-16 dependency/image/secret vulnerability gate; P9-17 operational security review and sign-off; P9-18 deployed-environment release smoke/E2E.
 
-Therefore **overall progress is 129/235 = 54.9%**, reproducible from the atomic criteria above with Parked work excluded. Recording Phase 7/8/9 criteria does not authorize starting them before the UI and basic functionality are complete.
+Therefore **overall progress is 130/235 = 55.3%**, reproducible from the atomic criteria above with Parked work excluded. Recording Phase 7/8/9 criteria does not authorize starting them before the UI and basic functionality are complete.
 
 ## Owner priority (2026-12-31)
 

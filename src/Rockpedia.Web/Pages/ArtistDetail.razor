@@ -55,14 +55,29 @@ else
                         No line-ups yet. Use the Edit section below to add one.
                     </MudText>
                 }
-                @foreach (var lineUp in _lineUps)
-                {
-                    <MudPaper Class="pa-4 my-2" Elevation="1">
-                        <MudText Typo="Typo.subtitle1"><MudLink Href="@($"/line-ups/{lineUp.Id}")">@lineUp.DisplayName</MudLink></MudText>
-                        <MudText Typo="Typo.caption">@lineUp.StartDate – @lineUp.EndDate</MudText>
-                        @if (lineUp.Status is not "published") { <StatusChip Status="@lineUp.Status" /> }
-                    </MudPaper>
-                }
+                <ExpandableRecordList TItem="LineUpDto"
+                                      Items="@_lineUps"
+                                      KeySelector="@(lineUp => lineUp.Id.ToString())"
+                                      ColumnCount="2">
+                    <HeaderTemplate>
+                        <th>Line-up</th><th>Period</th>
+                    </HeaderTemplate>
+                    <RowTemplate Context="lineUp">
+                        <td><MudLink Href="@($"/line-ups/{lineUp.Id}")">@lineUp.DisplayName</MudLink></td>
+                        <td>@lineUp.StartDate – @lineUp.EndDate</td>
+                    </RowTemplate>
+                    <PreviewTemplate Context="lineUp">
+                        @if (lineUp.Differentiator is not null)
+                        {
+                            <MudText Typo="Typo.body2">@lineUp.Differentiator</MudText>
+                        }
+                        <MudText Typo="Typo.body2">Status: @lineUp.Status</MudText>
+                        @if (lineUp.HasChronologyWarning)
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Warning">Chronology warning</MudText>
+                        }
+                    </PreviewTemplate>
+                </ExpandableRecordList>
             </MudTabPanel>
         }
         @if (ShowTab(MemberCount))

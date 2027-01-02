@@ -121,8 +121,9 @@ public sealed class ResponsiveFormsBrowserTests
 
         var globalSearch = page.GetByPlaceholder("Search catalog", new PageGetByPlaceholderOptions { Exact = true });
         await globalSearch.FillAsync("rock");
+        var headerNavigation = page.WaitForURLAsync("**/?tab=search&q=rock");
         await globalSearch.PressAsync("Enter");
-        await page.WaitForURLAsync("**/?tab=search&q=rock");
+        await headerNavigation;
 
         var filter = page.GetByLabel("Entity type", new PageGetByLabelOptions { Exact = true });
         await filter.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 60_000 });
@@ -188,17 +189,19 @@ public sealed class ResponsiveFormsBrowserTests
         var queryInput = page.GetByLabel("Search Artists, People, Titles and Songs",
             new PageGetByLabelOptions { Exact = true });
         await queryInput.FillAsync("metal");
+        var queryNavigation = page.WaitForURLAsync("**/?tab=search&q=metal");
         await queryInput.PressAsync("Enter");
-        await page.WaitForURLAsync("**/?tab=search&q=metal");
+        await queryNavigation;
         await page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = "Titles", Exact = true })
             .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
         Assert.Equal(3, await page.GetByText("No matches in this group.",
             new PageGetByTextOptions { Exact = true }).CountAsync());
 
         // Legacy deep links must land on the Home Search tab without losing the query.
+        var legacyNavigation = page.WaitForURLAsync("**/?tab=search&q=legacy%20metal");
         await page.GotoAsync(new Uri(new Uri(baseUrl!), "search?q=legacy%20metal").ToString(),
             new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 60_000 });
-        await page.WaitForURLAsync("**/?tab=search&q=legacy%20metal");
+        await legacyNavigation;
         Assert.Equal("legacy metal", await page.GetByLabel(
             "Search Artists, People, Titles and Songs",
             new PageGetByLabelOptions { Exact = true }).InputValueAsync());

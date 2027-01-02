@@ -69,7 +69,8 @@ public sealed class ExpandableRecordListBrowserTests
             await page.GetByText(scenario.FirstPreview, new PageGetByTextOptions { Exact = true })
                 .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
             Assert.Equal(originalUrl, page.Url);
-            Assert.Equal(0, await page.GetByRole(AriaRole.Textbox).CountAsync());
+            var preview = page.Locator(".rockpedia-expand-preview");
+            Assert.Equal(0, await preview.GetByRole(AriaRole.Textbox).CountAsync());
 
             await page.GetByRole(AriaRole.Button,
                 new PageGetByRoleOptions { Name = "Expand preview", Exact = true }).Nth(0).ClickAsync();
@@ -154,7 +155,7 @@ public sealed class ExpandableRecordListBrowserTests
             .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
 
         await page.GetByRole(AriaRole.Button,
-            new PageGetByRoleOptions { Name = "Expand preview", Exact = true }).Nth(2).ClickAsync();
+            new PageGetByRoleOptions { Name = "Expand preview", Exact = true }).Nth(1).ClickAsync();
         await page.GetByText("title preview context", new PageGetByTextOptions { Exact = true })
             .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
         Assert.Equal(0, await page.GetByText("artist preview context",

@@ -9,14 +9,14 @@ Rockpedia is an encyclopedia of rock — discographies of Classic Rock, Hard Roc
 **[Project Status](docs/project-status.md) is the single current-state entry point** for this repository: audit state, documented `master` baseline, percentages, owner priority and next step. Read it before the roadmap, project memory or any audit document. Audit documents under `docs/audit/` are closed historical snapshots (audit closed 2026-12-31), not current state.
 
 - Audit: **closed** (2026-12-31); roadmap, code, documentation and memory synchronized.
-- Snapshot date: 2027-01-01. Documented baseline: `master` at `37557e5` (PR #192). This is a dated snapshot baseline, not the current `master` tip: it records the `master` commit observed on the snapshot date, before the change carrying this note, so it lags the live tip by at least that change's merge commit. Context recovery must fetch the live `master` SHA separately and never treat this baseline as the current tip. The consistency check verifies it is a real ancestor of `HEAD` (and, on pull requests, exactly the base `master` tip at PR time), so it can never point at a nonexistent or divergent commit.
-- Overall progress: **54.9% (129 / 235)**, all Phases 0–9 included.
+- Snapshot date: 2027-01-02. Documented baseline: `master` at `448712e` (PR #194, search type filter). This is a dated snapshot baseline, not the current `master` tip: it records the `master` commit observed on the snapshot date, before the change carrying this note, so it lags the live tip by at least that change's merge commit. Context recovery must fetch the live `master` SHA separately and never treat this baseline as the current tip. The consistency check verifies it is a real ancestor of `HEAD` (and, on pull requests, exactly the base `master` tip at PR time), so it can never point at a nonexistent or divergent commit.
+- Overall progress: **55.3% (130 / 235)**, all Phases 0–9 included.
 - Owner priority: UI skeleton with design/layout and basic navigation/forms working first; dashboard only after basic UI works.
-- Latest integrated UI delivery: PR [#192](https://github.com/marcosbrandi/Rockpedia/pull/192), squash merge `56be91202d67bd577433895d3a504540908e73a1`; exact-SHA post-merge validation [run #1738](https://github.com/marcosbrandi/Rockpedia/actions/runs/53151570563) and governed source-branch cleanup [run #143](https://github.com/marcosbrandi/Rockpedia/actions/runs/53152024719) succeeded. Responsive layout coverage is not full CRUD/editor-interaction acceptance.
+- Latest integrated UI delivery: PR [#194](https://github.com/marcosbrandi/Rockpedia/pull/194), squash merge `448712e88928142ef22caa6d47e3e42b56ead67c`; exact-SHA post-merge validation [run #53288016853](https://github.com/marcosbrandi/Rockpedia/actions/runs/53288016853) and governed source-branch cleanup [run #53288487043](https://github.com/marcosbrandi/Rockpedia/actions/runs/53288487043) succeeded. The search type selector provides per-entity counts and filtering; Home-tab integration remains UI-03.
 
 ## Project progress overview
 
-Percentages were recomputed on 2026-12-31 under the adopted Repo-Governance v1.5.0 equal-weight method (Completed = 1, Partial = 0.5, Pending = 0; Parked excluded), counting each atomic criterion exactly once in exactly one phase. **All Phases 0–9 are included.** Undecided owner scope counts as Pending decision criteria. The interim 66.5% (82.5/124) and closed-denominator subtotal 71.1% (77.5/109) are superseded. See the roadmap recomputation register for every counted criterion.
+Percentages were recomputed on 2027-01-02 under the adopted Repo-Governance v1.5.0 equal-weight method (Completed = 1, Partial = 0.5, Pending = 0; Parked excluded), counting each atomic criterion exactly once in exactly one phase. **All Phases 0–9 are included.** Undecided owner scope counts as Pending decision criteria. The interim 66.5% (82.5/124) and closed-denominator subtotal 71.1% (77.5/109) are superseded. See the roadmap recomputation register for every counted criterion.
 
 | Phase | Progress |
 |---|---:|
@@ -24,21 +24,21 @@ Percentages were recomputed on 2026-12-31 under the adopted Repo-Governance v1.5
 | Main catalog and administrative CRUD | 77.4% (41 / 53) |
 | Sources, evidence and reference data | 45.8% (5.5 / 12) |
 | Images and media | 66.7% (4 / 6) |
-| Query, search and navigation | 62.5% (12.5 / 20) |
+| Query, search and navigation | 67.5% (13.5 / 20) |
 | Collection, ratings and user participation | 46.9% (7.5 / 16) |
 | Dashboard and statistics | 63.2% (21.5 / 34) |
 | Intelligent ingestion and agents | 60.5% (11.5 / 19) |
 | External integrations | 27.5% (5.5 / 20) |
 | Security, runtime and production | 18.3% (7.5 / 41) |
-| **Overall (all Phases 0–9)** | **54.9% (129 / 235)** |
+| **Overall (all Phases 0–9)** | **55.3% (130 / 235)** |
 
 ## Current capabilities
 
 The following capabilities are implemented on the canonical `master` branch. Their presence does not imply that every workflow has completed browser/runtime validation or that production deployment is ready.
 
 - Admin-managed catalog records for Artists, People, Titles, Songs, Releases, Recordings, line-ups, credits and related reference catalogs, including Artist.Type (`Band`/`SoloArtist`/`Project`), deleted Artist/Person alias recovery, and Person activity-period editing (RP-001.01–.04).
-- Single tabbed wireframe: main tabs Home (Dashboard), Artist, Person, Title, Song and Search, plus an Admin-only Agents tab; Artist/Person/Title/Song detail pages use their approved detail tabs with role-based empty-tab visibility. Search content still lives on the standalone `/search` route until UI-03 is implemented.
-- Public catalog navigation with grouped global search, paginated lists, Artist/Person/Line-up Discography and Songbook views.
+- Single tabbed wireframe: main tabs Home (Dashboard), Artist, Person, Title, Song and Search, plus an Admin-only Agents tab; Artist/Person/Title/Song detail pages use their approved detail tabs with role-based empty-tab visibility. Search results now include the entity-type filter and per-group counts (UI-04); content remains on the standalone `/search` route until UI-03 is implemented.
+- Public catalog navigation with grouped global search, entity-type filtering and per-group counts, paginated lists, Artist/Person/Line-up Discography and Songbook views.
 - Catalog provenance through Sources, typed Evidence and bibliographic References.
 - Catalog image upload, primary-image selection and multi-image galleries.
 - Dashboard aggregates, rankings, genre filters and live invalidation through the exclusive SSE + HTTP architecture.

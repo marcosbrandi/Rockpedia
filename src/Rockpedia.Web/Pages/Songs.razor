@@ -23,18 +23,28 @@
 else if (_items is null) { <MudProgressCircular Indeterminate="true" /> }
 else
 {
-    <MudSimpleTable Hover="true">
-        <thead><tr><th>Name</th><th>Status</th></tr></thead>
-        <tbody>
-        @foreach (var song in _items)
-        {
-            <tr>
-                <td><MudLink Href="@($"/songs/{song.Id}")">@song.Name</MudLink></td>
-                <td><StatusChip Status="@song.Status" /></td>
-            </tr>
-        }
-        </tbody>
-    </MudSimpleTable>
+    <ExpandableRecordList TItem="SongDto"
+                          Items="@_items"
+                          KeySelector="@(song => song.Id.ToString())"
+                          ColumnCount="2">
+        <HeaderTemplate>
+            <th>Name</th><th>Status</th>
+        </HeaderTemplate>
+        <RowTemplate Context="song">
+            <td><MudLink Href="@($"/songs/{song.Id}")">@song.Name</MudLink></td>
+            <td><StatusChip Status="@song.Status" /></td>
+        </RowTemplate>
+        <PreviewTemplate Context="song">
+            @if (!string.IsNullOrWhiteSpace(song.Description))
+            {
+                <MudText Typo="Typo.body2">@song.Description</MudText>
+            }
+            else
+            {
+                <MudText Typo="Typo.body2" Color="Color.Secondary">No additional description.</MudText>
+            }
+        </PreviewTemplate>
+    </ExpandableRecordList>
     <CatalogPagination Page="@_page" PageSize="@PageSize" Total="@_total" PageChanged="ChangePageAsync" />
 }
 

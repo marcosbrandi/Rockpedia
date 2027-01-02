@@ -91,6 +91,19 @@ public sealed class ResponsiveFormsBrowserTests
         // The smoke-test PostgreSQL instance is intentionally schema-free. Stub
         // only the search API so this test validates the real Blazor UI without
         // depending on catalog migrations, seed data, or external services.
+        var dashboardRequests = 0;
+        var dashboardEventRequests = 0;
+        await page.RouteAsync("**/api/catalog/dashboard**", async route =>
+        {
+            dashboardRequests++;
+            await route.ContinueAsync();
+        });
+        await page.RouteAsync("**/api/events/dashboard**", async route =>
+        {
+            dashboardEventRequests++;
+            await route.ContinueAsync();
+        });
+
         await page.RouteAsync("**/api/catalog/search**", async route =>
         {
             var uri = new Uri(route.Request.Url);
@@ -126,6 +139,9 @@ public sealed class ResponsiveFormsBrowserTests
 
         var filter = page.GetByLabel("Entity type", new PageGetByLabelOptions { Exact = true });
         await filter.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 60_000 });
+
+        Assert.Equal(0, dashboardRequests);
+        Assert.Equal(0, dashboardEventRequests);
 
         foreach (var (label, count) in new[]
         {
@@ -191,6 +207,16 @@ public sealed class ResponsiveFormsBrowserTests
             .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
         Assert.Equal(3, await page.GetByText("No matches in this group.",
             new PageGetByTextOptions { Exact = true }).CountAsync());
+
+        // Legacy deep links must land on the Home Search tab without losing the query.
+        await page.GotoAsync(new Uri(new Uri(baseUrl!), "search?q=legacy%20metal").ToString(),
+            new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 60_000 });
+        await page.WaitForURLAsync("**/?tab=search&q=legacy%20metal");
+        Assert.Equal("legacy metal", await page.GetByLabel(
+            "Search Artists, People, Titles and Songs",
+            new PageGetByLabelOptions { Exact = true }).InputValueAsync());
+        Assert.Equal(0, dashboardRequests);
+        Assert.Equal(0, dashboardEventRequests);
     }
 
     private static string BuildSearchResponse(string query, string type, int page)

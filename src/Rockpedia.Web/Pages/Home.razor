@@ -316,6 +316,7 @@ else
             if (_dashboardActive)
             {
                 _dashboardActive = false;
+                UnsubscribeFromLiveUpdates();
                 await LiveUpdates.StopAsync();
             }
             _dashboard = null;
@@ -326,25 +327,46 @@ else
         if (!_dashboardActive)
         {
             _dashboardActive = true;
-            _ = LiveUpdates.StartAsync();
+            SubscribeToLiveUpdates();
+            await LiveUpdates.StartAsync();
         }
 
         await LoadAsync();
     }
 
     private bool _dashboardActive;
+    private bool _liveEventsSubscribed;
 
-    protected override void OnInitialized()
+    private void SubscribeToLiveUpdates()
     {
+        if (_liveEventsSubscribed)
+            return;
+
         LiveUpdates.Changed += ScheduleLiveRefresh;
         LiveUpdates.ConnectionChanged += OnLiveConnectionChanged;
+        _liveEventsSubscribed = true;
+    }
+
+    private void UnsubscribeFromLiveUpdates()
+    {
+        if (!_liveEventsSubscribed)
+            return;
+
+        LiveUpdates.Changed -= ScheduleLiveRefresh;
+        LiveUpdates.ConnectionChanged -= OnLiveConnectionChanged;
+        _liveEventsSubscribed = false;
+        _liveConnected = false;
+        _updatedJustNow = false;
+        _liveRefreshDebounce?.Cancel();
+        _liveRefreshDebounce?.Dispose();
+        _liveRefreshDebounce = null;
     }
 
     private void OnLiveConnectionChanged(bool connected)
     {
         _ = InvokeAsync(() =>
         {
-            if (_disposed)
+            if (_disposed || !_dashboardActive)
             {
                 return;
             }
@@ -356,6 +378,9 @@ else
 
     private void ScheduleLiveRefresh()
     {
+        if (_disposed || !_dashboardActive)
+            return;
+
         // Client-side debounce (~1s) on top of the server-side one, so a
         // burst of broadcasts still produces a single refetch.
         _liveRefreshDebounce?.Cancel();
@@ -372,7 +397,7 @@ else
             await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
             await InvokeAsync(async () =>
             {
-                if (_disposed)
+                if (_disposed || !_dashboardActive)
                 {
                     return;
                 }
@@ -395,11 +420,12 @@ else
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
-        LiveUpdates.Changed -= ScheduleLiveRefresh;
-        LiveUpdates.ConnectionChanged -= OnLiveConnectionChanged;
-        _liveRefreshDebounce?.Cancel();
-        _liveRefreshDebounce?.Dispose();
-        await LiveUpdates.StopAsync();
+        UnsubscribeFromLiveUpdates();
+        if (_dashboardActive)
+        {
+            _dashboardActive = false;
+            await LiveUpdates.StopAsync();
+        }
     }
 
     private async Task LoadAsync(bool silent = false)

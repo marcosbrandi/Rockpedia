@@ -84,7 +84,7 @@
     {
         var term = _globalSearch.Trim();
         if (term.Length >= 2)
-            Navigation.NavigateTo($"/search?q={Uri.EscapeDataString(term)}");
+            Navigation.NavigateTo($"/?tab=search&q={Uri.EscapeDataString(term)}");
     }
 
     protected override void OnInitialized() => Permissions.Changed += Refresh;

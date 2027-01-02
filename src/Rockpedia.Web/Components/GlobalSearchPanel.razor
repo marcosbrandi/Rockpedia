@@ -57,26 +57,32 @@ else if (_result is not null)
             }
             else
             {
-                <MudList T="string" Dense="true">
-                    @foreach (var item in group.Items)
-                    {
-                        <MudListItem T="string">
-                            <MudLink Href="@item.Href">@item.Name</MudLink>
+                <ExpandableRecordList TItem="GlobalSearchItemDto"
+                                      Items="@group.Items"
+                                      KeySelector="@(item => SearchKey(group.Type, item.Id))"
+                                      ExpandedKey="@_expandedSearchKey"
+                                      ExpandedKeyChanged="SetExpandedSearchKey"
+                                      ColumnCount="1">
+                    <HeaderTemplate>
+                        <th>Result</th>
+                    </HeaderTemplate>
+                    <RowTemplate Context="item">
+                        <td><MudLink Href="@item.Href">@item.Name</MudLink></td>
+                    </RowTemplate>
+                    <PreviewTemplate Context="item">
+                        <MudStack Spacing="1">
+                            <MudText Typo="Typo.body2">Type: @group.Label</MudText>
                             @if (item.Context is not null)
                             {
-                                <MudText Typo="Typo.caption" Color="Color.Secondary">
-                                    @item.Context
-                                </MudText>
+                                <MudText Typo="Typo.body2">@item.Context</MudText>
                             }
                             @if (item.MatchedByAlias)
                             {
-                                <MudText Typo="Typo.caption" Color="Color.Secondary">
-                                    Matched by alias
-                                </MudText>
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">Matched by alias</MudText>
                             }
-                        </MudListItem>
-                    }
-                </MudList>
+                        </MudStack>
+                    </PreviewTemplate>
+                </ExpandableRecordList>
             }
             @if (group.TotalCount > _result.PageSize)
             {
@@ -106,6 +112,7 @@ else if (_result is not null)
     private string? _error;
     private bool _loading;
     private string? _loadedQuery;
+    private string? _expandedSearchKey;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -114,6 +121,7 @@ else if (_result is not null)
         {
             _pages.Clear();
             _typeFilter = AllTypes;
+            _expandedSearchKey = null;
         }
         _query = incoming;
         await LoadAsync();
@@ -128,12 +136,14 @@ else if (_result is not null)
     private Task Search()
     {
         _pages.Clear();
+        _expandedSearchKey = null;
         return NavigateAsync();
     }
 
     private Task ChangePageAsync(string type, int page)
     {
         _pages[type] = page;
+        _expandedSearchKey = null;
         return LoadAsync();
     }
 
@@ -151,6 +161,14 @@ else if (_result is not null)
             return LoadAsync();
 
         Navigation.NavigateTo($"/?tab=search&q={Uri.EscapeDataString(term)}");
+        return Task.CompletedTask;
+    }
+
+    private static string SearchKey(string type, Guid id) => $"{type}:{id:D}";
+
+    private Task SetExpandedSearchKey(string? key)
+    {
+        _expandedSearchKey = key;
         return Task.CompletedTask;
     }
 

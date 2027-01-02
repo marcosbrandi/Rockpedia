@@ -30,32 +30,42 @@ else
         </MudText>
     }
     <MudText Typo="Typo.h6" Class="mt-6">Titles</MudText>
-    <MudSimpleTable Hover="true">
-        <tbody>
-        @foreach (var title in _titles)
-        {
-            <tr><td><MudLink Href="@($"/titles/{title.TitleId}")">@title.TitleName</MudLink> @if (title.TitleStatus is not null and not "published") { <StatusChip Status="@title.TitleStatus" /> }</td></tr>
-        }
-        </tbody>
-    </MudSimpleTable>
+    <ExpandableRecordList TItem="ReleaseTitleDto"
+                          Items="@_titles"
+                          KeySelector="@(title => title.Id.ToString())"
+                          ColumnCount="1">
+            <HeaderTemplate>
+                <th>Title</th>
+            </HeaderTemplate>
+            <RowTemplate Context="title">
+                <td><MudLink Href="@($"/titles/{title.TitleId}")">@title.TitleName</MudLink> @if (title.TitleStatus is not null and not "published") { <StatusChip Status="@title.TitleStatus" /> }</td>
+            </RowTemplate>
+            <PreviewTemplate Context="title">
+                <MudText Typo="Typo.body2">Title identifier: @title.TitleId</MudText>
+            </PreviewTemplate>
+        </ExpandableRecordList>
     @foreach (var medium in _media.OrderBy(m => m.Position))
     {
         <MudText Typo="Typo.h6" Class="mt-6">
             Medium @medium.Position — @medium.ReleaseFormatCode @medium.Identifier
         </MudText>
-        <MudSimpleTable Hover="true">
-            <thead><tr><th>#</th><th>Artists</th><th>Recording</th></tr></thead>
-            <tbody>
-            @foreach (var track in TracksOf(medium.Id).OrderBy(t => t.Position))
-            {
-                <tr>
+        <ExpandableRecordList TItem="TrackDto"
+                              Items="@TracksOf(medium.Id)"
+                              KeySelector="@(track => track.Id.ToString())"
+                              ColumnCount="3">
+                <HeaderTemplate>
+                    <th>#</th><th>Artists</th><th>Recording</th>
+                </HeaderTemplate>
+                <RowTemplate Context="track">
                     <td>@track.Position</td>
-                    <td>@string.Join(", ", track.Artists.Select(a => a.ArtistName))</td>
+                    <td>@string.Join(", ", track.Artists.Select(artist => artist.ArtistName))</td>
                     <td><MudLink Href="@($"/recordings/{track.RecordingId}")">View recording</MudLink> @if (track.RecordingStatus is not null and not "published") { <StatusChip Status="@track.RecordingStatus" /> }</td>
-                </tr>
-            }
-            </tbody>
-        </MudSimpleTable>
+                </RowTemplate>
+                <PreviewTemplate Context="track">
+                    <MudText Typo="Typo.body2">Recording: @track.RecordingId</MudText>
+                    <MudText Typo="Typo.body2">Artists: @string.Join(", ", track.Artists.Select(artist => artist.ArtistName))</MudText>
+                </PreviewTemplate>
+            </ExpandableRecordList>
     }
 }
 

@@ -175,3 +175,12 @@ code {
 .rockpedia-expand-preview .mud-paper {
     background: transparent;
 }
+
+
+.rockpedia-expand-preview-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}

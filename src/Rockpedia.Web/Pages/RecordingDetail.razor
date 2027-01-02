@@ -63,7 +63,7 @@ else
         <PreviewTemplate Context="credit">
             <MudText Typo="Typo.body2">Role: @credit.RoleCanonicalName</MudText>
             @if (credit.CreditedAs is not null) { <MudText Typo="Typo.body2">Credited as: @credit.CreditedAs</MudText> }
-            @if (credit.CreditDetail is not null) { <MudText Typo="Typo.body2">@credit.CreditDetail</MudText> }
+            @if (credit.CreditDetail is not null) { <MudText Typo="Typo.body2" Class="rockpedia-expand-preview-text">@credit.CreditDetail</MudText> }
         </PreviewTemplate>
     </ExpandableRecordList>
 }

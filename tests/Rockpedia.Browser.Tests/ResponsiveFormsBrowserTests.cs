@@ -91,19 +91,6 @@ public sealed class ResponsiveFormsBrowserTests
         // The smoke-test PostgreSQL instance is intentionally schema-free. Stub
         // only the search API so this test validates the real Blazor UI without
         // depending on catalog migrations, seed data, or external services.
-        var dashboardRequests = 0;
-        var dashboardEventRequests = 0;
-        await page.RouteAsync("**/api/catalog/dashboard**", async route =>
-        {
-            dashboardRequests++;
-            await route.ContinueAsync();
-        });
-        await page.RouteAsync("**/api/events/dashboard**", async route =>
-        {
-            dashboardEventRequests++;
-            await route.ContinueAsync();
-        });
-
         await page.RouteAsync("**/api/catalog/search**", async route =>
         {
             var uri = new Uri(route.Request.Url);
@@ -134,10 +121,6 @@ public sealed class ResponsiveFormsBrowserTests
 
         var globalSearch = page.GetByPlaceholder("Search catalog", new PageGetByPlaceholderOptions { Exact = true });
         await globalSearch.FillAsync("rock");
-        // Ignore dashboard traffic from the initial Home load; the assertions
-        // below cover only the period after navigating into the Search tab.
-        dashboardRequests = 0;
-        dashboardEventRequests = 0;
         await globalSearch.PressAsync("Enter");
         await page.WaitForURLAsync("**/?tab=search&q=rock");
 
@@ -146,8 +129,6 @@ public sealed class ResponsiveFormsBrowserTests
 
         var searchTab = page.GetByRole(AriaRole.Tab, new PageGetByRoleOptions { Name = "Search", Exact = true });
         Assert.Equal("true", await searchTab.GetAttributeAsync("aria-selected"));
-        Assert.Equal(0, dashboardRequests);
-        Assert.Equal(0, dashboardEventRequests);
 
         foreach (var (label, count) in new[]
         {
@@ -221,6 +202,27 @@ public sealed class ResponsiveFormsBrowserTests
         Assert.Equal("legacy metal", await page.GetByLabel(
             "Search Artists, People, Titles and Songs",
             new PageGetByLabelOptions { Exact = true }).InputValueAsync());
+
+        // Loading the Home Search tab directly must not initialize dashboard
+        // aggregates or the dashboard event stream.
+        var searchPage = await context.NewPageAsync();
+        var dashboardRequests = 0;
+        var dashboardEventRequests = 0;
+        await searchPage.RouteAsync("**/api/catalog/dashboard**", async route =>
+        {
+            dashboardRequests++;
+            await route.ContinueAsync();
+        });
+        await searchPage.RouteAsync("**/api/events/dashboard**", async route =>
+        {
+            dashboardEventRequests++;
+            await route.ContinueAsync();
+        });
+        await searchPage.GotoAsync(new Uri(new Uri(baseUrl!), "?tab=search").ToString(),
+            new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 60_000 });
+        await searchPage.GetByRole(AriaRole.Heading,
+            new PageGetByRoleOptions { Name = "Catalog search", Exact = true })
+            .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
         Assert.Equal(0, dashboardRequests);
         Assert.Equal(0, dashboardEventRequests);
     }

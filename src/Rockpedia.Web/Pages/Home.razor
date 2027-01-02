@@ -7,7 +7,7 @@
 @if (string.Equals(TabParam, "search", StringComparison.OrdinalIgnoreCase))
 {
     <PageTitle>Search — Rockpedia</PageTitle>
-    <GlobalSearchPanel Query="SearchQueryParam" />
+    <GlobalSearchPanel Query="@SearchQueryParam" />
 }
 else
 {

@@ -126,7 +126,7 @@ public sealed class ResponsiveFormsBrowserTests
         {
             ("Artists", 25),
             ("People", 0),
-            ("Titles", 1),
+            ("Titles", 25),
             ("Songs", 0)
         })
         {

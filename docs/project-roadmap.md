@@ -65,7 +65,7 @@ Progress percentages were recomputed on 2027-01-02 from atomic criteria only, in
 | 7 — Intelligent ingestion and agents | 9 / 5 / 5 | 11.5 / 19 | **60.5%** |
 | 8 — External integrations | 5 / 1 / 14 | 5.5 / 20 | **27.5%** |
 | 9 — Security, runtime and production | 4 / 7 / 30 | 7.5 / 41 | **18.3%** |
-| **Overall (all Phases 0–9)** | **110 / 40 / 85** | **130 / 235** | **55.3%** |
+| **Overall (all Phases 0–9)** | **111 / 40 / 84** | **131 / 235** | **55.7%** |
 
 Parked work (PR #65 / Issue #71 reports and moderation, RP-002 geographic normalization) and owner-sequenced Issue #66 visual redesign remain outside active denominators until reprioritized; every other active phase is included. Contract/direction criteria in Phase 8 are Completed as decisions only and must not be read as runtime integration.
 
@@ -663,7 +663,7 @@ P4-D01–P4-D05 (search/discography/songbook/genre filters) and P5-D03/P5-D04/P5
 | 7 | UI-02 and P7-01–P7-08 Completed (9); P7-09, P7-10, ING-01–ING-03 Partial (5); P7-11–P7-14 and ING-04 Pending (5). | 9 / 5 / 5 | **11.5/19 = 60.5%** |
 | 8 | P8-AUTH-01, P8-MH-01, P8-AI-01, P8-AI-02, P8-SE-01 Completed (5); ADM-09 Partial; ADM-08 and remaining P8-* Pending (14). P5-P01 umbrella decomposed here, not recounted. | 5 / 1 / 14 | **5.5/20 = 27.5%** |
 | 9 | P9-02, AUD-C1, AUD-C2, AUD-05b Completed (4); AUD-01b, AUD-06c, P9-08, P9-10, P9-13–P9-15 Partial (7); remaining P9/ADM-10/AUD criteria Pending (30). | 4 / 7 / 30 | **7.5/41 = 18.3%** |
-| **Overall** | **All Phases 0–9.** | **111 / 39 / 85** | **131/235 = 55.7%** |
+| **Overall** | **All Phases 0–9.** | **111 / 40 / 84** | **131/235 = 55.7%** |
 
 #### Phase 2 atomic criteria
 

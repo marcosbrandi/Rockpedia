@@ -178,10 +178,14 @@ else
                                 <PreviewTemplate Context="song">
                                     <MudText Typo="Typo.body2">Credits: @string.Join(", ", song.Roles.Select(role => role.RoleName))</MudText>
                                     <MudText Typo="Typo.body2">Appears on @song.AppearsOn.Count title(s).</MudText>
-                                    @foreach (var appearance in song.AppearsOn)
-                                    {
-                                        <MudText Typo="Typo.caption">@appearance.Name</MudText>
-                                    }
+                                    @foreach (var appearance in song.AppearsOn.Take(3))
+                                {
+                                    <MudText Typo="Typo.caption">@appearance.Name</MudText>
+                                }
+                                @if (song.AppearsOn.Count > 3)
+                                {
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">And @(song.AppearsOn.Count - 3) more.</MudText>
+                                }
                                 </PreviewTemplate>
                             </ExpandableRecordList>
             }

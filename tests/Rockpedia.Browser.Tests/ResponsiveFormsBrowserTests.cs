@@ -208,9 +208,14 @@ public sealed class ResponsiveFormsBrowserTests
         await page.GotoAsync(new Uri(new Uri(baseUrl!), "search?q=legacy%20metal").ToString(),
             new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 60_000 });
         await legacyNavigation;
-        Assert.Equal("legacy metal", await page.GetByLabel(
+        await page.GetByRole(AriaRole.Heading,
+            new PageGetByRoleOptions { Name = "Catalog search", Exact = true })
+            .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+        var legacyQueryInput = page.GetByLabel(
             "Search Artists, People, Titles and Songs",
-            new PageGetByLabelOptions { Exact = true }).InputValueAsync());
+            new PageGetByLabelOptions { Exact = true });
+        await legacyQueryInput.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+        Assert.Equal("legacy metal", await legacyQueryInput.InputValueAsync());
 
         // Loading the Home Search tab directly must not initialize dashboard
         // aggregates or the dashboard event stream.

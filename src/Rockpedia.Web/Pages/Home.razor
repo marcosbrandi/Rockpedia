@@ -311,14 +311,33 @@ else
         _appliedDecade = _decade;
         _appliedMinVotes = _minVotes;
         _appliedExpanded = [.. _expanded];
+        if (string.Equals(TabParam, "search", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_dashboardActive)
+            {
+                _dashboardActive = false;
+                await LiveUpdates.StopAsync();
+            }
+            _dashboard = null;
+            _error = null;
+            return;
+        }
+
+        if (!_dashboardActive)
+        {
+            _dashboardActive = true;
+            _ = LiveUpdates.StartAsync();
+        }
+
         await LoadAsync();
     }
+
+    private bool _dashboardActive;
 
     protected override void OnInitialized()
     {
         LiveUpdates.Changed += ScheduleLiveRefresh;
         LiveUpdates.ConnectionChanged += OnLiveConnectionChanged;
-        _ = LiveUpdates.StartAsync();
     }
 
     private void OnLiveConnectionChanged(bool connected)

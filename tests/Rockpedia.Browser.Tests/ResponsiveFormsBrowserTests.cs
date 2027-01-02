@@ -134,12 +134,18 @@ public sealed class ResponsiveFormsBrowserTests
 
         var globalSearch = page.GetByPlaceholder("Search catalog", new PageGetByPlaceholderOptions { Exact = true });
         await globalSearch.FillAsync("rock");
+        // Ignore dashboard traffic from the initial Home load; the assertions
+        // below cover only the period after navigating into the Search tab.
+        dashboardRequests = 0;
+        dashboardEventRequests = 0;
         await globalSearch.PressAsync("Enter");
         await page.WaitForURLAsync("**/?tab=search&q=rock");
 
         var filter = page.GetByLabel("Entity type", new PageGetByLabelOptions { Exact = true });
         await filter.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 60_000 });
 
+        var searchTab = page.GetByRole(AriaRole.Tab, new PageGetByRoleOptions { Name = "Search", Exact = true });
+        Assert.Equal("true", await searchTab.GetAttributeAsync("aria-selected"));
         Assert.Equal(0, dashboardRequests);
         Assert.Equal(0, dashboardEventRequests);
 

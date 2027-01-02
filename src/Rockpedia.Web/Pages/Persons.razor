@@ -11,19 +11,35 @@
 else if (_items is null) { <MudProgressCircular Indeterminate="true" /> }
 else
 {
-    <MudSimpleTable Hover="true">
-        <thead><tr><th>Photo</th><th>Birth name</th><th>Status</th></tr></thead>
-        <tbody>
-        @foreach (var person in _items)
-        {
-            <tr>
-                <td><PrimaryImage OwnerType="person" OwnerId="@person.Id" Alt="@person.BirthName" Thumbnail="true" /></td>
-                <td><MudLink Href="@($"/persons/{person.Id}")">@person.BirthName</MudLink></td>
-                <td><StatusChip Status="@person.Status" /></td>
-            </tr>
-        }
-        </tbody>
-    </MudSimpleTable>
+    <ExpandableRecordList TItem="PersonDto"
+                          Items="@_items"
+                          KeySelector="@(person => person.Id.ToString())"
+                          ColumnCount="3">
+        <HeaderTemplate>
+            <th>Photo</th><th>Birth name</th><th>Status</th>
+        </HeaderTemplate>
+        <RowTemplate Context="person">
+            <td><PrimaryImage OwnerType="person" OwnerId="@person.Id" Alt="@person.BirthName" Thumbnail="true" /></td>
+            <td><MudLink Href="@($"/persons/{person.Id}")">@person.BirthName</MudLink></td>
+            <td><StatusChip Status="@person.Status" /></td>
+        </RowTemplate>
+        <PreviewTemplate Context="person">
+            <MudStack Spacing="1">
+                @if (person.BirthDate is not null || person.BirthPlace is not null)
+                {
+                    <MudText Typo="Typo.body2">Born: @person.BirthDate @if (person.BirthPlace is not null) { <span> · @person.BirthPlace</span> }</MudText>
+                }
+                @if (person.DeathDate is not null || person.DeathPlace is not null)
+                {
+                    <MudText Typo="Typo.body2">Died: @person.DeathDate @if (person.DeathPlace is not null) { <span> · @person.DeathPlace</span> }</MudText>
+                }
+                @if (!string.IsNullOrWhiteSpace(person.Biography))
+                {
+                    <MudText Typo="Typo.body2">@person.Biography</MudText>
+                }
+            </MudStack>
+        </PreviewTemplate>
+    </ExpandableRecordList>
     <CatalogPagination Page="@_page" PageSize="@PageSize" Total="@_total" PageChanged="ChangePageAsync" />
 }
 

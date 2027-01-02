@@ -59,6 +59,9 @@
             return;
         var current = Navigation.ToAbsoluteUri(Navigation.Uri);
         var currentPathAndQuery = current.AbsolutePath + current.Query;
+        if (index == 5 && current.AbsolutePath == "/" &&
+            current.Query.Contains("tab=search", StringComparison.OrdinalIgnoreCase))
+            return;
         if (string.Equals(currentPathAndQuery, Routes[index], StringComparison.OrdinalIgnoreCase))
             return;
         _activeIndex = index;

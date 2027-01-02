@@ -116,8 +116,13 @@ public sealed class ResponsiveFormsBrowserTests
             });
         });
 
-        await page.GotoAsync(new Uri(new Uri(baseUrl!), "search?q=rock").ToString(),
+        await page.GotoAsync(new Uri(new Uri(baseUrl!), "").ToString(),
             new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 60_000 });
+
+        var globalSearch = page.GetByPlaceholder("Search catalog", new PageGetByPlaceholderOptions { Exact = true });
+        await globalSearch.FillAsync("rock");
+        await globalSearch.PressAsync("Enter");
+        await page.WaitForURLAsync("**/?tab=search&q=rock");
 
         var filter = page.GetByLabel("Entity type", new PageGetByLabelOptions { Exact = true });
         await filter.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 60_000 });
@@ -181,7 +186,7 @@ public sealed class ResponsiveFormsBrowserTests
             new PageGetByLabelOptions { Exact = true });
         await queryInput.FillAsync("metal");
         await queryInput.PressAsync("Enter");
-        await page.WaitForURLAsync("**/search?q=metal");
+        await page.WaitForURLAsync("**/?tab=search&q=metal");
         await page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = "Titles", Exact = true })
             .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
         Assert.Equal(3, await page.GetByText("No matches in this group.",
